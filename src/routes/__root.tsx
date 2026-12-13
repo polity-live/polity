@@ -72,7 +72,8 @@ export function RootLayout() {
       <head>
         <HeadContent />
       </head>
-      <body>
+      {/* Browser extensions can add attributes directly to the body before hydration. */}
+      <body suppressHydrationWarning>
         {/* Blocking script to apply dark class before first paint — prevents flash */}
         <script
           dangerouslySetInnerHTML={{

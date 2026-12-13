@@ -5,7 +5,7 @@ Der aktuelle Implementierungs- und Prüfstand steht in [CANVAS-IMPLEMENTATION.md
 ## Lokal starten
 
 1. Abhängigkeiten mit `pnpm install` installieren; Chromium und FFmpeg werden vom Exportworker benötigt.
-2. Die bestehenden lokalen Daten erhalten. Neue Migrationen mit `pnpm exec supabase migration up --local` anwenden.
+2. Die bestehenden lokalen Daten erhalten. Neue Migrationen mit `pnpm exec supabase migration up` anwenden.
 3. `pnpm dev:stack` startet Vite auf Port 3000, Zero auf Port 4848 und den Exportworker mit der lokalen Supabase-Instanz. `pnpm dev:stack:status` prüft den Zustand. `pnpm dev:stack:stop` beendet die verwalteten Dienste. Normales Starten führt keinen Datenbank-Reset aus.
 4. Persönliche Projekte unter `/studio`, Gruppenprojekte unter `/group/<id>/studio` öffnen.
 
@@ -39,7 +39,7 @@ PPTX erhält strukturierte Studio-Texte, Tabellen, Diagramme, Medien und unterst
 
 - `pnpm studio:test`
 - `pnpm exec vitest run --project database-integration src/server/studio/__tests__/canvas-workflow.database-integration.test.ts`
-- `pnpm test:db:coverage` und `pnpm exec supabase test db --local`
+- `pnpm test:db:coverage` und `pnpm exec supabase test db`
 - `pnpm exec playwright test --config tools/e2e/studio/canvas.playwright.config.ts`
 - `pnpm exec tsx tools/e2e/studio/canvas-exports.ts` für PNG, PDF, PPTX, Canva und Projektarchiv aus derselben V5-Szene
 - Die üblichen Repository-Prüfungen für Typen, Format, Lint, statische Verträge, Coverage, Sicherheit und Build bleiben verbindlich.

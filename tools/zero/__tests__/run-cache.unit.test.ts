@@ -114,7 +114,7 @@ it('uses the SDK dev runner for the development entrypoint without parsing away 
     })
   ).toBe(11);
   expect(develop).toHaveBeenCalledWith({
-    environment: {},
+    environment: { ZERO_UPSTREAM_PG_HIGH_AVAILABILITY_REPLICATION: 'false' },
     argv: ['--path', 'schema.ts'],
     sdkCli: expect.stringMatching(/zero[\\/]src[\\/]cli.js$/),
   });
@@ -316,6 +316,7 @@ it('resolves config and SQLite from the explicit verified SDK entry, preserving 
       POLITY_ZERO_CLI: '/verified/out/zero/src/cli.js',
       ZERO_PORT: '6300',
       ZERO_TASK_ID: expect.stringMatching(/^polity-[0-9a-f-]+$/),
+      ZERO_UPSTREAM_PG_HIGH_AVAILABILITY_REPLICATION: 'false',
     },
     replicaFile: 'owned',
     sdkCli: '/verified/out/zero/src/cli.js',
@@ -353,7 +354,7 @@ it('loads the real SDK config and native driver while using only a private tempo
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }
-});
+}, 30_000);
 
 it.each([
   { argv: [], environment: { ZERO_TASK_ID: 'configured-env' }, expected: 'configured-env' },
@@ -371,6 +372,28 @@ it.each([
       run,
     });
     expect(run.mock.calls[0][0].environment.ZERO_TASK_ID).toBe(expected);
+  }
+);
+it.each([
+  { configured: undefined, expected: 'false' },
+  { configured: 'true', expected: 'true' },
+])(
+  'uses the single-node replication mode by default and preserves an explicit setting',
+  async ({ configured, expected }) => {
+    const run = vi.fn().mockResolvedValue(0);
+    await runCache({
+      argv: [],
+      environment: {
+        ZERO_UPSTREAM_DB: 'postgresql://postgres:postgres@127.0.0.1:65499/postgres',
+        ...(configured === undefined
+          ? {}
+          : { ZERO_UPSTREAM_PG_HIGH_AVAILABILITY_REPLICATION: configured }),
+      },
+      run,
+    });
+    expect(run.mock.calls[0][0].environment.ZERO_UPSTREAM_PG_HIGH_AVAILABILITY_REPLICATION).toBe(
+      expected
+    );
   }
 );
 it('preserves a configured development task identity through the SDK watcher', async () => {

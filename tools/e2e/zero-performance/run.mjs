@@ -616,6 +616,7 @@ ${storageBuckets}
       ZERO_UPSTREAM_DB: configuration.DB_URL,
       ZERO_CVR_DB: configuration.DB_URL,
       ZERO_CHANGE_DB: configuration.DB_URL,
+      ZERO_UPSTREAM_PG_HIGH_AVAILABILITY_REPLICATION: 'false',
       DATABASE_URL: configuration.DB_URL,
       SUPABASE_DB_URL: configuration.DB_URL,
       STUDIO_DATABASE_URL: configuration.DB_URL,

@@ -9,10 +9,22 @@
 
 ## Prerequisites
 
-- **Node.js 24.21.0** (recommended via [nvm](https://github.com/nvm-sh/nvm))
+- **Node.js 24.24.0** (recommended via [nvm](https://github.com/nvm-sh/nvm))
 - **Corepack** with **pnpm 10.34.6**
 - **Docker Desktop** (for local Supabase and Zero development)
+- **FFmpeg** (required by the local Studio export worker; on Windows, install with
+  `winget install --id BtbN.FFmpeg.GPL.8.1 --exact`)
 - **Supabase CLI** (provided by the local dependency through `pnpm exec supabase`)
+
+On Windows, if Corepack is unavailable, run pnpm through npm without a global install:
+
+```powershell
+npm exec --yes --package=pnpm@10.34.6 -- pnpm install --frozen-lockfile
+npm exec --yes --package=pnpm@10.34.6 -- pnpm dev:stack
+```
+
+The same `npm exec --yes --package=pnpm@10.34.6 -- pnpm` prefix can be used for the other
+commands below. Start Docker Desktop before starting the local stack.
 
 ---
 
@@ -26,7 +38,7 @@ Production and development dependency audits must remain clean; CI checks both. 
 
 Radix Tabs remains pinned to 1.1.21: patch 1.1.22 focuses the clicked trigger before dispatching its value change, producing duplicate filter callbacks in the existing controlled subscription-filter test. Preserve the single-change contract and revisit the pin when a later patch fixes the regression. Dependabot ignores only the failing 1.1.22 release.
 
-Supabase CLI remains pinned to 2.115.0, the highest version that passes the unchanged database permission contract. CLI 2.116.0 and 2.117.0 reproduce the same permission regression locally as 2.118.0 and 2.120.0 in CI: their fresh stacks grant `service_role` execution on four internal trigger functions (`delete_message_ai_trace`, `sync_studio_search_acl`, `upsert_studio_search_document`, and `refresh_studio_search_acl`). Preserve the RPC allowlist and database schema. Adopting 2.116+ requires a separate database-permission migration; Dependabot excludes those CLI releases. All nine workflow pins remain synchronized at 2.115.0. The Supabase JS/SSR clients are updated independently to 2.117.3/0.12.7.
+The project and GitHub Actions pin Supabase CLI 3.6.0. Database commands target the local stack by default. Hosted writes in the deploy script use `--remote --yes`. Keep the database permission contract enabled on fresh stacks. Earlier CLI 2.x upgrades exposed unexpected `service_role` function grants, so CLI upgrades must pass the existing RPC allowlist test.
 
 Stripe 22.6.2 types its latest API date, 2026-08-26.dahlia. The client deliberately retains 2026-07-29.dahlia using the SDK's [documented older-version configuration](https://github.com/stripe/stripe-node#using-old-api-versions-with-typescript), with a single checked TypeScript exception at initialization. The existing constructor, checkout, and webhook tests enforce the retained contract. Revisit the exception during an explicit Stripe API migration.
 
@@ -140,7 +152,7 @@ Zero's shared startup wrapper first finishes replication on private ports and st
 every bootstrap worker. Before opening the public port, it restores full SQLite
 statistics for `search_document` when the table has at most 1,000 rows. The probe
 reads at most 1,001 rows; larger replicas retain the SDK's normal maintenance.
-This preserves the existing type/date index plan on small replicas under Zero 1.10.
+This preserves the existing type/date index plan on small replicas under Zero 1.13.
 The same startup path serves Fly.io, local development, Playwright, and performance
 tests. Development retains the SDK's permission deployment and file watcher.
 Startup failures stop serving; an unpublished Search table is skipped.
@@ -161,10 +173,24 @@ pnpm exec supabase start
 
 This boots up a local Supabase stack (Postgres, Auth, Studio, Inbucket, etc.) via Docker.
 
+Google sign-in is optional for the local stack. To enable it, create a Google
+OAuth client of type **Web application**, register
+`http://127.0.0.1:54321/auth/v1/callback` as an authorized redirect URI, and add
+these settings to your ignored project-root `.env.local`:
+
+```dotenv
+SUPABASE_AUTH_EXTERNAL_GOOGLE_ENABLED=true
+SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID=<Google client ID>
+SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET=<Google client secret>
+```
+
+Restart the local stack after changing these settings. The hosted Supabase
+project uses the Google credentials configured in its Auth dashboard.
+
 ### 3. Apply the database schema
 
 ```bash
-supabase migration up
+pnpm exec supabase migration up
 ```
 
 This applies the versioned SQL files in `supabase/migrations/`. Those migrations
@@ -174,7 +200,7 @@ are generated and reviewed from the declarative source of truth in
 ### 4. Create storage buckets
 
 ```bash
-pnpm exec supabase seed buckets --local
+pnpm exec supabase seed buckets
 ```
 
 This provisions the `avatars`, `uploads`, `studio`, and `dataset-snapshots` storage buckets defined
@@ -189,7 +215,8 @@ change.
 ### 5. Start the app and Zero Cache
 
 The managed local stack starts Supabase, Vite in development mode, the pinned
-Zero Docker cache, and the Studio export worker:
+Zero Docker cache, and the Studio export worker. On startup Docker builds the
+Zero image from the lockfile and patches, reusing cached layers when they match:
 
 ```bash
 pnpm dev:stack
@@ -294,9 +321,11 @@ pnpm run deploy --skip-vercel     # Skip Vercel deploy
 
 The script enforces that you are on the `master` or `deploy` branch.
 
-For Zero 1.10, deploy the cache before the app: 1.10 clients cannot connect to
-an older cache. The deploy script waits up to ten minutes for cache health and
-aborts before publishing the app if that check fails. The Fly configuration
+For Zero 1.13, deploy the cache before the app: 1.13 clients cannot connect to
+an older cache. Fly's single-node setup explicitly keeps legacy replication
+enabled through `ZERO_UPSTREAM_PG_HIGH_AVAILABILITY_REPLICATION=false` and
+continues to use `ZERO_CHANGE_DB`. The deploy script waits up to ten minutes
+for cache health and aborts before publishing the app if that check fails. The Fly configuration
 budgets six CVR connections and at least six ChangeDB connections for one sync
 worker; `ZERO_CHANGE_MAX_CONNS` no longer limits ChangeDB usage. Confirm actual
 Supabase pool usage and other consumers before a production deployment.

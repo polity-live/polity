@@ -1,7 +1,5 @@
 import {
   ZeroVirtualizer,
-  observeElementOffset,
-  observeElementRect,
   rowAttributes,
   type RowsSnapshot,
   type ScrollHistoryState,
@@ -61,8 +59,7 @@ function fixture({
     estimateSize: () => 92,
     minPageSize: 50,
     getRowKey: row => row.id,
-    observeElementRect,
-    observeElementOffset,
+    toStartRow: row => ({ id: row.id }),
   };
   const core = new ZeroVirtualizer(options);
   const notifications: ReturnType<typeof core.getSnapshot>[] = [];
@@ -89,6 +86,8 @@ function fixture({
       content.append(row);
     }
     const rows: RowsSnapshot<Row> = {
+      anchor: scrollState.anchor,
+      pageSize: 50,
       rowAt: index => data[index - firstRowIndex],
       rowsLength: data.length,
       firstRowIndex,
@@ -97,11 +96,7 @@ function fixture({
       atStart,
       atEnd,
       permalinkNotFound: false,
-      probeID: null,
-      probeRow: undefined,
-      probeComplete: false,
-      permalinkID: null,
-      permalinkRow: undefined,
+      lookup: null,
     };
     core.setRows(rows);
   }

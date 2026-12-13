@@ -1,8 +1,9 @@
-FROM node:24.21.0-bookworm-slim
+FROM node:24.24.0-bookworm-slim
 WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg ca-certificates && rm -rf /var/lib/apt/lists/*
 RUN corepack enable
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY patches ./patches
 RUN pnpm install --frozen-lockfile --ignore-scripts
 RUN pnpm exec playwright install --with-deps chromium
 COPY tsconfig.json ./

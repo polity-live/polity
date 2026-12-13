@@ -206,15 +206,15 @@ export async function runDeployCli(options = {}) {
 
   if (targets.supabase) {
     reporter.step('Supabase — push migrations');
-    run('Pushing migrations', 'supabase db push');
+    run('Pushing migrations', 'supabase db push --yes --remote');
     reporter.success('Supabase migrations applied');
     reporter.step('Supabase — provision storage buckets');
-    run('Provisioning storage buckets', 'supabase seed buckets --linked');
+    run('Provisioning storage buckets', 'supabase seed buckets --yes --remote');
     reporter.success('Supabase storage buckets provisioned');
     reporter.step('Supabase — apply production seed');
     run(
       'Applying production seed',
-      'supabase db query --linked --file supabase/seed.production.sql'
+      'supabase db query --yes --file supabase/seed.production.sql --remote'
     );
     reporter.success('Supabase production seed applied');
   } else {

@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 import type { VariantProps } from 'class-variance-authority';
-import type { PlateContentProps, RenderPlaceholderProps } from 'platejs/react';
+import type { PlateContentProps } from 'platejs/react';
 
 import { cva } from 'class-variance-authority';
 import { PlateContainer, PlateContent } from 'platejs/react';
@@ -88,7 +88,10 @@ const editorVariants = cva(
 
 export type EditorProps = PlateContentProps & VariantProps<typeof editorVariants>;
 
-function AccessibleEditorPlaceholder({ attributes, children }: RenderPlaceholderProps) {
+function AccessibleEditorPlaceholder({
+  attributes,
+  children,
+}: Parameters<NonNullable<PlateContentProps['renderPlaceholder']>>[0]) {
   return (
     <span
       {...attributes}

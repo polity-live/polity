@@ -22,7 +22,7 @@ describe('package manager contract', () => {
     const workspace = read('pnpm-workspace.yaml');
 
     expect(manifest.packageManager).toBe('pnpm@10.34.6');
-    expect(manifest.engines).toEqual({ node: '24.21.0' });
+    expect(manifest.engines).toEqual({ node: '24.24.0' });
     expect(manifest).not.toHaveProperty('allowScripts');
     expect(manifest).not.toHaveProperty('overrides');
     expect(fs.existsSync(path.join(root, 'package-lock.json'))).toBe(false);

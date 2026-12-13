@@ -57,12 +57,16 @@ describe('deployment CLI dry-run', () => {
     await import(deploymentModule);
 
     const output = log.mock.calls.flat().join('\n');
-    const migration = output.indexOf('supabase db push');
-    const buckets = output.indexOf('supabase seed buckets --linked');
-    const seed = output.indexOf('supabase db query --linked --file supabase/seed.production.sql');
+    const migration = output.indexOf('supabase db push --yes --remote');
+    const buckets = output.indexOf('supabase seed buckets --yes --remote');
+    const seed = output.indexOf(
+      'supabase db query --yes --file supabase/seed.production.sql --remote'
+    );
     expect(migration).toBeGreaterThanOrEqual(0);
     expect(buckets).toBeGreaterThan(migration);
     expect(seed).toBeGreaterThan(buckets);
-    expect(mocks.execSync.mock.calls.map(([command]) => command)).not.toContain('supabase db push');
+    expect(mocks.execSync.mock.calls.map(([command]) => command)).not.toContain(
+      'supabase db push --yes --remote'
+    );
   });
 });

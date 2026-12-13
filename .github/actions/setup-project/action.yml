@@ -19,10 +19,10 @@ runs:
       with:
         version: 10.34.6
         run_install: false
-    - name: Set up Node.js 24.21.0
+    - name: Set up Node.js 24.24.0
       uses: actions/setup-node@v7.1.0
       with:
-        node-version: 24.21.0
+        node-version: 24.24.0
         cache: ${{ inputs.cache == 'true' && 'pnpm' || '' }}
         cache-dependency-path: pnpm-lock.yaml
     - name: Install dependencies

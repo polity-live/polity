@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, type SetStateAction } from 'react';
-import { applyNodeChanges, type Edge, type Node, type NodeChange } from '@xyflow/react';
+import { type Edge, type Node, type NodeChangeset } from '@xyflow/react';
 import type { GroupNetworkLayout } from '@/zero/preferences';
 import {
   areGroupNetworkLayoutsEqual,
@@ -75,15 +75,15 @@ export function useEditableNetworkLayout<
   }, [savedLayout]);
 
   const handleNodesChange = useCallback(
-    (changes: NodeChange<TNode>[]) => {
-      changes.forEach(change => {
+    (changes: NodeChangeset<TNode>) => {
+      changes.getByType('position').forEach(change => {
         if (change.type === 'position') {
           fixedNodeIdsRef.current.add(change.id);
         }
       });
 
       setNodes(currentNodes => {
-        const nextNodes = applyNodeChanges(changes, currentNodes);
+        const nextNodes = changes.applyTo(currentNodes);
         nodePositionsRef.current = Object.fromEntries(
           nextNodes.map(node => [node.id, { x: node.position.x, y: node.position.y }])
         );

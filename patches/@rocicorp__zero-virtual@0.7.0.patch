@@ -1,0 +1,32 @@
+diff --git a/dist/core/virtualizer.js b/dist/core/virtualizer.js
+index ab3c8c78057c7cb0e3f88e10d620a22c99dfacb6..9cd0f91b9f685429164626742122f8b1a6f0d367 100644
+--- a/dist/core/virtualizer.js
++++ b/dist/core/virtualizer.js
+@@ -728,6 +728,10 @@ export class ZeroVirtualizer {
+         }
+     }
+     #setPaging(next) {
++        if (next.listContextParams === this.#paging.listContextParams &&
++            this.#samePersistState(this.#paging, next)) {
++            return;
++        }
+         if (next !== this.#paging) {
+             this.#paging = next;
+             this.#version++;
+diff --git a/src/core/virtualizer.ts b/src/core/virtualizer.ts
+index a83010ed6b30d4e44332684fd496e606621715a9..8837d72e6458f574d2db187a63ee93f92dc00a3d 100644
+--- a/src/core/virtualizer.ts
++++ b/src/core/virtualizer.ts
+@@ -1140,6 +1140,12 @@ export class ZeroVirtualizer<TListContextParams, TRow, TStartRow> {
+   }
+ 
+   #setPaging(next: PagingState<TListContextParams, TStartRow>): void {
++    if (
++      next.listContextParams === this.#paging.listContextParams &&
++      this.#samePersistState(this.#paging, next)
++    ) {
++      return;
++    }
+     if (next !== this.#paging) {
+       this.#paging = next;
+       this.#version++;
