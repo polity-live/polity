@@ -26,6 +26,18 @@ npm exec --yes --package=pnpm@10.34.6 -- pnpm dev:stack
 The same `npm exec --yes --package=pnpm@10.34.6 -- pnpm` prefix can be used for the other
 commands below. Start Docker Desktop before starting the local stack.
 
+If Git or VS Code uses a different Node version, the commit hook can use the
+project's pinned Node and pnpm from the local npm cache. Populate the cache once
+from the project root in PowerShell:
+
+```powershell
+$nodeVersion = (Get-Content .nvmrc -Raw).Trim()
+$packageManager = node -p "require('./package.json').packageManager"
+npm exec --yes "--package=node@$nodeVersion" "--package=$packageManager" -- node --version
+```
+
+The hook uses the cache offline and leaves the active Node in your shell unchanged.
+
 ---
 
 ## Dependency updates
