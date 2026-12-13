@@ -310,6 +310,8 @@ export const authTranslations = {
     userInitializationFailed: 'Failed to initialize your account. Please contact support.',
     magicLinkFailed: 'Failed to send magic link',
     googleSignInFailed: 'Google sign-in could not be started.',
+    googleUnavailableLocally:
+      'Google sign-in is not set up for this local environment. You can sign in with email.',
     unexpectedError: 'An unexpected error occurred',
     fillBothFields: 'Please fill in both fields',
     nameTooShort: 'Name must be at least 2 characters long',

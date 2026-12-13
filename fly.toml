@@ -22,7 +22,7 @@ primary_region = "fra"
   ZERO_PORT = "4848"
   NODE_ENV = "production"
 
-  # Zero 1.10 needs at least five ChangeDB connections plus one per sync
+  # Zero 1.13 needs at least five ChangeDB connections plus one per sync
   # worker. ZERO_CHANGE_MAX_CONNS no longer limits that usage.
   # CVR and ChangeDB share the same Supabase session pool (currently budgeted
   # at 15): six CVR + at least six ChangeDB leaves three connections of headroom.
@@ -30,6 +30,7 @@ primary_region = "fra"
   # Upstream replication uses a separate direct database connection.
   ZERO_NUM_SYNC_WORKERS = "1"
   ZERO_CVR_MAX_CONNS = "6"
+  ZERO_UPSTREAM_PG_HIGH_AVAILABILITY_REPLICATION = "false"
 
   # Zero exports its native sync/query/hydration/CVR/replication metrics and
   # traces when OTEL_EXPORTER_OTLP_ENDPOINT is configured as a Fly secret.

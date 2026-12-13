@@ -12,6 +12,20 @@ import { useLanguageStore } from '@/features/shared/global-state/language.store'
 
 const AUTH_RETRY_DELAY_MS = 750;
 
+async function localGoogleProviderDisabled(supabaseUrl: string | undefined) {
+  if (!supabaseUrl) return false;
+  const url = new URL(supabaseUrl);
+  if (!['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)) return false;
+
+  const response = await fetch(new URL('/auth/v1/settings', url), {
+    cache: 'no-store',
+    signal: AbortSignal.timeout(5_000),
+  });
+  if (!response.ok) throw new Error('Could not read local Supabase Auth settings');
+  const settings = (await response.json()) as { external?: { google?: boolean } };
+  return settings.external?.google !== true;
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }
@@ -239,6 +253,14 @@ export const useAuthStore = create<AuthState>()(
       });
 
       try {
+        if (await localGoogleProviderDisabled(import.meta.env.VITE_SUPABASE_URL)) {
+          set(state => {
+            state.isLoading = false;
+            state.error = translateText('features.auth.errors.googleUnavailableLocally');
+          });
+          return false;
+        }
+
         const supabase = createClient();
         const { error } = await retryTransientAuthFailure(() =>
           supabase.auth.signInWithOAuth({

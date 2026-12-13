@@ -30,12 +30,12 @@ jobs:
       - uses: ./.github/actions/setup-project
       - uses: supabase/setup-cli@v3.0.1
         with:
-          version: 2.115.0
+          version: 3.6.0
       - run: pnpm exec playwright install --with-deps chromium
       - name: Build and provision the isolated shard stack
         run: |
           supabase start
-          supabase db reset --local --no-seed
+          supabase db reset --no-seed
           eval "$(supabase status -o env)"
           {
             echo "VITE_SUPABASE_URL=$API_URL"
@@ -152,12 +152,12 @@ jobs:
       - uses: ./.github/actions/setup-project
       - uses: supabase/setup-cli@v3.0.1
         with:
-          version: 2.115.0
+          version: 3.6.0
       - run: pnpm exec playwright install --with-deps chromium
       - name: Build once against a disposable local stack
         run: |
           supabase start
-          supabase db reset --local --no-seed
+          supabase db reset --no-seed
           eval "$(supabase status -o env)"
           export VITE_SUPABASE_URL="$API_URL"
           export VITE_SUPABASE_ANON_KEY="$ANON_KEY"
@@ -181,7 +181,7 @@ jobs:
             local iteration="$1"
             local iteration_run_id="$2"
             supabase start || return
-            supabase db reset --local --no-seed || return
+            supabase db reset --no-seed || return
             eval "$(supabase status -o env)" || return
             node tools/zero/clean-dev-cache.mjs || return
             E2E_RUN_ID="$iteration_run_id" \

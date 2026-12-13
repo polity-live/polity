@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { LogContext } from '@rocicorp/logger';
 import { Database, QueryDelegate } from '@rocicorp/zero/zqlite';
 import { queryAST } from '../../../../tools/e2e/zero-performance/oracle';
+import { canonicalQueryAst } from '../../__tests__/query-ast';
 import { eventQueries } from '../queries';
 import { applyGroupQueryAccess } from '../../rbac/query-access';
 import { schema, zql } from '../../schema';
@@ -59,8 +60,8 @@ describe('group connection access planning with the installed Zero SDK', () => {
       for (const groupId of [undefined, 'requested-group']) {
         const query = build(groupId, userID);
         const permissions = outerPermissions(query);
-        expect(permissions.map(permission => permission.related.subquery.alias)).toEqual(
-          endpoints.map(endpoint => `zsubq_${endpoint}`)
+        expect(permissions.map(permission => permission.related.subquery.alias).sort()).toEqual(
+          endpoints.map(endpoint => `zsubq_${endpoint}`).sort()
         );
         expect(permissions).toHaveLength(6);
         for (const permission of permissions) {
@@ -79,7 +80,12 @@ describe('group connection access planning with the installed Zero SDK', () => {
           )
         );
         const unhinted = outerPermissions(former as ReturnType<typeof build>);
-        expect(permissions.map(({ flip: _flip, ...permission }) => permission)).toEqual(unhinted);
+        expect(
+          canonicalQueryAst({
+            type: 'or',
+            conditions: permissions.map(({ flip: _flip, ...permission }) => permission),
+          })
+        ).toEqual(canonicalQueryAst({ type: 'or', conditions: unhinted }));
       }
     }
   );

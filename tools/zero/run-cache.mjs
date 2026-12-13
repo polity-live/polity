@@ -133,7 +133,13 @@ export async function runCache({
   run = startCache,
   develop = startDevelopment,
 } = {}) {
-  if (argv[0] === '--development') return develop({ environment, argv: argv.slice(1), sdkCli });
+  const singleNodeEnvironment = {
+    ...environment,
+    ZERO_UPSTREAM_PG_HIGH_AVAILABILITY_REPLICATION:
+      environment.ZERO_UPSTREAM_PG_HIGH_AVAILABILITY_REPLICATION ?? 'false',
+  };
+  if (argv[0] === '--development')
+    return develop({ environment: singleNodeEnvironment, argv: argv.slice(1), sdkCli });
   const root = new URL('../../', pathToFileURL(sdkCli));
   await load(new URL('shared/src/dotenv.js', root).href);
   const { zeroOptions, ZERO_ENV_VAR_PREFIX } = await load(
@@ -142,7 +148,7 @@ export async function runCache({
   const { parseOptionsAdvanced } = await load(new URL('shared/src/options.js', root).href);
   const options = {
     argv,
-    env: environment,
+    env: singleNodeEnvironment,
     envNamePrefix: ZERO_ENV_VAR_PREFIX,
     emitDeprecationWarnings: false,
   };
@@ -156,7 +162,7 @@ export async function runCache({
     );
   return run({
     environment: {
-      ...environment,
+      ...singleNodeEnvironment,
       ...env,
       ZERO_TASK_ID: config.taskID ?? `polity-${randomUUID()}`,
     },

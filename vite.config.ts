@@ -14,9 +14,6 @@ export default defineConfig({
     ...(process.env.POLITY_NITRO_BUILD_DIR
       ? {
           buildDir: process.env.POLITY_NITRO_BUILD_DIR,
-          typescript: {
-            generatedTypesDir: `${process.env.POLITY_NITRO_BUILD_DIR}/types`,
-          },
         }
       : {}),
     inlineDynamicImports: true,

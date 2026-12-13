@@ -45,7 +45,7 @@ describe('GitHub workflow contracts', () => {
     expect(setup).toContain('pnpm/action-setup@v6');
     expect(setup).toContain('actions/setup-node@v7');
     expect(setup).toContain('version: 10.34.6');
-    expect(setup).toContain('node-version: 24.21.0');
+    expect(setup).toContain('node-version: 24.24.0');
     expect(setup).toContain("cache: ${{ inputs.cache == 'true' && 'pnpm' || '' }}");
     expect(setup).toContain('pnpm install --frozen-lockfile');
     expect(workspace).toContain('fetchRetries: 5');
@@ -66,6 +66,14 @@ describe('GitHub workflow contracts', () => {
       expect(contents).not.toContain('actions/setup-node@v6');
     }
     const combined = workflows.map(workflow).join('\n');
+    const manifest = JSON.parse(repositoryFile('package.json'));
+    const supabaseVersions = [
+      ...combined.matchAll(/uses: supabase\/setup-cli@[^\n]+\n\s+with:\s*\n\s+version: ([^\s]+)/g),
+    ];
+    expect(supabaseVersions).toHaveLength(9);
+    for (const [, version] of supabaseVersions) {
+      expect(version).toBe(manifest.devDependencies.supabase);
+    }
     expect(combined).toContain('supabase/setup-cli@v3');
     expect(combined).toContain('actions/upload-artifact@v7');
     expect(combined).toContain('actions/download-artifact@v8');
@@ -116,7 +124,7 @@ describe('GitHub workflow contracts', () => {
     expect(ci).toContain('run: pnpm run build:e2e');
     expect(e2e).toContain('timeout-minutes: 25');
     expect(e2e).toContain('for attempt in 1 2 3; do');
-    expect(e2e).toContain('if supabase start && supabase db reset --local --no-seed; then');
+    expect(e2e).toContain('if supabase start && supabase db reset --no-seed; then');
     expect(e2e).toContain('Supabase start/reset failed after $attempt attempts');
     expect(e2e).toContain('supabase stop --no-backup || true');
     expect(e2e).toContain('sleep "$delay_seconds"');
@@ -139,14 +147,14 @@ describe('GitHub workflow contracts', () => {
       name: 'immediate success',
       startFailures: 0,
       resetFailures: 0,
-      expected: ['start', 'db reset --local --no-seed'],
+      expected: ['start', 'db reset --no-seed'],
       status: 0,
     },
     {
       name: 'transient initial start failure',
       startFailures: 1,
       resetFailures: 0,
-      expected: ['start', 'stop --no-backup', 'sleep 10', 'start', 'db reset --local --no-seed'],
+      expected: ['start', 'stop --no-backup', 'sleep 10', 'start', 'db reset --no-seed'],
       status: 0,
     },
     {
@@ -155,11 +163,11 @@ describe('GitHub workflow contracts', () => {
       resetFailures: 1,
       expected: [
         'start',
-        'db reset --local --no-seed',
+        'db reset --no-seed',
         'stop --no-backup',
         'sleep 10',
         'start',
-        'db reset --local --no-seed',
+        'db reset --no-seed',
       ],
       status: 0,
     },
@@ -172,11 +180,11 @@ describe('GitHub workflow contracts', () => {
         'stop --no-backup',
         'sleep 10',
         'start',
-        'db reset --local --no-seed',
+        'db reset --no-seed',
         'stop --no-backup',
         'sleep 20',
         'start',
-        'db reset --local --no-seed',
+        'db reset --no-seed',
       ],
       status: 0,
     },
@@ -201,15 +209,15 @@ describe('GitHub workflow contracts', () => {
       resetFailures: 3,
       expected: [
         'start',
-        'db reset --local --no-seed',
+        'db reset --no-seed',
         'stop --no-backup',
         'sleep 10',
         'start',
-        'db reset --local --no-seed',
+        'db reset --no-seed',
         'stop --no-backup',
         'sleep 20',
         'start',
-        'db reset --local --no-seed',
+        'db reset --no-seed',
       ],
       status: 1,
     },
@@ -242,7 +250,7 @@ describe('GitHub workflow contracts', () => {
         printf 'CALL %s\n' "$*"
         case "$*" in
           start) starts=$(( starts + 1 )); [[ "$starts" -gt ${startFailures} ]] ;;
-          'db reset --local --no-seed') resets=$(( resets + 1 )); [[ "$resets" -gt ${resetFailures} ]] ;;
+          'db reset --no-seed') resets=$(( resets + 1 )); [[ "$resets" -gt ${resetFailures} ]] ;;
           'stop --no-backup') return 0 ;;
           *) return 99 ;;
         esac
@@ -252,7 +260,7 @@ describe('GitHub workflow contracts', () => {
       printf 'SETUP_READY\n'
     `,
         ],
-        { encoding: 'utf8', timeout: 5000 }
+        { encoding: 'utf8', timeout: process.platform === 'win32' ? 20_000 : 5_000 }
       );
       expect(result.error).toBeUndefined();
       expect(result.status).toBe(status);
@@ -263,7 +271,8 @@ describe('GitHub workflow contracts', () => {
           .map(line => line.slice(5))
       ).toEqual(expected);
       expect(result.stdout.includes('SETUP_READY')).toBe(status === 0);
-    }
+    },
+    25_000
   );
 
   it('gates component flows and service integrations through fail-closed matrices', () => {
@@ -365,7 +374,7 @@ describe('GitHub workflow contracts', () => {
     expect(acceptance).toContain('shard: [1, 2, 3, 4, 5]');
     expect(acceptance).toContain('first_iteration=$(( (ACCEPTANCE_SHARD - 1) * 5 + 1 ))');
     expect(acceptance).toContain('first_iteration=$(( (ACCEPTANCE_SHARD - 1) * 6 + 1 ))');
-    expect(acceptance).toContain('supabase db reset --local --no-seed');
+    expect(acceptance).toContain('supabase db reset --no-seed');
     expect(acceptance).toContain('supabase stop --no-backup');
     expect(acceptance).toContain('E2E_REUSE_SERVER: "0"');
     expect(acceptance.match(/--workers=1 --retries=0/gu)).toHaveLength(2);
@@ -384,7 +393,7 @@ describe('GitHub workflow contracts', () => {
     expect(promotion).toContain('workflow_dispatch:');
     expect(promotion).not.toContain('pull_request:');
     expect(repositoryFile('.github', 'actions', 'setup-project', 'action.yml')).toContain(
-      'node-version: 24.21.0'
+      'node-version: 24.24.0'
     );
     expect(promotion).toContain('for iteration in $(seq 1 10); do');
     expect(promotion).toContain('stack: [1, 2, 3]');

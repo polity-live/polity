@@ -331,7 +331,7 @@ async function createFixtures(tx: Transaction, runId: string, userId: string) {
     ) values (
       ${randomUUID()}, ${climateCouncilGroupId}, ${mobilityForumGroupId},
       ${mobilityForumGroupId}, ${mobilityForumGroupId}, 1,
-      ${tx.array([climateCouncilGroupId, mobilityForumGroupId])}::uuid[],
+      ${[climateCouncilGroupId, mobilityForumGroupId]}::uuid[],
       'active', ${hierarchyConnectionId}
     )
   `;
@@ -655,7 +655,7 @@ async function assertFixtureIntegrity(tx: Transaction, run: RunRow) {
     select alias
     from app_tutorial_entity
     where run_id = ${run.id}
-      and alias = any(${tx.array(requiredAliases)}::text[])
+      and alias = any(${requiredAliases}::text[])
   `;
   if (aliases.length !== requiredAliases.length) {
     throw new Error('Tutorial sandbox cannot be repaired; restart required');
@@ -1226,7 +1226,7 @@ async function applyEffect(
         base_group_id, depth, path_group_ids, status, connection_id
       ) values (
         ${randomUUID()}, ${councilId}, ${initiativeId}, ${initiativeId},
-        ${initiativeId}, 1, ${tx.array([councilId, initiativeId])}::uuid[],
+        ${initiativeId}, 1, ${[councilId, initiativeId]}::uuid[],
         'active', ${connectionId}
       )
       on conflict (

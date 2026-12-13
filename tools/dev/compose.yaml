@@ -10,6 +10,7 @@ services:
       ZERO_UPSTREAM_DB: ${POLITY_LOCAL_ZERO_DATABASE}
       ZERO_CVR_DB: ${POLITY_LOCAL_ZERO_DATABASE}
       ZERO_CHANGE_DB: ${POLITY_LOCAL_ZERO_DATABASE}
+      ZERO_UPSTREAM_PG_HIGH_AVAILABILITY_REPLICATION: 'false'
       ZERO_QUERY_URL: http://host.docker.internal:3000/api/query
       ZERO_MUTATE_URL: http://host.docker.internal:3000/api/mutate
       ZERO_REPLICA_FILE: /data/replica.db

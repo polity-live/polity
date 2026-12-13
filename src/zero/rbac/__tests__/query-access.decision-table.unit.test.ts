@@ -95,7 +95,7 @@ describe('query access authentication decision table', () => {
     const ast = (denyAllRows(zql.event) as any).ast;
     expect(ast.where).toEqual({
       type: 'and',
-      conditions: [
+      conditions: expect.arrayContaining([
         {
           type: 'simple',
           left: { type: 'column', name: 'id' },
@@ -108,8 +108,9 @@ describe('query access authentication decision table', () => {
           op: '!=',
           right: { type: 'literal', value: nilID },
         },
-      ],
+      ]),
     });
+    expect(ast.where.conditions).toHaveLength(2);
   });
 
   it('classifies viewer identities and basic requested-user constraints', () => {

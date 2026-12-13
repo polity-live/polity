@@ -45,8 +45,8 @@ export function normalizeCleanupResources(options: CleanupOptions): CleanupResou
 export async function cleanupE2ERows(options: CleanupOptions) {
   const sql = db();
   const { actorIds, resourceIds } = normalizeCleanupResources(options);
-  const actors = sql.array(actorIds);
-  const resources = sql.array(resourceIds);
+  const actors = actorIds;
+  const resources = resourceIds;
 
   await runCleanupStep(
     'notifications',

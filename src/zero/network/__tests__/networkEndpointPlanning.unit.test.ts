@@ -7,6 +7,7 @@ import {
   OUTSIDER,
 } from '../../../../tools/e2e/zero-performance/catalog';
 import { queryAST } from '../../../../tools/e2e/zero-performance/oracle';
+import { canonicalQueryAst } from '../../__tests__/query-ast';
 import { applyGroupQueryAccess } from '../../rbac/query-access';
 import { zql } from '../../schema';
 
@@ -171,7 +172,9 @@ describe('indexed network endpoint selection', () => {
                 )
               );
         expect(joins).toBe(name === 'groupConnectionsByPair' ? 8 : 4);
-        expect(canonical(actual)).toEqual(canonical(queryAST(expected).where));
+        expect(canonicalQueryAst(canonical(actual))).toEqual(
+          canonicalQueryAst(canonical(queryAST(expected).where))
+        );
       }
     );
   }
@@ -250,7 +253,9 @@ describe('indexed network endpoint selection', () => {
         );
         if (name !== 'groupConnectionRequestsByGroup')
           expected = permission(expected, [first, second]);
-        expect(canonical(normalized)).toEqual(canonical(queryAST(expected).where));
+        expect(canonicalQueryAst(canonical(normalized))).toEqual(
+          canonicalQueryAst(canonical(queryAST(expected).where))
+        );
 
         // Exhaustive nullable endpoint combinations under those FKs, including
         // two matches, no match and selection of a nonexistent group.

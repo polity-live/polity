@@ -11,11 +11,30 @@ import {
   applyGroupQueryAccess,
 } from '../../rbac/query-access';
 import { queryAST } from '../../../../tools/e2e/zero-performance/oracle';
+import { canonicalQueryAst } from '../../__tests__/query-ast';
 import {
   amendmentChatAccess,
   projectConversationAccess,
   studioChatAccess,
 } from '../../project-chat/access';
+
+function expectConditions(actual: unknown[], expected: unknown[]) {
+  expect(canonicalQueryAst({ type: 'and', conditions: actual })).toEqual(
+    canonicalQueryAst({ type: 'and', conditions: expected })
+  );
+}
+
+function withoutIdentity(conditions: any[], id: string) {
+  const index = conditions.findIndex(
+    condition =>
+      condition.type === 'simple' &&
+      condition.left.name === 'id' &&
+      condition.op === '=' &&
+      condition.right.value === id
+  );
+  expect(index).toBeGreaterThanOrEqual(0);
+  return conditions.filter((_, position) => position !== index);
+}
 
 it.each(['owner', 'outsider', 'anon', undefined])(
   'resolves presentation access through its exact event without dropping predicates for %s',
@@ -32,14 +51,8 @@ it.each(['owner', 'outsider', 'anon', undefined])(
     expect(parent.flip).toBe(true);
     expect(parent.related.correlation).toEqual({ parentField: ['event_id'], childField: ['id'] });
     const conditions = parent.related.subquery.where.conditions;
-    expect(conditions[0]).toMatchObject({
-      type: 'simple',
-      left: { name: 'id' },
-      op: '=',
-      right: { value: eventId },
-    });
     const original = queryAST(applyEventQueryAccess(zql.event, userID)).where;
-    expect(conditions.slice(1)).toEqual(original.conditions);
+    expectConditions(withoutIdentity(conditions, eventId), original.conditions);
   }
 );
 
@@ -73,15 +86,10 @@ it.each(['owner', 'outsider', 'anon', undefined])(
         parentField: ['project_id'],
         childField: ['id'],
       });
-      expect(parent.related.subquery.where.conditions[0]).toMatchObject({
-        type: 'simple',
-        left: { name: 'id' },
-        op: '=',
-        right: { value: projectId },
-      });
       // Retain the full event audience/manager predicate and every legacy
       // owner, collaborator and group-right branch after the identity bound.
-      expect(parent.related.subquery.where.conditions.slice(1)).toEqual(
+      expectConditions(
+        withoutIdentity(parent.related.subquery.where.conditions, projectId),
         queryAST(
           studioProjectCollaborativeAccess(
             zql.studio_project.where('document_schema_version', 6),
@@ -152,7 +160,8 @@ it.each(['owner', 'outsider'])(
     ] as const) {
       const ast = queryAST(access(zql.studio_project.where('id', 'selected-project'), actor));
       const conditions = ast.where.conditions;
-      const event = conditions.find((condition: any) => condition.type === 'or').conditions[0];
+      const branches = conditions.find((condition: any) => condition.type === 'or').conditions;
+      const event = branches.find((condition: any) => condition.type === 'correlatedSubquery');
       expect(event.type).toBe('correlatedSubquery');
       expect(event.related.subquery.table).toBe('event');
       expect(event.flip).toBe(false);
@@ -166,17 +175,30 @@ it.each(['owner', 'outsider'])(
         };
         visit(ast.where);
         expect(rootEventParents).toHaveLength(1);
-        const nonEvent = conditions.find((condition: any) => condition.type === 'or').conditions[1];
-        expect(nonEvent.conditions[0]).toMatchObject({
+        const nonEvent = branches.find((condition: any) => condition.type === 'and');
+        expect(nonEvent.conditions).toContainEqual({
           type: 'simple',
-          left: { name: 'event_id' },
+          left: { type: 'column', name: 'event_id' },
           op: 'IS',
-          right: { value: null },
+          right: { type: 'literal', value: null },
         });
         const collaborative = queryAST(studioProjectCollaborativeAccess(zql.studio_project, actor));
-        expect(nonEvent.conditions[1].conditions.slice(2)).toEqual(
-          collaborative.where.conditions[1].conditions[1].conditions
+        const rights = (branch: any) =>
+          branch.conditions.find((condition: any) => condition.type === 'or').conditions;
+        expect(collaborative.where.type).toBe('or');
+        const collaborativeBranches = collaborative.where.conditions;
+        const collaborativeRights = rights(
+          collaborativeBranches.find((condition: any) => condition.type === 'and')
         );
+        expectConditions(rights(nonEvent), [
+          ...collaborativeRights,
+          ...['public', 'authenticated'].map(value => ({
+            type: 'simple',
+            left: { type: 'column', name: 'visibility' },
+            op: '=',
+            right: { type: 'literal', value },
+          })),
+        ]);
       }
     }
   }
@@ -231,15 +253,10 @@ it.each(['owner', 'outsider', 'anon'])(
     );
     expect(parent.flip).toBe(true);
     const conditions = parent.related.subquery.where.conditions;
-    expect(conditions[0]).toMatchObject({
-      type: 'simple',
-      left: { name: 'id' },
-      op: '=',
-      right: { value: projectId },
-    });
     // Identity bounds the existing foreign-key relation; audience, membership,
     // collaborator and Event manager predicates remain exactly intact.
-    expect(conditions.slice(1)).toEqual(
+    expectConditions(
+      withoutIdentity(conditions, projectId),
       queryAST(
         studioProjectCollaborativeAccess(
           zql.studio_project.where('document_schema_version', 6),
@@ -317,16 +334,12 @@ it.each(['owner', 'outsider', 'anon', undefined])(
       const oldParent = previous.where.conditions.find(isProject);
       expect(parent.flip).toBe(true);
       expect(parent.related.correlation).toEqual(oldParent.related.correlation);
-      expect(parent.related.subquery.where.conditions[0]).toMatchObject({
-        type: 'simple',
-        left: { name: 'id' },
-        op: '=',
-        right: { value: projectId },
-      });
-      expect(parent.related.subquery.where.conditions.slice(1)).toEqual(
+      expectConditions(
+        withoutIdentity(parent.related.subquery.where.conditions, projectId),
         oldParent.related.subquery.where.conditions
       );
-      expect(ast.where.conditions.filter((condition: any) => !isProject(condition))).toEqual(
+      expectConditions(
+        ast.where.conditions.filter((condition: any) => !isProject(condition)),
         previous.where.conditions.filter((condition: any) => !isProject(condition))
       );
     }

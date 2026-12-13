@@ -135,7 +135,7 @@ export function useUserProfileForm({
   const [formData, setFormData] = useState<UserProfileFormData>(createInitialUserProfileFormData);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const initializedRef = useRef<string | null>(null);
+  const editedFields = useRef(new Set<keyof UserProfileFormData>());
   const hashtagsInitializedRef = useRef<string | null>(null);
   const formEntityIdRef = useRef(userId);
 
@@ -143,17 +143,17 @@ export function useUserProfileForm({
     if (formEntityIdRef.current === userId) return;
 
     formEntityIdRef.current = userId;
-    initializedRef.current = null;
+    editedFields.current.clear();
     hashtagsInitializedRef.current = null;
     setFormData(createInitialUserProfileFormData());
   }, [userId]);
 
-  // Initialize form data only once when user data first loads
+  // Zero can return an older cached row first. Refresh untouched fields as the
+  // current row arrives, preserving the user's edits.
   useEffect(() => {
-    if (user && user.id === userId && initializedRef.current !== userId) {
-      initializedRef.current = userId;
+    if (user && user.id === userId) {
       const aboutContent = toRichTextValue(user.about ?? '');
-      setFormData({
+      const syncedFields = {
         firstName: user.first_name || '',
         lastName: user.last_name || '',
         gender:
@@ -189,8 +189,15 @@ export function useUserProfileForm({
         avatar: user.avatar || '',
         videoURL: user.video_url || '',
         visibility: (user.visibility as Visibility) ?? 'public',
-        hashtags: [],
-      });
+      };
+      setFormData(previous => ({
+        ...previous,
+        ...Object.fromEntries(
+          Object.entries(syncedFields).filter(
+            ([field]) => !editedFields.current.has(field as keyof UserProfileFormData)
+          )
+        ),
+      }));
     }
   }, [user, userId]);
 
@@ -206,10 +213,13 @@ export function useUserProfileForm({
     field: K,
     value: UserProfileFormData[K]
   ) => {
+    editedFields.current.add(field);
     setFormData(prev => ({ ...prev, [field]: value }));
   };
 
   const updateAboutContent = (value: Value) => {
+    editedFields.current.add('about');
+    editedFields.current.add('aboutContent');
     setFormData(prev => ({
       ...prev,
       about: richTextToPlainText(value),

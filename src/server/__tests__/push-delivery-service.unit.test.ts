@@ -1,5 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import webpush from 'web-push';
+import * as webpush from 'web-push';
+
+vi.mock('web-push', () => ({
+  sendNotification: vi.fn(),
+  setVapidDetails: vi.fn(),
+}));
 
 import {
   authorizePushDelivery,
@@ -269,7 +274,8 @@ describe('push delivery policy', () => {
           email: 'mailto:test@example.test',
         })
       ).toThrow('Missing VAPID configuration');
-      const vapidSpy = vi.spyOn(webpush, 'setVapidDetails').mockImplementation(() => undefined);
+      const vapidSpy = vi.mocked(webpush.setVapidDetails);
+      vapidSpy.mockClear();
       pushDeliveryContracts.initVapid({
         enabled: true,
         publicKey: 'public',

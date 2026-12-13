@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { canonicalQueryAst } from '../../__tests__/query-ast';
 
 const { checkPermissionMock } = vi.hoisted(() => ({
   checkPermissionMock: vi.fn(),
@@ -57,7 +58,7 @@ function expectQueryWhere(
 ) {
   const ast = queryAst(tx, callIndex);
   expect(ast.table).toBe(table);
-  expect(ast.where).toEqual(whereAst(conditions));
+  expect(canonicalQueryAst(ast.where)).toEqual(canonicalQueryAst(whereAst(conditions)));
 }
 
 function expectAmendmentQuery(

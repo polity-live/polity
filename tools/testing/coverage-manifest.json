@@ -1835,7 +1835,7 @@
       "suggestedTestRefs": []
     },
     {
-      "path": "patches/@rocicorp__zero-virtual@0.6.4.patch",
+      "path": "patches/@rocicorp__zero-virtual@0.7.0.patch",
       "domain": "platform",
       "owner": "polity/platform",
       "kind": "asset",
@@ -1845,7 +1845,17 @@
       "suggestedTestRefs": []
     },
     {
-      "path": "patches/@rocicorp__zero@1.10.0.patch",
+      "path": "patches/@rocicorp__zero@1.13.0.patch",
+      "domain": "platform",
+      "owner": "polity/platform",
+      "kind": "asset",
+      "verification": "static-contract",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
+      "path": "patches/postgres@3.4.7.patch",
       "domain": "platform",
       "owner": "polity/platform",
       "kind": "asset",
@@ -119381,6 +119391,16 @@
     },
     {
       "path": "src/zero/__tests__/primaryMediaSchemas.unit.test.ts",
+      "domain": "zero:__tests__",
+      "owner": "polity/zero:__tests__",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
+      "path": "src/zero/__tests__/query-ast.ts",
       "domain": "zero:__tests__",
       "owner": "polity/zero:__tests__",
       "kind": "test-infrastructure",

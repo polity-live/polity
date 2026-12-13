@@ -15,7 +15,11 @@ export function withZeroTransaction<T>(
 
 interface ZeroMutatorRequest<TArgs> {
   readonly mutator: {
-    readonly fn: (options: { tx: ZeroTransaction; ctx: ZeroContext; args: TArgs }) => Promise<void>;
+    readonly fn: (options: {
+      tx: ZeroTransaction;
+      ctx: ZeroContext;
+      args: TArgs;
+    }) => Promise<unknown>;
   };
   readonly args: TArgs;
 }

@@ -27,7 +27,7 @@ if (process.env.E2E_REUSE_SERVER === '1') {
 }
 
 if (process.env.E2E_REUSE_SERVER !== '1' && process.env.E2E_SKIP_DB_RESET !== '1') {
-  const resetArgs = [supabaseCli, 'db', 'reset', '--local'];
+  const resetArgs = [supabaseCli, 'db', 'reset'];
   if (process.env.E2E_WITH_SEED !== '1') resetArgs.push('--no-seed');
   run(node, resetArgs, 'Resetting the E2E database');
 }

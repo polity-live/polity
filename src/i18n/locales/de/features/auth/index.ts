@@ -317,6 +317,8 @@ export const authTranslations = {
       'Dein Konto konnte nicht initialisiert werden. Bitte kontaktiere den Support.',
     magicLinkFailed: 'Magic-Link konnte nicht gesendet werden',
     googleSignInFailed: 'Die Google-Anmeldung konnte nicht gestartet werden.',
+    googleUnavailableLocally:
+      'Die Google-Anmeldung ist für diese lokale Umgebung nicht eingerichtet. Du kannst dich per E-Mail anmelden.',
     unexpectedError: 'Ein unerwarteter Fehler ist aufgetreten',
     fillBothFields: 'Bitte fülle beide Felder aus',
     nameTooShort: 'Name muss mindestens 2 Zeichen lang sein',

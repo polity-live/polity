@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { canonicalQueryAst } from '../../__tests__/query-ast';
 
 import { assertCanViewAmendment, type ViewableAmendment } from '../amendment-access';
 
@@ -28,14 +29,15 @@ function expectQuery(
     op: operator,
   }));
 
-  expect(query?.ast).toEqual({
+  const expected = {
     table,
     where:
       whereConditions.length === 1
         ? whereConditions[0]
         : { type: 'and', conditions: whereConditions },
     limit: 1,
-  });
+  };
+  expect(canonicalQueryAst(query?.ast)).toEqual(canonicalQueryAst(expected));
 }
 
 const privateAmendment: ViewableAmendment = {

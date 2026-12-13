@@ -115,7 +115,7 @@ describe('PQL lexer and scalar contracts', () => {
   });
 
   it('decodes strings and maps all operator spellings', () => {
-    expect(decodeQuotedString('"hello\\\"world"')).toBe('hello"world');
+    expect(decodeQuotedString('"hello\\"world"')).toBe('hello"world');
     expect(decodeQuotedString("'hello\\'world'")).toBe("hello'world");
     expect(decodeQuotedString('"open')).toBe('open');
     const pairs: [string, PqlOperator | null][] = [

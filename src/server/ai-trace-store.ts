@@ -1,7 +1,7 @@
-import type { JSONValue } from 'postgres';
 import { studioSql } from './studio/db';
 import type { AiTrace, AiTraceOperation } from '@/lib/ai/trace';
 
+type JSONValue = Parameters<ReturnType<typeof studioSql>['json']>[0];
 const json = (value: unknown) => studioSql().json((value ?? null) as JSONValue);
 
 export async function insertAiTrace(value: {

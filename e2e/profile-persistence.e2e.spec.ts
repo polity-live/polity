@@ -29,8 +29,10 @@ test('persists profile edits across desktop and mobile reloads @pr @mobile @agen
       })
       .toBe(editedName);
 
+    await expect(page).toHaveURL(url => url.pathname === `/user/${e2eUser.id}`);
     await page.goto(`/user/${e2eUser.id}/settings?tab=basic-info`);
     await page.reload();
+    await waitForAppReady(page);
     await expect(page.locator('#firstName')).toHaveValue(editedName);
   } finally {
     await sql`

@@ -1,0 +1,162 @@
+diff --git a/cf/src/connection.js b/cf/src/connection.js
+index 203af80d072552c32d5f748b8245c0052e2998bc..2adb6a68834a12b6847ff6b224ed1afd71f6680a 100644
+--- a/cf/src/connection.js
++++ b/cf/src/connection.js
+@@ -157,6 +157,9 @@ function Connection(options, queues = {}, { onopen = noop, onend = noop, onclose
+     if (terminated)
+       return queryError(q, Errors.connection('CONNECTION_DESTROYED', options))
+ 
++    if (socket === null)
++      return queryError(q, Errors.connection('CONNECTION_CLOSED', options, socket))
++
+     if (q.cancelled)
+       return
+ 
+@@ -418,6 +421,7 @@ function Connection(options, queues = {}, { onopen = noop, onend = noop, onclose
+       error(Errors.connection('CONNECTION_DESTROYED', options))
+ 
+     clearImmediate(nextWriteTimer)
++    chunk = nextWriteTimer = null
+     if (socket) {
+       socket.removeListener('data', data)
+       socket.removeListener('connect', connected)
+@@ -431,6 +435,7 @@ function Connection(options, queues = {}, { onopen = noop, onend = noop, onclose
+     remaining = 0
+     incomings = null
+     clearImmediate(nextWriteTimer)
++    chunk = nextWriteTimer = null
+     socket.removeListener('data', data)
+     socket.removeListener('connect', connected)
+     idleTimer.cancel()
+@@ -541,7 +546,10 @@ function Connection(options, queues = {}, { onopen = noop, onend = noop, onclose
+ 
+       if (needsTypes) {
+         initial.reserve && (initial = null)
+-        return fetchArrayTypes()
++        // Fire-and-forget: the caller discards this promise, so a connection
++        // terminated mid-fetch would otherwise be an unhandled rejection. The
++        // pending query is rejected separately via errored().
++        return fetchArrayTypes().catch(() => {})
+       }
+ 
+       initial && !initial.reserve && execute(initial)
+@@ -892,6 +900,11 @@ function Connection(options, queues = {}, { onopen = noop, onend = noop, onclose
+   function CopyDone() {
+     stream && stream.push(null)
+     stream = null
++    // CopyData pauses the socket when the stream buffer is full. If CopyDone
++    // arrives in the same chunk, read() (which resumes the socket) is never
++    // called again after push(null), leaving the connection hung.
++    // https://github.com/porsager/postgres/issues/499 (fix: PR #1016)
++    socket.isPaused() && socket.resume()
+   }
+ 
+   function NoticeResponse(x) {
+diff --git a/cjs/src/connection.js b/cjs/src/connection.js
+index 589d36382ca943c90679dbe22aaff06d252f6532..61c27b3e60e6a6f524cb012f1794da4856b8cbc2 100644
+--- a/cjs/src/connection.js
++++ b/cjs/src/connection.js
+@@ -155,6 +155,9 @@ function Connection(options, queues = {}, { onopen = noop, onend = noop, onclose
+     if (terminated)
+       return queryError(q, Errors.connection('CONNECTION_DESTROYED', options))
+ 
++    if (socket === null)
++      return queryError(q, Errors.connection('CONNECTION_CLOSED', options, socket))
++
+     if (q.cancelled)
+       return
+ 
+@@ -416,6 +419,7 @@ function Connection(options, queues = {}, { onopen = noop, onend = noop, onclose
+       error(Errors.connection('CONNECTION_DESTROYED', options))
+ 
+     clearImmediate(nextWriteTimer)
++    chunk = nextWriteTimer = null
+     if (socket) {
+       socket.removeListener('data', data)
+       socket.removeListener('connect', connected)
+@@ -429,6 +433,7 @@ function Connection(options, queues = {}, { onopen = noop, onend = noop, onclose
+     remaining = 0
+     incomings = null
+     clearImmediate(nextWriteTimer)
++    chunk = nextWriteTimer = null
+     socket.removeListener('data', data)
+     socket.removeListener('connect', connected)
+     idleTimer.cancel()
+@@ -539,7 +544,10 @@ function Connection(options, queues = {}, { onopen = noop, onend = noop, onclose
+ 
+       if (needsTypes) {
+         initial.reserve && (initial = null)
+-        return fetchArrayTypes()
++        // Fire-and-forget: the caller discards this promise, so a connection
++        // terminated mid-fetch would otherwise be an unhandled rejection. The
++        // pending query is rejected separately via errored().
++        return fetchArrayTypes().catch(() => {})
+       }
+ 
+       initial && !initial.reserve && execute(initial)
+@@ -890,6 +898,11 @@ function Connection(options, queues = {}, { onopen = noop, onend = noop, onclose
+   function CopyDone() {
+     stream && stream.push(null)
+     stream = null
++    // CopyData pauses the socket when the stream buffer is full. If CopyDone
++    // arrives in the same chunk, read() (which resumes the socket) is never
++    // called again after push(null), leaving the connection hung.
++    // https://github.com/porsager/postgres/issues/499 (fix: PR #1016)
++    socket.isPaused() && socket.resume()
+   }
+ 
+   function NoticeResponse(x) {
+diff --git a/src/connection.js b/src/connection.js
+index c3f554aada71a79dc3c3cb489b722e9cf53961f3..b16d6256e66f2661abce611bee086e7c5ffbf024 100644
+--- a/src/connection.js
++++ b/src/connection.js
+@@ -155,6 +155,9 @@ function Connection(options, queues = {}, { onopen = noop, onend = noop, onclose
+     if (terminated)
+       return queryError(q, Errors.connection('CONNECTION_DESTROYED', options))
+ 
++    if (socket === null)
++      return queryError(q, Errors.connection('CONNECTION_CLOSED', options, socket))
++
+     if (q.cancelled)
+       return
+ 
+@@ -416,6 +419,7 @@ function Connection(options, queues = {}, { onopen = noop, onend = noop, onclose
+       error(Errors.connection('CONNECTION_DESTROYED', options))
+ 
+     clearImmediate(nextWriteTimer)
++    chunk = nextWriteTimer = null
+     if (socket) {
+       socket.removeListener('data', data)
+       socket.removeListener('connect', connected)
+@@ -429,6 +433,7 @@ function Connection(options, queues = {}, { onopen = noop, onend = noop, onclose
+     remaining = 0
+     incomings = null
+     clearImmediate(nextWriteTimer)
++    chunk = nextWriteTimer = null
+     socket.removeListener('data', data)
+     socket.removeListener('connect', connected)
+     idleTimer.cancel()
+@@ -539,7 +544,10 @@ function Connection(options, queues = {}, { onopen = noop, onend = noop, onclose
+ 
+       if (needsTypes) {
+         initial.reserve && (initial = null)
+-        return fetchArrayTypes()
++        // Fire-and-forget: the caller discards this promise, so a connection
++        // terminated mid-fetch would otherwise be an unhandled rejection. The
++        // pending query is rejected separately via errored().
++        return fetchArrayTypes().catch(() => {})
+       }
+ 
+       initial && !initial.reserve && execute(initial)
+@@ -890,6 +898,11 @@ function Connection(options, queues = {}, { onopen = noop, onend = noop, onclose
+   function CopyDone() {
+     stream && stream.push(null)
+     stream = null
++    // CopyData pauses the socket when the stream buffer is full. If CopyDone
++    // arrives in the same chunk, read() (which resumes the socket) is never
++    // called again after push(null), leaving the connection hung.
++    // https://github.com/porsager/postgres/issues/499 (fix: PR #1016)
++    socket.isPaused() && socket.resume()
+   }
+ 
+   function NoticeResponse(x) {

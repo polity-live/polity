@@ -42,7 +42,7 @@ owned by Supabase's other roles retain their platform contracts.
 | Table additions to an existing legacy `zero` publication          | `98_publications.sql`                           | Idempotent manual SQL; runtime-owned publications are not created or copied          |
 | Nine required Event Studio templates                              | `99_event_templates.sql`                        | Manual INSERT/ON CONFLICT statements; these rows are required before creating events |
 | Studio document-version comment                                   | `36_communication_studio.sql`                   | Manual COMMENT statement                                                             |
-| Storage buckets, size limits and MIME types                       | `config.toml`                                   | `supabase seed buckets --local` / `--linked`                                         |
+| Storage buckets, size limits and MIME types                       | `config.toml`                                   | `supabase seed buckets` / `supabase seed buckets --remote`                           |
 
 Own triggers on `auth.users` and own RLS policies on `storage.objects` and
 `realtime.messages` **are** captured in this baseline. Other potential migra gaps
@@ -59,7 +59,8 @@ match. Do not copy or remove them as application SQL.
 
 ## Generate and validate migrations
 
-Use the pinned CLI (2.115.0 for this baseline) and explicitly select `--use-migra`.
+Use the pinned Supabase CLI version from `package.json` and explicitly select
+`--use-migra` when that option is supported by the installed CLI.
 Do not generate an initial migration from a database containing live application
 data, Zero runtime schemas, publications or replication slots.
 
@@ -71,20 +72,24 @@ data, Zero runtime schemas, publications or replication slots.
    inputs. Diff the empty migration history against that reference database:
 
    ```powershell
-   pnpm exec supabase db diff --db-url '<reference-db-url>?sslmode=disable' --schema 'public,ai_diagnostics,group_invitations,auth,storage,realtime' --use-migra -f initial
+
    ```
 
+pnpm exec supabase db diff --remote='<reference-db-url>?sslmode=disable' --schema 'public,ai_diagnostics,group_invitations,auth,storage,realtime' --use-migra -f initial
+
+```
+
 4. Add the manual supplement at the immediately following timestamp. Copy the
-   canonical operational sources verbatim and include the omitted COMMENT.
-   `baseline.static-contract.test.ts` checks that these copies remain in sync.
+canonical operational sources verbatim and include the omitted COMMENT.
+`baseline.static-contract.test.ts` checks that these copies remain in sync.
 5. Preserve generator output. If a correction is necessary, enclose every changed
-   block in `MANUAL_EDIT_BEGIN: <reason>` / `MANUAL_EDIT_END`. Mark every manual
-   supplement with `MANUAL_SQL: <source and reason>`. Search these exact markers
-   with Ctrl+F. This initial baseline required no generator corrections.
+block in `MANUAL_EDIT_BEGIN: <reason>` / `MANUAL_EDIT_END`. Mark every manual
+supplement with `MANUAL_SQL: <source and reason>`. Search these exact markers
+with Ctrl+F. This initial baseline required no generator corrections.
 6. Rebuild a second disposable database from exactly the two migration files,
-   provision its buckets, and run database coverage, pgTAP and integration tests.
-   Compare its catalog with the reference and verify an empty structural diff.
-   Check ACLs, cron jobs, publication membership and required data separately.
+provision its buckets, and run database coverage, pgTAP and integration tests.
+Compare its catalog with the reference and verify an empty structural diff.
+Check ACLs, cron jobs, publication membership and required data separately.
 
 ## Apply this destructive baseline
 
@@ -92,30 +97,31 @@ This baseline is for an explicitly authorized full data restart. It is not an
 incremental migration that can be pushed over the previous application tables.
 
 - Stop local writers and Zero, reset locally, provision buckets, apply the
-  configured local seeds and restart Zero with a fresh replica.
+configured local seeds and restart Zero with a fresh replica.
 - For the linked production project, pause writers, remove uploads through the
-  Storage API (not SQL, which leaves physical files behind), and hard-delete Auth
-  accounts through the Admin API before resetting application objects.
+Storage API (not SQL, which leaves physical files behind), and hard-delete Auth
+accounts through the Admin API before resetting application objects.
 - If legacy Auth deletion callbacks fail against the old application data, keep
-  registrations and writers paused, rebuild the baseline first, then verify and
-  clean up any remaining Auth accounts through the Admin API. The tested remote
-  reset cleared the previous Auth rows; a subsequent real Admin API create/profile/
-  delete probe verified the new lifecycle without sending email.
+registrations and writers paused, rebuild the baseline first, then verify and
+clean up any remaining Auth accounts through the Admin API. The tested remote
+reset cleared the previous Auth rows; a subsequent real Admin API create/profile/
+delete probe verified the new lifecycle without sending email.
 - Preserve Supabase system structures, project settings and Vault secrets. Check
-  the linked project identity before running `supabase db reset --linked --no-seed`.
-- Provision buckets with `supabase seed buckets --linked` and apply **only**
-  `seed.production.sql`; never run the configured local seed list remotely.
+the remote project identity before running `supabase db reset --no-seed --remote`.
+- Provision buckets with `supabase seed buckets --yes --remote` and apply **only**
+`seed.production.sql`; never run the configured local seed list remotely.
 - Reinitialize Zero replication and its persistent replica, restart services, and
-  verify the two applied migration versions, catalog parity and service health.
+verify the two applied migration versions, catalog parity and service health.
 
 The current linked project is on Supabase Free, whose maximum upload size is
 50 MiB. The global Storage setting, private Studio bucket and Studio upload
 validation use 50 MiB in both local and remote environments, with the canonical
-MIME types. Provision this configuration with `supabase seed buckets --local`
-and `supabase seed buckets --linked`; no SQL migration or paid upgrade is needed.
+MIME types. Provision this configuration with `supabase seed buckets` locally
+and `supabase seed buckets --yes --remote`; no SQL migration or paid upgrade is needed.
 The asset metadata constraint retains its 100 MiB integrity ceiling; actual uploads
 are restricted to 50 MiB by Storage and command validation.
 See [Supabase file limits](https://supabase.com/docs/guides/storage/uploads/file-limits).
 
 See the [Supabase declarative schema guide](https://supabase.com/docs/guides/local-development/declarative-database-schemas)
 and [CLI diff reference](https://supabase.com/docs/reference/cli/supabase-db-diff).
+```

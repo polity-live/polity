@@ -471,9 +471,9 @@ describe('Zero performance gate', () => {
       ['/usr/local/bin/node', 'linux', '/usr/local/lib/node_modules/corepack/dist/pnpm.js'],
       ['/tools/node/node', 'linux', '/tools/node/node_modules/corepack/dist/pnpm.js'],
       [
-        '/opt/hostedtoolcache/node/24.21.0/x64/bin/node',
+        '/opt/hostedtoolcache/node/24.24.0/x64/bin/node',
         'linux',
-        '/opt/hostedtoolcache/node/24.21.0/x64/lib/node_modules/corepack/dist/pnpm.js',
+        '/opt/hostedtoolcache/node/24.24.0/x64/lib/node_modules/corepack/dist/pnpm.js',
       ],
     ] as const) {
       expect(

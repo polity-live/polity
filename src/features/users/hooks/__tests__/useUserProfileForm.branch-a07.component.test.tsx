@@ -172,6 +172,26 @@ describe('useUserProfileForm branch campaign A07', () => {
     expect(result.current.isSubmitting).toBe(false);
   });
 
+  it('refreshes untouched fields from Zero while preserving a draft', () => {
+    const user = (first_name: string, last_name = 'Initial') =>
+      ({ id: 'user-1', first_name, last_name }) as never;
+    const view = renderHook(
+      ({ profile }) => useUserProfileForm({ userId: 'user-1', user: profile }),
+      {
+        initialProps: { profile: user('Cached') },
+      }
+    );
+
+    expect(view.result.current.formData.firstName).toBe('Cached');
+    view.rerender({ profile: user('Synced') });
+    expect(view.result.current.formData.firstName).toBe('Synced');
+
+    act(() => view.result.current.updateField('firstName', 'Draft'));
+    view.rerender({ profile: user('Remote edit', 'Remote surname') });
+    expect(view.result.current.formData.firstName).toBe('Draft');
+    expect(view.result.current.formData.lastName).toBe('Remote surname');
+  });
+
   it('resets and hydrates profile fields and hashtags when the user id changes', async () => {
     mocks.userHashtags = [
       { id: 'first-junction', hashtag_id: 'first-tag', hashtag: { id: 'first-tag', tag: 'first' } },

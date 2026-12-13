@@ -265,12 +265,12 @@ describe('network query access semantics with real Zero predicates', () => {
           `${name}_id` === accessField ? [request[accessField]] : []
         );
       }
-      expect(ast.related?.map(related => related.subquery.alias)).toEqual([
+      expect(ast.related?.map(related => related.subquery.alias).sort()).toEqual([
+        'active_connection',
+        'grant_requests',
         'group_a',
         'group_b',
         'initiator_group',
-        'active_connection',
-        'grant_requests',
         'membership_rule_requests',
       ]);
       data.group_membership[0].status = 'revoked';

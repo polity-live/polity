@@ -23,12 +23,12 @@ jobs:
       - uses: ./.github/actions/setup-project
       - uses: supabase/setup-cli@v3.0.1
         with:
-          version: 2.115.0
+          version: 3.6.0
       - run: pnpm exec playwright install --with-deps chromium
       - name: Build and provision the promotion stack
         run: |
           supabase start
-          supabase db reset --local --no-seed
+          supabase db reset --no-seed
           eval "$(supabase status -o env)"
           {
             echo "VITE_SUPABASE_URL=$API_URL"
@@ -110,12 +110,12 @@ jobs:
       - uses: ./.github/actions/setup-project
       - uses: supabase/setup-cli@v3.0.1
         with:
-          version: 2.115.0
+          version: 3.6.0
       - run: pnpm exec playwright install --with-deps chromium
       - name: Build and provision a fresh stack
         run: |
           supabase start
-          supabase db reset --local --no-seed
+          supabase db reset --no-seed
           eval "$(supabase status -o env)"
           {
             echo "VITE_SUPABASE_URL=$API_URL"

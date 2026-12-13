@@ -1,15 +1,38 @@
-# Keep local commit checks aligned with the project's supported runtime.
-if ! command -v node >/dev/null 2>&1; then
-  echo "Node.js 24.x is required. Install and activate it before committing."
+# Use the same toolchain as CI, even when Git inherits a different Node from the editor.
+node_version="$(tr -d '\r\n' < .nvmrc)"
+if [ -z "$node_version" ] || ! command -v node >/dev/null 2>&1; then
+  printf 'Activate the Node.js version from .nvmrc before committing.\n' >&2
   exit 1
 fi
 
-node_major="$(node -p "process.versions.node.split('.')[0]")"
-if [ "$node_major" != "24" ]; then
-  echo "Node.js 24.x is required; currently active: $(node --version)."
-  exit 1
+package_manager="$(node -p "require('./package.json').packageManager")"
+use_cached_tools=false
+if [ "$(node -p process.versions.node)" != "$node_version" ] ||
+  [ "$(pnpm --version 2>/dev/null || true)" != "${package_manager#pnpm@}" ]; then
+  use_cached_tools=true
+
+  # Let npm use the platform shell so Windows can run the package shims.
+  cached_tool() {
+    npm exec --offline --yes --package="node@$node_version" --package="$package_manager" -- "$@"
+  }
+
+  if ! command -v npm >/dev/null 2>&1 ||
+    [ "$(cached_tool node -p process.versions.node)" != "$node_version" ] ||
+    [ "$(cached_tool pnpm --version)" != "${package_manager#pnpm@}" ]; then
+    printf 'Activate Node.js %s and %s, or cache them first:\n' "$node_version" "$package_manager" >&2
+    printf '  npm exec --yes --package=node@%s --package=%s -- node --version\n' "$node_version" "$package_manager" >&2
+    exit 1
+  fi
 fi
 
-pnpm exec lint-staged --concurrent false --max-arg-length 6000 --no-hide-partially-staged &&
-pnpm run test:mutation-guards &&
-echo -e "\033[32m✓ All commit steps successful\033[0m"
+run_pnpm() {
+  if [ "$use_cached_tools" = true ]; then
+    cached_tool pnpm "$@"
+  else
+    pnpm "$@"
+  fi
+}
+
+run_pnpm exec lint-staged --concurrent false --max-arg-length 6000 --no-hide-partially-staged &&
+run_pnpm run test:mutation-guards &&
+printf '\033[32m✓ All commit steps successful\033[0m\n'

@@ -103,6 +103,7 @@ function localEnvironment() {
     ZERO_UPSTREAM_DB: s.DB_URL,
     ZERO_CVR_DB: s.DB_URL,
     ZERO_CHANGE_DB: s.DB_URL,
+    ZERO_UPSTREAM_PG_HIGH_AVAILABILITY_REPLICATION: 'false',
     STUDIO_DATABASE_URL: s.DB_URL,
     SUPABASE_URL: s.API_URL,
     SUPABASE_ANON_KEY: s.ANON_KEY,
@@ -125,6 +126,7 @@ function localEnvironment() {
     process.env.ZERO_UPSTREAM_DB = db.toString();
     process.env.ZERO_CVR_DB = db.toString();
     process.env.ZERO_CHANGE_DB = db.toString();
+    process.env.ZERO_UPSTREAM_PG_HIGH_AVAILABILITY_REPLICATION = 'false';
     process.env.STUDIO_DATABASE_URL = db.toString();
     process.env.ZERO_REPLICA_FILE = path.join(directory, `${process.env.ZERO_TEST_DATABASE}.db`);
   }
@@ -250,7 +252,7 @@ if (command === 'clone') {
     throw new Error('Stop dev:stack before resetting its local database');
   run([cli, 'start'], true);
   localEnvironment();
-  run([cli, 'db', 'reset', '--local', '--no-seed']);
+  run([cli, 'db', 'reset', '--no-seed']);
   run(['tools/zero/clean-dev-cache.mjs']);
 } else if (command === 'start') {
   const running = await control('status');
@@ -264,6 +266,7 @@ if (command === 'clone') {
   await assertPortsFree();
   run([cli, 'start'], true);
   localEnvironment();
+  run([...compose, 'build', 'zero'], false, 'docker');
   const log = openSync(path.join(directory, 'supervisor.log'), 'a');
   const child = spawn(process.execPath, [fileURLToPath(import.meta.url), 'supervise'], {
     cwd: root,

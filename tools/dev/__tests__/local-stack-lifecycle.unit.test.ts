@@ -131,9 +131,7 @@ it('resets only after validating the local database and loads runtime and inheri
   expect(process.env.FFMPEG_PATH).toBe('C:/fixture/ffmpeg.exe');
   expect(process.env.STUDIO_DATABASE_URL).toBe(local.DB_URL);
   expect(process.env.POLITY_LOCAL_ZERO_DATABASE).toContain('host.docker.internal:54322');
-  expect(io.run.mock.calls[2][1]).toEqual(
-    expect.arrayContaining(['db', 'reset', '--local', '--no-seed'])
-  );
+  expect(io.run.mock.calls[2][1]).toEqual(expect.arrayContaining(['db', 'reset', '--no-seed']));
   expect(io.run.mock.calls[3][1]).toEqual(['tools/zero/clean-dev-cache.mjs']);
 });
 it.each([
@@ -202,6 +200,11 @@ it('starts a hidden supervisor after checking ports and waits for every service 
     .mockResolvedValue({ ok: true, json: async () => ({ services: [{ ready: true }] }) });
   await command();
   expect(io.connect).toHaveBeenCalledTimes(4);
+  expect(io.run).toHaveBeenLastCalledWith(
+    'docker',
+    expect.arrayContaining(['build', 'zero']),
+    expect.any(Object)
+  );
   expect(io.spawn.mock.calls[0][1].at(-1)).toBe('supervise');
   expect(io.spawn.mock.calls[0][2]).toMatchObject({ detached: true, windowsHide: true });
   expect(io.children[0].unref).toHaveBeenCalledTimes(1);
