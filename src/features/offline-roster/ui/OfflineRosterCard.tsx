@@ -1,5 +1,6 @@
 'use client';
 
+import { TableText } from '@/features/shared/ui/data-table/TableText';
 import { featureThemeClassName } from '@/features/shared/theme';
 import { Link } from '@tanstack/react-router';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
@@ -26,6 +27,12 @@ import {
   TextField,
 } from '@/features/shared/ui/form';
 import { ScrollableDialogContent } from '@/features/shared/ui/dialog';
+import {
+  ManagementDialogBody,
+  ManagementDialogContent,
+  ManagementDialogFooter,
+  ManagementDialogHeader,
+} from '@/features/shared/ui/dialog/ManagementDialog';
 import { CountBadge, EntityBadge, StatusBadge } from '@/features/shared/ui/status';
 import {
   ArrowUpDown,
@@ -86,7 +93,7 @@ function ConnectedUserChip({ user }: { user: OfflineRosterConnectedUser }) {
             {getInitials(user.first_name, user.last_name)}
           </AvatarFallback>
         </Avatar>
-        <span>{displayName}</span>
+        <TableText>{displayName}</TableText>
       </Link>
     </EntityBadge>
   );
@@ -197,7 +204,7 @@ export function OfflineRosterCardView({
 
   const renderReasonCell = (row: OfflineRosterRow) => (
     <div className="space-y-2">
-      <span>{row.reasonNotSignedUp || '-'}</span>
+      <TableText>{row.reasonNotSignedUp || '-'}</TableText>
       {row.attendanceStatus ? (
         <div className="flex flex-wrap gap-2">
           <StatusBadge status={row.attendanceStatus}>
@@ -400,6 +407,7 @@ export function OfflineRosterCardView({
       id: 'actions',
       header: translateText('generated.inline.0093_actions_c3cd636a'),
       meta: {
+        pinToEnd: true,
         headerClassName: 'text-right',
         cellClassName: 'text-right',
       },
@@ -426,10 +434,12 @@ export function OfflineRosterCardView({
     },
     {
       accessorKey: 'firstName',
+      cell: ({ row }) => <TableText>{row.original.firstName}</TableText>,
       header: translateText('generated.inline.0956_firstname_cf23ba48'),
     },
     {
       accessorKey: 'lastName',
+      cell: ({ row }) => <TableText>{row.original.lastName}</TableText>,
       header: translateText('generated.inline.0957_lastname_639860fb'),
     },
     {
@@ -483,6 +493,7 @@ export function OfflineRosterCardView({
       id: 'actions',
       header: translateText('generated.inline.0093_actions_c3cd636a'),
       meta: {
+        pinToEnd: true,
         headerClassName: 'text-right',
         cellClassName: 'text-right',
       },
@@ -502,7 +513,7 @@ export function OfflineRosterCardView({
     {
       accessorKey: 'reasonNotSignedUp',
       header: translateText('generated.inline.0952_reason_why_not_signed_up_3bd4bff9'),
-      cell: ({ row }) => row.original.reasonNotSignedUp || '-',
+      cell: ({ row }) => <TableText>{row.original.reasonNotSignedUp || '-'}</TableText>,
     },
   ];
 
@@ -589,7 +600,6 @@ export function OfflineRosterCardView({
 
       <Dialog open={manageOpen} onOpenChange={handleManageOpenChange}>
         <ScrollableDialogContent
-          management
           className="bg-background h-dvh !max-h-none max-h-none w-screen max-w-none overflow-y-auto rounded-none border-0 p-0 shadow-none sm:max-w-none"
           showCloseButton={!isManageSubmitActive}
         >
@@ -924,8 +934,8 @@ export function OfflineRosterCardView({
           }
         }}
       >
-        <ScrollableDialogContent management className="max-w-2xl">
-          <DialogHeader>
+        <ManagementDialogContent className="max-w-2xl">
+          <ManagementDialogHeader>
             <DialogTitle>
               {translateText('generated.inline.0967_connect_active_user_3b32e5de')}
             </DialogTitle>
@@ -934,18 +944,20 @@ export function OfflineRosterCardView({
                 'generated.inline.0968_search_for_an_active_platform_user_who_should_4ddfcc2a'
               )}
             </DialogDescription>
-          </DialogHeader>
-          <FormFieldShell label={translateText('generated.inline.0955_active_user_7bce0daf')}>
-            {() => (
-              <TypeaheadSearch
-                items={connectItems}
-                value={selectedConnectedUser?.id}
-                onChange={item => setSelectedConnectedUser(item)}
-                placeholder={translateText('generated.inline.0969_search_active_users_87482496')}
-              />
-            )}
-          </FormFieldShell>
-          <DialogFooter>
+          </ManagementDialogHeader>
+          <ManagementDialogBody>
+            <FormFieldShell label={translateText('generated.inline.0955_active_user_7bce0daf')}>
+              {() => (
+                <TypeaheadSearch
+                  items={connectItems}
+                  value={selectedConnectedUser?.id}
+                  onChange={item => setSelectedConnectedUser(item)}
+                  placeholder={translateText('generated.inline.0969_search_active_users_87482496')}
+                />
+              )}
+            </FormFieldShell>
+          </ManagementDialogBody>
+          <ManagementDialogFooter>
             <Button
               type="button"
               data-action-id="offline-roster.connection.cancel"
@@ -965,8 +977,8 @@ export function OfflineRosterCardView({
             >
               {translateText('generated.inline.0970_verknuepfen_c7a633a7')}
             </Button>
-          </DialogFooter>
-        </ScrollableDialogContent>
+          </ManagementDialogFooter>
+        </ManagementDialogContent>
       </Dialog>
 
       <Dialog
@@ -977,8 +989,8 @@ export function OfflineRosterCardView({
           }
         }}
       >
-        <ScrollableDialogContent management className="max-w-2xl">
-          <DialogHeader>
+        <ManagementDialogContent className="max-w-2xl">
+          <ManagementDialogHeader>
             <DialogTitle>
               {translateText('generated.inline.0971_edit_offline_user_be53ee65')}
             </DialogTitle>
@@ -987,32 +999,34 @@ export function OfflineRosterCardView({
                 'generated.inline.0972_adjust_the_roster_entry_details_for_this_offl_7fe298c6'
               )}
             </DialogDescription>
-          </DialogHeader>
-          <div className="grid gap-4 md:grid-cols-2">
+          </ManagementDialogHeader>
+          <ManagementDialogBody>
+            <div className="grid gap-4 md:grid-cols-2">
+              <TextField
+                id="offline-edit-first-name"
+                label={translateText('generated.inline.0956_firstname_cf23ba48')}
+                value={editDraft.firstName}
+                onValueChange={value => setEditDraft(current => ({ ...current, firstName: value }))}
+              />
+              <TextField
+                id="offline-edit-last-name"
+                label={translateText('generated.inline.0957_lastname_639860fb')}
+                value={editDraft.lastName}
+                onValueChange={value => setEditDraft(current => ({ ...current, lastName: value }))}
+              />
+            </div>
             <TextField
-              id="offline-edit-first-name"
-              label={translateText('generated.inline.0956_firstname_cf23ba48')}
-              value={editDraft.firstName}
-              onValueChange={value => setEditDraft(current => ({ ...current, firstName: value }))}
+              id="offline-edit-reason"
+              label={translateText('generated.inline.0952_reason_why_not_signed_up_3bd4bff9')}
+              rows={4}
+              value={editDraft.reasonNotSignedUp}
+              onValueChange={value =>
+                setEditDraft(current => ({ ...current, reasonNotSignedUp: value }))
+              }
+              multiline
             />
-            <TextField
-              id="offline-edit-last-name"
-              label={translateText('generated.inline.0957_lastname_639860fb')}
-              value={editDraft.lastName}
-              onValueChange={value => setEditDraft(current => ({ ...current, lastName: value }))}
-            />
-          </div>
-          <TextField
-            id="offline-edit-reason"
-            label={translateText('generated.inline.0952_reason_why_not_signed_up_3bd4bff9')}
-            rows={4}
-            value={editDraft.reasonNotSignedUp}
-            onValueChange={value =>
-              setEditDraft(current => ({ ...current, reasonNotSignedUp: value }))
-            }
-            multiline
-          />
-          <DialogFooter>
+          </ManagementDialogBody>
+          <ManagementDialogFooter>
             <Button
               type="button"
               data-action-id="offline-roster.edit.cancel"
@@ -1029,8 +1043,8 @@ export function OfflineRosterCardView({
             >
               {translateText('generated.inline.0269_save_efc007a3')}
             </Button>
-          </DialogFooter>
-        </ScrollableDialogContent>
+          </ManagementDialogFooter>
+        </ManagementDialogContent>
       </Dialog>
     </>
   );

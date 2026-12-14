@@ -57,7 +57,7 @@ describe('InviteMembersDialog controller branches', () => {
     expect(mocks.run).not.toHaveBeenCalled();
     view.rerender(<InviteMembersDialog {...base} />);
     expect(mocks.viewProps.emailComposer).toBeUndefined();
-    expect(mocks.viewProps.inviteLabel).toBe('Invite');
+    expect(mocks.viewProps.inviteLabel).toBe('generated.inline.0087_invite_member_b9c0e6a1');
   });
 
   it('selects each default-role fallback and skips initialization when closed or selected', () => {

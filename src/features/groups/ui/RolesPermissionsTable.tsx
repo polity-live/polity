@@ -1,3 +1,5 @@
+import { useLanguageStore } from '@/features/shared/global-state/language.store';
+import type { RoleCopyScope } from '@/features/roles/logic/localizeRoleCopy';
 /**
  * Roles Permissions Table Component
  *
@@ -12,6 +14,7 @@ import type { ActionRightDefinition } from '@/features/groups/logic/actionRightS
 import type { ReactNode } from 'react';
 
 interface RolesPermissionsTableProps<TRole extends ParticipationRoleLike> {
+  roleScope?: RoleCopyScope;
   roles: TRole[];
   onTogglePermission: (
     roleId: string,
@@ -31,6 +34,7 @@ import { RolesPermissionsTableView } from './RolesPermissionsTableView';
 
 export function RolesPermissionsTable<TRole extends ParticipationRoleLike>({
   roles,
+  roleScope,
   onTogglePermission,
   onReorderRoles,
   actionRights = GROUP_ACTION_RIGHTS,
@@ -41,6 +45,7 @@ export function RolesPermissionsTable<TRole extends ParticipationRoleLike>({
   isPermissionDisabled,
   addRoleButton,
 }: RolesPermissionsTableProps<TRole>) {
+  useLanguageStore(state => state.language);
   const viewProps = useRolesPermissionsTableController({
     roles,
     onTogglePermission,
@@ -52,5 +57,5 @@ export function RolesPermissionsTable<TRole extends ParticipationRoleLike>({
     addRoleButton,
   });
 
-  return <RolesPermissionsTableView {...viewProps} />;
+  return <RolesPermissionsTableView {...viewProps} roleScope={roleScope} />;
 }

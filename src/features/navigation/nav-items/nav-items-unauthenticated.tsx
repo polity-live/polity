@@ -138,31 +138,41 @@ export const navItemsUnauthenticated: NavigationItem[] = [
   {
     id: 'home',
     icon: 'Home',
-    label: translateText('generated.inline.0186_home_70f8bb9a'),
+    get label() {
+      return translateText('generated.inline.0186_home_70f8bb9a');
+    },
     href: '/#home',
   },
   {
     id: 'docs',
     icon: 'BookOpen',
-    label: translateText('generated.inline.0193_docs_68a41942'),
+    get label() {
+      return translateText('generated.inline.0193_docs_68a41942');
+    },
     href: '/docs',
   },
   {
     id: 'pricing',
     icon: 'CreditCard',
-    label: translateText('generated.inline.0194_pricing_a0d9bbad'),
+    get label() {
+      return translateText('generated.inline.0194_pricing_a0d9bbad');
+    },
     href: '/pricing',
   },
   {
     id: 'support',
     icon: 'Heart',
-    label: translateText('generated.inline.0083_support_f32d5a3b'),
+    get label() {
+      return translateText('generated.inline.0083_support_f32d5a3b');
+    },
     href: '/support',
   },
   {
     id: 'auth',
     icon: 'User',
-    label: translateText('generated.inline.0192_login_4e5a2893'),
+    get label() {
+      return translateText('generated.inline.0192_login_4e5a2893');
+    },
     href: '/auth',
   },
 ];

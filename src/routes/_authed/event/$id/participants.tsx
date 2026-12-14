@@ -35,6 +35,7 @@ function EventParticipantsPage() {
   return (
     <EventParticipants
       eventId={id}
+      canInviteGroupMembers={can('manage_participants', 'events')}
       defaultTab={tab}
       onTabChange={nextTab => {
         if (

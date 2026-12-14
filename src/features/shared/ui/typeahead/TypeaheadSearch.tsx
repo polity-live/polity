@@ -14,8 +14,10 @@ import {
   addUniqueTypeaheadValue,
   DEFAULT_TYPEAHEAD_SEARCH_KEYS,
   filterItems,
+  groupResultsByType,
   removeTypeaheadValue,
   sortByRelevance,
+  TYPEAHEAD_ENTITY_ORDER,
   type EntityType,
   type TypeaheadItem,
 } from '@/features/shared/logic/typeaheadHelpers';
@@ -34,7 +36,7 @@ interface TypeaheadSearchBaseProps {
   items?: readonly TypeaheadItem[];
   className?: string;
   label?: string;
-  /** Render dropdown inline instead of via portal. Use inside dialogs where portals escape the focus trap. */
+  /** Keep the dropdown next to the input. Dialogs always render results in their scrollable content. */
   disablePortal?: boolean;
   /** Render all filtered results instead of truncating the list to the default preview size. */
   showAllResults?: boolean;
@@ -144,7 +146,8 @@ export function TypeaheadSearchBaseContainer(props: TypeaheadSearchBaseComponent
   const inputWrapperRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const dropdownPortalRef = useRef<HTMLDivElement>(null);
-  const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
+  const [inDialog, setInDialog] = useState<boolean | null>(null);
+  const portalTarget = !disablePortal && inDialog === false ? document.body : null;
   const [dropdownStyle, setDropdownStyle] = useState<{ top: number; left: number; width: number }>({
     top: 0,
     left: 0,
@@ -212,10 +215,12 @@ export function TypeaheadSearchBaseContainer(props: TypeaheadSearchBaseComponent
       ? baseResults.filter((item: TypeaheadItem) => !selectedIdSet.has(item.id))
       : baseResults;
   }, [filterFn, multiple, query, searchResults, selectedIdSet, showAllOnFocus, sourceItems]);
-  const visibleResults = useMemo(
-    () => (showAllResults ? filteredResults : filteredResults.slice(0, 20)),
-    [filteredResults, showAllResults]
-  );
+  const visibleResults = useMemo(() => {
+    const groups = groupResultsByType(
+      showAllResults ? filteredResults : filteredResults.slice(0, 20)
+    );
+    return TYPEAHEAD_ENTITY_ORDER.flatMap(type => groups[type] ?? []);
+  }, [filteredResults, showAllResults]);
   const selectedItem = multiple ? null : singleValue ? (selectedItems[0] ?? null) : null;
 
   useEffect(() => {
@@ -236,20 +241,14 @@ export function TypeaheadSearchBaseContainer(props: TypeaheadSearchBaseComponent
   }, [disabled, isOpen]);
 
   useLayoutEffect(() => {
-    if (disablePortal) {
-      setPortalTarget(null);
-      return;
-    }
-
-    const container = containerRef.current;
-    if (!container) {
-      setPortalTarget(document.body);
-      return;
-    }
-
-    const dialogContent = container.closest('[data-slot="dialog-content"]');
-    setPortalTarget(dialogContent instanceof HTMLElement ? dialogContent : document.body);
-  }, [disablePortal]);
+    setInDialog(
+      Boolean(
+        containerRef.current?.closest(
+          '[data-slot="dialog-content"], [data-slot="management-dialog-content"], [data-slot="alert-dialog-content"], [data-slot="sheet-content"]'
+        )
+      )
+    );
+  }, []);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -267,29 +266,15 @@ export function TypeaheadSearchBaseContainer(props: TypeaheadSearchBaseComponent
   }, []);
 
   useLayoutEffect(() => {
-    if (!isOpen || disablePortal) return;
+    if (!isOpen || !portalTarget) return;
 
     const update = () => {
       const element = inputWrapperRef.current ?? containerRef.current;
       if (!element) return;
       const rect = element.getBoundingClientRect();
-      // Portal selection is finalized by the preceding layout effect before the menu can open.
-      const target = portalTarget;
-      if (!target) return;
-
-      if (target === document.body) {
-        setDropdownStyle({
-          top: rect.bottom + window.scrollY + 4,
-          left: rect.left + window.scrollX,
-          width: rect.width,
-        });
-        return;
-      }
-
-      const targetRect = target.getBoundingClientRect();
       setDropdownStyle({
-        top: rect.bottom - targetRect.top + 4,
-        left: rect.left - targetRect.left,
+        top: rect.bottom + window.scrollY + 4,
+        left: rect.left + window.scrollX,
         width: rect.width,
       });
     };
@@ -301,7 +286,7 @@ export function TypeaheadSearchBaseContainer(props: TypeaheadSearchBaseComponent
       window.removeEventListener('scroll', update, true);
       window.removeEventListener('resize', update);
     };
-  }, [disablePortal, isOpen, portalTarget]);
+  }, [isOpen, portalTarget]);
 
   const handleSelect = useCallback(
     (item: TypeaheadItem) => {
@@ -355,13 +340,16 @@ export function TypeaheadSearchBaseContainer(props: TypeaheadSearchBaseComponent
       }
 
       if (!isOpen && (event.key === 'ArrowDown' || event.key === 'Enter')) {
+        event.preventDefault();
         setIsOpen(true);
         return;
       }
 
       if (event.key === 'ArrowDown') {
         event.preventDefault();
-        setSelectedIndex(currentIndex => Math.min(currentIndex + 1, visibleResults.length - 1));
+        setSelectedIndex(currentIndex =>
+          Math.max(0, Math.min(currentIndex + 1, visibleResults.length - 1))
+        );
       } else if (event.key === 'ArrowUp') {
         event.preventDefault();
         setSelectedIndex(currentIndex => Math.max(currentIndex - 1, 0));
@@ -381,6 +369,7 @@ export function TypeaheadSearchBaseContainer(props: TypeaheadSearchBaseComponent
       className={className}
       containerRef={containerRef}
       disablePortal={disablePortal}
+      inFlow={inDialog === true}
       disabled={disabled}
       dropdownPortalRef={dropdownPortalRef}
       dropdownStyle={dropdownStyle}

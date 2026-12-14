@@ -526,6 +526,13 @@ export const groupsTranslations = {
     noMembersMatch: 'Keine Mitglieder entsprechen deinen Filtern.',
   },
   roleDetails: {
+    untitled: 'Unbenannte Rolle',
+    addMembershipRole: 'Hinzufügen',
+    replaceIncumbent: 'Ersetzen',
+    assignIncumbent: 'Amtsinhaber zuweisen',
+    selectMemberToManageRoles: 'Wähle ein Mitglied aus, um seine Rollen zu verwalten.',
+    searchMembers: 'Mitglieder suchen …',
+    noAssignableMembers: 'Es gibt keine aktiven Mitglieder, deren Rollen bearbeitet werden können.',
     editRoleTitle: 'Rolle bearbeiten',
     editRoleWithName: '{{roleName}} bearbeiten',
     derivedIncumbentTooltip:
@@ -676,6 +683,7 @@ export const groupsTranslations = {
     eventNotLinked: 'Event noch nicht verknüpft · {{group}}',
   },
   roleTerms: {
+    starts: 'Beginn am {{date}}',
     revote: 'Neuwahl am {{date}}',
     open: 'Unbefristet',
     everyYears: 'Alle {{count}} Jahre',

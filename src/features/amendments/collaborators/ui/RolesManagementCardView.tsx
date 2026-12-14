@@ -1,3 +1,6 @@
+import { useLanguageStore } from '@/features/shared/global-state/language.store';
+import { localizeRoleCopy } from '@/features/roles/logic/localizeRoleCopy';
+import { TableText } from '@/features/shared/ui/data-table/TableText';
 /**
  * Card for managing roles and permissions
  */
@@ -7,7 +10,12 @@ import { Plus, Trash2, Users } from 'lucide-react';
 import { RolesPermissionsTable } from '@/features/groups/ui/RolesPermissionsTable';
 import { RoleTag } from '@/features/groups/ui/RoleTag';
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
-import { ScrollableDialogContent } from '@/features/shared/ui/dialog';
+import {
+  ManagementDialogBody,
+  ManagementDialogContent,
+  ManagementDialogFooter,
+  ManagementDialogHeader,
+} from '@/features/shared/ui/dialog/ManagementDialog';
 import { DataTable, TableActionIconButton, type ColumnDef } from '@/features/shared/ui/data-table';
 import { ValidatedField } from '@/features/shared/ui/form';
 import { CountBadge } from '@/features/shared/ui/status';
@@ -15,8 +23,6 @@ import { Button } from '@/features/shared/ui/ui/button';
 import {
   Dialog,
   DialogDescription,
-  DialogFooter,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/features/shared/ui/ui/dialog';
@@ -51,6 +57,7 @@ export function RolesManagementCardView({
   handleRemoveRole,
   handleToggleActionRight,
 }: RolesManagementCardViewProps) {
+  const language = useLanguageStore(state => state.language);
   const columns: ColumnDef<Role>[] = [
     {
       id: 'role',
@@ -59,7 +66,8 @@ export function RolesManagementCardView({
         <RoleTag
           roleId={row.original.id}
           roleName={
-            row.original.name || translateText('features.amendments.collaborators.roleFallback')
+            localizeRoleCopy('amendment', row.original, language).name ||
+            translateText('features.amendments.collaborators.roleFallback')
           }
         />
       ),
@@ -68,10 +76,10 @@ export function RolesManagementCardView({
       id: 'description',
       header: translateText('generated.inline.0030_description_55f8ebc8'),
       cell: ({ row }) => (
-        <span className="text-muted-foreground text-sm">
-          {row.original.description ||
+        <TableText className="text-muted-foreground text-sm">
+          {localizeRoleCopy('amendment', row.original, language).description ||
             translateText('generated.inline.0025_no_description_f354c94f')}
-        </span>
+        </TableText>
       ),
     },
     {
@@ -90,6 +98,7 @@ export function RolesManagementCardView({
       id: 'actions',
       header: translateText('generated.inline.0093_actions_c3cd636a'),
       meta: {
+        pinToEnd: true,
         headerClassName: 'text-right',
         cellClassName: 'text-right',
       },
@@ -128,8 +137,8 @@ export function RolesManagementCardView({
                 {translateText('generated.inline.0125_add_role_82d0afcc')}
               </Button>
             </DialogTrigger>
-            <ScrollableDialogContent management>
-              <DialogHeader>
+            <ManagementDialogContent>
+              <ManagementDialogHeader>
                 <DialogTitle>
                   {translateText('generated.inline.0126_add_new_role_241eb33f')}
                 </DialogTitle>
@@ -138,8 +147,8 @@ export function RolesManagementCardView({
                     'generated.inline.0127_create_a_new_role_with_custom_permissions_for_39fc44c1'
                   )}
                 </DialogDescription>
-              </DialogHeader>
-              <div className="space-y-4 py-4">
+              </ManagementDialogHeader>
+              <ManagementDialogBody className="space-y-4">
                 <ValidatedField
                   label={translateText('generated.inline.0128_role_name_a8b23a08')}
                   placeholder={translateText(
@@ -157,8 +166,8 @@ export function RolesManagementCardView({
                   value={newRoleDescription}
                   onValueChange={setNewRoleDescription}
                 />
-              </div>
-              <DialogFooter>
+              </ManagementDialogBody>
+              <ManagementDialogFooter>
                 <Button
                   data-action-id="amendments.roles.cancel.create"
                   type="button"
@@ -174,8 +183,8 @@ export function RolesManagementCardView({
                 >
                   {translateText('generated.inline.0132_create_role_5bea05a8')}
                 </Button>
-              </DialogFooter>
-            </ScrollableDialogContent>
+              </ManagementDialogFooter>
+            </ManagementDialogContent>
           </Dialog>
         </div>
         <DataTable
@@ -190,6 +199,7 @@ export function RolesManagementCardView({
       </section>
 
       <RolesPermissionsTable
+        roleScope="amendment"
         roles={roles}
         actionRights={AMENDMENT_ACTION_RIGHTS}
         title={translateText('features.amendments.collaborators.rolePermissionsTitle')}

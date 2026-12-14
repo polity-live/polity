@@ -106,12 +106,15 @@ export function formatRoleTermLabel(
   role: Pick<
     GroupRole,
     'is_recurring' | 'recurrence_rule' | 'recurrence_interval' | 'scheduled_revote_date'
-  >
+  >,
+  dateFormatter?: Intl.DateTimeFormat
 ) {
   if (!role.is_recurring) {
     return role.scheduled_revote_date
       ? translate('features.groups.roleTerms.revote', {
-          date: toDateInput(role.scheduled_revote_date),
+          date: dateFormatter
+            ? dateFormatter.format(role.scheduled_revote_date)
+            : toDateInput(role.scheduled_revote_date),
         })
       : translate('features.groups.roleTerms.open');
   }

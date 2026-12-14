@@ -1,6 +1,6 @@
 export const authPageTranslations = {
   chatgpt: {
-    button: 'Continue with ChatGPT',
+    button: 'Mit ChatGPT fortfahren',
     loading: 'Verbindung zu ChatGPT wird hergestellt…',
     failed:
       'Die ChatGPT-Anmeldung konnte nicht abgeschlossen werden. Dein KI-Zugang wurde nicht geändert.',

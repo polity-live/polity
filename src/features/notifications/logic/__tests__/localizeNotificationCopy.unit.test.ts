@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
 import { translateWithLanguage } from '@/features/shared/hooks/use-translation';
-import { localizeNotificationCopy } from '../localizeNotificationCopy';
+import {
+  localizeNotificationCopy,
+  localizeNotificationItemCopy,
+} from '../localizeNotificationCopy';
 
 const titleKey = 'generated.inline.0201_group_invitation_3afe15fe';
 const messageKey = 'generated.inline.0202_you_ve_been_invited_to_join_groupname_c44a7ef2';
@@ -30,5 +33,33 @@ describe('localizeNotificationCopy', () => {
     expect(localizeNotificationCopy(titleKey, 'de')).toBe(translateWithLanguage('de', titleKey));
     expect(localizeNotificationCopy('', 'en')).toBe('');
     expect(localizeNotificationCopy(undefined, 'en')).toBeUndefined();
+  });
+});
+
+describe('localizeNotificationItemCopy', () => {
+  it('reuses old German invitation copy when switching to English', () => {
+    const params = { groupName: 'SPD Rosbach-Rodheim' };
+    expect(
+      localizeNotificationItemCopy(
+        {
+          type: 'membership_invite',
+          title: translateWithLanguage('de', titleKey),
+          message: translateWithLanguage('de', messageKey, params),
+        },
+        'en'
+      )
+    ).toEqual({
+      title: translateWithLanguage('en', titleKey),
+      message: translateWithLanguage('en', messageKey, params),
+    });
+  });
+
+  it('leaves invitation copy in free-text notifications untouched', () => {
+    const copy = {
+      title: 'Group Invitation',
+      message: "You've been invited to join SPD Rosbach-Rodheim",
+    };
+    expect(localizeNotificationItemCopy({ type: 'system', ...copy }, 'de')).toEqual(copy);
+    expect(localizeNotificationItemCopy({ type: 'direct_message', ...copy }, 'de')).toEqual(copy);
   });
 });

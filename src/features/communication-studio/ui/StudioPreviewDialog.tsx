@@ -80,7 +80,7 @@ export function StudioPreviewDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={false}
-        className="fixed inset-0 top-0 left-0 h-dvh w-screen max-w-none translate-x-0 translate-y-0 gap-0 rounded-none border-0 bg-black p-0 text-white shadow-none sm:max-w-none"
+        className="fixed inset-0 top-0 left-0 h-dvh max-h-dvh w-screen max-w-none translate-x-0 translate-y-0 gap-0 rounded-none border-0 bg-black p-0 text-white shadow-none sm:max-w-none"
         aria-describedby="studio-preview-description"
         onCloseAutoFocus={event => {
           if (!returnFocusRef?.current) return;

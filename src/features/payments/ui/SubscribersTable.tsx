@@ -1,3 +1,4 @@
+import { TableText } from '@/features/shared/ui/data-table/TableText';
 import { useMemo } from 'react';
 import { Trash2, User } from 'lucide-react';
 
@@ -65,14 +66,14 @@ export function SubscribersTable({ subscribers, onRemove }: SubscribersTableProp
               href={`/user/${subscriber.id}`}
               className="flex items-center gap-3 hover:underline"
             >
-              <Avatar className="h-10 w-10">
+              <Avatar className="h-10 w-10 shrink-0">
                 {subscriber.avatar ? <AvatarImage src={subscriber.avatar} alt={name} /> : null}
                 <AvatarFallback>
                   <User className="h-5 w-5" />
                 </AvatarFallback>
               </Avatar>
               <div>
-                <div className="font-medium">{name}</div>
+                <TableText className="font-medium">{name}</TableText>
               </div>
             </SmartLink>
           );
@@ -96,6 +97,7 @@ export function SubscribersTable({ subscribers, onRemove }: SubscribersTableProp
             {translateText('generated.inline.0093_actions_c3cd636a')}
           </span>
         ),
+        meta: { pinToEnd: true },
         cell: ({ row }) => (
           <div className="flex justify-end">
             <Button

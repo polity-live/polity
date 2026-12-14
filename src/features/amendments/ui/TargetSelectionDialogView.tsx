@@ -49,7 +49,7 @@ export function TargetSelectionDialogView({
 }: TargetSelectionDialogViewProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <ScrollableDialogContent className="flex h-[85vh] max-w-4xl flex-col">
+      <ScrollableDialogContent className="flex h-[85dvh] max-w-4xl flex-col">
         <DialogHeader>
           <DialogTitle>{dialogTitle}</DialogTitle>
           <DialogDescription>{dialogDescription}</DialogDescription>

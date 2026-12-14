@@ -226,6 +226,7 @@ export function EventAgendaItemDetail({
     userElector,
     userVoter,
     estimatedStartTime,
+    estimatedEndTime,
     forwardingContext,
     handleDelete,
     handleAddToSpeakerList,
@@ -1873,6 +1874,7 @@ export function EventAgendaItemDetail({
       userElector={userElector}
       userVoter={userVoter}
       estimatedStartTime={estimatedStartTime}
+      estimatedEndTime={estimatedEndTime}
       forwardingContext={forwardingContext}
       handleDelete={handleDelete}
       handleAddToSpeakerList={handleAddToSpeakerList}

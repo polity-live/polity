@@ -9,6 +9,7 @@ vi.mock('@/features/shared/ui/form', () => ({
   SummaryPillList: ({ items }: { items: string[] }) => <div>{items.join(',')}</div>,
 }));
 vi.mock('@/features/shared/ui/feedback', () => ({
+  InlineNotice: ({ children }: { children: string }) => <div>{children}</div>,
   SectionSkeleton: ({ label }: { label: string }) => <div>{label}</div>,
 }));
 vi.mock('@/features/amendments/ui/TargetGroupEventSelector', () => ({
@@ -25,6 +26,7 @@ afterEach(cleanup);
 
 const baseProps = {
   hint: 'Choose target',
+  eventSuggestionsWarning: 'This selection will start Event Suggestions',
   loadingLabel: 'Loading target',
   sourceGroupIdParam: 'source-param',
   targetGroupIdParam: 'target-param',
@@ -62,8 +64,8 @@ describe('AmendmentTargetSelectionField branches', () => {
     });
   });
 
-  it('uses selected ids and renders missing event steps', () => {
-    render(
+  it('shows the warning with an immediate event and removes it when the target is cleared', () => {
+    const { rerender } = render(
       <AmendmentTargetSelectionField
         {...baseProps}
         userId="user-1"
@@ -77,6 +79,7 @@ describe('AmendmentTargetSelectionField branches', () => {
             eventData: { id: 'event-1', title: 'Assembly' },
             pathWithEvents: [],
             missingEventSteps: [{ groupName: 'Intermediate' }],
+            willEnterEventSuggestionsOnCreate: true,
           } as any
         }
       />
@@ -88,6 +91,13 @@ describe('AmendmentTargetSelectionField branches', () => {
       selectedWorkflowId: 'workflow-1',
     });
     expect(screen.getByText('Intermediate')).toBeTruthy();
+    expect(screen.getByText(baseProps.eventSuggestionsWarning)).toBeTruthy();
+
+    rerender(
+      <AmendmentTargetSelectionField {...baseProps} userId="user-1" targetSelection={null} />
+    );
+
+    expect(screen.queryByText(baseProps.eventSuggestionsWarning)).toBeNull();
   });
 
   it('renders a target without missing event steps', () => {
@@ -104,10 +114,12 @@ describe('AmendmentTargetSelectionField branches', () => {
             eventData: null,
             pathWithEvents: [],
             missingEventSteps: [],
+            willEnterEventSuggestionsOnCreate: false,
           } as any
         }
       />
     );
     expect(screen.queryByText('Open steps')).toBeNull();
+    expect(screen.queryByText(baseProps.eventSuggestionsWarning)).toBeNull();
   });
 });

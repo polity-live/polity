@@ -96,6 +96,7 @@ vi.mock('@/features/shared/ui/dialog', () => ({
 }));
 
 vi.mock('@/features/shared/ui/ui/dialog', () => ({
+  DialogContent: ({ children }: { children: ReactNode }) => <div>{children}</div>,
   Dialog: ({ children }: { children: ReactNode }) => <div>{children}</div>,
   DialogDescription: ({ children }: { children: ReactNode }) => <p>{children}</p>,
   DialogFooter: ({ children }: { children: ReactNode }) => <div>{children}</div>,

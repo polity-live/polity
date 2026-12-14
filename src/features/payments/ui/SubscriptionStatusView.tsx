@@ -1,6 +1,8 @@
+import { useLanguageStore } from '@/features/shared/global-state/language.store';
 import { featureThemeClassName } from '@/features/shared/theme';
 import { CheckCircle2, Clock, XCircle } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
+import { de, enUS } from 'date-fns/locale';
 
 import { InlineNotice, SectionSkeleton } from '@/features/shared/ui/feedback';
 import { SettingsPanel } from '@/features/shared/ui/form';
@@ -48,12 +50,24 @@ interface SubscriptionStatusViewProps {
 }
 
 const statusLabels: Record<string, string> = {
-  active: translateText('generated.inline.0471_active_a733b809'),
-  canceled: translateText('generated.inline.0472_canceled_f840ac65'),
-  past_due: translateText('generated.inline.0473_past_due_7c15f3b7'),
-  unpaid: translateText('generated.inline.0474_unpaid_50cc12f6'),
-  incomplete: translateText('generated.inline.0475_incomplete_387fd1bb'),
-  trialing: translateText('generated.inline.0476_trial_5f7537cf'),
+  get active() {
+    return translateText('generated.inline.0471_active_a733b809');
+  },
+  get canceled() {
+    return translateText('generated.inline.0472_canceled_f840ac65');
+  },
+  get past_due() {
+    return translateText('generated.inline.0473_past_due_7c15f3b7');
+  },
+  get unpaid() {
+    return translateText('generated.inline.0474_unpaid_50cc12f6');
+  },
+  get incomplete() {
+    return translateText('generated.inline.0475_incomplete_387fd1bb');
+  },
+  get trialing() {
+    return translateText('generated.inline.0476_trial_5f7537cf');
+  },
 };
 
 function getStatusTone(status: string): BadgeTone {
@@ -94,6 +108,8 @@ function PaymentStatusIcon({ status }: { status: string }) {
 }
 
 export function SubscriptionStatusView({ data, isLoading, error }: SubscriptionStatusViewProps) {
+  const language = useLanguageStore(state => state.language);
+  const dateLocale = language === 'de' ? de : enUS;
   if (isLoading) {
     return (
       <SettingsPanel title={translateText('generated.inline.1001_subscription_status_aa5794ad')}>
@@ -156,7 +172,7 @@ export function SubscriptionStatusView({ data, isLoading, error }: SubscriptionS
                 </p>
                 <p className="text-muted-foreground text-sm">
                   {translateText('generated.inline.1008_next_billing_f789f53e')}{' '}
-                  {new Date(activeSubscription.currentPeriodEnd).toLocaleDateString()}
+                  {new Date(activeSubscription.currentPeriodEnd).toLocaleDateString(language)}
                 </p>
               </div>
               <SubscriptionStatusBadge status={activeSubscription.status} />
@@ -164,7 +180,7 @@ export function SubscriptionStatusView({ data, isLoading, error }: SubscriptionS
             {activeSubscription.cancelAtPeriodEnd ? (
               <InlineNotice variant="warning">
                 {translateText('generated.inline.1009_your_subscription_will_cancel_on_7b0839a4')}{' '}
-                {new Date(activeSubscription.currentPeriodEnd).toLocaleDateString()}
+                {new Date(activeSubscription.currentPeriodEnd).toLocaleDateString(language)}
               </InlineNotice>
             ) : null}
           </div>
@@ -180,7 +196,7 @@ export function SubscriptionStatusView({ data, isLoading, error }: SubscriptionS
             </div>
             <p className="text-muted-foreground text-xs">
               {translateText('generated.inline.1011_last_active_dfc4865f')}
-              {new Date(subscriptions[0].createdAt).toLocaleDateString()}
+              {new Date(subscriptions[0].createdAt).toLocaleDateString(language)}
             </p>
           </div>
         ) : (
@@ -215,8 +231,11 @@ export function SubscriptionStatusView({ data, isLoading, error }: SubscriptionS
                     </p>
                     <p className="text-muted-foreground text-xs">
                       {payment.paidAt
-                        ? formatDistanceToNow(new Date(payment.paidAt), { addSuffix: true })
-                        : new Date(payment.createdAt).toLocaleDateString()}
+                        ? formatDistanceToNow(new Date(payment.paidAt), {
+                            addSuffix: true,
+                            locale: dateLocale,
+                          })
+                        : new Date(payment.createdAt).toLocaleDateString(language)}
                     </p>
                   </div>
                 </div>
@@ -250,9 +269,9 @@ export function SubscriptionStatusView({ data, isLoading, error }: SubscriptionS
                     <span className="text-muted-foreground">/{subscription.interval}</span>
                   </p>
                   <p className="text-muted-foreground text-xs">
-                    {new Date(subscription.createdAt).toLocaleDateString()} -{' '}
+                    {new Date(subscription.createdAt).toLocaleDateString(language)} -{' '}
                     {subscription.canceledAt
-                      ? new Date(subscription.canceledAt).toLocaleDateString()
+                      ? new Date(subscription.canceledAt).toLocaleDateString(language)
                       : translateText('generated.inline.0130_present_4e9f7a31')}
                   </p>
                 </div>

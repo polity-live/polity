@@ -1762,7 +1762,8 @@
         "src/features/groups/ui/__tests__/GroupInvitationPage.component.test.tsx",
         "src/routes/__tests__/group-invitation-route.component.test.tsx",
         "src/server/__tests__/group-invitation-email.component.test.tsx",
-        "src/server/__tests__/group-invitation-webhook.service-integration.test.ts"
+        "src/server/__tests__/group-invitation-webhook.service-integration.test.ts",
+        "src/zero/events/__tests__/group-invitations.database-integration.test.ts"
       ]
     },
     {
@@ -42889,11 +42890,11 @@
         "src/features/events/ui/__tests__/EventDialogAndParticipation.actions.component.test.tsx",
         "src/features/events/ui/__tests__/EventEdit.coverage.component.test.tsx",
         "src/features/events/ui/__tests__/EventEditView.actions.component.test.tsx",
+        "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
         "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx",
         "src/features/events/ui/__tests__/EventLivestreamPlayer.ssr.component.test.tsx",
         "src/features/events/ui/__tests__/EventParticipants.loading.component.test.tsx",
-        "src/features/events/ui/__tests__/EventStream.coverage.component.test.tsx",
-        "src/features/events/ui/__tests__/EventStreamView.actions.component.test.tsx"
+        "src/features/events/ui/__tests__/EventStream.coverage.component.test.tsx"
       ]
     },
     {
@@ -42925,11 +42926,11 @@
         "src/features/events/ui/__tests__/EventDialogAndParticipation.actions.component.test.tsx",
         "src/features/events/ui/__tests__/EventEdit.coverage.component.test.tsx",
         "src/features/events/ui/__tests__/EventEditView.actions.component.test.tsx",
+        "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
         "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx",
         "src/features/events/ui/__tests__/EventLivestreamPlayer.ssr.component.test.tsx",
         "src/features/events/ui/__tests__/EventParticipants.loading.component.test.tsx",
-        "src/features/events/ui/__tests__/EventStream.coverage.component.test.tsx",
-        "src/features/events/ui/__tests__/EventStreamView.actions.component.test.tsx"
+        "src/features/events/ui/__tests__/EventStream.coverage.component.test.tsx"
       ]
     },
     {
@@ -42961,11 +42962,11 @@
         "src/features/events/ui/__tests__/EventDialogAndParticipation.actions.component.test.tsx",
         "src/features/events/ui/__tests__/EventEdit.coverage.component.test.tsx",
         "src/features/events/ui/__tests__/EventEditView.actions.component.test.tsx",
+        "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
         "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx",
         "src/features/events/ui/__tests__/EventLivestreamPlayer.ssr.component.test.tsx",
         "src/features/events/ui/__tests__/EventParticipants.loading.component.test.tsx",
-        "src/features/events/ui/__tests__/EventStream.coverage.component.test.tsx",
-        "src/features/events/ui/__tests__/EventStreamView.actions.component.test.tsx"
+        "src/features/events/ui/__tests__/EventStream.coverage.component.test.tsx"
       ]
     },
     {
@@ -42997,11 +42998,11 @@
         "src/features/events/ui/__tests__/EventDialogAndParticipation.actions.component.test.tsx",
         "src/features/events/ui/__tests__/EventEdit.coverage.component.test.tsx",
         "src/features/events/ui/__tests__/EventEditView.actions.component.test.tsx",
+        "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
         "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx",
         "src/features/events/ui/__tests__/EventLivestreamPlayer.ssr.component.test.tsx",
         "src/features/events/ui/__tests__/EventParticipants.loading.component.test.tsx",
-        "src/features/events/ui/__tests__/EventStream.coverage.component.test.tsx",
-        "src/features/events/ui/__tests__/EventStreamView.actions.component.test.tsx"
+        "src/features/events/ui/__tests__/EventStream.coverage.component.test.tsx"
       ]
     },
     {
@@ -43033,11 +43034,11 @@
         "src/features/events/ui/__tests__/EventDialogAndParticipation.actions.component.test.tsx",
         "src/features/events/ui/__tests__/EventEdit.coverage.component.test.tsx",
         "src/features/events/ui/__tests__/EventEditView.actions.component.test.tsx",
+        "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
         "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx",
         "src/features/events/ui/__tests__/EventLivestreamPlayer.ssr.component.test.tsx",
         "src/features/events/ui/__tests__/EventParticipants.loading.component.test.tsx",
-        "src/features/events/ui/__tests__/EventStream.coverage.component.test.tsx",
-        "src/features/events/ui/__tests__/EventStreamView.actions.component.test.tsx"
+        "src/features/events/ui/__tests__/EventStream.coverage.component.test.tsx"
       ]
     },
     {
@@ -43069,11 +43070,11 @@
         "src/features/events/ui/__tests__/EventDialogAndParticipation.actions.component.test.tsx",
         "src/features/events/ui/__tests__/EventEdit.coverage.component.test.tsx",
         "src/features/events/ui/__tests__/EventEditView.actions.component.test.tsx",
+        "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
         "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx",
         "src/features/events/ui/__tests__/EventLivestreamPlayer.ssr.component.test.tsx",
         "src/features/events/ui/__tests__/EventParticipants.loading.component.test.tsx",
-        "src/features/events/ui/__tests__/EventStream.coverage.component.test.tsx",
-        "src/features/events/ui/__tests__/EventStreamView.actions.component.test.tsx"
+        "src/features/events/ui/__tests__/EventStream.coverage.component.test.tsx"
       ]
     },
     {
@@ -43105,11 +43106,11 @@
         "src/features/events/ui/__tests__/EventDialogAndParticipation.actions.component.test.tsx",
         "src/features/events/ui/__tests__/EventEdit.coverage.component.test.tsx",
         "src/features/events/ui/__tests__/EventEditView.actions.component.test.tsx",
+        "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
         "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx",
         "src/features/events/ui/__tests__/EventLivestreamPlayer.ssr.component.test.tsx",
         "src/features/events/ui/__tests__/EventParticipants.loading.component.test.tsx",
-        "src/features/events/ui/__tests__/EventStream.coverage.component.test.tsx",
-        "src/features/events/ui/__tests__/EventStreamView.actions.component.test.tsx"
+        "src/features/events/ui/__tests__/EventStream.coverage.component.test.tsx"
       ]
     },
     {
@@ -43141,11 +43142,74 @@
         "src/features/events/ui/__tests__/EventDialogAndParticipation.actions.component.test.tsx",
         "src/features/events/ui/__tests__/EventEdit.coverage.component.test.tsx",
         "src/features/events/ui/__tests__/EventEditView.actions.component.test.tsx",
+        "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
         "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx",
         "src/features/events/ui/__tests__/EventLivestreamPlayer.ssr.component.test.tsx",
         "src/features/events/ui/__tests__/EventParticipants.loading.component.test.tsx",
-        "src/features/events/ui/__tests__/EventStream.coverage.component.test.tsx",
-        "src/features/events/ui/__tests__/EventStreamView.actions.component.test.tsx"
+        "src/features/events/ui/__tests__/EventStream.coverage.component.test.tsx"
+      ]
+    },
+    {
+      "path": "src/features/events/ui/EventInviteGroupDialog.tsx",
+      "domain": "features:events",
+      "owner": "polity/features:events",
+      "kind": "production-code",
+      "verification": "instrument",
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
+          "project": "component",
+          "caseId": "keeps the selection for retry and only closes after a successful response"
+        },
+        {
+          "file": "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
+          "project": "component",
+          "caseId": "opens and selects a group by keyboard, then clears the selection on cancel"
+        }
+      ],
+      "suggestedTestRefs": [
+        "src/features/events/ui/__tests__/CancelledEventBanner.coverage.component.test.tsx",
+        "src/features/events/ui/__tests__/DelegateAssemblyCompositionPanel.component.test.tsx",
+        "src/features/events/ui/__tests__/EventAttendanceModeSelector.component.test.tsx",
+        "src/features/events/ui/__tests__/EventDeadlinesCard.coverage.component.test.tsx",
+        "src/features/events/ui/__tests__/EventDialogAndParticipation.actions.component.test.tsx",
+        "src/features/events/ui/__tests__/EventEdit.coverage.component.test.tsx",
+        "src/features/events/ui/__tests__/EventEditView.actions.component.test.tsx",
+        "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
+        "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx",
+        "src/features/events/ui/__tests__/EventLivestreamPlayer.ssr.component.test.tsx",
+        "src/features/events/ui/__tests__/EventParticipants.loading.component.test.tsx",
+        "src/features/events/ui/__tests__/EventStream.coverage.component.test.tsx"
+      ]
+    },
+    {
+      "path": "src/features/events/ui/EventInviteGroupPicker.tsx",
+      "domain": "features:events",
+      "owner": "polity/features:events",
+      "kind": "production-code",
+      "verification": "instrument",
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
+          "project": "component",
+          "caseId": "allows clearing a group after it has become unavailable"
+        }
+      ],
+      "suggestedTestRefs": [
+        "src/features/events/ui/__tests__/CancelledEventBanner.coverage.component.test.tsx",
+        "src/features/events/ui/__tests__/DelegateAssemblyCompositionPanel.component.test.tsx",
+        "src/features/events/ui/__tests__/EventAttendanceModeSelector.component.test.tsx",
+        "src/features/events/ui/__tests__/EventDeadlinesCard.coverage.component.test.tsx",
+        "src/features/events/ui/__tests__/EventDialogAndParticipation.actions.component.test.tsx",
+        "src/features/events/ui/__tests__/EventEdit.coverage.component.test.tsx",
+        "src/features/events/ui/__tests__/EventEditView.actions.component.test.tsx",
+        "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
+        "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx",
+        "src/features/events/ui/__tests__/EventLivestreamPlayer.ssr.component.test.tsx",
+        "src/features/events/ui/__tests__/EventParticipants.loading.component.test.tsx",
+        "src/features/events/ui/__tests__/EventStream.coverage.component.test.tsx"
       ]
     },
     {
@@ -43177,11 +43241,11 @@
         "src/features/events/ui/__tests__/EventDialogAndParticipation.actions.component.test.tsx",
         "src/features/events/ui/__tests__/EventEdit.coverage.component.test.tsx",
         "src/features/events/ui/__tests__/EventEditView.actions.component.test.tsx",
+        "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
         "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx",
         "src/features/events/ui/__tests__/EventLivestreamPlayer.ssr.component.test.tsx",
         "src/features/events/ui/__tests__/EventParticipants.loading.component.test.tsx",
-        "src/features/events/ui/__tests__/EventStream.coverage.component.test.tsx",
-        "src/features/events/ui/__tests__/EventStreamView.actions.component.test.tsx"
+        "src/features/events/ui/__tests__/EventStream.coverage.component.test.tsx"
       ]
     },
     {
@@ -43216,8 +43280,8 @@
         "src/features/events/ui/__tests__/EventDialogAndParticipation.actions.component.test.tsx",
         "src/features/events/ui/__tests__/EventEdit.coverage.component.test.tsx",
         "src/features/events/ui/__tests__/EventEditView.actions.component.test.tsx",
-        "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx",
-        "src/features/events/ui/__tests__/EventLivestreamPlayer.ssr.component.test.tsx"
+        "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
+        "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx"
       ]
     },
     {
@@ -43249,11 +43313,11 @@
         "src/features/events/ui/__tests__/EventDialogAndParticipation.actions.component.test.tsx",
         "src/features/events/ui/__tests__/EventEdit.coverage.component.test.tsx",
         "src/features/events/ui/__tests__/EventEditView.actions.component.test.tsx",
+        "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
         "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx",
         "src/features/events/ui/__tests__/EventLivestreamPlayer.ssr.component.test.tsx",
         "src/features/events/ui/__tests__/EventParticipants.loading.component.test.tsx",
-        "src/features/events/ui/__tests__/EventStream.coverage.component.test.tsx",
-        "src/features/events/ui/__tests__/EventStreamView.actions.component.test.tsx"
+        "src/features/events/ui/__tests__/EventStream.coverage.component.test.tsx"
       ]
     },
     {
@@ -43321,11 +43385,11 @@
         "src/features/events/ui/__tests__/EventDialogAndParticipation.actions.component.test.tsx",
         "src/features/events/ui/__tests__/EventEdit.coverage.component.test.tsx",
         "src/features/events/ui/__tests__/EventEditView.actions.component.test.tsx",
+        "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
         "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx",
         "src/features/events/ui/__tests__/EventLivestreamPlayer.ssr.component.test.tsx",
         "src/features/events/ui/__tests__/EventParticipants.loading.component.test.tsx",
-        "src/features/events/ui/__tests__/EventStream.coverage.component.test.tsx",
-        "src/features/events/ui/__tests__/EventStreamView.actions.component.test.tsx"
+        "src/features/events/ui/__tests__/EventStream.coverage.component.test.tsx"
       ]
     },
     {
@@ -43357,11 +43421,11 @@
         "src/features/events/ui/__tests__/EventDialogAndParticipation.actions.component.test.tsx",
         "src/features/events/ui/__tests__/EventEdit.coverage.component.test.tsx",
         "src/features/events/ui/__tests__/EventEditView.actions.component.test.tsx",
+        "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
         "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx",
         "src/features/events/ui/__tests__/EventLivestreamPlayer.ssr.component.test.tsx",
         "src/features/events/ui/__tests__/EventParticipants.loading.component.test.tsx",
-        "src/features/events/ui/__tests__/EventStream.coverage.component.test.tsx",
-        "src/features/events/ui/__tests__/EventStreamView.actions.component.test.tsx"
+        "src/features/events/ui/__tests__/EventStream.coverage.component.test.tsx"
       ]
     },
     {
@@ -43393,11 +43457,11 @@
         "src/features/events/ui/__tests__/EventDialogAndParticipation.actions.component.test.tsx",
         "src/features/events/ui/__tests__/EventEdit.coverage.component.test.tsx",
         "src/features/events/ui/__tests__/EventEditView.actions.component.test.tsx",
+        "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
         "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx",
         "src/features/events/ui/__tests__/EventLivestreamPlayer.ssr.component.test.tsx",
         "src/features/events/ui/__tests__/EventParticipants.loading.component.test.tsx",
-        "src/features/events/ui/__tests__/EventStream.coverage.component.test.tsx",
-        "src/features/events/ui/__tests__/EventStreamView.actions.component.test.tsx"
+        "src/features/events/ui/__tests__/EventStream.coverage.component.test.tsx"
       ]
     },
     {
@@ -43429,11 +43493,11 @@
         "src/features/events/ui/__tests__/EventDialogAndParticipation.actions.component.test.tsx",
         "src/features/events/ui/__tests__/EventEdit.coverage.component.test.tsx",
         "src/features/events/ui/__tests__/EventEditView.actions.component.test.tsx",
+        "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
         "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx",
         "src/features/events/ui/__tests__/EventLivestreamPlayer.ssr.component.test.tsx",
         "src/features/events/ui/__tests__/EventParticipants.loading.component.test.tsx",
-        "src/features/events/ui/__tests__/EventStream.coverage.component.test.tsx",
-        "src/features/events/ui/__tests__/EventStreamView.actions.component.test.tsx"
+        "src/features/events/ui/__tests__/EventStream.coverage.component.test.tsx"
       ]
     },
     {
@@ -43498,6 +43562,16 @@
     },
     {
       "path": "src/features/events/ui/__tests__/EventEditView.actions.component.test.tsx",
+      "domain": "features:events",
+      "owner": "polity/features:events",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
+      "path": "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
       "domain": "features:events",
       "owner": "polity/features:events",
       "kind": "test-infrastructure",
@@ -43939,11 +44013,11 @@
         "src/features/events/ui/__tests__/EventDialogAndParticipation.actions.component.test.tsx",
         "src/features/events/ui/__tests__/EventEdit.coverage.component.test.tsx",
         "src/features/events/ui/__tests__/EventEditView.actions.component.test.tsx",
+        "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
         "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx",
         "src/features/events/ui/__tests__/EventLivestreamPlayer.ssr.component.test.tsx",
         "src/features/events/ui/__tests__/EventParticipants.loading.component.test.tsx",
-        "src/features/events/ui/__tests__/EventStream.coverage.component.test.tsx",
-        "src/features/events/ui/__tests__/EventStreamView.actions.component.test.tsx"
+        "src/features/events/ui/__tests__/EventStream.coverage.component.test.tsx"
       ]
     },
     {
@@ -43975,11 +44049,11 @@
         "src/features/events/ui/__tests__/EventDialogAndParticipation.actions.component.test.tsx",
         "src/features/events/ui/__tests__/EventEdit.coverage.component.test.tsx",
         "src/features/events/ui/__tests__/EventEditView.actions.component.test.tsx",
+        "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
         "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx",
         "src/features/events/ui/__tests__/EventLivestreamPlayer.ssr.component.test.tsx",
         "src/features/events/ui/__tests__/EventParticipants.loading.component.test.tsx",
-        "src/features/events/ui/__tests__/EventStream.coverage.component.test.tsx",
-        "src/features/events/ui/__tests__/EventStreamView.actions.component.test.tsx"
+        "src/features/events/ui/__tests__/EventStream.coverage.component.test.tsx"
       ]
     },
     {
@@ -78095,6 +78169,35 @@
       ]
     },
     {
+      "path": "src/features/shared/ui/kit-platejs/discussion-plugin.ts",
+      "domain": "features:shared",
+      "owner": "polity/features:shared",
+      "kind": "production-code",
+      "verification": "instrument",
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
+          "project": "component",
+          "caseId": "invokes placeholder, dnd, fixed-toolbar, link, discussion and suggestion callbacks"
+        }
+      ],
+      "suggestedTestRefs": [
+        "src/features/shared/ui/kit-platejs/__tests__/PlateEditorView.branches.component.test.tsx",
+        "src/features/shared/ui/kit-platejs/__tests__/SettingsDialogView.branches.component.test.tsx",
+        "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
+        "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
+        "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
+        "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
+        "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
+        "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
+        "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
+      ]
+    },
+    {
       "path": "src/features/shared/ui/kit-platejs/dnd-kit.tsx",
       "domain": "features:shared",
       "owner": "polity/features:shared",
@@ -79315,6 +79418,35 @@
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+      ]
+    },
+    {
+      "path": "src/features/shared/ui/kit-platejs/suggestion-plugin.ts",
+      "domain": "features:shared",
+      "owner": "polity/features:shared",
+      "kind": "production-code",
+      "verification": "instrument",
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/features/shared/ui/kit-platejs/__tests__/suggestion-kit.branches.component.test.tsx",
+          "project": "component",
+          "caseId": "handles missing suggestions and present ids including null fallback"
+        }
+      ],
+      "suggestedTestRefs": [
+        "src/features/shared/ui/kit-platejs/__tests__/PlateEditorView.branches.component.test.tsx",
+        "src/features/shared/ui/kit-platejs/__tests__/SettingsDialogView.branches.component.test.tsx",
+        "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
+        "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
+        "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
+        "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
+        "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
+        "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
+        "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -87337,6 +87469,35 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
+      ]
+    },
+    {
+      "path": "src/features/shared/ui/ui-platejs/use-resolve-suggestion.ts",
+      "domain": "features:shared",
+      "owner": "polity/features:shared",
+      "kind": "production-code",
+      "verification": "instrument",
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/features/shared/ui/ui-platejs/__tests__/block-suggestion-resolve.branch-a01.component.test.tsx",
+          "project": "component",
+          "caseId": "builds update, replace, insert, and remove results and carries complete discussion metadata"
+        }
+      ],
+      "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
+        "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
+        "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
+        "src/features/shared/ui/ui-platejs/__tests__/MediaPreviewDialogView.branch-a01.component.test.tsx",
+        "src/features/shared/ui/ui-platejs/__tests__/ResponsiveDiscussionOverlay.component.test.tsx",
+        "src/features/shared/ui/ui-platejs/__tests__/TableSizePicker.browser-component.test.tsx",
+        "src/features/shared/ui/ui-platejs/__tests__/TableSizePicker.component.test.tsx",
+        "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
+        "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
+        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
       ]
     },
     {
@@ -125693,6 +125854,16 @@
       "suggestedTestRefs": []
     },
     {
+      "path": "src/zero/events/__tests__/group-invitations.database-integration.test.ts",
+      "domain": "zero:events",
+      "owner": "polity/zero:events",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
       "path": "src/zero/events/__tests__/groupRelationships.access-plan.unit.test.ts",
       "domain": "zero:events",
       "owner": "polity/zero:events",
@@ -138393,6 +138564,16 @@
     },
     {
       "path": "tools/testing/accountability/group-email-invitations.json",
+      "domain": "tools:testing",
+      "owner": "polity/tools:testing",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
+      "path": "tools/testing/accountability/plate-editor-plugins.json",
       "domain": "tools:testing",
       "owner": "polity/tools:testing",
       "kind": "test-infrastructure",

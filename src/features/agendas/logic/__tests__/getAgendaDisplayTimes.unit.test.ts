@@ -25,6 +25,10 @@ describe('getAgendaDisplayTimes', () => {
   it('falls back to calculated times when no actual timestamps exist yet', () => {
     expect(
       getAgendaDisplayTimes({
+        activated_at: 0,
+        start_time: 0,
+        completed_at: 0,
+        end_time: 0,
         calculated_start_time: 1_717_065_800_000,
         calculated_end_time: 1_717_067_800_000,
       })
@@ -104,5 +108,18 @@ describe('getAgendaDisplayTimes', () => {
 
   it('keeps the expected end unset when an ongoing status has no start timestamp', () => {
     expect(getAgendaDisplayTimes({ status: 'active' }).expectedEndTime).toBeUndefined();
+  });
+
+  it('leaves display times unset when actual and calculated timestamps are invalid', () => {
+    expect(
+      getAgendaDisplayTimes({
+        activated_at: Infinity,
+        start_time: 0,
+        completed_at: NaN,
+        end_time: 0,
+        calculated_start_time: 0,
+        calculated_end_time: -1,
+      })
+    ).toMatchObject({ displayStartTime: undefined, displayEndTime: undefined });
   });
 });

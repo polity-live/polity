@@ -146,8 +146,13 @@ export const eventCreateSchema = eventBaseSchema
   });
 export const eventFullCreateSchema = z.object({
   event: eventCreateSchema,
+  invite_group_id: z.uuid().optional(),
   hashtags: z.array(z.string()).optional(),
   process_task_completions: z.array(completeProcessTaskWithEventSchema).optional(),
+});
+export const eventInviteGroupMembersSchema = z.object({
+  event_id: z.uuid(),
+  group_id: z.uuid(),
 });
 export const eventUpdateSchema = eventBaseSchema
   .pick({

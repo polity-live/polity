@@ -27,6 +27,7 @@ vi.mock('@tanstack/react-router', () => ({
 }));
 
 vi.mock('@/features/shared/ui/ui/dialog', () => ({
+  DialogContent: ({ children }: any) => <div>{children}</div>,
   Dialog: (props: any) => {
     state.dialogProps.push(props);
     return <div>{props.children}</div>;

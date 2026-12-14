@@ -38,7 +38,7 @@ vi.mock('@tanstack/react-table', async importOriginal => {
       getHeaderGroups: () => [
         {
           headers: [
-            { id: 'placeholder', isPlaceholder: true },
+            { column: { columnDef: {} }, id: 'placeholder', isPlaceholder: true },
             {
               column: { columnDef: { header: columns[0]?.header ?? 'Header' } },
               getContext: () => ({ header: true }),
@@ -71,7 +71,11 @@ vi.mock('@/features/shared/ui/ui/skeleton', () => ({
 }));
 
 vi.mock('@/features/shared/ui/ui/table', () => ({
-  Table: ({ children, ...props }: any) => <table {...props}>{children}</table>,
+  Table: ({ children, containedInScrollViewport, ...props }: any) => (
+    <table data-contained={containedInScrollViewport} {...props}>
+      {children}
+    </table>
+  ),
   TableBody: ({ children, ...props }: any) => <tbody {...props}>{children}</tbody>,
   TableCell: ({ children, ...props }: any) => <td {...props}>{children}</td>,
   TableHead: ({ children, ...props }: any) => <th {...props}>{children}</th>,

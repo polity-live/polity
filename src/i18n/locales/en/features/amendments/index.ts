@@ -53,6 +53,7 @@ export const amendmentsTranslations = {
     result: 'Result',
     accepted: 'Accepted',
     rejected: 'Rejected',
+    pending: 'Decision pending',
   },
   editContent: {
     untitled: 'Untitled Amendment',

@@ -1,3 +1,4 @@
+import { TableText } from '@/features/shared/ui/data-table/TableText';
 import { Button } from '@/features/shared/ui/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/features/shared/ui/ui/avatar';
 import { type ColumnDef } from '@/features/shared/ui/data-table';
@@ -71,9 +72,9 @@ export function EventPositions({ eventId }: { eventId: string }) {
 
         return (
           <div>
-            <div className="font-medium">{role.title}</div>
+            <TableText className="font-medium">{role.title}</TableText>
             {role.description ? (
-              <div className="text-muted-foreground line-clamp-1 text-sm">{role.description}</div>
+              <TableText className="text-muted-foreground text-sm">{role.description}</TableText>
             ) : null}
           </div>
         );
@@ -143,6 +144,7 @@ export function EventPositions({ eventId }: { eventId: string }) {
       id: 'actions',
       header: translateText('generated.inline.0093_actions_c3cd636a'),
       meta: {
+        pinToEnd: true,
         headerClassName: 'text-right',
         cellClassName: 'text-right',
       },

@@ -10,14 +10,12 @@ vi.mock('@/features/shared/hooks/use-translation', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 vi.mock('@/features/shared/ui/ui/dialog', () => ({
+  DialogContent: ({ children }: { children: ReactNode }) => <section>{children}</section>,
   Dialog: ({ children }: { children: ReactNode }) => <div role="dialog">{children}</div>,
   DialogDescription: ({ children }: { children: ReactNode }) => <p>{children}</p>,
   DialogFooter: ({ children }: { children: ReactNode }) => <footer>{children}</footer>,
   DialogHeader: ({ children }: { children: ReactNode }) => <header>{children}</header>,
   DialogTitle: ({ children }: { children: ReactNode }) => <h2>{children}</h2>,
-}));
-vi.mock('@/features/shared/ui/dialog', () => ({
-  ScrollableDialogContent: ({ children }: { children: ReactNode }) => <section>{children}</section>,
 }));
 
 import { ChangeRoleDialog } from '@/features/groups/ui/ChangeRoleDialog';

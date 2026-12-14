@@ -65,7 +65,7 @@ it.each(['login', 'link'])(
     await user.keyboard('{Enter}');
     expect(mocks.start).toHaveBeenCalledWith({}, expect.objectContaining({ mode }));
     expect(button).toHaveProperty('disabled', true);
-    if (mode === 'login') expect(button.textContent).toBe('auth.chatgpt.loading');
+    if (mode === 'login') expect(button.textContent).toBe('pages.auth.chatgpt.loading');
     await user.keyboard('{Enter}');
     expect(mocks.start).toHaveBeenCalledTimes(1);
     await act(async () => resolve());
@@ -90,7 +90,7 @@ it('keeps login disabled and reports AI access separately before activation', ()
       <ChatGptConnectionCard />
     </>
   );
-  expect(screen.queryByRole('button', { name: 'auth.chatgpt.button' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'pages.auth.chatgpt.button' })).toBeNull();
   expect(
     (screen.getByRole('button', { name: 'pages.user.ai.chatgpt.link' }) as HTMLButtonElement)
       .disabled
@@ -115,7 +115,7 @@ it('explicitly links from the current Polity account and recovers after a reject
   const button = screen.getByRole('button', { name: 'pages.user.ai.chatgpt.link' });
   expect(button.getAttribute('data-action-id')).toBe('users.ai.chatgpt.link');
   fireEvent.click(button);
-  await waitFor(() => expect(mocks.toast).toHaveBeenCalledWith('auth.chatgpt.failed'));
+  await waitFor(() => expect(mocks.toast).toHaveBeenCalledWith('pages.auth.chatgpt.failed'));
   expect(mocks.start).toHaveBeenCalledWith({}, expect.objectContaining({ mode: 'link' }));
   expect((button as HTMLButtonElement).disabled).toBe(false);
 });
@@ -124,10 +124,10 @@ it('starts identity login only after activation and exposes the failure for retr
   mocks.enabled = true;
   mocks.start.mockRejectedValueOnce(new Error('cancelled'));
   render(<ChatGptLoginButton />);
-  const button = screen.getByRole('button', { name: 'auth.chatgpt.button' });
+  const button = screen.getByRole('button', { name: 'pages.auth.chatgpt.button' });
   expect(button.getAttribute('data-action-id')).toBe('auth.authenticate.chatgpt');
   fireEvent.click(button);
-  await waitFor(() => expect(mocks.toast).toHaveBeenCalledWith('auth.chatgpt.failed'));
+  await waitFor(() => expect(mocks.toast).toHaveBeenCalledWith('pages.auth.chatgpt.failed'));
   expect(mocks.start).toHaveBeenCalledWith({}, expect.objectContaining({ mode: 'login' }));
   expect((button as HTMLButtonElement).disabled).toBe(false);
 });

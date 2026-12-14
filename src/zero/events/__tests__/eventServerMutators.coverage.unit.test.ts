@@ -92,6 +92,8 @@ const mocks = vi.hoisted(() => {
 });
 
 vi.mock('../../schema', () => ({ zql: mocks.zql }));
+vi.mock('../../rbac/can', () => ({ can: vi.fn() }));
+vi.mock('../shared-mutators', () => ({ resolveDefaultEventParticipantRoleId: vi.fn() }));
 vi.mock('../../mutators', () => ({ mutators: { events: mocks.shared } }));
 vi.mock('../../server-notify', () => ({ fireNotification: mocks.fireNotification }));
 vi.mock('../../amendments/server-mutators', () => ({
@@ -153,6 +155,7 @@ import {
   eventServerMutatorInternals as helpers,
   eventServerMutators as mutators,
 } from '../server-mutators';
+import { resolveDefaultEventParticipantRoleId } from '../shared-mutators';
 
 function mutationTable() {
   return {
@@ -785,6 +788,42 @@ describe('server event mutator orchestration', () => {
       });
       await mutators[method].fn({ tx: existing, ctx, args: { id: 'offline' } as never });
     }
+  });
+
+  it('invites only eligible group members and tolerates a legacy event without an invite role', async () => {
+    const args = {
+      event_id: '10000000-0000-4000-8000-000000000001',
+      group_id: '10000000-0000-4000-8000-000000000002',
+    };
+    const event = { id: args.event_id, status: 'active', event_type: 'open', visibility: null };
+    const group = { id: args.group_id };
+    const members = [
+      { user_id: 'new', status: 'active' },
+      { user_id: 'existing', status: 'active' },
+      { user_id: 'pending', status: 'invited' },
+    ];
+    const roster = { event: [event], group: [group], group_membership: [members] };
+    const tx = queueTx({ ...roster, event_participant: [[{ user_id: 'existing' }]] });
+    vi.mocked(resolveDefaultEventParticipantRoleId).mockResolvedValueOnce(null);
+    await mutators.inviteGroupMembers.fn({ tx, ctx, args });
+    expect(tx.mutate.event_participant.insert).toHaveBeenCalledOnce();
+    expect(tx.mutate.event_participant.insert).toHaveBeenCalledWith(
+      expect.objectContaining({ user_id: 'new', status: 'invited', visibility: 'public' })
+    );
+    expect(tx.mutate.event_participant_role.insert).not.toHaveBeenCalled();
+
+    const none = queueTx({ ...roster, group_membership: [[]] });
+    await mutators.inviteGroupMembers.fn({ tx: none, ctx, args });
+    expect(none.mutate.event_participant.insert).not.toHaveBeenCalled();
+
+    const missingGroup = queueTx({ ...roster, group: [null] });
+    await expect(mutators.inviteGroupMembers.fn({ tx: missingGroup, ctx, args })).rejects.toThrow(
+      'Group not found.'
+    );
+    const cancelled = queueTx({ ...roster, event: [{ ...event, status: 'cancelled' }] });
+    await expect(mutators.inviteGroupMembers.fn({ tx: cancelled, ctx, args })).rejects.toThrow(
+      'Group invitations require an open event'
+    );
   });
 
   it('joins and invites event participants', async () => {

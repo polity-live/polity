@@ -15,6 +15,7 @@ import {
 import { cn } from '@/features/shared/utils/utils';
 
 import { dataTableFeatures, type DataTableColumnDef } from './dataTableFeatures';
+import { getColumnClassName } from './tableColumnPresentation';
 
 interface PageOptions<TStart> {
   limit: number;
@@ -56,7 +57,7 @@ export function VirtualDataTable<TRow extends RowData, TStart, TContext>({
   emptyTitle = 'No results',
   className,
   tableClassName,
-  viewportClassName = 'max-h-[42rem] overflow-auto',
+  viewportClassName = 'max-h-[42rem]',
   rowTestId,
   getRowClassName,
 }: VirtualDataTableProps<TRow, TStart, TContext>) {
@@ -90,16 +91,23 @@ export function VirtualDataTable<TRow extends RowData, TStart, TContext>({
 
   return (
     <div
-      className={cn('overflow-hidden rounded-md border', className)}
+      className={cn('bg-card min-w-0 overflow-hidden rounded-md border', className)}
       data-slot="virtual-data-table"
     >
-      <div ref={scrollRef} className={viewportClassName}>
-        <Table className={tableClassName} aria-rowcount={list.total || undefined}>
+      <div ref={scrollRef} className={cn('overflow-auto', viewportClassName)}>
+        <Table
+          containedInScrollViewport
+          className={tableClassName}
+          aria-rowcount={list.total || undefined}
+        >
           <TableHeader className="bg-card sticky top-0 z-10">
             {table.getHeaderGroups().map(headerGroup => (
               <TableRow key={headerGroup.id}>
                 {headerGroup.headers.map(header => (
-                  <TableHead key={header.id}>
+                  <TableHead
+                    key={header.id}
+                    className={getColumnClassName(header.column.columnDef, 'header')}
+                  >
                     {header.isPlaceholder
                       ? null
                       : flexRender(header.column.columnDef.header, header.getContext())}
@@ -136,8 +144,8 @@ export function VirtualDataTable<TRow extends RowData, TStart, TContext>({
                       {...rowAttributes(item.index, item.key)}
                       aria-busy="true"
                     >
-                      {columns.map((_, cellIndex) => (
-                        <TableCell key={cellIndex}>
+                      {columns.map((column, cellIndex) => (
+                        <TableCell key={cellIndex} className={getColumnClassName(column, 'cell')}>
                           <Skeleton className="h-5 w-full" />
                         </TableCell>
                       ))}
@@ -158,7 +166,10 @@ export function VirtualDataTable<TRow extends RowData, TStart, TContext>({
                     style={{ '--civic-stagger-index': item.index % 12 } as CSSProperties}
                   >
                     {row.getVisibleCells().map(cell => (
-                      <TableCell key={cell.id}>
+                      <TableCell
+                        key={cell.id}
+                        className={getColumnClassName(cell.column.columnDef, 'cell')}
+                      >
                         {flexRender(cell.column.columnDef.cell, cell.getContext())}
                       </TableCell>
                     ))}

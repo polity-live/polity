@@ -1,3 +1,5 @@
+import { useLanguageStore } from '@/features/shared/global-state/language.store';
+import { localizeRoleCopy, type RoleCopyScope } from '@/features/roles/logic/localizeRoleCopy';
 /**
  * Change Role Dialog Component
  *
@@ -5,7 +7,7 @@
  * Roles are split into promotion and demotion sections based on sort_order.
  */
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { type ColumnDef } from '@/features/shared/ui/data-table';
 import { RoleBadge, StatusBadge } from '@/features/shared/ui/status';
 import {
@@ -15,12 +17,21 @@ import {
 } from '../logic/buildMembershipRightsSummary';
 import type { ParticipationRoleLike } from '@/features/shared/types/participation';
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
+import {
+  AMENDMENT_ACTION_RIGHTS,
+  BLOG_ACTION_RIGHTS,
+  EVENT_ACTION_RIGHTS,
+  GROUP_ACTION_RIGHTS,
+} from '@/zero/rbac/constants';
 
 interface ChangeRoleDialogProps<TRole extends ParticipationRoleLike> {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
   memberName: string;
   currentRoles: TRole[];
+  initialRoleId?: string;
+  memberSelection?: { picker: ReactNode; selectedMemberId?: string };
+  roleScope?: RoleCopyScope;
   roles: TRole[];
   onConfirm: (newRoleIds: string[]) => void;
   title?: string;
@@ -36,7 +47,10 @@ export function ChangeRoleDialog<TRole extends ParticipationRoleLike>({
   onOpenChange,
   memberName,
   currentRoles,
+  initialRoleId,
+  memberSelection,
   roles,
+  roleScope = 'group',
   onConfirm,
   title = translateText('generated.inline.0077_manage_roles_5f9b8531'),
   emptyRolesLabel = translateText('generated.inline.0078_no_roles_available_ba017ee7'),
@@ -44,20 +58,28 @@ export function ChangeRoleDialog<TRole extends ParticipationRoleLike>({
   emptyRightsLabel = translateText(
     'generated.inline.0080_no_explicit_action_rights_are_assigned_throug_a897bc09'
   ),
-  cancelLabel = 'Cancel',
+  cancelLabel = translateText('common.actions.cancel'),
   submitLabel = translateText('generated.inline.0081_save_roles_61bdd2b8'),
 }: ChangeRoleDialogProps<TRole>) {
+  const language = useLanguageStore(state => state.language);
+  const displayRole = (role: TRole) => localizeRoleCopy(roleScope, role, language);
   const [selectedRoleIds, setSelectedRoleIds] = useState<string[]>([]);
   const [rightsOpen, setRightsOpen] = useState(true);
+  const selectedMemberId = memberSelection?.selectedMemberId;
+  const memberReady = !memberSelection || Boolean(selectedMemberId);
+  const availableInitialRoleId = roles.some(role => role.id === initialRoleId)
+    ? initialRoleId
+    : undefined;
+  const canConfirm = memberReady && (!initialRoleId || Boolean(availableInitialRoleId));
 
   useEffect(() => {
     if (!isOpen) return;
 
-    setSelectedRoleIds(
-      currentRoles.map(role => role.id).filter((roleId): roleId is string => Boolean(roleId))
-    );
+    const roleIds = currentRoles.map(role => role.id).filter(Boolean);
+    if (availableInitialRoleId) roleIds.push(availableInitialRoleId);
+    setSelectedRoleIds(memberReady ? [...new Set(roleIds)] : []);
     setRightsOpen(true);
-  }, [currentRoles, isOpen]);
+  }, [availableInitialRoleId, currentRoles, isOpen, memberReady, selectedMemberId]);
 
   const sortedRoles = useMemo(() => sortGroupRoles(roles), [roles]);
 
@@ -66,13 +88,26 @@ export function ChangeRoleDialog<TRole extends ParticipationRoleLike>({
     [selectedRoleIds, sortedRoles]
   );
 
-  const rightsSummary = useMemo(() => buildRightsSummaryForRoles(selectedRoles), [selectedRoles]);
+  const actionRights = {
+    amendment: AMENDMENT_ACTION_RIGHTS,
+    blog: BLOG_ACTION_RIGHTS,
+    event: EVENT_ACTION_RIGHTS,
+    group: GROUP_ACTION_RIGHTS,
+  }[roleScope];
+  const rightsSummary = useMemo(
+    () => buildRightsSummaryForRoles(selectedRoles, actionRights),
+    [actionRights, selectedRoles, language]
+  );
 
   const currentRoleNames = currentRoles
-    .map(role => role.name)
+    .map(role => displayRole(role).name)
     .filter(Boolean)
     .join(', ');
-  const selectedRoleNames = selectedRoles.map(role => role.name || 'Role').join(', ');
+  const selectedRoleNames = selectedRoles
+    .map(
+      role => displayRole(role).name || translateText('components.membershipTables.roleFallback')
+    )
+    .join(', ');
   const rightsColumns: ColumnDef<MembershipRightSummary>[] = [
     {
       id: 'right',
@@ -99,7 +134,17 @@ export function ChangeRoleDialog<TRole extends ParticipationRoleLike>({
               key={`${row.original.key}-${source.roleId}`}
               className="border-border/70 bg-muted/30 rounded-md border px-3 py-2 text-xs"
             >
-              <RoleBadge>{source.roleName}</RoleBadge>
+              <RoleBadge>
+                {
+                  localizeRoleCopy(
+                    roleScope,
+                    selectedRoles.find(role => role.id === source.roleId) ?? {
+                      name: source.roleName,
+                    },
+                    language
+                  ).name
+                }
+              </RoleBadge>
               {!source.isDirect ? (
                 <span className="text-muted-foreground ml-2">
                   {translateText('generated.inline.0082_via_a19e070e')}
@@ -123,6 +168,7 @@ export function ChangeRoleDialog<TRole extends ParticipationRoleLike>({
   ];
 
   const handleConfirm = () => {
+    if (!canConfirm) return;
     onConfirm(selectedRoleIds);
     setSelectedRoleIds([]);
     setRightsOpen(true);
@@ -139,14 +185,18 @@ export function ChangeRoleDialog<TRole extends ParticipationRoleLike>({
 
   const toggleRoleSelection = (roleId: string, checked: boolean) => {
     setSelectedRoleIds(previous =>
-      checked ? [...previous, roleId] : previous.filter(id => id !== roleId)
+      checked ? [...new Set([...previous, roleId])] : previous.filter(id => id !== roleId)
     );
   };
   return (
     <ChangeRoleDialogView
+      roleScope={roleScope}
       isOpen={isOpen}
       onOpenChange={onOpenChange}
       memberName={memberName}
+      memberPicker={memberSelection?.picker}
+      memberReady={memberReady}
+      canConfirm={canConfirm}
       currentRoles={currentRoles}
       roles={roles}
       onConfirm={onConfirm}

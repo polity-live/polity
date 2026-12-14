@@ -525,6 +525,26 @@ export function calculateProcessPathWithClosestEventsForGroupIds(args: {
   });
 }
 
+export function applySelectedTargetEventToPath(
+  pathWithEvents: PathWithEventSegment[],
+  targetGroupId: string,
+  targetEventId: string | null,
+  targetEventTitle: string | null,
+  targetEventStartDate: number | null,
+  targetEventEndDate?: number | null
+): PathWithEventSegment[] {
+  const segments = pathWithEvents.map(segment => ({ ...segment }));
+  const lastSegment = segments[segments.length - 1];
+  if (lastSegment && lastSegment.groupId === targetGroupId && targetEventId) {
+    lastSegment.eventId = targetEventId;
+    lastSegment.eventTitle = targetEventTitle ?? 'Pending event';
+    lastSegment.eventStartDate = targetEventStartDate ?? null;
+    lastSegment.eventEndDate = targetEventEndDate ?? targetEventStartDate ?? null;
+    lastSegment.missingEvent = false;
+  }
+  return segments;
+}
+
 /**
  * Enrich path segments with IDs for agenda items, votes, and forwarding status.
  * Pure computation — generates UUIDs and determines status, no side effects.
@@ -537,15 +557,14 @@ export function enrichPathSegments(
   targetEventStartDate: number | null,
   targetEventEndDate?: number | null
 ): EnrichedPathSegment[] {
-  const segments = pathWithEvents.map(segment => ({ ...segment }));
-  const lastSegment = segments[segments.length - 1];
-  if (lastSegment && lastSegment.groupId === targetGroupId && targetEventId) {
-    lastSegment.eventId = targetEventId;
-    lastSegment.eventTitle = targetEventTitle ?? 'Pending event';
-    lastSegment.eventStartDate = targetEventStartDate ?? null;
-    lastSegment.eventEndDate = targetEventEndDate ?? targetEventStartDate ?? null;
-    lastSegment.missingEvent = false;
-  }
+  const segments = applySelectedTargetEventToPath(
+    pathWithEvents,
+    targetGroupId,
+    targetEventId,
+    targetEventTitle,
+    targetEventStartDate,
+    targetEventEndDate
+  );
 
   const eventsWithDates = segments.filter(segment => segment.eventStartDate != null);
   eventsWithDates.sort(

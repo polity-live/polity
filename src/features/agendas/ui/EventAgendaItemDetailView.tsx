@@ -26,6 +26,8 @@ import { isNamedBallot } from '@/zero/shared';
 import { AmendmentBranchSelectorSection } from '@/features/amendments/ui/AmendmentBranchSelectorSection';
 import { isMockCRTimelineItem } from '../logic/createMockCRTimelineItems';
 import { AgendaActiveItemHeader } from './AgendaActiveItemHeader';
+import { getValidTimestamp } from '@/zero/agendas/agenda-times';
+import { getAgendaDisplayTimes } from '../logic/getAgendaDisplayTimes';
 import { AgendaContextTabs, AgendaPageShell, AgendaVotingWorkspace } from './AgendaUiSystem';
 import {
   APP_TUTORIAL_AMENDMENT_AGENDA_TITLE,
@@ -67,7 +69,8 @@ export interface EventAgendaItemDetailViewProps {
   choices: any;
   userElector: any;
   userVoter: any;
-  estimatedStartTime: any;
+  estimatedStartTime?: Date | null;
+  estimatedEndTime?: Date | null;
   forwardingContext: any;
   handleDelete: any;
   handleAddToSpeakerList: any;
@@ -236,6 +239,7 @@ export function EventAgendaItemDetailView({
   vote,
   choices,
   estimatedStartTime,
+  estimatedEndTime,
   handleDelete,
   handleAddToSpeakerList,
   delegateAssignmentMeta,
@@ -708,17 +712,25 @@ export function EventAgendaItemDetailView({
         />
       </div>
     ) : null;
-  const headerStartAt =
-    agendaItem.activated_at ??
-    agendaItem.start_time ??
-    estimatedStartTime ??
-    agendaItem.scheduled_time;
-  const headerEndAt =
-    agendaItem.completed_at ??
-    agendaItem.end_time ??
-    (headerStartAt && agendaItem.duration
-      ? new Date(headerStartAt).getTime() + agendaItem.duration * 60_000
-      : null);
+  const scheduledStartTime = getValidTimestamp(Date.parse(agendaItem.scheduled_time ?? ''));
+  const calculatedStartTime =
+    getValidTimestamp(estimatedStartTime?.getTime()) ?? scheduledStartTime;
+  const durationMinutes = agendaItem.duration ?? 0;
+  const calculatedEndTime =
+    getValidTimestamp(estimatedEndTime?.getTime()) ??
+    (calculatedStartTime && durationMinutes > 0
+      ? calculatedStartTime + durationMinutes * 60_000
+      : undefined);
+  const agendaDisplayTimes = getAgendaDisplayTimes({
+    status: agendaItem.status,
+    duration: agendaItem.duration,
+    activated_at: agendaItem.activated_at,
+    completed_at: agendaItem.completed_at,
+    start_time: agendaItem.start_time,
+    end_time: agendaItem.end_time,
+    calculated_start_time: calculatedStartTime,
+    calculated_end_time: calculatedEndTime,
+  });
 
   return (
     <AgendaPageShell>
@@ -974,6 +986,7 @@ export function EventAgendaItemDetailView({
         open={actionBarHook.editDialogOpen}
         onOpenChange={actionBarHook.setEditDialogOpen}
         agendaItemId={agendaItem.id}
+        agendaItemType={agendaItem.type}
         agendaItemTitle={displayedAgendaTitle ?? null}
         agendaItemDescription={displayedAgendaDescription ?? null}
         agendaItemDuration={agendaItem.duration ?? null}
@@ -995,13 +1008,14 @@ export function EventAgendaItemDetailView({
         amendmentId={agendaItem.amendment_id ?? agendaItem.amendment?.id ?? null}
         group={agendaItem.amendment?.group ?? null}
         timing={{
-          startAt: headerStartAt,
-          endAt: headerEndAt,
-          votingStartAt: agendaItem.activated_at ?? agendaItem.start_time,
-          votingEndAt: election?.closing_end_time ?? vote?.closing_end_time,
+          startAt: agendaDisplayTimes.displayStartTime,
+          endAt: agendaDisplayTimes.displayEndTime,
+          votingEndAt:
+            getValidTimestamp(election?.closing_end_time) ??
+            getValidTimestamp(vote?.closing_end_time),
           durationMinutes: agendaItem.duration ?? null,
-          startIsEstimated: !agendaItem.activated_at && !agendaItem.start_time,
-          endIsEstimated: !agendaItem.completed_at && !agendaItem.end_time,
+          startIsEstimated: agendaDisplayTimes.actualStartTime === undefined,
+          endIsEstimated: agendaDisplayTimes.actualEndTime === undefined,
         }}
       />
 

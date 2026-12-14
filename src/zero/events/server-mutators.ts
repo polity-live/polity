@@ -1,4 +1,5 @@
 import { defineMutator } from '@rocicorp/zero';
+import { afterCommit } from '@/server/after-commit';
 import { mutators } from '../mutators';
 import { zql } from '../schema';
 import { fireNotification } from '../server-notify';
@@ -16,6 +17,7 @@ import {
   syncUserWithEventConversation,
 } from '../server-helpers';
 import { creatorEventRoleTemplates, creatorRoleId } from '../rbac/creator-bootstrap';
+import { can } from '../rbac/can';
 import {
   eventCreateSchema,
   eventParticipantCreateSchema,
@@ -31,11 +33,13 @@ import {
   eventUpdateSchema,
   eventCancelSchema,
   eventFullCreateMutatorSchema,
+  eventInviteGroupMembersSchema,
   createEventRoleSchema,
   deleteEventRoleSchema,
   bookMeetingSchema,
   cancelMeetingBookingSchema,
 } from './schema';
+import { resolveDefaultEventParticipantRoleId } from './shared-mutators';
 import { reconcileGeneralAssemblyParticipantsForEvent } from './assembly-reconcile';
 import { reconcileDelegateAllocationsForEvent } from './delegate-allocation-reconcile';
 import { reconcileGroupGraph } from '../network/group-graph-reconcile';
@@ -334,6 +338,80 @@ function isAssemblyEventType(eventType: string | null | undefined) {
   return eventType === 'general_assembly' || eventType === 'delegate_assembly';
 }
 
+async function inviteGroupMembers({
+  tx,
+  ctx,
+  args,
+}: Parameters<typeof mutators.events.inviteGroupMembers.fn>[0]) {
+  await can(tx, ctx, { action: 'manage_participants', resource: 'events', eventId: args.event_id });
+  await can(tx, ctx, { action: 'manage', resource: 'groupMemberships', groupId: args.group_id });
+
+  const [event, group] = await Promise.all([
+    tx.run(zql.event.where('id', args.event_id).one()),
+    tx.run(zql.group.where('id', args.group_id).one()),
+  ]);
+  if (event?.event_type !== 'open' || event.status === 'cancelled') {
+    throw new Error('Group invitations require an open event that has not been cancelled.');
+  }
+  if (!group) {
+    throw new Error('Group not found.');
+  }
+
+  // The Zero transaction holds the authority lock across the roster read and inserts.
+  const [memberships, participants] = await Promise.all([
+    tx.run(zql.group_membership.where('group_id', group.id)),
+    tx.run(zql.event_participant.where('event_id', event.id).where('instance_date', 'IS', null)),
+  ]);
+  const existingUserIds = new Set(participants.map(participant => participant.user_id));
+  const invitedUserIds = memberships
+    .filter(member => isActiveGroupStatus(member.status) && !existingUserIds.has(member.user_id))
+    .map(member => member.user_id);
+  if (invitedUserIds.length === 0) return;
+
+  const roleId = await resolveDefaultEventParticipantRoleId(tx, event.id, 'invited');
+  const now = Date.now();
+  for (const userId of invitedUserIds) {
+    const participantId = crypto.randomUUID();
+    await tx.mutate.event_participant.insert({
+      id: participantId,
+      event_id: event.id,
+      instance_date: null,
+      user_id: userId,
+      group_id: null,
+      status: 'invited',
+      visibility: event.visibility ?? 'public',
+      created_at: now,
+    });
+    if (roleId) {
+      await addEventParticipantRoleLink(tx, {
+        event_participant_id: participantId,
+        role_id: roleId,
+        assigned_by_id: ctx.userID,
+      });
+    }
+  }
+
+  await appendEntityActivity(tx, ctx, {
+    table: 'event_activity',
+    entityField: 'event_id',
+    entityId: event.id,
+    action: 'participant_added',
+    severity: 'high',
+    context: { operation: 'group_invitations', group_id: group.id, count: invitedUserIds.length },
+  });
+  await recomputeEventCounters(tx, event.id);
+  for (const userId of invitedUserIds) {
+    void afterCommit(`event-invite:${event.id}:${userId}`, () =>
+      fireNotification('notifyEventInvite', {
+        senderId: ctx.userID,
+        recipientUserId: userId,
+        eventId: event.id,
+        eventTitle: event.title ?? 'Event',
+      })
+    );
+  }
+}
+
 async function normalizeOfflineParticipantChannelsForEvent(
   tx: Parameters<typeof mutators.events.create.fn>[0]['tx'],
   eventId: string
@@ -548,18 +626,28 @@ export const eventServerMutators = {
 
     if (args.group_id) {
       await recomputeGroupCounters(tx, args.group_id);
-      fireNotification('notifyGroupEventAssigned', {
+      const notification = {
         senderId: ctx.userID,
         groupId: args.group_id,
         groupName: await groupName(tx, args.group_id),
         eventId: args.id,
         eventTitle: args.title,
-      });
+      };
+      void afterCommit(`group-event-assigned:${args.id}:${args.group_id}`, () =>
+        fireNotification('notifyGroupEventAssigned', notification)
+      );
     }
   }),
 
   createFull: defineMutator(eventFullCreateMutatorSchema, async ({ tx, ctx, args }) => {
     await eventServerMutators.create.fn({ tx, ctx, args: args.event });
+    if (args.invite_group_id) {
+      await inviteGroupMembers({
+        tx,
+        ctx,
+        args: { event_id: args.event.id, group_id: args.invite_group_id },
+      });
+    }
     await syncEntityHashtagsForCreate(tx, ctx, 'event', args.event.id, args.hashtags);
 
     for (const completion of args.process_task_completions ?? []) {
@@ -570,6 +658,8 @@ export const eventServerMutators = {
       });
     }
   }),
+
+  inviteGroupMembers: defineMutator(eventInviteGroupMembersSchema, inviteGroupMembers),
 
   createOfflineParticipant: defineMutator(
     eventOfflineParticipantCreateSchema,

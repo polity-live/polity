@@ -27,6 +27,7 @@ import {
   bookMeetingSchema,
   cancelMeetingBookingSchema,
   eventFullCreateMutatorSchema,
+  eventInviteGroupMembersSchema,
 } from './schema';
 import { appendEntityActivity, buildActivityChanges, severityForChanges } from '../activity/shared';
 
@@ -405,7 +406,7 @@ async function syncEventParticipantRoles(
   }
 }
 
-async function resolveDefaultEventParticipantRoleId(
+export async function resolveDefaultEventParticipantRoleId(
   tx: Parameters<typeof can>[0],
   eventId: string,
   status: string | null | undefined,
@@ -606,6 +607,9 @@ export const eventSharedMutators = {
   createFull: defineMutator(eventFullCreateMutatorSchema, async ({ tx, ctx, args }) => {
     await eventSharedMutators.create.fn({ tx, ctx, args: args.event });
   }),
+
+  // The authoritative roster is only resolved and written on the server.
+  inviteGroupMembers: defineMutator(eventInviteGroupMembersSchema, async () => undefined),
 
   update: defineMutator(eventUpdateSchema, async ({ tx, ctx, args }) => {
     await can(tx, ctx, { action: 'update', resource: 'events', eventId: args.id });

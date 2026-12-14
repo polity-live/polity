@@ -1,6 +1,11 @@
 import { UserPlus } from 'lucide-react';
 
-import { ScrollableDialogContent } from '@/features/shared/ui/dialog';
+import {
+  ManagementDialogBody,
+  ManagementDialogContent,
+  ManagementDialogFooter,
+  ManagementDialogHeader,
+} from '@/features/shared/ui/dialog/ManagementDialog';
 import { SectionSkeleton } from '@/features/shared/ui/feedback';
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
 import {
@@ -12,8 +17,6 @@ import { Button } from '@/features/shared/ui/ui/button';
 import {
   Dialog,
   DialogDescription,
-  DialogFooter,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/features/shared/ui/ui/dialog';
@@ -58,8 +61,7 @@ export function InviteDialogView({
           {translateText('generated.inline.0109_invite_collaborator_aea80de5')}
         </Button>
       </DialogTrigger>
-      <ScrollableDialogContent
-        management={!submissionActive}
+      <ManagementDialogContent
         showCloseButton={!submissionActive}
         className={
           submissionActive
@@ -69,7 +71,7 @@ export function InviteDialogView({
       >
         {!submissionActive ? (
           <>
-            <DialogHeader>
+            <ManagementDialogHeader>
               <DialogTitle>
                 {translateText('generated.inline.0110_invite_collaborators_b801b9cc')}
               </DialogTitle>
@@ -78,9 +80,8 @@ export function InviteDialogView({
                   'generated.inline.0111_search_and_select_users_to_invite_to_collabor_eeb25776'
                 )}
               </DialogDescription>
-            </DialogHeader>
-
-            <div className="py-4">
+            </ManagementDialogHeader>
+            <ManagementDialogBody>
               {isLoading ? (
                 <SectionSkeleton rows={3} density="compact" />
               ) : (
@@ -95,9 +96,8 @@ export function InviteDialogView({
                   disablePortal
                 />
               )}
-            </div>
-
-            <DialogFooter>
+            </ManagementDialogBody>
+            <ManagementDialogFooter>
               <Button
                 data-action-id="amendments.collaborators.cancel.invite"
                 variant="outline"
@@ -115,7 +115,7 @@ export function InviteDialogView({
                 {translateText('generated.inline.0114_invite_b136609f')}
                 {selectedUsers.length > 0 ? `(${selectedUsers.length})` : ''}
               </Button>
-            </DialogFooter>
+            </ManagementDialogFooter>
           </>
         ) : null}
         <ActionSubmissionOverlay
@@ -139,7 +139,7 @@ export function InviteDialogView({
           onBack={actionSubmission.reset}
           onRetry={() => void actionSubmission.retry()}
         />
-      </ScrollableDialogContent>
+      </ManagementDialogContent>
     </Dialog>
   );
 }

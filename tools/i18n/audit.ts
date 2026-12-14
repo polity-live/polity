@@ -22,6 +22,7 @@ export type I18nAuditKind =
   | 'jsx-text'
   | 'manifest'
   | 'missing-key'
+  | 'eager-translation'
   | 'german-orthography'
   | 'service-worker'
   | 'toast-copy';
@@ -111,6 +112,31 @@ export function flattenTranslationKeys(
 
 const GERMAN_LOCALE_KEYS = flattenTranslationKeys(deTranslation);
 const ENGLISH_LOCALE_KEYS = flattenTranslationKeys(enTranslation);
+const LOCALE_ROOTS = new Set([...Object.keys(deTranslation), ...Object.keys(enTranslation)]);
+const TRANSLATION_CALLS = new Set([
+  't',
+  'tArray',
+  'translate',
+  'translateText',
+  'translateWithLanguage',
+]);
+const NON_UI_MODULE_TRANSLATION = /^(?:src\/)?(?:server\/|routes\/api\/)/;
+
+export function identicalTranslationCandidates() {
+  const collect = (tree: unknown, prefix = '', strings = new Map<string, string>()) => {
+    if (!tree || typeof tree !== 'object') return strings;
+    for (const [key, value] of Object.entries(tree)) {
+      const path = prefix ? `${prefix}.${key}` : key;
+      if (typeof value === 'string') strings.set(path, value);
+      else collect(value, path, strings);
+    }
+    return strings;
+  };
+  const english = collect(enTranslation);
+  return [...collect(deTranslation)].filter(
+    ([key, value]) => /[a-z]{3,}(?:\s|[!?])/i.test(value) && english.get(key) === value
+  );
+}
 
 export function localeHasTranslationKey(keys: ReadonlySet<string>, key: string): boolean {
   return keys.has(key) || (keys.has(`${key}_one`) && keys.has(`${key}_other`));
@@ -258,24 +284,28 @@ function memberCall(node: AstNode): { object: string | null; property: string | 
   };
 }
 
-function walk(node: unknown, visit: (node: AstNode, parent: AstNode | null) => void) {
+function walk(
+  node: unknown,
+  visit: (node: AstNode, parent: AstNode | null, deferred: boolean) => void
+) {
   const seen = new Set<object>();
-  const descend = (value: unknown, parent: AstNode | null) => {
+  const descend = (value: unknown, parent: AstNode | null, deferred: boolean) => {
     if (!value || typeof value !== 'object' || seen.has(value as object)) return;
     seen.add(value as object);
     if (Array.isArray(value)) {
-      for (const child of value) descend(child, parent);
+      for (const child of value) descend(child, parent, deferred);
       return;
     }
     const candidate = value as AstNode;
     if (typeof candidate.type !== 'string') return;
-    visit(candidate, parent);
+    visit(candidate, parent, deferred);
+    const deferredChildren = deferred || /Function|Method/.test(candidate.type);
     for (const [key, child] of Object.entries(candidate)) {
       if (key === 'loc' || key === 'start' || key === 'end') continue;
-      descend(child, candidate);
+      descend(child, candidate, deferredChildren);
     }
   };
-  descend(node, null);
+  descend(node, null, false);
 }
 
 function finding(
@@ -300,7 +330,7 @@ export function auditSourceText(source: string, file = 'fixture.tsx'): I18nAudit
   });
   const findings: I18nAuditFinding[] = [];
 
-  walk(ast, (node, parent) => {
+  walk(ast, (node, parent, deferred) => {
     if (node.type === 'JSXText') {
       const value = String(node.value);
       if (looksLikeCopy(value)) findings.push(finding(file, node, 'jsx-text', value));
@@ -363,9 +393,9 @@ export function auditSourceText(source: string, file = 'fixture.tsx'): I18nAudit
 
     if (node.type !== 'CallExpression') return;
     const { object, property } = memberCall(node);
-    const firstArgument = (node.arguments as unknown[])[0];
+    const args = node.arguments as unknown[];
+    const firstArgument = args[0];
     const value = copyValue(firstArgument);
-    const translationKey = stringValue(firstArgument);
 
     if (object === 'toast' && property && TOAST_METHODS.has(property)) {
       if (value !== null && looksLikeCopy(value)) {
@@ -374,15 +404,21 @@ export function auditSourceText(source: string, file = 'fixture.tsx'): I18nAudit
       return;
     }
 
-    if (!property || !['t', 'translate', 'translateText'].includes(property)) return;
-    if (
-      !translationKey ||
-      !/^(?:common|components|features|pages|plateJs)\./.test(translationKey)
-    ) {
-      return;
-    }
-    if (!allLocalesHaveTranslationKey([GERMAN_LOCALE_KEYS, ENGLISH_LOCALE_KEYS], translationKey)) {
-      findings.push(finding(file, node, 'missing-key', translationKey));
+    if (!property || !TRANSLATION_CALLS.has(property)) return;
+    const keyArgument = args[property === 'translateWithLanguage' ? 1 : 0];
+    for (const item of nestedCopyValues(keyArgument)) {
+      const key = stringValue(item.node);
+      if (!key || !key.includes('.') || !LOCALE_ROOTS.has(key.split('.')[0])) continue;
+      if (
+        !deferred &&
+        property !== 'translateWithLanguage' &&
+        !NON_UI_MODULE_TRANSLATION.test(file.replaceAll('\\', '/'))
+      ) {
+        findings.push(finding(file, node, 'eager-translation', key));
+      }
+      if (!allLocalesHaveTranslationKey([GERMAN_LOCALE_KEYS, ENGLISH_LOCALE_KEYS], key)) {
+        findings.push(finding(file, node, 'missing-key', key));
+      }
     }
   });
 
@@ -503,4 +539,12 @@ export function runI18nAuditCli(
   return findings;
 }
 
-await runCliIfMain(import.meta.url, runI18nAuditCli);
+await runCliIfMain(import.meta.url, () => {
+  const findings = runI18nAuditCli();
+  if (process.argv.includes('--review-identical')) {
+    for (const [key, value] of identicalTranslationCandidates()) {
+      console.log(`[review-identical] ${key}: ${JSON.stringify(value)}`);
+    }
+  }
+  return findings;
+});

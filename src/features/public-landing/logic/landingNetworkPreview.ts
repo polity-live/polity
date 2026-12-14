@@ -65,7 +65,9 @@ export const landingNetworkNodes: LandingNetworkNode[] = [
       position: { x: 10, y: 35 },
       data: {
         kind: 'group',
-        label: getGroupNodeDisplayLabel(landingText('network.nodes.stateParty'), 'parent'),
+        get label() {
+          return getGroupNodeDisplayLabel(landingText('network.nodes.stateParty'), 'parent');
+        },
       },
       style: getGroupNodeStyle('parent', { width: 175 }),
     },
@@ -77,7 +79,9 @@ export const landingNetworkNodes: LandingNetworkNode[] = [
       position: { x: 0, y: 230 },
       data: {
         kind: 'group',
-        label: getGroupNodeDisplayLabel(landingText('network.nodes.localBranch'), 'current'),
+        get label() {
+          return getGroupNodeDisplayLabel(landingText('network.nodes.localBranch'), 'current');
+        },
       },
       style: getGroupNodeStyle('current', { width: 190 }),
     },
@@ -89,7 +93,9 @@ export const landingNetworkNodes: LandingNetworkNode[] = [
       position: { x: 305, y: 118 },
       data: {
         kind: 'group',
-        label: getGroupNodeDisplayLabel(landingText('network.nodes.policyCommittee'), 'child'),
+        get label() {
+          return getGroupNodeDisplayLabel(landingText('network.nodes.policyCommittee'), 'child');
+        },
       },
       style: getGroupNodeStyle('child', { width: 190 }),
     },
@@ -101,10 +107,12 @@ export const landingNetworkNodes: LandingNetworkNode[] = [
       position: { x: 600, y: 35 },
       data: {
         kind: 'group',
-        label: getGroupNodeDisplayLabel(
-          landingText('network.nodes.partyCongress'),
-          'sibling-elected'
-        ),
+        get label() {
+          return getGroupNodeDisplayLabel(
+            landingText('network.nodes.partyCongress'),
+            'sibling-elected'
+          );
+        },
       },
       style: getGroupNodeStyle('sibling-elected', { width: 180 }),
     },
@@ -116,10 +124,12 @@ export const landingNetworkNodes: LandingNetworkNode[] = [
       position: { x: 600, y: 245 },
       data: {
         kind: 'group',
-        label: getGroupNodeDisplayLabel(
-          landingText('network.nodes.parliamentaryGroup'),
-          'sibling-parliament'
-        ),
+        get label() {
+          return getGroupNodeDisplayLabel(
+            landingText('network.nodes.parliamentaryGroup'),
+            'sibling-parliament'
+          );
+        },
       },
       style: getGroupNodeStyle('sibling-parliament', { width: 200 }),
     },
@@ -131,13 +141,21 @@ export const landingNetworkNodes: LandingNetworkNode[] = [
       position: { x: 925, y: 95 },
       data: {
         kind: 'event',
-        label: landingText('network.nodes.publicCommitteeHearing'),
+        get label() {
+          return landingText('network.nodes.publicCommitteeHearing');
+        },
         event: {
           id: 'committee-hearing',
-          title: landingText('network.nodes.publicCommitteeHearing'),
-          description: landingText('network.nodes.hearingDescription'),
+          get title() {
+            return landingText('network.nodes.publicCommitteeHearing');
+          },
+          get description() {
+            return landingText('network.nodes.hearingDescription');
+          },
           startDate: Date.UTC(2026, 5, 18, 8, 30),
-          location: landingText('network.nodes.hearingLocation'),
+          get location() {
+            return landingText('network.nodes.hearingLocation');
+          },
         },
       },
       style: eventNodeStyle,
@@ -150,13 +168,21 @@ export const landingNetworkNodes: LandingNetworkNode[] = [
       position: { x: 930, y: 300 },
       data: {
         kind: 'event',
-        label: landingText('network.nodes.parliamentaryGroupMeeting'),
+        get label() {
+          return landingText('network.nodes.parliamentaryGroupMeeting');
+        },
         event: {
           id: 'caucus-meeting',
-          title: landingText('network.nodes.parliamentaryGroupMeeting'),
-          description: landingText('network.nodes.meetingDescription'),
+          get title() {
+            return landingText('network.nodes.parliamentaryGroupMeeting');
+          },
+          get description() {
+            return landingText('network.nodes.meetingDescription');
+          },
           startDate: Date.UTC(2026, 5, 20, 13, 0),
-          location: landingText('network.nodes.meetingLocation'),
+          get location() {
+            return landingText('network.nodes.meetingLocation');
+          },
         },
       },
       style: eventNodeStyle,
@@ -173,8 +199,12 @@ export const landingNetworkEdges: LandingNetworkEdge[] = [
     sourceGroupId: 'state-party',
     targetGroupId: 'local-branch',
     structuralType: 'parent',
-    sourceName: landingText('network.nodes.stateParty'),
-    targetName: landingText('network.nodes.localBranch'),
+    get sourceName() {
+      return landingText('network.nodes.stateParty');
+    },
+    get targetName() {
+      return landingText('network.nodes.localBranch');
+    },
     rights: ['informationRight', 'activeVotingRight'],
     rightRelationshipKinds: {
       informationRight: 'active',
@@ -196,8 +226,12 @@ export const landingNetworkEdges: LandingNetworkEdge[] = [
     sourceGroupId: 'local-branch',
     targetGroupId: 'policy-committee',
     structuralType: 'sibling',
-    sourceName: landingText('network.nodes.localBranch'),
-    targetName: landingText('network.nodes.policyCommittee'),
+    get sourceName() {
+      return landingText('network.nodes.localBranch');
+    },
+    get targetName() {
+      return landingText('network.nodes.policyCommittee');
+    },
     rights: ['amendmentRight', 'rightToSpeak', 'informationRight'],
     rightRelationshipKinds: {
       amendmentRight: 'active',
@@ -221,8 +255,12 @@ export const landingNetworkEdges: LandingNetworkEdge[] = [
     sourceGroupId: 'policy-committee',
     targetGroupId: 'party-congress',
     structuralType: 'child',
-    sourceName: landingText('network.nodes.policyCommittee'),
-    targetName: landingText('network.nodes.partyCongress'),
+    get sourceName() {
+      return landingText('network.nodes.policyCommittee');
+    },
+    get targetName() {
+      return landingText('network.nodes.partyCongress');
+    },
     rights: ['amendmentRight', 'passiveVotingRight'],
     rightRelationshipKinds: {
       amendmentRight: 'active',
@@ -244,8 +282,12 @@ export const landingNetworkEdges: LandingNetworkEdge[] = [
     sourceGroupId: 'party-congress',
     targetGroupId: 'parliamentary-group',
     structuralType: 'sibling',
-    sourceName: landingText('network.nodes.partyCongress'),
-    targetName: landingText('network.nodes.parliamentaryGroup'),
+    get sourceName() {
+      return landingText('network.nodes.partyCongress');
+    },
+    get targetName() {
+      return landingText('network.nodes.parliamentaryGroup');
+    },
     rights: ['activeVotingRight', 'informationRight'],
     rightRelationshipKinds: {
       activeVotingRight: 'active',
@@ -267,8 +309,12 @@ export const landingNetworkEdges: LandingNetworkEdge[] = [
     sourceGroupId: 'parliamentary-group',
     targetGroupId: 'committee-hearing',
     structuralType: 'sibling',
-    sourceName: landingText('network.nodes.parliamentaryGroup'),
-    targetName: landingText('network.nodes.publicCommitteeHearing'),
+    get sourceName() {
+      return landingText('network.nodes.parliamentaryGroup');
+    },
+    get targetName() {
+      return landingText('network.nodes.publicCommitteeHearing');
+    },
     rights: ['rightToSpeak', 'informationRight'],
     rightRelationshipKinds: {
       rightToSpeak: 'active',
@@ -291,8 +337,12 @@ export const landingNetworkEdges: LandingNetworkEdge[] = [
     sourceGroupId: 'parliamentary-group',
     targetGroupId: 'caucus-meeting',
     structuralType: 'sibling',
-    sourceName: landingText('network.nodes.parliamentaryGroup'),
-    targetName: landingText('network.nodes.parliamentaryGroupMeeting'),
+    get sourceName() {
+      return landingText('network.nodes.parliamentaryGroup');
+    },
+    get targetName() {
+      return landingText('network.nodes.parliamentaryGroupMeeting');
+    },
     rights: ['activeVotingRight', 'amendmentRight'],
     rightRelationshipKinds: {
       activeVotingRight: 'active',

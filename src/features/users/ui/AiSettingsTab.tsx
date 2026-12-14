@@ -1,3 +1,4 @@
+import { TableText } from '@/features/shared/ui/data-table/TableText';
 import { Pencil, ShieldCheck, Trash2 } from 'lucide-react';
 import { Button } from '@/features/shared/ui/ui/button';
 import {
@@ -54,7 +55,7 @@ function renderAliasBadges(aliases: string[]) {
     <div className="flex flex-wrap gap-1.5">
       {aliases.map(alias => (
         <StatusBadge key={alias} status="alias" tone="info">
-          {alias}
+          <TableText className="max-w-[18ch]">{alias}</TableText>
         </StatusBadge>
       ))}
     </div>
@@ -99,7 +100,7 @@ export function AiSettingsTab() {
     {
       accessorKey: 'label',
       header: t('pages.user.ai.models.model'),
-      cell: ({ row }) => <span className="font-medium">{row.original.label}</span>,
+      cell: ({ row }) => <TableText className="font-medium">{row.original.label}</TableText>,
     },
     {
       accessorKey: 'provider',
@@ -152,6 +153,7 @@ export function AiSettingsTab() {
     {
       accessorKey: 'name',
       header: t('pages.user.ai.tools.identifier'),
+      cell: ({ row }) => <TableText>{row.original.name}</TableText>,
     },
     {
       accessorKey: 'kind',
@@ -175,7 +177,7 @@ export function AiSettingsTab() {
       accessorKey: 'description',
       header: t('pages.user.ai.tools.descriptionColumn'),
       cell: ({ row }) => (
-        <span className="text-muted-foreground text-sm">{row.original.description}</span>
+        <TableText className="text-muted-foreground text-sm">{row.original.description}</TableText>
       ),
     },
     {
@@ -223,13 +225,13 @@ export function AiSettingsTab() {
       cell: ({ row }) => {
         const override = builtInOverridesBySlug.get(row.original.slug);
 
-        return <span className="font-medium">{override?.name ?? row.original.name}</span>;
+        return <TableText className="font-medium">{override?.name ?? row.original.name}</TableText>;
       },
     },
     {
       accessorKey: 'slug',
       header: t('pages.user.ai.skills.slug'),
-      cell: ({ row }) => <>/{row.original.slug}</>,
+      cell: ({ row }) => <TableText>{`/${row.original.slug}`}</TableText>,
     },
     {
       id: 'aliases',
@@ -301,6 +303,7 @@ export function AiSettingsTab() {
       id: 'actions',
       header: t('common.actions.edit'),
       meta: {
+        pinToEnd: true,
         cellClassName: 'w-[120px]',
       },
       cell: ({ row }) => (
@@ -322,12 +325,12 @@ export function AiSettingsTab() {
     {
       accessorKey: 'name',
       header: t('pages.user.ai.skills.name'),
-      cell: ({ row }) => <span className="font-medium">{row.original.name}</span>,
+      cell: ({ row }) => <TableText className="font-medium">{row.original.name}</TableText>,
     },
     {
       accessorKey: 'slug',
       header: t('pages.user.ai.skills.slug'),
-      cell: ({ row }) => <>/{row.original.slug}</>,
+      cell: ({ row }) => <TableText>{`/${row.original.slug}`}</TableText>,
     },
     {
       accessorKey: 'aliases',
@@ -350,6 +353,7 @@ export function AiSettingsTab() {
       id: 'actions',
       header: t('common.actions.edit'),
       meta: {
+        pinToEnd: true,
         cellClassName: 'w-[180px]',
       },
       cell: ({ row }) => (

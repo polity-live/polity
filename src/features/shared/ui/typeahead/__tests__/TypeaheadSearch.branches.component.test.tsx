@@ -326,7 +326,7 @@ describe('TypeaheadSearch branches', () => {
     expect(mocks.viewProps.isOpen).toBe(false);
   });
 
-  it('positions portals against the body and a dialog and disables portals explicitly', () => {
+  it('positions portals against the body and keeps results in flow inside dialogs', () => {
     const rect = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect');
     rect.mockReturnValue({
       bottom: 50,
@@ -353,13 +353,14 @@ describe('TypeaheadSearch branches', () => {
       </div>
     );
     act(() => mocks.viewProps.setIsOpen(true));
-    expect(mocks.viewProps.portalTarget?.getAttribute('data-slot')).toBe('dialog-content');
-    expect(mocks.viewProps.dropdownStyle.width).toBe(100);
+    expect(mocks.viewProps.portalTarget).toBeNull();
+    expect(mocks.viewProps.inFlow).toBe(true);
     cleanup();
 
     render(<TypeaheadSearchBaseContainer {...single({ disablePortal: true })} />);
     act(() => mocks.viewProps.setIsOpen(true));
     expect(mocks.viewProps.portalTarget).toBeNull();
+    expect(mocks.viewProps.inFlow).toBe(false);
   });
 
   it('falls back to the body when the view does not attach a container ref', () => {

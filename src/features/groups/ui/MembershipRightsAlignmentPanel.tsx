@@ -1,3 +1,5 @@
+import { useLanguageStore } from '@/features/shared/global-state/language.store';
+import { localizeRoleCopy } from '@/features/roles/logic/localizeRoleCopy';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowUpDown, Eye } from 'lucide-react';
@@ -132,6 +134,7 @@ export function MembershipRightsAlignmentPanel<TMembership extends Participation
       id: 'actions',
       header: t('features.groups.memberships.rightsAlignment.columns.actions'),
       meta: {
+        pinToEnd: true,
         headerClassName: 'text-right',
         cellClassName: 'text-right',
       },
@@ -292,6 +295,7 @@ function RoleList<TMembership extends ParticipationLike>({
   membership: TMembership;
 }) {
   const { t } = useTranslation();
+  const language = useLanguageStore(state => state.language);
   const roles = getMembershipDisplayRoles(membership);
 
   if (roles.length === 0) {
@@ -305,7 +309,14 @@ function RoleList<TMembership extends ParticipationLike>({
   return (
     <div className="flex flex-wrap gap-2">
       {roles.map(role => (
-        <RoleTag key={role.id} roleId={role.id} roleName={role.name || 'Role'} />
+        <RoleTag
+          key={role.id}
+          roleId={role.id}
+          roleName={
+            localizeRoleCopy('group', role, language).name ||
+            t('components.membershipTables.roleFallback')
+          }
+        />
       ))}
     </div>
   );

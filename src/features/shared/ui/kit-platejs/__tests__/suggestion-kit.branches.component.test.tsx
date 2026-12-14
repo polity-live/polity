@@ -27,9 +27,9 @@ vi.mock('platejs/react', () => ({
     return config;
   },
   toTPlatePlugin: () => ({
-    configure: (config: any) => {
-      mocks.config = config;
-      return config;
+    configure(config: any) {
+      mocks.config = { ...mocks.config, ...config };
+      return this;
     },
   }),
   usePluginOption: () => mocks.shadowInputRef,
@@ -68,7 +68,7 @@ vi.mock('@/features/shared/ui/ui-platejs/suggestion-node-static.tsx', () => ({
 vi.mock('@/features/shared/ui/ui-platejs/block-selection.tsx', () => ({
   BlockSelection: () => <div>selection</div>,
 }));
-vi.mock('../discussion-kit.tsx', () => ({ discussionPlugin: {} }));
+vi.mock('../discussion-plugin', () => ({ discussionPlugin: {} }));
 vi.mock('@/features/shared/logic/suggestionBreakCleanupPlugin', () => ({
   SuggestionBreakCleanupPlugin: {},
 }));

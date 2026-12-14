@@ -185,6 +185,7 @@ test-output.txt
 *.bak
 
 # Generated Vitest attachments
+/.vitest/
 .vitest-attachments/
 **/__screenshots__/
 

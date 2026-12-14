@@ -87,6 +87,7 @@ describe('agenda timing calculation', () => {
       },
       { id: 'no-event-id', event_id: null, duration: 5 },
       { id: 'no-start', event_id: 'event-2', event: { start_date: null } },
+      { id: 'zero-start', event_id: 'event-3', event: { start_date: 0 } },
     ];
     const calculated = withCalculatedAgendaTimes(rows);
     expect(calculated.find(item => item.id === 'first')).toMatchObject({
@@ -105,6 +106,10 @@ describe('agenda timing calculation', () => {
       calculated.find(item => item.id === 'no-event-id')?.calculated_start_time
     ).toBeUndefined();
     expect(calculated.find(item => item.id === 'no-start')?.calculated_start_time).toBeUndefined();
+    expect(calculated.find(item => item.id === 'zero-start')).toMatchObject({
+      calculated_start_time: undefined,
+      calculated_end_time: undefined,
+    });
   });
 
   it('groups multiple events and appends to existing event buckets', () => {

@@ -74,10 +74,11 @@ describe('AssignHolderDialogView actions', () => {
       document.querySelector('[data-action-id="groups.roles.holder.choose-member"]')!
     );
     fireEvent.click(document.querySelector('[data-action-id="groups.roles.holder.cancel"]')!);
-    const submit = document.querySelector<HTMLElement>(
+    const submit = document.querySelector<HTMLButtonElement>(
       '[data-action-id="groups.roles.holder.submit"]'
     )!;
-    fireEvent.submit(submit.closest('form')!);
+    expect(submit.form).toBeTruthy();
+    fireEvent.click(submit);
 
     const reasonTrigger = document.querySelector<HTMLElement>(
       '[data-action-id="groups.roles.holder.open-reason"]'

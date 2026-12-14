@@ -27,6 +27,11 @@ import { queries } from '@/zero/queries';
 import type { CreateFormConfig, CreateSubmitContext } from '../types/create-form.types';
 import { type RecurrencePattern } from '@/features/events/logic/rruleHelpers';
 import { formatNamedLocation } from '@/features/shared/logic/locationHelpers';
+import {
+  formatLocalDateInput,
+  formatLocalTimeInput,
+  toLocalDateTimeTimestamp,
+} from '@/features/shared/logic/localDateTime';
 import { CreateRichTextField } from '../ui/inputs/CreateRichTextField';
 import { EventMeetingSettingsInput } from '../ui/inputs/EventMeetingSettingsInput';
 import { EventDelegateAllocationSettingsInput } from '../ui/inputs/EventDelegateAllocationSettingsInput';
@@ -61,6 +66,10 @@ import {
 } from '@/features/events/logic/eventTimeSeriesValidation';
 import { buildRRule, getRecurrenceDescription } from '@/features/events/logic/rruleHelpers';
 import { EventTimeSeriesSection } from '@/features/events/ui/EventTimeSeriesSection';
+import {
+  EventInviteGroupPicker,
+  type EventInviteGroup,
+} from '@/features/events/ui/EventInviteGroupPicker';
 import { type ElectionMode } from '@/features/elections/logic/electionMode';
 import {
   getSchedulingWindowValidationMessage,
@@ -90,6 +99,7 @@ type CreateEventRestoreState = Partial<{
   meetingMaxBookings: string;
   groupId: string;
   groupName: string;
+  inviteGroup: EventInviteGroup | null;
   delegateConfig: DelegateConfig;
   delegateElectionMode: ElectionMode;
   title: string;
@@ -143,6 +153,8 @@ export function useCreateEventForm(): CreateFormConfig {
   const [meetingMaxBookings, setMeetingMaxBookings] = useState('10');
   const [groupId, setGroupId] = useState(() => groupIdParam);
   const [groupName, setGroupName] = useState('');
+  const [inviteGroup, setInviteGroup] = useState<EventInviteGroup | null>(null);
+  const initialInviteGroup = eventType === 'open' ? inviteGroup : null;
   const { group } = useGroupById(groupId || undefined);
   const [delegateConfig, setDelegateConfig] = useState<DelegateConfig>({
     allocationMode: 'ratio',
@@ -153,10 +165,13 @@ export function useCreateEventForm(): CreateFormConfig {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [descriptionContent, setDescriptionContent] = useState<Value>(EMPTY_RICH_TEXT_VALUE);
-  const [startDate, setStartDate] = useState(() => prefilledSearch.startDate);
-  const [startTime, setStartTime] = useState(() => prefilledSearch.startTime);
-  const [endDate, setEndDate] = useState(() => prefilledSearch.endDate);
-  const [endTime, setEndTime] = useState(() => prefilledSearch.endTime);
+  const [dateTimeRange, setDateTimeRange] = useState(() => ({
+    startDate: prefilledSearch.startDate,
+    startTime: prefilledSearch.startTime,
+    endDate: prefilledSearch.endDate,
+    endTime: prefilledSearch.endTime,
+  }));
+  const { startDate, startTime, endDate, endTime } = dateTimeRange;
   const [attendanceMode, setAttendanceMode] = useState<AttendanceMode>('offline');
   const [locationName, setLocationName] = useState('');
   const [onlineLink, setOnlineLink] = useState('');
@@ -198,6 +213,7 @@ export function useCreateEventForm(): CreateFormConfig {
     setMeetingMaxBookings(state.meetingMaxBookings ?? '10');
     setGroupId(state.groupId ?? groupIdParam);
     setGroupName(state.groupName ?? '');
+    setInviteGroup(state.inviteGroup ?? null);
     setDelegateConfig(
       state.delegateConfig ?? {
         allocationMode: 'ratio',
@@ -209,10 +225,12 @@ export function useCreateEventForm(): CreateFormConfig {
     setTitle(state.title ?? '');
     setDescription(state.description ?? '');
     setDescriptionContent(state.descriptionContent ?? EMPTY_RICH_TEXT_VALUE);
-    setStartDate(state.startDate ?? prefilledSearch.startDate);
-    setStartTime(state.startTime ?? prefilledSearch.startTime);
-    setEndDate(state.endDate ?? prefilledSearch.endDate);
-    setEndTime(state.endTime ?? prefilledSearch.endTime);
+    setDateTimeRange({
+      startDate: state.startDate ?? prefilledSearch.startDate,
+      startTime: state.startTime ?? prefilledSearch.startTime,
+      endDate: state.endDate ?? prefilledSearch.endDate,
+      endTime: state.endTime ?? prefilledSearch.endTime,
+    });
     setAttendanceMode(state.attendanceMode ?? 'offline');
     setLocationName(state.locationName ?? '');
     setOnlineLink(state.onlineLink ?? '');
@@ -378,18 +396,43 @@ export function useCreateEventForm(): CreateFormConfig {
   }, [group?.name, groupId, groupName]);
 
   useEffect(() => {
-    if (!searchParams.minStartDate && !searchParams.maxStartDate) {
+    setDateTimeRange(current => {
+      const startDate = current.startDate || searchParams.minStartDate || '';
+      const endDate = current.endDate || searchParams.maxStartDate || '';
+      if (startDate === current.startDate && endDate === current.endDate) return current;
+
+      return { ...current, startDate, endDate };
+    });
+  }, [searchParams.maxStartDate, searchParams.minStartDate]);
+
+  const onDateTimeChange = useCallback((field: string, value: string) => {
+    if (
+      field !== 'startDate' &&
+      field !== 'startTime' &&
+      field !== 'endDate' &&
+      field !== 'endTime'
+    ) {
       return;
     }
 
-    if (!startDate && searchParams.minStartDate) {
-      setStartDate(searchParams.minStartDate);
-    }
+    setDateTimeRange(current => {
+      if (current[field] === value) return current;
 
-    if (!endDate && searchParams.maxStartDate) {
-      setEndDate(searchParams.maxStartDate);
-    }
-  }, [endDate, searchParams.maxStartDate, searchParams.minStartDate, startDate]);
+      const next = { ...current, [field]: value };
+      if (field === 'endDate' || field === 'endTime') return next;
+
+      const start = toLocalDateTimeTimestamp(`${next.startDate}T${next.startTime}`);
+      if (start === null || !Number.isFinite(start)) return next;
+
+      const end = new Date(start);
+      end.setHours(end.getHours() + 1);
+      return {
+        ...next,
+        endDate: formatLocalDateInput(end),
+        endTime: formatLocalTimeInput(end),
+      };
+    });
+  }, []);
 
   const syncGroupSearch = useCallback(
     (nextGroupId: string) => {
@@ -566,6 +609,7 @@ export function useCreateEventForm(): CreateFormConfig {
 
       const createEventPayload = {
         event: eventPayload,
+        ...(initialInviteGroup ? { invite_group_id: initialInviteGroup.id } : {}),
         hashtags,
         process_task_completions: processTaskCompletions,
       };
@@ -584,6 +628,7 @@ export function useCreateEventForm(): CreateFormConfig {
         meetingMaxBookings,
         groupId,
         groupName,
+        inviteGroup: initialInviteGroup,
         delegateConfig,
         delegateElectionMode,
         title,
@@ -854,12 +899,7 @@ export function useCreateEventForm(): CreateFormConfig {
                 startTime,
                 endDate,
                 endTime,
-                onDateTimeChange: (field: string, value: string) => {
-                  if (field === 'startDate') setStartDate(value);
-                  else if (field === 'startTime') setStartTime(value);
-                  else if (field === 'endDate') setEndDate(value);
-                  else if (field === 'endTime') setEndTime(value);
-                },
+                onDateTimeChange,
                 recurrencePattern,
                 onRecurrencePatternChange: setRecurrencePattern,
                 recurrenceEndDate,
@@ -1011,6 +1051,17 @@ export function useCreateEventForm(): CreateFormConfig {
           isValid: () => true,
           optional: true,
           fields: [
+            ...(eventType === 'open'
+              ? [
+                  {
+                    key: 'invite-group',
+                    kind: 'customComponent' as const,
+                    alwaysVisible: true,
+                    component: EventInviteGroupPicker,
+                    props: { value: initialInviteGroup, onChange: setInviteGroup },
+                  },
+                ]
+              : []),
             {
               key: 'settings',
               kind: 'customComponent',
@@ -1074,6 +1125,14 @@ export function useCreateEventForm(): CreateFormConfig {
                       },
                       ...(groupId
                         ? [{ label: t('pages.create.event.associatedGroup'), value: groupName }]
+                        : []),
+                      ...(initialInviteGroup
+                        ? [
+                            {
+                              label: t('features.events.participants.groupInvitation.title'),
+                              value: initialInviteGroup.name,
+                            },
+                          ]
                         : []),
                       ...(isMeetingEvent
                         ? [
@@ -1222,6 +1281,7 @@ export function useCreateEventForm(): CreateFormConfig {
       startTime,
       endDate,
       endTime,
+      onDateTimeChange,
       attendanceMode,
       locationName,
       onlineLink,
@@ -1245,6 +1305,7 @@ export function useCreateEventForm(): CreateFormConfig {
       hashtags,
       preferredHashtagSuggestions,
       eventType,
+      initialInviteGroup,
       meetingType,
       meetingMaxBookings,
       normalizedMeetingBookings,

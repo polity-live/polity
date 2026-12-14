@@ -17,6 +17,7 @@ export interface TypeaheadSearchBaseViewProps {
   className: any;
   containerRef: any;
   disablePortal: any;
+  inFlow?: boolean;
   disabled: any;
   dropdownPortalRef: any;
   dropdownStyle: any;
@@ -47,6 +48,7 @@ export function TypeaheadSearchBaseView({
   className,
   containerRef,
   disablePortal,
+  inFlow = false,
   disabled,
   dropdownPortalRef,
   dropdownStyle,
@@ -76,6 +78,7 @@ export function TypeaheadSearchBaseView({
       results={visibleResults}
       query={query}
       selectedIndex={selectedIndex}
+      keepSelectionInView={inFlow}
       onSelect={handleSelect}
       onHoverIndex={setSelectedIndex}
     />
@@ -154,11 +157,11 @@ export function TypeaheadSearchBaseView({
       ) : null}
 
       {isOpen &&
-        (disablePortal ? (
+        (inFlow || disablePortal ? (
           <div
             ref={dropdownPortalRef}
             data-typeahead-dropdown
-            className="absolute top-full right-0 left-0 z-[9999] mt-1"
+            className={inFlow ? 'mt-1' : 'absolute top-full right-0 left-0 z-[9999] mt-1'}
           >
             {dropdownContent}
           </div>

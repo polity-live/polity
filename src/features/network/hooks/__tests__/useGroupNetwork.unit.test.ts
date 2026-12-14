@@ -107,7 +107,7 @@ describe('useGroupNetwork', () => {
     expect(result.current.networkData.children).toHaveLength(1);
   });
 
-  it('uses global allLinks for indirect expansion while keeping requests scoped to the current group', () => {
+  it('can load all connections for the graph while keeping requests scoped to the current group', () => {
     const activeAB = createRelationship({
       id: 'active-a-b',
       group_id: 'group-a',
@@ -136,20 +136,37 @@ describe('useGroupNetwork', () => {
       group: groupStub('group-a', 'Group A'),
       isLoading: false,
     });
-    useGroupConnectionStateMock.mockReturnValue({
+    useGroupConnectionStateMock.mockImplementation(({ includeAll }) => ({
       groupConnections: [activeAB],
       groupConnectionsLoading: false,
       groupConnectionRequests: [requestAD],
       groupConnectionRequestsLoading: false,
-      allConnections: [activeAB, activeBC],
+      allConnections: includeAll ? [activeAB, activeBC] : [],
       allConnectionsLoading: false,
-    });
+    }));
 
-    const { result } = renderHook(() => useGroupNetwork('group-a'));
+    const { result, rerender } = renderHook(
+      ({ includeAllConnections }) => useGroupNetwork('group-a', { includeAllConnections }),
+      { initialProps: { includeAllConnections: false } }
+    );
 
     expect(result.current.networkData.children.map(child => child.group.id)).toEqual(['group-b']);
     expect(result.current.outgoingRequests.map(rel => rel.related_group_id)).toEqual(['group-d']);
+    expect(result.current.allRelationships.map(rel => rel.id)).toEqual([
+      'active-a-b',
+      'request-a-d',
+    ]);
 
+    rerender({ includeAllConnections: true });
+    expect(result.current.allRelationships.map(rel => rel.id)).toEqual([
+      'active-a-b',
+      'active-b-c',
+      'request-a-d',
+    ]);
+    expect(result.current.networkData.children.map(child => child.group.id)).toEqual(['group-b']);
+    expect(result.current.outgoingRequests.map(rel => rel.related_group_id)).toEqual(['group-d']);
+
+    rerender({ includeAllConnections: false });
     act(() => {
       result.current.setShowIndirect(true);
     });

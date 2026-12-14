@@ -1,9 +1,10 @@
 /* @vitest-environment jsdom */
 
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { translateWithLanguage } from '@/features/shared/hooks/use-translation';
 import { AmendmentWikiView, type AmendmentWikiViewProps } from '../AmendmentWikiView';
 
 const translations = vi.hoisted(() => ({
@@ -14,12 +15,14 @@ const translations = vi.hoisted(() => ({
   'components.labels.subscribers': 'Abonnenten',
   'components.labels.supportingGroups': 'Unterstützende Gruppen',
 }));
-const timelineMock = vi.hoisted(() => vi.fn(() => <div data-testid="civic-motion-timeline" />));
 const directoryMock = vi.hoisted(() =>
   vi.fn(() => <div data-testid="wiki-participation-directory" />)
 );
 
-vi.mock('@/features/shared/hooks/use-translation', () => ({
+vi.mock('@/features/shared/hooks/use-translation', async importOriginal => ({
+  translateWithLanguage: (
+    await importOriginal<typeof import('@/features/shared/hooks/use-translation')>()
+  ).translateWithLanguage,
   translate: (key: string, paramsOrFallback?: string | Record<string, unknown>) =>
     translations[key as keyof typeof translations] ??
     (typeof paramsOrFallback === 'string' ? paramsOrFallback : key),
@@ -36,11 +39,6 @@ vi.mock('@/features/shared/ui/status', () => ({
   VisibilityBadge: ({ children, ...props }: { children: ReactNode }) => (
     <span {...props}>{children}</span>
   ),
-  getEditingModeOption: (mode: string | null | undefined) => ({ value: mode ?? 'view' }),
-}));
-
-vi.mock('@/features/shared/ui/timeline/CivicMotionTimeline', () => ({
-  CivicMotionTimeline: timelineMock,
 }));
 
 vi.mock('@/features/shared/ui/action-buttons', () => ({
@@ -402,37 +400,134 @@ describe('AmendmentWikiView stats', () => {
     );
   });
 
-  it('renders creation, accepted, and rejected workflow phase variants', () => {
-    for (const mode of ['edit', 'passed', 'rejected']) {
-      const current = render(
+  describe('workflow result', () => {
+    const creationBranch = { id: 'draft', status: 'pending_event', editing_mode: 'edit' };
+    const votingBranch = {
+      id: 'voting',
+      status: 'in_vote',
+      editing_mode: 'event_final_closing_vote',
+    };
+    const rejectedBranch = { id: 'rejected', status: 'rejected', resolution: 'rejected' };
+    const acceptedBranch = { id: 'accepted', status: 'completed', resolution: 'accepted' };
+    const mergeLoser = {
+      ...rejectedBranch,
+      id: 'merge-loser',
+      resolution: 'merge_loser',
+      editing_mode: 'rejected',
+    };
+
+    function expectResult(resultTitle: string, label: string, tone: string) {
+      const resultList = screen.getByText(resultTitle).closest<HTMLElement>('[role="list"]')!;
+      const rows = within(resultList).getAllByRole('listitem');
+      expect(rows).toHaveLength(1);
+      expect(rows[0].textContent).toBe(label);
+      expect(rows[0].getAttribute('data-tone')).toBe(tone);
+    }
+
+    it.each([
+      ['before a path is created', null, 'Decision pending', 'neutral'],
+      ['during creation', { branches: [creationBranch] }, 'Decision pending', 'neutral'],
+      ['after target acceptance', { branches: [acceptedBranch] }, 'Accepted', 'success'],
+      ['after rejection along the path', { branches: [rejectedBranch] }, 'Rejected', 'danger'],
+      [
+        'with another path still open',
+        { branches: [rejectedBranch, votingBranch] },
+        'Decision pending',
+        'neutral',
+      ],
+      [
+        'after acceptance with a rejected path',
+        { branches: [rejectedBranch, acceptedBranch] },
+        'Accepted',
+        'success',
+      ],
+      [
+        'after acceptance with an open path',
+        { branches: [votingBranch, acceptedBranch] },
+        'Accepted',
+        'success',
+      ],
+      [
+        'after an intermediate approval and a tied vote',
+        {
+          branches: [
+            {
+              ...votingBranch,
+              step_runs: [
+                { order_index: 0, status: 'approved', decision_status: 'approved' },
+                { order_index: 1, status: 'in_vote', decision_status: 'tie' },
+              ],
+            },
+          ],
+        },
+        'Decision pending',
+        'neutral',
+      ],
+      ['with only a merge loser', { branches: [mergeLoser] }, 'Decision pending', 'neutral'],
+      [
+        'with a merge loser and a rejected path',
+        { branches: [mergeLoser, rejectedBranch] },
+        'Rejected',
+        'danger',
+      ],
+      [
+        'with a legacy passed mode',
+        { branches: [{ ...creationBranch, editing_mode: 'passed' }] },
+        'Accepted',
+        'success',
+      ],
+      [
+        'with a legacy rejected status',
+        { branches: [{ ...creationBranch, status: 'rejected' }] },
+        'Rejected',
+        'danger',
+      ],
+    ] as const)('shows one result %s', (_scenario, run, label, tone) => {
+      render(
+        <AmendmentWikiView
+          {...baseProps({ current_process_run: run })}
+          t={translateWithLanguage.bind(null, 'en')}
+        />
+      );
+
+      expectResult('Result', label, tone);
+    });
+
+    it('uses the active path to mark the current phase', () => {
+      render(
         <AmendmentWikiView
           {...baseProps({
             current_process_run: {
-              active_branch_id: 'branch',
-              branches: [
-                {
-                  id: 'branch',
-                  editing_mode: mode,
-                  status: 'scheduled',
-                  resolution: null,
-                  created_at: 1,
-                  step_runs: [],
-                },
-              ],
+              active_branch_id: votingBranch.id,
+              branches: [creationBranch, votingBranch],
             },
           })}
+          t={translateWithLanguage.bind(null, 'en')}
         />
       );
-      expect(timelineMock).toHaveBeenLastCalledWith(
-        expect.objectContaining({
-          activeIndex: mode === 'edit' ? 0 : 1,
-          branches: expect.any(Array),
-          items: expect.any(Array),
-        }),
-        undefined
+
+      const timeline = within(screen.getByRole('group', { name: 'Amendment workflow' }));
+      const activeClass = 'civic-motion-timeline-item-active';
+      const creationPhase = timeline.getByText('Creation').closest('[role="listitem"]');
+      const decisionPhase = timeline.getByText('Decision making').closest('[role="listitem"]');
+      expect(creationPhase?.classList.contains(activeClass)).toBe(false);
+      expect(decisionPhase?.classList.contains(activeClass)).toBe(true);
+    });
+
+    it.each([
+      { branch: acceptedBranch, label: 'Angenommen', tone: 'success' },
+      { branch: rejectedBranch, label: 'Abgelehnt', tone: 'danger' },
+      { branch: creationBranch, label: 'Entscheidung ausstehend', tone: 'neutral' },
+    ])('shows $label in German', ({ branch, label, tone }) => {
+      render(
+        <AmendmentWikiView
+          {...baseProps({ current_process_run: { branches: [branch] } })}
+          t={translateWithLanguage.bind(null, 'de')}
+        />
       );
-      current.unmount();
-    }
+
+      expectResult('Ergebnis', label, tone);
+    });
   });
 
   it('renders rich participation, targets, supporters, evaluation, clones, and virtual rows', () => {

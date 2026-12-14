@@ -37,6 +37,7 @@ import type {
 import { EVENT_ACTION_RIGHTS } from '@/zero/rbac/constants';
 import { useEventParticipantsComposition } from '../hooks/useDelegateAssemblyParticipantsComposition';
 import { DelegateAssemblyCompositionPanel } from './DelegateAssemblyCompositionPanel';
+import { EventInviteGroupDialog } from './EventInviteGroupDialog';
 import { MembershipCompositionPanel } from '@/features/groups/ui/MembershipCompositionPanel';
 import { useEventActions } from '@/zero/events/useEventActions';
 import { waitForClientApply } from '@/zero/mutate-with-server-check';
@@ -71,10 +72,12 @@ function isAssemblyEventType(eventType: string | null | undefined) {
 
 export function EventParticipants({
   eventId,
+  canInviteGroupMembers = false,
   defaultTab = 'membershipsByUser',
   onTabChange,
 }: {
   eventId: string;
+  canInviteGroupMembers?: boolean;
   defaultTab?: MembershipTab;
   onTabChange?: (tab: MembershipTab) => void;
 }) {
@@ -641,6 +644,7 @@ export function EventParticipants({
         tabBarAction={
           activeTab === 'guests' ? (
             <InviteMembersDialog
+              roleScope="event"
               isOpen={inviteOpen}
               onOpenChange={setInviteOpen}
               selectedUsers={selectedGuestUserIds}
@@ -667,36 +671,44 @@ export function EventParticipants({
               )}
             />
           ) : activeTab !== 'roles' && activeTab !== 'composition' ? (
-            <InviteMembersDialog
-              isOpen={inviteOpen}
-              onOpenChange={setInviteOpen}
-              selectedUsers={selectedUserIds}
-              onSelectedUsersChange={setSelectedUserIds}
-              excludeUserIds={existingParticipantIds}
-              excludeUserId={authUser?.id}
-              roles={inviteRoles}
-              selectedRoleIds={selectedInviteRoleIds}
-              onSelectedRoleIdsChange={setSelectedInviteRoleIds}
-              onInvite={handleInvite}
-              isInviting={isInviting}
-              disabled={assemblyEvent}
-              disabledReason="For assembly events, official member invites are disabled here. Use the Guests tab to invite guests."
-              triggerLabel={translateText('generated.inline.0500_invite_participant_7843ba08')}
-              dialogTitle={translateText('generated.inline.0501_invite_participants_aabb6cba')}
-              dialogDescription={translateText(
-                'generated.inline.0502_search_and_select_users_to_invite_to_this_eve_9e8bdab7'
-              )}
-              roleSectionTitle={translateText('generated.inline.0113_participant_roles_4e1d1173')}
-              roleSectionDescription={
-                assemblyEvent
-                  ? 'Assembly events only allow guest roles for invited participants. The default guest invite role is preselected.'
-                  : 'Tick one or more roles for invited participants. The default invite role is preselected.'
-              }
-              defaultRoleFallbackName={assemblyEvent ? 'Gast' : 'Participant'}
-              emptyRolesLabel={translateText(
-                'generated.inline.0503_create_an_event_role_first_before_inviting_pa_a92494f3'
-              )}
-            />
+            <div className="flex flex-wrap items-center gap-2">
+              {canInviteGroupMembers &&
+              event?.event_type === 'open' &&
+              event.status !== 'cancelled' ? (
+                <EventInviteGroupDialog key={eventId} eventId={eventId} />
+              ) : null}
+              <InviteMembersDialog
+                roleScope="event"
+                isOpen={inviteOpen}
+                onOpenChange={setInviteOpen}
+                selectedUsers={selectedUserIds}
+                onSelectedUsersChange={setSelectedUserIds}
+                excludeUserIds={existingParticipantIds}
+                excludeUserId={authUser?.id}
+                roles={inviteRoles}
+                selectedRoleIds={selectedInviteRoleIds}
+                onSelectedRoleIdsChange={setSelectedInviteRoleIds}
+                onInvite={handleInvite}
+                isInviting={isInviting}
+                disabled={assemblyEvent}
+                disabledReason="For assembly events, official member invites are disabled here. Use the Guests tab to invite guests."
+                triggerLabel={translateText('generated.inline.0500_invite_participant_7843ba08')}
+                dialogTitle={translateText('generated.inline.0501_invite_participants_aabb6cba')}
+                dialogDescription={translateText(
+                  'generated.inline.0502_search_and_select_users_to_invite_to_this_eve_9e8bdab7'
+                )}
+                roleSectionTitle={translateText('generated.inline.0113_participant_roles_4e1d1173')}
+                roleSectionDescription={
+                  assemblyEvent
+                    ? 'Assembly events only allow guest roles for invited participants. The default guest invite role is preselected.'
+                    : 'Tick one or more roles for invited participants. The default invite role is preselected.'
+                }
+                defaultRoleFallbackName={assemblyEvent ? 'Gast' : 'Participant'}
+                emptyRolesLabel={translateText(
+                  'generated.inline.0503_create_an_event_role_first_before_inviting_pa_a92494f3'
+                )}
+              />
+            </div>
           ) : null
         }
         membershipsByUserContent={
@@ -1000,6 +1012,7 @@ export function EventParticipants({
       />
 
       <ChangeRoleDialog
+        roleScope="event"
         isOpen={changeRoleOpen}
         onOpenChange={setChangeRoleOpen}
         memberName={

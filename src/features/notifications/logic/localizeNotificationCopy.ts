@@ -2,6 +2,7 @@ import type { Language } from '@/features/shared/global-state/language.store';
 import { translateWithLanguage } from '@/features/shared/hooks/use-translation';
 import deTranslation from '@/i18n/locales/de/deTranslation';
 import enTranslation from '@/i18n/locales/en/enTranslation';
+import { NOTIFICATION_COPY_KEYS } from './notification-copy-keys';
 
 interface TemplateMatch {
   key: string;
@@ -11,7 +12,12 @@ interface TemplateMatch {
 
 type TranslationTree = Record<string, unknown>;
 
+const itemTemplateKeys = new Set(
+  Object.values(NOTIFICATION_COPY_KEYS).flatMap(entry => [...entry.titleKeys, ...entry.messageKeys])
+);
+
 function isNotificationKey(key: string): boolean {
+  if (itemTemplateKeys.has(key)) return true;
   if (key.startsWith('features.notifications.')) return true;
   if (key === 'common.creationFinalization.entities.payment') return true;
   const generatedId = /^generated\.inline\.(\d{4})_/.exec(key)?.[1];
@@ -56,25 +62,41 @@ const templatesByLanguage: Record<Language, Map<string, string>> = {
   de: flattenStrings(deTranslation),
   en: flattenStrings(enTranslation),
 };
-const exactMatches = new Map<string, string>();
+const exactMatches = new Map<string, Set<string>>();
 const templateMatches: TemplateMatch[] = [];
+const templatesByKey = new Map<string, TemplateMatch[]>();
 
 for (const templates of Object.values(templatesByLanguage)) {
   for (const [key, template] of templates) {
     if (template.includes('{{')) {
-      templateMatches.push(compileTemplate(key, template));
+      const compiled = compileTemplate(key, template);
+      templateMatches.push(compiled);
+      const entries = templatesByKey.get(key) ?? [];
+      entries.push(compiled);
+      templatesByKey.set(key, entries);
     } else {
-      exactMatches.set(template, key);
+      const keys = exactMatches.get(template) ?? new Set<string>();
+      keys.add(key);
+      exactMatches.set(template, keys);
     }
   }
 }
 
-function matchTemplate(value: string): { key: string; params?: Record<string, string> } | null {
-  if (isNotificationKey(value)) return { key: value };
-  const exactKey = exactMatches.get(value);
+function matchTemplate(
+  value: string,
+  allowedKeys?: readonly string[]
+): { key: string; params?: Record<string, string> } | null {
+  const keyFilter = (key: string) => !allowedKeys || allowedKeys.includes(key);
+  if (templatesByLanguage.en.has(value) && keyFilter(value)) return { key: value };
+  const exactKey = Array.from(exactMatches.get(value) ?? [])
+    .reverse()
+    .find(keyFilter);
   if (exactKey) return { key: exactKey };
 
-  for (const candidate of templateMatches) {
+  const candidates = allowedKeys
+    ? allowedKeys.flatMap(key => templatesByKey.get(key) ?? [])
+    : templateMatches;
+  for (const candidate of candidates) {
     const match = candidate.pattern.exec(value);
     if (!match) continue;
     return {
@@ -94,10 +116,42 @@ function matchTemplate(value: string): { key: string; params?: Record<string, st
  */
 export function localizeNotificationCopy(
   value: string | undefined,
-  language: Language
+  language: Language,
+  allowedKeys?: readonly string[],
+  fallbackParams?: Record<string, string>
 ): string | undefined {
   if (!value) return value;
-  const matched = matchTemplate(value);
+  const matched = matchTemplate(value, allowedKeys);
   if (!matched) return value;
-  return translateWithLanguage(language, matched.key, matched.params);
+  if (!fallbackParams) return translateWithLanguage(language, matched.key, matched.params);
+  const resolvedParams = { ...fallbackParams };
+  for (const [name, captured] of Object.entries(matched.params ?? {})) {
+    if (!Object.hasOwn(resolvedParams, name) || captured !== `{{${name}}}`) {
+      resolvedParams[name] = captured;
+    }
+  }
+  return translateWithLanguage(language, matched.key, resolvedParams);
+}
+
+export function localizeNotificationItemCopy(
+  notification: {
+    type?: string | null;
+    title?: string | null;
+    message?: string | null;
+  },
+  language: Language,
+  messageFallbackParams?: Record<string, string>
+) {
+  const { type, title, message } = notification;
+  if (!type || !Object.hasOwn(NOTIFICATION_COPY_KEYS, type)) return { title, message };
+  const keys = NOTIFICATION_COPY_KEYS[type];
+  return {
+    title: localizeNotificationCopy(title ?? undefined, language, keys.titleKeys),
+    message: localizeNotificationCopy(
+      message ?? undefined,
+      language,
+      keys.messageKeys,
+      messageFallbackParams
+    ),
+  };
 }

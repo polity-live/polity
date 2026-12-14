@@ -5,15 +5,19 @@ import { Tabs, TabsTrigger } from '@/features/shared/ui/ui/tabs.tsx';
 import { ScrollableTabsList } from '@/features/shared/ui/navigation/ScrollableTabs';
 import { Card, CardContent } from '@/features/shared/ui/ui/card.tsx';
 import { Badge } from '@/features/shared/ui/ui/badge.tsx';
+import { Button } from '@/features/shared/ui/ui/button';
 import {
   Activity,
   Calendar,
+  ExternalLink,
   Globe,
   Ghost,
   Mail,
   MapPin,
   MessageSquare,
   Music2,
+  Radio,
+  Video,
 } from 'lucide-react';
 import { useTranslation } from '@/features/shared/hooks/use-translation.ts';
 import { hasGeoCoordinates } from '@/features/shared/logic/geoCoordinates';
@@ -62,6 +66,8 @@ interface EventDetails {
   endDate?: string | number;
   location?: string;
   tags?: string[];
+  meetingHref?: string | null;
+  livestreamHref?: string | null;
 }
 
 interface InfoTabsProps {
@@ -120,6 +126,18 @@ const InfoTabsContent: React.FC<InfoTabsProps> = ({
   activity,
 }) => {
   const { t, language } = useTranslation();
+  const onlineActions = [
+    {
+      href: eventDetails?.meetingHref ?? '',
+      label: 'components.infoTabs.joinMeeting',
+      Icon: Video,
+    },
+    {
+      href: eventDetails?.livestreamHref ?? '',
+      label: 'components.infoTabs.watchLivestream',
+      Icon: Radio,
+    },
+  ].filter(action => action.href);
   const primaryContactItems: ContactCardItem[] = [
     {
       key: 'email',
@@ -421,9 +439,32 @@ const InfoTabsContent: React.FC<InfoTabsProps> = ({
                 </div>
               )}
 
-              {!eventDetails?.startDate && locationItems.length === 0 && !locationCoordinates && (
-                <p className="text-muted-foreground">{t('components.infoTabs.noLocation')}</p>
+              {onlineActions.length > 0 && (
+                <div className="space-y-2">
+                  <h3 className="text-sm font-medium">{t('components.infoTabs.joinOnline')}</h3>
+                  <div className="grid gap-2 md:flex md:flex-wrap">
+                    {onlineActions.map(({ href, label, Icon }) => (
+                      <Button key={label} asChild variant="outline" className="justify-start">
+                        <a href={href} target="_blank" rel="noopener noreferrer">
+                          <Icon aria-hidden="true" />
+                          {t(label)}
+                          <ExternalLink
+                            aria-hidden="true"
+                            className="text-muted-foreground ml-auto"
+                          />
+                        </a>
+                      </Button>
+                    ))}
+                  </div>
+                </div>
               )}
+
+              {!eventDetails?.startDate &&
+                locationItems.length === 0 &&
+                !locationCoordinates &&
+                onlineActions.length === 0 && (
+                  <p className="text-muted-foreground">{t('components.infoTabs.noLocation')}</p>
+                )}
 
               {eventDetails?.tags &&
                 Array.isArray(eventDetails.tags) &&

@@ -1,14 +1,15 @@
+import { useLanguageStore } from '@/features/shared/global-state/language.store';
+import { localizeRoleCopy } from '@/features/roles/logic/localizeRoleCopy';
 import { featureThemeClassName } from '@/features/shared/theme';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Dialog, DialogDescription, DialogTitle } from '@/features/shared/ui/ui/dialog';
 import {
-  Dialog,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/features/shared/ui/ui/dialog';
-import { ScrollableDialogContent } from '@/features/shared/ui/dialog';
+  ManagementDialogBody,
+  ManagementDialogContent,
+  ManagementDialogFooter,
+  ManagementDialogHeader,
+} from '@/features/shared/ui/dialog/ManagementDialog';
 import { DataTable, type ColumnDef } from '@/features/shared/ui/data-table';
 import { CountBadge, RoleBadge, StatusBadge } from '@/features/shared/ui/status';
 import { Button } from '@/features/shared/ui/ui/button';
@@ -52,6 +53,8 @@ export function MemberRightsDialog<TParticipation extends ParticipationLike>({
   actionRightsCatalog,
 }: MemberRightsDialogProps<TParticipation>) {
   const { t } = useTranslation();
+  const language = useLanguageStore(state => state.language);
+  const roleScope = entityType === 'user' ? 'group' : entityType;
   const resolvedContextLabel =
     contextLabel ??
     t(
@@ -67,7 +70,7 @@ export function MemberRightsDialog<TParticipation extends ParticipationLike>({
     emptyRightsLabel ?? t('components.memberRightsDialog.emptyRights');
   const rightsSummary = useMemo(
     () => (membership ? buildMembershipRightsSummary(membership, actionRightsCatalog) : []),
-    [actionRightsCatalog, membership]
+    [actionRightsCatalog, language, membership]
   );
   const displayRoles = useMemo(
     () => (membership ? getMembershipDisplayRoles(membership) : []),
@@ -107,7 +110,17 @@ export function MemberRightsDialog<TParticipation extends ParticipationLike>({
               key={`${row.original.key}-${source.roleId}`}
               className="border-border/70 bg-muted/30 rounded-md border px-3 py-2 text-xs"
             >
-              <RoleBadge>{source.roleName}</RoleBadge>
+              <RoleBadge>
+                {
+                  localizeRoleCopy(
+                    roleScope,
+                    displayRoles.find(role => role.id === source.roleId) ?? {
+                      name: source.roleName,
+                    },
+                    language
+                  ).name
+                }
+              </RoleBadge>
               {!source.isDirect ? (
                 <span className="text-muted-foreground ml-2">
                   {t('components.memberRightsDialog.via', {
@@ -134,8 +147,8 @@ export function MemberRightsDialog<TParticipation extends ParticipationLike>({
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <ScrollableDialogContent management className="sm:max-w-[920px]">
-        <DialogHeader>
+      <ManagementDialogContent className="sm:max-w-[920px]">
+        <ManagementDialogHeader>
           <DialogTitle>{memberName}</DialogTitle>
           <DialogDescription>
             {t('components.memberRightsDialog.description', {
@@ -144,50 +157,53 @@ export function MemberRightsDialog<TParticipation extends ParticipationLike>({
                 'Effective {{contextLabel}} rights are unioned across all assigned roles. This view shows both the final right set and which role grants each right.',
             })}
           </DialogDescription>
-        </DialogHeader>
+        </ManagementDialogHeader>
+        <ManagementDialogBody>
+          <div className="space-y-4">
+            <div className={featureThemeClassName('groupMemberRightsDialogThemedGradientSurface')}>
+              <div className="text-sm font-medium">
+                {t('components.memberRightsDialog.assignedRoles')}
+              </div>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {displayRoles.length > 0 ? (
+                  displayRoles.map(role => (
+                    <RoleTag
+                      key={role.id}
+                      roleId={role.id}
+                      roleName={
+                        localizeRoleCopy(roleScope, role, language).name ||
+                        t('components.memberRightsDialog.roleFallback')
+                      }
+                    />
+                  ))
+                ) : (
+                  <RoleTag fallbackKey={`member-rights-${membership?.id ?? 'unknown'}`}>
+                    {resolvedFallbackRoleLabel}
+                  </RoleTag>
+                )}
+              </div>
+              <div className="text-muted-foreground mt-3 flex flex-wrap items-center gap-2 text-sm">
+                <CountBadge count={rightsSummary.length} tone={countTone} className="mr-2" />
+                <span>
+                  {t('components.memberRightsDialog.effectiveRightsSummary', {
+                    count: rightsSummary.length,
+                    role: membership ? roleSummary : resolvedFallbackRoleLabel,
+                    defaultValue: '{{count}} effective rights from {{role}}.',
+                  })}
+                </span>
+              </div>
+            </div>
 
-        <div className="space-y-4">
-          <div className={featureThemeClassName('groupMemberRightsDialogThemedGradientSurface')}>
-            <div className="text-sm font-medium">
-              {t('components.memberRightsDialog.assignedRoles')}
-            </div>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {displayRoles.length > 0 ? (
-                displayRoles.map(role => (
-                  <RoleTag
-                    key={role.id}
-                    roleId={role.id}
-                    roleName={role.name || t('components.memberRightsDialog.roleFallback')}
-                  />
-                ))
-              ) : (
-                <RoleTag fallbackKey={`member-rights-${membership?.id ?? 'unknown'}`}>
-                  {resolvedFallbackRoleLabel}
-                </RoleTag>
-              )}
-            </div>
-            <div className="text-muted-foreground mt-3 flex flex-wrap items-center gap-2 text-sm">
-              <CountBadge count={rightsSummary.length} tone={countTone} className="mr-2" />
-              <span>
-                {t('components.memberRightsDialog.effectiveRightsSummary', {
-                  count: rightsSummary.length,
-                  role: membership ? roleSummary : resolvedFallbackRoleLabel,
-                  defaultValue: '{{count}} effective rights from {{role}}.',
-                })}
-              </span>
-            </div>
+            <DataTable
+              columns={rightsColumns}
+              data={rightsSummary}
+              getRowId={right => right.key}
+              enablePagination={false}
+              emptyTitle={resolvedEmptyRightsLabel}
+            />
           </div>
-
-          <DataTable
-            columns={rightsColumns}
-            data={rightsSummary}
-            getRowId={right => right.key}
-            enablePagination={false}
-            emptyTitle={resolvedEmptyRightsLabel}
-          />
-        </div>
-
-        <DialogFooter>
+        </ManagementDialogBody>
+        <ManagementDialogFooter>
           {profileUserId ? (
             <Button
               data-action-id="groups.member-rights.open.profile"
@@ -203,8 +219,8 @@ export function MemberRightsDialog<TParticipation extends ParticipationLike>({
           >
             {resolvedCloseButtonLabel}
           </Button>
-        </DialogFooter>
-      </ScrollableDialogContent>
+        </ManagementDialogFooter>
+      </ManagementDialogContent>
     </Dialog>
   );
 }

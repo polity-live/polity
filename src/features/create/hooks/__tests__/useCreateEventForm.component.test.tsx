@@ -1,7 +1,7 @@
 /* @vitest-environment jsdom */
 
 import { act, renderHook } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { assert, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   createReturnToSubmitTarget,
   parseInternalReturnTo,
@@ -149,20 +149,21 @@ function fillTitle(result: { current: ReturnType<typeof useCreateEventForm> }) {
   });
 }
 
-function fillDateTime(result: { current: ReturnType<typeof useCreateEventForm> }) {
+function getDateTimeProps(result: { current: ReturnType<typeof useCreateEventForm> }) {
   const timeSeriesStep = result.current.steps.find(
     step => step.label === 'pages.create.event.timeSeries.tabLabel'
   );
   const timeSeriesField = findField(timeSeriesStep?.fields ?? [], 'time-series', 'customComponent');
-  const props = timeSeriesField.props as {
+  return timeSeriesField.props as {
     onDateTimeChange: (field: string, value: string) => void;
   };
+}
 
+function fillDateTime(result: { current: ReturnType<typeof useCreateEventForm> }) {
+  const { onDateTimeChange } = getDateTimeProps(result);
   act(() => {
-    props.onDateTimeChange('startDate', '2026-07-01');
-    props.onDateTimeChange('startTime', '10:00');
-    props.onDateTimeChange('endDate', '2026-07-01');
-    props.onDateTimeChange('endTime', '11:00');
+    onDateTimeChange('startDate', '2026-07-01');
+    onDateTimeChange('startTime', '10:00');
   });
 }
 
@@ -202,6 +203,136 @@ describe('useCreateEventForm', () => {
     fillDateTime(result);
 
     expect(result.current.steps.at(-1)?.isValid()).toBe(true);
+  });
+
+  it.each([undefined, 'group-allowed'])(
+    'invites a separate group with event group %s',
+    async groupId => {
+      searchParams = { groupId };
+      creatableGroupIds = new Set(['group-allowed']);
+      const { result } = renderHook(() => useCreateEventForm());
+      fillTitle(result);
+      fillDateTime(result);
+      const settings = result.current.steps.find(
+        step => step.label === 'pages.create.event.settings'
+      );
+      const picker = findField(settings?.fields ?? [], 'invite-group', 'customComponent');
+      const inviteGroup = { id: 'group-to-invite', name: 'Community' };
+      const onInviteGroupChange = picker.props?.onChange;
+      assert(typeof onInviteGroupChange === 'function');
+      act(() => onInviteGroupChange(inviteGroup));
+
+      const review = findField(
+        result.current.steps.at(-1)?.fields ?? [],
+        'review',
+        'customComponent'
+      );
+      expect(review.props?.sections).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            fields: expect.arrayContaining([
+              { label: 'features.events.participants.groupInvitation.title', value: 'Community' },
+            ]),
+          }),
+        ])
+      );
+
+      await act(async () => {
+        await result.current.onSubmit();
+      });
+      expect(createFullEvent.mock.calls[0]?.[0]).toMatchObject({
+        event: { group_id: groupId ?? null },
+        invite_group_id: inviteGroup.id,
+      });
+      expect(
+        eventMocks.trackCreateFinalization.mock.calls[0]?.[0].draft.formState.inviteGroup
+      ).toEqual(inviteGroup);
+    }
+  );
+
+  it('restores the invitation group and only includes it for an open event', async () => {
+    const inviteGroup = { id: 'group-to-invite', name: 'Community' };
+    restoredDraft = { formState: { inviteGroup } };
+    const { result } = renderHook(() => useCreateEventForm());
+    const settings = () =>
+      result.current.steps.find(step => step.label === 'pages.create.event.settings');
+    expect(
+      findField(settings()?.fields ?? [], 'invite-group', 'customComponent').props?.value
+    ).toEqual(inviteGroup);
+
+    const eventTypeField = findField(
+      result.current.steps[1].fields ?? [],
+      'event-type',
+      'customComponent'
+    );
+    const onEventTypeChange = eventTypeField.props?.onChange;
+    assert(typeof onEventTypeChange === 'function');
+    act(() => onEventTypeChange('on_invite'));
+    expect(settings()?.fields?.some(field => field.key === 'invite-group')).toBe(false);
+    fillTitle(result);
+    fillDateTime(result);
+    await act(async () => {
+      await result.current.onSubmit();
+    });
+    expect(createFullEvent.mock.calls[0]?.[0]).not.toHaveProperty('invite_group_id');
+  });
+
+  it('submits the automatically selected end after midnight when the time is entered first', async () => {
+    const { result } = renderHook(() => useCreateEventForm());
+    fillTitle(result);
+    const { onDateTimeChange } = getDateTimeProps(result);
+
+    act(() => onDateTimeChange('startTime', '23:30'));
+    expect(getDateTimeProps(result)).toMatchObject({ endDate: '', endTime: '' });
+
+    act(() => onDateTimeChange('startDate', '2026-07-31'));
+    expect(getDateTimeProps(result)).toMatchObject({ endDate: '2026-08-01', endTime: '00:30' });
+
+    await act(async () => {
+      expect(await result.current.onSubmit()).toMatchObject({ status: 'success' });
+    });
+    expect(createFullEvent).toHaveBeenCalledWith(
+      expect.objectContaining({
+        event: expect.objectContaining({
+          start_date: new Date(2026, 6, 31, 23, 30).getTime(),
+          end_date: new Date(2026, 7, 1, 0, 30).getTime(),
+        }),
+      }),
+      { notificationMode: 'silent' }
+    );
+  });
+
+  it('preserves a prefilled range and allows editing the end until the next start change', () => {
+    const prefilledRange = {
+      startDate: '2026-07-01',
+      startTime: '10:00',
+      endDate: '2026-07-01',
+      endTime: '12:00',
+    };
+    searchParams = { ...prefilledRange, minStartDate: '2026-07-01', maxStartDate: '2026-07-03' };
+    const { result } = renderHook(() => useCreateEventForm());
+    fillTitle(result);
+    expect(getDateTimeProps(result)).toMatchObject(prefilledRange);
+
+    const { onDateTimeChange } = getDateTimeProps(result);
+    act(() => {
+      onDateTimeChange('endDate', '2026-07-02');
+      onDateTimeChange('endTime', '13:00');
+    });
+    expect(getDateTimeProps(result)).toMatchObject({ endDate: '2026-07-02', endTime: '13:00' });
+
+    act(() => onDateTimeChange('startTime', '11:30'));
+    expect(getDateTimeProps(result)).toMatchObject({ endDate: '2026-07-01', endTime: '12:30' });
+
+    act(() => onDateTimeChange('startDate', ''));
+    expect(getDateTimeProps(result)).toMatchObject({
+      startDate: '',
+      endDate: '2026-07-01',
+      endTime: '12:30',
+    });
+    expect(result.current.steps.at(-1)?.getInvalidReason?.()).toBe(
+      'pages.create.event.timeSeries.validation.dateTimeRangeRequired'
+    );
   });
 
   it('requires an associated group for assemblies', () => {
@@ -357,6 +488,12 @@ describe('useCreateEventForm', () => {
     expect(findField(result.current.steps[0].fields ?? [], 'title', 'text').value).toBe(
       'Delegates 2026'
     );
+    expect(getDateTimeProps(result)).toMatchObject({
+      startDate: '2026-08-01',
+      startTime: '10:00',
+      endDate: '2026-08-01',
+      endTime: '12:00',
+    });
     expect(
       result.current.steps.some(step => step.label === 'pages.create.event.delegateAllocation')
     ).toBe(true);

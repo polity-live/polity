@@ -329,7 +329,7 @@ export function BlogBloggersManager({ blogId }: BlogBloggersManagerProps) {
     {
       id: 'actions',
       header: translateText('generated.inline.0093_actions_c3cd636a'),
-      meta: { headerClassName: 'text-right', cellClassName: 'text-right' },
+      meta: { pinToEnd: true, headerClassName: 'text-right', cellClassName: 'text-right' },
       cell: ({ row }) =>
         canManageBloggers ? (
           <Button
@@ -395,7 +395,7 @@ export function BlogBloggersManager({ blogId }: BlogBloggersManagerProps) {
     {
       id: 'actions',
       header: translateText('generated.inline.0093_actions_c3cd636a'),
-      meta: { headerClassName: 'text-right', cellClassName: 'text-right' },
+      meta: { pinToEnd: true, headerClassName: 'text-right', cellClassName: 'text-right' },
       cell: ({ row }) =>
         canManageBloggers && row.original.user?.id !== currentUserId ? (
           <Button
@@ -439,7 +439,7 @@ export function BlogBloggersManager({ blogId }: BlogBloggersManagerProps) {
     {
       id: 'actions',
       header: translateText('generated.inline.0093_actions_c3cd636a'),
-      meta: { headerClassName: 'text-right', cellClassName: 'text-right' },
+      meta: { pinToEnd: true, headerClassName: 'text-right', cellClassName: 'text-right' },
       cell: ({ row }) =>
         canManageBloggers ? (
           <div className="flex justify-end gap-2">

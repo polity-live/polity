@@ -8,6 +8,7 @@ import {
   type EditingMode,
   type NonTerminalEditingMode,
 } from '@/zero/amendments/editing-mode-policy';
+import { isTerminalBranchStatus } from '@/zero/amendments/process-engine-logic';
 
 export const TERMINAL_BRANCH_STATUSES = new Set(['rejected', 'withdrawn', 'completed']);
 export const READONLY_BRANCH_RESOLUTIONS = new Set(['merge_loser', 'rejected', 'withdrawn']);
@@ -71,6 +72,53 @@ export function getBranchEditingMode(
   branch: AmendmentProcessBranchSource | null | undefined
 ): EditingMode {
   return normalizeEditingMode(branch?.editing_mode);
+}
+
+export type AmendmentWorkflowResult = 'accepted' | 'rejected' | 'pending';
+
+function getBranchWorkflowState(branch: AmendmentProcessBranchSource) {
+  if (branch.resolution === 'accepted' || branch.resolution === 'rejected') {
+    return branch.resolution;
+  }
+
+  if (
+    branch.resolution === 'merge_loser' ||
+    branch.resolution === 'withdrawn' ||
+    branch.merged_into_branch_id ||
+    branch.status === 'merged' ||
+    branch.status === 'withdrawn'
+  ) {
+    return 'closed';
+  }
+
+  if (!branch.resolution) {
+    if (branch.status === 'rejected' || branch.editing_mode === 'rejected') return 'rejected';
+    if (branch.editing_mode === 'passed') return 'accepted';
+  }
+
+  return isTerminalBranchStatus(branch.status) ? 'closed' : 'open';
+}
+
+export function getAmendmentWorkflowPhase(
+  orderedBranches: readonly AmendmentProcessBranchSource[],
+  activeBranchId?: string | null
+): { result: AmendmentWorkflowResult; mode: EditingMode } {
+  const branchStates = orderedBranches.map(branch => ({
+    branch,
+    state: getBranchWorkflowState(branch),
+  }));
+  const openBranches = branchStates.filter(({ state }) => state === 'open');
+  const activeBranch =
+    openBranches.find(({ branch }) => branch.id === activeBranchId) ?? openBranches[0];
+
+  let result: AmendmentWorkflowResult = 'pending';
+  if (branchStates.some(({ state }) => state === 'accepted')) {
+    result = 'accepted';
+  } else if (openBranches.length === 0 && branchStates.some(({ state }) => state === 'rejected')) {
+    result = 'rejected';
+  }
+
+  return { result, mode: getBranchEditingMode(activeBranch?.branch) };
 }
 
 export interface AmendmentBranchStatusChip {

@@ -71,9 +71,9 @@ describe('RoleDetailsTable branch cells', () => {
       )
     );
     const { container } = render(<>{nodes}</>);
-    expect(container.textContent).toContain('Untitled role');
+    expect(container.textContent).toContain('features.groups.roleDetails.untitled');
     expect(container.textContent).toContain('Description');
-    expect(container.textContent).toContain('Starts');
+    expect(container.textContent).toContain('features.groups.roleTerms.starts');
     expect(container.textContent).toContain('no_start_date');
     expect(container.querySelector('a')).toBeTruthy();
   });

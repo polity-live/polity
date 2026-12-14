@@ -1,6 +1,7 @@
 /* @vitest-environment jsdom */
 
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { RoleDetailsTable } from '../RoleDetailsTable';
@@ -9,6 +10,9 @@ const translations = vi.hoisted<Record<string, string>>(() => ({
   'generated.inline.0728_create_election_678ef240': 'Create election',
   'generated.inline.0726_view_history_8bc3b1ed': 'View history',
   'generated.inline.0727_assign_24449284': 'Assign',
+  'features.groups.roleDetails.addMembershipRole': 'Add',
+  'features.groups.roleDetails.replaceIncumbent': 'Replace',
+  'features.groups.roleDetails.assignIncumbent': 'Assign incumbent',
   'generated.inline.0729_edit_5301648d': 'Edit',
   'generated.inline.0537_delete_f6fdbe48': 'Delete',
   'generated.inline.0091_role_c3f104d1': 'Role',
@@ -141,4 +145,54 @@ describe('RoleDetailsTable', () => {
         ?.hasAttribute('disabled')
     ).toBe(true);
   });
+
+  it.each([
+    { source: 'incumbent', holderAction: 'Replace' },
+    { source: null, holderAction: 'Assign incumbent' },
+    { source: 'membership', holderAction: null },
+  ])(
+    'offers the correct assignment actions when the displayed holder comes from $source',
+    async ({ source, holderAction }) => {
+      const user = userEvent.setup();
+      const role = {
+        ...electedRole,
+        assignment_mode: 'assigned',
+        currentHolder: source ? { source } : null,
+      };
+      const onAddMembershipRole = vi.fn();
+      const onAssignHolder = vi.fn();
+      render(
+        <RoleDetailsTable
+          roles={[role]}
+          onEdit={vi.fn()}
+          onDelete={vi.fn()}
+          onAddMembershipRole={onAddMembershipRole}
+          onAssignHolder={onAssignHolder}
+        />
+      );
+
+      const assign = screen.getByRole('button', { name: 'Assign' });
+      await user.click(assign);
+      expect(onAddMembershipRole).not.toHaveBeenCalled();
+      expect(onAssignHolder).not.toHaveBeenCalled();
+      expect(screen.getAllByRole('menuitem')).toHaveLength(holderAction ? 2 : 1);
+      const add = screen.getByRole('menuitem', { name: 'Add' });
+      add.focus();
+      expect(document.activeElement).toBe(add);
+      await user.keyboard('{Enter}');
+      expect(onAddMembershipRole).toHaveBeenCalledExactlyOnceWith(role);
+
+      if (holderAction) {
+        await user.click(assign);
+        await user.keyboard('{Escape}');
+        expect(onAssignHolder).not.toHaveBeenCalled();
+        await user.click(assign);
+        const changeIncumbent = screen.getByRole('menuitem', { name: holderAction });
+        changeIncumbent.focus();
+        expect(document.activeElement).toBe(changeIncumbent);
+        await user.keyboard('{Enter}');
+        expect(onAssignHolder).toHaveBeenCalledExactlyOnceWith(role);
+      }
+    }
+  );
 });

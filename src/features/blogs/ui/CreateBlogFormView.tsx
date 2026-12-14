@@ -17,7 +17,7 @@ import { VisibilitySelector } from '@/features/shared/ui/form';
 import { TooltipProvider } from '@/features/shared/ui/ui/tooltip';
 import { PageWrapper } from '@/layout/page-wrapper';
 import { MediaUpload } from '@/features/file-upload/ui/MediaUpload';
-import { translate as translateText } from '@/features/shared/hooks/use-translation';
+import { useTranslation } from '@/features/shared/hooks/use-translation';
 export interface CreateBlogFormViewProps {
   navigate: any;
   user: any;
@@ -44,6 +44,7 @@ export function CreateBlogFormView({
   currentStep,
   handleSubmit,
 }: CreateBlogFormViewProps) {
+  const { t: translateText } = useTranslation();
   return (
     <PageWrapper className="flex min-h-screen items-center justify-center">
       <Card className="w-full max-w-2xl">
@@ -134,7 +135,10 @@ export function CreateBlogFormView({
                           {translateText('generated.inline.0281_blog_post_6c8d4a5b')}
                         </BadgeControl>
                         <BadgeControl variant="outline" size="xs">
-                          {formData.visibility}
+                          {translateText(
+                            `common.visibility.${formData.visibility}`,
+                            formData.visibility
+                          )}
                         </BadgeControl>
                       </div>
                       {formData.hashtags.length > 0 && (
@@ -157,7 +161,12 @@ export function CreateBlogFormView({
                         <strong>
                           {translateText('generated.inline.0282_visibility_bb42ff6a')}
                         </strong>
-                        <span className="text-muted-foreground">{formData.visibility}</span>
+                        <span className="text-muted-foreground">
+                          {translateText(
+                            `common.visibility.${formData.visibility}`,
+                            formData.visibility
+                          )}
+                        </span>
                       </div>
                     </CardContent>
                   </Card>

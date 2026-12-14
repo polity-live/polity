@@ -225,7 +225,7 @@ export function useAssistantChat(
       })),
       ...(controllerOptions.project?.projectTools ?? []),
     ].sort((left, right) => left.label.localeCompare(right.label));
-  }, [controllerOptions.project?.projectTools, tools]);
+  }, [controllerOptions.project?.projectTools, t, tools]);
 
   const selectedTools = useMemo(
     () =>

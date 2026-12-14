@@ -73,8 +73,8 @@ export const GROUP_RIGHT_ACTION_RIGHT_MAPPING: Record<
 
 const GROUP_RIGHT_KEYS = Object.keys(GROUP_RIGHT_ACTION_RIGHT_MAPPING) as GroupRightKey[];
 
-const ACTION_RIGHT_LABELS_BY_KEY = new Map(
-  GROUP_ACTION_RIGHTS.map(right => [getActionRightKey(right.resource, right.action), right.label])
+const ACTION_RIGHTS_BY_KEY = new Map(
+  GROUP_ACTION_RIGHTS.map(right => [getActionRightKey(right.resource, right.action), right])
 );
 const ACTION_RIGHT_ORDER_BY_KEY = new Map(
   GROUP_ACTION_RIGHTS.map((right, index) => [
@@ -252,7 +252,7 @@ function addExpectedActionRight(
   rightsByKey.set(key, {
     resource,
     action,
-    label: ACTION_RIGHT_LABELS_BY_KEY.get(key) ?? formatFallbackRightLabel(resource, action),
+    label: ACTION_RIGHTS_BY_KEY.get(key)?.label ?? formatFallbackRightLabel(resource, action),
   });
 }
 

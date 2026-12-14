@@ -7,6 +7,7 @@ import { translate as translateText } from '@/features/shared/hooks/use-translat
 import type { GroupConflictMembershipPreflight } from '@/features/groups/logic/groupConflictPreflight';
 import { SmartLink } from '@/features/shared/ui/navigation/SmartLink.tsx';
 import { EntityCell, type ColumnDef } from '@/features/shared/ui/data-table';
+import { TableText } from '@/features/shared/ui/data-table/TableText';
 import { EntityBadge } from '@/features/shared/ui/status';
 import { Avatar, AvatarFallback, AvatarImage } from '@/features/shared/ui/ui/avatar';
 import { Button } from '@/features/shared/ui/ui/button';
@@ -138,6 +139,7 @@ export function MembershipStatusTable({
     {
       id: 'entity',
       header: entityKey.charAt(0).toUpperCase() + entityKey.slice(1),
+      meta: { className: 'w-1/2' },
       cell: ({ row }) => {
         const entity = getEntityData(row.original);
         const entityName = getEntityName(entity);
@@ -187,7 +189,7 @@ export function MembershipStatusTable({
           <div className="flex flex-wrap gap-2">
             {displayRoleNames.map((roleName, index) => (
               <EntityBadge key={`${row.original.id}-${roleName}-${index}`} tone="accent">
-                {roleName}
+                <TableText className="max-w-[18ch]">{roleName}</TableText>
               </EntityBadge>
             ))}
           </div>
@@ -214,6 +216,7 @@ export function MembershipStatusTable({
       id: 'actions',
       header: translateText('generated.inline.0093_actions_c3cd636a'),
       meta: {
+        pinToEnd: true,
         headerClassName: 'text-right',
         cellClassName: 'text-right',
       },

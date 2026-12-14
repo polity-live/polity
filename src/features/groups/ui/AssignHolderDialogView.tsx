@@ -1,5 +1,6 @@
 'use client';
 
+import { useId } from 'react';
 import { featureThemeClassName } from '@/features/shared/theme';
 import {
   FormControlLabel,
@@ -10,14 +11,13 @@ import {
   FormControlSelectValue,
 } from '@/features/shared/ui/form';
 import { Button } from '@/features/shared/ui/ui/button';
+import { Dialog, DialogDescription, DialogTitle } from '@/features/shared/ui/ui/dialog';
 import {
-  Dialog,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/features/shared/ui/ui/dialog';
-import { ScrollableDialogContent } from '@/features/shared/ui/dialog';
+  ManagementDialogBody,
+  ManagementDialogContent,
+  ManagementDialogFooter,
+  ManagementDialogHeader,
+} from '@/features/shared/ui/dialog/ManagementDialog';
 import { Popover, PopoverContent, PopoverTrigger } from '@/features/shared/ui/ui/popover';
 import {
   Command,
@@ -71,32 +71,38 @@ export function AssignHolderDialogView({
   selectedMember,
   handleSubmit,
 }: AssignHolderDialogViewProps) {
+  const formId = useId();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <ScrollableDialogContent management className="sm:max-w-[500px]">
-        <form data-action-scope="presentation" onSubmit={handleSubmit}>
-          <DialogHeader>
-            <DialogTitle>
-              {translateText('generated.inline.0646_assign_incumbent_d397e41f')}
-            </DialogTitle>
-            <DialogDescription>
-              {isElectedRole
+      <ManagementDialogContent className="max-w-[500px]">
+        <ManagementDialogHeader>
+          <DialogTitle>
+            {translateText('generated.inline.0646_assign_incumbent_d397e41f')}
+          </DialogTitle>
+          <DialogDescription>
+            {isElectedRole
+              ? translateText(
+                  'generated.inline.0074_title_is_an_elected_role_and_must_be_filled_t_7c021fe4',
+                  { title: role?.title }
+                )
+              : currentHolder
                 ? translateText(
-                    'generated.inline.0074_title_is_an_elected_role_and_must_be_filled_t_7c021fe4',
+                    'generated.inline.0075_replace_the_current_holder_of_title_with_a_ne_371157b0',
                     { title: role?.title }
                   )
-                : currentHolder
-                  ? translateText(
-                      'generated.inline.0075_replace_the_current_holder_of_title_with_a_ne_371157b0',
-                      { title: role?.title }
-                    )
-                  : translateText(
-                      'generated.inline.0076_assign_a_member_to_the_title_role_5e150f05',
-                      { title: role?.title }
-                    )}
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-4 py-4">
+                : translateText(
+                    'generated.inline.0076_assign_a_member_to_the_title_role_5e150f05',
+                    { title: role?.title }
+                  )}
+          </DialogDescription>
+        </ManagementDialogHeader>
+        <ManagementDialogBody>
+          <form
+            id={formId}
+            className="space-y-4"
+            data-action-scope="presentation"
+            onSubmit={handleSubmit}
+          >
             {isElectedRole && (
               <div className={featureThemeClassName('groupAssignHolderDialogInfoBadge')}>
                 {translateText(
@@ -138,6 +144,7 @@ export function AssignHolderDialogView({
                     id="holder-select"
                     variant="outline"
                     role="combobox"
+                    type="button"
                     aria-expanded={popoverOpen}
                     disabled={isElectedRole}
                     className="w-full justify-between"
@@ -162,14 +169,14 @@ export function AssignHolderDialogView({
                     <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                   </Button>
                 </PopoverTrigger>
-                <PopoverContent className="w-[460px] p-0">
-                  <Command>
+                <PopoverContent className="w-(--radix-popover-trigger-width) p-0">
+                  <Command shouldFilter={false}>
                     <CommandInput
                       placeholder={translateText('generated.inline.0652_search_members_c698311c')}
                       value={searchQuery}
                       onValueChange={setSearchQuery}
                     />
-                    <CommandList>
+                    <CommandList className="max-h-[min(300px,max(2.5rem,calc(var(--radix-popover-content-available-height)_-_2.75rem)))]">
                       <CommandEmpty>
                         {translateText('generated.inline.0653_no_members_found_c02a8c65')}
                       </CommandEmpty>
@@ -256,28 +263,28 @@ export function AssignHolderDialogView({
                 )}
               </p>
             </div>
-          </div>
-          <DialogFooter>
-            <Button
-              data-action-id="groups.roles.holder.cancel"
-              type="button"
-              variant="outline"
-              onClick={() => onOpenChange(false)}
-            >
-              {isElectedRole
-                ? translateText('generated.inline.0088_close_bbfa773e')
-                : translateText('generated.inline.0089_cancel_77dfd213')}
+          </form>
+        </ManagementDialogBody>
+        <ManagementDialogFooter>
+          <Button
+            data-action-id="groups.roles.holder.cancel"
+            type="button"
+            variant="outline"
+            onClick={() => onOpenChange(false)}
+          >
+            {isElectedRole
+              ? translateText('generated.inline.0088_close_bbfa773e')
+              : translateText('generated.inline.0089_cancel_77dfd213')}
+          </Button>
+          {!isElectedRole && (
+            <Button data-action-id="groups.roles.holder.submit" type="submit" form={formId}>
+              {currentHolder
+                ? translateText('generated.inline.0090_replace_holder_da55b9f7')
+                : translateText('generated.inline.0091_assign_holder_2a88e099')}
             </Button>
-            {!isElectedRole && (
-              <Button data-action-id="groups.roles.holder.submit" type="submit">
-                {currentHolder
-                  ? translateText('generated.inline.0090_replace_holder_da55b9f7')
-                  : translateText('generated.inline.0091_assign_holder_2a88e099')}
-              </Button>
-            )}
-          </DialogFooter>
-        </form>
-      </ScrollableDialogContent>
+          )}
+        </ManagementDialogFooter>
+      </ManagementDialogContent>
     </Dialog>
   );
 }

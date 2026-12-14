@@ -23,14 +23,13 @@ import {
   CardHeader,
   CardTitle,
 } from '@/features/shared/ui/ui/card';
+import { Dialog, DialogDescription, DialogTitle } from '@/features/shared/ui/ui/dialog';
 import {
-  Dialog,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/features/shared/ui/ui/dialog';
-import { ScrollableDialogContent } from '@/features/shared/ui/dialog';
+  ManagementDialogBody,
+  ManagementDialogContent,
+  ManagementDialogFooter,
+  ManagementDialogHeader,
+} from '@/features/shared/ui/dialog/ManagementDialog';
 import { cn } from '@/features/shared/utils/utils';
 import { ProcessAgendaPreviewDialog } from '@/features/groups/ui/ProcessAgendaPreviewDialog';
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
@@ -202,8 +201,8 @@ export function OpenAssignmentsPanelView({
       </section>
 
       <Dialog open={!!activeEventAssignment} onOpenChange={closeEventDialog}>
-        <ScrollableDialogContent management className="sm:max-w-4xl">
-          <DialogHeader>
+        <ManagementDialogContent className="sm:max-w-4xl">
+          <ManagementDialogHeader>
             <DialogTitle>
               {activeEventAssignment?.kind === 'role_renewal'
                 ? t('features.groups.memberships.openAssignments.roleRenewalDialog.title')
@@ -224,137 +223,143 @@ export function OpenAssignmentsPanelView({
                       'Choose an upcoming or ongoing event for {{groupName}} where the delegate election should be created.',
                   })}
             </DialogDescription>
-          </DialogHeader>
-
-          {activeEventAssignment ? (
-            <div className="space-y-4">
-              <div className="bg-muted/30 rounded-xl border p-4">
-                <div className="flex flex-wrap items-center gap-2">
+          </ManagementDialogHeader>
+          <ManagementDialogBody>
+            {activeEventAssignment ? (
+              <div className="space-y-4">
+                <div className="bg-muted/30 rounded-xl border p-4">
+                  <div className="flex flex-wrap items-center gap-2">
+                    {activeEventAssignment.kind === 'delegate_election' ? (
+                      <>
+                        <StatusBadge status="delegate-mode" tone="neutral">
+                          {getElectionModeLabel(
+                            normalizeDelegateElectionMode(
+                              activeEventAssignment.targetEvent?.delegate_election_mode
+                            )
+                          )}
+                        </StatusBadge>
+                        <StatusBadge status="open" tone="info">
+                          {t(
+                            'features.groups.memberships.openAssignments.delegateDialog.remainingSeats',
+                            {
+                              count: getRemainingSeatCount(activeEventAssignment),
+                              defaultValue: '{{count}} delegates to elect',
+                            }
+                          )}
+                        </StatusBadge>
+                      </>
+                    ) : (
+                      <StatusBadge status="role-renewal" tone="warning">
+                        {t('features.groups.memberships.openAssignments.type.roleRenewal')}
+                      </StatusBadge>
+                    )}
+                  </div>
                   {activeEventAssignment.kind === 'delegate_election' ? (
                     <>
-                      <StatusBadge status="delegate-mode" tone="neutral">
-                        {getElectionModeLabel(
-                          normalizeDelegateElectionMode(
-                            activeEventAssignment.targetEvent?.delegate_election_mode
-                          )
-                        )}
-                      </StatusBadge>
-                      <StatusBadge status="open" tone="info">
+                      <p className="text-muted-foreground mt-3 text-sm">
                         {t(
-                          'features.groups.memberships.openAssignments.delegateDialog.remainingSeats',
-                          {
-                            count: getRemainingSeatCount(activeEventAssignment),
-                            defaultValue: '{{count}} delegates to elect',
-                          }
+                          'features.groups.memberships.openAssignments.delegateDialog.targetEvent'
                         )}
-                      </StatusBadge>
+                      </p>
+                      <div className="mt-3">
+                        {activeEventAssignment.targetEvent
+                          ? buildEventCard(activeEventAssignment.targetEvent)
+                          : null}
+                      </div>
                     </>
                   ) : (
-                    <StatusBadge status="role-renewal" tone="warning">
-                      {t('features.groups.memberships.openAssignments.type.roleRenewal')}
-                    </StatusBadge>
+                    <p className="text-muted-foreground mt-3 text-sm">
+                      {activeEventAssignment.description}
+                    </p>
                   )}
                 </div>
-                {activeEventAssignment.kind === 'delegate_election' ? (
-                  <>
-                    <p className="text-muted-foreground mt-3 text-sm">
-                      {t('features.groups.memberships.openAssignments.delegateDialog.targetEvent')}
-                    </p>
-                    <div className="mt-3">
-                      {activeEventAssignment.targetEvent
-                        ? buildEventCard(activeEventAssignment.targetEvent)
-                        : null}
-                    </div>
-                  </>
-                ) : (
-                  <p className="text-muted-foreground mt-3 text-sm">
-                    {activeEventAssignment.description}
-                  </p>
-                )}
-              </div>
 
-              <div className="space-y-2">
-                <FormControlLabel>
-                  {activeEventAssignment.kind === 'role_renewal'
-                    ? t('features.groups.memberships.openAssignments.roleRenewalDialog.searchLabel')
-                    : t('features.groups.memberships.openAssignments.delegateDialog.searchLabel')}
-                </FormControlLabel>
-                <div className="relative">
-                  <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
-                  <FormControlInput
-                    value={eventDialogSearchQuery}
-                    onChange={event => {
-                      const nextValue = event.target.value;
-                      setEventDialogSearchQuery(nextValue);
-                      logElectionFlowClient(
-                        activeEventAssignment.kind === 'role_renewal'
-                          ? 'role-renewal-assignment-search'
-                          : 'delegate-assignment-search',
-                        'search-changed',
-                        {
-                          correlationId: eventDialogCorrelationId,
-                          assignmentId: activeEventAssignment.id,
-                          assignmentKind: activeEventAssignment.kind,
-                          query: nextValue,
-                        }
-                      );
-                    }}
-                    placeholder={
-                      activeEventAssignment.kind === 'role_renewal'
-                        ? t(
-                            'features.groups.memberships.openAssignments.roleRenewalDialog.searchPlaceholder'
-                          )
-                        : t(
-                            'features.groups.memberships.openAssignments.delegateDialog.searchPlaceholder'
-                          )
-                    }
-                    className="pl-9"
-                  />
-                </div>
-              </div>
-
-              {filteredEventDialogEvents.length > 0 ? (
-                <div className="grid gap-4 lg:grid-cols-2">
-                  {filteredEventDialogEvents.map((event: any) => (
-                    <div
-                      key={event.id}
-                      className={cn(
-                        'rounded-2xl border transition-all',
-                        eventDialogEventId === event.id
-                          ? featureThemeClassName('groupOpenAssignmentsPanelThemedBorder')
-                          : featureThemeClassName('groupOpenAssignmentsPanelThemedBorderAlpha')
-                      )}
-                    >
-                      {buildEventCard(event, () => {
-                        setEventDialogEventId(event.id);
+                <div className="space-y-2">
+                  <FormControlLabel>
+                    {activeEventAssignment.kind === 'role_renewal'
+                      ? t(
+                          'features.groups.memberships.openAssignments.roleRenewalDialog.searchLabel'
+                        )
+                      : t('features.groups.memberships.openAssignments.delegateDialog.searchLabel')}
+                  </FormControlLabel>
+                  <div className="relative">
+                    <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
+                    <FormControlInput
+                      value={eventDialogSearchQuery}
+                      onChange={event => {
+                        const nextValue = event.target.value;
+                        setEventDialogSearchQuery(nextValue);
                         logElectionFlowClient(
                           activeEventAssignment.kind === 'role_renewal'
                             ? 'role-renewal-assignment-search'
                             : 'delegate-assignment-search',
-                          'event-selected',
+                          'search-changed',
                           {
                             correlationId: eventDialogCorrelationId,
                             assignmentId: activeEventAssignment.id,
                             assignmentKind: activeEventAssignment.kind,
-                            selectedEventId: event.id,
-                            selectedEventTitle: event.title ?? null,
+                            query: nextValue,
                           }
                         );
-                      })}
-                    </div>
-                  ))}
+                      }}
+                      placeholder={
+                        activeEventAssignment.kind === 'role_renewal'
+                          ? t(
+                              'features.groups.memberships.openAssignments.roleRenewalDialog.searchPlaceholder'
+                            )
+                          : t(
+                              'features.groups.memberships.openAssignments.delegateDialog.searchPlaceholder'
+                            )
+                      }
+                      className="pl-9"
+                    />
+                  </div>
                 </div>
-              ) : (
-                <div className="text-muted-foreground rounded-xl border border-dashed p-6 text-sm">
-                  {activeEventAssignment.kind === 'role_renewal'
-                    ? t('features.groups.memberships.openAssignments.roleRenewalDialog.emptySearch')
-                    : t('features.groups.memberships.openAssignments.delegateDialog.emptySearch')}
-                </div>
-              )}
-            </div>
-          ) : null}
 
-          <DialogFooter>
+                {filteredEventDialogEvents.length > 0 ? (
+                  <div className="grid gap-4 lg:grid-cols-2">
+                    {filteredEventDialogEvents.map((event: any) => (
+                      <div
+                        key={event.id}
+                        className={cn(
+                          'rounded-2xl border transition-all',
+                          eventDialogEventId === event.id
+                            ? featureThemeClassName('groupOpenAssignmentsPanelThemedBorder')
+                            : featureThemeClassName('groupOpenAssignmentsPanelThemedBorderAlpha')
+                        )}
+                      >
+                        {buildEventCard(event, () => {
+                          setEventDialogEventId(event.id);
+                          logElectionFlowClient(
+                            activeEventAssignment.kind === 'role_renewal'
+                              ? 'role-renewal-assignment-search'
+                              : 'delegate-assignment-search',
+                            'event-selected',
+                            {
+                              correlationId: eventDialogCorrelationId,
+                              assignmentId: activeEventAssignment.id,
+                              assignmentKind: activeEventAssignment.kind,
+                              selectedEventId: event.id,
+                              selectedEventTitle: event.title ?? null,
+                            }
+                          );
+                        })}
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-muted-foreground rounded-xl border border-dashed p-6 text-sm">
+                    {activeEventAssignment.kind === 'role_renewal'
+                      ? t(
+                          'features.groups.memberships.openAssignments.roleRenewalDialog.emptySearch'
+                        )
+                      : t('features.groups.memberships.openAssignments.delegateDialog.emptySearch')}
+                  </div>
+                )}
+              </div>
+            ) : null}
+          </ManagementDialogBody>
+          <ManagementDialogFooter>
             <Button
               data-action-id="groups.assignments.event-dialog.cancel"
               variant="outline"
@@ -374,8 +379,8 @@ export function OpenAssignmentsPanelView({
                 ? t('features.groups.memberships.openAssignments.roleRenewalDialog.create')
                 : t('features.groups.memberships.openAssignments.delegateDialog.create')}
             </Button>
-          </DialogFooter>
-        </ScrollableDialogContent>
+          </ManagementDialogFooter>
+        </ManagementDialogContent>
       </Dialog>
 
       {activeAgendaPreviewAssignment?.amendment?.id ? (

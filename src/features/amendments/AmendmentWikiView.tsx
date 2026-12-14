@@ -3,7 +3,7 @@
 import { FavoriteButton } from '@/features/shared/ui/navigation/FavoriteButton';
 
 import { getEntityGradientClasses, getMotionPreset } from '@/features/shared/theme';
-import { BadgeControl, VisibilityBadge, getEditingModeOption } from '@/features/shared/ui/status';
+import { BadgeControl, VisibilityBadge } from '@/features/shared/ui/status';
 import { normalizeRouteVisibility } from '@/features/auth/logic/routeVisibilityAccess';
 import {
   CivicMotionTimeline,
@@ -17,7 +17,7 @@ import {
   CardTitle,
 } from '@/features/shared/ui/ui/card';
 import { Button } from '@/features/shared/ui/ui/button';
-import { CheckCircle2, Copy, FileText, Users, Vote, XCircle } from 'lucide-react';
+import { CheckCircle2, Clock3, Copy, FileText, Users, Vote, XCircle } from 'lucide-react';
 import { HashtagDisplay } from '@/features/shared/ui/hashtags';
 import { extractHashtags } from '@/zero/common/hashtagHelpers';
 import {
@@ -47,8 +47,10 @@ import { TargetSelectionDialog } from '@/features/amendments/ui/TargetSelectionD
 import { Link } from '@tanstack/react-router';
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
 import {
+  getAmendmentWorkflowPhase,
   getBranchEditingMode,
   getOrderedBranches,
+  type AmendmentWorkflowResult,
 } from '@/features/amendments/logic/amendmentBranchDisplay';
 import type { EditingMode } from '@/zero/amendments/editing-mode-policy';
 import { queries } from '@/zero/queries';
@@ -67,13 +69,18 @@ const AMENDMENT_DECISION_MODES = new Set<EditingMode>([
   'event_final_closing_vote',
 ]);
 
-function AmendmentWorkflowPhaseRail({ mode, t }: { mode: EditingMode; t: any }) {
-  const currentMode = getEditingModeOption(mode, t).value;
-  const isCreationPhase = AMENDMENT_CREATION_MODES.has(currentMode);
-  const isDecisionPhase = AMENDMENT_DECISION_MODES.has(currentMode);
-  const isAccepted = currentMode === 'passed';
-  const isRejected = currentMode === 'rejected';
-  const isResultPhase = isAccepted || isRejected;
+function AmendmentWorkflowPhaseRail({
+  mode,
+  result,
+  t,
+}: {
+  mode: EditingMode;
+  result: AmendmentWorkflowResult;
+  t: any;
+}) {
+  const isResultPhase = result !== 'pending';
+  const isCreationPhase = !isResultPhase && AMENDMENT_CREATION_MODES.has(mode);
+  const isDecisionPhase = !isResultPhase && AMENDMENT_DECISION_MODES.has(mode);
   const activeIndex = isCreationPhase ? 0 : 1;
 
   const items: CivicMotionTimelineItem[] = [
@@ -103,22 +110,26 @@ function AmendmentWorkflowPhaseRail({ mode, t }: { mode: EditingMode; t: any }) 
     },
   ];
 
-  const branches: CivicMotionTimelineItem[] = [
-    {
-      id: 'passed',
+  const resultPresentation = {
+    accepted: {
       icon: CheckCircle2,
       label: t('features.amendments.workflowPhases.accepted', 'Angenommen'),
       tone: 'success',
-      isActive: isAccepted,
     },
-    {
-      id: 'rejected',
+    rejected: {
       icon: XCircle,
       label: t('features.amendments.workflowPhases.rejected', 'Abgelehnt'),
       tone: 'danger',
-      isActive: isRejected,
     },
-  ];
+    pending: {
+      icon: Clock3,
+      label: t('features.amendments.workflowPhases.pending', 'Entscheidung ausstehend'),
+      tone: 'neutral',
+    },
+  } satisfies Record<
+    AmendmentWorkflowResult,
+    Pick<CivicMotionTimelineItem, 'icon' | 'label' | 'tone'>
+  >;
 
   return (
     <div className="mx-auto mb-8 w-full max-w-2xl px-3 sm:px-4">
@@ -126,7 +137,7 @@ function AmendmentWorkflowPhaseRail({ mode, t }: { mode: EditingMode; t: any }) 
         activeIndex={activeIndex}
         ariaLabel={t('features.amendments.workflowPhases.ariaLabel', 'Amendment workflow')}
         branchLabel={t('features.amendments.workflowPhases.result', 'Ergebnis')}
-        branches={branches}
+        branches={[{ id: result, ...resultPresentation[result], isActive: isResultPhase }]}
         compact
         items={items}
       />
@@ -259,6 +270,10 @@ export function AmendmentWikiView({
     });
   const orderedBranches = getOrderedBranches(amendment.current_process_run?.branches ?? []);
   const primaryBranchMode = getBranchEditingMode(orderedBranches[0] ?? null);
+  const workflowPhase = getAmendmentWorkflowPhase(
+    orderedBranches,
+    amendment.current_process_run?.active_branch_id
+  );
   const branchCount = orderedBranches.length;
   const changeRequestCount =
     amendment.change_requests?.length ?? amendment.change_request_count ?? 0;
@@ -391,7 +406,7 @@ export function AmendmentWikiView({
       />
 
       {/* Action Bar */}
-      <AmendmentWorkflowPhaseRail mode={primaryBranchMode} t={t} />
+      <AmendmentWorkflowPhaseRail {...workflowPhase} t={t} />
 
       <ActionBar>
         <FavoriteButton

@@ -10,10 +10,7 @@ export function ManagementDialogContent({
   return (
     <DialogContent
       data-slot="management-dialog-content"
-      className={cn(
-        'flex max-h-[calc(100dvh-2rem)] w-full flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl',
-        className
-      )}
+      className={cn('flex max-w-2xl flex-col gap-0 p-0', className)}
       {...props}
     />
   );
@@ -26,7 +23,10 @@ export function ManagementDialogHeader({
   return (
     <DialogHeader
       data-slot="management-dialog-header"
-      className={cn('border-border/60 shrink-0 border-b px-5 py-4 pr-12 sm:px-6', className)}
+      className={cn(
+        'border-border/60 shrink-0 border-b px-5 py-4 pr-12 sm:pl-6 [@media(max-height:480px)]:py-3',
+        className
+      )}
       {...props}
     />
   );
@@ -36,7 +36,10 @@ export function ManagementDialogBody({ className, ...props }: ComponentProps<'di
   return (
     <div
       data-slot="management-dialog-body"
-      className={cn('min-h-0 flex-1 overflow-y-auto px-5 py-5 sm:px-6', className)}
+      className={cn(
+        'min-h-[min(5.5rem,30dvh)] min-w-0 flex-auto overflow-auto px-5 py-5 sm:px-6 [@media(max-height:480px)]:py-2',
+        className
+      )}
       {...props}
     />
   );
@@ -50,7 +53,7 @@ export function ManagementDialogFooter({
     <DialogFooter
       data-slot="management-dialog-footer"
       className={cn(
-        'border-border/60 bg-background/95 shrink-0 border-t px-5 py-4 backdrop-blur sm:px-6',
+        'border-border/60 bg-background/95 shrink-0 border-t px-5 py-4 sm:flex-wrap sm:px-6 [@media(max-height:480px)]:py-3',
         className
       )}
       {...props}

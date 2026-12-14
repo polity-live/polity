@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useLayoutEffect, useMemo, useRef } from 'react';
 import { getEntityIcon } from '@/features/shared/logic/entityCardHelpers';
 import {
   getTypeaheadEntityGroupLabel,
@@ -17,6 +17,7 @@ interface TypeaheadDropdownProps {
   results: readonly TypeaheadItem[];
   query: string;
   selectedIndex: number;
+  keepSelectionInView?: boolean;
   onSelect: (item: TypeaheadItem) => void;
   onHoverIndex: (index: number) => void;
   isLoading?: boolean;
@@ -27,12 +28,20 @@ export function TypeaheadDropdown({
   results,
   query,
   selectedIndex,
+  keepSelectionInView = false,
   onSelect,
   onHoverIndex,
   isLoading,
   className,
 }: TypeaheadDropdownProps) {
   const grouped = useMemo(() => groupResultsByType(results), [results]);
+  const listRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    if (!keepSelectionInView) return;
+    const option = listRef.current?.querySelectorAll('[data-typeahead-result]')[selectedIndex];
+    option?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+  }, [keepSelectionInView, results, selectedIndex]);
 
   if (isLoading) {
     return (
@@ -68,8 +77,10 @@ export function TypeaheadDropdown({
 
   return (
     <div
+      ref={listRef}
       className={cn(
         'bg-popover civic-motion-popover max-h-80 overflow-y-auto rounded-md border shadow-[var(--shadow-floating)]',
+        keepSelectionInView && 'max-h-[min(20rem,45dvh)] scroll-pt-7 overscroll-contain',
         className
       )}
     >
@@ -99,7 +110,10 @@ export function TypeaheadDropdown({
                     query={query}
                     isSelected={currentIndex === selectedIndex}
                     onClick={() => onSelect(item)}
-                    onMouseEnter={() => onHoverIndex(currentIndex)}
+                    onMouseEnter={
+                      keepSelectionInView ? undefined : () => onHoverIndex(currentIndex)
+                    }
+                    onMouseMove={keepSelectionInView ? () => onHoverIndex(currentIndex) : undefined}
                   />
                 );
               })}

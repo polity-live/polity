@@ -15,6 +15,7 @@ const mocks = vi.hoisted(() => {
     'importOfflineParticipants',
     'joinEvent',
     'inviteParticipant',
+    'inviteGroupMembers',
     'leaveEvent',
     'updateParticipant',
     'addParticipantRole',
@@ -50,7 +51,8 @@ const mocks = vi.hoisted(() => {
 
 vi.mock('@rocicorp/zero/react', () => ({ useZero: () => ({ mutate: mocks.mutate }) }));
 vi.mock('../../mutators', () => ({ mutators: { events: mocks.mutators } }));
-vi.mock('../../mutate-with-server-check', () => ({
+vi.mock('../../mutate-with-server-check', async importOriginal => ({
+  ...(await importOriginal<typeof import('../../mutate-with-server-check')>()),
   onServerError: (...args: unknown[]) => mocks.onServerError(...args),
 }));
 vi.mock('@/features/notifications/utils/mutation-finalization', () => ({
@@ -78,6 +80,26 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('event action hooks', () => {
+  it('only confirms bulk invitations after the server accepts the mutation', async () => {
+    const { result } = renderHook(() => useEventActions());
+    const args = { event_id: 'event-1', group_id: 'group-1' };
+    mocks.mutate.mockReturnValueOnce({
+      ...mocks.mutationResult,
+      server: Promise.resolve({ type: 'error' }),
+    });
+
+    await expect(result.current.inviteGroupMembers(args)).resolves.toBe(false);
+    expect(mocks.toastError).toHaveBeenCalledWith(
+      'features.events.participants.groupInvitation.error'
+    );
+    expect(mocks.toastSuccess).not.toHaveBeenCalled();
+    await expect(result.current.inviteGroupMembers(args)).resolves.toBe(true);
+    expect(mocks.mutators.inviteGroupMembers).toHaveBeenCalledWith(args);
+    expect(mocks.toastSuccess).toHaveBeenCalledWith(
+      'features.events.participants.groupInvitation.success'
+    );
+  });
+
   it('dispatches every event command and executes all feedback callbacks', () => {
     const { result } = renderHook(() => useEventActions());
     const args = { id: 'row-1', event_id: 'event-1', event: { id: 'event-1' } } as never;

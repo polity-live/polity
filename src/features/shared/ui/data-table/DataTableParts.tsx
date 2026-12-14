@@ -23,6 +23,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/features/shared/ui/ui
 import { cn } from '@/features/shared/utils/utils';
 
 import type { DataTableFeatures } from './dataTableFeatures';
+import { TableText } from './TableText';
 
 interface SortableHeaderProps<TData extends RowData, TValue extends CellData> {
   column: Column<DataTableFeatures, TData, TValue>;
@@ -237,14 +238,17 @@ interface EntityCellProps {
 
 export function EntityCell({ title, description, meta, leading, className }: EntityCellProps) {
   return (
-    <div className={cn('flex min-w-0 items-center gap-3', className)}>
+    <div className={cn('flex min-w-24 items-center gap-3', className)}>
       {leading ? <div className="shrink-0">{leading}</div> : null}
-      <div className="min-w-0">
-        <div className="truncate text-sm font-medium">{title}</div>
+      {/* Size the text from the column, without contributing its intrinsic width to the table. */}
+      <div className="min-w-0 flex-1 [contain:inline-size]">
+        <TableText className="max-w-none text-sm font-medium">{title}</TableText>
         {description ? (
-          <div className="text-muted-foreground truncate text-xs">{description}</div>
+          <TableText className="text-muted-foreground max-w-none text-xs">{description}</TableText>
         ) : null}
-        {meta ? <div className="text-muted-foreground mt-1 text-xs">{meta}</div> : null}
+        {meta ? (
+          <div className="text-muted-foreground mt-1 text-xs [overflow-wrap:anywhere]">{meta}</div>
+        ) : null}
       </div>
     </div>
   );

@@ -134,7 +134,7 @@ export function EventAgenda({ eventId }: EventAgendaProps) {
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [showFilters, setShowFilters] = useState(false);
   const [statsOpen, setStatsOpen] = useState(false);
-  const [streamOpen, setStreamOpen] = useState(true);
+  const [streamOpen, setStreamOpen] = useState(false);
   const [streamContextPane, setStreamContextPane] = useState<'details' | 'speakers'>('details');
   const [liveFocusOpen, setLiveFocusOpen] = useState(false);
   const [namedResultsTarget, setNamedResultsTarget] = useState<'election' | 'vote' | null>(null);

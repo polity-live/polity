@@ -1000,6 +1000,12 @@ export const groupQueries = {
         .related('payer_user')
   ),
 
+  groupsWithMembershipManagement: defineQuery(z.object({}), ({ ctx: { userID } }) =>
+    applyGroupManagerQueryAccess(zql.group, userID, 'manage', ['groupMemberships'])
+      .orderBy('name', 'asc')
+      .orderBy('id', 'asc')
+  ),
+
   /** Active (status='active') memberships for a group with user data (for dialogs) */
   activeMembersByGroup: defineQuery(
     z.object({ groupId: z.string() }),

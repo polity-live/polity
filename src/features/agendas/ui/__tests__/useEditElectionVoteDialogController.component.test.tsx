@@ -195,6 +195,7 @@ describe('useEditElectionVoteDialogController', () => {
         open: true,
         onOpenChange,
         agendaItemId: 'agenda-1',
+        agendaItemType: 'election',
         agendaItemTitle: 'Initial title',
         agendaItemDescription: 'Initial description',
         agendaItemDuration: 10,
@@ -249,6 +250,7 @@ describe('useEditElectionVoteDialogController', () => {
       useEditElectionVoteDialogController({
         open: true,
         onOpenChange,
+        agendaItemType: 'vote',
         vote,
         choices,
       })
@@ -283,6 +285,71 @@ describe('useEditElectionVoteDialogController', () => {
     );
     expect(voteActions.deleteVoteChoice).toHaveBeenCalledWith('delete');
     expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it('saves only the agenda fields for discussions, even if a vote or election is linked', async () => {
+    const onOpenChange = vi.fn();
+    const vote = { id: 'vote-1' };
+    const election = { id: 'election-1' };
+    const choices = [{ id: 'choice-1', label: 'Yes', order_index: 0 }];
+    const { result } = renderHook(() =>
+      useEditElectionVoteDialogController({
+        open: true,
+        onOpenChange,
+        agendaItemId: 'agenda-1',
+        agendaItemType: 'discussion',
+        vote,
+        election,
+        choices,
+      })
+    );
+
+    expect(result.current.isVote).toBe(false);
+    expect(result.current.isElection).toBe(false);
+    act(() => {
+      result.current.setTitle('Discussion');
+      result.current.setDescription('Open questions');
+      result.current.setDuration(15);
+    });
+    await act(async () => {
+      await result.current.handleSave();
+    });
+
+    expect(agendaActions.updateAgendaItem).toHaveBeenCalledExactlyOnceWith({
+      id: 'agenda-1',
+      title: 'Discussion',
+      description: 'Open questions',
+      duration: 15,
+    });
+    expect(electionActions.updateElection).not.toHaveBeenCalled();
+    expect(voteActions.updateVote).not.toHaveBeenCalled();
+    expect(voteActions.createVoteChoice).not.toHaveBeenCalled();
+    expect(voteActions.deleteVoteChoice).not.toHaveBeenCalled();
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it.each(['vote', 'election'])('uses agenda fields for an unlinked %s item', agendaItemType => {
+    const { result } = renderHook(() =>
+      useEditElectionVoteDialogController({ open: false, onOpenChange: vi.fn(), agendaItemType })
+    );
+
+    expect(result.current.isVote).toBe(false);
+    expect(result.current.isElection).toBe(false);
+  });
+
+  it('keeps vote settings for an amendment with a linked vote', () => {
+    const vote = { id: 'vote-1' };
+    const { result } = renderHook(() =>
+      useEditElectionVoteDialogController({
+        open: true,
+        onOpenChange: vi.fn(),
+        agendaItemType: 'amendment',
+        vote,
+      })
+    );
+
+    expect(result.current.isVote).toBe(true);
+    expect(result.current.entity).toBe(vote);
   });
 
   it('saves agenda-only edits and handles guards and action failures', async () => {

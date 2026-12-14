@@ -122,10 +122,10 @@ vi.mock('@/features/shared/ui/ui/dialog.tsx', async () => {
 vi.mock('@/features/shared/ui/kit-platejs/comment-kit.tsx', () => ({
   commentPlugin: { key: 'comment' },
 }));
-vi.mock('@/features/shared/ui/kit-platejs/discussion-kit.tsx', () => ({
+vi.mock('@/features/shared/ui/kit-platejs/discussion-plugin', () => ({
   discussionPlugin: { key: 'discussion' },
 }));
-vi.mock('@/features/shared/ui/kit-platejs/suggestion-kit.tsx', () => ({
+vi.mock('@/features/shared/ui/kit-platejs/suggestion-plugin', () => ({
   suggestionPlugin: { key: 'suggestion' },
 }));
 vi.mock('@/features/shared/ui/kit-platejs/mode-context.tsx', () => ({
@@ -140,10 +140,12 @@ vi.mock('../block-suggestion.tsx', async () => {
         { 'data-idx': idx, 'data-last': isLast, 'data-testid': 'suggestion-card' },
         suggestion.suggestionId
       ),
-    isResolvedSuggestion: (item: any) => 'suggestionId' in item,
-    useResolveSuggestion: () => h.resolvedSuggestions,
   };
 });
+vi.mock('../use-resolve-suggestion', () => ({
+  isResolvedSuggestion: (item: any) => 'suggestionId' in item,
+  useResolveSuggestion: () => h.resolvedSuggestions,
+}));
 vi.mock('../comment.tsx', async () => {
   const ReactModule = await import('react');
   return {

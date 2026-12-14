@@ -388,7 +388,7 @@ describe('TargetGroupEventSelector', () => {
     await waitFor(() => expect(hasButtonText('Budget Circle')).toBe(false));
   });
 
-  it('can include the selected start group as a target when enabled', async () => {
+  it('previews Event Suggestions for the automatic event when the start group is also the target', async () => {
     const onSelect = vi.fn();
 
     render(
@@ -398,6 +398,7 @@ describe('TargetGroupEventSelector', () => {
         allowGroupWithoutEvent
         allowSourceGroupAsTarget
         disablePortal
+        layoutScope="create-amendment"
       />
     );
 
@@ -414,6 +415,8 @@ describe('TargetGroupEventSelector', () => {
         expect.objectContaining({
           sourceGroupId: 'group-start',
           groupId: 'group-start',
+          eventId: 'event-start',
+          willEnterEventSuggestionsOnCreate: true,
           pathWithEvents: [
             expect.objectContaining({
               groupId: 'group-start',

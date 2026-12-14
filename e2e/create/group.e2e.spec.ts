@@ -69,12 +69,38 @@ test.describe('create/group', () => {
     createFlowPage,
     e2eRun,
   }) => {
+    const { page, form } = createFlowPage;
+    const backendError = 'Cannot have two HTML5 backends at the same time.';
+    const backendErrors: string[] = [];
+    page.on('pageerror', error => {
+      if (error.message.includes(backendError)) backendErrors.push(error.message);
+    });
+
     await gotoGroup(createFlowPage);
     await fillMinimalGroup(createFlowPage, e2eRun.prefix);
     await submitSmokeAndExpectCreated(createFlowPage, {
       kind: 'group',
       prefix: e2eRun.prefix,
     });
+
+    const timeOrigin = await page.evaluate(() => performance.timeOrigin);
+    await page
+      .locator('[data-navigation-type="primary"] [data-navigation-item-id="create"]:visible')
+      .click();
+    await page
+      .locator('[data-create-action="open-create-flow"][data-create-option="/create/group"]')
+      .click();
+    await createFlowPage.expectLoaded('group');
+    expect(await page.evaluate(() => performance.timeOrigin)).toBe(timeOrigin);
+
+    const description = 'Description for a second group';
+    const descriptionEditor = form
+      .field('description')
+      .locator('[data-slate-editor="true"][contenteditable="true"]');
+    await descriptionEditor.fill(description);
+    await expect(descriptionEditor).toHaveText(description);
+    await expect(page.getByText(backendError, { exact: true })).toHaveCount(0);
+    expect(backendErrors).toEqual([]);
   });
 
   test('creates and reopens a private group as its owner @pr @nightly @critical', async ({

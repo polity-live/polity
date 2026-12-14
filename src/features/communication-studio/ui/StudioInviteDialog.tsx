@@ -108,7 +108,7 @@ export function StudioInviteDialog({
           {tr('invite')}
         </Button>
       </DialogTrigger>
-      <ScrollableDialogContent className="h-[40rem] max-h-[calc(100dvh-2rem)] grid-rows-[auto_minmax(0,1fr)_auto] sm:max-w-[500px]">
+      <ScrollableDialogContent className="h-[40rem] grid-rows-[auto_minmax(min(5.5rem,30dvh),1fr)_auto] sm:max-w-[500px]">
         <DialogHeader>
           <DialogTitle>{tr('inviteCollaborators')}</DialogTitle>
           <DialogDescription>{tr('inviteDescription')}</DialogDescription>

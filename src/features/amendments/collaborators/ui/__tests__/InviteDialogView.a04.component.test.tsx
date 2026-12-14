@@ -7,9 +7,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 vi.mock('@/features/shared/hooks/use-translation', () => ({
   translate: (key: string) => key,
 }));
-vi.mock('@/features/shared/ui/dialog', () => ({
-  ScrollableDialogContent: ({ children }: { children: ReactNode }) => <div>{children}</div>,
-}));
 vi.mock('@/features/shared/ui/feedback', () => ({
   SectionSkeleton: () => <div>loading-users</div>,
 }));
@@ -23,6 +20,7 @@ vi.mock('@/features/shared/ui/ui/button', () => ({
   Button: ({ children, ...props }: any) => <button {...props}>{children}</button>,
 }));
 vi.mock('@/features/shared/ui/ui/dialog', () => ({
+  DialogContent: ({ children }: { children: ReactNode }) => <div>{children}</div>,
   Dialog: ({ children }: { children: ReactNode }) => <div>{children}</div>,
   DialogDescription: ({ children }: { children: ReactNode }) => <p>{children}</p>,
   DialogFooter: ({ children }: { children: ReactNode }) => <footer>{children}</footer>,

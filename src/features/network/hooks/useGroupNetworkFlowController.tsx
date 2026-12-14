@@ -52,6 +52,7 @@ import { useWorkflowState } from '@/zero/network/useWorkflowState';
 import { useTranslation } from '@/features/shared/hooks/use-translation';
 import type {
   EditableRightsLabelEdgeData,
+  NetworkDepthFilter,
   NetworkEdgeRelationshipDirection,
 } from '@/features/network/types/networkEdge.types';
 import type {
@@ -79,6 +80,7 @@ export interface GroupNetworkFlowProps {
   description?: string;
   showGroupDialogOnClick?: boolean;
   showWorkflowView?: boolean;
+  enableIndirectDepthFilter?: boolean;
   layoutScopeKey?: string;
   highlightGroupIds?: string[];
   highlightEdgePairs?: {
@@ -227,6 +229,7 @@ export function useGroupNetworkFlowController({
   description,
   showGroupDialogOnClick = true,
   showWorkflowView = true,
+  enableIndirectDepthFilter = false,
   layoutScopeKey,
   highlightGroupIds = [],
   highlightEdgePairs = [],
@@ -310,7 +313,9 @@ export function useGroupNetworkFlowController({
     [selectedWorkflow]
   );
 
-  const { group, allRelationships } = useGroupNetwork(groupId);
+  const { group, allRelationships } = useGroupNetwork(groupId, {
+    includeAllConnections: enableIndirectDepthFilter && relationshipDepthFilter !== 'direct',
+  });
   const graphRootGroup = group;
   const graphRootGroupId = graphRootGroup?.id ?? groupId;
   const highlightedGroupIds = useMemo(() => new Set(highlightGroupIds), [highlightGroupIds]);
@@ -397,25 +402,23 @@ export function useGroupNetworkFlowController({
 
   const allLabel = t('common.labels.all');
 
-  const depthFilters = useMemo(
-    () => [
-      {
-        id: 'all',
-        label: allLabel,
-        active: relationshipDepthFilter === 'all',
-        onToggle: () => setRelationshipDepthFilter('all'),
-        activeClassName: NETWORK_FILTER_ACTIVE_CLASS_NAMES.neutral,
-      },
-      {
-        id: 'direct',
-        label: t('common.network.direct'),
-        active: relationshipDepthFilter === 'direct',
-        onToggle: () => setRelationshipDepthFilter('direct'),
-        activeClassName: NETWORK_FILTER_ACTIVE_CLASS_NAMES.neutral,
-      },
-    ],
-    [allLabel, relationshipDepthFilter, setRelationshipDepthFilter, t]
-  );
+  const depthFilters = useMemo(() => {
+    const options: [NetworkDepthFilter, string][] = [
+      ['all', allLabel],
+      ['direct', t('common.network.direct')],
+    ];
+    if (enableIndirectDepthFilter) {
+      options.push(['indirect', t('common.network.indirect')]);
+    }
+
+    return options.map(([id, label]) => ({
+      id,
+      label,
+      active: relationshipDepthFilter === id,
+      onToggle: () => setRelationshipDepthFilter(id),
+      activeClassName: NETWORK_FILTER_ACTIVE_CLASS_NAMES.neutral,
+    }));
+  }, [allLabel, enableIndirectDepthFilter, relationshipDepthFilter, setRelationshipDepthFilter, t]);
 
   const relationshipStatusFilters = useMemo(
     () => [

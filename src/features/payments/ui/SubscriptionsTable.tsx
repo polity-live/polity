@@ -1,3 +1,4 @@
+import { TableText } from '@/features/shared/ui/data-table/TableText';
 import { useMemo } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import { BookOpen, Calendar, CircleHelp, Scale, Trash2, User, Users } from 'lucide-react';
@@ -160,14 +161,14 @@ export function SubscriptionsTable({
           const { avatar, icon: Icon, name } = row.original.entityInfo;
           const nameCellContent = (
             <>
-              <Avatar className="h-10 w-10">
+              <Avatar className="h-10 w-10 shrink-0">
                 {avatar ? <AvatarImage src={avatar} alt={name} /> : null}
                 <AvatarFallback>
                   <Icon className="h-5 w-5" />
                 </AvatarFallback>
               </Avatar>
               <div>
-                <div className="font-medium">{name}</div>
+                <TableText className="font-medium">{name}</TableText>
               </div>
             </>
           );
@@ -217,6 +218,7 @@ export function SubscriptionsTable({
             {translateText('generated.inline.0093_actions_c3cd636a')}
           </span>
         ),
+        meta: { pinToEnd: true },
         cell: ({ row }) => (
           <div className="flex justify-end">
             <Button

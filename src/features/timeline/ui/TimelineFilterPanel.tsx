@@ -81,32 +81,44 @@ const RADIUS_OPTIONS: { value: TimelineRadiusFilter; labelKey: string; label: st
   {
     value: 'all',
     labelKey: 'features.timeline.around.radius.all',
-    label: translateText('generated.inline.0536_all_areas_7d89e864'),
+    get label() {
+      return translateText('generated.inline.0536_all_areas_7d89e864');
+    },
   },
   {
     value: 10,
     labelKey: 'features.timeline.around.radius.km10',
-    label: translateText('generated.inline.0537_10_km_61864f46'),
+    get label() {
+      return translateText('generated.inline.0537_10_km_61864f46');
+    },
   },
   {
     value: 25,
     labelKey: 'features.timeline.around.radius.km25',
-    label: translateText('generated.inline.0538_25_km_29507870'),
+    get label() {
+      return translateText('generated.inline.0538_25_km_29507870');
+    },
   },
   {
     value: 50,
     labelKey: 'features.timeline.around.radius.km50',
-    label: translateText('generated.inline.0539_50_km_3fba1857'),
+    get label() {
+      return translateText('generated.inline.0539_50_km_3fba1857');
+    },
   },
   {
     value: 100,
     labelKey: 'features.timeline.around.radius.km100',
-    label: translateText('generated.inline.0540_100_km_bdb17001'),
+    get label() {
+      return translateText('generated.inline.0540_100_km_bdb17001');
+    },
   },
   {
     value: 250,
     labelKey: 'features.timeline.around.radius.km250',
-    label: translateText('generated.inline.0541_250_km_b8a0533e'),
+    get label() {
+      return translateText('generated.inline.0541_250_km_b8a0533e');
+    },
   },
 ];
 

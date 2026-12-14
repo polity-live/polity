@@ -1,3 +1,4 @@
+import { TableText } from '@/features/shared/ui/data-table/TableText';
 /**
  * Pending Requests Table Component
  *
@@ -69,7 +70,7 @@ export function PendingRequestsTable<TParticipation extends ParticipationLike>({
     return (
       <EntityBadge asChild tone="info" className="hover:opacity-90">
         <Link to="/group/$id" params={{ id: membership.baseGroup.id }}>
-          {label}
+          <TableText>{label}</TableText>
         </Link>
       </EntityBadge>
     );
@@ -100,7 +101,7 @@ export function PendingRequestsTable<TParticipation extends ParticipationLike>({
           const userAvatar = user?.avatar || '';
           const userHandle = user?.handle || '';
           const avatar = (
-            <Avatar className="h-10 w-10">
+            <Avatar className="h-10 w-10 shrink-0">
               <AvatarImage src={userAvatar} alt={userName} />
               <AvatarFallback>
                 {userName
@@ -115,9 +116,9 @@ export function PendingRequestsTable<TParticipation extends ParticipationLike>({
             <>
               {avatar}
               <div>
-                <div className="font-medium">{userName}</div>
+                <TableText className="font-medium">{userName}</TableText>
                 {userHandle ? (
-                  <div className="text-muted-foreground text-sm">@{userHandle}</div>
+                  <TableText className="text-muted-foreground text-sm">{`@${userHandle}`}</TableText>
                 ) : null}
               </div>
             </>
@@ -172,6 +173,7 @@ export function PendingRequestsTable<TParticipation extends ParticipationLike>({
             {translateText('generated.inline.0093_actions_c3cd636a')}
           </span>
         ),
+        meta: { pinToEnd: true },
         cell: ({ row }) => (
           <PendingRequestActionCell
             membership={row.original}

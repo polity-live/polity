@@ -642,6 +642,14 @@ export default {
     table: 'payment',
     anchor: '10000000-0000-4000-8000-000000000001',
   },
+  'groups.groupsWithMembershipManagement': {
+    revision: 1,
+    reason: 'Groups eligible for bulk event invitations.',
+    args: {},
+    noArgs: false,
+    table: 'group',
+    anchor: '10000000-0000-4000-8000-000000000001',
+  },
   'groups.activeMembersByGroup': {
     revision: 1,
     reason: 'Initial minimal fixture; positive result and denied access are enforced at runtime.',

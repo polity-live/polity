@@ -479,8 +479,8 @@ export function CityDesignTopBarView({
             className={cn(
               'bg-background max-w-none overflow-hidden rounded-none border-0 p-0 sm:max-w-none',
               positionMode === 'container'
-                ? 'inset-0 h-full w-full translate-x-0 translate-y-0'
-                : 'h-dvh w-screen'
+                ? 'inset-0 h-full max-h-full w-full translate-x-0 translate-y-0'
+                : 'h-dvh max-h-dvh w-screen'
             )}
           >
             <DialogTitle className="sr-only">

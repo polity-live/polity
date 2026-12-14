@@ -39,7 +39,8 @@ export interface EditElectionVoteDialogViewProps {
   agendaActions: any;
   electionActions: any;
   voteActionsHook: any;
-  isElection: any;
+  isElection: boolean;
+  isVote: boolean;
   entity: any;
   majorityType: any;
   setMajorityType: any;
@@ -75,6 +76,7 @@ export function EditElectionVoteDialogView({
   onOpenChange,
   t,
   isElection,
+  isVote,
   majorityType,
   setMajorityType,
   closingType,
@@ -101,21 +103,29 @@ export function EditElectionVoteDialogView({
   handleRemoveChoice,
   handleSave,
 }: EditElectionVoteDialogViewProps) {
+  const showsBallotSettings = isElection || isVote;
+  const titleKey = isElection
+    ? 'features.events.agenda.editElectionSettings'
+    : isVote
+      ? 'features.events.agenda.editVoteSettings'
+      : 'features.events.agenda.editAgendaItemTitle';
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <AgendaDialogContent size="standard">
+      <AgendaDialogContent
+        size="standard"
+        className="max-h-[calc(100dvh-2rem)] grid-rows-[auto_minmax(0,1fr)_auto]"
+      >
         <DialogHeader separator>
-          <DialogTitle>
-            {isElection
-              ? t('features.events.agenda.editElectionSettings')
-              : t('features.events.agenda.editVoteSettings')}
-          </DialogTitle>
+          <DialogTitle>{t(titleKey)}</DialogTitle>
           <DialogDescription>
-            {t('features.events.agenda.editSettingsDescription')}
+            {showsBallotSettings
+              ? t('features.events.agenda.editSettingsDescription')
+              : t('features.events.agenda.editAgendaItemDescription')}
           </DialogDescription>
         </DialogHeader>
 
-        <AgendaDialogBody className="space-y-5">
+        <AgendaDialogBody data-slot="agenda-dialog-body" className="min-h-0 space-y-5">
           <div className="space-y-2">
             <FormControlLabel htmlFor="agenda-title">
               {t('features.events.agenda.item.title')}
@@ -155,99 +165,103 @@ export function EditElectionVoteDialogView({
             />
           </div>
 
-          {/* Majority type */}
-          <div className="space-y-2">
-            <FormControlLabel>{t('features.events.agenda.majorityType')}</FormControlLabel>
-            <FormControlSelect
-              data-action-scope="presentation"
-              value={majorityType}
-              onValueChange={setMajorityType}
-            >
-              <FormControlSelectTrigger
-                data-action-id="agendas.edit-vote.majority.open"
-                data-action-kind="interaction"
-              >
-                <FormControlSelectValue />
-              </FormControlSelectTrigger>
-              <FormControlSelectContent>
-                <FormControlSelectItem
-                  value="relative"
-                  data-action-id="agendas.edit-vote.majority.relative"
-                  data-action-kind="selection"
+          {showsBallotSettings && (
+            <>
+              {/* Majority type */}
+              <div className="space-y-2">
+                <FormControlLabel>{t('features.events.agenda.majorityType')}</FormControlLabel>
+                <FormControlSelect
+                  data-action-scope="presentation"
+                  value={majorityType}
+                  onValueChange={setMajorityType}
                 >
-                  {t('features.events.agenda.majorityRelative')}
-                </FormControlSelectItem>
-                <FormControlSelectItem
-                  value="absolute"
-                  data-action-id="agendas.edit-vote.majority.absolute"
-                  data-action-kind="selection"
-                >
-                  {t('features.events.agenda.majorityAbsolute')}
-                </FormControlSelectItem>
-                <FormControlSelectItem
-                  value="two_thirds_absolute"
-                  data-action-id="agendas.edit-vote.majority.two-thirds"
-                  data-action-kind="selection"
-                >
-                  {t('features.events.agenda.majorityTwoThirds')}
-                </FormControlSelectItem>
-              </FormControlSelectContent>
-            </FormControlSelect>
-          </div>
-
-          {/* Closing type */}
-          <div className="space-y-2">
-            <FormControlLabel>{t('features.events.agenda.closingType')}</FormControlLabel>
-            <FormControlRadioGroup value={closingType} onValueChange={setClosingType}>
-              <div className="flex items-center space-x-2">
-                <FormControlRadioGroupItem
-                  value="moderator"
-                  id="closing-moderator"
-                  data-action-id="agendas.edit-vote.closing.moderator"
-                  data-action-kind="selection"
-                />
-                <FormControlLabel htmlFor="closing-moderator">
-                  {t('features.events.agenda.closingModerator')}
-                </FormControlLabel>
+                  <FormControlSelectTrigger
+                    data-action-id="agendas.edit-vote.majority.open"
+                    data-action-kind="interaction"
+                  >
+                    <FormControlSelectValue />
+                  </FormControlSelectTrigger>
+                  <FormControlSelectContent>
+                    <FormControlSelectItem
+                      value="relative"
+                      data-action-id="agendas.edit-vote.majority.relative"
+                      data-action-kind="selection"
+                    >
+                      {t('features.events.agenda.majorityRelative')}
+                    </FormControlSelectItem>
+                    <FormControlSelectItem
+                      value="absolute"
+                      data-action-id="agendas.edit-vote.majority.absolute"
+                      data-action-kind="selection"
+                    >
+                      {t('features.events.agenda.majorityAbsolute')}
+                    </FormControlSelectItem>
+                    <FormControlSelectItem
+                      value="two_thirds_absolute"
+                      data-action-id="agendas.edit-vote.majority.two-thirds"
+                      data-action-kind="selection"
+                    >
+                      {t('features.events.agenda.majorityTwoThirds')}
+                    </FormControlSelectItem>
+                  </FormControlSelectContent>
+                </FormControlSelect>
               </div>
-              <div className="flex items-center space-x-2">
-                <FormControlRadioGroupItem
-                  value="time"
-                  id="closing-time"
-                  data-action-id="agendas.edit-vote.closing.time"
-                  data-action-kind="selection"
-                />
-                <FormControlLabel htmlFor="closing-time">
-                  {t('features.events.agenda.closingTime')}
-                </FormControlLabel>
-              </div>
-            </FormControlRadioGroup>
-          </div>
 
-          {/* Duration (only when time-based) */}
-          {closingType === 'time' && (
-            <div className="space-y-2">
-              <FormControlLabel>{t('features.events.agenda.closingDuration')}</FormControlLabel>
-              <FormControlInput
-                type="number"
-                min={1}
-                max={120}
-                value={closingDuration}
-                onChange={e => setClosingDuration(Number(e.target.value) || 1)}
+              {/* Closing type */}
+              <div className="space-y-2">
+                <FormControlLabel>{t('features.events.agenda.closingType')}</FormControlLabel>
+                <FormControlRadioGroup value={closingType} onValueChange={setClosingType}>
+                  <div className="flex items-center space-x-2">
+                    <FormControlRadioGroupItem
+                      value="moderator"
+                      id="closing-moderator"
+                      data-action-id="agendas.edit-vote.closing.moderator"
+                      data-action-kind="selection"
+                    />
+                    <FormControlLabel htmlFor="closing-moderator">
+                      {t('features.events.agenda.closingModerator')}
+                    </FormControlLabel>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <FormControlRadioGroupItem
+                      value="time"
+                      id="closing-time"
+                      data-action-id="agendas.edit-vote.closing.time"
+                      data-action-kind="selection"
+                    />
+                    <FormControlLabel htmlFor="closing-time">
+                      {t('features.events.agenda.closingTime')}
+                    </FormControlLabel>
+                  </div>
+                </FormControlRadioGroup>
+              </div>
+
+              {/* Duration (only when time-based) */}
+              {closingType === 'time' && (
+                <div className="space-y-2">
+                  <FormControlLabel>{t('features.events.agenda.closingDuration')}</FormControlLabel>
+                  <FormControlInput
+                    type="number"
+                    min={1}
+                    max={120}
+                    value={closingDuration}
+                    onChange={e => setClosingDuration(Number(e.target.value) || 1)}
+                  />
+                </div>
+              )}
+
+              {/* Visibility */}
+              <VisibilityInput value={visibility} onChange={setVisibility} />
+
+              <BallotVisibilityInput
+                value={ballotVisibility}
+                onChange={setBallotVisibility}
+                hint={translateText(
+                  'generated.inline.0048_geheime_abstimmungen_bleiben_aggregiert_namen_aa853b0e'
+                )}
               />
-            </div>
+            </>
           )}
-
-          {/* Visibility */}
-          <VisibilityInput value={visibility} onChange={setVisibility} />
-
-          <BallotVisibilityInput
-            value={ballotVisibility}
-            onChange={setBallotVisibility}
-            hint={translateText(
-              'generated.inline.0048_geheime_abstimmungen_bleiben_aggregiert_namen_aa853b0e'
-            )}
-          />
 
           {/* Max votes (elections only) */}
           {isElection && (
@@ -263,7 +277,7 @@ export function EditElectionVoteDialogView({
           )}
 
           {/* Choices list (votes only) */}
-          {!isElection && (
+          {isVote && (
             <div className="space-y-2">
               <FormControlLabel>{t('features.events.agenda.choices')}</FormControlLabel>
               <div className="space-y-2">

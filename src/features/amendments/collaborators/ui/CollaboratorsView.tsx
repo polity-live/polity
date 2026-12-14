@@ -295,6 +295,7 @@ export function CollaboratorsView({
       />
 
       <ChangeRoleDialog
+        roleScope="amendment"
         isOpen={changeRoleOpen}
         onOpenChange={onChangeRoleOpenChange}
         memberName={

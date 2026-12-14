@@ -16,6 +16,7 @@ import { Mail, MailOpen, RotateCcw, Trash2, Users } from 'lucide-react';
 import { cn } from '@/features/shared/utils/utils';
 import type { Notification, NotificationType } from '../types/notification.types';
 import { getNotificationIcon } from '../utils/notificationConstants';
+import { localizeNotificationItemCopy } from '../logic/localizeNotificationCopy';
 import {
   formatTime as formatNotificationTime,
   getDisplayName,
@@ -340,9 +341,10 @@ export function NotificationItem({
     Boolean(contextEntity);
   const isRead = isNotificationRead(notification);
   const senderName = getDisplayName(notification.sender ?? notification.related_user);
-  const message = notification.message
-    ?.replaceAll('{{senderName}}', senderName)
-    .replaceAll('{{paymentDescription}}', t('common.creationFinalization.entities.payment'));
+  const { title, message } = localizeNotificationItemCopy(notification, language, {
+    senderName,
+    paymentDescription: t('common.creationFinalization.entities.payment'),
+  });
   const showDeleteForEveryone =
     mode !== 'trash' && Boolean(onDeleteForEveryone) && canDeleteForEveryone;
   const isTutorialNotification = Boolean(
@@ -386,9 +388,7 @@ export function NotificationItem({
 
         <div className="flex items-start justify-between gap-2">
           <div className="flex min-w-0 flex-col gap-1">
-            <p className={cn('text-sm font-medium', !isRead && 'font-semibold')}>
-              {notification.title}
-            </p>
+            <p className={cn('text-sm font-medium', !isRead && 'font-semibold')}>{title}</p>
             {showRecipientBadge && hasEntityContext && (recipientEntity || onBehalfEntity) ? (
               <BadgeControl
                 variant="outline"
@@ -567,7 +567,7 @@ export function NotificationItem({
           data-workspace-open
           href={notificationHref}
           mode="overlay"
-          label={notification.title ?? t('common.entities.notification')}
+          label={title ?? t('common.entities.notification')}
           onClick={event => {
             if (!isPlainLeftClick(event)) {
               return;

@@ -72,7 +72,7 @@ describe('calendar navigation hooks', () => {
   });
 
   it('covers list, week, and month ranges, navigation, titles, and date comparisons', () => {
-    const { result } = renderHook(() => useCalendarView());
+    const { result } = renderHook(() => useCalendarView('week'));
     const sunday = new Date(2026, 7, 9, 12);
     act(() => result.current.setSelectedDate(sunday));
 
@@ -129,7 +129,7 @@ describe('calendar navigation hooks', () => {
     expect(result.current.selectedDate).toEqual(sunday);
   });
 
-  it('accepts explicit list initialization', () => {
-    expect(renderHook(() => useCalendarView('list')).result.current.viewMode).toBe('list');
+  it('defaults to the list view', () => {
+    expect(renderHook(() => useCalendarView()).result.current.viewMode).toBe('list');
   });
 });

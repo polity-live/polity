@@ -85,8 +85,8 @@ export function CalendarItemDetailsDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <ScrollableDialogContent className="max-h-[80vh] overflow-hidden sm:max-w-xl">
-        <DialogHeader>
+      <ScrollableDialogContent className="flex flex-col sm:max-w-xl">
+        <DialogHeader className="shrink-0">
           <div className="flex flex-wrap items-center gap-2 pr-8">
             <BadgeControl variant="outline">
               {item.isMeeting
@@ -108,7 +108,7 @@ export function CalendarItemDetailsDialog({
           <DialogDescription>{formatDate(item.start_date, locale)}</DialogDescription>
         </DialogHeader>
 
-        <ScrollArea className="min-h-0 flex-1 pr-4">
+        <ScrollArea className="min-h-[min(5.5rem,30dvh)] flex-auto pr-4">
           <div className="space-y-4 pb-1">
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="rounded-lg border p-3">
@@ -198,7 +198,7 @@ export function CalendarItemDetailsDialog({
           </div>
         </ScrollArea>
 
-        <DialogFooter>
+        <DialogFooter className="shrink-0">
           <Button
             variant="outline"
             onClick={() => onOpenChange(false)}

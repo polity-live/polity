@@ -71,10 +71,12 @@ const SelectContent = React.forwardRef<
         className={cn(
           'bg-popover text-popover-foreground civic-motion-popover relative z-50 max-h-96 min-w-[8rem] overflow-hidden rounded-md border shadow-[var(--shadow-floating)]',
           position === 'popper' &&
-            'data-[side=bottom]:translate-y-1 data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1 data-[side=top]:-translate-y-1',
+            'max-h-[min(24rem,var(--radix-select-content-available-height))] max-w-(--radix-select-content-available-width) min-w-[min(8rem,var(--radix-select-content-available-width))]',
           className
         )}
         position={position}
+        sideOffset={4}
+        collisionPadding={8}
         collisionBoundary={container ?? undefined}
         {...props}
       >
@@ -83,7 +85,7 @@ const SelectContent = React.forwardRef<
           className={cn(
             'p-1',
             position === 'popper' &&
-              'h-[var(--radix-select-trigger-height)] w-full min-w-[var(--radix-select-trigger-width)]'
+              'h-[var(--radix-select-trigger-height)] w-full min-w-[min(var(--radix-select-trigger-width),var(--radix-select-content-available-width))]'
           )}
         >
           {children}

@@ -5,10 +5,12 @@ import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { toTypeaheadItems } from '@/features/shared/ui/typeahead/toTypeaheadItems';
 import type { TypeaheadItem } from '@/features/shared/logic/typeaheadHelpers';
 import { useAmendmentState } from '@/zero/amendments/useAmendmentState';
+import { canCreateInitialPathStepAgendaItem } from '@/zero/amendments/process-engine-logic';
 import { useWorkflowState } from '@/zero/network/useWorkflowState';
 import {
   type AmendmentNetworkEvent,
   type AmendmentNetworkGroup,
+  applySelectedTargetEventToPath,
   calculateProcessPathWithClosestEventsForGroupIds,
   type PathWithEventSegment,
   calculateProcessPathWithClosestEvents,
@@ -22,6 +24,7 @@ import {
   getWorkflowStartGroupId,
   rehydratePathSegmentsWithWindows,
 } from '@/features/amendments/logic/amendmentPathHelpers';
+import { isAmendmentTargetEventOpen } from '@/features/amendments/logic/amendmentTargetEventEligibility';
 import { ChevronRight } from 'lucide-react';
 import { GroupTimelineCard } from '@/features/timeline/ui/cards/GroupTimelineCard';
 import { EventTimelineCard } from '@/features/timeline/ui/cards/EventTimelineCard';
@@ -46,6 +49,7 @@ export interface TargetGroupEventSelection {
   selectedUserId: string;
   pathMode: 'hierarchy' | 'workflow';
   workflowId: string | null;
+  willEnterEventSuggestionsOnCreate?: boolean;
 }
 
 interface TargetGroupEventSelectorProps {
@@ -882,6 +886,28 @@ export function TargetGroupEventSelector({
         selectedEvent?.data ??
         null)
       : null;
+
+    let willEnterEventSuggestionsOnCreate: boolean | undefined;
+    if (layoutScope === 'create-amendment') {
+      const [firstStep] = applySelectedTargetEventToPath(
+        pathWithEvents,
+        selectedGroup.id,
+        targetEventId,
+        targetEvent?.title ?? null,
+        targetEvent?.start_date ?? null,
+        targetEvent?.end_date ?? null
+      );
+      const selectedTargetEvent = networkEvents.find(event => event.id === targetEventId);
+      const targetEventIsAvailable =
+        !targetEventId ||
+        (selectedTargetEvent != null && isAmendmentTargetEventOpen(selectedTargetEvent));
+
+      willEnterEventSuggestionsOnCreate =
+        targetEventIsAvailable &&
+        canCreateInitialPathStepAgendaItem(firstStep?.eventId ?? null, firstStep?.stepKind) &&
+        networkEvents.some(event => event.id === firstStep?.eventId);
+    }
+
     const missingEventSteps = pathWithEvents.filter(segment => !segment.eventId);
     const selectionSignature = JSON.stringify({
       sourceGroupId: selectedSourceGroup.id,
@@ -889,6 +915,7 @@ export function TargetGroupEventSelector({
       eventId: targetEventId,
       pathMode,
       workflowId: selectedWorkflowIdState || null,
+      willEnterEventSuggestionsOnCreate,
       path: pathWithEvents.map(segment => ({
         segmentKey: segment.segmentKey,
         groupId: segment.groupId,
@@ -914,10 +941,13 @@ export function TargetGroupEventSelector({
       selectedUserId,
       pathMode,
       workflowId: selectedWorkflowIdState || null,
+      willEnterEventSuggestionsOnCreate,
     });
   }, [
     allowGroupWithoutEvent,
     getUpcomingEventsForGroup,
+    layoutScope,
+    networkEvents,
     onSelect,
     pathMode,
     pathWithEvents,

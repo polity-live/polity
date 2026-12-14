@@ -12,13 +12,12 @@ import {
   CardHeader,
   CardTitle,
 } from '@/features/shared/ui/ui/card';
+import { Dialog, DialogDescription, DialogTitle } from '@/features/shared/ui/ui/dialog';
 import {
-  Dialog,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/features/shared/ui/ui/dialog';
-import { ScrollableDialogContent } from '@/features/shared/ui/dialog';
+  ManagementDialogBody,
+  ManagementDialogContent,
+  ManagementDialogHeader,
+} from '@/features/shared/ui/dialog/ManagementDialog';
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
 interface PreviewItem {
   id: string;
@@ -109,8 +108,8 @@ export function ProcessAgendaPreviewDialogView({
 }: ProcessAgendaPreviewDialogViewProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <ScrollableDialogContent management className="sm:max-w-5xl">
-        <DialogHeader>
+      <ManagementDialogContent className="sm:max-w-5xl">
+        <ManagementDialogHeader>
           <DialogTitle>
             {translateText('generated.inline.0710_neue_agenda_items_anzeigen_bf362c2d')}
           </DialogTitle>
@@ -119,64 +118,65 @@ export function ProcessAgendaPreviewDialogView({
               'generated.inline.0711_timeline_vorschau_der_agenda_items_aus_diesem_af15f8d0'
             )}
           </DialogDescription>
-        </DialogHeader>
+        </ManagementDialogHeader>
+        <ManagementDialogBody>
+          {previewItems.length === 0 ? (
+            <div className="text-muted-foreground flex items-start gap-3 rounded-xl border border-dashed p-4 text-sm">
+              <Info className="mt-0.5 h-4 w-4 flex-shrink-0" />
+              <span>
+                {translateText(
+                  'generated.inline.0712_fuer_diesen_antragsprozess_gibt_es_aktuell_ke_c0f5f0b1'
+                )}
+              </span>
+            </div>
+          ) : (
+            <div className="space-y-6">
+              {scheduledItems.length > 0 ? (
+                <div className="space-y-4">
+                  <div className="space-y-1">
+                    <h3 className="text-lg font-semibold">
+                      {translateText('generated.inline.0713_scheduled_1cd1bdad')}
+                    </h3>
+                    <p className="text-muted-foreground text-sm">
+                      {translateText(
+                        'generated.inline.0714_agenda_items_deren_vorheriger_prozessschritt__6beb4ad4'
+                      )}
+                    </p>
+                  </div>
 
-        {previewItems.length === 0 ? (
-          <div className="text-muted-foreground flex items-start gap-3 rounded-xl border border-dashed p-4 text-sm">
-            <Info className="mt-0.5 h-4 w-4 flex-shrink-0" />
-            <span>
-              {translateText(
-                'generated.inline.0712_fuer_diesen_antragsprozess_gibt_es_aktuell_ke_c0f5f0b1'
-              )}
-            </span>
-          </div>
-        ) : (
-          <div className="space-y-6">
-            {scheduledItems.length > 0 ? (
-              <div className="space-y-4">
-                <div className="space-y-1">
-                  <h3 className="text-lg font-semibold">
-                    {translateText('generated.inline.0713_scheduled_1cd1bdad')}
-                  </h3>
-                  <p className="text-muted-foreground text-sm">
-                    {translateText(
-                      'generated.inline.0714_agenda_items_deren_vorheriger_prozessschritt__6beb4ad4'
-                    )}
-                  </p>
-                </div>
-
-                <TimelineList
-                  items={scheduledItems}
-                  amendmentId={amendmentId}
-                  amendmentTitle={resolvedAmendmentTitle}
-                />
-              </div>
-            ) : null}
-
-            {scheduledButNotConfirmedItems.length > 0 ? (
-              <Card borderStyle="dashed">
-                <CardHeader>
-                  <CardTitle>
-                    {translateText('generated.inline.0715_scheduled_but_not_confirmed_512467ae')}
-                  </CardTitle>
-                  <CardDescription>
-                    {translateText(
-                      'generated.inline.0716_agenda_items_deren_darunter_liegende_abstimmu_2875f6bf'
-                    )}
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
                   <TimelineList
-                    items={scheduledButNotConfirmedItems}
+                    items={scheduledItems}
                     amendmentId={amendmentId}
                     amendmentTitle={resolvedAmendmentTitle}
                   />
-                </CardContent>
-              </Card>
-            ) : null}
-          </div>
-        )}
-      </ScrollableDialogContent>
+                </div>
+              ) : null}
+
+              {scheduledButNotConfirmedItems.length > 0 ? (
+                <Card borderStyle="dashed">
+                  <CardHeader>
+                    <CardTitle>
+                      {translateText('generated.inline.0715_scheduled_but_not_confirmed_512467ae')}
+                    </CardTitle>
+                    <CardDescription>
+                      {translateText(
+                        'generated.inline.0716_agenda_items_deren_darunter_liegende_abstimmu_2875f6bf'
+                      )}
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <TimelineList
+                      items={scheduledButNotConfirmedItems}
+                      amendmentId={amendmentId}
+                      amendmentTitle={resolvedAmendmentTitle}
+                    />
+                  </CardContent>
+                </Card>
+              ) : null}
+            </div>
+          )}
+        </ManagementDialogBody>
+      </ManagementDialogContent>
     </Dialog>
   );
 }

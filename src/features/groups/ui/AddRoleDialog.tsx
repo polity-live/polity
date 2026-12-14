@@ -18,12 +18,15 @@ import { RecurringPatternInput } from '@/features/create/ui/inputs/RecurringPatt
 import {
   Dialog,
   DialogDescription,
-  DialogFooter,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/features/shared/ui/ui/dialog';
-import { ScrollableDialogContent } from '@/features/shared/ui/dialog';
+import {
+  ManagementDialogBody,
+  ManagementDialogContent,
+  ManagementDialogFooter,
+  ManagementDialogHeader,
+} from '@/features/shared/ui/dialog/ManagementDialog';
 import { Plus } from 'lucide-react';
 import { cn } from '@/features/shared/utils/utils';
 import type { RoleEditorFormState } from '../types/group.types';
@@ -101,13 +104,13 @@ export function AddRoleDialog({
           {trigger}
         </DialogTrigger>
       ) : null}
-      <ScrollableDialogContent management className="!max-w-3xl sm:!max-w-3xl">
-        <DialogHeader>
+      <ManagementDialogContent className="max-w-3xl">
+        <ManagementDialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
-        </DialogHeader>
-        <div className="min-h-0 flex-1 overflow-y-auto px-1 py-2">
-          <div className="space-y-4 px-5 pb-2">
+        </ManagementDialogHeader>
+        <ManagementDialogBody>
+          <div className="space-y-4">
             <div className={featureThemeClassName('groupAddRoleDialogSuccessSurface')}>
               <div className="mb-4 space-y-1">
                 <h3 className="text-sm font-semibold">
@@ -323,8 +326,8 @@ export function AddRoleDialog({
               </div>
             </div>
           </div>
-        </div>
-        <DialogFooter className="px-6 pb-6">
+        </ManagementDialogBody>
+        <ManagementDialogFooter className="px-6 pb-6">
           <Button
             data-action-id="groups.roles.dialog.cancel"
             type="button"
@@ -336,8 +339,8 @@ export function AddRoleDialog({
           <Button data-action-id={actionId} type="button" onClick={onSubmit}>
             {submitLabel}
           </Button>
-        </DialogFooter>
-      </ScrollableDialogContent>
+        </ManagementDialogFooter>
+      </ManagementDialogContent>
     </Dialog>
   );
 }

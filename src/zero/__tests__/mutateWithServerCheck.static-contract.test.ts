@@ -151,6 +151,8 @@ describe('mutate-with-server-check', () => {
       // Studio commands await acceptance and their authorized receipt before reporting success.
       'zero/communication-studio/useStudioClient.ts',
       'zero/communication-studio/useEventPresentation.ts',
+      // Group invitations wait for the server to authorize and apply the batch before success.
+      'zero/events/useEventActions.ts',
       'zero/preferences/useWorkspacePreferences.ts',
       'features/vote-cast/hooks/useVotePasswordConfirmation.ts',
       'features/vote-cast/ui/VoteCastDialog.tsx',

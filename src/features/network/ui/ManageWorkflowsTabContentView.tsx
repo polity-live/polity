@@ -1,3 +1,4 @@
+import { TableText } from '@/features/shared/ui/data-table/TableText';
 import { useMemo, useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { Button } from '@/features/shared/ui/ui/button';
@@ -207,7 +208,7 @@ function renderWorkflowApprovalTag(args: {
 
   const badge = (
     <StatusBadge status={args.approval.status}>
-      {approvalGroupName}: {args.approval.status}
+      <TableText>{`${approvalGroupName}: ${args.approval.status}`}</TableText>
     </StatusBadge>
   );
 
@@ -250,7 +251,7 @@ function renderWorkflowPath(workflow: WorkflowWithStepsRow, currentGroupId: stri
           })}
           {step.label ? (
             <StatusBadge status="workflow-step" tone="outline" className="bg-background/70 text-xs">
-              {step.label}
+              <TableText>{step.label}</TableText>
             </StatusBadge>
           ) : null}
         </span>
@@ -376,7 +377,7 @@ export function ManageWorkflowsTabContentView({
 
   const renderWorkflowTitleCell = (workflow: WorkflowWithStepsRow, fallbackStatus: string) => (
     <div className="space-y-1">
-      <p className="font-medium">{workflow.name ?? t('common.untitled')}</p>
+      <TableText className="font-medium">{workflow.name ?? t('common.untitled')}</TableText>
       <div className="flex flex-wrap gap-2">
         <StatusBadge status={workflow.status ?? fallbackStatus}>
           {workflow.status ?? fallbackStatus}
@@ -486,6 +487,7 @@ export function ManageWorkflowsTabContentView({
       id: 'actions',
       header: t('common.actions.actions'),
       meta: {
+        pinToEnd: true,
         headerClassName: 'text-right',
         cellClassName: 'text-right',
       },
@@ -560,6 +562,7 @@ export function ManageWorkflowsTabContentView({
             id: 'actions',
             header: t('common.actions.actions'),
             meta: {
+              pinToEnd: true,
               headerClassName: 'text-right',
               cellClassName: 'text-right',
             },
@@ -678,6 +681,7 @@ export function ManageWorkflowsTabContentView({
       id: 'actions',
       header: t('common.actions.actions'),
       meta: {
+        pinToEnd: true,
         headerClassName: 'text-right',
         cellClassName: 'text-right',
       },

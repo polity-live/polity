@@ -14,6 +14,7 @@ import {
 import { normalizeEditingMode } from './editing-mode-policy';
 import {
   type AmendmentProcessStatus as ProcessStatus,
+  canCreateInitialPathStepAgendaItem,
   compareStepRunsByProcessOrder,
   computeConfirmedAgendaTailOrderIndex,
   deriveProcessRunState,
@@ -1618,7 +1619,7 @@ async function createInitialStepRunFromPathSegment(
   const selectionMode =
     segment.selectionMode ?? (args.workflowId ? 'explicit_workflow' : 'default_target_workflow');
   const mergeStrategy = segment.mergeStrategy ?? null;
-  const shouldCreateImmediateVote = stepKind !== 'merge_vote' && Boolean(eventId);
+  const shouldCreateImmediateVote = canCreateInitialPathStepAgendaItem(eventId, stepKind);
   const agendaItemId = shouldCreateImmediateVote
     ? (segment.agendaItemId ?? crypto.randomUUID())
     : null;

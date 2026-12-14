@@ -224,6 +224,14 @@ function props() {
 }
 
 describe('EventAgenda controller contract', () => {
+  it('starts the current TOP panel collapsed and keeps it user-toggleable', () => {
+    render(<EventAgenda eventId="event-1" />);
+
+    expect(props().streamOpen).toBe(false);
+    act(() => props().setStreamOpen(true));
+    expect(props().streamOpen).toBe(true);
+  });
+
   it('preserves local displayed times across tasks, DST and timezone changes without rebuilding ICU', async () => {
     const dates = [
       new Date('2026-01-01T12:30:00Z'),

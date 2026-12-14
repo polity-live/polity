@@ -137,7 +137,7 @@ export function GroupEmailInvitationsPanel({ groupId }: { groupId: string }) {
     {
       id: 'actions',
       header: t(`${prefix}.actions`),
-      meta: { headerClassName: 'text-right', cellClassName: 'text-right' },
+      meta: { pinToEnd: true, headerClassName: 'text-right', cellClassName: 'text-right' },
       cell: ({ row }) => {
         const item = row.original;
         if (!['pending', 'expired'].includes(item.state)) return null;

@@ -33,16 +33,7 @@ import {
 
 import type { DataTableFilter } from './DataTable';
 import type { DataTableFeatures } from './dataTableFeatures';
-
-interface DataTableColumnMeta {
-  className?: string;
-  headerClassName?: string;
-  cellClassName?: string;
-}
-
-function getColumnMeta(columnDef: { meta?: unknown }): DataTableColumnMeta {
-  return (columnDef.meta ?? {}) as DataTableColumnMeta;
-}
+import { getColumnClassName } from './tableColumnPresentation';
 
 interface DataTableViewProps<TData extends RowData> {
   isLoading: boolean;
@@ -94,7 +85,7 @@ export function DataTableView<TData extends RowData>({
   const resolvedSurface = useResolvedSurfaceMode(surface);
 
   return (
-    <div className={cn('space-y-3', className)}>
+    <div className={cn('min-w-0 space-y-3', className)}>
       {filter || toolbar ? (
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           {filter ? (
@@ -126,17 +117,16 @@ export function DataTableView<TData extends RowData>({
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup: any) => (
               <TableRow key={headerGroup.id}>
-                {headerGroup.headers.map((header: any) => {
-                  const meta = getColumnMeta(header.column.columnDef);
-
-                  return (
-                    <TableHead key={header.id} className={cn(meta.className, meta.headerClassName)}>
-                      {header.isPlaceholder
-                        ? null
-                        : flexRender(header.column.columnDef.header, header.getContext())}
-                    </TableHead>
-                  );
-                })}
+                {headerGroup.headers.map((header: any) => (
+                  <TableHead
+                    key={header.id}
+                    className={getColumnClassName(header.column.columnDef, 'header')}
+                  >
+                    {header.isPlaceholder
+                      ? null
+                      : flexRender(header.column.columnDef.header, header.getContext())}
+                  </TableHead>
+                ))}
               </TableRow>
             ))}
           </TableHeader>
@@ -169,15 +159,14 @@ export function DataTableView<TData extends RowData>({
                       } as CSSProperties
                     }
                   >
-                    {row.getVisibleCells().map((cell: any) => {
-                      const meta = getColumnMeta(cell.column.columnDef);
-
-                      return (
-                        <TableCell key={cell.id} className={cn(meta.className, meta.cellClassName)}>
-                          {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                        </TableCell>
-                      );
-                    })}
+                    {row.getVisibleCells().map((cell: any) => (
+                      <TableCell
+                        key={cell.id}
+                        className={getColumnClassName(cell.column.columnDef, 'cell')}
+                      >
+                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                      </TableCell>
+                    ))}
                   </TableRow>
                 );
               })

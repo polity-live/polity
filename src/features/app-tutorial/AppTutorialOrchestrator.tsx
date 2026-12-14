@@ -179,7 +179,9 @@ function spotlightRectsAreEqual(left: SpotlightRect, right: SpotlightRect) {
 function visibleTutorialDropdownsFor(element: HTMLElement | null, anchor: string) {
   if (!element || !SPOTLIGHT_DROPDOWN_ANCHORS.has(anchor)) return [];
 
-  const dialog = element.closest<HTMLElement>('[data-slot="dialog-content"]');
+  const dialog = element.closest<HTMLElement>(
+    '[data-slot="dialog-content"], [data-slot="management-dialog-content"]'
+  );
   const localDropdowns = new Set([
     ...element.querySelectorAll<HTMLElement>(TUTORIAL_DROPDOWN_SELECTOR),
     ...(dialog?.querySelectorAll<HTMLElement>(TUTORIAL_DROPDOWN_SELECTOR) ?? []),

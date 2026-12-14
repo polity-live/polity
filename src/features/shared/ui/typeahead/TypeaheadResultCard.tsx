@@ -23,6 +23,7 @@ interface TypeaheadResultCardProps {
   isSelected?: boolean;
   onClick?: () => void;
   onMouseEnter?: () => void;
+  onMouseMove?: () => void;
 }
 
 function HighlightedText({ text, query }: { text: string; query: string }) {
@@ -54,6 +55,7 @@ export function TypeaheadResultCard({
   isSelected = false,
   onClick,
   onMouseEnter,
+  onMouseMove,
 }: TypeaheadResultCardProps) {
   const Icon = getEntityIcon(item.entityType);
   const entityType = item.entityType as EntityTone;
@@ -80,6 +82,7 @@ export function TypeaheadResultCard({
       onMouseDown={handleMouseDown}
       onClick={onClick}
       onMouseEnter={onMouseEnter}
+      onMouseMove={onMouseMove}
       data-typeahead-result={item.label}
       data-typeahead-entity-type={item.entityType}
       data-typeahead-entity-id={item.id}

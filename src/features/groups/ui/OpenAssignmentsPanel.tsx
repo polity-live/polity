@@ -38,6 +38,7 @@ import {
   type GroupOpenAssignment,
 } from '@/features/groups/logic/openAssignments';
 import { type ColumnDef } from '@/features/shared/ui/data-table';
+import { TableText } from '@/features/shared/ui/data-table/TableText';
 import { CountBadge, EntityBadge, StatusBadge } from '@/features/shared/ui/status';
 import { Button } from '@/features/shared/ui/ui/button';
 import { FilterButton } from '@/features/shared/ui/filter-controls';
@@ -719,11 +720,13 @@ export function OpenAssignmentsPanel({
                 <Clock3 className="mt-0.5 h-4 w-4 flex-shrink-0" />
               )}
               <div className="min-w-0">
-                <p className="font-medium">{assignment.title}</p>
+                <TableText className="font-medium">{assignment.title}</TableText>
                 {assignment.kind === 'delegate_election' ? (
                   <DelegateAssignmentDescription assignment={assignment} />
                 ) : (
-                  <p className="text-muted-foreground text-sm">{assignment.description}</p>
+                  <TableText className="text-muted-foreground text-sm">
+                    {assignment.description}
+                  </TableText>
                 )}
               </div>
             </div>

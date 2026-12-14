@@ -53,6 +53,7 @@ export const amendmentsTranslations = {
     result: 'Ergebnis',
     accepted: 'Angenommen',
     rejected: 'Abgelehnt',
+    pending: 'Entscheidung ausstehend',
   },
   editContent: {
     untitled: 'Unbenannter Antrag',

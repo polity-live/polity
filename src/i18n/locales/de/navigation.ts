@@ -121,7 +121,7 @@ export const navigationTranslations = {
     tutorial: 'Tutorial',
     aiAssistant: 'KI-Assistent',
     documentation: 'Dokumentation',
-    feedback: 'Feedback, Feature Requests & Bugs',
+    feedback: 'Feedback, Funktionswünsche und Fehler',
     events: 'Veranstaltungen',
     amendments: 'Anträge',
     eventFallback: 'Veranstaltung',
@@ -194,7 +194,7 @@ export const navigationTranslations = {
       secondaryNavigation: 'Sekundäre Navigation',
       userNavigation: 'Benutzer-Navigation',
       projectsNavigation: 'Projekte Navigation',
-      dashboardNavigation: 'Dashboard Navigation',
+      dashboardNavigation: 'Dashboard-Navigation',
       settings: 'Einstellungen',
     },
     items: {

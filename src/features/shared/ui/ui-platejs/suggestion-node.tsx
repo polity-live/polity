@@ -10,8 +10,8 @@ import { cn } from '@/features/shared/utils/utils.ts';
 import {
   type SuggestionConfig,
   suggestionPlugin,
-} from '@/features/shared/ui/kit-platejs/suggestion-kit.tsx';
-import { discussionPlugin } from '@/features/shared/ui/kit-platejs/discussion-kit.tsx';
+} from '@/features/shared/ui/kit-platejs/suggestion-plugin';
+import { discussionPlugin } from '@/features/shared/ui/kit-platejs/discussion-plugin';
 import { useModeContext } from '@/features/shared/ui/kit-platejs/mode-context.tsx';
 import { getMotionPreset, getSemanticToneClasses } from '@/features/shared/theme';
 import { suggestionPreviewClassName } from './suggestion-mark-style';

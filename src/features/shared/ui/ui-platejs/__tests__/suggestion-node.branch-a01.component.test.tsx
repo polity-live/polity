@@ -46,10 +46,10 @@ vi.mock('platejs/static', () => ({
     React.createElement(as, { className: props.className }, children),
 }));
 vi.mock('@platejs/suggestion', () => ({ BaseSuggestionPlugin: { key: 'suggestion' } }));
-vi.mock('@/features/shared/ui/kit-platejs/suggestion-kit.tsx', () => ({
+vi.mock('@/features/shared/ui/kit-platejs/suggestion-plugin', () => ({
   suggestionPlugin: { key: 'suggestion' },
 }));
-vi.mock('@/features/shared/ui/kit-platejs/discussion-kit.tsx', () => ({
+vi.mock('@/features/shared/ui/kit-platejs/discussion-plugin', () => ({
   discussionPlugin: { key: 'discussion' },
 }));
 vi.mock('@/features/shared/ui/kit-platejs/mode-context.tsx', () => ({

@@ -413,6 +413,83 @@ function buildProps() {
 }
 
 describe('EventAgendaItemDetailView', () => {
+  it('shows calculated and actual agenda times without forwarding a voting start', () => {
+    const props = buildProps();
+    const start = Date.parse('2026-12-19T13:06:00+01:00');
+    const end = Date.parse('2026-12-19T13:36:00+01:00');
+    const actualStart = start + 5 * 60_000;
+    const actualEnd = end + 10 * 60_000;
+    const votingEnd = end + 15 * 60_000;
+    const agendaItem = {
+      ...props.agendaItem,
+      status: 'pending',
+      duration: null,
+      activated_at: 0,
+      start_time: 0,
+      completed_at: 0,
+      end_time: 0,
+    };
+    const viewProps = {
+      ...props,
+      agendaItem,
+      estimatedStartTime: new Date(start),
+      estimatedEndTime: new Date(end),
+      election: { ...props.election, closing_end_time: 0 },
+      vote: { id: 'vote-1', status: 'pending', closing_end_time: votingEnd },
+    };
+    const getHeaderTiming = () =>
+      requireDefined(agendaActiveItemHeaderMock.mock.calls.at(-1)?.[0]).timing;
+    const { rerender } = render(<EventAgendaItemDetailView {...viewProps} />);
+
+    expect(getHeaderTiming()).toStrictEqual({
+      startAt: start,
+      endAt: end,
+      votingEndAt: votingEnd,
+      durationMinutes: null,
+      startIsEstimated: true,
+      endIsEstimated: true,
+    });
+
+    rerender(
+      <EventAgendaItemDetailView
+        {...viewProps}
+        agendaItem={{ ...agendaItem, status: 'in-progress', activated_at: actualStart }}
+      />
+    );
+    expect(getHeaderTiming()).toMatchObject({
+      startAt: actualStart,
+      endAt: actualStart + 30 * 60_000,
+      startIsEstimated: false,
+      endIsEstimated: true,
+    });
+
+    rerender(
+      <EventAgendaItemDetailView
+        {...viewProps}
+        agendaItem={{
+          ...agendaItem,
+          status: 'completed',
+          start_time: actualStart,
+          end_time: actualEnd,
+        }}
+      />
+    );
+    expect(getHeaderTiming()).toMatchObject({
+      startAt: actualStart,
+      endAt: actualEnd,
+      startIsEstimated: false,
+      endIsEstimated: false,
+    });
+
+    rerender(
+      <EventAgendaItemDetailView
+        {...props}
+        agendaItem={{ ...agendaItem, scheduled_time: 'invalid' }}
+      />
+    );
+    expect(getHeaderTiming()).toMatchObject({ startAt: undefined, endAt: undefined });
+  });
+
   it('localizes all tutorial election display fields without changing normal elections', () => {
     const props = buildProps();
     const tutorialProps = {
@@ -1274,7 +1351,7 @@ describe('EventAgendaItemDetailView', () => {
           status: 'closed',
           ballot_visibility: 'named',
           offline_tallies: undefined,
-          closing_end_time: '2026-01-01T11:00:00.000Z',
+          closing_end_time: Date.parse('2026-01-01T11:00:00.000Z'),
         }}
         candidates={candidates}
         choices={[
@@ -1344,7 +1421,13 @@ describe('EventAgendaItemDetailView', () => {
       })
     );
     expect(requireDefined(agendaActiveItemHeaderMock.mock.calls.at(-1)?.[0]).timing).toEqual(
-      expect.objectContaining({ startIsEstimated: true, endIsEstimated: true })
+      expect.objectContaining({
+        startAt: Date.parse('2026-01-01T10:00:00.000Z'),
+        endAt: Date.parse('2026-01-01T10:10:00.000Z'),
+        votingEndAt: Date.parse('2026-01-01T11:00:00.000Z'),
+        startIsEstimated: true,
+        endIsEstimated: true,
+      })
     );
 
     const dialogProps = requireDefined(voteCastDialogMock.mock.calls.at(-1)?.[0]);

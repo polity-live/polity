@@ -155,6 +155,10 @@ export function getForwardedEventEditingMode(eventId: string | null | undefined)
   return eventId ? 'suggest_event' : 'view';
 }
 
+export function canCreateInitialPathStepAgendaItem(eventId: string | null, stepKind?: string) {
+  return Boolean(eventId) && stepKind !== 'merge_vote';
+}
+
 export function getEvaluationTargetGroupId(
   selectedTargetGroupId: string | null | undefined,
   stepTargetGroupId: string | null | undefined
