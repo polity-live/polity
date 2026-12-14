@@ -32,13 +32,13 @@ it.each(['sign-in', 'sign-up'] as const)(
       })
     );
     render(form(mode));
-    const button = screen.getByRole('button', { name: 'auth.chatgpt.button' });
+    const button = screen.getByRole('button', { name: 'pages.auth.chatgpt.button' });
     button.focus();
     await userEvent.keyboard('{Enter}');
     button.blur();
     expect(document.activeElement).toBe(document.body);
     await act(async () => reject(new Error('OAuth denied')));
-    await waitFor(() => expect(io.toast).toHaveBeenCalledWith('auth.chatgpt.failed'));
+    await waitFor(() => expect(io.toast).toHaveBeenCalledWith('pages.auth.chatgpt.failed'));
     await waitFor(() => expect(document.activeElement).toBe(button));
     expect((button as HTMLButtonElement).disabled).toBe(false);
   }
@@ -56,13 +56,13 @@ it.each(['sign-in', 'sign-up'] as const)(
       })
     );
     render(form(mode));
-    const button = screen.getByRole('button', { name: 'auth.chatgpt.button' });
+    const button = screen.getByRole('button', { name: 'pages.auth.chatgpt.button' });
     button.focus();
     await userEvent.keyboard('{Enter}');
     const email = screen.getByRole('textbox', { name: new RegExp(`${mode}.emailLabel`) });
     email.focus();
     await act(async () => reject(new Error('OAuth denied')));
-    await waitFor(() => expect(io.toast).toHaveBeenCalledWith('auth.chatgpt.failed'));
+    await waitFor(() => expect(io.toast).toHaveBeenCalledWith('pages.auth.chatgpt.failed'));
     await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
     expect(document.activeElement).toBe(email);
     expect((button as HTMLButtonElement).disabled).toBe(false);
@@ -123,7 +123,9 @@ it.each(['sign-in', 'sign-up'] as const)(
   'disables ChatGPT login in the busy %s form and removes it when the provider is unavailable',
   async mode => {
     const ui = render(form(mode, true));
-    const button = screen.getByRole('button', { name: 'auth.chatgpt.button' }) as HTMLButtonElement;
+    const button = screen.getByRole('button', {
+      name: 'pages.auth.chatgpt.button',
+    }) as HTMLButtonElement;
     expect(button.disabled).toBe(true);
     button.focus();
     expect(document.activeElement).not.toBe(button);
@@ -133,7 +135,7 @@ it.each(['sign-in', 'sign-up'] as const)(
     expect(button.disabled).toBe(false);
     io.enabled = false;
     ui.rerender(form(mode));
-    expect(screen.queryByRole('button', { name: 'auth.chatgpt.button' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'pages.auth.chatgpt.button' })).toBeNull();
     expect(io.start).not.toHaveBeenCalled();
   }
 );
@@ -150,7 +152,9 @@ it.each(['sign-in', 'sign-up'] as const)(
       })
     );
     render(form(mode));
-    const button = screen.getByRole('button', { name: 'auth.chatgpt.button' }) as HTMLButtonElement;
+    const button = screen.getByRole('button', {
+      name: 'pages.auth.chatgpt.button',
+    }) as HTMLButtonElement;
     expect(button.getAttribute('data-action-id')).toBe('auth.authenticate.chatgpt');
     expect(button.disabled).toBe(false);
     button.focus();
@@ -158,7 +162,7 @@ it.each(['sign-in', 'sign-up'] as const)(
     await userEvent.keyboard('{Enter}');
     expect(io.start).toHaveBeenCalledWith(io.client, expect.objectContaining({ mode: 'login' }));
     expect(button.disabled).toBe(true);
-    expect(button.textContent).toBe('auth.chatgpt.loading');
+    expect(button.textContent).toBe('pages.auth.chatgpt.loading');
     await userEvent.keyboard('{Enter} ');
     expect(io.start).toHaveBeenCalledTimes(1);
     await act(async () => resolve());
@@ -172,10 +176,12 @@ it.each(['sign-in', 'sign-up'] as const)(
   async mode => {
     io.start.mockRejectedValueOnce(new Error('OAuth denied'));
     render(form(mode));
-    const button = screen.getByRole('button', { name: 'auth.chatgpt.button' }) as HTMLButtonElement;
+    const button = screen.getByRole('button', {
+      name: 'pages.auth.chatgpt.button',
+    }) as HTMLButtonElement;
     button.focus();
     await userEvent.keyboard(' ');
-    await waitFor(() => expect(io.toast).toHaveBeenCalledWith('auth.chatgpt.failed'));
+    await waitFor(() => expect(io.toast).toHaveBeenCalledWith('pages.auth.chatgpt.failed'));
     await waitFor(() => expect(button.disabled).toBe(false));
     await waitFor(() => expect(document.activeElement).toBe(button));
     await userEvent.keyboard('{Enter}');

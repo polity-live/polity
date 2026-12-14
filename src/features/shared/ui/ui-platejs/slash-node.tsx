@@ -135,7 +135,9 @@ const groups: Group[] = [
         value: KEYS.blockquote,
       },
       {
-        description: translateText('generated.inline.0528_insert_a_highlighted_block_0dccdad4'),
+        get description() {
+          return translateText('generated.inline.0528_insert_a_highlighted_block_0dccdad4');
+        },
         icon: <LightbulbIcon />,
         keywords: ['note'],
         value: KEYS.callout,

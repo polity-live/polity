@@ -21,6 +21,21 @@ afterEach(() => {
 });
 
 describe('useCommandDialogShortcut', () => {
+  it('ignores a keydown event without a key and still handles Control+K', () => {
+    const setOpen = vi.fn();
+    renderHook(() => useCommandDialogShortcut(setOpen, false), {
+      wrapper: wrapperFor('windows'),
+    });
+
+    const event = new Event('keydown', { cancelable: true });
+    fireEvent(document, event);
+    expect(event.defaultPrevented).toBe(false);
+    expect(setOpen).not.toHaveBeenCalled();
+
+    fireEvent.keyDown(document, { key: 'k', ctrlKey: true });
+    expect(setOpen).toHaveBeenCalledExactlyOnceWith(true);
+  });
+
   it('stays inactive until the keyboard platform is resolved', () => {
     const setOpen = vi.fn();
     renderHook(() => useCommandDialogShortcut(setOpen, false));

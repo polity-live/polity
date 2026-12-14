@@ -38,17 +38,6 @@ vi.mock('@/features/shared/ui/form/GeoAddressMap', () => ({
   ),
 }));
 
-vi.mock('lucide-react', () => ({
-  Activity: () => <i />,
-  Calendar: () => <i />,
-  Globe: () => <i />,
-  Ghost: () => <i />,
-  Mail: () => <i />,
-  MapPin: () => <i />,
-  MessageSquare: () => <i />,
-  Music2: () => <i />,
-}));
-
 vi.mock('@/features/shared/ui/icons', () => ({
   FacebookIcon: () => <i />,
   InstagramIcon: () => <i />,

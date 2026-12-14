@@ -1,3 +1,5 @@
+import { useLanguageStore } from '@/features/shared/global-state/language.store';
+import { localizeRoleCopy, type RoleCopyScope } from '@/features/roles/logic/localizeRoleCopy';
 import { Button } from '@/features/shared/ui/ui/button';
 import { StatusBadge } from '@/features/shared/ui/status';
 import {
@@ -7,13 +9,16 @@ import {
 import {
   Dialog,
   DialogDescription,
-  DialogFooter,
-  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/features/shared/ui/ui/dialog';
 import { ChoiceField } from '@/features/shared/ui/form';
-import { ScrollableDialogContent } from '@/features/shared/ui/dialog';
+import {
+  ManagementDialogBody,
+  ManagementDialogContent,
+  ManagementDialogFooter,
+  ManagementDialogHeader,
+} from '@/features/shared/ui/dialog/ManagementDialog';
 import { Panel, PanelContent, PanelHeader, PanelTitle } from '@/features/shared/ui/layout';
 import { UserSearchInput } from '@/features/create/ui/inputs/UserSearchInput';
 import { Loader2, UserPlus } from 'lucide-react';
@@ -32,6 +37,7 @@ export interface InviteMembersDialogViewProps {
   onSelectedUsersChange: any;
   excludeUserIds: any;
   excludeUserId: any;
+  roleScope?: RoleCopyScope;
   roles: any;
   selectedRoleIds: any;
   onSelectedRoleIdsChange: any;
@@ -72,6 +78,7 @@ export function InviteMembersDialogView({
   excludeUserIds,
   excludeUserId,
   roles,
+  roleScope = 'group',
   selectedRoleIds,
   onInvite,
   isInviting,
@@ -95,10 +102,16 @@ export function InviteMembersDialogView({
   inviteDisabled,
   triggerButton,
 }: InviteMembersDialogViewProps) {
+  const language = useLanguageStore(state => state.language);
+  const displayRole = (role: Parameters<typeof localizeRoleCopy>[1]) =>
+    localizeRoleCopy(roleScope, role, language);
   const submissionActive = actionSubmission.isActive;
   const selectedRoleNames = roles
     .filter((role: any) => selectedRoleIds.includes(role.id))
-    .map((role: any) => role.name || 'Role');
+    .map(
+      (role: any) =>
+        displayRole(role).name || translateText('components.membershipTables.roleFallback')
+    );
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
@@ -112,8 +125,7 @@ export function InviteMembersDialogView({
           triggerButton
         )}
       </DialogTrigger>
-      <ScrollableDialogContent
-        management={!submissionActive}
+      <ManagementDialogContent
         showCloseButton={!submissionActive}
         className={
           submissionActive
@@ -123,12 +135,11 @@ export function InviteMembersDialogView({
       >
         {!submissionActive ? (
           <>
-            <DialogHeader>
+            <ManagementDialogHeader>
               <DialogTitle>{dialogTitle}</DialogTitle>
               <DialogDescription>{dialogDescription}</DialogDescription>
-            </DialogHeader>
-
-            <div className="space-y-5 py-4">
+            </ManagementDialogHeader>
+            <ManagementDialogBody className="space-y-5">
               {emailComposer && (
                 <div
                   className="flex gap-2"
@@ -193,7 +204,10 @@ export function InviteMembersDialogView({
                             <span className="flex flex-wrap items-center gap-2">
                               <RoleTag
                                 roleId={role.id}
-                                roleName={role.name || 'Role'}
+                                roleName={
+                                  displayRole(role).name ||
+                                  translateText('components.membershipTables.roleFallback')
+                                }
                                 className="text-xs"
                               />
                               {role.default_invite_role ? (
@@ -202,7 +216,7 @@ export function InviteMembersDialogView({
                             </span>
                           }
                           description={
-                            role.description ||
+                            displayRole(role).description ||
                             translateText('generated.inline.0101_no_role_summary_yet_84299aed')
                           }
                         />
@@ -216,9 +230,8 @@ export function InviteMembersDialogView({
                   )}
                 </PanelContent>
               </Panel>
-            </div>
-
-            <DialogFooter>
+            </ManagementDialogBody>
+            <ManagementDialogFooter>
               <Button
                 data-action-id="groups.invitations.dialog.cancel"
                 variant="outline"
@@ -267,7 +280,7 @@ export function InviteMembersDialogView({
                   )}
                 </Button>
               </div>
-            </DialogFooter>
+            </ManagementDialogFooter>
           </>
         ) : null}
         <ActionSubmissionOverlay
@@ -290,7 +303,7 @@ export function InviteMembersDialogView({
           onBack={actionSubmission.reset}
           onRetry={() => void actionSubmission.retry()}
         />
-      </ScrollableDialogContent>
+      </ManagementDialogContent>
     </Dialog>
   );
 }

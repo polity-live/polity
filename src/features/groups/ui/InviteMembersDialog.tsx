@@ -1,3 +1,4 @@
+import type { RoleCopyScope } from '@/features/roles/logic/localizeRoleCopy';
 import { useEffect, useMemo } from 'react';
 import { Button } from '@/features/shared/ui/ui/button';
 import { UserPlus } from 'lucide-react';
@@ -38,6 +39,7 @@ interface InviteMembersDialogProps<TRole extends ParticipationRoleLike> {
   submitDisabledReason?: string;
   submitConflictResponse?: GroupConflictResponse | null;
   submitConflictLoading?: boolean;
+  roleScope?: RoleCopyScope;
   emailGroupId?: string;
 }
 import { InviteMembersDialogView } from './InviteMembersDialogView';
@@ -76,12 +78,13 @@ export function InviteMembersDialog<TRole extends ParticipationRoleLike>({
   emptyRolesLabel = translateText(
     'generated.inline.0095_create_a_role_first_before_inviting_members_9626758c'
   ),
-  cancelLabel = 'Cancel',
-  inviteLabel = 'Invite',
+  cancelLabel = translateText('common.actions.cancel'),
+  inviteLabel = translateText('generated.inline.0087_invite_member_b9c0e6a1'),
   submitDisabled = false,
   submitDisabledReason,
   submitConflictResponse,
   submitConflictLoading = false,
+  roleScope = 'group',
   emailGroupId,
 }: InviteMembersDialogProps<TRole>) {
   const emailComposer = useEmailInvitationComposer(emailGroupId, isOpen, selectedRoleIds);
@@ -147,6 +150,7 @@ export function InviteMembersDialog<TRole extends ParticipationRoleLike>({
 
   return (
     <InviteMembersDialogView
+      roleScope={roleScope}
       emailComposer={emailGroupId ? emailComposer : undefined}
       actionSubmission={actionSubmission}
       isOpen={isOpen}

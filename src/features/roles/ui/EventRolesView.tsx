@@ -90,6 +90,7 @@ export function EventRolesView({
       />
 
       <RolesPermissionsTable
+        roleScope="event"
         roles={[...accessRoles]}
         actionRights={EVENT_ACTION_RIGHTS}
         title={translateText('generated.inline.1104_event_permissions_4796a43a')}

@@ -52,47 +52,65 @@ export const ASSISTANT_ATTACHMENT_TYPE_OPTIONS = [
   {
     entityType: 'user',
     token: '@user@',
-    label: translateText('generated.inline.0177_people_b37554f6'),
+    get label() {
+      return translateText('generated.inline.0177_people_b37554f6');
+    },
   },
   {
     entityType: 'group',
     token: '@group@',
-    label: translateText('generated.inline.0024_groups_ae9629f4'),
+    get label() {
+      return translateText('generated.inline.0024_groups_ae9629f4');
+    },
   },
   {
     entityType: 'statement',
     token: '@statement@',
-    label: translateText('generated.inline.0178_statements_5653cebc'),
+    get label() {
+      return translateText('generated.inline.0178_statements_5653cebc');
+    },
   },
   {
     entityType: 'event',
     token: '@event@',
-    label: translateText('generated.inline.0026_events_c5497bca'),
+    get label() {
+      return translateText('generated.inline.0026_events_c5497bca');
+    },
   },
   {
     entityType: 'amendment',
     token: '@amendment@',
-    label: translateText('generated.inline.0179_amendments_90086687'),
+    get label() {
+      return translateText('generated.inline.0179_amendments_90086687');
+    },
   },
   {
     entityType: 'blog',
     token: '@blog@',
-    label: translateText('generated.inline.0030_blogs_5ef44397'),
+    get label() {
+      return translateText('generated.inline.0030_blogs_5ef44397');
+    },
   },
   {
     entityType: 'todo',
     token: '@todo@',
-    label: translateText('generated.inline.0180_todos_a4114a83'),
+    get label() {
+      return translateText('generated.inline.0180_todos_a4114a83');
+    },
   },
   {
     entityType: 'vote',
     token: '@vote@',
-    label: translateText('generated.inline.0181_votes_b66c4b27'),
+    get label() {
+      return translateText('generated.inline.0181_votes_b66c4b27');
+    },
   },
   {
     entityType: 'election',
     token: '@election@',
-    label: translateText('generated.inline.0182_elections_7213288b'),
+    get label() {
+      return translateText('generated.inline.0182_elections_7213288b');
+    },
   },
 ] as const satisfies readonly {
   entityType: AiAttachmentEntity;

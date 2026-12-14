@@ -5,6 +5,8 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { commonTranslations as deCommon } from '@/i18n/locales/de/common';
+import { commonTranslations as enCommon } from '@/i18n/locales/en/common';
 import type {
   GroupedRelationshipRequest,
   NormalizedGroupRelationship,
@@ -307,6 +309,73 @@ function props(overrides: Partial<ManageNetworkTabContentViewProps> = {}) {
 }
 
 describe('ManageNetworkTabContentView branch harness', () => {
+  it('renders membership request names as tags without exposing translation placeholders', () => {
+    const roleMembership = relationship('membership-role-display', {
+      request_item_kind: 'membership',
+      with_right: null,
+      membership_mode: 'role_members',
+      member_source_group_id: 'partner-group',
+      member_target_group_id: 'current-group',
+      required_source_role_id: 'board-role',
+      required_source_role: { id: 'board-role', name: 'Vorstandsmitglied' },
+      group: { ...relationship('source').group, name: 'SPD Rosbach-Rodheim' },
+      related_group: {
+        ...relationship('target').related_group,
+        name: 'SPD Rosbach-Rodheim Vorstand',
+      },
+    });
+    const sourceMembership = relationship('membership-source-display', {
+      request_item_kind: 'membership',
+      with_right: null,
+      membership_mode: 'selected_source_groups',
+      member_source_group_id: 'partner-group',
+      member_target_group_id: 'current-group',
+      group: { ...relationship('source').group, name: 'SPD Rosbach-Rodheim' },
+      related_group: {
+        ...relationship('target').related_group,
+        name: 'SPD Rosbach-Rodheim Vorstand',
+      },
+    });
+    const allMembership = relationship('membership-all-display', {
+      request_item_kind: 'membership',
+      with_right: null,
+      membership_mode: 'all_members',
+      member_source_group_id: 'partner-group',
+      member_target_group_id: 'current-group',
+      group: { ...relationship('source').group, name: 'SPD Rosbach-Rodheim' },
+      related_group: {
+        ...relationship('target').related_group,
+        name: 'SPD Rosbach-Rodheim Vorstand',
+      },
+    });
+
+    render(
+      <ManageNetworkTabContentView
+        {...props({
+          incomingRequests: [
+            grouped('membership-display', [roleMembership, sourceMembership, allMembership]),
+          ],
+          allRelationships: [roleMembership, sourceMembership, allMembership],
+        })}
+      />
+    );
+
+    expect(screen.getAllByText('SPD Rosbach-Rodheim').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('SPD Rosbach-Rodheim Vorstand').length).toBeGreaterThan(0);
+    expect(screen.getByText('Vorstandsmitglied')).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/\{\{(?:groupName|roleName)\}\}/);
+
+    for (const translations of [deCommon, enCommon]) {
+      const membershipFragments = [
+        translations.network.membersOf,
+        translations.network.withRole,
+        translations.network.allMembersOf,
+        translations.network.membersFromSelectedSourcesOf,
+      ];
+      expect(membershipFragments.join(' ')).not.toMatch(/\{\{(?:groupName|roleName)\}\}/);
+    }
+  });
+
   it('renders every request row kind and executes management actions', async () => {
     const right = relationship('right', {
       group: {

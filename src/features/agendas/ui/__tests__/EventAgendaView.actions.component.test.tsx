@@ -316,6 +316,42 @@ function makeProps(overrides: Record<string, unknown> = {}) {
 }
 
 describe('EventAgendaView actions', () => {
+  it('passes calculated times to the agenda header when actual timestamps are zero', () => {
+    const start = Date.parse('2026-12-19T13:06:00+01:00');
+    const end = Date.parse('2026-12-19T13:36:00+01:00');
+    const votingEnd = Date.parse('2026-12-19T13:51:00+01:00');
+    render(
+      <EventAgendaView
+        {...makeProps({
+          streamOpen: true,
+          streamAgendaItem: {
+            id: 'item-1',
+            title: 'Budget',
+            type: 'vote',
+            status: 'pending',
+            duration: null,
+            activated_at: 0,
+            start_time: 0,
+            completed_at: 0,
+            end_time: 0,
+            calculated_start_time: start,
+            calculated_end_time: end,
+          },
+          streamVote: { id: 'vote-1', closing_end_time: votingEnd, choices: [] },
+        })}
+      />
+    );
+
+    expect(mocks.activeHeader.mock.calls.at(-1)?.[0].timing).toStrictEqual({
+      startAt: start,
+      endAt: end,
+      votingEndAt: votingEnd,
+      durationMinutes: null,
+      startIsEstimated: true,
+      endIsEstimated: true,
+    });
+  });
+
   it('defers hidden dialogs until first opening and keeps them mounted on closing', () => {
     mocks.liveFocus.mockClear();
     mocks.editDialog.mockClear();

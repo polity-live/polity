@@ -40,6 +40,7 @@ import { getDelegateMembersPerSeatInfo } from '@/features/delegates/logic/delega
 import { EventDeadlinesCard } from './ui/EventDeadlinesCard';
 import { CandidacyPasswordDialog } from '@/features/elections/ui/CandidacyPasswordDialog';
 import { getEventTypeTranslationKey } from './logic/getEventTypeTranslationKey';
+import { normalizeEventStreamUrl } from './logic/eventStreamUrl';
 import {
   getWikiParticipationName,
   EntityWikiMedia,
@@ -424,6 +425,8 @@ export function EventWikiContentView({
           startDate: event.start_date ?? undefined,
           endDate: event.end_date ?? undefined,
           location: formattedLocation || undefined,
+          meetingHref: normalizeEventStreamUrl(event.location_url),
+          livestreamHref: normalizeEventStreamUrl(event.stream_url),
         }}
         contact={{
           location: formattedLocation || undefined,

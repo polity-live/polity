@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import { featureThemeClassName, featureThemeValue } from '@/features/shared/theme';
 import { useTranslation } from '@/features/shared/hooks/use-translation';
 import { NetworkFlowBase } from '@/features/network/ui/NetworkFlowBase';
@@ -20,9 +20,17 @@ export function LandingNetworkFlowPreview() {
     (key: string, fallback?: string) => t(key, fallback),
     [t]
   );
+  const nodes = useMemo(
+    () => landingNetworkNodes.map(node => ({ ...node, data: { ...node.data } })),
+    [t]
+  );
+  const edges = useMemo(
+    () => landingNetworkEdges.map(edge => ({ ...edge, data: edge.data && { ...edge.data } })),
+    [t]
+  );
   const state = useLandingNetworkPreviewState({
-    nodes: landingNetworkNodes,
-    edges: landingNetworkEdges,
+    nodes,
+    edges,
     alwaysVisibleNodeIds: landingNetworkAlwaysVisibleNodeIds,
     translateRelationship,
   });

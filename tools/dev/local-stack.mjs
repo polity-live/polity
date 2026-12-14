@@ -98,6 +98,13 @@ function localEnvironment() {
     api.port !== '54321'
   )
     throw new Error('Expected the Polity LOCAL Supabase stack on 54321/54322');
+
+  let supabaseUrl = s.API_URL;
+  // Docker Desktop's IPv4 loopback can stall on Windows while localhost works over IPv6.
+  if (process.platform === 'win32' && api.hostname === '127.0.0.1') {
+    api.hostname = 'localhost';
+    supabaseUrl = api.origin;
+  }
   Object.assign(process.env, {
     NODE_ENV: 'development',
     ZERO_UPSTREAM_DB: s.DB_URL,
@@ -105,10 +112,10 @@ function localEnvironment() {
     ZERO_CHANGE_DB: s.DB_URL,
     ZERO_UPSTREAM_PG_HIGH_AVAILABILITY_REPLICATION: 'false',
     STUDIO_DATABASE_URL: s.DB_URL,
-    SUPABASE_URL: s.API_URL,
+    SUPABASE_URL: supabaseUrl,
     SUPABASE_ANON_KEY: s.ANON_KEY,
     SUPABASE_SERVICE_ROLE_KEY: s.SERVICE_ROLE_KEY,
-    VITE_SUPABASE_URL: s.API_URL,
+    VITE_SUPABASE_URL: supabaseUrl,
     VITE_SUPABASE_ANON_KEY: s.ANON_KEY,
     VITE_ZERO_URL: 'http://localhost:4848',
     VITE_ZERO_CACHE_URL: 'http://localhost:4848',

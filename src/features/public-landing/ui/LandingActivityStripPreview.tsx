@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { MapPinned } from 'lucide-react';
 import { BadgeControl } from '@/features/shared/ui/status';
 import { useTranslation } from '@/features/shared/hooks/use-translation';
@@ -13,6 +13,11 @@ import {
 
 export function LandingActivityStripPreview() {
   const { t } = useTranslation();
+  const items = useMemo(() => landingActivityTimelineItems.map(item => ({ ...item })), [t]);
+  const sections = useMemo(
+    () => landingActivityTimelineSections.map(section => ({ ...section, items })),
+    [items]
+  );
   const [activeItemId, setActiveItemId] = useState<string | null>('landing-activity-hearing');
 
   return (
@@ -21,7 +26,7 @@ export function LandingActivityStripPreview() {
         <BadgeControl variant="outline" shape="rounded">
           <MapPinned className="mr-1.5 h-3.5 w-3.5" />
           {t('features.timeline.around.mappedCount', {
-            count: landingActivityTimelineItems.length,
+            count: items.length,
             defaultValue: '{{count}} mapped',
           })}
         </BadgeControl>
@@ -38,7 +43,7 @@ export function LandingActivityStripPreview() {
           data-slot="landing-activity-map-column"
         >
           <CivicTimelineMap
-            items={landingActivityTimelineItems}
+            items={items}
             activeItemId={activeItemId}
             onActiveItemChange={setActiveItemId}
             onItemSelect={item => setActiveItemId(item.id)}
@@ -46,7 +51,7 @@ export function LandingActivityStripPreview() {
         </div>
         <div className="max-w-full min-w-0" data-slot="landing-activity-rail-column">
           <CivicTimelineRail
-            sections={landingActivityTimelineSections}
+            sections={sections}
             activeItemId={activeItemId}
             onActiveItemChange={setActiveItemId}
             onItemSelect={item => setActiveItemId(item.id)}

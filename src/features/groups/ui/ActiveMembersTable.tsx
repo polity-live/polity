@@ -1,3 +1,4 @@
+import { TableText } from '@/features/shared/ui/data-table/TableText';
 /**
  * Active Members Table Component
  *
@@ -99,7 +100,7 @@ export function ActiveMembersTable<TMembership extends ParticipationLike>({
     return (
       <EntityBadge asChild tone="info" className="hover:opacity-90">
         <Link to="/group/$id" params={{ id: group.id }}>
-          {label}
+          <TableText>{label}</TableText>
         </Link>
       </EntityBadge>
     );
@@ -120,7 +121,7 @@ export function ActiveMembersTable<TMembership extends ParticipationLike>({
           return (
             <EntityBadge key={group.id} asChild tone="info" className="hover:opacity-90">
               <Link to="/group/$id" params={{ id: group.id }}>
-                {label}
+                <TableText>{label}</TableText>
               </Link>
             </EntityBadge>
           );
@@ -219,6 +220,7 @@ export function ActiveMembersTable<TMembership extends ParticipationLike>({
       id: 'actions',
       header: actionsColumnLabel,
       meta: {
+        pinToEnd: true,
         headerClassName: 'text-right',
         cellClassName: 'text-right',
       },

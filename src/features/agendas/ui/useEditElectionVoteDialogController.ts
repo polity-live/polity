@@ -46,6 +46,7 @@ interface EditElectionVoteDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   agendaItemId?: string;
+  agendaItemType?: string | null;
   agendaItemTitle?: string | null;
   agendaItemDescription?: string | null;
   agendaItemDuration?: number | null;
@@ -60,11 +61,12 @@ export function useEditElectionVoteDialogController({
   open,
   onOpenChange,
   agendaItemId,
+  agendaItemType,
   agendaItemTitle,
   agendaItemDescription,
   agendaItemDuration,
-  election,
-  vote,
+  election: linkedElection,
+  vote: linkedVote,
   choices = EMPTY_VOTE_CHOICES,
 }: EditElectionVoteDialogProps) {
   const { t } = useTranslation();
@@ -72,7 +74,14 @@ export function useEditElectionVoteDialogController({
   const electionActions = useElectionActions();
   const voteActionsHook = useVoteActions();
 
-  const isElection = !!election;
+  const isAgendaOnly =
+    agendaItemType === 'discussion' ||
+    agendaItemType === 'speech' ||
+    agendaItemType === 'accreditation';
+  const election = isAgendaOnly || agendaItemType === 'vote' ? undefined : linkedElection;
+  const vote = isAgendaOnly || agendaItemType === 'election' ? undefined : linkedVote;
+  const isElection = Boolean(election);
+  const isVote = !isElection && Boolean(vote);
   const entity = election || vote;
 
   // Local form state
@@ -253,6 +262,7 @@ export function useEditElectionVoteDialogController({
     electionActions,
     voteActionsHook,
     isElection,
+    isVote,
     entity,
     majorityType,
     setMajorityType,

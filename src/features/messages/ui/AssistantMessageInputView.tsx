@@ -1,5 +1,7 @@
 'use client';
 
+import { useLanguageStore } from '@/features/shared/global-state/language.store';
+
 import { ProjectContextChips } from '@/features/project-chat/ui/ProjectContextChips';
 
 import { featureThemeClassName } from '@/features/shared/theme';
@@ -75,19 +77,25 @@ const REASONING_OPTIONS: readonly {
 }[] = [
   {
     value: 'low',
-    label: translateText('generated.inline.0183_low_a124947c'),
+    get label() {
+      return translateText('generated.inline.0183_low_a124947c');
+    },
     Icon: Sparkles,
     gradientClass: featureThemeClassName('messageAssistantMessageInputNeutralGradientSurface'),
   },
   {
     value: 'medium',
-    label: translateText('generated.inline.0184_medium_d404968e'),
+    get label() {
+      return translateText('generated.inline.0184_medium_d404968e');
+    },
     Icon: Zap,
     gradientClass: featureThemeClassName('messageAssistantMessageInputWarningGradientSurface'),
   },
   {
     value: 'high',
-    label: translateText('generated.inline.0185_high_b1a5954a'),
+    get label() {
+      return translateText('generated.inline.0185_high_b1a5954a');
+    },
     Icon: Brain,
     gradientClass: featureThemeClassName('messageAssistantMessageInputAccentGradientSurface'),
   },
@@ -221,6 +229,7 @@ export function AssistantMessageInputView({
   handleCreateSkill,
   handleSubmit,
 }: AssistantMessageInputViewProps) {
+  useLanguageStore(state => state.language);
   return (
     <>
       <ChatComposer

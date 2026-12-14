@@ -116,8 +116,18 @@ export function EntityBadge({ entityType, className, tone, ...props }: EntityBad
   );
 }
 
-export function RoleBadge(props: StatusBadgeProps) {
-  return <StatusBadge tone={props.tone ?? 'neutral'} {...props} />;
+export function RoleBadge({ children, ...props }: StatusBadgeProps) {
+  return (
+    <StatusBadge tone={props.tone ?? 'neutral'} {...props}>
+      {typeof children === 'string' ? (
+        <span className="in-[:is(td,th)]:max-w-[18ch] in-[:is(td,th)]:truncate" title={children}>
+          {children}
+        </span>
+      ) : (
+        children
+      )}
+    </StatusBadge>
+  );
 }
 
 interface CountBadgeProps extends Omit<BaseStatusBadgeProps, 'children'> {

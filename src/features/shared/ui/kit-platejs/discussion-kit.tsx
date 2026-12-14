@@ -45,7 +45,9 @@ export interface TDiscussion {
 const discussionsData: TDiscussion[] = [
   {
     id: 'discussion1',
-    title: translateText('generated.inline.0513_feedback_on_comments_feature_ba7d6c70'),
+    get title() {
+      return translateText('generated.inline.0513_feedback_on_comments_feature_ba7d6c70');
+    },
     comments: [
       {
         id: 'comment1',
@@ -89,7 +91,9 @@ const discussionsData: TDiscussion[] = [
   },
   {
     id: 'discussion2',
-    title: translateText('generated.inline.0514_overlapping_annotations_demo_fc377894'),
+    get title() {
+      return translateText('generated.inline.0514_overlapping_annotations_demo_fc377894');
+    },
     comments: [
       {
         id: 'comment1',

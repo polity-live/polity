@@ -18,7 +18,6 @@ type AgendaHeaderDate = Date | number | string | null | undefined;
 export interface AgendaActiveItemTiming {
   startAt?: AgendaHeaderDate;
   endAt?: AgendaHeaderDate;
-  votingStartAt?: AgendaHeaderDate;
   votingEndAt?: AgendaHeaderDate;
   durationMinutes?: number | null;
   startIsEstimated?: boolean;
@@ -40,7 +39,7 @@ export interface AgendaActiveItemHeaderProps {
 }
 
 interface TimingEntry {
-  id: 'start' | 'end' | 'voting-start' | 'voting-end';
+  id: 'start' | 'end' | 'voting-end';
   date: Date;
   labelKey: string;
   fallback: string;
@@ -49,7 +48,7 @@ interface TimingEntry {
 function toValidDate(value: AgendaHeaderDate) {
   if (value == null) return null;
   const date = value instanceof Date ? value : new Date(value);
-  return Number.isNaN(date.getTime()) ? null : date;
+  return date.getTime() > 0 ? date : null;
 }
 
 function isDistinctTime(first: Date, second: Date | null) {
@@ -62,7 +61,6 @@ export function getAgendaActiveItemTimingEntries(timing?: AgendaActiveItemTiming
 
   const startAt = toValidDate(timing.startAt);
   const endAt = toValidDate(timing.endAt);
-  const votingStartAt = toValidDate(timing.votingStartAt);
   const votingEndAt = toValidDate(timing.votingEndAt);
   const entries: TimingEntry[] = [];
 
@@ -84,14 +82,6 @@ export function getAgendaActiveItemTimingEntries(timing?: AgendaActiveItemTiming
         ? 'features.events.agenda.estimatedCompleteAt'
         : 'features.events.agenda.completedAt',
       fallback: timing.endIsEstimated ? 'Estimated end' : 'Completed',
-    });
-  }
-  if (votingStartAt && isDistinctTime(votingStartAt, startAt)) {
-    entries.push({
-      id: 'voting-start',
-      date: votingStartAt,
-      labelKey: 'features.events.agenda.votingStart',
-      fallback: 'Voting start',
     });
   }
   if (votingEndAt && isDistinctTime(votingEndAt, endAt)) {
@@ -123,9 +113,7 @@ export function AgendaActiveItemHeader({
   const locale = i18n.language === 'de' ? de : enUS;
   const timingEntries = getAgendaActiveItemTimingEntries(timing);
   const primaryEntries = timingEntries.filter(entry => entry.id === 'start' || entry.id === 'end');
-  const votingEntries = timingEntries.filter(
-    entry => entry.id === 'voting-start' || entry.id === 'voting-end'
-  );
+  const votingEndEntry = timingEntries.find(entry => entry.id === 'voting-end');
 
   const renderTimingEntry = (entry: TimingEntry) => (
     <div key={entry.id} className="min-w-0 space-y-0.5">
@@ -196,7 +184,7 @@ export function AgendaActiveItemHeader({
         {action ? <div className="flex shrink-0 items-center gap-2">{action}</div> : null}
       </div>
 
-      {primaryEntries.length > 0 || votingEntries.length > 0 || timing?.durationMinutes ? (
+      {primaryEntries.length > 0 || votingEndEntry || timing?.durationMinutes ? (
         <div className="border-border/60 flex flex-wrap items-center gap-x-5 gap-y-3 border-t pt-3">
           <Clock3 className="text-muted-foreground h-4 w-4 shrink-0" />
           {primaryEntries.map((entry, index) => (
@@ -205,7 +193,7 @@ export function AgendaActiveItemHeader({
               {renderTimingEntry(entry)}
             </div>
           ))}
-          {votingEntries.map(renderTimingEntry)}
+          {votingEndEntry ? renderTimingEntry(votingEndEntry) : null}
           {timing?.durationMinutes ? (
             <BadgeControl variant="secondary" className="ml-auto">
               <Timer className="mr-1 h-3.5 w-3.5" />

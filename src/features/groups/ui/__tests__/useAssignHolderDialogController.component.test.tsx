@@ -73,4 +73,24 @@ describe('useAssignHolderDialogController', () => {
     expect(appointed.onOpenChange).toHaveBeenCalledWith(false);
     expect(appointed.result.current.selectedUserId).toBeNull();
   });
+
+  it('only accepts a different active member when replacing the incumbent', () => {
+    const hook = setup({
+      id: 'r',
+      assignment_mode: 'assigned',
+      holder_history: [{ end_date: null, user: { id: 'first' } }],
+    });
+    expect(hook.result.current.filteredMembers.map(membership => membership.user?.id)).toEqual([
+      'handle',
+      'email',
+    ]);
+    const submit = () => hook.result.current.handleSubmit({ preventDefault: vi.fn() } as any);
+    act(() => hook.result.current.setSelectedUserId('first'));
+    act(submit);
+    expect(hook.onAssign).not.toHaveBeenCalled();
+
+    act(() => hook.result.current.setSelectedUserId('handle'));
+    act(submit);
+    expect(hook.onAssign).toHaveBeenCalledExactlyOnceWith('handle', 'appointed');
+  });
 });

@@ -154,6 +154,18 @@ it('reports command failures and rejects unknown commands without spawning servi
   await expect(command('invalid')).rejects.toThrow('Expected start, status, stop or reset');
   expect(io.spawn).not.toHaveBeenCalled();
 });
+it.each([
+  ['win32', 'http://localhost:54321'],
+  ['linux', local.API_URL],
+])('uses the reachable local Supabase origin on %s', async (platform, expectedUrl) => {
+  Object.defineProperty(process, 'platform', { configurable: true, value: platform });
+  await command('supervise');
+  expect(io.spawn.mock.calls[0][2].env).toMatchObject({
+    SUPABASE_URL: expectedUrl,
+    VITE_SUPABASE_URL: expectedUrl,
+    STUDIO_DATABASE_URL: local.DB_URL,
+  });
+});
 it('authenticates supervisor status and reports service health without starting real processes', async () => {
   await command('supervise');
   expect(io.spawn).toHaveBeenCalledTimes(3);

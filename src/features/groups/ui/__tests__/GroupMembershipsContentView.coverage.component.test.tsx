@@ -187,6 +187,7 @@ function props(
     guestOnlyMembershipFlow: false,
     guestRoles: [],
     handleAddRole: fn,
+    handleAddMembershipRole: fn,
     handleConfirmRoleChange: fn,
     handleInvite: fn,
     handleInviteGuests: fn,
@@ -571,6 +572,8 @@ describe('GroupMembershipsContentView', () => {
     const roleDetails = last('RoleDetailsTable');
     roleDetails.onDelete('role');
     roleDetails.onAssignHolder('role');
+    roleDetails.onAddMembershipRole({ id: 'role' });
+    expect(viewProps.handleAddMembershipRole).toHaveBeenCalledWith('role');
     roleDetails.onViewHistory('role');
     roleDetails.onOpenElectionAssignment('role');
     expect(navigate).toHaveBeenCalledWith(

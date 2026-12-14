@@ -1,4 +1,5 @@
 const DEFAULT_AGENDA_DURATION_MINUTES = 30;
+const MAX_DATE_TIMESTAMP = 8.64e15;
 
 interface AgendaCalculableItem {
   id: string;
@@ -11,13 +12,13 @@ interface AgendaCalculableItem {
 }
 
 export function getAgendaDurationMinutes(item: { duration?: number | null }) {
-  return typeof item.duration === 'number' && item.duration > 0
+  return typeof item.duration === 'number' && Number.isFinite(item.duration) && item.duration > 0
     ? item.duration
     : DEFAULT_AGENDA_DURATION_MINUTES;
 }
 
 export function getValidTimestamp(value: number | null | undefined) {
-  return typeof value === 'number' && value > 0 ? value : undefined;
+  return typeof value === 'number' && value > 0 && value <= MAX_DATE_TIMESTAMP ? value : undefined;
 }
 
 export function withCalculatedAgendaTimes<T extends AgendaCalculableItem>(
@@ -44,8 +45,8 @@ export function withCalculatedAgendaTimes<T extends AgendaCalculableItem>(
       (left, right) => (left.order_index ?? 0) - (right.order_index ?? 0)
     );
 
-    const eventStartTime = sortedEventItems[0]?.event?.start_date;
-    if (typeof eventStartTime !== 'number') {
+    const eventStartTime = getValidTimestamp(sortedEventItems[0]?.event?.start_date);
+    if (eventStartTime === undefined) {
       continue;
     }
 

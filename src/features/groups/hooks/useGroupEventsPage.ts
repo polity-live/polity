@@ -19,7 +19,7 @@ export function useGroupEventsPage(groupId: string) {
   const { user } = useAuth();
   const navigate = useNavigate();
   const { events: eventsData } = useGroupEventsForCalendar(groupId);
-  const calendar = useCalendarView('week');
+  const calendar = useCalendarView();
 
   const events: CalendarEvent[] = useMemo(() => {
     if (!eventsData) return [];

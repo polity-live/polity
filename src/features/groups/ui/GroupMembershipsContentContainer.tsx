@@ -1,3 +1,4 @@
+import { useLanguageStore } from '@/features/shared/global-state/language.store';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 import { useQuery } from '@/zero/observed-query';
@@ -68,6 +69,9 @@ type EffectiveOfflineMembership = GroupOfflineMembershipWithRolesAndRightsByGrou
 };
 
 type MembershipParticipant = GroupMembershipWithUser | EffectiveOfflineMembership;
+type ChangeRoleTarget =
+  | { type: 'membership'; membership: MembershipParticipant }
+  | { type: 'role'; roleId: string; membershipId?: string };
 
 export function buildCompositionOfflineRosterRows(
   memberships: readonly EffectiveOfflineMembership[],
@@ -183,6 +187,7 @@ export function GroupMembershipsContentContainer({
   onTabChange?: (tab: MembershipTab) => void;
 }) {
   const { t } = useTranslation();
+  const language = useLanguageStore(state => state.language);
   const navigate = useNavigate();
   const { user: authUser } = useAuth();
   const { group } = useGroupData(groupId);
@@ -377,17 +382,29 @@ export function GroupMembershipsContentContainer({
     syncOfflineMembershipRoles,
   } = useGroupActions();
 
-  const [changeRoleOpen, setChangeRoleOpen] = useState(false);
-  const [changeRoleMembership, setChangeRoleMembership] = useState<MembershipParticipant | null>(
-    null
-  );
+  const [changeRoleTarget, setChangeRoleTarget] = useState<ChangeRoleTarget | null>(null);
   const [memberRightsOpen, setMemberRightsOpen] = useState(false);
   const [memberRightsMembership, setMemberRightsMembership] =
     useState<MembershipParticipant | null>(null);
 
+  const roleAssignment = changeRoleTarget?.type === 'role' ? changeRoleTarget : null;
+  const roleAssignmentMembers = roleAssignment
+    ? membershipsWithProvenance.filter(
+        membership =>
+          membership.group_id === groupId &&
+          ['active', 'admin', 'member'].includes(membership.status ?? '') &&
+          Boolean(membership.user?.id) &&
+          !('effectiveReadOnly' in membership && membership.effectiveReadOnly)
+      )
+    : [];
+  const changeRoleMembership = roleAssignment
+    ? roleAssignmentMembers.find(membership => membership.id === roleAssignment.membershipId)
+    : changeRoleTarget?.type === 'membership'
+      ? changeRoleTarget.membership
+      : null;
+
   const handleOpenChangeRoleDialog = (membership: MembershipParticipant) => {
-    setChangeRoleMembership(membership);
-    setChangeRoleOpen(true);
+    setChangeRoleTarget({ type: 'membership', membership });
   };
 
   const handleConfirmRoleChange = async (newRoleIds: string[]) => {
@@ -838,6 +855,7 @@ export function GroupMembershipsContentContainer({
       allEffectiveOfflineMemberships,
       allRelationshipsWithGroups,
       groupId,
+      language,
       membershipsWithProvenance,
       showRightsAlignment,
     ]
@@ -888,7 +906,7 @@ export function GroupMembershipsContentContainer({
       canManageAssignments={canManageAssignments}
       canManageMembers={canManageMembers}
       changeRoleMembership={changeRoleMembership}
-      changeRoleOpen={changeRoleOpen}
+      changeRoleOpen={changeRoleTarget !== null}
       compositionBuckets={compositionPanelBuckets}
       compositionIsLoading={compositionPanelIsLoading}
       connectedUserCandidates={connectedUserCandidates}
@@ -910,6 +928,7 @@ export function GroupMembershipsContentContainer({
       handleInviteGuests={handleInviteGuests}
       handleMembershipSortChange={handleMembershipSortChange}
       handleOpenChangeRoleDialog={handleOpenChangeRoleDialog}
+      handleAddMembershipRole={roleId => setChangeRoleTarget({ type: 'role', roleId })}
       handleOpenEditRole={handleOpenEditRole}
       handleOpenMemberRights={handleOpenMemberRights}
       handleRemoveRoleFromMembershipTypeView={handleRemoveRoleFromMembershipTypeView}
@@ -949,7 +968,19 @@ export function GroupMembershipsContentContainer({
       selectedUserIds={selectedUserIds}
       setActiveTab={handleTabChange}
       setAddRoleOpen={setAddRoleOpen}
-      setChangeRoleOpen={setChangeRoleOpen}
+      setChangeRoleOpen={open => {
+        if (!open) setChangeRoleTarget(null);
+      }}
+      roleAssignment={
+        roleAssignment
+          ? {
+              roleId: roleAssignment.roleId,
+              members: roleAssignmentMembers,
+              selectMembership: membershipId =>
+                setChangeRoleTarget({ ...roleAssignment, membershipId }),
+            }
+          : undefined
+      }
       setEditingRole={setEditingRole}
       setEditRoleForm={setEditRoleForm}
       setEditRoleOpen={setEditRoleOpen}

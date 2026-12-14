@@ -102,6 +102,7 @@ export function useCreateAmendmentForm(): CreateFormConfig {
     missingEventSteps: PathWithEventSegment[];
     pathMode: 'hierarchy' | 'workflow';
     workflowId: string | null;
+    willEnterEventSuggestionsOnCreate: boolean;
   } | null>(null);
   const [pathMode, setPathMode] = useState<'hierarchy' | 'workflow'>(searchParams.pathMode);
   const [workflowId, setWorkflowId] = useState(searchParams.workflowId ?? '');
@@ -163,7 +164,11 @@ export function useCreateAmendmentForm(): CreateFormConfig {
     setLatitude(state.latitude ?? null);
     setLongitude(state.longitude ?? null);
     setLocationShape(state.locationShape ?? null);
-    setTargetSelection(state.targetSelection ?? null);
+    setTargetSelection(
+      state.targetSelection
+        ? { ...state.targetSelection, willEnterEventSuggestionsOnCreate: false }
+        : null
+    );
     setPathMode(state.pathMode ?? searchParams.pathMode);
     setWorkflowId(state.workflowId ?? searchParams.workflowId ?? '');
     setEvaluationMode(state.evaluationMode ?? searchParams.evaluationMode);
@@ -313,6 +318,7 @@ export function useCreateAmendmentForm(): CreateFormConfig {
       missingEventSteps: selection.missingEventSteps,
       pathMode: selection.pathMode,
       workflowId: selection.workflowId,
+      willEnterEventSuggestionsOnCreate: selection.willEnterEventSuggestionsOnCreate === true,
     });
     setPathMode(selection.pathMode);
     setWorkflowId(selection.workflowId ?? '');
@@ -597,6 +603,7 @@ export function useCreateAmendmentForm(): CreateFormConfig {
               component: AmendmentTargetSelectionField,
               props: {
                 hint: t('pages.create.amendment.tips.targetGroupEvent'),
+                eventSuggestionsWarning: t('pages.create.amendment.eventSuggestionsWarning'),
                 loadingLabel: t('pages.create.common.loading'),
                 userId: user?.id,
                 targetSelection,

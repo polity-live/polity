@@ -209,8 +209,9 @@ describe('useCreateAmendmentForm state and search synchronization', () => {
       expect.objectContaining({ retained: true, sourceGroupId: undefined })
     );
 
-    act(() => target().onSelect(selection()));
+    act(() => target().onSelect(selection({ willEnterEventSuggestionsOnCreate: true })));
     expect(target().targetSelection.eventData.title).toBe('Target Event');
+    expect(target().targetSelection.willEnterEventSuggestionsOnCreate).toBe(true);
     const reviewFields = field(result.current, 'review').props.sections.flatMap(
       (section: any) => section.fields
     );
@@ -295,7 +296,7 @@ describe('useCreateAmendmentForm state and search synchronization', () => {
         latitude: 1,
         longitude: 2,
         locationShape: { kind: 'place' },
-        targetSelection: selection(),
+        targetSelection: selection({ willEnterEventSuggestionsOnCreate: true }),
         pathMode: 'hierarchy',
         workflowId: 'restored-workflow',
         evaluationMode: 'relative_to_vote',
@@ -307,6 +308,9 @@ describe('useCreateAmendmentForm state and search synchronization', () => {
     const full = renderHook(() => useCreateAmendmentForm());
     expect(field(full.result.current, 'title').value).toBe('Restored');
     expect(field(full.result.current, 'target').props.sourceGroupIdParam).toBe('source-param');
+    expect(
+      field(full.result.current, 'target').props.targetSelection.willEnterEventSuggestionsOnCreate
+    ).toBe(false);
     full.unmount();
 
     mocks.search = {

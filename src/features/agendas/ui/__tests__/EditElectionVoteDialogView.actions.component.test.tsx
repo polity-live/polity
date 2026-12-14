@@ -1,13 +1,17 @@
 /* @vitest-environment jsdom */
 
-import { cleanup, fireEvent, render } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { EditElectionVoteDialogViewProps } from '../EditElectionVoteDialogView';
 import { EditElectionVoteDialogView } from '../EditElectionVoteDialogView';
 
-vi.mock('@/features/create/ui/inputs/VisibilityInput', () => ({ VisibilityInput: () => null }));
-vi.mock('../BallotVisibilityInput', () => ({ BallotVisibilityInput: () => null }));
+vi.mock('@/features/create/ui/inputs/VisibilityInput', () => ({
+  VisibilityInput: () => <div data-testid="visibility-input" />,
+}));
+vi.mock('../BallotVisibilityInput', () => ({
+  BallotVisibilityInput: () => <div data-testid="ballot-visibility-input" />,
+}));
 vi.mock('../AgendaUiSystem', () => ({
   AgendaDialogContent: ({ children }: { children: ReactNode }) => <div>{children}</div>,
   AgendaDialogBody: ({ children }: { children: ReactNode }) => <div>{children}</div>,
@@ -29,6 +33,7 @@ function makeProps(overrides: Record<string, unknown> = {}) {
     onOpenChange: vi.fn(),
     t,
     isElection: false,
+    isVote: true,
     majorityType: 'relative',
     setMajorityType: vi.fn(),
     closingType: 'moderator',
@@ -61,6 +66,22 @@ function makeProps(overrides: Record<string, unknown> = {}) {
 }
 
 describe('EditElectionVoteDialogView actions', () => {
+  it('shows only the agenda fields when there are no ballot settings', () => {
+    const { container } = render(<EditElectionVoteDialogView {...makeProps({ isVote: false })} />);
+
+    expect(screen.getByText('features.events.agenda.editAgendaItemTitle')).toBeTruthy();
+    expect(screen.getByText('features.events.agenda.editAgendaItemDescription')).toBeTruthy();
+    expect(Array.from(container.querySelectorAll('input, textarea'), field => field.id)).toEqual([
+      'agenda-title',
+      'agenda-description',
+      'agenda-duration',
+    ]);
+    expect(screen.queryByRole('combobox')).toBeNull();
+    expect(screen.queryByRole('radiogroup')).toBeNull();
+    expect(screen.queryByTestId('visibility-input')).toBeNull();
+    expect(screen.queryByTestId('ballot-visibility-input')).toBeNull();
+  });
+
   it('selects majority and closing variants through stable controls', () => {
     const setMajorityType = vi.fn();
     const setClosingType = vi.fn();
@@ -89,6 +110,8 @@ describe('EditElectionVoteDialogView actions', () => {
     const handleRemoveChoice = vi.fn();
     render(<EditElectionVoteDialogView {...makeProps({ handleAddChoice, handleRemoveChoice })} />);
 
+    expect(screen.getByText('features.events.agenda.editVoteSettings')).toBeTruthy();
+    expect(screen.queryByText('features.events.agenda.maxVotes')).toBeNull();
     fireEvent.click(document.querySelector('[data-action-id="agendas.edit-vote.choice.remove"]')!);
     expect(handleRemoveChoice).toHaveBeenCalledWith('choice-1');
 
@@ -111,6 +134,7 @@ describe('EditElectionVoteDialogView actions', () => {
       <EditElectionVoteDialogView
         {...makeProps({
           isElection: true,
+          isVote: false,
           closingType: 'time',
           saving: true,
           setTitle,
@@ -122,6 +146,8 @@ describe('EditElectionVoteDialogView actions', () => {
       />
     );
 
+    expect(screen.getByText('features.events.agenda.editElectionSettings')).toBeTruthy();
+    expect(screen.queryByPlaceholderText('features.events.agenda.newChoice')).toBeNull();
     fireEvent.change(container.querySelector('#agenda-title')!, { target: { value: 'Election' } });
     fireEvent.change(container.querySelector('#agenda-description')!, {
       target: { value: 'New description' },

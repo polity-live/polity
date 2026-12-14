@@ -1,13 +1,21 @@
 import { Link } from '@tanstack/react-router';
-import { format } from 'date-fns';
 import { CalendarClock, History, PencilLine, Trash2, UserPlus, Users, Vote } from 'lucide-react';
 
 import { getNextRoleElectionEvent } from '@/features/groups/logic/openAssignments';
 import { formatRoleTermLabel } from '@/features/groups/logic/roleFormHelpers';
+import { useLanguageStore } from '@/features/shared/global-state/language.store';
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
+import { localizeRoleCopy } from '@/features/roles/logic/localizeRoleCopy';
 import { DataTable, TableActionIconButton, type ColumnDef } from '@/features/shared/ui/data-table';
+import { TableText } from '@/features/shared/ui/data-table/TableText';
 import { CountBadge, PhaseBadge, StatusBadge, VisibilityBadge } from '@/features/shared/ui/status';
 import { EventSelectCard } from '@/features/shared/ui/typeahead';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/features/shared/ui/ui/dropdown-menu';
 import { RoleTag } from './RoleTag';
 
 interface RoleRow {
@@ -17,6 +25,7 @@ interface RoleRow {
   description?: string | null;
   visibility?: string | null;
   assignment_mode?: string | null;
+  assignee_kind?: string | null;
   default_request_role?: boolean | null;
   default_invite_role?: boolean | null;
   scheduled_revote_date?: number | null;
@@ -46,6 +55,7 @@ interface RoleDetailsTableProps<TRole extends RoleRow> {
   onEdit: (role: TRole) => void;
   onDelete: (roleId: string) => void;
   onAssignHolder?: (role: TRole) => void;
+  onAddMembershipRole?: (role: TRole) => void;
   onViewHistory?: (role: TRole) => void;
   onCreateElection?: (roleId: string) => void;
   onOpenElectionAssignment?: (roleId: string) => void;
@@ -58,12 +68,15 @@ export function RoleDetailsTable<TRole extends RoleRow>({
   onEdit,
   onDelete,
   onAssignHolder,
+  onAddMembershipRole,
   onViewHistory,
   onCreateElection,
   onOpenElectionAssignment,
   addRoleButton,
   scope = 'group',
 }: RoleDetailsTableProps<TRole>) {
+  const language = useLanguageStore(state => state.language);
+  const dateFormatter = new Intl.DateTimeFormat(language, { dateStyle: 'medium' });
   const showTermColumn = scope === 'group';
   const termColumns: ColumnDef<TRole>[] = showTermColumn
     ? [
@@ -73,13 +86,16 @@ export function RoleDetailsTable<TRole extends RoleRow>({
           cell: ({ row }) => {
             const role = row.original;
             const nextRevote = role.scheduled_revote_date
-              ? format(new Date(role.scheduled_revote_date), 'MMM d, yyyy')
+              ? dateFormatter.format(role.scheduled_revote_date)
               : null;
 
             return (
               <div className="space-y-2 text-sm">
                 <PhaseBadge value="term" tone="accent">
-                  {formatRoleTermLabel(role as Parameters<typeof formatRoleTermLabel>[0])}
+                  {formatRoleTermLabel(
+                    role as Parameters<typeof formatRoleTermLabel>[0],
+                    dateFormatter
+                  )}
                 </PhaseBadge>
                 {nextRevote ? (
                   <PhaseBadge value="scheduled" tone="warning">
@@ -91,7 +107,9 @@ export function RoleDetailsTable<TRole extends RoleRow>({
                   <CalendarClock className="h-3.5 w-3.5" />
                   <span>
                     {role.first_term_start
-                      ? `Starts ${format(new Date(role.first_term_start), 'MMM d, yyyy')}`
+                      ? translateText('features.groups.roleTerms.starts', {
+                          date: dateFormatter.format(role.first_term_start),
+                        })
                       : translateText('generated.inline.0111_no_start_date_52c8423e')}
                   </span>
                 </div>
@@ -111,6 +129,7 @@ export function RoleDetailsTable<TRole extends RoleRow>({
       },
       cell: ({ row }) => {
         const role = row.original;
+        const { name, description } = localizeRoleCopy(scope, role, language);
         const nextElectionEvent = showTermColumn
           ? getNextRoleElectionEvent(role as Parameters<typeof getNextRoleElectionEvent>[0])
           : null;
@@ -119,11 +138,11 @@ export function RoleDetailsTable<TRole extends RoleRow>({
           <div className="space-y-2">
             <RoleTag
               roleId={role.id}
-              roleName={role.title || 'Untitled role'}
+              roleName={name || translateText('features.groups.roleDetails.untitled')}
               className="text-sm"
             />
-            {role.description ? (
-              <p className="text-muted-foreground max-w-lg text-sm">{role.description}</p>
+            {description ? (
+              <TableText className="text-muted-foreground text-sm">{description}</TableText>
             ) : null}
             {nextElectionEvent?.id ? (
               <div className="max-w-sm">
@@ -151,13 +170,14 @@ export function RoleDetailsTable<TRole extends RoleRow>({
     {
       id: 'visibility',
       header: translateText('generated.inline.0718_visibility_7d9ff4f0'),
-      cell: ({ row }) => (
-        <VisibilityBadge value={row.original.visibility}>
-          {row.original.visibility === 'authenticated'
-            ? translateText('generated.inline.0108_signed_in_d796e4a0')
-            : row.original.visibility || translateText('generated.inline.0063_public_dc5eb704')}
-        </VisibilityBadge>
-      ),
+      cell: ({ row }) => {
+        const visibility = row.original.visibility || 'public';
+        return (
+          <VisibilityBadge value={visibility}>
+            {translateText(`common.visibility.${visibility}`, visibility)}
+          </VisibilityBadge>
+        );
+      },
     },
     {
       id: 'assignment',
@@ -220,19 +240,40 @@ export function RoleDetailsTable<TRole extends RoleRow>({
       id: 'manage',
       header: translateText('generated.inline.0721_manage_bf58d17e'),
       meta: {
-        className: 'min-w-[280px]',
+        pinToEnd: true,
+        className: 'min-w-28 sm:min-w-52',
         headerClassName: 'text-right',
         cellClassName: 'text-right',
       },
       cell: ({ row }) => {
         const role = row.original;
         const holderManagedFromMembership = role.currentHolder?.source === 'membership';
+        const canAddMembershipRole = Boolean(onAddMembershipRole && role.assignee_kind !== 'guest');
+        const canAssignHolder = Boolean(onAssignHolder && !holderManagedFromMembership);
+        const showAssignmentMenu = Boolean(
+          onAddMembershipRole && (canAddMembershipRole || canAssignHolder)
+        );
         const viewHistoryLabel = translateText('generated.inline.0726_view_history_8bc3b1ed');
         const assignLabel = translateText('generated.inline.0727_assign_24449284');
         const createElectionLabel = translateText('generated.inline.0728_create_election_678ef240');
         const editLabel = translateText('generated.inline.0729_edit_5301648d');
         const deleteLabel = translateText('generated.inline.0537_delete_f6fdbe48');
         const electionAction = scope === 'group' ? onOpenElectionAssignment : onCreateElection;
+        const assignButton = (
+          <TableActionIconButton
+            data-action-id="groups.roles.assign.holder"
+            label={assignLabel}
+            icon={<UserPlus className="h-4 w-4" />}
+            variant="outline"
+            disabled={!showAssignmentMenu && holderManagedFromMembership}
+            onClick={showAssignmentMenu ? undefined : () => onAssignHolder?.(role)}
+            tooltip={
+              !showAssignmentMenu && holderManagedFromMembership
+                ? translateText('features.groups.roleDetails.derivedIncumbentTooltip')
+                : assignLabel
+            }
+          />
+        );
 
         return (
           <div className="flex flex-wrap justify-end gap-2">
@@ -246,20 +287,36 @@ export function RoleDetailsTable<TRole extends RoleRow>({
               />
             ) : null}
             {role.assignment_mode === 'assigned' ? (
-              onAssignHolder ? (
-                <TableActionIconButton
-                  data-action-id="groups.roles.assign.holder"
-                  label={assignLabel}
-                  icon={<UserPlus className="h-4 w-4" />}
-                  variant="outline"
-                  disabled={holderManagedFromMembership}
-                  onClick={() => onAssignHolder(role)}
-                  tooltip={
-                    holderManagedFromMembership
-                      ? translateText('features.groups.roleDetails.derivedIncumbentTooltip')
-                      : assignLabel
-                  }
-                />
+              showAssignmentMenu ? (
+                <DropdownMenu modal={false}>
+                  <DropdownMenuTrigger data-action-scope="presentation" asChild>
+                    {assignButton}
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    {canAddMembershipRole && (
+                      <DropdownMenuItem
+                        data-action-id="groups.roles.assign.add-membership-role"
+                        onSelect={() => onAddMembershipRole?.(role)}
+                      >
+                        {translateText('features.groups.roleDetails.addMembershipRole')}
+                      </DropdownMenuItem>
+                    )}
+                    {canAssignHolder && (
+                      <DropdownMenuItem
+                        data-action-id="groups.roles.assign.set-incumbent"
+                        onSelect={() => onAssignHolder?.(role)}
+                      >
+                        {translateText(
+                          role.currentHolder
+                            ? 'features.groups.roleDetails.replaceIncumbent'
+                            : 'features.groups.roleDetails.assignIncumbent'
+                        )}
+                      </DropdownMenuItem>
+                    )}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              ) : onAssignHolder ? (
+                assignButton
               ) : null
             ) : electionAction ? (
               <TableActionIconButton

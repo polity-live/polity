@@ -45,12 +45,6 @@ vi.mock('@/features/shared/global-state/language.store', () => ({
   },
 }));
 
-vi.mock('@/features/shared/ui/dialog', () => ({
-  ScrollableDialogContent: ({ children }: { children?: ReactNode }) => (
-    <section data-testid="dialog-content">{children}</section>
-  ),
-}));
-
 vi.mock('@/features/shared/ui/status/StatusBadges', () => ({
   BadgeControl: ({ children, className }: { children?: ReactNode; className?: string }) => (
     <span data-class-name={className}>{children}</span>
@@ -71,6 +65,9 @@ vi.mock('@/features/shared/ui/ui/card', () => ({
 }));
 
 vi.mock('@/features/shared/ui/ui/dialog', () => ({
+  DialogContent: ({ children }: { children?: ReactNode }) => (
+    <section data-testid="dialog-content">{children}</section>
+  ),
   Dialog: ({
     children,
     onOpenChange,

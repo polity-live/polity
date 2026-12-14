@@ -427,7 +427,7 @@ export function UserMeetingSchedulerView({
 
       {isAuthenticated ? (
         <Dialog open={isEditDialogOpen} onOpenChange={handleEditDialogOpenChange}>
-          <ScrollableDialogContent className="!flex !max-h-[calc(100vh-2rem)] !max-w-2xl !flex-col !overflow-hidden sm:!max-w-2xl">
+          <ScrollableDialogContent className="flex max-w-2xl flex-col">
             <DialogHeader separator className="px-6 pt-6 pr-14 pb-4">
               <DialogTitle>
                 {translateText('generated.inline.1216_edit_meeting_offer_cbc09a1f')}
@@ -444,7 +444,7 @@ export function UserMeetingSchedulerView({
               </DialogDescription>
             </DialogHeader>
 
-            <div className="min-h-0 flex-1 overflow-y-auto px-6 py-4">
+            <div className="min-h-[min(5.5rem,30dvh)] flex-auto overflow-y-auto px-6 py-4">
               <div className="space-y-4 pb-2">
                 <div className="space-y-2">
                   <FormControlLabel>

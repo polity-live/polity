@@ -57,19 +57,29 @@ describe('AST-based product copy audit', () => {
 
   it('reports translation keys missing from either locale', () => {
     expect(
-      auditSourceText(`const copy = translateText('features.example.doesNotExist');`)
+      auditSourceText(
+        `function label() { return translateText('navigation.example.doesNotExist'); }`
+      )
     ).toMatchObject([
       {
         kind: 'missing-key',
-        value: 'features.example.doesNotExist',
+        value: 'navigation.example.doesNotExist',
       },
     ]);
+  });
+
+  it('reports UI translations evaluated at import and permits deferred translations', () => {
+    const findings = auditSourceText(`
+      const eager = translateText('common.actions.cancel');
+      const deferred = { get label() { return translateText('common.actions.cancel'); } };
+    `);
+    expect(findings.map(finding => finding.kind)).toEqual(['eager-translation']);
   });
 
   it('accepts translation calls backed by a complete plural pair', () => {
     expect(
       auditSourceText(
-        `const copy = translateText('features.agendas.offlineTally.selectionCount', { count: 2 });`
+        `const copy = () => translateText('features.agendas.offlineTally.selectionCount', { count: 2 });`
       )
     ).toEqual([]);
   });

@@ -160,6 +160,8 @@ export const eventsTranslations = {
     notStarted: 'Nicht gestartet',
     notCompleted: 'Nicht abgeschlossen',
     timeline: 'Tagesordnungs-Zeitachse',
+    editAgendaItemTitle: 'Tagesordnungspunkt bearbeiten',
+    editAgendaItemDescription: 'Titel, Beschreibung und Dauer ändern.',
     editItemDescriptionPlaceholder: 'Kontext für diesen Tagesordnungspunkt hinzufügen...',
     // Speaker section
     currentSpeaker: 'Aktueller Redner',
@@ -369,6 +371,16 @@ export const eventsTranslations = {
     },
   },
   participants: {
+    groupInvitation: {
+      title: 'Gruppenmitglieder einladen',
+      group: 'Gruppe einladen',
+      placeholder: 'Gruppe auswählen',
+      description:
+        'Lade aktive Mitglieder der ausgewählten Gruppe ein. Bestehende Einladungen, Anfragen und Teilnahmen bleiben erhalten.',
+      submit: 'Einladungen senden',
+      success: 'Gruppeneinladungen wurden verarbeitet.',
+      error: 'Gruppenmitglieder konnten nicht eingeladen werden. Versuche es erneut.',
+    },
     title: 'Teilnehmer',
     manageParticipants: 'Teilnehmer verwalten',
     event: 'Veranstaltung',
@@ -546,9 +558,9 @@ export const eventsTranslations = {
     delegateNomination: 'Delegiertennominierung:',
     proposalSubmission: 'Antragseingabe:',
     amendmentDeadline: 'Änderungsanträge:',
-    onlineMeeting: 'Online Meeting',
+    onlineMeeting: 'Online-Meeting',
     eventLocation: 'Veranstaltungsort',
-    meetingLink: 'Meeting Link:',
+    meetingLink: 'Meeting-Link',
     accessCode: 'Zugangscode:',
     clickToView: 'Klicken, um Liste anzuzeigen',
     participantsCount: '{{count}} Teilnehmer',

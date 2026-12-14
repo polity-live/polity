@@ -1,4 +1,4 @@
-const DEFAULT_AGENDA_DURATION_MINUTES = 30;
+import { getAgendaDurationMinutes, getValidTimestamp } from '@/zero/agendas/agenda-times';
 
 export interface AgendaDisplayTimesInput {
   status?: string | null;
@@ -12,45 +12,21 @@ export interface AgendaDisplayTimesInput {
   calculated_end_time?: number | null;
 }
 
-function hasTimestamp(value: number | null | undefined): value is number {
-  return typeof value === 'number' && value > 0;
-}
-
-function getDurationMinutes(value: number | null | undefined) {
-  return typeof value === 'number' && value > 0 ? value : DEFAULT_AGENDA_DURATION_MINUTES;
-}
-
 export function getAgendaDisplayTimes(input: AgendaDisplayTimesInput) {
-  const actualStartTime = hasTimestamp(input.activated_at)
-    ? input.activated_at
-    : hasTimestamp(input.start_time)
-      ? input.start_time
-      : undefined;
-
-  const actualEndTime = hasTimestamp(input.completed_at)
-    ? input.completed_at
-    : hasTimestamp(input.end_time)
-      ? input.end_time
-      : undefined;
-  const explicitClosingEndTime = hasTimestamp(input.closing_end_time)
-    ? input.closing_end_time
-    : undefined;
-  const effectiveStartTime = actualStartTime ?? input.calculated_start_time ?? undefined;
-  const isCompleted =
-    input.status === 'completed' ||
-    hasTimestamp(input.completed_at) ||
-    hasTimestamp(input.end_time);
+  const actualStartTime =
+    getValidTimestamp(input.activated_at) ?? getValidTimestamp(input.start_time);
+  const actualEndTime = getValidTimestamp(input.completed_at) ?? getValidTimestamp(input.end_time);
+  const explicitClosingEndTime = getValidTimestamp(input.closing_end_time);
+  const effectiveStartTime = actualStartTime ?? getValidTimestamp(input.calculated_start_time);
+  const isCompleted = input.status === 'completed' || actualEndTime !== undefined;
   const isOngoing =
     !isCompleted &&
-    (input.status === 'in-progress' ||
-      input.status === 'active' ||
-      hasTimestamp(input.activated_at) ||
-      hasTimestamp(input.start_time));
+    (input.status === 'in-progress' || input.status === 'active' || actualStartTime !== undefined);
   const expectedEndTime =
     !isCompleted && isOngoing
       ? (explicitClosingEndTime ??
         (effectiveStartTime
-          ? effectiveStartTime + getDurationMinutes(input.duration) * 60_000
+          ? getValidTimestamp(effectiveStartTime + getAgendaDurationMinutes(input) * 60_000)
           : undefined))
       : undefined;
 
@@ -63,7 +39,6 @@ export function getAgendaDisplayTimes(input: AgendaDisplayTimesInput) {
       actualEndTime ??
       expectedEndTime ??
       explicitClosingEndTime ??
-      input.calculated_end_time ??
-      undefined,
+      getValidTimestamp(input.calculated_end_time),
   };
 }

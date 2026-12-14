@@ -11,15 +11,13 @@ vi.mock('@/features/shared/ui/action-submission', () => ({
   },
 }));
 vi.mock('@/features/shared/ui/ui/dialog', () => ({
+  DialogContent: ({ children }: any) => <div>{children}</div>,
   Dialog: ({ children }: any) => <div>{children}</div>,
   DialogDescription: ({ children }: any) => <p>{children}</p>,
   DialogFooter: ({ children }: any) => <footer>{children}</footer>,
   DialogHeader: ({ children }: any) => <header>{children}</header>,
   DialogTitle: ({ children }: any) => <h2>{children}</h2>,
   DialogTrigger: ({ children }: any) => <div>{children}</div>,
-}));
-vi.mock('@/features/shared/ui/dialog', () => ({
-  ScrollableDialogContent: ({ children }: any) => <div>{children}</div>,
 }));
 vi.mock('@/features/shared/ui/form', () => ({
   ChoiceField: (props: any) => {

@@ -16,9 +16,11 @@ vi.mock('@tanstack/react-router', () => ({
   ),
 }));
 
-vi.mock('@/features/shared/hooks/use-translation', () => ({
+vi.mock('@/features/shared/hooks/use-translation', async importOriginal => ({
+  ...(await importOriginal<typeof import('@/features/shared/hooks/use-translation')>()),
   translate: (key: string, fallback?: string) => fallback ?? key,
   useTranslation: () => ({
+    language: 'en',
     t: (key: string) => {
       if (key === 'features.notifications.item.notification') return 'notification';
       if (key === 'features.notifications.item.new') return 'New';

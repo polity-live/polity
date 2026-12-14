@@ -7,7 +7,11 @@ import type {
   DecisionTerminalWidgetVisibility,
 } from '@/zero/preferences';
 import type { DecisionItem } from '../ui/types';
-import { translate as translateText } from '@/features/shared/hooks/use-translation';
+import type { Language } from '@/features/shared/global-state/language.store';
+import {
+  translate as translateText,
+  translateWithLanguage,
+} from '@/features/shared/hooks/use-translation';
 
 export const DECISION_TERMINAL_DASHBOARD_VERSION = 7;
 export const DECISION_TERMINAL_DESKTOP_COLUMNS = 12;
@@ -37,31 +41,43 @@ export type DecisionTerminalGridBreakpoint = keyof typeof DECISION_TERMINAL_GRID
 export const DECISION_WIDGET_SIZE_PRESETS = {
   '1x1': {
     label: '1x1',
-    description: translateText('generated.inline.0059_compact_tile_b40d85c3'),
+    get description() {
+      return translateText('generated.inline.0059_compact_tile_b40d85c3');
+    },
     w: 3,
     h: 4,
   },
   '2x1': {
     label: '2x1',
-    description: translateText('generated.inline.0060_wide_panel_1398e0f3'),
+    get description() {
+      return translateText('generated.inline.0060_wide_panel_1398e0f3');
+    },
     w: 6,
     h: 4,
   },
   '2x2': {
     label: '2x2',
-    description: translateText('generated.inline.0061_tall_panel_30380b6e'),
+    get description() {
+      return translateText('generated.inline.0061_tall_panel_30380b6e');
+    },
     w: 6,
     h: 8,
   },
   '3x2': {
     label: '3x2',
-    description: translateText('generated.inline.0062_large_workspace_80cb0305'),
+    get description() {
+      return translateText('generated.inline.0062_large_workspace_80cb0305');
+    },
     w: 9,
     h: 8,
   },
   full: {
-    label: translateText('generated.inline.0063_full_width_8087e6de'),
-    description: translateText('generated.inline.0064_span_the_desktop_row_5c14cd3d'),
+    get label() {
+      return translateText('generated.inline.0063_full_width_8087e6de');
+    },
+    get description() {
+      return translateText('generated.inline.0064_span_the_desktop_row_5c14cd3d');
+    },
     w: DECISION_TERMINAL_DESKTOP_COLUMNS,
     h: 6,
   },
@@ -69,23 +85,37 @@ export const DECISION_WIDGET_SIZE_PRESETS = {
 
 export type DecisionWidgetSizePreset = keyof typeof DECISION_WIDGET_SIZE_PRESETS;
 
+const WIDGET_TITLE_KEYS = {
+  global_decision_timeline: 'features.decisionTerminal.panels.globalDecisionTimeline',
+  active_votes: 'features.decisionTerminal.panels.activeVotes',
+  active_elections: 'features.decisionTerminal.panels.activeElections',
+  future_elections: 'features.decisionTerminal.panels.futureElections',
+  future_votes: 'features.decisionTerminal.panels.futureVotes',
+  past_elections: 'features.decisionTerminal.panels.pastElections',
+  past_votes: 'features.decisionTerminal.panels.pastVotes',
+} satisfies Record<DecisionTerminalWidgetType, string>;
+
 export const DECISION_WIDGET_TEMPLATES: Record<
   DecisionTerminalWidgetType,
   Omit<DecisionTerminalWidgetConfig, 'id'>
 > = {
   global_decision_timeline: {
     type: 'global_decision_timeline',
-    title: translateText(
-      'features.decisionTerminal.panels.globalDecisionTimeline',
-      'All global votes and elections'
-    ),
+    get title() {
+      return translateText(
+        WIDGET_TITLE_KEYS.global_decision_timeline,
+        'All global votes and elections'
+      );
+    },
     displayMode: 'list',
     sort: 'global_timeline',
     visibility: 'all',
   },
   active_votes: {
     type: 'active_votes',
-    title: translateText('features.decisionTerminal.panels.activeVotes', 'Active votes'),
+    get title() {
+      return translateText(WIDGET_TITLE_KEYS.active_votes, 'Active votes');
+    },
     displayMode: 'list',
     sort: 'active_closing',
     filters: { types: ['vote'] },
@@ -93,7 +123,9 @@ export const DECISION_WIDGET_TEMPLATES: Record<
   },
   active_elections: {
     type: 'active_elections',
-    title: translateText('features.decisionTerminal.panels.activeElections', 'Active elections'),
+    get title() {
+      return translateText(WIDGET_TITLE_KEYS.active_elections, 'Active elections');
+    },
     displayMode: 'list',
     sort: 'active_closing',
     filters: { types: ['election'] },
@@ -101,7 +133,9 @@ export const DECISION_WIDGET_TEMPLATES: Record<
   },
   future_elections: {
     type: 'future_elections',
-    title: translateText('features.decisionTerminal.panels.futureElections', 'Future elections'),
+    get title() {
+      return translateText(WIDGET_TITLE_KEYS.future_elections, 'Future elections');
+    },
     displayMode: 'list',
     sort: 'future_start',
     filters: { types: ['election'] },
@@ -109,7 +143,9 @@ export const DECISION_WIDGET_TEMPLATES: Record<
   },
   future_votes: {
     type: 'future_votes',
-    title: translateText('features.decisionTerminal.panels.futureVotes', 'Future votes'),
+    get title() {
+      return translateText(WIDGET_TITLE_KEYS.future_votes, 'Future votes');
+    },
     displayMode: 'list',
     sort: 'future_start',
     filters: { types: ['vote'] },
@@ -117,7 +153,9 @@ export const DECISION_WIDGET_TEMPLATES: Record<
   },
   past_elections: {
     type: 'past_elections',
-    title: translateText('features.decisionTerminal.panels.pastElections', 'Past elections'),
+    get title() {
+      return translateText(WIDGET_TITLE_KEYS.past_elections, 'Past elections');
+    },
     displayMode: 'list',
     sort: 'past_end',
     filters: { types: ['election'] },
@@ -125,13 +163,24 @@ export const DECISION_WIDGET_TEMPLATES: Record<
   },
   past_votes: {
     type: 'past_votes',
-    title: translateText('features.decisionTerminal.panels.pastVotes', 'Past votes'),
+    get title() {
+      return translateText(WIDGET_TITLE_KEYS.past_votes, 'Past votes');
+    },
     displayMode: 'list',
     sort: 'past_end',
     filters: { types: ['vote'] },
     visibility: 'all',
   },
 };
+
+export function getDecisionWidgetTitle(widget: DecisionTerminalWidgetConfig, language: Language) {
+  const key = WIDGET_TITLE_KEYS[widget.type];
+  const defaultEnglish = translateWithLanguage('en', key);
+  const defaultGerman = translateWithLanguage('de', key);
+  return widget.title === defaultEnglish || widget.title === defaultGerman
+    ? translateWithLanguage(language, key)
+    : widget.title;
+}
 
 const DEFAULT_WIDGET_IDS: Record<DecisionTerminalWidgetType, string> = {
   global_decision_timeline: 'widget-global-decision-timeline',

@@ -65,6 +65,7 @@ import { isNamedBallot } from '@/zero/shared';
 import { EventLiveFocusDialog } from './EventLiveFocusDialog';
 import { EventPresentationLauncher } from './EventPresentationLauncher';
 import { getAgendaDisplayTimes } from '../logic/getAgendaDisplayTimes';
+import { getValidTimestamp } from '@/zero/agendas/agenda-times';
 import { getAgendaRuntimeStatus } from '../logic/getAgendaRuntimeStatus';
 import { getAgendaDisplayType } from '../logic/agendaUiHelpers';
 import { EventLivestreamPlayer } from '@/features/events/ui/EventLivestreamPlayer';
@@ -1184,14 +1185,12 @@ export function EventAgendaView({
                     ? {
                         startAt: streamAgendaDisplayTimes?.displayStartTime,
                         endAt: streamAgendaDisplayTimes?.displayEndTime,
-                        votingStartAt: streamAgendaItem.activated_at ?? streamAgendaItem.start_time,
                         votingEndAt:
-                          streamElection?.closing_end_time ?? streamVote?.closing_end_time ?? null,
+                          getValidTimestamp(streamElection?.closing_end_time) ??
+                          getValidTimestamp(streamVote?.closing_end_time),
                         durationMinutes: streamAgendaItem.duration ?? null,
-                        startIsEstimated:
-                          !streamAgendaItem.activated_at && !streamAgendaItem.start_time,
-                        endIsEstimated:
-                          !streamAgendaItem.completed_at && !streamAgendaItem.end_time,
+                        startIsEstimated: streamAgendaDisplayTimes?.actualStartTime === undefined,
+                        endIsEstimated: streamAgendaDisplayTimes?.actualEndTime === undefined,
                       }
                     : undefined
                 }
@@ -1700,6 +1699,7 @@ export function EventAgendaView({
               open={actionBarHook.editDialogOpen}
               onOpenChange={actionBarHook.setEditDialogOpen}
               agendaItemId={streamAgendaItem.id}
+              agendaItemType={streamAgendaItem.type}
               agendaItemTitle={displayedStreamAgendaItem?.title ?? null}
               agendaItemDescription={displayedStreamAgendaItem?.description ?? null}
               agendaItemDuration={streamAgendaItem.duration ?? null}

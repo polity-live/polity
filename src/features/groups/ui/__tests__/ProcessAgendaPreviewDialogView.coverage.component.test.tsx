@@ -15,13 +15,11 @@ vi.mock('@/features/agendas/ui/TimelineItem', () => ({
   ),
 }));
 vi.mock('@/features/shared/ui/ui/dialog', () => ({
+  DialogContent: ({ children }: any) => <div>{children}</div>,
   Dialog: ({ children }: any) => <div>{children}</div>,
   DialogDescription: ({ children }: any) => <p>{children}</p>,
   DialogHeader: ({ children }: any) => <header>{children}</header>,
   DialogTitle: ({ children }: any) => <h2>{children}</h2>,
-}));
-vi.mock('@/features/shared/ui/dialog', () => ({
-  ScrollableDialogContent: ({ children }: any) => <div>{children}</div>,
 }));
 vi.mock('@/features/shared/ui/ui/card', () => ({
   Card: ({ children }: any) => <div>{children}</div>,

@@ -1239,6 +1239,11 @@ export function useCurrentUserActiveGroupIds() {
   };
 }
 
+export function useGroupsWithMembershipManagement() {
+  const [groups, result] = useQuery(queries.groups.groupsWithMembershipManagement({}));
+  return { groups, isLoading: result.type === 'unknown' };
+}
+
 export function useCurrentUserActiveGroups() {
   const [membershipsData, result] = useQuery(
     queries.groups.currentUserActiveMembershipsWithGroups({})

@@ -19,6 +19,13 @@ const queryMocks = vi.hoisted(() => ({
   participantPage: vi.fn((args: unknown) => ({ kind: 'page', args })),
   participantById: vi.fn((args: unknown) => ({ kind: 'single', args })),
 }));
+const infoTabsMock = vi.hoisted(() =>
+  vi.fn<
+    (props: {
+      eventDetails?: { meetingHref?: string | null; livestreamHref?: string | null };
+    }) => ReactNode
+  >(() => <div data-testid="info-tabs" />)
+);
 
 vi.mock('@/zero/queries', () => ({
   queries: {
@@ -116,7 +123,7 @@ vi.mock('@/features/shared/ui/hashtags', () => ({
 }));
 
 vi.mock('@/features/shared/ui/wiki/InfoTabs.tsx', () => ({
-  InfoTabs: () => <div data-testid="info-tabs" />,
+  InfoTabs: infoTabsMock,
 }));
 
 vi.mock('@/features/shared/ui/wiki', () => ({
@@ -221,6 +228,29 @@ function renderEventWikiContent(overrides: Partial<EventWikiContentViewProps> = 
 }
 
 describe('EventWikiContentView', () => {
+  it.each([
+    [
+      ' meet.example.test/session?code=123 ',
+      'https://video.example.test/live',
+      'https://meet.example.test/session?code=123',
+      'https://video.example.test/live',
+    ],
+    ['javascript:alert(1)', 'ftp://video.example.test/live', null, null],
+    ['  ', undefined, null, null],
+  ])(
+    'passes usable participation links from the stored event fields',
+    (meeting, stream, meetingHref, livestreamHref) => {
+      renderEventWikiContent({
+        event: { id: 'event-1', title: 'Hybrid event', location_url: meeting, stream_url: stream },
+      });
+
+      expect(infoTabsMock.mock.lastCall?.[0].eventDetails).toMatchObject({
+        meetingHref,
+        livestreamHref,
+      });
+    }
+  );
+
   it('provides activity to the event creator', () => {
     renderEventWikiContent({
       event: {

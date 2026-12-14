@@ -18,7 +18,9 @@ import { AddRoleDialog } from '@/features/groups/ui/AddRoleDialog';
 import { AssignHolderDialog } from '@/features/groups/ui/AssignHolderDialog';
 import { OfflineRosterCard } from '@/features/offline-roster/ui/OfflineRosterCard';
 import { RoleHolderHistoryDialog } from '@/features/roles/ui/RoleHolderHistoryDialog';
-import { EntitySearchBar } from '@/features/shared/ui/typeahead';
+import { EntitySearchBar, TypeaheadCombobox } from '@/features/shared/ui/typeahead';
+import type { GroupMembershipWithUser } from '@/features/groups/types/group.types';
+import type { ParticipationRoleLike } from '@/features/shared/types/participation';
 import {
   ParticipationRoleFilterBar,
   filterParticipationsByRole,
@@ -66,6 +68,7 @@ export interface GroupMembershipsContentViewProps {
   guestOnlyMembershipFlow: any;
   guestRoles: any;
   handleAddRole: any;
+  handleAddMembershipRole: (roleId: string) => void;
   handleConfirmRoleChange: any;
   handleInvite: any;
   handleInviteGuests: any;
@@ -100,6 +103,11 @@ export interface GroupMembershipsContentViewProps {
   requestedGuestAccesses: any;
   revokeGuest: any;
   rightsAlignmentRows: any;
+  roleAssignment?: {
+    roleId: string;
+    members: readonly GroupMembershipWithUser[];
+    selectMembership: (membershipId: string | undefined) => void;
+  };
   scheduleDelegateElection: any;
   scheduleProcessTask: any;
   scheduleRoleRenewal: any;
@@ -109,7 +117,7 @@ export interface GroupMembershipsContentViewProps {
   selectedUserIds: any;
   setActiveTab: any;
   setAddRoleOpen: any;
-  setChangeRoleOpen: any;
+  setChangeRoleOpen: (open: boolean) => void;
   setEditingRole: any;
   setEditRoleForm: any;
   setEditRoleOpen: any;
@@ -133,6 +141,8 @@ function compareDisplayRoles(left: any, right: any) {
     (left.name ?? '').localeCompare(right.name ?? '', undefined, { sensitivity: 'base' })
   );
 }
+
+const emptyCurrentRoles: ParticipationRoleLike[] = [];
 
 export const groupMembershipsContentViewInternals = { compareDisplayRoles };
 
@@ -170,6 +180,7 @@ export function GroupMembershipsContentView({
   guestOnlyMembershipFlow,
   guestRoles,
   handleAddRole,
+  handleAddMembershipRole,
   handleConfirmRoleChange,
   handleInvite,
   handleInviteGuests,
@@ -204,6 +215,7 @@ export function GroupMembershipsContentView({
   requestedGuestAccesses,
   revokeGuest,
   rightsAlignmentRows,
+  roleAssignment,
   scheduleDelegateElection,
   scheduleProcessTask,
   scheduleRoleRenewal,
@@ -752,6 +764,7 @@ export function GroupMembershipsContentView({
                 onEdit={handleOpenEditRole}
                 onDelete={roleId => groupRoleHook.actions.delete(roleId)}
                 onAssignHolder={groupRoleHook.actions.openAssignHolder}
+                onAddMembershipRole={role => handleAddMembershipRole(role.id)}
                 onViewHistory={groupRoleHook.actions.openHistory}
                 onOpenElectionAssignment={roleId =>
                   navigate({
@@ -822,12 +835,50 @@ export function GroupMembershipsContentView({
           changeRoleMembership
             ? [changeRoleMembership.user?.first_name, changeRoleMembership.user?.last_name]
                 .filter(Boolean)
-                .join(' ') || translateText('components.memberRightsDialog.unknownUser')
+                .join(' ') ||
+              changeRoleMembership.user?.handle ||
+              translateText('components.memberRightsDialog.unknownUser')
             : ''
         }
         currentRoles={
           changeRoleMembership?.roles ??
-          (changeRoleMembership?.role ? [changeRoleMembership.role] : [])
+          (changeRoleMembership?.role ? [changeRoleMembership.role] : emptyCurrentRoles)
+        }
+        initialRoleId={roleAssignment?.roleId}
+        memberSelection={
+          roleAssignment
+            ? {
+                selectedMemberId: changeRoleMembership?.id,
+                picker: roleAssignment.members.length ? (
+                  <TypeaheadCombobox
+                    items={roleAssignment.members.map(({ id, user }) => ({
+                      id,
+                      entityType: 'user',
+                      label:
+                        [user?.first_name, user?.last_name].filter(Boolean).join(' ') ||
+                        user?.handle ||
+                        translateText('components.memberRightsDialog.unknownUser'),
+                      secondaryLabel: user?.handle ? `@${user.handle}` : undefined,
+                      avatar: user?.avatar,
+                    }))}
+                    label={translateText('generated.inline.0650_select_member_09555414')}
+                    inputAttributes={{
+                      'aria-label': translateText('generated.inline.0650_select_member_09555414'),
+                    }}
+                    placeholder={translateText('features.groups.roleDetails.searchMembers')}
+                    value={changeRoleMembership?.id}
+                    onChange={item => roleAssignment.selectMembership(item?.id)}
+                    showAllOnFocus
+                    showAllResults
+                    ariaRequired
+                  />
+                ) : (
+                  <p className="text-muted-foreground text-sm">
+                    {translateText('features.groups.roleDetails.noAssignableMembers')}
+                  </p>
+                ),
+              }
+            : undefined
         }
         roles={[...memberRoles]}
         onConfirm={handleConfirmRoleChange}
@@ -860,7 +911,7 @@ export function GroupMembershipsContentView({
         guestOnlyMembershipFlow={guestOnlyMembershipFlow}
       />
 
-      {groupRoleHook.selectedRole ? (
+      {groupRoleHook.selectedRole && groupRoleHook.dialogs.assignHolder.open ? (
         <AssignHolderDialog
           open={groupRoleHook.dialogs.assignHolder.open}
           onOpenChange={groupRoleHook.dialogs.assignHolder.setOpen}

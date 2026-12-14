@@ -147,6 +147,7 @@ it('renders all network wrapper/controller boundaries', () => {
   mocks.controllerOptions.onSuccess();
   expect(onOpenChange).toHaveBeenCalledWith(false);
   render(<CurrentNetworkTab groupId="group" />);
+  expect(mocks.views.group).toMatchObject({ groupId: 'group', enableIndirectDepthFilter: true });
   render(<EventNetworkFlow {...({ eventId: 'event' } as any)} />);
   render(<GroupEventsList groupId="group" />);
   render(<GroupNetworkFlow groupId="group" />);

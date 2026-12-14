@@ -2,12 +2,22 @@ import * as React from 'react';
 
 import { cn } from '@/features/shared/utils/utils.ts';
 
-const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableElement>>(
-  ({ className, ...props }, ref) => (
-    <div className="relative w-full overflow-auto">
+interface TableProps extends React.HTMLAttributes<HTMLTableElement> {
+  containedInScrollViewport?: boolean;
+}
+
+const Table = React.forwardRef<HTMLTableElement, TableProps>(
+  ({ className, containedInScrollViewport, ...props }, ref) => {
+    const table = (
       <table ref={ref} className={cn('w-full caption-bottom text-sm', className)} {...props} />
-    </div>
-  )
+    );
+
+    return containedInScrollViewport ? (
+      table
+    ) : (
+      <div className="relative w-full overflow-auto">{table}</div>
+    );
+  }
 );
 Table.displayName = 'Table';
 
@@ -44,7 +54,7 @@ const TableRow = React.forwardRef<HTMLTableRowElement, React.HTMLAttributes<HTML
     <tr
       ref={ref}
       className={cn(
-        'border-b transition-colors duration-[var(--motion-duration-base)] hover:bg-[var(--surface)] data-[state=selected]:bg-[var(--surface-muted)]',
+        'group/table-row border-b transition-colors duration-[var(--motion-duration-base)] hover:bg-[var(--surface)] data-[state=selected]:bg-[var(--surface-muted)]',
         className
       )}
       {...props}

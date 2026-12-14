@@ -305,7 +305,9 @@ export function GroupRelationshipNameTag({
       variant="outline"
       className={cn('max-w-full text-[11px] font-semibold', getGroupTagClasses(kind))}
     >
-      <span className="truncate">{displayName}</span>
+      <span className="truncate in-[td]:max-w-[min(32ch,40vw)]" title={displayName}>
+        {displayName}
+      </span>
     </BadgeControl>
   );
 

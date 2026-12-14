@@ -17,8 +17,10 @@ import {
   DECISION_TERMINAL_GRID_BREAKPOINTS,
   DECISION_TERMINAL_GRID_COLUMNS,
   selectWidgetDecisions,
+  getDecisionWidgetTitle,
   type DecisionTerminalGridBreakpoint,
 } from '../logic/dashboard-config';
+import { useLanguageStore } from '@/features/shared/global-state/language.store';
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
 import { Button } from '@/features/shared/ui/ui/button';
 import { cn } from '@/features/shared/utils/utils';
@@ -71,6 +73,7 @@ function DecisionWidgetPanel({
   searchQuery: string;
   onVoteDecision: (decision: DecisionItem) => void;
 }) {
+  const language = useLanguageStore(state => state.language);
   const [onlyConfirmedEventRole, setOnlyConfirmedEventRole] = useState(false);
   const widgetDecisions = selectWidgetDecisions(decisions, widget, searchQuery, {
     onlyConfirmedEventRole,
@@ -83,7 +86,7 @@ function DecisionWidgetPanel({
 
   return (
     <DecisionWidgetFrame
-      title={widget.title}
+      title={getDecisionWidgetTitle(widget, language)}
       count={widgetDecisions.length}
       actions={
         <Button

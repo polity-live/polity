@@ -45590,6 +45590,22 @@
         "scenarios": ["idle", "loading", "success", "error", "unauthorized", "disabled"]
       }
     ],
+    "src/features/groups/ui/RoleDetailsTable.tsx#groups.roles.assign.add-membership-role": [
+      {
+        "file": "src/features/groups/ui/__tests__/RoleDetailsTable.component.test.tsx",
+        "project": "component",
+        "caseId": "offers the correct assignment actions when the displayed holder comes from $source",
+        "scenarios": ["selected", "unselected", "keyboard", "focus"]
+      }
+    ],
+    "src/features/groups/ui/RoleDetailsTable.tsx#groups.roles.assign.set-incumbent": [
+      {
+        "file": "src/features/groups/ui/__tests__/RoleDetailsTable.component.test.tsx",
+        "project": "component",
+        "caseId": "offers the correct assignment actions when the displayed holder comes from $source",
+        "scenarios": ["selected", "unselected", "keyboard", "focus"]
+      }
+    ],
     "src/features/groups/ui/RoleDetailsTable.tsx#groups.roles.create.election": [
       {
         "file": "src/features/groups/ui/__tests__/RoleDetailsTable.component.test.tsx",

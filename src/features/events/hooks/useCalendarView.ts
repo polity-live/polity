@@ -58,7 +58,7 @@ function isSameDay(date1: Date | string | number, date2: Date): boolean {
   );
 }
 
-export function useCalendarView(initialView: CalendarViewMode = 'week') {
+export function useCalendarView(initialView: CalendarViewMode = 'list') {
   const [viewMode, setViewMode] = useState<CalendarViewMode>(initialView);
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
 

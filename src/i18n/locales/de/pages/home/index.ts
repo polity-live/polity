@@ -299,7 +299,7 @@ export const homePageTranslations = {
         '4 Spalten · 24 Zeilen',
       ],
       resultLicenses: [
-        'Eurostat reuse policy',
+        'Eurostat-Regeln zur Weiterverwendung',
         'Datenlizenz Deutschland 2.0',
         'CC BY 4.0',
         'Gruppenintern',
@@ -435,11 +435,11 @@ export const homePageTranslations = {
   },
   cards: {
     navigation: {
-      title: 'Navigation Demo',
+      title: 'Navigationsdemo',
       description: 'Erleben Sie unsere dynamische Navigation mit verschiedenen Layouts',
       content:
         'Testen Sie verschiedene Navigationstypen, Prioritäten und Bildschirmkonfigurationen.',
-      button: 'Navigation Demo anzeigen',
+      button: 'Navigationsdemo anzeigen',
     },
     features: {
       title: 'Features',

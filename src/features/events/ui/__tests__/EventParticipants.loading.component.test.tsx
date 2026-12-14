@@ -288,6 +288,30 @@ describe('EventParticipants loading state', () => {
     expect(screen.getByText('generated.inline.0492_event_not_found_0f7c1f48')).toBeTruthy();
   });
 
+  it('only offers group invitations to managers of open, uncancelled events', () => {
+    const event = { id: 'event-1', title: 'Planning', event_type: 'open', status: null };
+    mocks.useEventData.mockReturnValue({ event, isLoading: false, error: null });
+    const { rerender } = render(<EventParticipants eventId="event-1" />);
+    const button = () =>
+      screen.queryByRole('button', {
+        name: 'features.events.participants.groupInvitation.title',
+      });
+    expect(button()).toBeNull();
+
+    rerender(<EventParticipants eventId="event-1" canInviteGroupMembers />);
+    expect(button()).toBeTruthy();
+
+    for (const change of [{ status: 'cancelled' }, { event_type: 'on_invite' }]) {
+      mocks.useEventData.mockReturnValue({
+        event: { ...event, ...change },
+        isLoading: false,
+        error: null,
+      });
+      rerender(<EventParticipants eventId="event-1" canInviteGroupMembers />);
+      expect(button()).toBeNull();
+    }
+  });
+
   it('renders the exported view toolbar for secondary-only content and hides an empty toolbar', () => {
     const { rerender } = render(
       <EventParticipantsView

@@ -169,11 +169,14 @@ export function matchesKeyboardShortcut(
   shortcut: KeyboardShortcutDefinition,
   platform: KeyboardPlatform
 ): boolean {
+  const { key } = event;
+  if (typeof key !== 'string' || key === '') return false;
+
   const chord = resolveKeyboardShortcut(shortcut, platform);
   const modifiers = chord.modifiers.map(modifier => resolveModifier(modifier, platform));
 
   return (
-    event.key.toLowerCase() === chord.key.toLowerCase() &&
+    key.toLowerCase() === chord.key.toLowerCase() &&
     event.ctrlKey === modifiers.includes('control') &&
     event.metaKey === modifiers.includes('meta') &&
     event.altKey === modifiers.includes('alt') &&

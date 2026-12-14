@@ -1,3 +1,4 @@
+import { TableText } from '@/features/shared/ui/data-table/TableText';
 import { Link } from '@tanstack/react-router';
 import type { CSSProperties } from 'react';
 import { Check, Trash2, UserRoundCheck } from 'lucide-react';
@@ -136,7 +137,7 @@ export function GuestsTable<TGuestAccess extends GuestAccessLike>({
     return (
       <EntityBadge asChild tone="info" className="hover:opacity-90">
         <Link to="/group/$id" params={{ id: guest.baseGroup.id }}>
-          {label}
+          <TableText>{label}</TableText>
         </Link>
       </EntityBadge>
     );
@@ -196,6 +197,7 @@ export function GuestsTable<TGuestAccess extends GuestAccessLike>({
       id: 'actions',
       header: translateText('generated.inline.0093_actions_c3cd636a'),
       meta: {
+        pinToEnd: true,
         headerClassName: 'text-right',
         cellClassName: 'text-right',
       },

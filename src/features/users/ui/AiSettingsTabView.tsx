@@ -1,3 +1,4 @@
+import { useLanguageStore } from '@/features/shared/global-state/language.store';
 import { featureThemeClassName } from '@/features/shared/theme';
 import { KeyRound, Loader2, Sparkles, Trash2, Wrench } from 'lucide-react';
 import { Button } from '@/features/shared/ui/ui/button';
@@ -32,36 +33,54 @@ const PROVIDER_CONFIG: Record<
   }
 > = {
   openrouter: {
-    title: translateText('generated.inline.0565_openrouter_12ecf701'),
-    description: translateText(
-      'generated.inline.0566_bring_your_own_openrouter_key_for_paid_models_3ec74496'
-    ),
-    note: translateText(
-      'generated.inline.0567_server_side_app_key_unlocks_shared_free_model_6a9cf0d3'
-    ),
+    get title() {
+      return translateText('generated.inline.0565_openrouter_12ecf701');
+    },
+    get description() {
+      return translateText(
+        'generated.inline.0566_bring_your_own_openrouter_key_for_paid_models_3ec74496'
+      );
+    },
+    get note() {
+      return translateText(
+        'generated.inline.0567_server_side_app_key_unlocks_shared_free_model_6a9cf0d3'
+      );
+    },
   },
   openai: {
-    title: translateText('generated.inline.0568_openai_a19ee5a9'),
-    description: translateText(
-      'generated.inline.0569_use_your_own_openai_key_for_gpt_and_reasoning_b159d4b7'
-    ),
-    note: translateText(
-      'generated.inline.0570_stored_encrypted_on_the_server_and_never_sync_1676517b'
-    ),
+    get title() {
+      return translateText('generated.inline.0568_openai_a19ee5a9');
+    },
+    get description() {
+      return translateText(
+        'generated.inline.0569_use_your_own_openai_key_for_gpt_and_reasoning_b159d4b7'
+      );
+    },
+    get note() {
+      return translateText(
+        'generated.inline.0570_stored_encrypted_on_the_server_and_never_sync_1676517b'
+      );
+    },
   },
   anthropic: {
-    title: translateText('generated.inline.0571_anthropic_b780a23b'),
-    description: translateText(
-      'generated.inline.0572_use_your_own_anthropic_key_for_claude_models_8f668ee3'
-    ),
-    note: translateText(
-      'generated.inline.0570_stored_encrypted_on_the_server_and_never_sync_1676517b'
-    ),
+    get title() {
+      return translateText('generated.inline.0571_anthropic_b780a23b');
+    },
+    get description() {
+      return translateText(
+        'generated.inline.0572_use_your_own_anthropic_key_for_claude_models_8f668ee3'
+      );
+    },
+    get note() {
+      return translateText(
+        'generated.inline.0570_stored_encrypted_on_the_server_and_never_sync_1676517b'
+      );
+    },
   },
 };
 
-function formatTimestamp(value: string): string {
-  return new Date(value).toLocaleString();
+function formatTimestamp(value: string, language: string): string {
+  return new Date(value).toLocaleString(language);
 }
 function inputStateClass(value: string, error: string | null, hasBeenEvaluated: boolean): string {
   if (!hasBeenEvaluated) {
@@ -119,6 +138,7 @@ export function AiSettingsTabView({
   availableModelsCard,
   chatGptConnectionCard,
 }: AiSettingsTabViewProps) {
+  const language = useLanguageStore(state => state.language);
   return (
     <div className="space-y-6">
       {aiSettingsOverviewCard}
@@ -220,7 +240,7 @@ export function AiSettingsTabView({
                       {summary.updated_at && (
                         <p className="text-muted-foreground mt-1 text-xs">
                           {t('pages.user.ai.credentials.updatedAt')}:{' '}
-                          {formatTimestamp(summary.updated_at)}
+                          {formatTimestamp(summary.updated_at, language)}
                         </p>
                       )}
                     </div>

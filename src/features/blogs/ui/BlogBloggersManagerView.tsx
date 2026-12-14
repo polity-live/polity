@@ -2,6 +2,8 @@
 
 import type { CSSProperties } from 'react';
 
+import { useLanguageStore } from '@/features/shared/global-state/language.store';
+import { localizeRoleCopy } from '@/features/roles/logic/localizeRoleCopy';
 import { Button } from '@/features/shared/ui/ui/button';
 import { Check, UserPlus, Plus, Trash2, Shield } from 'lucide-react';
 import {
@@ -45,6 +47,7 @@ import {
 import type { User } from '@/zero';
 import { BLOG_ACTION_RIGHTS } from '@/zero/rbac/constants';
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
+import { TableText } from '@/features/shared/ui/data-table/TableText';
 
 function displayName(u: Pick<User, 'first_name' | 'last_name'>): string {
   return [u.first_name, u.last_name].filter(Boolean).join(' ') || translateText('common.unknown');
@@ -152,6 +155,9 @@ export function BlogBloggersManagerView({
   activeColumns,
   requestedColumns,
 }: BlogBloggersManagerViewProps) {
+  const language = useLanguageStore(state => state.language);
+  const displayRole = (role: Parameters<typeof localizeRoleCopy>[1]) =>
+    localizeRoleCopy('blog', role, language);
   const submissionActive = actionSubmission.isActive;
   const selectedPeople = (allUsers ?? [])
     .filter((selectedUser: any) => selectedUsers.includes(selectedUser.id))
@@ -522,17 +528,25 @@ export function BlogBloggersManagerView({
                       {rolesData.roles.map((r: any) => (
                         <MatrixTableHead key={r.id} className="min-w-[120px] text-center">
                           <div className="flex flex-col items-center gap-1">
-                            <RoleTag roleId={r.id} roleName={r.name || 'Role'} />
-                            {r.description ? (
-                              <span className="text-muted-foreground text-xs font-normal">
-                                {r.description}
-                              </span>
+                            <RoleTag
+                              roleId={r.id}
+                              roleName={
+                                displayRole(r).name ||
+                                translateText('components.membershipTables.roleFallback')
+                              }
+                            />
+                            {displayRole(r).description ? (
+                              <TableText className="text-muted-foreground text-xs font-normal">
+                                {displayRole(r).description}
+                              </TableText>
                             ) : null}
                             {canManageBloggers && r.name !== 'Owner' ? (
                               <Button
                                 data-action-id="blogs.bloggers.role.delete"
                                 aria-label={translateText('features.blogs.bloggers.deleteRole', {
-                                  role: r.name || 'Role',
+                                  role:
+                                    displayRole(r).name ||
+                                    translateText('components.membershipTables.roleFallback'),
                                 })}
                                 variant="ghost"
                                 size="sm"
@@ -562,7 +576,7 @@ export function BlogBloggersManagerView({
                                 <div className="flex justify-center">
                                   <MatrixCheckbox
                                     data-action-id="blogs.bloggers.permission.toggle"
-                                    aria-label={`${label}: ${r.name || 'Role'}`}
+                                    aria-label={`${label}: ${displayRole(r).name || translateText('components.membershipTables.roleFallback')}`}
                                     checked={hasRight}
                                     disabled={!canManageBloggers}
                                     onCheckedChange={() =>

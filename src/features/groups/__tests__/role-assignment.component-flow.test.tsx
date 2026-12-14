@@ -5,18 +5,16 @@ import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/features/shared/hooks/use-translation', () => ({
-  translate: (key: string) => key,
+  translate: (key: string) => (key === 'common.actions.cancel' ? 'Cancel' : key),
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 vi.mock('@/features/shared/ui/ui/dialog', () => ({
   Dialog: ({ children }: { children: ReactNode }) => <div role="dialog">{children}</div>,
+  DialogContent: ({ children }: { children: ReactNode }) => <section>{children}</section>,
   DialogDescription: ({ children }: { children: ReactNode }) => <p>{children}</p>,
   DialogFooter: ({ children }: { children: ReactNode }) => <footer>{children}</footer>,
   DialogHeader: ({ children }: { children: ReactNode }) => <header>{children}</header>,
   DialogTitle: ({ children }: { children: ReactNode }) => <h2>{children}</h2>,
-}));
-vi.mock('@/features/shared/ui/dialog', () => ({
-  ScrollableDialogContent: ({ children }: { children: ReactNode }) => <section>{children}</section>,
 }));
 
 import { ChangeRoleDialog } from '../ui/ChangeRoleDialog';
@@ -71,6 +69,45 @@ describe('role assignment component flow', () => {
     fireEvent.click(screen.getByLabelText('Admin'));
     expect(document.body.textContent).toContain('groups / manage');
     expect(screen.getAllByText('Admin').length).toBeGreaterThan(1);
+  });
+
+  it('loads the chosen member’s roles and includes the initial role once when opened from Roles', () => {
+    const onConfirm = vi.fn();
+    const onOpenChange = vi.fn();
+    const dialog = (member?: { id: string; name: string; currentRoles: typeof roles }) => (
+      <ChangeRoleDialog
+        isOpen
+        onOpenChange={onOpenChange}
+        onConfirm={onConfirm}
+        memberName={member?.name ?? ''}
+        currentRoles={member?.currentRoles ?? []}
+        roles={roles}
+        initialRoleId="member"
+        memberSelection={{
+          picker: <input aria-label="Select member" />,
+          selectedMemberId: member?.id,
+        }}
+      />
+    );
+
+    const view = render(dialog());
+    expect(screen.getByRole('textbox', { name: 'Select member' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /save_roles/i })).toBeNull();
+    expect(screen.queryByRole('checkbox')).toBeNull();
+
+    view.rerender(dialog({ id: 'ada', name: 'Ada', currentRoles: [roles[0]] }));
+    expect(screen.getByLabelText('Admin').getAttribute('aria-checked')).toBe('true');
+    expect(screen.getByLabelText('Member').getAttribute('aria-checked')).toBe('true');
+    expect(document.body.textContent).toContain('groups / manage');
+
+    view.rerender(dialog({ id: 'sam', name: 'Sam', currentRoles: [roles[1]] }));
+    expect(screen.getByLabelText('Admin').getAttribute('aria-checked')).toBe('false');
+    expect(screen.getByLabelText('Member').getAttribute('aria-checked')).toBe('true');
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(onConfirm).not.toHaveBeenCalled();
+    view.rerender(dialog({ id: 'sam', name: 'Sam', currentRoles: [roles[1]] }));
+    fireEvent.click(screen.getByRole('button', { name: /save_roles/i }));
+    expect(onConfirm).toHaveBeenCalledExactlyOnceWith(['member']);
   });
 
   it('keeps the sole current admin selected when the dialog is reopened after cancel', () => {

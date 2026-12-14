@@ -2,6 +2,7 @@
 
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { NetworkDepthFilter } from '../../types/networkEdge.types';
 
 const state = vi.hoisted(() => ({
   group: undefined as any,
@@ -19,6 +20,7 @@ const state = vi.hoisted(() => ({
 }));
 
 const mocks = vi.hoisted(() => ({
+  useGroupNetwork: vi.fn(),
   setNodes: vi.fn(),
   setEdges: vi.fn(),
   onEdgesChange: vi.fn(),
@@ -73,7 +75,7 @@ vi.mock('../../logic/networkLayoutHelpers', () => ({
   resolveInitialNetworkNodeOverlaps: mocks.overlaps,
 }));
 vi.mock('../useGroupNetwork', () => ({
-  useGroupNetwork: () => ({ group: state.group, allRelationships: state.relationships }),
+  useGroupNetwork: mocks.useGroupNetwork,
 }));
 vi.mock('../../logic/networkEdgeHelpers', () => ({
   addUniqueValue: (values: unknown[], value: unknown) => {
@@ -196,6 +198,10 @@ function resetState() {
   mocks.buildDirect.mockReset().mockImplementation(() => state.directTree);
   mocks.buildIndirect.mockReset().mockImplementation(() => state.indirectTree);
   mocks.getAccepted.mockReset().mockImplementation(() => state.acceptedSiblingGroups);
+  mocks.useGroupNetwork.mockReset().mockImplementation(() => ({
+    group: state.group,
+    allRelationships: state.relationships,
+  }));
   for (const mock of Object.values(mocks)) {
     if (
       typeof (mock as any).mockClear === 'function' &&
@@ -446,6 +452,86 @@ function configureFullState() {
 
 describe('useGroupNetworkFlowController', () => {
   beforeEach(resetState);
+
+  it('switches the current group graph between all, direct, and indirect connections', async () => {
+    const traversal = await vi.importActual<
+      typeof import('../../logic/networkRelationshipHelpers')
+    >('../../logic/networkRelationshipHelpers');
+    mocks.buildMixed.mockImplementation(traversal.buildMixedRelationshipGraph);
+    mocks.buildDirect.mockImplementation(traversal.buildDirectRelationships);
+    mocks.buildIndirect.mockImplementation(traversal.buildIndirectRelationships);
+
+    const a = group('A');
+    const b = group('B');
+    const c = group('C');
+    const links = [
+      [a, b],
+      [b, c],
+    ].map(([parent, child]) => ({
+      ...siblingRelationship(`${parent.id}-${child.id}`, parent, child),
+      relationship_type: 'child',
+      connection_type: 'hierarchy',
+      parent_group_id: parent.id,
+      child_group_id: child.id,
+    }));
+    mocks.useGroupNetwork.mockImplementation((_, { includeAllConnections }) => ({
+      group: a,
+      allRelationships: includeAllConnections ? links : links.slice(0, 1),
+    }));
+    state.controls.setRelationshipDepthFilter.mockImplementation((depth: NetworkDepthFilter) => {
+      state.controls.relationshipDepthFilter = depth;
+    });
+
+    const { result, rerender } = renderHook(() =>
+      useGroupNetworkFlowController({ groupId: 'A', enableIndirectDepthFilter: true })
+    );
+    const visibleNodes = () =>
+      mocks.setNodes.mock.lastCall?.[0].map((node: { id: string }) => node.id);
+    const visibleEdges = () =>
+      mocks.setEdges.mock.lastCall?.[0].map(
+        ({ data }: { data: { sourceGroupId: string; targetGroupId: string } }) => [
+          data.sourceGroupId,
+          data.targetGroupId,
+        ]
+      );
+    const activeDepth = () => result.current.depthFilters.find(filter => filter.active)?.id;
+    const selectDepth = (id: NetworkDepthFilter) => {
+      const filter = result.current.depthFilters.find(filter => filter.id === id);
+      act(() => filter?.onToggle());
+      rerender();
+    };
+
+    expect(result.current.depthFilters.map(filter => filter.label)).toEqual([
+      't:common.labels.all',
+      't:common.network.direct',
+      't:common.network.indirect',
+    ]);
+    expect(activeDepth()).toBe('all');
+    expect(visibleNodes()).toEqual(['A', 'child-B', 'child-C']);
+    expect(visibleEdges()).toEqual([
+      ['A', 'B'],
+      ['B', 'C'],
+    ]);
+
+    selectDepth('direct');
+    expect(activeDepth()).toBe('direct');
+    expect(visibleNodes()).toEqual(['A', 'child-B']);
+    expect(visibleEdges()).toEqual([['A', 'B']]);
+    expect(mocks.useGroupNetwork).toHaveBeenLastCalledWith('A', { includeAllConnections: false });
+
+    selectDepth('indirect');
+    expect(activeDepth()).toBe('indirect');
+    expect(visibleNodes()).toEqual(['A', 'child-C']);
+    expect(visibleEdges()).toEqual([['A', 'C']]);
+    expect(mocks.useGroupNetwork).toHaveBeenLastCalledWith('A', { includeAllConnections: true });
+
+    selectDepth('all');
+    expect(activeDepth()).toBe('all');
+    expect(visibleEdges()).toEqual([
+      ['A', 'B'],
+      ['B', 'C'],
+    ]);
+  });
 
   it('clears missing groups and pauses generation during layout loading', () => {
     const { result, unmount } = renderHook(() =>

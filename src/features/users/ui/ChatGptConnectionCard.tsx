@@ -53,7 +53,7 @@ export function ChatGptConnectionCard() {
                 });
               } catch {
                 setBusy(false);
-                toast.error(t('auth.chatgpt.failed'));
+                toast.error(t('pages.auth.chatgpt.failed'));
               }
             }}
           >

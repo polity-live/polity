@@ -12,22 +12,12 @@ const mocks = vi.hoisted(() => ({
   bookingCount: vi.fn(() => 4),
   booked: vi.fn(() => true),
   generate: vi.fn((event: any) => event.instances ?? [event]),
-  visible: vi.fn((_mode: string, events: any[]) =>
-    events.map(event => ({ ...event, visible: true }))
-  ),
 }));
 
 vi.mock('@tanstack/react-router', () => ({ useNavigate: () => mocks.navigate }));
 vi.mock('@/providers/auth-provider', () => ({ useAuth: () => ({ user: mocks.user }) }));
 vi.mock('@/zero/events/useEventState', () => ({
   useGroupEventsForCalendar: () => ({ events: mocks.events }),
-}));
-vi.mock('@/features/events/hooks/useCalendarView', () => ({
-  useCalendarView: () => ({
-    viewMode: 'week',
-    filterEventsForRange: vi.fn(),
-    calendarValue: 'calendar',
-  }),
 }));
 vi.mock('@/features/events/hooks/useCalendarEventFilter', () => ({
   useCalendarEventFilter: (events: any[]) => ({
@@ -40,9 +30,6 @@ vi.mock('@/features/events/hooks/useCalendarEventFilter', () => ({
 }));
 vi.mock('@/features/calendar/logic/recurringEventHelpers', () => ({
   generateRecurringInstances: mocks.generate,
-}));
-vi.mock('@/features/calendar/logic/listViewHelpers', () => ({
-  getCalendarEventsForView: mocks.visible,
 }));
 vi.mock('@/features/shared/hooks/use-translation', () => ({
   useTranslation: () => ({ t: (key: string) => key, language: 'de' }),
@@ -191,7 +178,8 @@ describe('useGroupEventsPage', () => {
       organizer: { id: 'creator-2', name: undefined, avatar: undefined },
       organizerName: undefined,
     });
-    expect(result.current.filteredEvents.every(event => (event as any).visible)).toBe(true);
+    expect(result.current.viewMode).toBe('list');
+    expect(result.current.filteredEvents).toEqual(result.current.events);
     expect(mocks.bookingCount).toHaveBeenCalledWith([{ user_id: 'user' }], 'creator', 30);
     expect(mocks.booked).toHaveBeenCalledWith([{ user_id: 'user' }], 'user', 30);
   });

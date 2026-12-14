@@ -67,7 +67,7 @@ describe('AgendaActiveItemHeader', () => {
     );
   });
 
-  it('deduplicates voting times that match agenda start and end', () => {
+  it('deduplicates a voting end that matches the agenda end', () => {
     const start = new Date('2026-07-12T17:05:00.000Z');
     const end = new Date('2026-07-12T17:35:00.000Z');
 
@@ -75,13 +75,12 @@ describe('AgendaActiveItemHeader', () => {
       getAgendaActiveItemTimingEntries({
         startAt: start,
         endAt: end,
-        votingStartAt: new Date(start.getTime() + 30_000),
         votingEndAt: new Date(end.getTime() - 30_000),
       }).map(entry => entry.id)
     ).toEqual(['start', 'end']);
   });
 
-  it('keeps voting times when they materially differ from agenda timing', () => {
+  it('keeps a voting end that materially differs from the agenda end', () => {
     const start = new Date('2026-07-12T17:05:00.000Z');
     const end = new Date('2026-07-12T17:35:00.000Z');
 
@@ -89,26 +88,24 @@ describe('AgendaActiveItemHeader', () => {
       getAgendaActiveItemTimingEntries({
         startAt: start,
         endAt: end,
-        votingStartAt: new Date(start.getTime() + 120_000),
         votingEndAt: new Date(end.getTime() - 120_000),
       }).map(entry => entry.id)
-    ).toEqual(['start', 'end', 'voting-start', 'voting-end']);
+    ).toEqual(['start', 'end', 'voting-end']);
   });
 
   it('normalizes absent, invalid, numeric, and one-sided timing values', () => {
     expect(getAgendaActiveItemTimingEntries()).toEqual([]);
     expect(
       getAgendaActiveItemTimingEntries({
-        startAt: 'invalid',
-        endAt: null,
-        votingStartAt: '2026-07-12T17:05:00.000Z',
-        votingEndAt: undefined,
-      }).map(entry => entry.id)
-    ).toEqual(['voting-start']);
+        startAt: 0,
+        endAt: 'invalid',
+        votingEndAt: new Date(0),
+      })
+    ).toEqual([]);
     expect(
       getAgendaActiveItemTimingEntries({
         startAt: new Date('2026-07-12T17:05:00.000Z').getTime(),
-        votingStartAt: null,
+        endAt: null,
         votingEndAt: '2026-07-12T17:35:00.000Z',
       }).map(entry => entry.id)
     ).toEqual(['start', 'voting-end']);
@@ -127,7 +124,6 @@ describe('AgendaActiveItemHeader', () => {
         timing={{
           startAt: '2026-07-12T17:05:00.000Z',
           endAt: '2026-07-12T17:35:00.000Z',
-          votingStartAt: '2026-07-12T17:10:00.000Z',
           votingEndAt: '2026-07-12T17:30:00.000Z',
           durationMinutes: 30,
           startIsEstimated: true,
@@ -137,7 +133,7 @@ describe('AgendaActiveItemHeader', () => {
     );
     expect(container.textContent).toContain('Estimated start');
     expect(container.textContent).toContain('Estimated end');
-    expect(container.textContent).toContain('Voting start');
+    expect(container.textContent).not.toContain('Voting start');
     expect(container.textContent).toContain('Voting end');
     expect(screen.getByRole('link', { name: 'Board' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Action' })).toBeTruthy();

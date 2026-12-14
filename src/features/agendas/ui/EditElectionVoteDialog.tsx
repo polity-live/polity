@@ -31,6 +31,7 @@ interface EditElectionVoteDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   agendaItemId?: string;
+  agendaItemType?: string | null;
   agendaItemTitle?: string | null;
   agendaItemDescription?: string | null;
   agendaItemDuration?: number | null;
@@ -48,17 +49,19 @@ export function EditElectionVoteDialog({
   open,
   onOpenChange,
   agendaItemId,
+  agendaItemType,
   agendaItemTitle,
   agendaItemDescription,
   agendaItemDuration,
   election,
   vote,
-  choices = [],
+  choices,
 }: EditElectionVoteDialogProps) {
   const viewProps = useEditElectionVoteDialogController({
     open,
     onOpenChange,
     agendaItemId,
+    agendaItemType,
     agendaItemTitle,
     agendaItemDescription,
     agendaItemDuration,

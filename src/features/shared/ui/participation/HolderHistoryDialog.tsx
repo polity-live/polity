@@ -6,16 +6,15 @@ import { Award, Calendar, Clock, History, TrendingUp, User, UserCheck, UserX } f
 import type { ReactNode } from 'react';
 
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
-import { ScrollableDialogContent } from '@/features/shared/ui/dialog';
+import {
+  ManagementDialogBody,
+  ManagementDialogContent,
+  ManagementDialogHeader,
+} from '@/features/shared/ui/dialog/ManagementDialog';
 import { BadgeControl } from '@/features/shared/ui/status/StatusBadges';
 import { Avatar, AvatarFallback, AvatarImage } from '@/features/shared/ui/ui/avatar';
 import { Card, CardContent } from '@/features/shared/ui/ui/card';
-import {
-  Dialog,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/features/shared/ui/ui/dialog';
+import { Dialog, DialogDescription, DialogTitle } from '@/features/shared/ui/ui/dialog';
 import { useLanguageStore } from '@/features/shared/global-state/language.store';
 
 function currentDateLocale() {
@@ -124,17 +123,16 @@ export function HolderHistoryDialog<TRole extends HolderHistoryRoleLike>({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <ScrollableDialogContent management className="max-w-2xl">
-        <DialogHeader>
+      <ManagementDialogContent className="max-w-2xl">
+        <ManagementDialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <History className="h-5 w-5" />
             {resolvedLabels.titlePrefix}
             {roleTitle}
           </DialogTitle>
           <DialogDescription>{resolvedLabels.description}</DialogDescription>
-        </DialogHeader>
-
-        <div className="space-y-6 py-4">
+        </ManagementDialogHeader>
+        <ManagementDialogBody className="space-y-6">
           {presentHolders.length > 0 ? (
             <div className="space-y-3">
               <h4 className="text-muted-foreground text-sm font-semibold tracking-wide uppercase">
@@ -200,8 +198,8 @@ export function HolderHistoryDialog<TRole extends HolderHistoryRoleLike>({
               <p className="text-muted-foreground mt-4">{resolvedLabels.empty}</p>
             </div>
           ) : null}
-        </div>
-      </ScrollableDialogContent>
+        </ManagementDialogBody>
+      </ManagementDialogContent>
     </Dialog>
   );
 }

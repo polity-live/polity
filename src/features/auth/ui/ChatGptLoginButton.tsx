@@ -25,14 +25,14 @@ export function ChatGptLoginButton({ disabled = false }: { disabled?: boolean })
           });
         } catch {
           setRedirecting(false);
-          toast.error(t('auth.chatgpt.failed'));
+          toast.error(t('pages.auth.chatgpt.failed'));
           requestAnimationFrame(() => {
             if (document.activeElement === document.body) button.focus();
           });
         }
       }}
     >
-      {t(redirecting ? 'auth.chatgpt.loading' : 'auth.chatgpt.button')}
+      {t(redirecting ? 'pages.auth.chatgpt.loading' : 'pages.auth.chatgpt.button')}
     </FormButton>
   );
 }

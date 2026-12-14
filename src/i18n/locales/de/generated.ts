@@ -530,7 +530,7 @@ const generatedInlineTranslations: Record<string, string> = {
   '0103_review_and_approve_collaboration_requests_0cd489d8':
     'Überprüfen und genehmigen du Kooperationsanfragen',
   '0103_users_who_have_been_invited_but_haven_t_accep_6522078d':
-    "Users who have been invited but haven't accepted yet",
+    'Eingeladene Personen, die noch nicht zugesagt haben',
   '0104_collaborator_794b34c1': 'Mitarbeiter',
   '0104_invited_role_e219a54b': 'Eingeladene Rolle',
   '0104_no_payments_match_the_current_search_and_filt_337a7d4e':
@@ -596,11 +596,11 @@ const generatedInlineTranslations: Record<string, string> = {
     'Derzeit haben keine Teilnehmer diese Rolle inne.',
   '0116_tool_78c84770': 'Werkzeug()',
   '0116_users_who_have_been_invited_but_haven_t_accep_6522078d':
-    "Users who have been invited but haven't accepted yet",
+    'Eingeladene Personen, die noch nicht zugesagt haben',
   '0117_following_90eeb100': 'Nachfolgend',
   '0117_invited_53469df1': 'Eingeladen',
   '0117_no_explicit_action_rights_are_currently_assig_eb5ab2a3':
-    "No explicit action rights are currently assigned through this participant's roles.",
+    'Die Rollen dieser Person gewähren derzeit keine ausdrücklichen Aktionsrechte.',
   '0117_sind_7377a06f': 'sind',
   '0118_base_group_51212428': '◉ Basisgruppe',
   '0118_follow_66587a7a': 'Folgen',

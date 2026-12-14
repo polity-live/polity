@@ -1,7 +1,77 @@
 {
   "version": 1,
-  "sourceReferences": {},
+  "sourceReferences": {
+    "src/features/events/ui/EventInviteGroupDialog.tsx": [
+      {
+        "file": "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
+        "project": "component",
+        "caseId": "keeps the selection for retry and only closes after a successful response"
+      },
+      {
+        "file": "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
+        "project": "component",
+        "caseId": "opens and selects a group by keyboard, then clears the selection on cancel"
+      }
+    ],
+    "src/features/events/ui/EventInviteGroupPicker.tsx": [
+      {
+        "file": "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
+        "project": "component",
+        "caseId": "allows clearing a group after it has become unavailable"
+      }
+    ]
+  },
   "actionReferences": {
+    "src/features/events/ui/EventInviteGroupDialog.tsx#events.group-invitation.dialog.open": [
+      {
+        "file": "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
+        "project": "component",
+        "caseId": "opens and selects a group by keyboard, then clears the selection on cancel",
+        "scenarios": ["idle", "success", "keyboard", "focus"]
+      }
+    ],
+    "src/features/events/ui/EventInviteGroupDialog.tsx#events.group-invitation.group.select": [
+      {
+        "file": "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
+        "project": "component",
+        "caseId": "opens and selects a group by keyboard, then clears the selection on cancel",
+        "scenarios": ["selected", "unselected", "keyboard", "focus"]
+      },
+      {
+        "file": "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
+        "project": "component",
+        "caseId": "keeps the selection for retry and only closes after a successful response",
+        "scenarios": ["disabled"]
+      }
+    ],
+    "src/features/events/ui/EventInviteGroupDialog.tsx#events.group-invitation.dialog.cancel": [
+      {
+        "file": "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
+        "project": "component",
+        "caseId": "opens and selects a group by keyboard, then clears the selection on cancel",
+        "scenarios": ["idle", "success", "keyboard", "focus"]
+      },
+      {
+        "file": "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
+        "project": "component",
+        "caseId": "keeps the selection for retry and only closes after a successful response",
+        "scenarios": ["disabled"]
+      }
+    ],
+    "src/features/events/ui/EventInviteGroupDialog.tsx#events.group-invitation.members.send": [
+      {
+        "file": "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
+        "project": "component",
+        "caseId": "keeps the selection for retry and only closes after a successful response",
+        "scenarios": ["idle", "loading", "success", "error", "disabled"]
+      },
+      {
+        "file": "src/zero/events/__tests__/group-invitations.database-integration.test.ts",
+        "project": "database-integration",
+        "caseId": "enforces both permissions and rejects other event types and cancelled events",
+        "scenarios": ["unauthorized"]
+      }
+    ],
     "src/features/events/EventWikiContentView.tsx#events.event-wiki-content.group-id": [
       {
         "file": "src/features/events/__tests__/EventWikiContentView.component.test.tsx",

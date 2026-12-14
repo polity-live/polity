@@ -148,7 +148,11 @@ beforeEach(() => {
   mocks.agendaDetail.agendaItem = agendaItem();
   mocks.agendaDetail.isLoading = false;
   mocks.agendaState.agendaItems = [
-    { id: 'agenda-1', calculated_start_time: '2026-08-09T10:00:00.000Z' },
+    {
+      id: 'agenda-1',
+      calculated_start_time: Date.parse('2026-08-09T10:00:00.000Z'),
+      calculated_end_time: Date.parse('2026-08-09T10:30:00.000Z'),
+    },
   ];
   mocks.agendaState.isLoading = false;
   mocks.electionState.election = election();
@@ -178,6 +182,7 @@ describe('useEventAgendaItem', () => {
       isLoading: false,
     });
     expect(result.current.estimatedStartTime).toEqual(new Date('2026-08-09T10:00:00.000Z'));
+    expect(result.current.estimatedEndTime).toEqual(new Date('2026-08-09T10:30:00.000Z'));
   });
 
   it('uses stable protected timing demand and clears the estimate after revocation', () => {
@@ -195,6 +200,7 @@ describe('useEventAgendaItem', () => {
     rerender({ eventId: 'event-2' });
     expect(mocks.agendaTiming.mock.calls.at(-1)?.[0]).toEqual(['event-2']);
     expect(result.current.estimatedStartTime).toBeUndefined();
+    expect(result.current.estimatedEndTime).toBeUndefined();
     expect(result.current.election).toBe(mocks.electionState.election);
     expect(result.current.vote).toBe(mocks.voteState.vote);
   });

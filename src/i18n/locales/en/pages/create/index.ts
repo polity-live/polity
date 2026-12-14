@@ -447,6 +447,8 @@ export const createPageTranslations = {
     hashtagPlaceholder: 'Add hashtags',
     targetGroupEvent: 'Select Target Group & Event',
     targetGroupEventDesc: 'Choose a group and event where this amendment will be processed',
+    eventSuggestionsWarning:
+      'With this selection, your amendment will enter “Event Suggestions” when you create it. The amendment text will be read-only. Only participants with active voting rights in the event handling this step can submit suggestions. To edit the text directly first, create the amendment without a target and add it later under “Process” using “Create path”.',
     selectedTarget: 'Selected Target:',
     visibilityHashtags: 'Visibility & Hashtags',
     presentationVideo: 'Presentation Video',

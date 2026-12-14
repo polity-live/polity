@@ -584,6 +584,43 @@ describe('GroupMembershipsContentContainer integration', () => {
     expect(mocks.viewProps.showComposition).toBe(true);
   });
 
+  it('adds roles through the membership editor for eligible members of the group', async () => {
+    mocks.group = { id: 'group', name: 'Group', group_type: 'base' };
+    const active = { id: 'active', group_id: 'group', status: 'active', user: { id: 'user' } };
+    mocks.provenanceMemberships = [
+      active,
+      { ...active, id: 'pending', status: 'requested' },
+      { ...active, id: 'read-only', effectiveReadOnly: true },
+      { ...active, id: 'other-group', group_id: 'other' },
+      { ...active, id: 'missing-user', user: null },
+    ];
+    render(<GroupMembershipsContentContainer {...baseProps} />);
+
+    act(() => mocks.viewProps.handleAddMembershipRole('new-role'));
+    expect(mocks.viewProps.changeRoleOpen).toBe(true);
+    expect(mocks.viewProps.roleAssignment.members).toEqual([active]);
+    await act(() => mocks.viewProps.handleConfirmRoleChange(['new-role']));
+    expect(mocks.changeMemberRoles).not.toHaveBeenCalled();
+
+    act(() => mocks.viewProps.roleAssignment.selectMembership('active'));
+    expect(mocks.viewProps.changeRoleMembership).toEqual(active);
+    act(() => mocks.viewProps.setChangeRoleOpen(false));
+    expect(mocks.viewProps.roleAssignment).toBeUndefined();
+    expect(mocks.changeMemberRoles).not.toHaveBeenCalled();
+
+    act(() => mocks.viewProps.handleAddMembershipRole('new-role'));
+    act(() => mocks.viewProps.roleAssignment.selectMembership('active'));
+    await act(() => mocks.viewProps.handleConfirmRoleChange(['prior-role', 'new-role']));
+    expect(mocks.changeMemberRoles).toHaveBeenCalledExactlyOnceWith(
+      'active',
+      ['prior-role', 'new-role'],
+      'user',
+      'actor',
+      undefined,
+      'Group'
+    );
+  });
+
   it('executes role, invitation, membership, sorting, and dialog handlers', async () => {
     mocks.group = { id: 'group', name: 'Group', group_type: 'base' };
     mocks.accessRoles = [

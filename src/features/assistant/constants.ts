@@ -19,40 +19,64 @@ export const ARIA_KAI_WELCOME_MESSAGE =
  */
 export const ENTITY_DESCRIPTIONS = {
   overview: {
-    title: translateText('generated.inline.0022_welcome_to_polity_1b9e7a4c'),
-    message: translateText(
-      'generated.inline.0023_we_re_excited_to_help_you_get_started_polity__b88c3cd9'
-    ),
+    get title() {
+      return translateText('generated.inline.0022_welcome_to_polity_1b9e7a4c');
+    },
+    get message() {
+      return translateText(
+        'generated.inline.0023_we_re_excited_to_help_you_get_started_polity__b88c3cd9'
+      );
+    },
   },
   groups: {
-    title: translateText('generated.inline.0024_groups_ae9629f4'),
-    message: translateText(
-      'generated.inline.0025_groups_are_the_foundation_of_collaboration_on_27481b4c'
-    ),
+    get title() {
+      return translateText('generated.inline.0024_groups_ae9629f4');
+    },
+    get message() {
+      return translateText(
+        'generated.inline.0025_groups_are_the_foundation_of_collaboration_on_27481b4c'
+      );
+    },
   },
   events: {
-    title: translateText('generated.inline.0026_events_c5497bca'),
-    message: translateText(
-      'generated.inline.0027_events_help_you_organize_meetings_conferences_177aaa8c'
-    ),
+    get title() {
+      return translateText('generated.inline.0026_events_c5497bca');
+    },
+    get message() {
+      return translateText(
+        'generated.inline.0027_events_help_you_organize_meetings_conferences_177aaa8c'
+      );
+    },
   },
   amendments: {
-    title: translateText('generated.inline.0028_amendments_change_requests_9bbe783a'),
-    message: translateText(
-      'generated.inline.0029_amendments_and_change_requests_enable_collabo_603fdecf'
-    ),
+    get title() {
+      return translateText('generated.inline.0028_amendments_change_requests_9bbe783a');
+    },
+    get message() {
+      return translateText(
+        'generated.inline.0029_amendments_and_change_requests_enable_collabo_603fdecf'
+      );
+    },
   },
   blogs: {
-    title: translateText('generated.inline.0030_blogs_5ef44397'),
-    message: translateText(
-      'generated.inline.0031_blogs_let_you_share_ideas_updates_and_announc_1a1d1885'
-    ),
+    get title() {
+      return translateText('generated.inline.0030_blogs_5ef44397');
+    },
+    get message() {
+      return translateText(
+        'generated.inline.0031_blogs_let_you_share_ideas_updates_and_announc_1a1d1885'
+      );
+    },
   },
   elections: {
-    title: translateText('generated.inline.0032_elections_roles_eeca29d2'),
-    message: translateText(
-      'generated.inline.0033_elections_and_roles_bring_democratic_governan_81f6bd17'
-    ),
+    get title() {
+      return translateText('generated.inline.0032_elections_roles_eeca29d2');
+    },
+    get message() {
+      return translateText(
+        'generated.inline.0033_elections_and_roles_bring_democratic_governan_81f6bd17'
+      );
+    },
   },
 } as const;
 

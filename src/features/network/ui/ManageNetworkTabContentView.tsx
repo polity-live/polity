@@ -659,6 +659,7 @@ export function ManageNetworkTabContentView({
             id: 'actions',
             header: t('common.actions.actions'),
             meta: {
+              pinToEnd: true,
               headerClassName: 'text-right',
               cellClassName: 'text-right',
             },
@@ -690,6 +691,7 @@ export function ManageNetworkTabContentView({
             id: 'actions',
             header: t('common.actions.actions'),
             meta: {
+              pinToEnd: true,
               headerClassName: 'text-right',
               cellClassName: 'text-right',
             },
@@ -761,6 +763,7 @@ export function ManageNetworkTabContentView({
             id: 'actions',
             header: t('common.actions.actions'),
             meta: {
+              pinToEnd: true,
               headerClassName: 'text-right',
               cellClassName: 'text-right',
             },

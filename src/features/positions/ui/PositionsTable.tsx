@@ -1,3 +1,4 @@
+import { TableText } from '@/features/shared/ui/data-table/TableText';
 import { featureThemeClassName } from '@/features/shared/theme';
 /**
  * Positions Table Component
@@ -110,6 +111,7 @@ export function PositionsTable({
           id: 'actions',
           header: translateText('generated.inline.0093_actions_c3cd636a'),
           meta: {
+            pinToEnd: true,
             headerClassName: 'text-right',
             cellClassName: 'text-right',
           },
@@ -198,9 +200,11 @@ export function PositionsTable({
       header: translateText('generated.inline.0091_role_c3f104d1'),
       cell: ({ row }) => (
         <div>
-          <div className="font-medium">{row.original.title}</div>
+          <TableText className="font-medium">{row.original.title}</TableText>
           {row.original.description ? (
-            <div className="text-muted-foreground text-sm">{row.original.description}</div>
+            <TableText className="text-muted-foreground text-sm">
+              {row.original.description}
+            </TableText>
           ) : null}
         </div>
       ),
@@ -229,7 +233,9 @@ export function PositionsTable({
               <AvatarFallback>{holder.fullName?.[0] || holder.handle?.[0] || 'U'}</AvatarFallback>
             </Avatar>
             <div>
-              <div className="text-sm font-medium">{holder.fullName || holder.handle}</div>
+              <TableText className="text-sm font-medium">
+                {holder.fullName || holder.handle}
+              </TableText>
               {holder.handle ? (
                 <div className="text-muted-foreground text-xs">@{holder.handle}</div>
               ) : null}

@@ -33,6 +33,7 @@ vi.mock('@/features/shared/ui/dialog', () => ({
   ScrollableDialogContent: ({ children }: any) => <div>{children}</div>,
 }));
 vi.mock('@/features/shared/ui/ui/dialog', () => ({
+  DialogContent: ({ children }: any) => <div>{children}</div>,
   Dialog: ({ children }: any) => <div>{children}</div>,
   DialogDescription: ({ children }: any) => <div>{children}</div>,
   DialogFooter: ({ children }: any) => <div>{children}</div>,

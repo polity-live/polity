@@ -18,7 +18,15 @@ export const DndKit = [
     },
     render: {
       aboveNodes: BlockDraggable,
-      aboveSlate: ({ children }) => <DndProvider backend={HTML5Backend}>{children}</DndProvider>,
+      // An explicit context keeps the window's manager across provider remounts.
+      aboveSlate: ({ children }) => (
+        <DndProvider
+          backend={HTML5Backend}
+          context={typeof window === 'undefined' ? undefined : window}
+        >
+          {children}
+        </DndProvider>
+      ),
     },
   }),
 ];

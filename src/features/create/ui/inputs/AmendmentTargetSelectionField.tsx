@@ -1,5 +1,5 @@
 import { SummaryPillList } from '@/features/shared/ui/form';
-import { SectionSkeleton } from '@/features/shared/ui/feedback';
+import { InlineNotice, SectionSkeleton } from '@/features/shared/ui/feedback';
 import {
   TargetGroupEventDisplay,
   TargetGroupEventSelector,
@@ -29,12 +29,14 @@ interface AmendmentTargetSelection {
   } | null;
   pathWithEvents: PathWithEventSegment[];
   missingEventSteps: PathWithEventSegment[];
+  willEnterEventSuggestionsOnCreate: boolean;
 }
 
 type AmendmentPathMode = 'hierarchy' | 'workflow';
 
 export function AmendmentTargetSelectionField({
   hint,
+  eventSuggestionsWarning,
   loadingLabel,
   userId,
   targetSelection,
@@ -51,6 +53,7 @@ export function AmendmentTargetSelectionField({
   onSelect,
 }: {
   hint: string;
+  eventSuggestionsWarning: string;
   loadingLabel: string;
   userId?: string;
   targetSelection: AmendmentTargetSelection | null;
@@ -92,6 +95,9 @@ export function AmendmentTargetSelectionField({
 
       {targetSelection ? (
         <div className="space-y-3">
+          {targetSelection.willEnterEventSuggestionsOnCreate ? (
+            <InlineNotice variant="warning">{eventSuggestionsWarning}</InlineNotice>
+          ) : null}
           <TargetGroupEventDisplay
             groupData={targetSelection.groupData}
             eventData={targetSelection.eventData}

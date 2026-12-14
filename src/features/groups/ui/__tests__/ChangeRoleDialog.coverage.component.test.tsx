@@ -51,7 +51,7 @@ describe('ChangeRoleDialog controller', () => {
     );
     expect(viewProps.selectedRoleIds).toEqual(['current']);
     expect(viewProps.currentRoleNames).toBe('');
-    expect(viewProps.selectedRoleNames).toBe('Role');
+    expect(viewProps.selectedRoleNames).toBe('components.membershipTables.roleFallback');
   });
 
   it('adds/removes roles, handles both open-change paths, confirms, and renders rights source variants', () => {

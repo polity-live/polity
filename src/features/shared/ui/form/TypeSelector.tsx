@@ -1,5 +1,7 @@
 'use client';
 
+import { useLanguageStore } from '@/features/shared/global-state/language.store';
+
 import { Button } from '@/features/shared/ui/ui/button.tsx';
 import { Label } from '@/features/shared/ui/ui/label.tsx';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/features/shared/ui/ui/tooltip.tsx';
@@ -18,32 +20,52 @@ interface TypeOption {
 const typeOptions: TypeOption[] = [
   {
     value: 'discussion',
-    label: translateText('generated.inline.0519_discussion_8fb937b6'),
-    description: translateText('generated.inline.0520_open_discussion_or_q_a_session_88c93ed7'),
+    get label() {
+      return translateText('generated.inline.0519_discussion_8fb937b6');
+    },
+    get description() {
+      return translateText('generated.inline.0520_open_discussion_or_q_a_session_88c93ed7');
+    },
     icon: <MessageSquare className="h-4 w-4" />,
   },
   {
     value: 'speech',
-    label: translateText('generated.inline.0521_speech_d00d8594'),
-    description: translateText('generated.inline.0522_presentation_or_address_1a285ed2'),
+    get label() {
+      return translateText('generated.inline.0521_speech_d00d8594');
+    },
+    get description() {
+      return translateText('generated.inline.0522_presentation_or_address_1a285ed2');
+    },
     icon: <Mic className="h-4 w-4" />,
   },
   {
     value: 'election',
-    label: translateText('generated.inline.0523_election_217da2dc'),
-    description: translateText('generated.inline.0524_vote_for_roles_or_candidates_58f7c048'),
+    get label() {
+      return translateText('generated.inline.0523_election_217da2dc');
+    },
+    get description() {
+      return translateText('generated.inline.0524_vote_for_roles_or_candidates_58f7c048');
+    },
     icon: <Users className="h-4 w-4" />,
   },
   {
     value: 'vote',
-    label: translateText('generated.inline.0498_vote_64f87291'),
-    description: translateText('generated.inline.0525_vote_on_a_proposal_or_amendment_af19c393'),
+    get label() {
+      return translateText('generated.inline.0498_vote_64f87291');
+    },
+    get description() {
+      return translateText('generated.inline.0525_vote_on_a_proposal_or_amendment_af19c393');
+    },
     icon: <Vote className="h-4 w-4" />,
   },
   {
     value: 'accreditation',
-    label: translateText('generated.inline.0526_accreditation_f89dc2b3'),
-    description: translateText('generated.inline.0527_confirm_attendance_of_participants_311c6fe4'),
+    get label() {
+      return translateText('generated.inline.0526_accreditation_f89dc2b3');
+    },
+    get description() {
+      return translateText('generated.inline.0527_confirm_attendance_of_participants_311c6fe4');
+    },
     icon: <ShieldCheck className="h-4 w-4" />,
   },
 ];
@@ -55,18 +77,14 @@ interface TypeSelectorProps {
   showTooltip?: boolean;
 }
 
-export function TypeSelector({
-  value,
-  onChange,
-  label = 'Type',
-  showTooltip = true,
-}: TypeSelectorProps) {
+export function TypeSelector({ value, onChange, label, showTooltip = true }: TypeSelectorProps) {
+  useLanguageStore(state => state.language);
   const selectedOption = typeOptions.find(opt => opt.value === value);
 
   return (
     <div className="space-y-3">
       <div className="flex items-center gap-2">
-        <Label>{label}</Label>
+        <Label>{label ?? translateText('generated.inline.0168_type_3deb7456')}</Label>
         {showTooltip && (
           <Tooltip>
             <TooltipTrigger asChild>

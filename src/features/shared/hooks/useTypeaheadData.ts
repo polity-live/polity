@@ -160,7 +160,9 @@ export function useTypeaheadData({ entityTypes }: UseTypeaheadDataOptions) {
           id: group.id,
           entityType: 'group',
           label: group.name || t('common.entities.group'),
-          secondaryLabel: group.visibility || undefined,
+          secondaryLabel: group.visibility
+            ? t(`common.visibility.${group.visibility}`, group.visibility)
+            : undefined,
           description: getPreview(group.description),
           avatar: group.image_url,
           hashtags: extractHashtagTags(

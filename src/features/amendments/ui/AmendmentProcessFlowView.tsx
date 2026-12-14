@@ -977,7 +977,7 @@ export function AmendmentProcessFlowView({
             }
           }}
         >
-          <ScrollableDialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl">
+          <ScrollableDialogContent className="sm:max-w-3xl">
             <DialogHeader>
               <DialogTitle>
                 {t('features.amendments.process.editBranchEventsTitle', 'Edit branch events')}
@@ -1157,7 +1157,7 @@ export function AmendmentProcessFlowView({
                 event.preventDefault();
               }
             }}
-            className="flex h-screen w-screen max-w-none flex-col overflow-hidden rounded-none border-0 p-0 sm:h-screen sm:max-w-none"
+            className="flex h-dvh max-h-dvh w-screen max-w-none flex-col rounded-none border-0 p-0"
           >
             {!processSubmissionActive ? (
               <>

@@ -92,60 +92,92 @@ export const EDITING_MODE_METADATA: Record<
   }
 > = {
   edit: {
-    label: translateText('generated.inline.0740_bearbeiten_104f3bfd'),
-    description: translateText(
-      'generated.inline.0741_alle_collaborators_k_nnen_direkt_bearbeiten_84c06ce2'
-    ),
+    get label() {
+      return translateText('generated.inline.0740_bearbeiten_104f3bfd');
+    },
+    get description() {
+      return translateText(
+        'generated.inline.0741_alle_collaborators_k_nnen_direkt_bearbeiten_84c06ce2'
+      );
+    },
     color: 'bg-blue-500',
     icon: 'Edit',
   },
   view: {
-    label: translateText('generated.inline.0742_ansicht_5c388792'),
-    description: translateText('generated.inline.0743_nur_lesen_modus_054b6937'),
+    get label() {
+      return translateText('generated.inline.0742_ansicht_5c388792');
+    },
+    get description() {
+      return translateText('generated.inline.0743_nur_lesen_modus_054b6937');
+    },
     color: 'bg-gray-500',
     icon: 'Eye',
   },
   suggest_internal: {
-    label: translateText('generated.inline.0744_vorschl_ge_intern_cb3e8f05'),
-    description: translateText(
-      'generated.inline.0745_collaborators_k_nnen_vorschl_ge_einreichen_7f0ea119'
-    ),
+    get label() {
+      return translateText('generated.inline.0744_vorschl_ge_intern_cb3e8f05');
+    },
+    get description() {
+      return translateText(
+        'generated.inline.0745_collaborators_k_nnen_vorschl_ge_einreichen_7f0ea119'
+      );
+    },
     color: 'bg-purple-500',
     icon: 'MessageSquare',
   },
   suggest_event: {
-    label: translateText('generated.inline.0746_event_vorschl_ge_687919fd'),
-    description: translateText(
-      'generated.inline.0747_event_teilnehmer_k_nnen_vorschl_ge_einreichen_b811936d'
-    ),
+    get label() {
+      return translateText('generated.inline.0746_event_vorschl_ge_687919fd');
+    },
+    get description() {
+      return translateText(
+        'generated.inline.0747_event_teilnehmer_k_nnen_vorschl_ge_einreichen_b811936d'
+      );
+    },
     color: 'bg-teal-500',
     icon: 'Calendar',
   },
   vote_internal: {
-    label: translateText('generated.inline.0748_interne_abstimmung_a0face84'),
-    description: translateText(
-      'generated.inline.0749_abstimmung_unter_collaborators_zeitbasiert_41f561b1'
-    ),
+    get label() {
+      return translateText('generated.inline.0748_interne_abstimmung_a0face84');
+    },
+    get description() {
+      return translateText(
+        'generated.inline.0749_abstimmung_unter_collaborators_zeitbasiert_41f561b1'
+      );
+    },
     color: 'bg-orange-500',
     icon: 'Vote',
   },
   event_final_closing_vote: {
-    label: translateText('generated.inline.0750_event_abstimmung_96225579'),
-    description: translateText(
-      'generated.inline.0751_event_stimmt_sequentiell_ber_nderungen_ab_d1aa6df6'
-    ),
+    get label() {
+      return translateText('generated.inline.0750_event_abstimmung_96225579');
+    },
+    get description() {
+      return translateText(
+        'generated.inline.0751_event_stimmt_sequentiell_ber_nderungen_ab_d1aa6df6'
+      );
+    },
     color: 'bg-red-500',
     icon: 'Gavel',
   },
   passed: {
-    label: translateText('generated.inline.0752_angenommen_187cf380'),
-    description: translateText('generated.inline.0753_amendment_wurde_angenommen_ee1c7af2'),
+    get label() {
+      return translateText('generated.inline.0752_angenommen_187cf380');
+    },
+    get description() {
+      return translateText('generated.inline.0753_amendment_wurde_angenommen_ee1c7af2');
+    },
     color: 'bg-[var(--badge-success-fg)]',
     icon: 'CheckCircle',
   },
   rejected: {
-    label: translateText('generated.inline.0754_abgelehnt_110d6fe7'),
-    description: translateText('generated.inline.0755_amendment_wurde_abgelehnt_6d6cc595'),
+    get label() {
+      return translateText('generated.inline.0754_abgelehnt_110d6fe7');
+    },
+    get description() {
+      return translateText('generated.inline.0755_amendment_wurde_abgelehnt_6d6cc595');
+    },
     color: 'bg-[var(--badge-danger-fg)]',
     icon: 'XCircle',
   },

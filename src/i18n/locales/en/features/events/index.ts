@@ -160,6 +160,8 @@ export const eventsTranslations = {
     notStarted: 'Not started',
     notCompleted: 'Not completed',
     timeline: 'Agenda timeline',
+    editAgendaItemTitle: 'Edit agenda item',
+    editAgendaItemDescription: 'Update the title, description, and duration.',
     editItemDescriptionPlaceholder: 'Add context for this agenda item...',
     // Speaker section
     currentSpeaker: 'Current Speaker',
@@ -362,6 +364,16 @@ export const eventsTranslations = {
     },
   },
   participants: {
+    groupInvitation: {
+      title: 'Invite group members',
+      group: 'Group to invite',
+      placeholder: 'Select a group',
+      description:
+        'Invite active members of the selected group. Existing invitations, requests and participations stay in place.',
+      submit: 'Send invitations',
+      success: 'Group invitations processed.',
+      error: 'Could not invite group members. Please try again.',
+    },
     title: 'Participants',
     manageParticipants: 'Manage Participants',
     event: 'Event',

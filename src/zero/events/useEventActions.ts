@@ -6,7 +6,7 @@ import {
   translate as translateText,
 } from '@/features/shared/hooks/use-translation';
 import { mutators } from '../mutators';
-import { onServerError } from '../mutate-with-server-check';
+import { onServerError, serverConfirmed } from '../mutate-with-server-check';
 import {
   trackCreationUnlessSilent,
   type CreationMutationOptions,
@@ -136,6 +136,20 @@ export function useEventActions() {
       const result = zero.mutate(mutators.events.inviteParticipant(args));
       trackCreationUnlessSilent(result, 'invitation', options, args.id);
       return result;
+    },
+    [zero, t]
+  );
+
+  const inviteGroupMembers = useCallback(
+    async (args: Parameters<typeof mutators.events.inviteGroupMembers>[0]) => {
+      try {
+        await serverConfirmed(zero.mutate(mutators.events.inviteGroupMembers(args)));
+        toast.success(t('features.events.participants.groupInvitation.success'));
+        return true;
+      } catch {
+        toast.error(t('features.events.participants.groupInvitation.error'));
+        return false;
+      }
     },
     [zero, t]
   );
@@ -273,6 +287,7 @@ export function useEventActions() {
     // Participation
     joinEvent,
     inviteParticipant,
+    inviteGroupMembers,
     leaveEvent,
     updateParticipant,
     addParticipantRole,

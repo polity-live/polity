@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 import { useAuth } from '@/providers/auth-provider';
 import { useAgendaTimingState } from '@/zero/agendas/useAgendaState';
+import { getValidTimestamp } from '@/zero/agendas/agenda-times';
 import { useAgendaActions } from '@/zero/agendas/useAgendaActions';
 import { useElectionState } from '@/zero/elections/useElectionState';
 import { useElectionActions } from '@/zero/elections/useElectionActions';
@@ -74,9 +75,10 @@ export function useEventAgendaItem(eventId: string, agendaItemId: string) {
     voteLoading ||
     agendaLoading ||
     forwardingContext.isLoading;
-  const estimatedStartTime = calculatedAgendaItem?.calculated_start_time
-    ? new Date(calculatedAgendaItem.calculated_start_time)
-    : undefined;
+  const calculatedStartTime = getValidTimestamp(calculatedAgendaItem?.calculated_start_time);
+  const calculatedEndTime = getValidTimestamp(calculatedAgendaItem?.calculated_end_time);
+  const estimatedStartTime = calculatedStartTime ? new Date(calculatedStartTime) : undefined;
+  const estimatedEndTime = calculatedEndTime ? new Date(calculatedEndTime) : undefined;
 
   // Handle election vote — cast participation + candidate selection(s)
   const handleElectionVote = async (candidateIds: string[]) => {
@@ -221,6 +223,7 @@ export function useEventAgendaItem(eventId: string, agendaItemId: string) {
     userElector,
     userVoter,
     estimatedStartTime,
+    estimatedEndTime,
     forwardingContext,
     handleElectionVote,
     handleAmendmentVote,

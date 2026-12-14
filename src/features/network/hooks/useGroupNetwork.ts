@@ -60,7 +60,7 @@ function getRelationshipMemoKey(relationship: NormalizedGroupRelationship) {
   ].join('::');
 }
 
-export function useGroupNetwork(groupId: string) {
+export function useGroupNetwork(groupId: string, { includeAllConnections = false } = {}) {
   const [showIndirect, setShowIndirect] = useState(false);
   const [selectedRights, setSelectedRights] = useState<Set<string>>(new Set(RIGHT_TYPES));
   const { group, isLoading: isGroupLoading } = useGroupState({ groupId });
@@ -71,7 +71,7 @@ export function useGroupNetwork(groupId: string) {
     groupConnectionRequestsLoading,
     allConnections,
     allConnectionsLoading,
-  } = useGroupConnectionState({ groupId, includeAll: showIndirect });
+  } = useGroupConnectionState({ groupId, includeAll: includeAllConnections || showIndirect });
 
   const activeRelationshipsSource = allConnections.length > 0 ? allConnections : groupConnections;
 

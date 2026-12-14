@@ -88,7 +88,7 @@ describe('RolesPermissionsTable view/controller branches', () => {
     fireEvent.dragOver(headers[1]);
     fireEvent.drop(headers[1]);
     fireEvent.dragEnd(headers[0]);
-    expect(document.body.textContent).toContain('Role');
+    expect(document.body.textContent).toContain('components.membershipTables.roleFallback');
 
     rerender(<RolesPermissionsTableView {...base({ roles, actionRightSections: sections })} />);
     expect(container.querySelector('[draggable="true"]')).toBeNull();

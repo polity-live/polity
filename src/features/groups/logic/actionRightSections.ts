@@ -17,8 +17,12 @@ export interface ActionRightSection {
 const ACTION_RIGHT_SECTION_DEFINITIONS = [
   {
     id: 'operations',
-    title: translateText('generated.inline.0137_operations_a1fdaa6b'),
-    description: translateText('generated.inline.0138_documents_links_payments_and_todos_29ac0bfa'),
+    get title() {
+      return translateText('generated.inline.0137_operations_a1fdaa6b');
+    },
+    get description() {
+      return translateText('generated.inline.0138_documents_links_payments_and_todos_29ac0bfa');
+    },
     resources: [
       'groupDatasets',
       'groupDocuments',
@@ -30,10 +34,14 @@ const ACTION_RIGHT_SECTION_DEFINITIONS = [
   },
   {
     id: 'group-management',
-    title: translateText('generated.inline.0139_group_management_0c4c01a0'),
-    description: translateText(
-      'generated.inline.0140_members_roles_relationships_messages_notifica_749cf2d7'
-    ),
+    get title() {
+      return translateText('generated.inline.0139_group_management_0c4c01a0');
+    },
+    get description() {
+      return translateText(
+        'generated.inline.0140_members_roles_relationships_messages_notifica_749cf2d7'
+      );
+    },
     resources: [
       'groupMemberships',
       'groupNotifications',
@@ -47,18 +55,26 @@ const ACTION_RIGHT_SECTION_DEFINITIONS = [
   },
   {
     id: 'event-agenda',
-    title: translateText('generated.inline.0141_event_agenda_527e2d32'),
-    description: translateText(
-      'generated.inline.0142_events_elections_speakers_voting_and_agenda_i_3438ebec'
-    ),
+    get title() {
+      return translateText('generated.inline.0141_event_agenda_527e2d32');
+    },
+    get description() {
+      return translateText(
+        'generated.inline.0142_events_elections_speakers_voting_and_agenda_i_3438ebec'
+      );
+    },
     resources: ['agendaItems', 'events', 'elections'],
   },
   {
     id: 'content-moderation',
-    title: translateText('generated.inline.0143_content_moderation_a3ccd2c9'),
-    description: translateText(
-      'generated.inline.0144_amendments_blogs_and_comment_moderation_8ffddcf4'
-    ),
+    get title() {
+      return translateText('generated.inline.0143_content_moderation_a3ccd2c9');
+    },
+    get description() {
+      return translateText(
+        'generated.inline.0144_amendments_blogs_and_comment_moderation_8ffddcf4'
+      );
+    },
     resources: ['amendments', 'blogs', 'comments'],
   },
 ] as const;

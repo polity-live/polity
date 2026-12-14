@@ -1,3 +1,6 @@
+import { TableText } from '@/features/shared/ui/data-table/TableText';
+import { useLanguageStore } from '@/features/shared/global-state/language.store';
+import { localizeRoleCopy } from '@/features/roles/logic/localizeRoleCopy';
 import { Link } from '@tanstack/react-router';
 import type { CSSProperties } from 'react';
 import { ArrowUpDown, Eye, Trash2 } from 'lucide-react';
@@ -61,6 +64,7 @@ export function MembershipsByRoleTables<
   TParticipation extends ParticipationLike,
 >({
   roles,
+  entityType = 'group',
   members,
   onOpenRightsDialog,
   onRemoveRole,
@@ -83,6 +87,8 @@ export function MembershipsByRoleTables<
   getVirtualSource,
 }: MembershipsByRoleTablesProps<TRole, TParticipation>) {
   const { t } = useTranslation();
+  const language = useLanguageStore(state => state.language);
+  const roleScope = entityType === 'user' ? 'group' : entityType;
   const directWithoutPathLabel = t('features.groups.memberships.composition.directWithoutPath');
   const roleFallbackLabel = t('components.membershipTables.roleFallback');
   const resolvedMemberDescriptionFallback =
@@ -129,8 +135,9 @@ export function MembershipsByRoleTables<
   const roleSections = roles.map(role => ({
     kind: 'role' as const,
     id: role.id,
-    title: role.name || roleFallbackLabel,
-    description: role.description || resolvedMemberDescriptionFallback,
+    title: localizeRoleCopy(roleScope, role, language).name || roleFallbackLabel,
+    description:
+      localizeRoleCopy(roleScope, role, language).description || resolvedMemberDescriptionFallback,
     role,
     members: members.filter(membership =>
       getMembershipDisplayRoles(membership).some(membershipRole => membershipRole.id === role.id)
@@ -170,7 +177,7 @@ export function MembershipsByRoleTables<
     return (
       <EntityBadge asChild tone="info" className="hover:opacity-90">
         <Link to="/group/$id" params={{ id: group.id }}>
-          {label}
+          <TableText>{label}</TableText>
         </Link>
       </EntityBadge>
     );
@@ -191,7 +198,7 @@ export function MembershipsByRoleTables<
           return (
             <EntityBadge key={group.id} asChild tone="info" className="hover:opacity-90">
               <Link to="/group/$id" params={{ id: group.id }}>
-                {label}
+                <TableText>{label}</TableText>
               </Link>
             </EntityBadge>
           );
@@ -256,7 +263,9 @@ export function MembershipsByRoleTables<
                       <RoleTag
                         key={otherRole.id}
                         roleId={otherRole.id}
-                        roleName={otherRole.name || roleFallbackLabel}
+                        roleName={
+                          localizeRoleCopy(roleScope, otherRole, language).name || roleFallbackLabel
+                        }
                       />
                     ))
                   ) : section.kind === 'no-role' ? (
@@ -288,6 +297,7 @@ export function MembershipsByRoleTables<
             id: 'actions',
             header: actionsColumnLabel,
             meta: {
+              pinToEnd: true,
               headerClassName: 'text-right',
               cellClassName: 'text-right',
             },
@@ -350,10 +360,12 @@ export function MembershipsByRoleTables<
             style={{ '--civic-load-index': Math.min(sectionIndex, 11) } as CSSProperties}
           >
             <div className="flex flex-wrap items-start justify-between gap-3 px-3 sm:px-4">
-              <div className="space-y-1.5">
+              <div className="min-w-0 space-y-1.5">
                 <h2 className="flex items-center gap-2 text-base leading-none font-semibold">
                   {section.kind === 'role' && section.role ? (
-                    <RoleTag roleId={section.role.id} roleName={section.title} />
+                    <RoleTag roleId={section.role.id} roleName={section.title}>
+                      <TableText>{section.title}</TableText>
+                    </RoleTag>
                   ) : (
                     <span>{section.title}</span>
                   )}
@@ -366,7 +378,9 @@ export function MembershipsByRoleTables<
                     tone={countTone}
                   />
                 </h2>
-                <p className="text-muted-foreground text-sm">{section.description}</p>
+                <TableText className="text-muted-foreground max-w-none text-sm">
+                  {section.description}
+                </TableText>
               </div>
               {section.kind === 'role' && section.role ? (
                 <div className="flex flex-wrap gap-2">

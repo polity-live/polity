@@ -265,8 +265,8 @@ export function AgendaContextTabs({
 
 export const agendaDialogContentClassName = {
   standard:
-    '!z-[140] gap-0 overflow-hidden rounded-xl p-0 sm:max-w-xl [&_[data-slot=dialog-header]]:px-5 [&_[data-slot=dialog-header]]:py-4 [&_[data-slot=dialog-footer]]:px-5 [&_[data-slot=dialog-footer]]:py-4',
-  wide: '!z-[140] gap-0 overflow-hidden rounded-xl p-0 sm:max-w-3xl [&_[data-slot=dialog-header]]:px-5 [&_[data-slot=dialog-header]]:py-4 [&_[data-slot=dialog-footer]]:px-5 [&_[data-slot=dialog-footer]]:py-4',
+    '!z-[140] gap-0 rounded-xl p-0 sm:max-w-xl [&_[data-slot=dialog-header]]:px-5 [&_[data-slot=dialog-header]]:py-4 [&_[data-slot=dialog-footer]]:px-5 [&_[data-slot=dialog-footer]]:py-4',
+  wide: '!z-[140] gap-0 rounded-xl p-0 sm:max-w-3xl [&_[data-slot=dialog-header]]:px-5 [&_[data-slot=dialog-header]]:py-4 [&_[data-slot=dialog-footer]]:px-5 [&_[data-slot=dialog-footer]]:py-4',
   fullscreen:
     'bg-background !fixed !inset-0 !z-[100] flex h-dvh !h-[100dvh] max-h-none !max-h-[100dvh] w-screen !w-[100dvw] max-w-none !max-w-[100dvw] !translate-x-0 !translate-y-0 flex-col gap-0 !overflow-hidden rounded-none !rounded-none border-0 !border-0 p-0 !p-0 shadow-none',
 } as const;

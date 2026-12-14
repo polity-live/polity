@@ -41,7 +41,10 @@ vi.mock('@/zero/network/useWorkflowState', () => ({
   useWorkflowState: () => ({ allWorkflows: model.workflows }),
 }));
 
-vi.mock('@/features/amendments/logic/amendmentPathHelpers', () => ({
+vi.mock('@/features/amendments/logic/amendmentPathHelpers', async importOriginal => ({
+  applySelectedTargetEventToPath: (
+    await importOriginal<typeof import('@/features/amendments/logic/amendmentPathHelpers')>()
+  ).applySelectedTargetEventToPath,
   getActiveUserGroupIds: () => model.activeGroupIds,
   getReachableTargetGroupsFromSource: () => model.reachableGroups,
   getReachableWorkflowsFromSource: () => model.reachableWorkflows,
@@ -268,6 +271,80 @@ describe('TargetGroupEventSelector A04 controller branches', () => {
     await act(async () => latestProps().handleSourceGroupSelection(null));
     expect(callbacks.onSourceGroupSelectionChange).toHaveBeenCalledWith(null);
     expect(callbacks.onGroupSelectionChange).toHaveBeenCalledWith(null);
+  });
+
+  it('previews the mode switch after assigning the first event and checks the selected target deadline', async () => {
+    const onSelect = vi.fn();
+    const firstEvent = event('event-a', 'a', { start_date: Date.now() + 60_000 });
+    const targetEvent = event('event-b', 'b', { start_date: Date.now() + 120_000 });
+    model.events = [firstEvent, targetEvent];
+    model.eligibleEvents = model.events;
+    const props = {
+      userId: 'user',
+      onSelect,
+      allowGroupWithoutEvent: true,
+      layoutScope: 'create-amendment',
+    };
+    const { rerender } = render(<TargetGroupEventSelector {...props} />);
+
+    await act(async () => latestProps().handleSourceGroupSelection({ id: 'a' }));
+    await act(async () => latestProps().onTargetGroupChange({ id: 'b' }));
+    await waitFor(() => expect(latestProps().pathWithEvents).toHaveLength(2));
+
+    await act(async () => latestProps().onTargetEventChange({ id: targetEvent.id }));
+    expect(onSelect).toHaveBeenLastCalledWith(
+      expect.objectContaining({ eventId: targetEvent.id, willEnterEventSuggestionsOnCreate: false })
+    );
+
+    await act(async () => latestProps().onPathSegmentEventChange('a', { id: firstEvent.id }));
+    expect(onSelect).toHaveBeenLastCalledWith(
+      expect.objectContaining({ eventId: targetEvent.id, willEnterEventSuggestionsOnCreate: true })
+    );
+
+    model.events = [firstEvent, { ...targetEvent, amendment_deadline: Date.now() - 1 }];
+    rerender(<TargetGroupEventSelector {...props} />);
+    await waitFor(() =>
+      expect(onSelect).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          eventId: targetEvent.id,
+          willEnterEventSuggestionsOnCreate: false,
+        })
+      )
+    );
+  });
+
+  it('keeps the mode switch preview off when the first event is for a merge step', async () => {
+    const onSelect = vi.fn();
+    const mergeEvent = event('event-a', 'a');
+    model.events = [mergeEvent];
+    model.eligibleEvents = model.events;
+    model.hierarchyPath = [
+      segment('a', 'a', { eventId: mergeEvent.id, stepKind: 'merge_vote' }),
+      segment('b', 'b'),
+    ];
+
+    render(
+      <TargetGroupEventSelector
+        userId="user"
+        onSelect={onSelect}
+        selectedSourceGroupId="a"
+        selectedGroupId="b"
+        allowGroupWithoutEvent
+        layoutScope="create-amendment"
+      />
+    );
+
+    await waitFor(() =>
+      expect(onSelect).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          pathWithEvents: [
+            expect.objectContaining({ eventId: mergeEvent.id, stepKind: 'merge_vote' }),
+            expect.objectContaining({ groupId: 'b' }),
+          ],
+          willEnterEventSuggestionsOnCreate: false,
+        })
+      )
+    );
   });
 
   it('covers fixed workflow, invalid workflow, workflow target, and path validation branches', async () => {

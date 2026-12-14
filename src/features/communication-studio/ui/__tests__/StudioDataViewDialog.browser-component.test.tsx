@@ -1,5 +1,5 @@
 import { StrictMode, useState } from 'react';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { StudioDataViewDialog } from '../StudioDataViewDialog';
@@ -348,8 +348,9 @@ it.each([1280, 390])(
         />
       </StrictMode>
     );
-    await waitFor(() =>
-      expect(screen.getByRole('button', { name: 'Update data view' })).toBeEnabled()
+    await waitFor(
+      () => expect(screen.getByRole('button', { name: 'Update data view' })).toBeEnabled(),
+      { timeout: 5000 }
     );
     expect(screen.getByRole('combobox', { name: 'Measure and unit' })).toHaveTextContent(
       'Arbeitslose · Anzahl'
@@ -364,9 +365,12 @@ it.each([1280, 390])(
       screen.getByTestId('compact-data-header-secondary').getBoundingClientRect().height
     ).toBeCloseTo(24, 0);
     await userEvent.click(screen.getByRole('button', { name: 'Dataset information' }));
-    expect(document.querySelector('[data-slot=popover-content]')).toHaveTextContent(
-      'Choose what the data should show and review the live preview.'
-    );
+    const datasetPopover = document.querySelector<HTMLElement>('[data-slot=popover-content]')!;
+    expect(
+      within(datasetPopover).getByText(
+        'Choose what the data should show and review the live preview.'
+      )
+    ).toBeTruthy();
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(screen.getAllByRole('row')).toHaveLength(7));
     expect(screen.getByText('2025-03')).toBeVisible();

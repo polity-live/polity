@@ -10,28 +10,19 @@ const mocks = vi.hoisted(() => ({
   navigate: vi.fn(),
   setSelectedDate: vi.fn(),
   useCalendarData: vi.fn(),
-  initialView: vi.fn(),
 }));
 
 vi.mock('../useCalendarData', () => ({
   useCalendarData: mocks.useCalendarData,
 }));
-vi.mock('@/features/events/hooks/useCalendarView', () => ({
-  useCalendarView: (view: string) => {
-    mocks.initialView(view);
-    return {
-      viewMode: 'week',
-      setViewMode: vi.fn(),
-      selectedDate: new Date(0),
-      setSelectedDate: mocks.setSelectedDate,
-      currentViewTitle: 'Week',
-      goToPrevious: vi.fn(),
-      goToNext: vi.fn(),
-      goToToday: vi.fn(),
-      filterEventsForRange: (events: unknown[]) => events,
-    };
-  },
-}));
+vi.mock('@/features/events/hooks/useCalendarView', async importOriginal => {
+  const actual = await importOriginal<typeof import('@/features/events/hooks/useCalendarView')>();
+  const useCalendarView: typeof actual.useCalendarView = initialView => ({
+    ...actual.useCalendarView(initialView),
+    setSelectedDate: mocks.setSelectedDate,
+  });
+  return { ...actual, useCalendarView };
+});
 vi.mock('@/features/events/hooks/useCalendarEventFilter', () => ({
   useCalendarEventFilter: (events: unknown[]) => ({
     filteredBySearch: events,
@@ -52,8 +43,8 @@ import { useCalendarPage } from '../useCalendarPage';
 
 describe('useCalendarPage tutorial alignment', () => {
   it('opens the personal calendar in list view by default', () => {
-    renderHook(() => useCalendarPage());
-    expect(mocks.initialView).toHaveBeenCalledWith('list');
+    const { result } = renderHook(() => useCalendarPage());
+    expect(result.current.viewMode).toBe('list');
   });
   beforeEach(() => {
     vi.clearAllMocks();

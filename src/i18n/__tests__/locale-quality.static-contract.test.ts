@@ -8,6 +8,7 @@ import { agendasTranslations as deAgendas } from '@/i18n/locales/de/features/age
 import { groupsTranslations as deGroups } from '@/i18n/locales/de/features/groups';
 import { agendasTranslations as enAgendas } from '@/i18n/locales/en/features/agendas';
 import { groupsTranslations as enGroups } from '@/i18n/locales/en/features/groups';
+import { NOTIFICATION_COPY_KEYS } from '@/features/notifications/logic/notification-copy-keys';
 
 const skippedReferenceDirectories = new Set([
   '__tests__',
@@ -41,6 +42,31 @@ describe('runtime locale quality', () => {
     expect([...flatten(deTranslation).keys()].sort()).toEqual(
       [...flatten(enTranslation).keys()].sort()
     );
+  });
+
+  it('keeps interpolation variables compatible in German and English', () => {
+    const english = flatten(enTranslation);
+    const placeholders = (value: string) =>
+      [
+        ...new Set(Array.from(value.matchAll(/\{\{\s*([^},\s]+)[^}]*\}\}/g), match => match[1])),
+      ].sort();
+    const mismatches = [...flatten(deTranslation)].flatMap(([key, german]) => {
+      const other = english.get(key);
+      return other === undefined || placeholders(german).join(',') === placeholders(other).join(',')
+        ? []
+        : [key];
+    });
+    expect(mismatches).toEqual([]);
+  });
+
+  it('resolves every typed notification template in both languages', () => {
+    const english = flatten(enTranslation);
+    const german = flatten(deTranslation);
+    for (const { titleKeys, messageKeys } of Object.values(NOTIFICATION_COPY_KEYS)) {
+      for (const key of [...titleKeys, ...messageKeys]) {
+        expect(english.has(key) && german.has(key), key).toBe(true);
+      }
+    }
   });
 
   it('defines every generated inline key referenced by application source', () => {

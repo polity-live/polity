@@ -1,3 +1,5 @@
+import { useLanguageStore } from '@/features/shared/global-state/language.store';
+import { localizeRoleCopy, type RoleCopyScope } from '@/features/roles/logic/localizeRoleCopy';
 /**
  * Roles Permissions Table Component
  *
@@ -20,6 +22,7 @@ import { RoleTag } from './RoleTag';
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
 import { TooltipHint } from '@/features/shared/ui/ui/tooltip';
 export interface RolesPermissionsTableViewProps {
+  roleScope?: RoleCopyScope;
   roles: any[];
   onTogglePermission: any;
   onReorderRoles: any;
@@ -44,6 +47,7 @@ export interface RolesPermissionsTableViewProps {
 
 export function RolesPermissionsTableView({
   roles,
+  roleScope = 'group',
   onTogglePermission,
   onReorderRoles,
   title,
@@ -60,6 +64,7 @@ export function RolesPermissionsTableView({
   handleDragEnd,
   addRoleButton,
 }: RolesPermissionsTableViewProps) {
+  const language = useLanguageStore(state => state.language);
   return (
     <section className="space-y-3">
       <div className="space-y-1.5 px-3 sm:px-4">
@@ -116,7 +121,13 @@ export function RolesPermissionsTableView({
                               {onReorderRoles ? (
                                 <GripVertical className="text-muted-foreground h-3 w-3" />
                               ) : null}
-                              <RoleTag roleId={role.id} roleName={role.name || 'Role'} />
+                              <RoleTag
+                                roleId={role.id}
+                                roleName={
+                                  localizeRoleCopy(roleScope, role, language).name ||
+                                  translateText('components.membershipTables.roleFallback')
+                                }
+                              />
                             </div>
                             <span className="text-muted-foreground text-xs font-normal">
                               {role.assignment_mode === 'elected'

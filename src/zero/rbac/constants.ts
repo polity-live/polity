@@ -6,7 +6,11 @@
  */
 
 import type { ActionType, ResourceType } from './types';
-import { translate as translateText } from '@/features/shared/hooks/use-translation';
+import { DEFAULT_ROLE_DESCRIPTION_KEYS } from './default-role-copy';
+import {
+  translate as translateText,
+  translateWithLanguage,
+} from '@/features/shared/hooks/use-translation';
 
 /**
  * Permission inheritance: defines which actions imply other actions.
@@ -39,7 +43,9 @@ export const VIEW_IMPLYING_ACTIONS = [
 export const DEFAULT_GROUP_ROLES = [
   {
     name: 'Admin',
-    description: translateText('generated.inline.0685_full_group_control_d3256bf2'),
+    get description() {
+      return translateWithLanguage('en', DEFAULT_ROLE_DESCRIPTION_KEYS.group.Admin);
+    },
     default_request_role: false,
     default_invite_role: false,
     permissions: [
@@ -82,7 +88,9 @@ export const DEFAULT_GROUP_ROLES = [
   },
   {
     name: 'Moderator',
-    description: translateText('generated.inline.0686_content_moderation_6f456137'),
+    get description() {
+      return translateWithLanguage('en', DEFAULT_ROLE_DESCRIPTION_KEYS.group.Moderator);
+    },
     default_request_role: false,
     default_invite_role: false,
     permissions: [
@@ -95,7 +103,9 @@ export const DEFAULT_GROUP_ROLES = [
   },
   {
     name: 'Member',
-    description: translateText('generated.inline.0687_standard_member_access_8f885847'),
+    get description() {
+      return translateWithLanguage('en', DEFAULT_ROLE_DESCRIPTION_KEYS.group.Member);
+    },
     default_request_role: true,
     default_invite_role: true,
     permissions: [
@@ -116,7 +126,9 @@ export const DEFAULT_GROUP_ROLES = [
 export const DEFAULT_BLOG_ROLES = [
   {
     name: 'Owner',
-    description: translateText('generated.inline.0688_full_blog_control_3d088c6f'),
+    get description() {
+      return translateWithLanguage('en', DEFAULT_ROLE_DESCRIPTION_KEYS.blog.Owner);
+    },
     permissions: [
       { resource: 'blogs' as ResourceType, action: 'manage' as ActionType },
       { resource: 'blogBloggers' as ResourceType, action: 'manage' as ActionType },
@@ -126,7 +138,9 @@ export const DEFAULT_BLOG_ROLES = [
   },
   {
     name: 'Writer',
-    description: translateText('generated.inline.0689_can_write_and_edit_posts_db54dea6'),
+    get description() {
+      return translateWithLanguage('en', DEFAULT_ROLE_DESCRIPTION_KEYS.blog.Writer);
+    },
     permissions: [
       { resource: 'blogs' as ResourceType, action: 'view' as ActionType },
       { resource: 'blogs' as ResourceType, action: 'update' as ActionType },
@@ -143,57 +157,79 @@ export const AMENDMENT_ACTION_RIGHTS = [
   {
     resource: 'amendments' as ResourceType,
     action: 'manage' as ActionType,
-    label: translateText('generated.inline.0690_manage_amendment_7d54584e'),
+    get label() {
+      return translateText('generated.inline.0690_manage_amendment_7d54584e');
+    },
   },
   {
     resource: 'amendments' as ResourceType,
     action: 'view' as ActionType,
-    label: translateText('generated.inline.0691_view_amendment_42f008b5'),
+    get label() {
+      return translateText('generated.inline.0691_view_amendment_42f008b5');
+    },
   },
   {
     resource: 'amendments' as ResourceType,
     action: 'update' as ActionType,
-    label: translateText('generated.inline.0693_update_amendment_9b8d4830'),
+    get label() {
+      return translateText('generated.inline.0693_update_amendment_9b8d4830');
+    },
   },
   {
     resource: 'amendments' as ResourceType,
     action: 'delete' as ActionType,
-    label: translateText('generated.inline.0694_delete_amendment_82c674a0'),
+    get label() {
+      return translateText('generated.inline.0694_delete_amendment_82c674a0');
+    },
   },
   {
     resource: 'amendments' as ResourceType,
     action: 'vote' as ActionType,
-    label: translateText('generated.inline.0695_vote_on_amendment_fb12d164'),
+    get label() {
+      return translateText('generated.inline.0695_vote_on_amendment_fb12d164');
+    },
   },
   {
     resource: 'documents' as ResourceType,
     action: 'update' as ActionType,
-    label: translateText('generated.inline.0698_edit_document_d56ae084'),
+    get label() {
+      return translateText('generated.inline.0698_edit_document_d56ae084');
+    },
   },
   {
     resource: 'threads' as ResourceType,
     action: 'create' as ActionType,
-    label: translateText('generated.inline.0699_create_threads_e706fc17'),
+    get label() {
+      return translateText('generated.inline.0699_create_threads_e706fc17');
+    },
   },
   {
     resource: 'threads' as ResourceType,
     action: 'update' as ActionType,
-    label: translateText('generated.inline.0700_update_threads_aa8b062c'),
+    get label() {
+      return translateText('generated.inline.0700_update_threads_aa8b062c');
+    },
   },
   {
     resource: 'threads' as ResourceType,
     action: 'delete' as ActionType,
-    label: translateText('generated.inline.0701_delete_threads_dd7b0100'),
+    get label() {
+      return translateText('generated.inline.0701_delete_threads_dd7b0100');
+    },
   },
   {
     resource: 'notifications' as ResourceType,
     action: 'manageNotifications' as ActionType,
-    label: translateText('generated.inline.0040_manage_notifications_32133a0a'),
+    get label() {
+      return translateText('generated.inline.0040_manage_notifications_32133a0a');
+    },
   },
   {
     resource: 'notifications' as ResourceType,
     action: 'viewNotifications' as ActionType,
-    label: translateText('generated.inline.0039_view_notifications_26280ee0'),
+    get label() {
+      return translateText('generated.inline.0039_view_notifications_26280ee0');
+    },
   },
 ] as const;
 
@@ -203,12 +239,16 @@ export const AMENDMENT_ACTION_RIGHTS = [
 export const DEFAULT_AMENDMENT_ROLES = [
   {
     name: 'Author',
-    description: translateText('generated.inline.0705_full_amendment_control_1c7c4f92'),
+    get description() {
+      return translateWithLanguage('en', DEFAULT_ROLE_DESCRIPTION_KEYS.amendment.Author);
+    },
     permissions: AMENDMENT_ACTION_RIGHTS.map(({ resource, action }) => ({ resource, action })),
   },
   {
     name: 'Collaborator',
-    description: translateText('generated.inline.0706_can_edit_the_amendment_297b4425'),
+    get description() {
+      return translateWithLanguage('en', DEFAULT_ROLE_DESCRIPTION_KEYS.amendment.Collaborator);
+    },
     permissions: [
       { resource: 'amendments' as ResourceType, action: 'view' as ActionType },
       { resource: 'amendments' as ResourceType, action: 'update' as ActionType },
@@ -223,9 +263,9 @@ export const DEFAULT_AMENDMENT_ROLES = [
 export const DEFAULT_EVENT_ROLES = [
   {
     name: 'Organizer',
-    description: translateText(
-      'generated.inline.0707_event_organizer_with_full_permissions_36e8b4f3'
-    ),
+    get description() {
+      return translateWithLanguage('en', DEFAULT_ROLE_DESCRIPTION_KEYS.event.Organizer);
+    },
     default_request_role: false,
     default_invite_role: false,
     assignee_kind: 'member' as const,
@@ -256,9 +296,9 @@ export const DEFAULT_EVENT_ROLES = [
   },
   {
     name: 'Voter',
-    description: translateText(
-      'generated.inline.0708_event_participant_with_voting_rights_94966362'
-    ),
+    get description() {
+      return translateWithLanguage('en', DEFAULT_ROLE_DESCRIPTION_KEYS.event.Voter);
+    },
     default_request_role: false,
     default_invite_role: false,
     assignee_kind: 'member' as const,
@@ -274,7 +314,9 @@ export const DEFAULT_EVENT_ROLES = [
   },
   {
     name: 'Participant',
-    description: translateText('generated.inline.0709_regular_event_participant_2b5345a2'),
+    get description() {
+      return translateWithLanguage('en', DEFAULT_ROLE_DESCRIPTION_KEYS.event.Participant);
+    },
     default_request_role: true,
     default_invite_role: true,
     assignee_kind: 'member' as const,
@@ -293,9 +335,9 @@ export const DEFAULT_EVENT_ROLES = [
 
 export const DEFAULT_ASSEMBLY_EVENT_GUEST_ROLE = {
   name: 'Gast',
-  description: translateText(
-    'generated.inline.0710_guest_participant_for_assembly_events_31390391'
-  ),
+  get description() {
+    return translateWithLanguage('en', DEFAULT_ROLE_DESCRIPTION_KEYS.event.Gast);
+  },
   default_request_role: true,
   default_invite_role: true,
   assignee_kind: 'guest' as const,
@@ -318,174 +360,236 @@ export const GROUP_ACTION_RIGHTS = [
   {
     resource: 'agendaItems',
     action: 'manage',
-    label: translateText('generated.inline.0711_manage_agenda_items_3fd07330'),
+    get label() {
+      return translateText('generated.inline.0711_manage_agenda_items_3fd07330');
+    },
   },
   // amendments
   {
     resource: 'amendments',
     action: 'manage',
-    label: translateText('generated.inline.0712_manage_amendments_cba10b00'),
+    get label() {
+      return translateText('generated.inline.0712_manage_amendments_cba10b00');
+    },
   },
   {
     resource: 'amendments',
     action: 'create',
-    label: translateText('generated.inline.0692_create_amendment_69f55168'),
+    get label() {
+      return translateText('generated.inline.0692_create_amendment_69f55168');
+    },
   },
   // blogs
   {
     resource: 'blogs',
     action: 'manage',
-    label: translateText('generated.inline.0714_manage_blogs_037c6223'),
+    get label() {
+      return translateText('generated.inline.0714_manage_blogs_037c6223');
+    },
   },
   {
     resource: 'blogs',
     action: 'view',
-    label: translateText('generated.inline.0715_view_blogs_66e2af49'),
+    get label() {
+      return translateText('generated.inline.0715_view_blogs_66e2af49');
+    },
   },
   // elections
   {
     resource: 'elections',
     action: 'manage',
-    label: translateText('generated.inline.0717_manage_elections_5a389c45'),
+    get label() {
+      return translateText('generated.inline.0717_manage_elections_5a389c45');
+    },
   },
   // events
   {
     resource: 'events',
     action: 'manage',
-    label: translateText('generated.inline.0718_manage_events_90a2cf72'),
+    get label() {
+      return translateText('generated.inline.0718_manage_events_90a2cf72');
+    },
   },
   // groupDocuments
   {
     resource: 'groupDatasets',
     action: 'manage',
-    label: translateText('features.groups.datasets.manageDatasets', 'Manage datasets'),
+    get label() {
+      return translateText('features.groups.datasets.manageDatasets', 'Manage datasets');
+    },
   },
   {
     resource: 'groupDatasets',
     action: 'view',
-    label: translateText('features.groups.datasets.viewDatasets', 'View datasets'),
+    get label() {
+      return translateText('features.groups.datasets.viewDatasets', 'View datasets');
+    },
   },
   // groupDocuments
   {
     resource: 'groupDocuments',
     action: 'manage',
-    label: translateText('generated.inline.0721_manage_documents_6a3b8033'),
+    get label() {
+      return translateText('generated.inline.0721_manage_documents_6a3b8033');
+    },
   },
   {
     resource: 'groupDocuments',
     action: 'view',
-    label: translateText('generated.inline.0722_view_documents_f5f5d899'),
+    get label() {
+      return translateText('generated.inline.0722_view_documents_f5f5d899');
+    },
   },
   // groupLinks
   {
     resource: 'groupLinks',
     action: 'manage',
-    label: translateText('generated.inline.0723_manage_links_2f0a05cf'),
+    get label() {
+      return translateText('generated.inline.0723_manage_links_2f0a05cf');
+    },
   },
   {
     resource: 'groupLinks',
     action: 'view',
-    label: translateText('generated.inline.0724_view_links_104adf3c'),
+    get label() {
+      return translateText('generated.inline.0724_view_links_104adf3c');
+    },
   },
   // groupMemberships
   {
     resource: 'groupMemberships',
     action: 'manage',
-    label: translateText('generated.inline.0725_manage_members_0fa9d904'),
+    get label() {
+      return translateText('generated.inline.0725_manage_members_0fa9d904');
+    },
   },
   // groupNotifications
   {
     resource: 'groupNotifications',
     action: 'manageNotifications',
-    label: translateText('generated.inline.0040_manage_notifications_32133a0a'),
+    get label() {
+      return translateText('generated.inline.0040_manage_notifications_32133a0a');
+    },
   },
   {
     resource: 'groupNotifications',
     action: 'viewNotifications',
-    label: translateText('generated.inline.0039_view_notifications_26280ee0'),
+    get label() {
+      return translateText('generated.inline.0039_view_notifications_26280ee0');
+    },
   },
   // groupPayments
   {
     resource: 'groupPayments',
     action: 'manage',
-    label: translateText('generated.inline.0727_manage_payments_0ed16f23'),
+    get label() {
+      return translateText('generated.inline.0727_manage_payments_0ed16f23');
+    },
   },
   {
     resource: 'groupPayments',
     action: 'view',
-    label: translateText('generated.inline.0728_view_payments_5b9306d2'),
+    get label() {
+      return translateText('generated.inline.0728_view_payments_5b9306d2');
+    },
   },
   // groupRoles
   {
     resource: 'groupRoles',
     action: 'manage',
-    label: translateText('generated.inline.0729_manage_incumbents_c3778a3e'),
+    get label() {
+      return translateText('generated.inline.0729_manage_incumbents_c3778a3e');
+    },
   },
   // groupRelationships
   {
     resource: 'groupRelationships',
     action: 'manage',
-    label: translateText('generated.inline.0731_manage_group_relationships_5ad9c80c'),
+    get label() {
+      return translateText('generated.inline.0731_manage_group_relationships_5ad9c80c');
+    },
   },
   {
     resource: 'groupRelationships',
     action: 'view',
-    label: translateText('generated.inline.0732_view_group_relationships_45ef1eb8'),
+    get label() {
+      return translateText('generated.inline.0732_view_group_relationships_45ef1eb8');
+    },
   },
   // groupAccessRoles
   {
     resource: 'groupAccessRoles',
     action: 'manage',
-    label: translateText('generated.inline.0012_manage_roles_5f9b8531'),
+    get label() {
+      return translateText('generated.inline.0012_manage_roles_5f9b8531');
+    },
   },
   // groups
   {
     resource: 'groups',
     action: 'manage',
-    label: translateText('generated.inline.0734_manage_group_settings_baaa58bf'),
+    get label() {
+      return translateText('generated.inline.0734_manage_group_settings_baaa58bf');
+    },
   },
   {
     resource: 'groups',
     action: 'view',
-    label: translateText('generated.inline.0735_view_group_715a7e9b'),
+    get label() {
+      return translateText('generated.inline.0735_view_group_715a7e9b');
+    },
   },
   // groupThemes
   {
     resource: 'projects',
     action: 'manage',
-    label: translateText('features.studio.manageProjects', 'Manage group studio projects'),
+    get label() {
+      return translateText('features.studio.manageProjects', 'Manage group studio projects');
+    },
   },
   {
     resource: 'projects',
     action: 'view',
-    label: translateText('features.studio.viewProjects', 'View group studio projects'),
+    get label() {
+      return translateText('features.studio.viewProjects', 'View group studio projects');
+    },
   },
   {
     resource: 'groupThemes',
     action: 'manage',
-    label: translateText('features.groups.themes.manageThemes', 'Manage group themes'),
+    get label() {
+      return translateText('features.groups.themes.manageThemes', 'Manage group themes');
+    },
   },
   {
     resource: 'groupThemes',
     action: 'view',
-    label: translateText('features.groups.themes.viewThemes', 'View group themes'),
+    get label() {
+      return translateText('features.groups.themes.viewThemes', 'View group themes');
+    },
   },
   // groupTodos
   {
     resource: 'groupTodos',
     action: 'manage',
-    label: translateText('features.groups.actionRights.manageTodos'),
+    get label() {
+      return translateText('features.groups.actionRights.manageTodos');
+    },
   },
   {
     resource: 'groupTodos',
     action: 'view',
-    label: translateText('features.groups.actionRights.viewTodos'),
+    get label() {
+      return translateText('features.groups.actionRights.viewTodos');
+    },
   },
   // messages
   {
     resource: 'messages',
     action: 'manage',
-    label: translateText('generated.inline.0738_manage_messages_df85be10'),
+    get label() {
+      return translateText('generated.inline.0738_manage_messages_df85be10');
+    },
   },
 ] as const;
 
@@ -493,37 +597,51 @@ export const BLOG_ACTION_RIGHTS = [
   {
     resource: 'blogs',
     action: 'view',
-    label: translateText('generated.inline.0715_view_blogs_66e2af49'),
+    get label() {
+      return translateText('generated.inline.0715_view_blogs_66e2af49');
+    },
   },
   {
     resource: 'blogs',
     action: 'manage',
-    label: translateText('generated.inline.0714_manage_blogs_037c6223'),
+    get label() {
+      return translateText('generated.inline.0714_manage_blogs_037c6223');
+    },
   },
   {
     resource: 'blogs',
     action: 'update',
-    label: translateText('generated.inline.0036_update_blog_09ea894c'),
+    get label() {
+      return translateText('generated.inline.0036_update_blog_09ea894c');
+    },
   },
   {
     resource: 'blogs',
     action: 'delete',
-    label: translateText('generated.inline.0037_delete_blog_9c6feb0f'),
+    get label() {
+      return translateText('generated.inline.0037_delete_blog_9c6feb0f');
+    },
   },
   {
     resource: 'blogBloggers',
     action: 'manage',
-    label: translateText('generated.inline.0038_manage_bloggers_58827569'),
+    get label() {
+      return translateText('generated.inline.0038_manage_bloggers_58827569');
+    },
   },
   {
     resource: 'notifications',
     action: 'viewNotifications',
-    label: translateText('generated.inline.0039_view_notifications_26280ee0'),
+    get label() {
+      return translateText('generated.inline.0039_view_notifications_26280ee0');
+    },
   },
   {
     resource: 'notifications',
     action: 'manageNotifications',
-    label: translateText('generated.inline.0040_manage_notifications_32133a0a'),
+    get label() {
+      return translateText('generated.inline.0040_manage_notifications_32133a0a');
+    },
   },
 ] as const;
 
@@ -531,51 +649,71 @@ export const EVENT_ACTION_RIGHTS = [
   {
     resource: 'events',
     action: 'view',
-    label: translateText('generated.inline.0720_view_events_a77e6dec'),
+    get label() {
+      return translateText('generated.inline.0720_view_events_a77e6dec');
+    },
   },
   {
     resource: 'agendaItems',
     action: 'manage',
-    label: translateText('generated.inline.0711_manage_agenda_items_3fd07330'),
+    get label() {
+      return translateText('generated.inline.0711_manage_agenda_items_3fd07330');
+    },
   },
   {
     resource: 'elections',
     action: 'manage',
-    label: translateText('generated.inline.0717_manage_elections_5a389c45'),
+    get label() {
+      return translateText('generated.inline.0717_manage_elections_5a389c45');
+    },
   },
   {
     resource: 'events',
     action: 'manage',
-    label: translateText('generated.inline.0718_manage_events_90a2cf72'),
+    get label() {
+      return translateText('generated.inline.0718_manage_events_90a2cf72');
+    },
   },
   {
     resource: 'events',
     action: 'manage_participants',
-    label: translateText('generated.inline.0719_manage_event_participants_46fc1417'),
+    get label() {
+      return translateText('generated.inline.0719_manage_event_participants_46fc1417');
+    },
   },
   {
     resource: 'events',
     action: 'manage_speakers',
-    label: translateText('generated.inline.0099_manage_speakers_7c299ed7'),
+    get label() {
+      return translateText('generated.inline.0099_manage_speakers_7c299ed7');
+    },
   },
   {
     resource: 'events',
     action: 'manage_votes',
-    label: translateText('generated.inline.0100_manage_votes_48682559'),
+    get label() {
+      return translateText('generated.inline.0100_manage_votes_48682559');
+    },
   },
   {
     resource: 'events',
     action: 'speak',
-    label: translateText('generated.inline.0101_speak_in_events_47b45d28'),
+    get label() {
+      return translateText('generated.inline.0101_speak_in_events_47b45d28');
+    },
   },
   {
     resource: 'events',
     action: 'active_voting',
-    label: translateText('generated.inline.0102_active_voting_rights_c85cd127'),
+    get label() {
+      return translateText('generated.inline.0102_active_voting_rights_c85cd127');
+    },
   },
   {
     resource: 'events',
     action: 'passive_voting',
-    label: translateText('generated.inline.0103_passive_voting_rights_can_be_candidate_c6e8a741'),
+    get label() {
+      return translateText('generated.inline.0103_passive_voting_rights_can_be_candidate_c6e8a741');
+    },
   },
 ] as const;

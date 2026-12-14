@@ -46,7 +46,7 @@ export function useAssignHolderDialogController({
   // Filter members based on search query
   const filteredMembers = members.filter(membership => {
     const user = membership.user;
-    if (!user?.id) return false;
+    if (!user?.id || user.id === currentHolder?.id) return false;
     const query = searchQuery.toLowerCase();
     return (
       user.first_name?.toLowerCase().includes(query) ||
@@ -55,7 +55,9 @@ export function useAssignHolderDialogController({
     );
   });
 
-  const selectedMember = members.find(m => m.user?.id === selectedUserId);
+  const selectedMember = members.find(
+    m => m.user?.id === selectedUserId && selectedUserId !== currentHolder?.id
+  );
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -69,7 +71,7 @@ export function useAssignHolderDialogController({
       return;
     }
 
-    if (!selectedUserId) {
+    if (!selectedUserId || !selectedMember) {
       toast.error(translateText('generated.inline.0645_please_select_a_member_d3309803'));
       return;
     }
