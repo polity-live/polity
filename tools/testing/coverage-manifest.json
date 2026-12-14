@@ -78169,6 +78169,35 @@
       ]
     },
     {
+      "path": "src/features/shared/ui/kit-platejs/discussion-plugin.ts",
+      "domain": "features:shared",
+      "owner": "polity/features:shared",
+      "kind": "production-code",
+      "verification": "instrument",
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
+          "project": "component",
+          "caseId": "invokes placeholder, dnd, fixed-toolbar, link, discussion and suggestion callbacks"
+        }
+      ],
+      "suggestedTestRefs": [
+        "src/features/shared/ui/kit-platejs/__tests__/PlateEditorView.branches.component.test.tsx",
+        "src/features/shared/ui/kit-platejs/__tests__/SettingsDialogView.branches.component.test.tsx",
+        "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
+        "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
+        "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
+        "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
+        "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
+        "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
+        "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
+      ]
+    },
+    {
       "path": "src/features/shared/ui/kit-platejs/dnd-kit.tsx",
       "domain": "features:shared",
       "owner": "polity/features:shared",
@@ -79389,6 +79418,35 @@
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+      ]
+    },
+    {
+      "path": "src/features/shared/ui/kit-platejs/suggestion-plugin.ts",
+      "domain": "features:shared",
+      "owner": "polity/features:shared",
+      "kind": "production-code",
+      "verification": "instrument",
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/features/shared/ui/kit-platejs/__tests__/suggestion-kit.branches.component.test.tsx",
+          "project": "component",
+          "caseId": "handles missing suggestions and present ids including null fallback"
+        }
+      ],
+      "suggestedTestRefs": [
+        "src/features/shared/ui/kit-platejs/__tests__/PlateEditorView.branches.component.test.tsx",
+        "src/features/shared/ui/kit-platejs/__tests__/SettingsDialogView.branches.component.test.tsx",
+        "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
+        "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
+        "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
+        "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
+        "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
+        "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
+        "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -87411,6 +87469,35 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
+      ]
+    },
+    {
+      "path": "src/features/shared/ui/ui-platejs/use-resolve-suggestion.ts",
+      "domain": "features:shared",
+      "owner": "polity/features:shared",
+      "kind": "production-code",
+      "verification": "instrument",
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/features/shared/ui/ui-platejs/__tests__/block-suggestion-resolve.branch-a01.component.test.tsx",
+          "project": "component",
+          "caseId": "builds update, replace, insert, and remove results and carries complete discussion metadata"
+        }
+      ],
+      "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
+        "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
+        "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
+        "src/features/shared/ui/ui-platejs/__tests__/MediaPreviewDialogView.branch-a01.component.test.tsx",
+        "src/features/shared/ui/ui-platejs/__tests__/ResponsiveDiscussionOverlay.component.test.tsx",
+        "src/features/shared/ui/ui-platejs/__tests__/TableSizePicker.browser-component.test.tsx",
+        "src/features/shared/ui/ui-platejs/__tests__/TableSizePicker.component.test.tsx",
+        "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
+        "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
+        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
       ]
     },
     {
@@ -138477,6 +138564,16 @@
     },
     {
       "path": "tools/testing/accountability/group-email-invitations.json",
+      "domain": "tools:testing",
+      "owner": "polity/tools:testing",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
+      "path": "tools/testing/accountability/plate-editor-plugins.json",
       "domain": "tools:testing",
       "owner": "polity/tools:testing",
       "kind": "test-infrastructure",

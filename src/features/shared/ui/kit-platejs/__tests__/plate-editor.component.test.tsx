@@ -40,10 +40,10 @@ vi.mock('@/features/shared/ui/kit-platejs/editor-kit.tsx', () => ({
   EditorKit: mocks.editorKit,
   EditorKitWithoutFixedToolbar: mocks.editorKitWithoutFixed,
 }));
-vi.mock('@/features/shared/ui/kit-platejs/discussion-kit.tsx', () => ({
+vi.mock('@/features/shared/ui/kit-platejs/discussion-plugin', () => ({
   discussionPlugin: mocks.discussionPlugin,
 }));
-vi.mock('@/features/shared/ui/kit-platejs/suggestion-kit.tsx', () => ({
+vi.mock('@/features/shared/ui/kit-platejs/suggestion-plugin', () => ({
   suggestionPlugin: mocks.suggestionPlugin,
 }));
 vi.mock('@/features/shared/ui/ui-platejs/editor.tsx', () => ({

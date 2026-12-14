@@ -71,10 +71,10 @@ vi.mock('@platejs/suggestion', () => ({
 }));
 
 vi.mock('@platejs/suggestion/react', () => ({ SuggestionPlugin: { key: 'suggestion' } }));
-vi.mock('@/features/shared/ui/kit-platejs/discussion-kit.tsx', () => ({
+vi.mock('@/features/shared/ui/kit-platejs/discussion-plugin', () => ({
   discussionPlugin: { key: 'discussion' },
 }));
-vi.mock('@/features/shared/ui/kit-platejs/suggestion-kit.tsx', () => ({
+vi.mock('@/features/shared/ui/kit-platejs/suggestion-plugin', () => ({
   suggestionPlugin: { key: 'suggestion' },
 }));
 vi.mock('@/features/shared/ui/kit-platejs/suggestion-callbacks-context.tsx', () => ({
@@ -136,7 +136,7 @@ vi.mock('@/features/shared/utils/suggestion-utils.ts', () => ({
 }));
 vi.mock('../comment.tsx', () => ({ Comment: () => null, CommentCreateForm: () => null }));
 
-import { isResolvedSuggestion, useResolveSuggestion } from '../block-suggestion';
+import { isResolvedSuggestion, useResolveSuggestion } from '../use-resolve-suggestion';
 
 const path = [0];
 const textNode = (

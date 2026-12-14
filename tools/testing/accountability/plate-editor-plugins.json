@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "sourceReferences": {
+    "src/features/shared/ui/kit-platejs/discussion-plugin.ts": [
+      {
+        "file": "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
+        "project": "component",
+        "caseId": "invokes placeholder, dnd, fixed-toolbar, link, discussion and suggestion callbacks"
+      }
+    ],
+    "src/features/shared/ui/kit-platejs/suggestion-plugin.ts": [
+      {
+        "file": "src/features/shared/ui/kit-platejs/__tests__/suggestion-kit.branches.component.test.tsx",
+        "project": "component",
+        "caseId": "handles missing suggestions and present ids including null fallback"
+      }
+    ],
+    "src/features/shared/ui/ui-platejs/use-resolve-suggestion.ts": [
+      {
+        "file": "src/features/shared/ui/ui-platejs/__tests__/block-suggestion-resolve.branch-a01.component.test.tsx",
+        "project": "component",
+        "caseId": "builds update, replace, insert, and remove results and carries complete discussion metadata"
+      }
+    ]
+  }
+}

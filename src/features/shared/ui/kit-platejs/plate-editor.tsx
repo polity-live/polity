@@ -9,8 +9,8 @@ import {
   EditorKitWithoutFixedToolbar,
 } from '@/features/shared/ui/kit-platejs/editor-kit.tsx';
 import type { ChartDatasetContextValue } from '@/features/charts/context/ChartDatasetContext';
-import { discussionPlugin } from '@/features/shared/ui/kit-platejs/discussion-kit.tsx';
-import { suggestionPlugin } from '@/features/shared/ui/kit-platejs/suggestion-kit.tsx';
+import { discussionPlugin } from '@/features/shared/ui/kit-platejs/discussion-plugin';
+import { suggestionPlugin } from '@/features/shared/ui/kit-platejs/suggestion-plugin';
 import { Editor, EditorContainer } from '@/features/shared/ui/ui-platejs/editor.tsx';
 import {
   editorSelectionDebugLog,
@@ -25,7 +25,7 @@ import {
   hasEditorContentOperations,
   replaceEditorValuePreservingSelection,
 } from '@/features/shared/logic/editorContentSync';
-import type { TDiscussion } from '@/features/shared/ui/kit-platejs/discussion-kit.tsx';
+import type { TDiscussion } from '@/features/shared/ui/kit-platejs/discussion-plugin';
 import type { ResolvedSuggestion } from '@/features/shared/ui/ui-platejs/block-suggestion.tsx';
 import type { EditorMode } from '@/features/editor/types';
 

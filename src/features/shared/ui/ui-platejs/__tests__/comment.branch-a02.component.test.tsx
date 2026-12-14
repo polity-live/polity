@@ -201,7 +201,7 @@ vi.mock('@/features/shared/utils/utils.ts', () => ({
 }));
 
 vi.mock('@/features/shared/ui/kit-platejs/basic-marks-kit.tsx', () => ({ BasicMarksKit: [] }));
-vi.mock('@/features/shared/ui/kit-platejs/discussion-kit.tsx', () => ({
+vi.mock('@/features/shared/ui/kit-platejs/discussion-plugin', () => ({
   discussionPlugin: { key: 'discussion' },
 }));
 vi.mock('./editor.tsx', () => ({}));
@@ -243,7 +243,8 @@ vi.mock('@/features/shared/ui/comments/DiscussionTimestamp', () => ({
   DiscussionTimestamp: ({ value }: { value: Date }) => <span data-time={value.toISOString()} />,
 }));
 
-import { Comment, CommentCreateForm, formatCommentDate, type TComment } from '../comment';
+import type { TComment } from '@/features/shared/ui/kit-platejs/discussion-plugin';
+import { Comment, CommentCreateForm, formatCommentDate } from '../comment';
 
 const value = [{ type: 'p', children: [{ text: 'Original' }] }] as any;
 const comment = (overrides: Partial<TComment> = {}): TComment => ({

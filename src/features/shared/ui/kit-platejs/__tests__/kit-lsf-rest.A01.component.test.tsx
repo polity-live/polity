@@ -53,9 +53,9 @@ vi.mock('platejs/react', () => ({
   toTPlatePlugin: (_plugin: unknown, factory: any) => {
     factory({ editor: { getOption: () => 'alice' } });
     return {
-      configure: (config: any) => {
-        mocks.suggestionConfig = config;
-        return config;
+      configure(config: any) {
+        mocks.suggestionConfig = { ...mocks.suggestionConfig, ...config };
+        return this;
       },
     };
   },
@@ -117,7 +117,7 @@ vi.mock('../SettingsDialogView', () => ({
 }));
 
 import { BlockPlaceholderKit } from '../block-placeholder-kit';
-import { discussionPlugin } from '../discussion-kit';
+import { DiscussionKit } from '../discussion-kit';
 import { DndKit } from '../dnd-kit';
 import { LinkKit } from '../link-kit';
 import { SettingsDialog } from '../settings-dialog';
@@ -125,7 +125,7 @@ import {
   SuggestionCallbacksProvider,
   useSuggestionCallbacks,
 } from '../suggestion-callbacks-context';
-import { suggestionPlugin } from '../suggestion-kit';
+import { SuggestionKit } from '../suggestion-kit';
 
 beforeEach(() => vi.clearAllMocks());
 afterEach(cleanup);
@@ -144,10 +144,13 @@ describe('remaining Plate kit callbacks', () => {
     render(linkConfig.render.afterEditable());
     expect(mocks.insertMedia).toHaveBeenCalledOnce();
 
-    expect(discussionPlugin).toBeTruthy();
+    expect(DiscussionKit[0].key).toBe('discussion');
+    expect(mocks.discussionConfig.render.aboveNodes).toBeTypeOf('function');
     expect(mocks.selectors.currentUser()).toEqual({ id: 'alice' });
     expect(mocks.selectors.user('bob')).toEqual({ id: 'bob' });
-    expect(suggestionPlugin).toBeTruthy();
+    expect(SuggestionKit).toHaveLength(3);
+    expect(mocks.suggestionConfig.handlers.onClick).toBeTypeOf('function');
+    expect(mocks.suggestionConfig.render.belowRootNodes).toBeTypeOf('function');
   });
 
   it('provides callbacks and runs settings key state updater closures', () => {

@@ -60,11 +60,11 @@ vi.mock('@/features/shared/ui/kit-platejs/suggestion-callbacks-context.tsx', () 
   useSuggestionCallbacks: () => state.callbacks,
 }));
 
-vi.mock('@/features/shared/ui/kit-platejs/discussion-kit.tsx', () => ({
+vi.mock('@/features/shared/ui/kit-platejs/discussion-plugin', () => ({
   discussionPlugin: { key: 'discussion' },
 }));
 
-vi.mock('@/features/shared/ui/kit-platejs/suggestion-kit.tsx', () => ({
+vi.mock('@/features/shared/ui/kit-platejs/suggestion-plugin', () => ({
   suggestionPlugin: { key: 'suggestion' },
 }));
 

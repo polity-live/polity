@@ -43,15 +43,12 @@ import { commentPlugin } from '@/features/shared/ui/kit-platejs/comment-kit.tsx'
 import {
   type TDiscussion,
   discussionPlugin,
-} from '@/features/shared/ui/kit-platejs/discussion-kit.tsx';
-import { suggestionPlugin } from '@/features/shared/ui/kit-platejs/suggestion-kit.tsx';
+} from '@/features/shared/ui/kit-platejs/discussion-plugin';
+import { suggestionPlugin } from '@/features/shared/ui/kit-platejs/suggestion-plugin';
 import { useModeContext } from '@/features/shared/ui/kit-platejs/mode-context.tsx';
 
-import {
-  BlockSuggestionCard,
-  isResolvedSuggestion,
-  useResolveSuggestion,
-} from './block-suggestion.tsx';
+import { BlockSuggestionCard } from './block-suggestion.tsx';
+import { isResolvedSuggestion, useResolveSuggestion } from './use-resolve-suggestion';
 import { Comment, CommentCreateForm } from './comment.tsx';
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
 import { useIsMobileScreen } from '@/features/shared/hooks/useIsMobileScreen';

@@ -136,12 +136,8 @@ vi.mock('../comment.tsx', () => ({
   formatCommentDate: () => 'today',
 }));
 
-import {
-  BlockSuggestion,
-  BlockSuggestionCard,
-  type ResolvedSuggestion,
-  useResolveSuggestion,
-} from '../block-suggestion';
+import { BlockSuggestion, BlockSuggestionCard, type ResolvedSuggestion } from '../block-suggestion';
+import { useResolveSuggestion } from '../use-resolve-suggestion';
 import { SuggestionLeaf } from '../suggestion-node';
 import { BlockSuggestionStatic, SuggestionLineBreakStatic } from '../suggestion-node-static';
 

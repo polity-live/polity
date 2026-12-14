@@ -35,9 +35,10 @@ import {
 import { cn } from '@/features/shared/utils/utils.ts';
 import { BasicMarksKit } from '@/features/shared/ui/kit-platejs/basic-marks-kit.tsx';
 import {
+  type TComment,
   type TDiscussion,
   discussionPlugin,
-} from '@/features/shared/ui/kit-platejs/discussion-kit.tsx';
+} from '@/features/shared/ui/kit-platejs/discussion-plugin';
 
 import { Editor, EditorContainer } from './editor.tsx';
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
@@ -46,15 +47,6 @@ import {
   DiscussionCollapseToggle,
 } from '@/features/shared/ui/comments/DiscussionActions';
 import { DiscussionTimestamp } from '@/features/shared/ui/comments/DiscussionTimestamp';
-
-export interface TComment {
-  id: string;
-  contentRich: Value;
-  createdAt: Date;
-  discussionId: string;
-  isEdited: boolean;
-  userId: string;
-}
 
 export function Comment(props: {
   comment: TComment;
