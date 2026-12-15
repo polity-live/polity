@@ -89,7 +89,7 @@ it('denies a signed-in reader when the event management query grants no access',
   await expect(eventProtocolPreviewFn(input)).rejects.toMatchObject({
     payload: { code: 'permission_denied' },
   });
-  expect(mocks.run).toHaveBeenCalledTimes(1);
+  expect(mocks.run).toHaveBeenCalledTimes(3);
   expect(mocks.buildSnapshot).not.toHaveBeenCalled();
 });
 
@@ -98,7 +98,10 @@ it('returns a private preview of the saved draft to an authenticated event manag
     new Request('https://app.test', { headers: { Authorization: 'Bearer organizer-session' } })
   );
   mocks.getUser.mockResolvedValue({ data: { user: { id: 'organizer' } }, error: null });
-  mocks.run.mockResolvedValueOnce({ id: eventId }).mockResolvedValueOnce({ draft_revision: 2 });
+  mocks.run
+    .mockResolvedValueOnce({ id: eventId })
+    .mockResolvedValueOnce(undefined)
+    .mockResolvedValueOnce({ draft_revision: 2 });
 
   await expect(eventProtocolPreviewFn(input)).resolves.toEqual({
     snapshot,

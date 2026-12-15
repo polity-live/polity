@@ -20,6 +20,11 @@ const GroupRelationshipsPage =
 const useNetworkPageMock = vi.fn();
 const usePermissionsMock = vi.fn();
 
+vi.mock('@tanstack/react-router', async importOriginal => ({
+  ...(await importOriginal<typeof import('@tanstack/react-router')>()),
+  Link: ({ children }: { children: ReactNode }) => <a>{children}</a>,
+}));
+
 vi.mock('@/features/network/hooks/useNetworkPage', () => ({
   useNetworkPage: (...args: unknown[]) => useNetworkPageMock(...args),
 }));
@@ -68,8 +73,18 @@ vi.mock('@/features/network/ui/ManageNetworkTab', () => ({
 }));
 
 vi.mock('@/features/network/ui/ManageWorkflowsTab', () => ({
-  ManageWorkflowsTab: ({ canManageWorkflows }: { canManageWorkflows: boolean }) => (
-    <div data-testid="manage-workflows-tab" data-can-manage={String(canManageWorkflows)} />
+  ManageWorkflowsTab: ({
+    canManageWorkflows,
+    incomingRequests,
+  }: {
+    canManageWorkflows: boolean;
+    incomingRequests: { id: string }[];
+  }) => (
+    <div
+      data-testid="manage-workflows-tab"
+      data-can-manage={String(canManageWorkflows)}
+      data-incoming={incomingRequests.map(workflow => workflow.id).join(',')}
+    />
   ),
 }));
 
@@ -116,6 +131,7 @@ function createBaseNetworkPageState() {
     isWorkflowEditorOpen: false,
     editingWorkflow: null,
     workflowIncomingRequests: [],
+    workflowAcceptedPendingRequests: [],
     workflowOutgoingRequests: [],
     workflowActiveRelevant: [],
     workflowDraftStartGroupId: '',
@@ -208,6 +224,29 @@ describe('group relationship routes', () => {
     expect(screen.getByTestId('manage-workflows-tab').getAttribute('data-can-manage')).toBe(
       'false'
     );
+  });
+
+  it.each([
+    ['workflow-2', 'workflow-2'],
+    ['removed', 'workflow-1,workflow-2'],
+  ])('opens the requested workflow or the available list for %s', (workflowId, visible) => {
+    vi.spyOn(NetworkRoute, 'useParams').mockReturnValue({ id: 'group-1' } as never);
+    vi.spyOn(NetworkRoute, 'useSearch').mockReturnValue({
+      tab: 'manage-workflows',
+      workflowId,
+    } as never);
+    useNetworkPageMock.mockReturnValue({
+      ...createBaseNetworkPageState(),
+      activeTab: 'manage-workflows',
+      workflowIncomingRequests: [{ id: 'workflow-1' }, { id: 'workflow-2' }],
+    });
+    usePermissionsMock.mockReturnValue(
+      createPermissions({ canManage: true, canView: true, isMember: true })
+    );
+
+    render(<GroupNetworkPage />);
+
+    expect(screen.getByTestId('manage-workflows-tab').getAttribute('data-incoming')).toBe(visible);
   });
 
   it('keeps the network page on the current tab when relationship view rights are missing', () => {

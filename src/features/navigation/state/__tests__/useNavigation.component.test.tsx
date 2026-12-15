@@ -215,25 +215,21 @@ describe('useNavigation', () => {
     ]);
   });
 
-  it('exposes Layers and anchored panel requests for open Studio projects', () => {
-    mocks.location = { pathname: '/studio/project-1', search: undefined };
-    const listener = vi.fn();
-    window.addEventListener('studio-open-panel', listener);
+  it('keeps the normal group navigation in the group Studio', () => {
+    mocks.location = { pathname: '/group/group-1/studio/project-1' };
+    mocks.secondaryItems = [
+      { id: 'overview', href: '/group/group-1' },
+      { id: 'studio', href: '/group/group-1/studio' },
+      { id: 'events', href: '/group/group-1/events' },
+    ];
     const { result } = renderHook(() => useNavigation());
 
-    expect(result.current.secondaryNavItems?.[0]).toMatchObject({
-      id: 'studio-frames',
-      icon: 'Layers3',
-      label: 'translated:features.studio.layers',
-    });
-    act(() => result.current.secondaryNavItems?.[0]?.onClick?.());
-    expect(listener).toHaveBeenCalledOnce();
-    expect((listener.mock.calls[0][0] as CustomEvent).detail).toEqual({
-      panelKey: 'pages',
-      origin: 'secondary-navigation',
-      navigationItemId: 'studio-frames',
-    });
-    window.removeEventListener('studio-open-panel', listener);
+    expect(result.current.currentPrimaryRoute).toBe('group');
+    expect(result.current.secondaryNavItems?.map(item => item.id)).toEqual([
+      'overview',
+      'studio',
+      'events',
+    ]);
   });
 
   it('maps a complete amendment RBAC context and preserves branch navigation', () => {
@@ -334,10 +330,8 @@ describe('useNavigation', () => {
     expect(args[17]).toBe(true);
   });
 
-  it.each([
-    [null, '/studio/project-1'],
-    ['group-1', '/group/group-1/studio/project-1'],
-  ])('opens the linked event Studio project in its scope (%s)', (groupId, href) => {
+  it.each([null, 'group-1'])('opens the linked Studio in the event scope (%s)', groupId => {
+    const href = `/event/${eventId}/studio/project-1`;
     mocks.location = { pathname: `/event/${eventId}_rrule_1/agenda` };
     mocks.secondaryItems = [
       { id: 'overview', href: `/event/${eventId}` },
@@ -369,8 +363,21 @@ describe('useNavigation', () => {
       preloadTarget: { href },
     });
     act(() => studio?.onClick?.());
-    expect(mocks.navigate).toHaveBeenLastCalledWith({ to: href });
+    expect(mocks.navigate).toHaveBeenLastCalledWith({
+      to: '/event/$id/studio/$projectId',
+      params: { id: eventId, projectId: 'project-1' },
+    });
     expect(mocks.secondaryItems).toHaveLength(3);
+
+    mocks.location = { pathname: href };
+    rerender();
+    expect(result.current.currentPrimaryRoute).toBe('event');
+    expect(result.current.secondaryNavItems?.map(item => item.id)).toEqual([
+      'overview',
+      'agenda',
+      'studio',
+      'network',
+    ]);
 
     mocks.location = { pathname: `/event/${otherEventId}/agenda` };
     rerender();

@@ -10,7 +10,9 @@ export function isCityDesignCanvasPath(pathname: string): boolean {
   return CITY_DESIGN_ROUTE_PATTERN.test(pathname);
 }
 
-const STUDIO_PROJECT_ROUTE_PATTERNS = [/^\/studio\/[^/]+$/, /^\/group\/[^/]+\/studio\/[^/]+$/];
+export function isStudioProjectPath(pathname: string): boolean {
+  return /^\/(?:studio|(?:event|group)\/[^/]+\/studio)\/[^/]+\/?$/.test(pathname);
+}
 
 const UNCONTAINED_ENTITY_ROUTE_PATTERNS = [
   /^\/group\/[^/]+\/network$/,
@@ -40,7 +42,7 @@ export function getAuthenticatedPageFrame(pathname: string): AppShellPageFrame {
     pathname.startsWith('/docs') ||
     pathname === '/onboarding' ||
     isCityDesignCanvasPath(pathname) ||
-    STUDIO_PROJECT_ROUTE_PATTERNS.some(pattern => pattern.test(pathname))
+    isStudioProjectPath(pathname)
   ) {
     return 'bare';
   }
@@ -61,10 +63,7 @@ export function getAuthenticatedPageFrame(pathname: string): AppShellPageFrame {
 }
 
 export function getUnauthenticatedPageFrame(pathname: string): AppShellPageFrame {
-  if (
-    isCityDesignCanvasPath(pathname) ||
-    STUDIO_PROJECT_ROUTE_PATTERNS.some(pattern => pattern.test(pathname))
-  ) {
+  if (isCityDesignCanvasPath(pathname) || isStudioProjectPath(pathname)) {
     return 'bare';
   }
 
@@ -94,7 +93,7 @@ export function getAppShellResponsiveClasses({
 }): string {
   if (navigationView === 'asButton') {
     const base =
-      '[--app-shell-mobile-top-offset:0rem] [--app-shell-mobile-bottom-offset:0rem] [--app-shell-desktop-right-offset:0rem]';
+      '[--app-shell-mobile-top-offset:0rem] [--app-shell-mobile-bottom-offset:0rem] [--app-shell-desktop-right-offset:0rem] [--studio-floating-navigation-offset:5rem]';
     if (screenType === 'mobile') {
       return `${base} [--app-shell-chat-dock-bottom-offset:5rem] [--app-shell-chat-dock-right-offset:0rem]`;
     }

@@ -78,12 +78,14 @@ vi.mock('../ProtocolDocumentEditor', () => ({
     toolbar,
     snapshot,
     agendaItemId,
+    canEditText,
   }: {
     toolbar: ReactNode;
     snapshot: ProtocolSnapshot;
     agendaItemId?: string;
+    canEditText?: boolean;
   }) => (
-    <div data-testid="protocol-editor">
+    <div data-testid="protocol-editor" data-can-edit-text={canEditText}>
       {toolbar}
       <h2>{snapshot.title}</h2>
       {snapshot.items
@@ -108,6 +110,7 @@ vi.mock('@/zero/queries', () => ({
   queries: {
     eventProtocols: {
       managerAccess: () => 'managerAccess',
+      minutesAccess: () => 'minutesAccess',
       draft: () => 'draft',
       workspaceState: () => 'workspaceState',
       agenda: () => 'agenda',
@@ -175,6 +178,33 @@ beforeEach(() => {
   mocks.preview.mockReset().mockResolvedValue(workspace());
   mocks.saveDraft.mockReset();
   sessionStorage.clear();
+});
+
+it('gives a minutes editor the draft and keeps direct editing scoped to their assigned right', async () => {
+  mocks.rows.set('minutesAccess', { id: eventId });
+  mocks.mutate.mockImplementation((args: { name: string }) => {
+    if (args.name === 'createDraft')
+      mocks.rows.set('workspaceState', { phase: 'draft', draft_revision: 0 });
+    return { server: Promise.resolve({ type: 'success' }) };
+  });
+  mocks.preview.mockResolvedValue({ ...workspace('draft'), manager: false, canEditText: true });
+  const { rerender } = render(<EventProtocolPage eventId={eventId} />);
+  const editor = await screen.findByTestId('protocol-editor');
+  expect(editor.getAttribute('data-can-edit-text')).toBe('true');
+  expect(mocks.mutate).toHaveBeenCalledWith({ name: 'createDraft', eventId });
+  expect(screen.queryByRole('button', { name: /Open suggestions|Vorschläge öffnen/ })).toBeNull();
+
+  mocks.rows.set('workspaceState', { phase: 'suggestions', draft_revision: 0 });
+  mocks.preview.mockResolvedValue({
+    ...workspace('suggestions'),
+    manager: false,
+    canEditText: true,
+  });
+  rerender(<EventProtocolPage eventId={eventId} />);
+  await waitFor(() => expect(editor.getAttribute('data-can-edit-text')).toBe('true'));
+  mocks.rows.delete('minutesAccess');
+  rerender(<EventProtocolPage eventId={eventId} />);
+  expect(editor.getAttribute('data-can-edit-text')).toBe('false');
 });
 
 it('lets the organizer create, preview, and publish the reviewed draft', async () => {

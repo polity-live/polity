@@ -7,13 +7,15 @@ const io = vi.hoisted(() => ({
   studio: vi.fn(),
   media: vi.fn(),
   privateMedia: vi.fn(),
+  studioAccess: vi.fn(),
+  search: {} as { conversationId?: string; workspaceId?: string; focusNodeId?: string },
 }));
 vi.mock('@tanstack/react-router', () => ({
   Outlet: () => <div data-testid="outlet" />,
   createFileRoute: (path: string) => (options: unknown) => ({
     options,
     path,
-    useSearch: () => ({}),
+    useSearch: () => io.search,
     useParams: () => ({ id: 'group', projectId: 'project' }),
     useNavigate: () => io.navigate,
   }),
@@ -26,15 +28,19 @@ vi.mock('@/features/communication-studio/ui/StudioWorkspace', () => ({
   ),
 }));
 vi.mock('@/features/communication-studio/ui/StudioProjectAccess', () => ({
-  StudioProjectAccess: ({ groupId, projectId, open, onFocusHandled }: any) => (
-    <>
-      <button>
-        {groupId ?? 'personal'}:{projectId}
-      </button>
-      <button onClick={() => open('next')}>Open another project</button>
-      <button onClick={() => onFocusHandled('next-workspace')}>Complete canvas focus</button>
-    </>
-  ),
+  StudioProjectAccess: (props: any) => {
+    io.studioAccess(props);
+    const { groupId, eventId, projectId, open, onFocusHandled } = props;
+    return (
+      <>
+        <button>
+          {eventId ? `event-${eventId}` : (groupId ?? 'personal')}:{projectId}
+        </button>
+        <button onClick={() => open('next')}>Open another project</button>
+        <button onClick={() => onFocusHandled('next-workspace')}>Complete canvas focus</button>
+      </>
+    );
+  },
 }));
 vi.mock('@/features/communication-studio/ui/StudioProjectOverview', () => ({
   StudioProjectOverview: ({ groupId, projectHref }: any) => (
@@ -55,6 +61,7 @@ import { Route as PersonalProject } from '../_authed/studio/$projectId';
 import { Route as GroupRoot } from '../_authed/group/$id/studio';
 import { Route as Group } from '../_authed/group/$id/studio/index';
 import { Route as GroupProject } from '../_authed/group/$id/studio/$projectId';
+import { Route as EventProject } from '../_authed/event/$id/studio/$projectId';
 import { Route as CollaborationAPI } from '../api/collaboration';
 import { Route as MediaAPI } from '../api/studio/published-media/$id';
 import { Route as PrivateAssetAPI } from '../api/studio/media/$id';
@@ -62,6 +69,7 @@ import { Route as PrivateExportAPI } from '../api/studio/exports/$id';
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
+  io.search = {};
 });
 it('opens the selected project without losing its workspace route', () => {
   const Page = Personal.options.component as any;
@@ -83,6 +91,7 @@ it('links group projects to their group Studio route', () => {
 it.each([
   [PersonalProject, 'personal'],
   [GroupProject, 'group'],
+  [EventProject, 'event-group'],
 ] as const)('renders a project on its dedicated full-screen route', (route, scope) => {
   const Page = route.options.component as any;
   render(<Page />);
@@ -109,6 +118,30 @@ it.each([
     });
   }
 );
+
+it('preserves the event on Studio navigation and retains workspace search when consuming focus', () => {
+  const search = {
+    conversationId: crypto.randomUUID(),
+    workspaceId: crypto.randomUUID(),
+    focusNodeId: 'event-title',
+  };
+  io.search = search;
+  const Page = EventProject.options.component as any;
+  render(<Page />);
+  expect(io.studioAccess).toHaveBeenLastCalledWith(
+    expect.objectContaining({ eventId: 'group', projectId: 'project', ...search })
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Complete canvas focus' }));
+  expect(io.navigate).toHaveBeenCalledWith({
+    search: { conversationId: search.conversationId, workspaceId: 'next-workspace' },
+    replace: true,
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Open another project' }));
+  expect(io.navigate).toHaveBeenCalledWith({
+    to: '/event/$id/studio/$projectId',
+    params: { id: 'group', projectId: 'next' },
+  });
+});
 
 it.each([PersonalRoot, GroupRoot])('renders nested Studio routes through an outlet', route => {
   const Page = route.options.component as any;

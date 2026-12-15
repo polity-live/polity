@@ -115,6 +115,7 @@ export function EventAgenda({ eventId }: EventAgendaProps) {
     updateSpeaker,
     removeSpeaker,
     reorderAgendaItems,
+    appendAgendaBatch,
     initializeChangeRequestVoting,
   } = useAgendaActions();
   const agendaNav = useAgendaNavigation(eventId, {
@@ -1671,6 +1672,7 @@ export function EventAgenda({ eventId }: EventAgendaProps) {
       updateSpeaker={updateSpeaker}
       removeSpeaker={removeSpeaker}
       reorderAgendaItems={reorderAgendaItems}
+      appendAgendaBatch={appendAgendaBatch}
       agendaNav={agendaNav}
       previousAgendaItemIdRef={previousAgendaItemIdRef}
       activeItemRef={activeItemRef}

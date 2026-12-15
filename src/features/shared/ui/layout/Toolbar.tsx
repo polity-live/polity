@@ -126,7 +126,7 @@ type ToolbarButtonProps = {
   loadingLabel?: React.ReactNode;
   successState?: boolean;
   successLabel?: React.ReactNode;
-} & Omit<React.ComponentPropsWithoutRef<typeof ToolbarToggleItem>, 'asChild' | 'value'> &
+} & Omit<React.ComponentPropsWithRef<typeof ToolbarToggleItem>, 'asChild' | 'value'> &
   VariantProps<typeof toolbarButtonVariants>;
 
 function renderToolbarButtonContent({

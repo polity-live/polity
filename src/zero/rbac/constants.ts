@@ -697,6 +697,13 @@ export const EVENT_ACTION_RIGHTS = [
   },
   {
     resource: 'events',
+    action: 'minutes',
+    get label() {
+      return translateText('features.events.protocol.permission');
+    },
+  },
+  {
+    resource: 'events',
     action: 'speak',
     get label() {
       return translateText('generated.inline.0101_speak_in_events_47b45d28');

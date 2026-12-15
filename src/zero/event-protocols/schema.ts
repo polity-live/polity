@@ -29,17 +29,19 @@ export const publishProtocolInput = protocolEventInput.extend({
   requestId: z.uuid(),
 });
 
-export interface ProtocolTally {
+// oxlint-disable-next-line typescript/consistent-type-definitions -- Part of the JSON snapshot.
+export type ProtocolTally = {
   label: string | null;
   count: number;
-}
+};
 
 export type ProtocolResult =
   | { kind: 'pending' }
   | { kind: 'vote'; outcome: VoteResult; tallies: ProtocolTally[] }
   | { kind: 'election'; winners: (string | null)[]; tallies: ProtocolTally[] };
 
-export interface ProtocolItem {
+// oxlint-disable-next-line typescript/consistent-type-definitions -- Part of the JSON snapshot.
+export type ProtocolItem = {
   id: string;
   title: string | null;
   status: string | null;
@@ -57,7 +59,7 @@ export interface ProtocolItem {
   }[];
   note: MutableJSONValue;
   results: ProtocolResult[];
-}
+};
 
 const protocolAnchor = z.object({
   blockId: z.string().max(200),
@@ -71,7 +73,8 @@ const protocolReply = z.object({
 });
 
 export type ProtocolAnchor = z.infer<typeof protocolAnchor>;
-export interface ProtocolThread {
+// oxlint-disable-next-line typescript/consistent-type-definitions -- Stored as a JSON object in event_protocol_entry.
+export type ProtocolThread = {
   nativeId: string;
   title?: string;
   resolved: boolean;
@@ -82,7 +85,7 @@ export interface ProtocolThread {
     createdAt: number;
     edited: boolean;
   })[];
-}
+};
 
 export const protocolWorkflowAction = z.discriminatedUnion('action', [
   z.object({ action: z.literal('beginSuggestions') }),
@@ -155,9 +158,10 @@ export type ProtocolWorkflowInput = z.infer<typeof protocolWorkflowInput>;
 export type ProtocolWorkflowAction = z.infer<typeof protocolWorkflowAction>;
 export type ProtocolChoice = 'yes' | 'no' | 'abstain';
 
-export interface ProtocolSnapshot {
+// oxlint-disable-next-line typescript/consistent-type-definitions -- Stored as a JSON object in event_protocol_version.
+export type ProtocolSnapshot = {
   title: string | null;
   startAt: number | null;
   timeZone: string | null;
   items: ProtocolItem[];
-}
+};

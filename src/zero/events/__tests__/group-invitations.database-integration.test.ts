@@ -9,7 +9,17 @@ import { eventQueries } from '../queries';
 
 const { fireNotification } = vi.hoisted(() => ({
   fireNotification: vi
-    .fn<(name: string, payload: { eventId: string; recipientUserId?: string }) => Promise<void>>()
+    .fn<
+      (
+        name: string,
+        payload: {
+          eventId?: string;
+          groupId?: string;
+          decision?: string;
+          recipientUserId?: string;
+        }
+      ) => Promise<void>
+    >()
     .mockResolvedValue(undefined),
 }));
 vi.mock('../../server-notify', () => ({ fireNotification }));
@@ -280,6 +290,50 @@ it('allows delegated event managers to read and act on cohost invitations for th
   await expect(endCohosting(groupManager)).rejects.toBeInstanceOf(PermissionError);
   await endCohosting(eventManager);
   expect(await cohosts(eventId)).toEqual([]);
+});
+
+it('sends cohost withdrawal and end notices to the responsible groups once', async () => {
+  const eventId = newEventId();
+  await createEvent(eventId, { groupId: host, cohostGroupIds: [otherGroup, source] });
+  const invitations = await cohosts(eventId);
+  const withdrawn = invitations.find(link => link.group_id === otherGroup)!;
+  const accepted = invitations.find(link => link.group_id === source)!;
+  await respondCohost(accepted.id, 'accept', organizer);
+  fireNotification.mockClear();
+
+  const remove = (id: string, status: 'pending' | 'accepted') =>
+    transact(tx =>
+      eventServerMutators.removeCohostGroup.fn({
+        tx,
+        ctx: { userID: organizer, email: '' },
+        args: { id, status },
+      })
+    );
+  await remove(withdrawn.id, 'pending');
+  await remove(accepted.id, 'accepted');
+  await remove(accepted.id, 'accepted');
+
+  const deliveries = (decision: string) =>
+    fireNotification.mock.calls
+      .filter(
+        ([name, payload]) => name === 'notifyEventCohostInvitation' && payload.decision === decision
+      )
+      .map(([, payload]) => [payload.groupId, payload.recipientUserId]);
+  expect(deliveries('withdraw')).toHaveLength(3);
+  expect(deliveries('withdraw')).toEqual(
+    expect.arrayContaining([
+      [otherGroup, undefined],
+      [otherGroup, otherOwner],
+      [otherGroup, eventManager],
+    ])
+  );
+  expect(deliveries('end')).toHaveLength(2);
+  expect(deliveries('end')).toEqual(
+    expect.arrayContaining([
+      [host, undefined],
+      [source, undefined],
+    ])
+  );
 });
 
 it('only projects confirmed cohosts that the group calendar viewer can discover', async () => {

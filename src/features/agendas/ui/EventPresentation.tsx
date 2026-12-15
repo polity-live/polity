@@ -9,6 +9,7 @@ import {
   type RefObject,
 } from 'react';
 import { useEventPresentation } from '@/zero/communication-studio/useEventPresentation';
+import { eventStudioProjectHref } from '@/features/communication-studio/logic/project-routes';
 import { getStudioRootFramesInLayerOrder } from '@/features/communication-studio/logic/frame-order';
 import {
   formatLiveValue,
@@ -700,11 +701,16 @@ export function EventPresentation({
                 {translateText('features.studio.eventLive.viewer')}
               </a>
             </Button>
-            <Button asChild variant="outline" data-action-scope="presentation">
-              <a data-action-id="event.show.editor.open" href={`/studio/${show.project?.id}`}>
-                {translateText('features.studio.eventLive.editor')}
-              </a>
-            </Button>
+            {show.project && (
+              <Button asChild variant="outline" data-action-scope="presentation">
+                <a
+                  data-action-id="event.show.editor.open"
+                  href={eventStudioProjectHref(eventId, show.project.id)}
+                >
+                  {translateText('features.studio.eventLive.editor')}
+                </a>
+              </Button>
+            )}
             <Button
               variant="outline"
               data-action-id="event.show.audio.credits.copy"

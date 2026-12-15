@@ -10,6 +10,11 @@ export const eventsTranslations = {
   cancelLabel: 'Abbrechen',
   add: 'Hinzufügen',
   protocol: {
+    permission: 'Protokoll führen',
+    editText: 'Text bearbeiten',
+    proposeChanges: 'Änderungen vorschlagen',
+    obsoleteProposalVote:
+      'Die Abstimmung über {{proposal}} wurde beendet. Der Vorschlag muss erneut geprüft werden.',
     privateSuggestion: 'Privater Entwurf',
     needsReview: 'Erneut prüfen',
     reviewPrivateDraft:
@@ -116,6 +121,7 @@ export const eventsTranslations = {
       election: 'Wahl',
       accreditation: 'Akkreditierung',
     },
+    newItems: 'Neu',
     addRow: 'Zeile hinzufügen',
     remove: 'Zeile {{position}} entfernen',
     drag: 'Zeile {{position}} ziehen',

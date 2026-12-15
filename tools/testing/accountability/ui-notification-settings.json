@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "sourceReferences": {},
+  "actionReferences": {
+    "src/features/notifications/ui/NotificationSettingsContentView.tsx#notifications.settings.toggle.group-new-todos": [
+      {
+        "file": "src/features/notifications/ui/__tests__/NotificationSettingsContentView.component.test.tsx",
+        "project": "component",
+        "caseId": "updates each new notification preference and disables its switch while saving",
+        "scenarios": ["selected", "unselected", "disabled", "keyboard", "focus"]
+      }
+    ],
+    "src/features/notifications/ui/NotificationSettingsContentView.tsx#notifications.settings.toggle.group-cohost-invitations": [
+      {
+        "file": "src/features/notifications/ui/__tests__/NotificationSettingsContentView.component.test.tsx",
+        "project": "component",
+        "caseId": "updates each new notification preference and disables its switch while saving",
+        "scenarios": ["selected", "unselected", "disabled", "keyboard", "focus"]
+      }
+    ],
+    "src/features/notifications/ui/NotificationSettingsContentView.tsx#notifications.settings.toggle.event-new-todos": [
+      {
+        "file": "src/features/notifications/ui/__tests__/NotificationSettingsContentView.component.test.tsx",
+        "project": "component",
+        "caseId": "updates each new notification preference and disables its switch while saving",
+        "scenarios": ["selected", "unselected", "disabled", "keyboard", "focus"]
+      }
+    ],
+    "src/features/notifications/ui/NotificationSettingsContentView.tsx#notifications.settings.toggle.event-agenda-assignments": [
+      {
+        "file": "src/features/notifications/ui/__tests__/NotificationSettingsContentView.component.test.tsx",
+        "project": "component",
+        "caseId": "updates each new notification preference and disables its switch while saving",
+        "scenarios": ["selected", "unselected", "disabled", "keyboard", "focus"]
+      }
+    ],
+    "src/features/notifications/ui/NotificationSettingsContentView.tsx#notifications.settings.toggle.event-published-protocols": [
+      {
+        "file": "src/features/notifications/ui/__tests__/NotificationSettingsContentView.component.test.tsx",
+        "project": "component",
+        "caseId": "updates each new notification preference and disables its switch while saving",
+        "scenarios": ["selected", "unselected", "disabled", "keyboard", "focus"]
+      }
+    ],
+    "src/features/notifications/ui/NotificationSettingsContentView.tsx#notifications.settings.toggle.amendment-new-todos": [
+      {
+        "file": "src/features/notifications/ui/__tests__/NotificationSettingsContentView.component.test.tsx",
+        "project": "component",
+        "caseId": "updates each new notification preference and disables its switch while saving",
+        "scenarios": ["selected", "unselected", "disabled", "keyboard", "focus"]
+      }
+    ],
+    "src/features/notifications/ui/NotificationSettingsContentView.tsx#notifications.settings.toggle.social-conversation-invitations": [
+      {
+        "file": "src/features/notifications/ui/__tests__/NotificationSettingsContentView.component.test.tsx",
+        "project": "component",
+        "caseId": "updates each new notification preference and disables its switch while saving",
+        "scenarios": ["selected", "unselected", "disabled", "keyboard", "focus"]
+      }
+    ]
+  },
+  "actionDeclarations": {}
+}

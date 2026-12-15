@@ -264,6 +264,7 @@ export const studioTranslations = {
   project: 'Projekt',
   collaboration: 'Zusammenarbeit',
   tools: 'Werkzeuge',
+  bottomTools: 'Studio-Ansicht und Ausgabe',
   shapes: 'Formen',
   rectangle: 'Rechteck',
   diamond: 'Raute',

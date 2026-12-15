@@ -10,6 +10,10 @@ export const eventsTranslations = {
   cancelLabel: 'Cancel',
   add: 'Add',
   protocol: {
+    permission: 'Take minutes',
+    editText: 'Edit text',
+    proposeChanges: 'Suggest changes',
+    obsoleteProposalVote: 'The vote on {{proposal}} ended. The proposal needs review.',
     privateSuggestion: 'Private draft',
     needsReview: 'Needs review',
     reviewPrivateDraft:
@@ -108,6 +112,7 @@ export const eventsTranslations = {
       election: 'Election',
       accreditation: 'Accreditation',
     },
+    newItems: 'New',
     addRow: 'Add row',
     remove: 'Remove row {{position}}',
     drag: 'Drag row {{position}}',

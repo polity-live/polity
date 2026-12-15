@@ -51,11 +51,13 @@ interface Edit {
   revision: number;
   failure?: unknown;
   inFlight?: boolean;
+  saved?: boolean;
 }
 
 export function ProtocolDocumentEditor({
   eventId,
   agendaItemId,
+  canEditText = false,
   workspace,
   snapshot,
   toolbar,
@@ -66,6 +68,7 @@ export function ProtocolDocumentEditor({
 }: {
   eventId: string;
   agendaItemId?: string;
+  canEditText?: boolean;
   workspace?: ProtocolWorkspace;
   snapshot: ProtocolSnapshot;
   toolbar?: ReactNode;
@@ -77,8 +80,12 @@ export function ProtocolDocumentEditor({
   const { t } = useTranslation();
   const { user, session } = useAuth();
   const zero = useZero();
-  const draft = !agendaItemId && workspace?.phase === 'draft' && workspace.manager;
-  const suggesting = workspace?.phase === 'suggestions';
+  const [directMode, setDirectMode] = useState(false);
+  const draft = !agendaItemId && workspace?.phase === 'draft' && canEditText;
+  const proposalPhase = workspace?.phase === 'suggestions';
+  const editing = draft || (proposalPhase && canEditText && directMode);
+  const suggesting = proposalPhase && !editing;
+  const discussing = suggesting || (draft && workspace.manager);
   const [selected, setSelected] = useState<Set<string> | null>(null);
   const [edits, setEdits] = useState<Record<string, Edit>>({});
   const [confirmationErrors, setConfirmationErrors] = useState<Record<string, string>>({});
@@ -86,7 +93,7 @@ export function ProtocolDocumentEditor({
     eventId,
     viewerId: user?.id,
     accessToken: session?.access_token,
-    enabled: suggesting,
+    enabled: proposalPhase,
     serverDrafts: workspace?.suggestionDrafts,
   });
   const [annotations, setAnnotations] = useState<{ signature: string; value: Value }>();
@@ -234,11 +241,10 @@ export function ProtocolDocumentEditor({
         item.note && (!Array.isArray(item.note) || item.note.length)
           ? bodyValue(item.note, item.id)
           : [];
-      const draftEdit = draft ? edits[item.id] : undefined;
-      const attached =
-        draft || suggesting
-          ? (entries ?? []).filter(entry => entry.agenda_item_id === item.id)
-          : [];
+      const draftEdit = editing ? edits[item.id] : undefined;
+      const attached = discussing
+        ? (entries ?? []).filter(entry => entry.agenda_item_id === item.id)
+        : [];
       const marked = suggesting ? workspace.sectionSuggestions?.[item.id] : undefined;
       const restored = restoreProtocolDrafts(
         marked
@@ -264,7 +270,8 @@ export function ProtocolDocumentEditor({
     });
     return { projected, unanchoredDrafts };
   }, [
-    draft,
+    editing,
+    discussing,
     edits,
     entries,
     ownDrafts,
@@ -280,6 +287,7 @@ export function ProtocolDocumentEditor({
     items,
     entries,
     workspace?.phase,
+    editing,
     workspace?.sectionSuggestions,
     workspace?.round?.open ? workspace.round.entryId : null,
     selected ? [...selected] : null,
@@ -291,7 +299,9 @@ export function ProtocolDocumentEditor({
     workspace?.documentId,
     agendaItemId,
     workspace?.phase,
+    editing,
     cancelledDrafts,
+    suggesting ? items.map(item => workspace.sectionRevisions[item.id] ?? 0) : null,
     entries?.filter(entry => entry.kind === 'suggestion').map(entry => [entry.id, entry.state]),
   ]);
   useEffect(() => {
@@ -299,11 +309,30 @@ export function ProtocolDocumentEditor({
   }, [visibleValue]);
 
   useEffect(() => {
-    if (!draft) {
-      setEdits(current => (Object.keys(current).length ? {} : current));
-      return;
+    if (!proposalPhase || !canEditText) setDirectMode(false);
+  }, [proposalPhase, canEditText]);
+
+  useEffect(() => {
+    if (!workspace) return;
+    const synced = Object.entries(edits).filter(
+      ([id, edit]) => edit.saved && (workspace.sectionRevisions[id] ?? 0) > edit.revision
+    );
+    if (synced.length) {
+      setEdits(current => {
+        const next = { ...current };
+        for (const [id, edit] of synced) {
+          if (current[id] === edit) Reflect.deleteProperty(next, id);
+        }
+        return next;
+      });
     }
-    const queued = Object.entries(edits).filter(([, edit]) => !edit.failure && !edit.inFlight);
+  }, [edits, workspace]);
+
+  useEffect(() => {
+    if (!editing || !workspace) return;
+    const queued = Object.entries(edits).filter(
+      ([, edit]) => !edit.saved && !edit.failure && !edit.inFlight
+    );
     if (!queued.length) return;
     const timer = setTimeout(() => {
       setEdits(current => {
@@ -328,17 +357,15 @@ export function ProtocolDocumentEditor({
               )
             );
             savedRevisions.current.set(id, edit.revision + 1);
-            await refresh();
             setEdits(current => {
               const latest = current[id];
               if (!latest) return current;
               if (latest.value !== edit.value) {
                 return { ...current, [id]: { value: latest.value, revision: edit.revision + 1 } };
               }
-              const next = { ...current };
-              Reflect.deleteProperty(next, id);
-              return next;
+              return { ...current, [id]: { ...latest, inFlight: false, saved: true } };
             });
+            await refresh();
           } catch (failure) {
             setEdits(current =>
               current[id]
@@ -350,7 +377,7 @@ export function ProtocolDocumentEditor({
       );
     }, 420);
     return () => clearTimeout(timer);
-  }, [draft, edits, eventId, refresh, workspace, zero]);
+  }, [editing, edits, eventId, refresh, workspace, zero]);
 
   const unsaved =
     Object.keys(edits).length > 0 ||
@@ -384,10 +411,15 @@ export function ProtocolDocumentEditor({
         workspace?.sectionRevisions[id] ?? 0,
         savedRevisions.current.get(id) ?? 0
       );
-      if (draft) {
+      if (editing) {
         setEdits(current => ({
           ...current,
-          [id]: { ...current[id], value, revision: current[id]?.revision ?? revision },
+          [id]: {
+            ...current[id],
+            value,
+            saved: false,
+            revision: current[id]?.saved ? revision : (current[id]?.revision ?? revision),
+          },
         }));
       } else if (suggesting) {
         const currentIds = collectSuggestionIds(value);
@@ -415,7 +447,7 @@ export function ProtocolDocumentEditor({
 
   discussionSync.current = updated => {
     const sections = sectionsInValue(editorValue.current, agendaItemId);
-    if (!sections || (!suggesting && !draft)) return;
+    if (!sections || !discussing) return;
     const stored = new Map((entries ?? []).map(entry => [entry.thread.nativeId, entry]));
     for (const thread of updated) {
       const previous = stored.get(thread.id);
@@ -532,6 +564,24 @@ export function ProtocolDocumentEditor({
   ]);
   const needsReviewLabel = t(`${copy}.needsReview`);
   const findTopic = (id: string) => agenda.items.get(id)?.item.title;
+  const obsoleteVote =
+    proposalPhase &&
+    workspace.round?.result === 'obsolete' &&
+    entries?.find(
+      entry => entry.id === workspace.round?.entryId && entry.state === 'pending' && !entry.canApply
+    );
+  const modeButton =
+    proposalPhase && canEditText ? (
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        disabled={busy || Object.keys(edits).length > 0}
+        onClick={() => setDirectMode(mode => !mode)}
+      >
+        {t(`${copy}.${editing ? 'proposeChanges' : 'editText'}`)}
+      </Button>
+    ) : null;
   const suggestionFilter =
     suggesting && discussions.some(discussion => discussion.crId) ? (
       <SuggestionViewToggle
@@ -546,6 +596,11 @@ export function ProtocolDocumentEditor({
     ) : null;
   const editor = (
     <>
+      {obsoleteVote ? (
+        <p role="status" className="text-muted-foreground text-sm">
+          {t(`${copy}.obsoleteProposalVote`, { proposal: proposalIds.get(obsoleteVote.id) })}
+        </p>
+      ) : null}
       {failed ? (
         <div className="space-y-2" role="alert">
           <p>{localizeAppError(failed[1].failure)}</p>
@@ -554,7 +609,7 @@ export function ProtocolDocumentEditor({
             onClick={() => {
               setEdits(current => {
                 const next = { ...current };
-                if (parseAppError(failed[1].failure)?.code === 'event_protocol_stale')
+                if (!editing || parseAppError(failed[1].failure)?.code === 'event_protocol_stale')
                   Reflect.deleteProperty(next, failed[0]);
                 else next[failed[0]] = { ...failed[1], failure: undefined };
                 return next;
@@ -562,7 +617,7 @@ export function ProtocolDocumentEditor({
               void refresh();
             }}
           >
-            {parseAppError(failed[1].failure)?.code === 'event_protocol_stale'
+            {!editing || parseAppError(failed[1].failure)?.code === 'event_protocol_stale'
               ? t(`${copy}.discardNoteChanges`)
               : t('common.actions.retry', 'Retry')}
           </Button>
@@ -750,13 +805,13 @@ export function ProtocolDocumentEditor({
                 agendaItemId ? 'min-h-24 py-3 pl-1 md:pr-14' : documentEditorContentClass
               }
               documentTitle={(agendaItemId ? findTopic(agendaItemId) : snapshot.title) ?? undefined}
-              currentMode={suggesting ? 'suggest_event' : draft ? 'edit' : 'view'}
-              readOnly={(!draft && !suggesting) || versionBusy}
+              currentMode={suggesting ? 'suggest_event' : editing ? 'edit' : 'view'}
+              readOnly={(!editing && !suggesting) || versionBusy}
               isOwnerOrCollaborator={false}
               users={users}
               currentUser={currentUser}
               discussions={discussions}
-              onDiscussionsChange={draft || suggesting ? onDiscussionsChange : undefined}
+              onDiscussionsChange={discussing ? onDiscussionsChange : undefined}
               onEventSuggestionConfirm={
                 suggesting ? suggestion => finishSuggestion(suggestion, true) : undefined
               }
@@ -775,7 +830,12 @@ export function ProtocolDocumentEditor({
   if (agendaItemId) {
     return (
       <div className="min-w-0 space-y-3">
-        {suggestionFilter ? <div className="flex justify-end">{suggestionFilter}</div> : null}
+        {suggestionFilter || modeButton ? (
+          <div className="flex flex-wrap justify-end gap-2">
+            {modeButton}
+            {suggestionFilter}
+          </div>
+        ) : null}
         {editor}
       </div>
     );
@@ -832,6 +892,7 @@ export function ProtocolDocumentEditor({
               }}
             />
           ) : null}
+          {modeButton}
           {suggestionFilter}
           {toolbar}
           {workspace ? (

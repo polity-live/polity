@@ -47,6 +47,7 @@ vi.mock('../../ballot-eligibility', () => ({
 }));
 vi.mock('../../server-helpers', () => ({
   eventTitle: mocks.eventTitle,
+  userName: async (id: unknown, userId: string) => userId,
   recomputeEventCounters: mocks.recomputeEventCounters,
   recomputeEventEndDate: mocks.recomputeEventEndDate,
 }));
@@ -1052,20 +1053,18 @@ describe('agenda server public mutator edge branches', () => {
       ctx,
       args: { items: [] },
     });
-    const tx = txWith([
-      [
-        { id: 'same', event_id: 'event-1', order_index: 1 },
-        { id: 'changed', event_id: 'event-1', order_index: 2 },
-        { id: 'unlinked', event_id: null, order_index: 0 },
-      ],
-    ]);
+    const ordered = [
+      { id: 'same', event_id: 'event-1', order_index: 1 },
+      { id: 'changed', event_id: 'event-1', order_index: 2 },
+    ];
+    const tx = txWith([[...ordered, { id: 'unlinked', event_id: null, order_index: 0 }], ordered]);
     await agendaServerMutators.reorderAgendaItems.fn({
       tx: tx as never,
       ctx,
       args: {
         items: [
           { id: 'same', order_index: 1 },
-          { id: 'changed', order_index: 3 },
+          { id: 'changed', order_index: 0 },
           { id: 'missing', order_index: 0 },
         ],
       },
@@ -1073,7 +1072,7 @@ describe('agenda server public mutator edge branches', () => {
     expect(mocks.recomputeEventEndDate).toHaveBeenCalledWith(tx, 'event-1');
     expect(mocks.fireNotification).toHaveBeenLastCalledWith(
       'notifyScheduleChanged',
-      expect.objectContaining({ eventId: 'event-1' })
+      expect.objectContaining({ eventId: 'event-1', agendaSchedule: true })
     );
   });
 
@@ -1091,7 +1090,7 @@ describe('agenda server public mutator edge branches', () => {
     await agendaServerMutators.addSpeaker.fn({
       tx: txWith([{ event_id: 'event-1' }]) as never,
       ctx,
-      args: { id: 'speaker-3', agenda_item_id: 'agenda-1' } as never,
+      args: { id: 'speaker-3', agenda_item_id: 'agenda-1', user_id: ctx.userID } as never,
     });
     expect(mocks.fireNotification).toHaveBeenLastCalledWith(
       'notifySpeakerListJoined',

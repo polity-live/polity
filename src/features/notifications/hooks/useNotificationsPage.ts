@@ -16,6 +16,7 @@ import { usePermissionEvaluator } from '@/zero/rbac';
 import { canManageEntityNotification } from '../logic/notificationPermissions';
 import { useAuth } from '@/providers/auth-provider';
 import type { NotificationCountProjectionRow } from '@/zero/notifications/queries';
+import { ENTITY_ACTIVITY_CATEGORY } from '@/zero/notifications/notificationTypes';
 
 export type NotificationTab = 'all' | 'unread' | 'read' | 'personal' | 'entity' | 'trash';
 const NOTIFICATION_TAB_ORDER: NotificationTab[] = [
@@ -48,6 +49,9 @@ export function calculateNotificationCounts(rows: NotificationCountRows) {
 }
 
 const ENTITY_RECIPIENT_TYPES = new Set(['group', 'event', 'amendment', 'blog']);
+function appearsInInbox(row: { category?: string | null }) {
+  return row.category !== ENTITY_ACTIVITY_CATEGORY;
+}
 
 export function calculateNotificationCountsFromProjection(
   rows: readonly NotificationCountProjectionRow[],
@@ -56,8 +60,8 @@ export function calculateNotificationCountsFromProjection(
   const activeRows = rows.filter(isNotificationActive);
   const unreadRows = activeRows.filter(row => !isNotificationRead(row));
   return {
-    all: activeRows.length,
-    unread: unreadRows.length,
+    all: activeRows.filter(appearsInInbox).length,
+    unread: unreadRows.filter(appearsInInbox).length,
     personal: unreadRows.filter(row => row.recipient_id === userID).length,
     entity: unreadRows.filter(row => ENTITY_RECIPIENT_TYPES.has(row.recipient_entity_type ?? ''))
       .length,
@@ -104,7 +108,7 @@ export function useNotificationsPage() {
   const counts = calculateNotificationCountsFromProjection(countRows ?? [], user?.id);
   const unreadCountRows = normalizedSearchQuery ? (allUnreadRows ?? []) : (countRows ?? []);
   const unreadCount = unreadCountRows.filter(
-    row => isNotificationActive(row) && !isNotificationRead(row)
+    row => appearsInInbox(row) && isNotificationActive(row) && !isNotificationRead(row)
   ).length;
   const canDeleteForEveryone = useCallback(
     (notification: Parameters<typeof canManageEntityNotification>[0]) =>

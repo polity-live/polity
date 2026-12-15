@@ -75,6 +75,7 @@ export type ActionType =
   | 'manage_roles'
   | 'manage_speakers'
   | 'manage_votes'
+  | 'minutes'
   | 'speak'
   | 'manageNotifications'
   | 'viewNotifications';

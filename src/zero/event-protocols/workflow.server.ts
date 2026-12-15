@@ -1,5 +1,7 @@
 import { throwAppError } from '@/features/shared/errors';
 import { filterDocumentToSuggestions } from '@/features/change-requests/logic/filterDocumentToSingleSuggestion';
+import { createChangeRequestDiffSnapshot } from '@/features/change-requests/utils/suggestion-extraction';
+import { isDeepStrictEqual } from 'node:util';
 import { computeVoteResult } from '@/features/vote-cast/logic/computeVoteResults';
 import type { Value } from 'platejs';
 import { rows, sqlTransaction } from '@/server/transaction';
@@ -20,7 +22,6 @@ import {
   verifiedProtocolMarkup,
   type ProtocolTextChange,
 } from './change.server';
-import { eventProtocolQueries, protocolParticipant } from './queries';
 import {
   checkpointProtocol,
   manageProtocolVersion,
@@ -36,6 +37,7 @@ import type {
 } from './schema';
 import { buildProtocolSnapshot, protocolSnapshotHash } from './snapshot.server';
 import {
+  getProtocolAccess,
   lockProtocol,
   parseProtocolText,
   protocolSectionText,
@@ -100,6 +102,64 @@ function sectionMarks(
   );
 }
 
+export async function rebaseProtocolSectionSuggestions(
+  tx: ProtocolTransaction,
+  draft: ProtocolDraft,
+  section: ProtocolSection | undefined,
+  agendaItemId: string,
+  edited: MutableJSONValue[]
+) {
+  const pending = await pendingSuggestions(tx, draft.event_id, agendaItemId);
+  const sql = sqlTransaction(tx);
+  const [active] = await rows<{ id: string; entry_id: string }>(
+    sql,
+    `SELECT ballot.id, ballot.entry_id FROM public.event_protocol_round ballot
+     JOIN public.event_protocol_entry entry ON entry.id = ballot.entry_id
+     WHERE ballot.event_id = $1 AND entry.agenda_item_id = $2 AND ballot.closed_at IS NULL`,
+    [draft.event_id, agendaItemId]
+  );
+  const previous = sectionMarks(section, agendaItemId, pending, active?.entry_id);
+  const previousIds = collectSuggestionIds(previous);
+  let marked = protocolPlateBody(edited, agendaItemId);
+  const ordered = active
+    ? [
+        ...pending.filter(entry => entry.id === active.entry_id),
+        ...pending.filter(entry => entry.id !== active.entry_id),
+      ]
+    : pending;
+  for (const entry of ordered) {
+    const { nativeId } = protocolThread(entry);
+    if (previousIds.has(nativeId)) {
+      const isolated = filterDocumentToSuggestions(previous, new Set([nativeId]));
+      const merged = integrateProtocolMark(marked, isolated, nativeId, { preserveAnchors: true });
+      if (
+        merged &&
+        isDeepStrictEqual(
+          createChangeRequestDiffSnapshot(nativeId, isolated),
+          createChangeRequestDiffSnapshot(nativeId, merged)
+        )
+      ) {
+        marked = merged;
+        continue;
+      }
+    } else if (
+      active?.entry_id === entry.id &&
+      applyProtocolTextChange(edited, entry.content as ProtocolTextChange)
+    ) {
+      // Older open ballots can still use their original, unaltered text range.
+      continue;
+    }
+
+    if (active?.entry_id === entry.id) {
+      await sql.query(
+        "UPDATE public.event_protocol_round SET result = 'obsolete', closed_at = now() WHERE id = $1",
+        [active.id]
+      );
+    }
+  }
+  return marked as MutableJSONValue[];
+}
+
 function completedSpeakerSnapshot(snapshot: ProtocolSnapshot): ProtocolSnapshot {
   return {
     ...snapshot,
@@ -108,18 +168,6 @@ function completedSpeakerSnapshot(snapshot: ProtocolSnapshot): ProtocolSnapshot 
       speakers: item.speakers?.filter(speaker => speaker.completed),
     })),
   };
-}
-
-async function getProtocolAccess(tx: ProtocolTransaction, ctx: ZeroContext, eventId: string) {
-  const managedEvent = await tx.run(
-    eventProtocolQueries.managerAccess.fn({ args: { eventId }, ctx })
-  );
-  if (managedEvent) return { event: managedEvent, manager: true };
-  const participantEvent = await tx.run(
-    protocolParticipant(zql.event, ctx.userID).where('id', eventId).one()
-  );
-  if (!participantEvent) throwAppError('permission_denied');
-  return { event: participantEvent, manager: false };
 }
 
 const draftFields = `native_id AS "nativeId", agenda_item_id AS "agendaItemId",
@@ -193,9 +241,9 @@ export async function readProtocolWorkspace(
   ctx: ZeroContext,
   eventId: string
 ) {
-  const { manager } = await getProtocolAccess(tx, ctx, eventId);
+  const { manager, minutes } = await getProtocolAccess(tx, ctx, eventId);
   const draft = await tx.run(zql.event_protocol.where('event_id', eventId).one());
-  if (!draft || (draft.phase === 'draft' && !manager)) return null;
+  if (!draft || (draft.phase === 'draft' && !manager && !minutes)) return null;
 
   const locked = draft.phase === 'final_vote' || draft.phase === 'approved';
   const sql = sqlTransaction(tx);
@@ -293,6 +341,9 @@ export async function readProtocolWorkspace(
   const candidate = completedSpeakerSnapshot(live);
   return {
     manager,
+    canEditText:
+      (draft.phase === 'draft' && (manager || minutes)) ||
+      (draft.phase === 'suggestions' && minutes),
     documentId: draft.document_id,
     versions: versions.map(({ first_name, last_name, created_at, ...version }) => ({
       ...version,

@@ -25,6 +25,9 @@ export function EventProtocolPage({ eventId }: { eventId: string }) {
     state,
     stateResult,
     workspace,
+    canEditText,
+    minutes,
+    minutesResult,
     accessToken,
     viewerId,
     authLoading,
@@ -38,6 +41,7 @@ export function EventProtocolPage({ eventId }: { eventId: string }) {
   const zero = useZero();
   const { isParticipant, isLoading } = usePermissions({ eventId });
   const [manager, managerResult] = useQuery(queries.eventProtocols.managerAccess({ eventId }));
+  const canDraft = !!manager || !!minutes;
   const [published, publishedResult] = useQuery(
     queries.eventProtocols.latestPublished({ eventId })
   );
@@ -54,13 +58,14 @@ export function EventProtocolPage({ eventId }: { eventId: string }) {
   const initialized = useRef<string>(undefined);
 
   useEffect(() => {
-    if (!manager || state || !accessToken || authLoading || stateResult.type !== 'complete') return;
+    if (!canDraft || state || !accessToken || authLoading || stateResult.type !== 'complete')
+      return;
     if (initialized.current === eventId) return;
     initialized.current = eventId;
     void serverConfirmed(zero.mutate(mutators.eventProtocols.createDraft({ eventId })))
       .then(load)
       .catch(setError);
-  }, [accessToken, authLoading, eventId, load, manager, setError, state, stateResult.type, zero]);
+  }, [accessToken, authLoading, canDraft, eventId, load, setError, state, stateResult.type, zero]);
 
   const working = !!workspace && !showPublished;
   const visibleSnapshot = workspace?.frozen ?? workspace?.live;
@@ -113,7 +118,11 @@ export function EventProtocolPage({ eventId }: { eventId: string }) {
     }
   }
 
-  if ([managerResult.type, stateResult.type, publishedResult.type].includes('error')) {
+  if (
+    [managerResult.type, minutesResult.type, stateResult.type, publishedResult.type].includes(
+      'error'
+    )
+  ) {
     return (
       <p role="alert" className="p-6">
         {t(copy + '.loadFailed')}
@@ -121,16 +130,16 @@ export function EventProtocolPage({ eventId }: { eventId: string }) {
     );
   }
   if (
-    [managerResult.type, stateResult.type, publishedResult.type].some(
+    [managerResult.type, minutesResult.type, stateResult.type, publishedResult.type].some(
       type => type !== 'complete'
     ) ||
-    (!manager && !published && !state && isLoading)
+    (!canDraft && !published && !state && isLoading)
   ) {
     return <PageSkeleton />;
   }
-  if (!manager && !published && !state && !isParticipant()) return <AccessDenied />;
+  if (!canDraft && !published && !state && !isParticipant()) return <AccessDenied />;
 
-  const sessionMissing = (manager || state) && !authLoading && !accessToken;
+  const sessionMissing = (canDraft || state) && !authLoading && !accessToken;
   const pending = workspace?.entries.some(entry => entry.state === 'pending');
 
   const toolbar = (
@@ -176,7 +185,7 @@ export function EventProtocolPage({ eventId }: { eventId: string }) {
           {t(copy + '.showPublished')}
         </Button>
       ) : null}
-      {(manager || state) && !working ? (
+      {(canDraft || state) && !working ? (
         <Button
           size="sm"
           disabled={busy || authLoading || !accessToken}
@@ -237,6 +246,7 @@ export function EventProtocolPage({ eventId }: { eventId: string }) {
             key={`${eventId}:${viewerId ?? ''}`}
             eventId={eventId}
             workspace={workspace}
+            canEditText={canEditText}
             snapshot={visibleSnapshot}
             toolbar={toolbar}
             busy={busy}

@@ -127,6 +127,8 @@ describe('mutate-with-server-check', () => {
       // The agenda phase must follow the accepted election or vote transition.
       'features/agendas/hooks/useAgendaActionBar.ts',
       'features/agendas/hooks/useAgendaNavigation.ts',
+      // Quick-added agenda batches wait for server authorization before they report success.
+      'features/agendas/hooks/useAgendaQuickAdd.ts',
       // Agenda links and lead edits report success only after server authorization.
       'features/agendas/ui/AgendaLinkAmendment.tsx',
       'features/agendas/ui/useEditElectionVoteDialogController.ts',

@@ -109,6 +109,7 @@ function getMessagesNavigationSearchFromActionUrl(
 function isMessageNotification(notification: Notification) {
   return (
     notification.type === 'direct_message' ||
+    notification.type === 'conversation_invite' ||
     notification.type === 'conversation_request' ||
     notification.type === 'conversation_accepted'
   );

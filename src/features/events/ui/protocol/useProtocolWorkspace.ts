@@ -11,6 +11,7 @@ export function useProtocolWorkspace(eventId: string, view: 'document' | 'sectio
   const accessToken = session?.access_token;
   const viewerId = session?.user?.id;
   const [state, stateResult] = useQuery(queries.eventProtocols.workspaceState({ eventId }));
+  const [minutes, minutesResult] = useQuery(queries.eventProtocols.minutesAccess({ eventId }));
   const [agenda] = useQuery(
     state && view === 'document' ? queries.eventProtocols.agenda({ eventId }) : undefined
   );
@@ -43,7 +44,7 @@ export function useProtocolWorkspace(eventId: string, view: 'document' | 'sectio
     return () => {
       request.current += 1;
     };
-  }, [load, state, agenda, view]);
+  }, [load, state, agenda, minutes, view]);
 
   async function run(action: ProtocolWorkflowAction) {
     if (busy || actionInFlight.current || authLoading || !accessToken) return false;
@@ -68,9 +69,18 @@ export function useProtocolWorkspace(eventId: string, view: 'document' | 'sectio
 
   const workspace =
     state && loaded?.eventId === eventId && loaded.viewerId === viewerId ? loaded.data : null;
+  const canEditText = Boolean(
+    workspace?.canEditText &&
+    (minutes || (workspace.phase === 'draft' && workspace.manager)) &&
+    state?.phase !== 'final_vote' &&
+    state?.phase !== 'approved'
+  );
 
   return {
     workspace,
+    canEditText,
+    minutes,
+    minutesResult,
     state,
     stateResult,
     accessToken,

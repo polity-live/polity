@@ -3,6 +3,7 @@ import type { Value } from 'platejs';
 import { mutators } from '../mutators';
 import { zql } from '../schema';
 import { fireNotification } from '../server-notify';
+import { applyAmendmentQueryAccess, applyGroupDiscoveryQueryAccess } from '../rbac/query-access';
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
 import { throwAppError } from '@/features/shared/errors/app-error';
 import { documentServerMutators } from '../documents/server-mutators';
@@ -923,10 +924,7 @@ async function loadSupportVoteForMutation(tx: AmendmentServerTx, voteId: string)
   return vote;
 }
 
-async function amendmentRoleWithRights(
-  tx: Parameters<typeof mutators.amendments.create.fn>[0]['tx'],
-  roleId: string | null | undefined
-) {
+async function amendmentRoleWithRights(tx: AmendmentServerTx, roleId: string | null | undefined) {
   if (!roleId) return null;
   return tx.run(zql.role.where('id', roleId).related('action_rights').one());
 }
@@ -1094,6 +1092,46 @@ async function assertOpenDocumentChangeRequestsArePersisted(
   }
 }
 
+async function notifyAmendmentGroup(
+  tx: Parameters<typeof mutators.amendments.create.fn>[0]['tx'],
+  senderId: string,
+  amendmentId: string,
+  groupId: string,
+  visibility: string,
+  title: string | null | undefined
+) {
+  const group = await tx.run(
+    applyGroupDiscoveryQueryAccess(zql.group.where('id', groupId), senderId)
+      .related('memberships', rows => rows.where('status', 'IN', ACTIVE_GROUP_MEMBERSHIP_STATUSES))
+      .one()
+  );
+  if (!group) return;
+  const amendmentTitle = title ?? 'Amendment';
+  const base = { senderId, groupId, groupName: group.name ?? 'Group' };
+  const visibleToAll = visibility === 'public' || visibility === 'authenticated';
+  fireNotification('notifyGroupNewAmendment', {
+    ...base,
+    amendmentId: visibleToAll ? amendmentId : undefined,
+    amendmentTitle: visibleToAll ? amendmentTitle : undefined,
+  });
+  const memberIds = new Set([group.owner_id, ...group.memberships.map(member => member.user_id)]);
+  memberIds.delete(senderId);
+  for (const recipientUserId of memberIds) {
+    if (!recipientUserId) continue;
+    const amendment = await tx.run(
+      applyAmendmentQueryAccess(zql.amendment.where('id', amendmentId), recipientUserId).one()
+    );
+    if (amendment) {
+      fireNotification('notifyGroupNewAmendment', {
+        ...base,
+        recipientUserId,
+        amendmentId,
+        amendmentTitle,
+      });
+    }
+  }
+}
+
 export const amendmentServerMutators = {
   create: defineMutator(createAmendmentSchema, async ({ tx, ctx, args }) => {
     await assertCanCreateAmendment(tx, ctx);
@@ -1122,6 +1160,14 @@ export const amendmentServerMutators = {
 
     if (args.group_id) {
       await recomputeGroupCounters(tx, args.group_id);
+      await notifyAmendmentGroup(
+        tx,
+        ctx.userID,
+        args.id,
+        args.group_id,
+        args.visibility,
+        args.title
+      );
     }
 
     if (args.event_id) {
@@ -1222,6 +1268,16 @@ export const amendmentServerMutators = {
     }
 
     const nextTitle = args.title ?? previousAmendment.title ?? 'Amendment';
+    if (args.group_id && args.group_id !== previousAmendment.group_id) {
+      await notifyAmendmentGroup(
+        tx,
+        ctx.userID,
+        args.id,
+        args.group_id,
+        args.visibility ?? previousAmendment.visibility,
+        nextTitle
+      );
+    }
     const hasProfileChanges =
       (args.title !== undefined && args.title !== previousAmendment.title) ||
       (args.reason !== undefined && args.reason !== previousAmendment.reason) ||

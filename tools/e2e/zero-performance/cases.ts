@@ -1933,6 +1933,14 @@ export default {
     table: 'event',
     anchor: '10000000-0000-4000-8000-000000000001',
   },
+  'eventProtocols.minutesAccess': {
+    revision: 1,
+    reason: 'Checks the assigned minutes right for an active event participant.',
+    args: { eventId: '10000000-0000-4000-8000-000000000001' },
+    noArgs: false,
+    table: 'event',
+    anchor: '10000000-0000-4000-8000-000000000001',
+  },
   'eventProtocols.agenda': {
     revision: 1,
     reason: 'Streams changes to the agenda used by the minutes.',
@@ -1942,7 +1950,7 @@ export default {
     anchor: '10000000-0000-4000-8000-000000000001',
   },
   'eventProtocols.workspaceState': {
-    revision: 1,
+    revision: 2,
     reason: 'Streams protocol phases and revisions to the authorized workspace.',
     args: { eventId: '10000000-0000-4000-8000-000000000001' },
     noArgs: false,
@@ -1950,16 +1958,16 @@ export default {
     anchor: '10000000-0000-4000-8000-000000000001',
   },
   'eventProtocols.draft': {
-    revision: 1,
-    reason: 'Reads draft metadata for the event manager.',
+    revision: 2,
+    reason: 'Reads draft metadata for event managers and minutes editors.',
     args: { eventId: '10000000-0000-4000-8000-000000000001' },
     noArgs: false,
     table: 'event_protocol',
     anchor: '10000000-0000-4000-8000-000000000001',
   },
   'eventProtocols.note': {
-    revision: 1,
-    reason: 'Reads the manager-only note for a specific agenda item.',
+    revision: 2,
+    reason: 'Reads the editable note for a specific agenda item.',
     args: {
       eventId: '10000000-0000-4000-8000-000000000001',
       agendaItemId: '10000000-0000-4000-8000-000000000001',

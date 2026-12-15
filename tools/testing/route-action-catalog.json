@@ -823,6 +823,26 @@
       ]
     },
     {
+      "file": "src/routes/_authed/event/$id/studio/$projectId.tsx",
+      "routePath": "/_authed/event/$id/studio/$projectId",
+      "access": "authenticated",
+      "actions": [
+        {
+          "id": "open-route",
+          "kind": "navigation",
+          "roles": ["authenticated"],
+          "states": ["loading", "success", "empty", "error", "unauthorized"],
+          "contractCoverage": [
+            {
+              "file": "src/routes/__tests__/routeCatalog.contract.unit.test.ts",
+              "project": "unit",
+              "caseId": "accounts for every route source with a unique file and path"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "file": "src/routes/_authed/group/$id.tsx",
       "routePath": "/_authed/group/$id",
       "access": "authenticated",

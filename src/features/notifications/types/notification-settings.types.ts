@@ -10,6 +10,8 @@
 // ============================================================================
 
 export interface GroupNotificationSettings {
+  newTodos: boolean;
+  cohostInvitations: boolean;
   [key: string]: boolean;
   /** Tasks assigned to the user within the group */
   tasksAssigned: boolean;
@@ -44,6 +46,9 @@ export interface GroupNotificationSettings {
 // ============================================================================
 
 export interface EventNotificationSettings {
+  newTodos: boolean;
+  agendaAssignments: boolean;
+  publishedProtocols: boolean;
   [key: string]: boolean;
   /** Agenda item changes */
   agendaItems: boolean;
@@ -80,6 +85,7 @@ export interface EventNotificationSettings {
 // ============================================================================
 
 export interface AmendmentNotificationSettings {
+  newTodos: boolean;
   [key: string]: boolean;
   /** Change requests created */
   changeRequests: boolean;
@@ -162,6 +168,7 @@ export interface TodoNotificationSettings {
 // ============================================================================
 
 export interface SocialNotificationSettings {
+  conversationInvitations: boolean;
   [key: string]: boolean;
   /** New followers */
   newFollowers: boolean;
@@ -226,6 +233,8 @@ export interface NotificationSettings {
 // ============================================================================
 
 export const DEFAULT_GROUP_NOTIFICATIONS: GroupNotificationSettings = {
+  newTodos: true,
+  cohostInvitations: true,
   tasksAssigned: true,
   paymentNotifications: true,
   newEvents: true,
@@ -242,6 +251,9 @@ export const DEFAULT_GROUP_NOTIFICATIONS: GroupNotificationSettings = {
 };
 
 export const DEFAULT_EVENT_NOTIFICATIONS: EventNotificationSettings = {
+  newTodos: true,
+  agendaAssignments: true,
+  publishedProtocols: true,
   agendaItems: true,
   elections: true,
   votes: true,
@@ -259,6 +271,7 @@ export const DEFAULT_EVENT_NOTIFICATIONS: EventNotificationSettings = {
 };
 
 export const DEFAULT_AMENDMENT_NOTIFICATIONS: AmendmentNotificationSettings = {
+  newTodos: true,
   changeRequests: true,
   changeRequestDecisions: true,
   newCollaborators: true,
@@ -297,6 +310,7 @@ export const DEFAULT_TODO_NOTIFICATIONS: TodoNotificationSettings = {
 };
 
 export const DEFAULT_SOCIAL_NOTIFICATIONS: SocialNotificationSettings = {
+  conversationInvitations: true,
   newFollowers: true,
   mentions: true,
   directMessages: true,

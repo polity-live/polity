@@ -7,7 +7,7 @@ import {
   protocolSuggestionDraftInput,
   protocolWorkflowInput,
 } from '@/zero/event-protocols/schema';
-import { assertProtocolManager } from '@/zero/event-protocols/server-mutators';
+import { assertProtocolDraftEditor } from '@/zero/event-protocols/storage.server';
 import {
   buildProtocolSnapshot,
   protocolSnapshotHash,
@@ -32,7 +32,7 @@ export const eventProtocolPreviewFn = createServerFn({ method: 'POST' })
   .handler(async ({ data: { eventId } }) => {
     const ctx = await protocolContext();
     return executeZeroRead(async tx => {
-      await assertProtocolManager(tx, ctx, eventId);
+      await assertProtocolDraftEditor(tx, ctx, eventId);
       const draft = await tx.run(zql.event_protocol.where('event_id', eventId).one());
       if (!draft) throwAppError('resource_not_found');
       const snapshot = await buildProtocolSnapshot(tx, eventId);

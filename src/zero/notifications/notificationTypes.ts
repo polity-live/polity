@@ -1,3 +1,6 @@
+/** Shared activity with its own view and optional personal delivery. */
+export const ENTITY_ACTIVITY_CATEGORY = 'entity_activity';
+
 /**
  * Notification category values for the `category` column.
  */

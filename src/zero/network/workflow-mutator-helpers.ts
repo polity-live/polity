@@ -35,6 +35,28 @@ function sortDraftSteps(steps: readonly WorkflowDraftStepInput[]) {
   return [...steps].sort((left, right) => left.order_index - right.order_index);
 }
 
+function workflowApprovalTerms(step: {
+  group_id: string;
+  order_index: number;
+  step_kind: string;
+  selection_mode: string;
+  merge_strategy?: string | null;
+  event_rule?: string | null;
+  auto_task_on_missing_event: boolean;
+  target_workflow_id?: string | null;
+}) {
+  return [
+    step.group_id,
+    step.order_index,
+    step.step_kind,
+    step.selection_mode,
+    step.merge_strategy ?? null,
+    step.event_rule ?? null,
+    step.auto_task_on_missing_event,
+    step.target_workflow_id ?? null,
+  ];
+}
+
 function getDerivedFinalGroupId(steps: readonly WorkflowDraftStepInput[]) {
   return sortDraftSteps(steps)[steps.length - 1]?.group_id ?? null;
 }
@@ -244,7 +266,17 @@ export async function saveWorkflowDefinition(
   const finalGroupId = getDerivedFinalGroupId(sortedSteps);
 
   const now = Date.now();
-  const existingWorkflow = await tx.run(zql.group_workflow.where('id', args.id).one());
+  const existingWorkflow = await tx.run(
+    zql.group_workflow
+      .where('id', args.id)
+      .related('steps', steps => steps.orderBy('order_index', 'asc'))
+      .one()
+  );
+  const requiresApproval =
+    !existingWorkflow ||
+    existingWorkflow.start_group_id !== args.start_group_id ||
+    JSON.stringify((existingWorkflow.steps ?? []).map(workflowApprovalTerms)) !==
+      JSON.stringify(sortedSteps.map(workflowApprovalTerms));
 
   if (args.is_default_entry) {
     await clearDefaultEntryOnSiblingWorkflows(tx, {
@@ -268,43 +300,34 @@ export async function saveWorkflowDefinition(
     });
   }
 
-  const nextStatus = await replaceWorkflowApprovals(tx, {
-    workflowId: args.id,
-    editingGroupId: args.editing_group_id,
-    participantGroupIds: collectParticipantGroupIds({
-      startGroupId: args.start_group_id,
-      steps: sortedSteps,
-    }),
+  const participantGroupIds = collectParticipantGroupIds({
+    startGroupId: args.start_group_id,
+    steps: sortedSteps,
   });
+  const status = requiresApproval
+    ? await replaceWorkflowApprovals(tx, {
+        workflowId: args.id,
+        editingGroupId: args.editing_group_id,
+        participantGroupIds,
+      })
+    : undefined;
 
-  if (existingWorkflow) {
-    await tx.mutate.group_workflow.update({
-      id: args.id,
-      group_id: finalGroupId,
-      start_group_id: args.start_group_id,
-      name: args.name,
-      description: args.description,
-      is_default_entry: args.is_default_entry,
-      status: nextStatus,
-      updated_at: now,
-    });
-  } else {
-    await tx.mutate.group_workflow.update({
-      id: args.id,
-      group_id: finalGroupId,
-      start_group_id: args.start_group_id,
-      name: args.name,
-      description: args.description,
-      is_default_entry: args.is_default_entry,
-      status: nextStatus,
-      updated_at: now,
-    });
-  }
+  await tx.mutate.group_workflow.update({
+    id: args.id,
+    group_id: finalGroupId,
+    start_group_id: args.start_group_id,
+    name: args.name,
+    description: args.description,
+    is_default_entry: args.is_default_entry,
+    ...(status ? { status } : {}),
+    updated_at: now,
+  });
 
   await replaceWorkflowSteps(tx, {
     workflowId: args.id,
     steps: sortedSteps,
   });
+  return requiresApproval ? participantGroupIds.filter(id => id !== args.editing_group_id) : [];
 }
 
 export async function deleteWorkflowDefinition(tx: ZeroTransaction, workflowId: string) {
@@ -337,6 +360,7 @@ export async function approveWorkflowApproval(tx: ZeroTransaction, approvalId: s
   if (!approval) {
     throw new Error('Workflow approval not found.');
   }
+  if (approval.status !== 'pending') return;
 
   const now = Date.now();
   await tx.mutate.group_workflow_approval.update({
@@ -347,6 +371,7 @@ export async function approveWorkflowApproval(tx: ZeroTransaction, approvalId: s
   });
 
   await recomputeWorkflowStatus(tx, approval.workflow_id);
+  return approval;
 }
 
 export async function rejectWorkflowApproval(tx: ZeroTransaction, approvalId: string) {
@@ -354,6 +379,7 @@ export async function rejectWorkflowApproval(tx: ZeroTransaction, approvalId: st
   if (!approval) {
     throw new Error('Workflow approval not found.');
   }
+  if (approval.status !== 'pending') return;
 
   const now = Date.now();
   await tx.mutate.group_workflow_approval.update({
@@ -367,4 +393,5 @@ export async function rejectWorkflowApproval(tx: ZeroTransaction, approvalId: st
     status: 'rejected',
     updated_at: now,
   });
+  return approval;
 }

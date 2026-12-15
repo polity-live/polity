@@ -36,6 +36,7 @@ interface AgendaBatchEditorProps<Row extends AgendaEditFields> {
   canMove?: (from: number, to: number) => boolean;
   disabled?: boolean;
   showEmpty?: boolean;
+  focusFirstTitle?: boolean;
   children?: ReactNode;
 }
 
@@ -81,6 +82,7 @@ export function AgendaBatchEditor<Row extends AgendaEditFields>({
   canMove,
   disabled,
   showEmpty,
+  focusFirstTitle,
   children,
 }: AgendaBatchEditorProps<Row>) {
   const { t } = useTranslation();
@@ -257,6 +259,7 @@ export function AgendaBatchEditor<Row extends AgendaEditFields>({
                     <Input
                       id={`${row.id}-title`}
                       value={row.title}
+                      autoFocus={focusFirstTitle && index === 0}
                       disabled={disabled || options?.readOnly}
                       aria-invalid={headingMissing}
                       aria-describedby={headingMissing ? `${row.id}-heading-error` : undefined}

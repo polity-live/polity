@@ -42,6 +42,9 @@ export const NOTIFICATION_TYPE_TO_SETTING: Partial<Record<NotificationType, Sett
 
   // Content
   group_new_event: { category: 'groupNotifications', key: 'newEvents' },
+  group_event_cohost_invite: { category: 'groupNotifications', key: 'cohostInvitations' },
+  group_event_cohost_response: { category: 'groupNotifications', key: 'cohostInvitations' },
+  group_workflow_approval: { category: 'groupNotifications', key: 'newRelationships' },
   group_event_assigned: { category: 'groupNotifications', key: 'newEvents' },
   group_new_amendment: { category: 'groupNotifications', key: 'newAmendments' },
   group_amendment_support_confirmed: { category: 'groupNotifications', key: 'newAmendments' },
@@ -61,6 +64,7 @@ export const NOTIFICATION_TYPE_TO_SETTING: Partial<Record<NotificationType, Sett
 
   // Todos
   group_todo_assigned: { category: 'groupNotifications', key: 'tasksAssigned' },
+  group_todo_created: { category: 'groupNotifications', key: 'newTodos' },
   group_todo_updated: { category: 'groupNotifications', key: 'tasksAssigned' },
   group_process_task_created: { category: 'groupNotifications', key: 'tasksAssigned' },
   group_todo_deleted: { category: 'groupNotifications', key: 'tasksAssigned' },
@@ -81,11 +85,13 @@ export const NOTIFICATION_TYPE_TO_SETTING: Partial<Record<NotificationType, Sett
   group_role_vacated: { category: 'groupNotifications', key: 'newRoles' },
   group_election_created: { category: 'groupNotifications', key: 'newRoles' },
   group_election_results: { category: 'groupNotifications', key: 'newRoles' },
+  group_candidate_added: { category: 'groupNotifications', key: 'newRoles' },
 
   // ── Event Notifications ────────────────────────────────────────────
   // Participation
   participation_request: { category: 'eventNotifications', key: 'participationRequests' },
   participation_approved: { category: 'eventNotifications', key: 'participationRequests' },
+  event_accreditation_decision: { category: 'eventNotifications', key: 'participationRequests' },
   participation_rejected: { category: 'eventNotifications', key: 'participationRequests' },
   participation_invite: { category: 'eventNotifications', key: 'participationInvitations' },
   participation_role_changed: { category: 'eventNotifications', key: 'roleUpdates' },
@@ -101,6 +107,11 @@ export const NOTIFICATION_TYPE_TO_SETTING: Partial<Record<NotificationType, Sett
   event_organizer_promoted: { category: 'eventNotifications', key: 'roleUpdates' },
   event_organizer_demoted: { category: 'eventNotifications', key: 'roleUpdates' },
   event_agenda_item_created: { category: 'eventNotifications', key: 'agendaItems' },
+  event_agenda_item_updated: { category: 'eventNotifications', key: 'agendaItems' },
+  event_agenda_item_assigned: { category: 'eventNotifications', key: 'agendaAssignments' },
+  event_agenda_item_unassigned: { category: 'eventNotifications', key: 'agendaAssignments' },
+  event_protocol_published: { category: 'eventNotifications', key: 'publishedProtocols' },
+  event_todo_created: { category: 'eventNotifications', key: 'newTodos' },
   event_agenda_item_deleted: { category: 'eventNotifications', key: 'agendaItems' },
   event_agenda_item_transferred: { category: 'eventNotifications', key: 'agendaItems' },
   event_change_request_created: { category: 'eventNotifications', key: 'votes' },
@@ -127,7 +138,7 @@ export const NOTIFICATION_TYPE_TO_SETTING: Partial<Record<NotificationType, Sett
   amendment_forwarded: { category: 'eventNotifications', key: 'votes' },
   election_result: { category: 'eventNotifications', key: 'votes' },
   revote_scheduled: { category: 'eventNotifications', key: 'votes' },
-  event_cancelled: { category: 'eventNotifications', key: 'votes' },
+  event_cancelled: { category: 'eventNotifications', key: 'scheduleChanges' },
   agenda_items_reassigned: { category: 'eventNotifications', key: 'agendaItems' },
   amendment_path_recalculation_required: { category: 'eventNotifications', key: 'votes' },
 
@@ -171,6 +182,7 @@ export const NOTIFICATION_TYPE_TO_SETTING: Partial<Record<NotificationType, Sett
   support_confirmed: { category: 'amendmentNotifications', key: 'supportingGroups' },
   support_declined: { category: 'amendmentNotifications', key: 'supportingGroups' },
   amendment_comment_added: { category: 'amendmentNotifications', key: 'discussions' },
+  amendment_todo_created: { category: 'amendmentNotifications', key: 'newTodos' },
 
   // Change Requests
   change_request_created: { category: 'amendmentNotifications', key: 'changeRequests' },
@@ -206,6 +218,7 @@ export const NOTIFICATION_TYPE_TO_SETTING: Partial<Record<NotificationType, Sett
 
   // ── Todo Notifications ─────────────────────────────────────────────
   todo_assigned: { category: 'todoNotifications', key: 'taskAssigned' },
+  todo_unassigned: { category: 'todoNotifications', key: 'taskAssigned' },
   todo_updated: { category: 'todoNotifications', key: 'taskUpdated' },
   todo_completed: { category: 'todoNotifications', key: 'taskCompleted' },
   todo_due_soon: { category: 'todoNotifications', key: 'dueDateReminders' },
@@ -218,6 +231,7 @@ export const NOTIFICATION_TYPE_TO_SETTING: Partial<Record<NotificationType, Sett
   profile_mention: { category: 'socialNotifications', key: 'mentions' },
   direct_message: { category: 'socialNotifications', key: 'directMessages' },
   conversation_request: { category: 'socialNotifications', key: 'conversationRequests' },
+  conversation_invite: { category: 'socialNotifications', key: 'conversationInvitations' },
   conversation_accepted: { category: 'socialNotifications', key: 'conversationRequests' },
   document_collaborator_invited: {
     category: 'socialNotifications',
@@ -227,6 +241,7 @@ export const NOTIFICATION_TYPE_TO_SETTING: Partial<Record<NotificationType, Sett
     category: 'socialNotifications',
     key: 'documentInvitations',
   },
+  studio_collaboration_changed: { category: 'socialNotifications', key: 'documentInvitations' },
 
   // Statement types
   statement_response: { category: 'socialNotifications', key: 'mentions' },

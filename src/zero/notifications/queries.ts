@@ -4,6 +4,7 @@ import { defineQuery, type QueryRowType } from '@rocicorp/zero';
 import { z } from 'zod';
 import { zql } from '../schema';
 import { virtualPageLimitSchema } from '../virtualization';
+import { ENTITY_ACTIVITY_CATEGORY } from './notificationTypes';
 
 const notificationStartSchema = z
   .object({
@@ -22,6 +23,12 @@ const ACTIVE_GROUP_NOTIFICATION_STATUSES = ['active', 'member', 'admin'];
 const ACTIVE_GROUP_GUEST_NOTIFICATION_STATUSES = ['active'];
 const ACTIVE_EVENT_NOTIFICATION_STATUSES = ['active', 'confirmed', 'member', 'admin'];
 const NOTIFICATION_VIEW_ACTIONS = ['viewNotifications', 'manageNotifications'];
+
+function excludeEntityActivityFromInbox<T>(q: T): T {
+  return (q as NotificationBaseQuery).where(({ or, cmp }) =>
+    or(cmp('category', 'IS', null), cmp('category', '!=', ENTITY_ACTIVITY_CATEGORY))
+  ) as T;
+}
 
 function roleHasNotificationRight(role: any, resource: 'groupNotifications' | 'notifications') {
   return role.whereExists(
@@ -543,6 +550,9 @@ export const notificationQueries = {
             : buildGenericEntityNotificationQuery(zql.notification, userID);
 
       q = applyNotificationTabState(q, tab, userID);
+      if (!entityId && !entityType && ['all', 'unread', 'read'].includes(tab)) {
+        q = excludeEntityActivityFromInbox(q);
+      }
 
       if (tab === 'personal' && (entityId || entityType)) q = q.where('recipient_id', userID);
       if (tab === 'entity') {
@@ -580,6 +590,9 @@ export const notificationQueries = {
       if (tab === 'personal') q = q.where('recipient_id', userID);
       if (tab === 'entity') {
         q = whereAnyOf(q, 'recipient_entity_type', ['group', 'event', 'amendment', 'blog']);
+      }
+      if (!entityId && !entityType && ['all', 'unread', 'read'].includes(tab)) {
+        q = excludeEntityActivityFromInbox(q);
       }
       q = applyNotificationTabState(q, tab, userID);
       const normalizedQuery = query.trim();
@@ -827,7 +840,7 @@ export const notificationQueries = {
   // Unread notifications for the current user
   unreadCount: defineQuery(z.object({}), ({ ctx: { userID } }) =>
     applyNotificationTabState(
-      applyNotificationViewAccess(zql.notification, userID),
+      excludeEntityActivityFromInbox(applyNotificationViewAccess(zql.notification, userID)),
       'unread',
       userID
     )

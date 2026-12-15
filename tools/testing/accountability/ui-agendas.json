@@ -1,7 +1,80 @@
 {
   "version": 1,
-  "sourceReferences": {},
+  "sourceReferences": {
+    "src/features/agendas/hooks/useAgendaQuickAdd.ts": [
+      {
+        "file": "src/features/agendas/ui/__tests__/EventAgendaView.actions.component.test.tsx",
+        "project": "component",
+        "caseId": "requires valid draft rows and saves a single point with the active event id"
+      },
+      {
+        "file": "src/features/agendas/ui/__tests__/EventAgendaView.actions.component.test.tsx",
+        "project": "component",
+        "caseId": "retains the ordered batch after server rejection and retries with the same item ids"
+      }
+    ],
+    "src/features/agendas/ui/AgendaBatchEditor.tsx": [
+      {
+        "file": "src/features/agendas/ui/__tests__/AgendaBatchEditor.component.test.tsx",
+        "project": "component",
+        "caseId": "preserves the type and duration when a row is moved with drag and keyboard controls"
+      },
+      {
+        "file": "src/features/agendas/ui/__tests__/EventAgendaView.actions.component.test.tsx",
+        "project": "component",
+        "caseId": "opens the quick add editor after the agenda, supports keyboard input, and discards on cancel"
+      }
+    ],
+    "src/features/agendas/ui/EventAgendaQuickAdd.tsx": [
+      {
+        "file": "src/features/agendas/ui/__tests__/EventAgendaView.actions.component.test.tsx",
+        "project": "component",
+        "caseId": "opens the quick add editor after the agenda, supports keyboard input, and discards on cancel"
+      },
+      {
+        "file": "src/features/agendas/ui/__tests__/EventAgendaView.actions.component.test.tsx",
+        "project": "component",
+        "caseId": "retains the ordered batch after server rejection and retries with the same item ids"
+      }
+    ]
+  },
   "actionReferences": {
+    "src/features/agendas/ui/EventAgendaQuickAdd.tsx#agendas.event-agenda.quick-add.cancel": [
+      {
+        "file": "src/features/agendas/ui/__tests__/EventAgendaView.actions.component.test.tsx",
+        "project": "component",
+        "caseId": "opens the quick add editor after the agenda, supports keyboard input, and discards on cancel",
+        "scenarios": ["idle", "success", "keyboard", "focus"]
+      },
+      {
+        "file": "src/features/agendas/ui/__tests__/EventAgendaView.actions.component.test.tsx",
+        "project": "component",
+        "caseId": "retains the ordered batch after server rejection and retries with the same item ids",
+        "scenarios": ["disabled"]
+      }
+    ],
+    "src/features/agendas/ui/EventAgendaQuickAdd.tsx#agendas.event-agenda.quick-add.open": [
+      {
+        "file": "src/features/agendas/ui/__tests__/EventAgendaView.actions.component.test.tsx",
+        "project": "component",
+        "caseId": "opens the quick add editor after the agenda, supports keyboard input, and discards on cancel",
+        "scenarios": ["idle", "success", "keyboard", "focus"]
+      }
+    ],
+    "src/features/agendas/ui/EventAgendaQuickAdd.tsx#agendas.event-agenda.quick-add.save": [
+      {
+        "file": "src/features/agendas/ui/__tests__/EventAgendaView.actions.component.test.tsx",
+        "project": "component",
+        "caseId": "requires valid draft rows and saves a single point with the active event id",
+        "scenarios": ["idle", "success", "disabled"]
+      },
+      {
+        "file": "src/features/agendas/ui/__tests__/EventAgendaView.actions.component.test.tsx",
+        "project": "component",
+        "caseId": "retains the ordered batch after server rejection and retries with the same item ids",
+        "scenarios": ["loading", "error", "unauthorized"]
+      }
+    ],
     "src/features/agendas/ui/AgendaActiveItemHeader.tsx#agendas.agenda-active-item-header.amendment-id": [
       {
         "file": "src/features/agendas/ui/__tests__/AgendaActiveItemHeader.component.test.tsx",

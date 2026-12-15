@@ -5,7 +5,7 @@ import type { ZeroContext } from '../context';
 import { zql, type Schema } from '../schema';
 import { descriptionPlainText, richTextDescriptionSchema } from '../shared/richTextDescription';
 import type { MutableJSONValue } from '../shared/helpers';
-import { eventProtocolQueries } from './queries';
+import { eventProtocolQueries, protocolParticipant } from './queries';
 import { MAX_PROTOCOL_NOTE_LENGTH } from './schema';
 
 export type ProtocolTransaction = Transaction<Schema>;
@@ -19,7 +19,8 @@ export interface ProtocolDraft {
   workflow_revision: number;
 }
 
-export interface ProtocolSection {
+// oxlint-disable-next-line typescript/consistent-type-definitions -- Stored as a JSON object in document.content.
+export type ProtocolSection = {
   type: 'protocol-section';
   id: string;
   agendaItemId: string;
@@ -28,7 +29,7 @@ export interface ProtocolSection {
   children: MutableJSONValue[];
   markedChildren?: MutableJSONValue[];
   suggestionRevision?: number;
-}
+};
 
 export function protocolSectionText({
   markedChildren: _markedChildren,
@@ -46,6 +47,33 @@ export async function assertProtocolManager(
   const event = await tx.run(eventProtocolQueries.managerAccess.fn({ args: { eventId }, ctx }));
   if (!event) throwAppError('permission_denied');
   return event;
+}
+
+export async function getProtocolAccess(
+  tx: ProtocolTransaction,
+  ctx: ZeroContext,
+  eventId: string
+) {
+  const [managedEvent, minutesEvent] = await Promise.all([
+    tx.run(eventProtocolQueries.managerAccess.fn({ args: { eventId }, ctx })),
+    tx.run(eventProtocolQueries.minutesAccess.fn({ args: { eventId }, ctx })),
+  ]);
+  const event =
+    managedEvent ??
+    minutesEvent ??
+    (await tx.run(protocolParticipant(zql.event, ctx.userID).where('id', eventId).one()));
+  if (!event) throwAppError('permission_denied');
+  return { event, manager: !!managedEvent, minutes: !!minutesEvent };
+}
+
+export async function assertProtocolDraftEditor(
+  tx: ProtocolTransaction,
+  ctx: ZeroContext,
+  eventId: string
+) {
+  const access = await getProtocolAccess(tx, ctx, eventId);
+  if (!access.manager && !access.minutes) throwAppError('permission_denied');
+  return access;
 }
 
 export async function ensureProtocol(tx: ProtocolTransaction, eventId: string) {

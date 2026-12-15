@@ -451,48 +451,58 @@ function applyEventRoleRightAccess<T>(
   q: T,
   userID: string | undefined | null,
   actions: readonly string[],
-  resources: readonly string[] = ['events']
+  resources: readonly string[] = ['events'],
+  { includeCreator = true, eventId }: { includeCreator?: boolean; eventId?: string } = {}
 ): T {
   const query = q as any;
 
   if (!isAuthenticatedUserId(userID)) return denyAllRows(q);
 
-  return query.where(({ or, cmp, exists }: any) =>
-    or(
-      cmp('creator_id', userID),
-      exists(
-        'roles',
-        (role: any) =>
-          role
-            .where('scope', 'event')
-            .whereExists(
-              'event_participant_roles',
-              (participantRole: any) =>
-                participantRole.whereExists(
-                  'event_participant',
-                  (participant: any) =>
-                    whereAnyOf(
-                      participant.where('user_id', userID),
-                      'status',
-                      ACTIVE_EVENT_PARTICIPANT_STATUSES
-                    ),
-                  // This foreign key targets event_participant's primary key.
-                  // Resolve the viewer's active endpoint once for repeated
-                  // manager branches in the agenda projection.
-                  { flip: true }
-                ),
-              { flip: false }
-            )
-            .whereExists(
-              'event_action_rights',
-              (right: any) =>
-                whereAnyOf(whereAnyOf(right, 'resource', resources), 'action', actions),
-              { flip: false }
-            ),
-        { flip: false }
-      )
-    )
-  ) as T;
+  return query.where(({ or, cmp, exists }: any) => {
+    const assigned = exists(
+      'roles',
+      (role: any) =>
+        role
+          .where('scope', 'event')
+          .whereExists(
+            'event_participant_roles',
+            (participantRole: any) =>
+              participantRole.whereExists(
+                'event_participant',
+                (participant: any) => {
+                  const member = participant.where('user_id', userID);
+                  return whereAnyOf(
+                    eventId ? member.where('event_id', eventId) : member,
+                    'status',
+                    ACTIVE_EVENT_PARTICIPANT_STATUSES
+                  );
+                },
+                // This foreign key targets event_participant's primary key.
+                // Resolve the viewer's active endpoint once for repeated
+                // manager branches in the agenda projection.
+                { flip: true }
+              ),
+            { flip: false }
+          )
+          .whereExists(
+            'event_action_rights',
+            (right: any) => whereAnyOf(whereAnyOf(right, 'resource', resources), 'action', actions),
+            { flip: false }
+          ),
+      { flip: false }
+    );
+    return includeCreator ? or(cmp('creator_id', userID), assigned) : assigned;
+  }) as T;
+}
+
+export function applyEventMinutesQueryAccess<T>(q: T, userID: string, eventId: string): T {
+  return applyEventRoleRightAccess(
+    whereConfirmedEventParticipant(q, userID),
+    userID,
+    ['minutes'],
+    ['events'],
+    { includeCreator: false, eventId }
+  );
 }
 
 export function applyEventManagerQueryAccess<T>(

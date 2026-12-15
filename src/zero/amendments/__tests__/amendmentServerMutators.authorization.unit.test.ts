@@ -460,6 +460,41 @@ describe('amendmentServerMutators authorization', () => {
     expect(tx.mutate.amendment_collaborator.insert).not.toHaveBeenCalled();
   });
 
+  it('keeps private amendment details out of group history and notifies only readable members', async () => {
+    const tx = createAmendmentCreateTx('server');
+    tx.run
+      .mockResolvedValueOnce({
+        id: 'group-target',
+        name: 'Target group',
+        owner_id: 'group-owner',
+        memberships: [{ user_id: 'readable' }, { user_id: 'group-owner' }],
+      })
+      .mockResolvedValueOnce(undefined)
+      .mockResolvedValueOnce({ id: 'amendment-1' });
+
+    await amendmentServerMutators.create.fn({
+      tx: tx as never,
+      ctx: createCtx(),
+      args: createAmendmentArgs({
+        group_id: 'group-target',
+        title: 'Private proposal',
+        visibility: 'private',
+      }),
+    });
+
+    const deliveries = fireNotificationMock.mock.calls
+      .filter(([name]) => name === 'notifyGroupNewAmendment')
+      .map(([, payload]) => payload);
+    expect(deliveries).toEqual([
+      expect.objectContaining({ groupId: 'group-target', amendmentTitle: undefined }),
+      expect.objectContaining({
+        recipientUserId: 'readable',
+        amendmentId: 'amendment-1',
+        amendmentTitle: 'Private proposal',
+      }),
+    ]);
+  });
+
   it('waits for an invited collaborator notification before completing', async () => {
     const tx = createTx('server');
     let resolveNotification: (() => void) | undefined;

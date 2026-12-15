@@ -10,6 +10,7 @@ const h = vi.hoisted(() => ({
     create: { fn: vi.fn() },
     delete: { fn: vi.fn() },
     toggleComplete: { fn: vi.fn() },
+    unassign: { fn: vi.fn() },
     unarchive: { fn: vi.fn() },
     update: { fn: vi.fn() },
   },
@@ -24,7 +25,9 @@ vi.mock('../../server-helpers', () => ({ groupName: h.groupName, userName: h.use
 vi.mock('../../schema', () => ({
   zql: {
     todo: { where: () => ({ one: () => ({ query: 'todo' }) }) },
-    todo_assignment: { where: () => ({ query: 'assignments' }) },
+    todo_assignment: {
+      where: () => ({ query: 'assignments', one: () => ({ query: 'assignment' }) }),
+    },
   },
 }));
 vi.mock('../schema', () => ({
@@ -32,6 +35,7 @@ vi.mock('../schema', () => ({
   createTodoAssignmentSchema: {},
   createTodoFullMutatorSchema: {},
   createTodoSchema: {},
+  deleteTodoAssignmentSchema: {},
   deleteTodoSchema: {},
   toggleCompleteTodoSchema: {},
   unarchiveTodoSchema: {},
@@ -205,6 +209,22 @@ describe('todo server mutators', () => {
     expect(h.fire).toHaveBeenCalledWith('notifyStandaloneTodoAssigned', expect.anything());
   });
 
+  it('lets the removed assignee know when a task is unassigned', async () => {
+    const transaction = tx();
+    transaction.run
+      .mockResolvedValueOnce({ todo_id: 'todo', user_id: 'other' })
+      .mockResolvedValueOnce({ id: 'todo', title: 'Assigned task' });
+
+    await call('unassign', transaction, { id: 'assignment' });
+
+    expect(h.shared.unassign.fn).toHaveBeenCalledOnce();
+    expect(h.fire).toHaveBeenCalledExactlyOnceWith('notifyTodoUnassigned', {
+      senderId: 'actor',
+      recipientUserId: 'other',
+      todoTitle: 'Assigned task',
+    });
+  });
+
   it('returns when toggling a missing todo', async () => {
     const transaction = tx();
     transaction.run.mockResolvedValueOnce(undefined);
@@ -228,7 +248,7 @@ describe('todo server mutators', () => {
     expect(h.fire).toHaveBeenCalledWith('notifyTodoCompleted', expect.anything());
   });
 
-  it('does not notify when reopening a standalone todo created by the actor', async () => {
+  it('notifies only the other assignee when the creator reopens a standalone todo', async () => {
     const transaction = tx();
     transaction.run
       .mockResolvedValueOnce({
@@ -240,6 +260,9 @@ describe('todo server mutators', () => {
       })
       .mockResolvedValueOnce([{ user_id: 'other' }]);
     await call('toggleComplete', transaction, { id: 'todo' });
-    expect(h.fire).not.toHaveBeenCalled();
+    expect(h.fire).toHaveBeenCalledExactlyOnceWith(
+      'notifyStandaloneTodoUpdated',
+      expect.objectContaining({ recipientUserId: 'other', todoId: 'todo' })
+    );
   });
 });

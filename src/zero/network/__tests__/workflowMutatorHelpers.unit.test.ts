@@ -8,6 +8,7 @@ vi.mock('../../schema', () => {
     filters,
     single,
     where: (...args: unknown[]) => make(table, [...filters, args], single),
+    related: () => make(table, filters, single),
     one: () => make(table, filters, true),
   });
   return {
@@ -100,6 +101,31 @@ beforeEach(() => {
 });
 
 describe('workflow mutator helpers', () => {
+  it('keeps existing approvals when the approval terms are unchanged', async () => {
+    const args = definition();
+    const tx = createTx({
+      group: [[{ id: 'start-group' }, { id: 'final-group' }]],
+      group_connection: [[]],
+      group_workflow: [{ id: args.id, start_group_id: args.start_group_id, steps: args.steps }],
+    });
+
+    await expect(saveWorkflowDefinition(tx as never, args)).resolves.toEqual([]);
+    expect(tx.mutate.group_workflow_approval.insert).not.toHaveBeenCalled();
+    expect(tx.mutate.group_workflow_approval.delete).not.toHaveBeenCalled();
+  });
+
+  it('ignores a repeated decision', async () => {
+    const tx = createTx({
+      group_workflow_approval: [
+        { id: 'approval', workflow_id: 'workflow-1', status: 'accepted' },
+        { id: 'approval', workflow_id: 'workflow-1', status: 'rejected' },
+      ],
+    });
+    await expect(approveWorkflowApproval(tx as never, 'approval')).resolves.toBeUndefined();
+    await expect(rejectWorkflowApproval(tx as never, 'approval')).resolves.toBeUndefined();
+    expect(tx.mutate.group_workflow_approval.update).not.toHaveBeenCalled();
+  });
+
   it('creates a default workflow, clears siblings, replaces children, and preserves step order', async () => {
     const tx = createTx({
       group: [
@@ -280,7 +306,7 @@ describe('workflow mutator helpers', () => {
     ] as const) {
       const tx = createTx({
         group_workflow_approval: [
-          { id: 'approval', workflow_id: 'workflow-1' },
+          { id: 'approval', workflow_id: 'workflow-1', status: 'pending' },
           statuses.map((status, index) => ({ id: `status-${index}`, status })),
         ],
       });
@@ -300,7 +326,7 @@ describe('workflow mutator helpers', () => {
     );
 
     const tx = createTx({
-      group_workflow_approval: [{ id: 'approval', workflow_id: 'workflow-1' }],
+      group_workflow_approval: [{ id: 'approval', workflow_id: 'workflow-1', status: 'pending' }],
     });
     await rejectWorkflowApproval(tx as never, 'approval');
     expect(tx.mutate.group_workflow_approval.update).toHaveBeenCalledWith(

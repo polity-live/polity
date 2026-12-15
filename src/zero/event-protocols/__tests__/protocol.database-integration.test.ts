@@ -1,4 +1,6 @@
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
+import { zeroPostgresJS } from '@rocicorp/zero/server/adapters/postgresjs';
+import postgres from 'postgres';
 import {
   createZeroContext,
   executeZeroRead,
@@ -9,7 +11,7 @@ import { rows, sqlTransaction } from '@/server/transaction';
 import type { ZeroContext } from '@/zero/context';
 import { isLocalTestDatabase } from '@/test/local-database';
 import { collectSuggestionIds } from '@/zero/documents/shared-mutators';
-import { zql } from '@/zero/schema';
+import { schema, zql } from '@/zero/schema';
 import { eventProtocolQueries } from '../queries';
 import { assertProtocolManager, eventProtocolServerMutators } from '../server-mutators';
 import { buildProtocolSnapshot, protocolSnapshotHash } from '../snapshot.server';
@@ -510,6 +512,24 @@ it('preserves independent section edits, rejects competing section saves and pub
        VALUES ($1, $3, $4, 'discussion'), ($2, $3, $4, 'discussion')`,
       [agendaItemId, secondItemId, eventId, ownerId]
     );
+    const [participant] = await rows<{ id: string }>(
+      sql,
+      "INSERT INTO public.event_participant (event_id, user_id, status) VALUES ($1, $2, 'confirmed') RETURNING id",
+      [eventId, ownerId]
+    );
+    const [role] = await rows<{ id: string }>(
+      sql,
+      "INSERT INTO public.role (event_id, scope, name) VALUES ($1, 'event', 'Minutes') RETURNING id",
+      [eventId]
+    );
+    await sql.query(
+      "INSERT INTO public.action_right (role_id, event_id, resource, action) VALUES ($1, $2, 'events', 'minutes')",
+      [role?.id, eventId]
+    );
+    await sql.query(
+      'INSERT INTO public.event_participant_role (event_participant_id, role_id) VALUES ($1, $2)',
+      [participant?.id, role?.id]
+    );
     await addOfflineVoter(tx, eventId);
   });
   try {
@@ -539,7 +559,98 @@ it('preserves independent section edits, rejects competing section saves and pub
       { type: 'p', children: [{ text: 'Independent edit' }] },
     ]);
     const previewHash = protocolSnapshotHash(snapshot);
-    await executeZeroTransaction(ctx, tx => approve(tx, ctx, eventId, snapshot, 2));
+    await executeZeroTransaction(ctx, tx =>
+      performProtocolAction(tx, ctx, { eventId, action: 'beginSuggestions' })
+    );
+
+    let releaseFinal: () => void = () => undefined;
+    let signalFinal: () => void = () => undefined;
+    let signalWriter: (pid: number) => void = () => undefined;
+    const finalCanCommit = new Promise<void>(resolve => {
+      releaseFinal = resolve;
+    });
+    const finalHasLock = new Promise<void>(resolve => {
+      signalFinal = resolve;
+    });
+    const writerPid = new Promise<number>(resolve => {
+      signalWriter = resolve;
+    });
+    // Let the late writer reach the protocol row lock independently of the
+    // application-wide authority lock.
+    const connections = postgres(process.env.ZERO_UPSTREAM_DB, { max: 2 });
+    const writer = zeroPostgresJS(schema, connections);
+    const finalSubmission = executeZeroTransaction(ctx, async tx => {
+      await performProtocolAction(tx, ctx, {
+        eventId,
+        action: 'submitFinal',
+        revision: 2,
+        previewHash,
+      });
+      signalFinal();
+      await finalCanCommit;
+    });
+    const finalOutcome = Promise.allSettled([finalSubmission]);
+    try {
+      await Promise.race([finalHasLock, finalSubmission]);
+      const delayedNote = writer.transaction(async tx => {
+        const [backend] = await rows<{ pid: number }>(
+          sqlTransaction(tx),
+          'SELECT pg_backend_pid() AS pid'
+        );
+        signalWriter(backend!.pid);
+        await eventProtocolServerMutators.saveNote.fn({
+          tx,
+          ctx,
+          args: {
+            eventId,
+            agendaItemId: secondItemId,
+            revision: 2,
+            sectionRevision: 1,
+            content: 'Late live edit',
+          },
+        });
+      });
+      const noteOutcome = Promise.allSettled([delayedNote]);
+      try {
+        const pid = await Promise.race([writerPid, delayedNote.then(() => undefined)]);
+        if (pid === undefined) throw new Error('Late writer did not start');
+        await vi.waitFor(
+          async () => {
+            const [waiting] = await connections<{ blocked: boolean }[]>`
+            SELECT cardinality(pg_blocking_pids(${pid})) > 0 AS blocked
+          `;
+            expect(waiting?.blocked).toBe(true);
+          },
+          { timeout: 5000 }
+        );
+      } finally {
+        releaseFinal();
+      }
+      expect(await finalOutcome).toMatchObject([{ status: 'fulfilled' }]);
+      expect(await noteOutcome).toMatchObject([
+        {
+          status: 'rejected',
+          reason: expect.objectContaining({
+            message: expect.stringContaining('permission_denied'),
+          }),
+        },
+      ]);
+    } finally {
+      releaseFinal();
+      await connections.end({ timeout: 2 });
+    }
+    await executeZeroTransaction(ctx, async tx => {
+      const ballot = (await readProtocolWorkspace(tx, ctx, eventId))!.round!;
+      await performProtocolAction(tx, ctx, {
+        eventId,
+        action: 'offlineTally',
+        roundId: ballot.id,
+        yes: 1,
+        no: 0,
+        abstain: 0,
+      });
+      await performProtocolAction(tx, ctx, { eventId, action: 'close', roundId: ballot.id });
+    });
     const requestId = crypto.randomUUID();
     await Promise.all(
       [requestId, requestId].map(requestId =>
@@ -564,4 +675,250 @@ it('preserves independent section edits, rejects competing section saves and pub
       await sql.query('DELETE FROM public."user" WHERE id = $1', [ownerId]);
     });
   }
+});
+
+it('allows event minutes editors to preserve independent proposals and locks submitted versions', async () => {
+  if (!process.env.ZERO_UPSTREAM_DB || !isLocalTestDatabase(process.env.ZERO_UPSTREAM_DB))
+    throw new Error('Protocol tests require the local development database');
+  const [
+    ownerId,
+    editorId,
+    participantId,
+    eventId,
+    otherEventId,
+    itemId,
+    otherItemId,
+    roleId,
+    rightId,
+  ] = Array.from({ length: 9 }, () => crypto.randomUUID());
+  const owner = createZeroContext(ownerId);
+  const editor = createZeroContext(editorId);
+  const participant = createZeroContext(participantId);
+  const rollback = new Error('rollback minutes permission fixtures');
+  const paragraph = (id: string, text: string) => ({ id, type: 'p', children: [{ text }] });
+  const opening = paragraph('opening', 'Opening remarks.');
+  const budget = paragraph('budget', 'Budget discussion.');
+  const blockMarkup = (id: string, text: string, type: 'insert' | 'remove') => ({
+    text,
+    suggestion: true,
+    [`suggestion_${id}`]: { id, userId: participantId, type },
+  });
+
+  await expect(
+    executeZeroTransaction(owner, async tx => {
+      const sql = sqlTransaction(tx);
+      await sql.query('INSERT INTO public."user" (id) VALUES ($1), ($2), ($3)', [
+        ownerId,
+        editorId,
+        participantId,
+      ]);
+      await sql.query(
+        "INSERT INTO public.event (id, creator_id, title, visibility) VALUES ($1, $3, 'Meeting', 'public'), ($2, $3, 'Other meeting', 'public')",
+        [eventId, otherEventId, ownerId]
+      );
+      await sql.query(
+        "INSERT INTO public.agenda_item (id, event_id, creator_id, type) VALUES ($1, $3, $5, 'discussion'), ($2, $4, $5, 'discussion')",
+        [itemId, otherItemId, eventId, otherEventId, ownerId]
+      );
+      await sql.query(
+        `INSERT INTO public.event_participant (event_id, user_id, status)
+       VALUES ($1, $3, 'invited'), ($1, $4, 'confirmed'), ($2, $3, 'confirmed')`,
+        [eventId, otherEventId, editorId, participantId]
+      );
+      await sql.query(
+        "INSERT INTO public.role (id, event_id, scope, name) VALUES ($1, $2, 'event', 'Minutes')",
+        [roleId, eventId]
+      );
+      await sql.query(
+        "INSERT INTO public.action_right (id, role_id, event_id, resource, action) VALUES ($1, $2, $3, 'events', 'minutes')",
+        [rightId, roleId, eventId]
+      );
+      await sql.query(
+        `INSERT INTO public.event_participant_role (event_participant_id, role_id)
+       SELECT id, $3 FROM public.event_participant WHERE event_id = $1 AND user_id = $2`,
+        [eventId, editorId, roleId]
+      );
+      const save = (ctx: ZeroContext, sectionRevision: number, blocks: unknown[]) =>
+        eventProtocolServerMutators.saveNote.fn({
+          tx,
+          ctx,
+          args: {
+            eventId,
+            agendaItemId: itemId,
+            revision: sectionRevision,
+            sectionRevision,
+            content: JSON.stringify(blocks),
+          },
+        });
+      const workspace = async () => (await readProtocolWorkspace(tx, editor, eventId))!;
+      const action = (args: Parameters<typeof performProtocolAction>[2]) =>
+        performProtocolAction(tx, owner, args);
+      await expect(save(editor, 0, [opening, budget])).rejects.toThrow('permission_denied');
+      await sql.query(
+        "UPDATE public.event_participant SET status = 'confirmed' WHERE event_id = $1 AND user_id = $2",
+        [eventId, editorId]
+      );
+      await expect(
+        eventProtocolServerMutators.createDraft.fn({
+          tx,
+          ctx: editor,
+          args: { eventId: otherEventId },
+        })
+      ).rejects.toThrow('permission_denied');
+      await eventProtocolServerMutators.createDraft.fn({ tx, ctx: editor, args: { eventId } });
+      await expect(readProtocolWorkspace(tx, participant, eventId)).resolves.toBeNull();
+      expect(await workspace()).toMatchObject({ manager: false, canEditText: true });
+      await save(editor, 0, [opening, budget]);
+      await addOfflineVoter(tx, eventId);
+      await action({ eventId, action: 'beginSuggestions' });
+      await expect(save(owner, 1, [opening, budget])).rejects.toThrow('permission_denied');
+      await expect(save(participant, 1, [opening, budget])).rejects.toThrow('permission_denied');
+      await expect(
+        performProtocolAction(tx, editor, {
+          eventId,
+          action: 'submitFinal',
+          revision: 1,
+          previewHash: (await workspace()).hash,
+        })
+      ).rejects.toThrow('permission_denied');
+
+      await performProtocolAction(tx, participant, {
+        eventId,
+        action: 'suggest',
+        agendaItemId: itemId,
+        nativeId: 'budget-proposal',
+        sectionRevision: 1,
+        suggestionRevision: 0,
+        content: JSON.stringify([opening, paragraph('budget', ' discussion.')]),
+        markup: JSON.stringify([
+          opening,
+          {
+            ...budget,
+            children: [
+              blockMarkup('budget-proposal', 'Budget', 'remove'),
+              { text: ' discussion.' },
+            ],
+          },
+        ]),
+      });
+      await performProtocolAction(tx, participant, {
+        eventId,
+        action: 'suggest',
+        agendaItemId: itemId,
+        nativeId: 'opening-proposal',
+        sectionRevision: 1,
+        suggestionRevision: 1,
+        content: JSON.stringify([
+          paragraph('opening', 'Opening remarks. Attendance recorded.'),
+          budget,
+        ]),
+        markup: JSON.stringify([
+          {
+            ...opening,
+            children: [
+              ...opening.children,
+              blockMarkup('opening-proposal', ' Attendance recorded.', 'insert'),
+            ],
+          },
+          budget,
+        ]),
+      });
+      const entries = (await workspace()).entries;
+      const onBudget = entries.find(entry => entry.thread.nativeId === 'budget-proposal')!;
+      const onOpening = entries.find(entry => entry.thread.nativeId === 'opening-proposal')!;
+      await action({ eventId, action: 'startProposalVote', entryId: onBudget.id });
+      const roundId = (await workspace()).round!.id;
+      await action({ eventId, action: 'offlineTally', roundId, yes: 1, no: 0, abstain: 0 });
+
+      const revisedOpening = paragraph('opening', 'Revised opening remarks.');
+      await save(editor, 1, [revisedOpening, budget]);
+      const compatible = await workspace();
+      expect(compatible.round).toMatchObject({ id: roundId, open: true });
+      expect(collectSuggestionIds(compatible.sectionSuggestions[itemId]?.value)).toEqual(
+        new Set(['opening-proposal', 'budget-proposal'])
+      );
+      await expect(save(editor, 1, [revisedOpening, budget])).rejects.toThrow(
+        'event_protocol_stale'
+      );
+      await save(editor, 2, [revisedOpening, paragraph('budget', 'Financial discussion.')]);
+      const conflicting = await workspace();
+      expect(conflicting.round).toMatchObject({ id: roundId, open: false, result: 'obsolete' });
+      expect(conflicting.entries.find(entry => entry.id === onBudget.id)).toMatchObject({
+        state: 'pending',
+        canApply: false,
+      });
+      expect(collectSuggestionIds(conflicting.sectionSuggestions[itemId]?.value)).toEqual(
+        new Set(['opening-proposal'])
+      );
+      await expect(action({ eventId, action: 'close', roundId })).rejects.toThrow('action_blocked');
+      await expect(
+        action({ eventId, action: 'startProposalVote', entryId: onBudget.id })
+      ).rejects.toThrow('event_protocol_stale');
+      await action({ eventId, action: 'withdraw', entryId: onBudget.id });
+      await action({ eventId, action: 'startProposalVote', entryId: onOpening.id });
+      const newRound = (await readProtocolWorkspace(tx, owner, eventId))!.round!;
+      expect(newRound.id).not.toBe(roundId);
+      expect(newRound.offlineTally).toEqual({ yes: 0, no: 0, abstain: 0 });
+      await action({
+        eventId,
+        action: 'offlineTally',
+        roundId: newRound.id,
+        yes: 1,
+        no: 0,
+        abstain: 0,
+      });
+      await action({ eventId, action: 'close', roundId: newRound.id });
+
+      const beforeFinal = await workspace();
+      const final = {
+        eventId,
+        action: 'submitFinal' as const,
+        revision: beforeFinal.revision,
+        previewHash: beforeFinal.hash,
+      };
+      await action(final);
+      const finalRoundId = (await workspace()).round!.id;
+      expect(await workspace()).toMatchObject({ phase: 'final_vote', canEditText: false });
+      await expect(save(editor, 4, [paragraph('opening', 'Late change')])).rejects.toThrow(
+        'permission_denied'
+      );
+      await action({ eventId, action: 'close', roundId: finalRoundId });
+      expect(await workspace()).toMatchObject({ phase: 'draft', canEditText: true });
+      await save(editor, 4, [paragraph('opening', 'Prepared for a second vote.')]);
+
+      await action({ eventId, action: 'beginSuggestions' });
+      const nextFinal = await workspace();
+      await action({ ...final, revision: nextFinal.revision, previewHash: nextFinal.hash });
+      const nextFinalRoundId = (await workspace()).round!.id;
+      await action({
+        eventId,
+        action: 'offlineTally',
+        roundId: nextFinalRoundId,
+        yes: 1,
+        no: 0,
+        abstain: 0,
+      });
+      await action({ eventId, action: 'close', roundId: nextFinalRoundId });
+      await expect(save(editor, 5, [opening])).rejects.toThrow('permission_denied');
+      await eventProtocolServerMutators.publish.fn({
+        tx,
+        ctx: owner,
+        args: {
+          eventId,
+          revision: nextFinal.revision,
+          previewHash: nextFinal.hash,
+          requestId: crypto.randomUUID(),
+        },
+      });
+      await save(editor, 5, [paragraph('opening', 'Next draft.')]);
+      const published = await tx.run(zql.event_protocol_version.where('event_id', eventId).one());
+      expect(published?.content.items.find(item => item.id === itemId)?.note).toMatchObject([
+        paragraph('opening', 'Prepared for a second vote.'),
+      ]);
+      await sql.query('DELETE FROM public.action_right WHERE id = $1', [rightId]);
+      await expect(save(editor, 6, [opening])).rejects.toThrow('permission_denied');
+      await expect(readProtocolWorkspace(tx, editor, eventId)).resolves.toBeNull();
+      throw rollback;
+    })
+  ).rejects.toBe(rollback);
 });

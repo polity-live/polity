@@ -1,13 +1,62 @@
 import type { Transaction } from '@rocicorp/zero';
+import { afterCommit } from '@/server/after-commit';
 import { zql, type Schema } from '../schema';
 import { can } from '../rbac/can';
 import { isPermissionError } from '../rbac/errors';
 import { applyGroupDiscoveryQueryAccess } from '../rbac/query-access';
+import { fireNotification } from '../server-notify';
 import { supportsEventCohosts } from './cohosts';
 
 type EventTransaction = Transaction<Schema>;
 interface Actor {
   readonly userID: string;
+}
+
+async function notifyCohostGroup(
+  tx: EventTransaction,
+  senderId: string,
+  invitationId: string,
+  groupId: string,
+  decision?: 'accept' | 'decline' | 'withdraw' | 'end',
+  notified = new Set<string>()
+) {
+  const group = await tx.run(
+    zql.group
+      .where('id', groupId)
+      .related('memberships', q => q.where('status', 'IN', ['active', 'member', 'admin']))
+      .related('guest_accesses', q => q.where('status', 'active'))
+      .one()
+  );
+  if (!group) return;
+  const candidates = new Set([
+    group.owner_id,
+    ...group.memberships.map(row => row.user_id),
+    ...group.guest_accesses.map(row => row.user_id),
+  ]);
+  candidates.delete(senderId);
+  const recipientIds = await Promise.all(
+    [...candidates].map(async userId => {
+      if (!userId) return null;
+      try {
+        await can(tx, { userID: userId }, { action: 'manage', resource: 'events', groupId });
+        return userId;
+      } catch (error) {
+        if (!isPermissionError(error)) throw error;
+        return null;
+      }
+    })
+  );
+  const personalRecipients = recipientIds.filter((id): id is string => !!id && !notified.has(id));
+  for (const id of personalRecipients) notified.add(id);
+  void afterCommit(`event-cohost:${invitationId}:${groupId}:${decision ?? 'invite'}`, async () => {
+    const params = { senderId, groupId, decision };
+    await fireNotification('notifyEventCohostInvitation', params);
+    await Promise.all(
+      personalRecipients.map(recipientUserId =>
+        fireNotification('notifyEventCohostInvitation', { ...params, recipientUserId })
+      )
+    );
+  });
 }
 
 export async function inviteEventCohostGroups(
@@ -57,14 +106,16 @@ export async function inviteEventCohostGroups(
   const now = Date.now();
   for (const groupId of targetIds) {
     if (existingGroupIds.has(groupId)) continue;
+    const id = crypto.randomUUID();
     await tx.mutate.event_cohost_group.insert({
-      id: crypto.randomUUID(),
+      id,
       event_id: eventId,
       group_id: groupId,
       inviting_group_id: invitingGroupId,
       status: 'pending',
       created_at: now,
     });
+    await notifyCohostGroup(tx, ctx.userID, id, groupId);
   }
 }
 
@@ -84,6 +135,7 @@ export async function respondToEventCohostInvitation(
 
   if (decision === 'decline') {
     await tx.mutate.event_cohost_group.delete({ id });
+    await notifyCohostGroup(tx, ctx.userID, id, invitation.inviting_group_id, decision);
     return;
   }
 
@@ -96,6 +148,7 @@ export async function respondToEventCohostInvitation(
     throw new Error('This cohost invitation is no longer available.');
   }
   await tx.mutate.event_cohost_group.update({ id, status: 'accepted' });
+  await notifyCohostGroup(tx, ctx.userID, id, invitation.inviting_group_id, decision);
 }
 
 export async function removeEventCohostGroup(
@@ -115,4 +168,12 @@ export async function removeEventCohostGroup(
   }
   if (cohost.status !== status) throw new Error('This cohost invitation has changed.');
   await tx.mutate.event_cohost_group.delete({ id });
+  if (status === 'pending') {
+    await notifyCohostGroup(tx, ctx.userID, id, cohost.group_id, 'withdraw');
+  } else {
+    const notified = new Set<string>();
+    for (const groupId of new Set([cohost.group_id, cohost.inviting_group_id])) {
+      await notifyCohostGroup(tx, ctx.userID, id, groupId, 'end', notified);
+    }
+  }
 }

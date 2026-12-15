@@ -2,6 +2,7 @@ import { defineQuery } from '@rocicorp/zero';
 import { z } from 'zod';
 import {
   applyEventManagerQueryAccess,
+  applyEventMinutesQueryAccess,
   applyEventQueryAccess,
   whereConfirmedEventParticipant,
 } from '../rbac/query-access';
@@ -10,6 +11,8 @@ import { protocolEventInput, protocolNoteInput } from './schema';
 
 const eventManager = (query: typeof zql.event, userID: string) =>
   applyEventManagerQueryAccess(applyEventQueryAccess(query, userID), userID);
+const minutesEditor = (query: typeof zql.event, userID: string, eventId: string) =>
+  applyEventMinutesQueryAccess(applyEventQueryAccess(query, userID), userID, eventId);
 
 export function protocolParticipant(query: typeof zql.event, userID: string) {
   return whereConfirmedEventParticipant(applyEventQueryAccess(query, userID), userID);
@@ -19,17 +22,30 @@ export const eventProtocolQueries = {
   managerAccess: defineQuery(protocolEventInput, ({ args, ctx: { userID } }) =>
     eventManager(zql.event, userID).where('id', args.eventId).one()
   ),
+  minutesAccess: defineQuery(protocolEventInput, ({ args, ctx: { userID } }) =>
+    minutesEditor(zql.event, userID, args.eventId).where('id', args.eventId).one()
+  ),
   draft: defineQuery(protocolEventInput, ({ args, ctx: { userID } }) =>
     zql.event_protocol
       .where('event_id', args.eventId)
-      .whereExists('event', query => eventManager(query, userID))
+      .where(({ or, exists }) =>
+        or(
+          exists('event', query => eventManager(query, userID)),
+          exists('event', query => minutesEditor(query, userID, args.eventId))
+        )
+      )
       .one()
   ),
   note: defineQuery(protocolNoteInput, ({ args, ctx: { userID } }) =>
     zql.event_protocol_note
       .where('event_id', args.eventId)
       .where('agenda_item_id', args.agendaItemId)
-      .whereExists('event', query => eventManager(query, userID))
+      .where(({ or, exists }) =>
+        or(
+          exists('event', query => eventManager(query, userID)),
+          exists('event', query => minutesEditor(query, userID, args.eventId))
+        )
+      )
       .one()
   ),
   latestPublished: defineQuery(
@@ -54,6 +70,7 @@ export const eventProtocolQueries = {
       .where(({ and, or, cmp, exists }) =>
         or(
           exists('event', query => eventManager(query, userID)),
+          exists('event', query => minutesEditor(query, userID, args.eventId)),
           and(
             cmp('phase', '!=', 'draft'),
             exists('event', query => protocolParticipant(query, userID))

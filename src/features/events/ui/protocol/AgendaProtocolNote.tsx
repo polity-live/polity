@@ -25,6 +25,8 @@ export function AgendaProtocolNote({ eventId, agendaItemId }: AgendaProtocolNote
   const [manager] = useQuery(queries.eventProtocols.managerAccess({ eventId }));
   const {
     workspace,
+    minutes,
+    canEditText,
     state,
     stateResult,
     viewerId,
@@ -35,8 +37,9 @@ export function AgendaProtocolNote({ eventId, agendaItemId }: AgendaProtocolNote
     busy,
     error,
   } = useProtocolWorkspace(eventId, 'section');
+  const canDraft = !!manager || !!minutes;
   const [published] = useQuery(
-    !manager && (!state || state.phase === 'draft')
+    !canDraft && (!state || state.phase === 'draft')
       ? queries.eventProtocols.latestPublished({ eventId })
       : undefined
   );
@@ -45,7 +48,7 @@ export function AgendaProtocolNote({ eventId, agendaItemId }: AgendaProtocolNote
   const suggesting = loaded?.phase === 'suggestions';
   const publishedItem = published?.content.items.find(item => item.id === agendaItemId);
   const frozenItem = loaded?.frozen?.items.find(item => item.id === agendaItemId);
-  const showDraft = !!manager && !working && stateResult.type !== 'error';
+  const showDraft = canDraft && !working && stateResult.type !== 'error';
   const loadError =
     working && !authLoading && !accessToken
       ? t(`${copy}.signInToPreview`)
@@ -55,7 +58,7 @@ export function AgendaProtocolNote({ eventId, agendaItemId }: AgendaProtocolNote
           ? localizeAppError(error)
           : null;
 
-  if (!manager && !working && !publishedItem) return null;
+  if (!canDraft && !working && !publishedItem) return null;
 
   return (
     <section
@@ -75,6 +78,7 @@ export function AgendaProtocolNote({ eventId, agendaItemId }: AgendaProtocolNote
           eventId={eventId}
           agendaItemId={agendaItemId}
           workspace={loaded}
+          canEditText={canEditText}
           snapshot={loaded.live}
           busy={busy}
           run={run}

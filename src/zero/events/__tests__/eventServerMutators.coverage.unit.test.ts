@@ -1138,6 +1138,7 @@ describe('server event mutator orchestration', () => {
       args: { event_id: 'event', instance_date: null } as never,
     });
 
+    const appointment = Date.UTC(2026, 6, 1, 10, 0);
     const available = queueTx({
       event_participant: [
         [
@@ -1146,23 +1147,38 @@ describe('server event mutator orchestration', () => {
           { user_id: 'same', instance_date: 5 },
         ],
       ],
-      event: [{ is_bookable: true, creator_id: 'creator', max_bookings: null }],
+      event: [
+        { is_bookable: true, creator_id: 'creator', max_bookings: null, timezone: 'Europe/Berlin' },
+      ],
     });
     await mutators.bookMeeting.fn({
       tx: available,
       ctx,
-      args: { event_id: 'event', instance_date: 6 },
+      args: { event_id: 'event', instance_date: appointment },
     });
-    expect(mocks.fireNotification).toHaveBeenCalledWith('notifyMeetingBooked', expect.any(Object));
+    expect(mocks.fireNotification).toHaveBeenCalledWith(
+      'notifyMeetingBooked',
+      expect.objectContaining({ recipientUserId: 'creator', meetingTime: '2026-07-01 12:00 GMT+2' })
+    );
+
+    await mutators.cancelMeetingBooking.fn({
+      tx: queueTx({
+        event: [{ creator_id: 'creator', timezone: 'Europe/Berlin' }],
+        event_participant: [[{ user_id: 'actor', instance_date: appointment }]],
+      }),
+      ctx,
+      args: { event_id: 'event', instance_date: appointment },
+    });
 
     await mutators.cancelMeetingBooking.fn({
       tx: createTx(),
       ctx,
       args: { event_id: 'event', instance_date: undefined } as never,
     });
-    expect(mocks.fireNotification).toHaveBeenCalledWith(
+    expect(mocks.fireNotification).toHaveBeenCalledTimes(2);
+    expect(mocks.fireNotification).toHaveBeenLastCalledWith(
       'notifyMeetingCancelled',
-      expect.any(Object)
+      expect.objectContaining({ recipientUserId: 'creator', meetingTime: '2026-07-01 12:00 GMT+2' })
     );
   });
 });

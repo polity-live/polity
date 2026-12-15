@@ -215,6 +215,22 @@ describe('AuthenticatedShell', () => {
     expect(screen.getAllByRole('navigation')).toHaveLength(1);
   });
 
+  it.each(['/event/event-1', '/group/group-1'])(
+    'keeps %s navigation visible without intercepting Studio canvas gestures',
+    entityPath => {
+      mocks.pathname = `${entityPath}/studio/project-1`;
+      mocks.secondary = [
+        { id: 'overview', href: entityPath, label: 'Overview' },
+        { id: 'studio', href: `${entityPath}/studio`, label: 'Studio' },
+        { id: 'network', href: `${entityPath}/network`, label: 'Network' },
+      ];
+      const { container } = render(<AuthenticatedShell>Studio canvas</AuthenticatedShell>);
+      expect(screen.getAllByRole('navigation')).toHaveLength(2);
+      expect(mocks.swipeOptions.enabled).toBe(false);
+      expect(container.querySelector('main > .max-w-7xl')).toBeNull();
+    }
+  );
+
   it('uses the direct active item and skips secondary entries without routes', () => {
     mocks.secondary = [
       { id: 'without-route', label: 'No route' },

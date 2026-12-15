@@ -2909,6 +2909,40 @@
       ]
     },
     {
+      "path": "src/features/agendas/hooks/useAgendaQuickAdd.ts",
+      "domain": "features:agendas",
+      "owner": "polity/features:agendas",
+      "kind": "production-code",
+      "verification": "instrument",
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/features/agendas/ui/__tests__/EventAgendaView.actions.component.test.tsx",
+          "project": "component",
+          "caseId": "requires valid draft rows and saves a single point with the active event id"
+        },
+        {
+          "file": "src/features/agendas/ui/__tests__/EventAgendaView.actions.component.test.tsx",
+          "project": "component",
+          "caseId": "retains the ordered batch after server rejection and retries with the same item ids"
+        }
+      ],
+      "suggestedTestRefs": [
+        "src/features/agendas/hooks/__tests__/agendaSmallControllers.branch.component.test.tsx",
+        "src/features/agendas/hooks/__tests__/useAgendaActionBar.candidacy.component.test.tsx",
+        "src/features/agendas/hooks/__tests__/useAgendaActionBar.component.test.tsx",
+        "src/features/agendas/hooks/__tests__/useAgendaArrowNavigation.component.test.tsx",
+        "src/features/agendas/hooks/__tests__/useAgendaItemCRVoting.unit.test.ts",
+        "src/features/agendas/hooks/__tests__/useAgendaItemVoting.unit.test.ts",
+        "src/features/agendas/hooks/__tests__/useAgendaNavigation.component.test.tsx",
+        "src/features/agendas/hooks/__tests__/useAnimatedStudioDocument.component.test.tsx",
+        "src/features/agendas/hooks/__tests__/useCreateAgendaItemFormController.component.test.tsx",
+        "src/features/agendas/hooks/__tests__/useEventAgendaItem.component.test.tsx",
+        "src/features/agendas/hooks/__tests__/useFixedAgendaToolbarController.unit.test.ts",
+        "src/features/agendas/hooks/__tests__/useOfflineTallyDialogController.component.test.tsx"
+      ]
+    },
+    {
       "path": "src/features/agendas/hooks/useAnimatedStudioDocument.ts",
       "domain": "features:agendas",
       "owner": "polity/features:agendas",
@@ -4464,6 +4498,40 @@
       ]
     },
     {
+      "path": "src/features/agendas/ui/AgendaBatchEditor.tsx",
+      "domain": "features:agendas",
+      "owner": "polity/features:agendas",
+      "kind": "production-code",
+      "verification": "instrument",
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/features/agendas/ui/__tests__/AgendaBatchEditor.component.test.tsx",
+          "project": "component",
+          "caseId": "preserves the type and duration when a row is moved with drag and keyboard controls"
+        },
+        {
+          "file": "src/features/agendas/ui/__tests__/EventAgendaView.actions.component.test.tsx",
+          "project": "component",
+          "caseId": "opens the quick add editor after the agenda, supports keyboard input, and discards on cancel"
+        }
+      ],
+      "suggestedTestRefs": [
+        "src/features/agendas/ui/__tests__/AgendaActionBar.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaActionBarController.branch.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaActiveItemHeader.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaBadgeActions.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaBatchEditor.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaCard.branch.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaElectionSection.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaElectionSection.typefix.branch-a02.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaItemContextCardController.branch.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaItemContextCardView.branch.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaRelatedEntityCard.branch.component.test.tsx"
+      ]
+    },
+    {
       "path": "src/features/agendas/ui/AgendaCRVoteTimeline.tsx",
       "domain": "features:agendas",
       "owner": "polity/features:agendas",
@@ -5407,6 +5475,40 @@
         "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaRelatedEntityCard.branch.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaSmallViews.branch.component.test.tsx"
+      ]
+    },
+    {
+      "path": "src/features/agendas/ui/EventAgendaQuickAdd.tsx",
+      "domain": "features:agendas",
+      "owner": "polity/features:agendas",
+      "kind": "production-code",
+      "verification": "instrument",
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/features/agendas/ui/__tests__/EventAgendaView.actions.component.test.tsx",
+          "project": "component",
+          "caseId": "opens the quick add editor after the agenda, supports keyboard input, and discards on cancel"
+        },
+        {
+          "file": "src/features/agendas/ui/__tests__/EventAgendaView.actions.component.test.tsx",
+          "project": "component",
+          "caseId": "retains the ordered batch after server rejection and retries with the same item ids"
+        }
+      ],
+      "suggestedTestRefs": [
+        "src/features/agendas/ui/__tests__/AgendaActionBar.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaActionBarController.branch.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaActiveItemHeader.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaBadgeActions.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaBatchEditor.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaCard.branch.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaElectionSection.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaElectionSection.typefix.branch-a02.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaItemContextCardController.branch.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaItemContextCardView.branch.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaRelatedEntityCard.branch.component.test.tsx"
       ]
     },
     {

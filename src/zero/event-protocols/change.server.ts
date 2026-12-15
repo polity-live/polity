@@ -11,14 +11,15 @@ import type { ProtocolThread } from './schema';
 
 type Blocks = MutableJSONValue[];
 
-export interface ProtocolTextChange {
+// oxlint-disable-next-line typescript/consistent-type-definitions -- Stored as a JSON object in event_protocol_entry.
+export type ProtocolTextChange = {
   before: Blocks;
   after: Blocks;
   left: MutableJSONValue;
   right: MutableJSONValue;
   markup?: Blocks;
   thread?: ProtocolThread;
-}
+};
 
 function comparable(value: MutableJSONValue): MutableJSONValue {
   if (Array.isArray(value)) return value.map(comparable);
@@ -129,9 +130,14 @@ export function validProtocolMark(markup: Value, id: string, authorId: string | 
   return visit(markup) && found;
 }
 
-export function integrateProtocolMark(current: Value, markup: Value, id: string) {
+export function integrateProtocolMark(
+  current: Value,
+  markup: Value,
+  id: string,
+  options?: Parameters<typeof mergeDocumentSuggestion>[3]
+) {
   if (collectSuggestionIds(current).has(id)) return null;
-  const merged = mergeDocumentSuggestion(current, markup, id);
+  const merged = mergeDocumentSuggestion(current, markup, id, options);
   if (!merged || !collectSuggestionIds(merged).has(id)) return null;
   try {
     assertOnlyDocumentSuggestionChanged(current, merged, id);

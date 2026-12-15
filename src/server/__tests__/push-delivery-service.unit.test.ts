@@ -36,11 +36,13 @@ function createWorkerFixture({
   subscriptions,
   settings = [],
   preferences = [],
+  reminderCurrent = true,
 }: {
   jobs: WorkerRow[];
   subscriptions: WorkerRow[];
   settings?: WorkerRow[];
   preferences?: WorkerRow[];
+  reminderCurrent?: boolean;
 }) {
   const tables: Record<string, WorkerRow[]> = {
     push_subscription: structuredClone(subscriptions),
@@ -118,6 +120,7 @@ function createWorkerFixture({
         return new Query(tableName);
       },
       async rpc(name: string) {
+        if (name === 'is_todo_reminder_current') return { data: reminderCurrent, error: null };
         if (name === 'claim_push_notification_jobs') return { data: [], error: null };
         if (name === 'claim_push_delivery_jobs') {
           return { data: structuredClone(jobs), error: null };
@@ -373,6 +376,51 @@ describe('push worker authorization', () => {
 });
 
 describe('push delivery worker', () => {
+  it.each([true, false])(
+    'delivers an eligible task reminder only while it is current (%s)',
+    async current => {
+      const job = deliveryJob(1, 'subscription-a');
+      const fixture = createWorkerFixture({
+        jobs: [
+          {
+            ...job,
+            notification_id: null,
+            payload: buildDirectPushPayload('reminder-a', {
+              type: 'todo_due_soon',
+              title: 'Task Due Soon',
+              message: 'A reminder',
+              actionUrl: '/todos/todo-a',
+            }),
+          },
+        ],
+        subscriptions: [subscription('subscription-a')],
+        reminderCurrent: current,
+      });
+      const sendNotification = vi.fn().mockResolvedValue(undefined);
+      const result = await executePushDelivery(
+        {},
+        {
+          supabase: fixture.client,
+          config: enabledWorkerConfig,
+          initializeVapid: vi.fn(),
+          sendNotification,
+        }
+      );
+
+      expect(sendNotification).toHaveBeenCalledTimes(current ? 1 : 0);
+      expect(result).toMatchObject({ sent: current ? 1 : 0, skipped: current ? 0 : 1 });
+      if (current) {
+        expect(JSON.parse(sendNotification.mock.calls[0][1])).toMatchObject({
+          actionUrl: '/todos/todo-a',
+          notificationId: 'reminder-a',
+          foregroundBehavior: 'system',
+        });
+      } else {
+        expect(fixture.tables.push_delivery_outbox[0].skip_reason).toBe('todo_reminder_stale');
+      }
+    }
+  );
+
   it('sends to every subscribed device without consulting client presence', async () => {
     const jobs = [deliveryJob(1, 'subscription-a'), deliveryJob(2, 'subscription-b')];
     const fixture = createWorkerFixture({

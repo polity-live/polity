@@ -278,7 +278,24 @@ export async function saveEventAgendaBatch(
       args: { items: args.order.map((id, index) => ({ id, order_index: index + 1 })) },
     });
   }
-  return { event, added, deleted: existing.filter(row => deletedIds.has(row.id)) };
+  const updated = args.updated.flatMap(row => {
+    const previous = byId.get(row.id);
+    if (!previous || row.title === undefined || row.title === previous.title) return [];
+    return [{ id: row.id, title: row.title }];
+  });
+  const survivingOrder = args.order?.filter(id => byId.has(id));
+  const scheduleChanged =
+    args.updated.some(
+      row => row.duration !== undefined && row.duration !== byId.get(row.id)?.duration
+    ) ||
+    (survivingOrder?.some((id, index) => id !== remaining[index]?.id) ?? false);
+  return {
+    event,
+    added,
+    updated,
+    scheduleChanged,
+    deleted: existing.filter(row => deletedIds.has(row.id)),
+  };
 }
 
 const DEFAULT_EVENT_SPEAKER_ROLE_NAMES = new Set(['Organizer', 'Voter', 'Participant']);

@@ -200,12 +200,18 @@ function mergeIntoEditedParagraph(current: Value, source: Descendant, id: string
  * Overlay one native Plate suggestion without changing the existing text or other suggestions.
  * The old section must still match, or the original location must be unambiguous.
  */
-export function mergeDocumentSuggestion(current: Value, markup: Value, id: string): Value | null {
+export function mergeDocumentSuggestion(
+  current: Value,
+  markup: Value,
+  id: string,
+  { preserveAnchors = false } = {}
+): Value | null {
   const base = filterDocumentToSuggestions(current, new Set());
   const sourceBase = applySuggestionToContent(markup, id, 'reject');
   const baseIds = new Set(base.map(node => node.id));
   const sameOrder = sourceBase.every(
-    (node, index) => !node.id || !baseIds.has(node.id) || base[index]?.id === node.id
+    (node, index) =>
+      base[index]?.id === node.id || (!preserveAnchors && (!node.id || !baseIds.has(node.id)))
   );
   if (sameOrder && sameBase(base, sourceBase))
     return mergeSiblings(current, markup, id) as Value | null;
@@ -218,10 +224,23 @@ export function mergeDocumentSuggestion(current: Value, markup: Value, id: strin
   if (first === undefined || last === undefined) return null;
   const span = markup.slice(first, last + 1);
   const anchor = applySuggestionToContent(span, id, 'reject');
-  if (!anchor.length) return null;
   const roots = current
     .map((node, index) => ({ node, index, clean: baseOf(node) }))
     .filter((row): row is typeof row & { clean: Descendant } => row.clean !== undefined);
+  if (!anchor.length) {
+    if (!preserveAnchors) return null;
+    const before = markup[first - 1]?.id;
+    const after = markup[last + 1]?.id;
+    if ((!before && first > 0) || (!after && last < markup.length - 1)) return null;
+    const gaps = Array.from({ length: roots.length + 1 }, (_, index) => index).filter(
+      index =>
+        (before ? roots[index - 1]?.node.id === before : index === 0) &&
+        (after ? roots[index]?.node.id === after : index === roots.length)
+    );
+    if (gaps.length !== 1) return null;
+    const index = roots[gaps[0]]?.index ?? current.length;
+    return [...current.slice(0, index), ...span, ...current.slice(index)];
+  }
   const candidates = roots.flatMap((_row, index) => {
     const range = roots.slice(index, index + anchor.length);
     return sameBase(
@@ -234,7 +253,7 @@ export function mergeDocumentSuggestion(current: Value, markup: Value, id: strin
   const matchingIds = candidates.filter(range =>
     range.every((row, index) => row.node.id && row.node.id === anchor[index]?.id)
   );
-  const matches = matchingIds.length ? matchingIds : candidates;
+  const matches = preserveAnchors || matchingIds.length ? matchingIds : candidates;
   if (matches.length !== 1)
     return !matches.length && first === last
       ? mergeIntoEditedParagraph(current, span[0], id)

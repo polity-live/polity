@@ -1,29 +1,56 @@
 import { defineMutator } from '@rocicorp/zero';
 import { throwAppError } from '@/features/shared/errors';
+import { afterCommit } from '@/server/after-commit';
 import { rows, sqlTransaction } from '@/server/transaction';
 import { zql } from '../schema';
+import { fireNotification } from '../server-notify';
+import { protocolParticipant } from './queries';
 import { protocolEventInput, publishProtocolInput, saveProtocolNoteInput } from './schema';
 import type { ProtocolSnapshot } from './schema';
 import {
+  assertProtocolDraftEditor,
   assertProtocolManager,
   ensureProtocol,
+  getProtocolAccess,
   lockProtocol,
   parseProtocolText,
   readProtocolDocument,
   writeProtocolSection,
 } from './storage.server';
+import { rebaseProtocolSectionSuggestions } from './workflow.server';
+
+function assertDirectNoteContent(nodes: readonly unknown[]) {
+  for (const node of nodes) {
+    if (!node || typeof node !== 'object') continue;
+    const { type, children } = node as { type?: string; children?: unknown[] };
+    if (
+      (typeof type === 'string' && type.startsWith('protocol-')) ||
+      Object.keys(node).some(
+        key =>
+          key === 'structureProtected' ||
+          key === 'agendaItemId' ||
+          key === 'suggestion' ||
+          key.startsWith('suggestion_') ||
+          key === 'comment' ||
+          key.startsWith('comment_')
+      )
+    )
+      throwAppError('validation_failed');
+    if (Array.isArray(children)) assertDirectNoteContent(children);
+  }
+}
 
 export { assertProtocolManager } from './storage.server';
 
 export const eventProtocolServerMutators = {
   createDraft: defineMutator(protocolEventInput, async ({ tx, ctx, args }) => {
-    await assertProtocolManager(tx, ctx, args.eventId);
+    await assertProtocolDraftEditor(tx, ctx, args.eventId);
     await ensureProtocol(tx, args.eventId);
   }),
 
   saveNote: defineMutator(saveProtocolNoteInput, async ({ tx, ctx, args }) => {
     const { eventId, agendaItemId, revision } = args;
-    await assertProtocolManager(tx, ctx, eventId);
+    await assertProtocolDraftEditor(tx, ctx, eventId);
     const item = await tx.run(
       zql.agenda_item.where('id', agendaItemId).where('event_id', eventId).one()
     );
@@ -31,15 +58,25 @@ export const eventProtocolServerMutators = {
 
     await ensureProtocol(tx, eventId);
     const draft = await lockProtocol(tx, eventId);
-    if (draft.phase !== 'draft') throwAppError('permission_denied');
-    let sectionRevision = args.sectionRevision;
-    if (sectionRevision === undefined) {
-      if (draft.draft_revision !== revision) throwAppError('event_protocol_stale');
-      const { sections } = await readProtocolDocument(tx, draft.document_id);
-      sectionRevision =
-        sections.find(section => section.agendaItemId === agendaItemId)?.revision ?? 0;
-    }
-    await writeProtocolSection(tx, draft, item, sectionRevision, parseProtocolText(args.content));
+    const { manager, minutes } = await getProtocolAccess(tx, ctx, eventId);
+    const draftEdit = draft.phase === 'draft' && (manager || minutes);
+    const liveEdit = draft.phase === 'suggestions' && minutes;
+    if (!draftEdit && !liveEdit) throwAppError('permission_denied');
+    const { sections } = await readProtocolDocument(tx, draft.document_id);
+    const section = sections.find(row => row.agendaItemId === agendaItemId);
+    const currentRevision = section?.revision ?? 0;
+    if (
+      args.sectionRevision === undefined
+        ? liveEdit || draft.draft_revision !== revision
+        : args.sectionRevision !== currentRevision
+    )
+      throwAppError('event_protocol_stale');
+    const content = parseProtocolText(args.content);
+    assertDirectNoteContent(content);
+    const marked = liveEdit
+      ? await rebaseProtocolSectionSuggestions(tx, draft, section, agendaItemId, content)
+      : undefined;
+    await writeProtocolSection(tx, draft, item, currentRevision, content, marked);
   }),
 
   publish: defineMutator(publishProtocolInput, async ({ tx, ctx, args }) => {
@@ -85,6 +122,34 @@ export const eventProtocolServerMutators = {
       event_id: eventId,
       phase: 'draft',
       workflow_revision: draft.workflow_revision + 1,
+    });
+    const eventQuery = zql.event.where('id', eventId);
+    const event = await tx.run(
+      eventQuery
+        .related('participants', q =>
+          q.where('status', 'IN', ['active', 'confirmed', 'member', 'admin'])
+        )
+        .one()
+    );
+    if (!event) return;
+    const recipients = await Promise.all(
+      [...new Set(event.participants.map(row => row.user_id))]
+        .filter((id): id is string => Boolean(id && id !== ctx.userID))
+        .map(async id => ({
+          id,
+          visible: await tx.run(protocolParticipant(eventQuery, id).one()),
+        }))
+    );
+    void afterCommit(`event-protocol-published:${eventId}:${version}`, async () => {
+      const params = { senderId: ctx.userID, eventId, eventTitle: event.title ?? 'Event' };
+      await fireNotification('notifyEventProtocolPublished', params);
+      await Promise.all(
+        recipients
+          .filter(row => row.visible)
+          .map(({ id }) =>
+            fireNotification('notifyEventProtocolPublished', { ...params, recipientUserId: id })
+          )
+      );
     });
   }),
 };

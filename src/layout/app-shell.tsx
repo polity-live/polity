@@ -28,6 +28,7 @@ import {
   getUnauthenticatedPageFrame,
   isLandingPath,
   isCityDesignCanvasPath,
+  isStudioProjectPath,
 } from './app-shell-layout';
 import { PageFrame } from './page-frame';
 
@@ -106,7 +107,9 @@ function UnauthenticatedShell({
         value={isSecondaryNavVisible && secondaryNavCount > 0}
       >
         <div
-          className={`bg-background min-h-screen ${isCityDesignCanvasPath(pathname) ? 'flow-root' : ''}`}
+          className={`bg-background min-h-screen ${
+            isCityDesignCanvasPath(pathname) || isStudioProjectPath(pathname) ? 'flow-root' : ''
+          }`}
         >
           {['primary', 'combined'].includes(navigationType) && (
             <DynamicNavigation

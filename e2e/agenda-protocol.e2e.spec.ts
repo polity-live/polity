@@ -240,6 +240,61 @@ test('votes on a proposed change and publishes the frozen minutes after the agen
   }
 });
 
+test('allows direct minutes editing in both views only with the explicit right @pr', async ({
+  page,
+  seed,
+  e2eRun,
+}) => {
+  const original = 'Original minutes text.';
+  const revised = original + ' Edited in the minutes.';
+  const onAgenda = revised + ' Edited at the agenda item.';
+  const rightId = crypto.randomUUID();
+  e2eRun.registerEntityId(rightId);
+  const sql = db();
+  const editor = page.getByRole('textbox', { name: 'Minutes note' });
+  const editText = page.getByRole('button', { name: 'Edit text', exact: true });
+  const propose = page.getByRole('button', { name: 'Suggest changes', exact: true });
+  const proposalMode = page.getByRole('button', { name: 'Event Suggestions', exact: true });
+
+  await page.goto(`/event/${seed.eventId}/agenda/${seed.agendaItemId}`);
+  await expect(editor).toBeEnabled({ timeout: 35_000 });
+  await editor.fill(original);
+  await page.locator('[data-action-id="events.protocol.note.save"]').click();
+  await expect(page.getByText('Note saved.', { exact: true })).toBeVisible();
+  await page.getByRole('link', { name: 'Open meeting minutes' }).click();
+  await page.getByRole('button', { name: 'Open suggestions' }).click();
+  await expect(proposalMode).toBeVisible();
+  await expect(editText).toHaveCount(0);
+
+  await sql`INSERT INTO public.action_right (id, resource, action, role_id, event_id)
+    VALUES (${rightId}, 'events', 'minutes', ${seed.eventRoleId}, ${seed.eventId})`;
+  await expect(editText).toBeVisible({ timeout: 25_000 });
+  await editText.click();
+  await editor.getByText(original, { exact: true }).click();
+  await editor.press('End');
+  await page.keyboard.insertText(' Edited in the minutes.');
+  await expect(editor).toContainText(revised);
+  await expect(propose).toBeEnabled({ timeout: 15_000 });
+  await propose.click();
+  await expect(proposalMode).toBeVisible();
+
+  await page.getByRole('link', { name: new RegExp(seed.agendaItemTitle) }).click();
+  await expect(editor).toContainText(revised, { timeout: 25_000 });
+  await expect(proposalMode).toBeVisible();
+  await editText.click();
+  await editor.getByText(revised, { exact: true }).click();
+  await editor.press('End');
+  await page.keyboard.insertText(' Edited at the agenda item.');
+  await expect(editor).toContainText(onAgenda);
+  await expect(propose).toBeEnabled({ timeout: 15_000 });
+  await propose.click();
+  await page.getByRole('link', { name: 'Open meeting minutes' }).click();
+  await expect(editor).toContainText(onAgenda, { timeout: 25_000 });
+  await expect(proposalMode).toBeVisible();
+  await sql`DELETE FROM public.action_right WHERE id = ${rightId}`;
+  await expect(editText).toHaveCount(0, { timeout: 25_000 });
+});
+
 test('recovers private drafts and keeps two suggestions inline in the same paragraph @pr', async ({
   browser,
   e2eRun,
