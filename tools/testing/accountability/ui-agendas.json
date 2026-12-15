@@ -72,6 +72,22 @@
         }
       }
     ],
+    "src/features/agendas/ui/EventAgendaView.tsx#agendas.event-agenda.item.move-down": [
+      {
+        "file": "e2e/agenda-reorder-persistence.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "reorders an agenda item with keyboard or touch and saves its new position @pr @mobile",
+        "scenarios": ["idle", "success", "disabled", "keyboard", "focus"]
+      }
+    ],
+    "src/features/agendas/ui/EventAgendaView.tsx#agendas.event-agenda.item.move-up": [
+      {
+        "file": "e2e/agenda-reorder-persistence.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "reorders an agenda item with keyboard or touch and saves its new position @pr @mobile",
+        "scenarios": ["idle", "success", "disabled", "keyboard", "focus"]
+      }
+    ],
     "src/features/agendas/ui/NamedBallotResultsDialog.tsx#agendas.named-ballot-results-dialog.user-id": [
       {
         "file": "src/features/agendas/ui/__tests__/AgendaElectionSection.component.test.tsx",

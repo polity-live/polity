@@ -295,6 +295,7 @@ function makeProps(overrides: Record<string, unknown> = {}) {
     setDragInsertPosition: vi.fn(),
     isAgendaItemDraggable: vi.fn(() => false),
     handleAgendaDragStart: vi.fn(),
+    moveAgendaItem: vi.fn(),
     handleAgendaDrop: vi.fn(),
     handleAgendaDragEnd: vi.fn(),
     formatTime: vi.fn(() => ''),

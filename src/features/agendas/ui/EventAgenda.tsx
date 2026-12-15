@@ -284,20 +284,13 @@ export function EventAgenda({ eventId }: EventAgendaProps) {
     [canManageAgenda]
   );
 
-  const handleAgendaDrop = useCallback(
-    (dropAgendaItemId: string, position: 'above' | 'below' = 'below') => {
-      if (!draggedAgendaItemId || draggedAgendaItemId === dropAgendaItemId) {
-        resetAgendaDragState();
-        return;
-      }
+  const moveAgendaItem = useCallback(
+    (sourceId: string, targetId: string, position: 'above' | 'below') => {
+      if (!canManageAgenda || sourceId === targetId) return;
 
-      const sourceIndex = orderedAgendaItems.findIndex(item => item.id === draggedAgendaItemId);
-      const targetIndex = orderedAgendaItems.findIndex(item => item.id === dropAgendaItemId);
-
-      if (sourceIndex < 0 || targetIndex < 0) {
-        resetAgendaDragState();
-        return;
-      }
+      const sourceIndex = orderedAgendaItems.findIndex(item => item.id === sourceId);
+      const targetIndex = orderedAgendaItems.findIndex(item => item.id === targetId);
+      if (sourceIndex < 0 || targetIndex < 0) return;
 
       const reorderedAgendaItems = [...orderedAgendaItems];
       const [movedItem] = reorderedAgendaItems.splice(sourceIndex, 1);
@@ -319,10 +312,16 @@ export function EventAgenda({ eventId }: EventAgendaProps) {
       };
 
       reorderAgendaItems(reorderPayload);
+    },
+    [canManageAgenda, orderedAgendaItems, reorderAgendaItems]
+  );
 
+  const handleAgendaDrop = useCallback(
+    (dropAgendaItemId: string, position: 'above' | 'below' = 'below') => {
+      if (draggedAgendaItemId) moveAgendaItem(draggedAgendaItemId, dropAgendaItemId, position);
       resetAgendaDragState();
     },
-    [draggedAgendaItemId, orderedAgendaItems, reorderAgendaItems, resetAgendaDragState]
+    [draggedAgendaItemId, moveAgendaItem, resetAgendaDragState]
   );
 
   const handleAgendaDragEnd = useCallback(() => {
@@ -1735,6 +1734,7 @@ export function EventAgenda({ eventId }: EventAgendaProps) {
       handleAgendaDragStart={handleAgendaDragStart}
       handleAgendaDrop={handleAgendaDrop}
       handleAgendaDragEnd={handleAgendaDragEnd}
+      moveAgendaItem={moveAgendaItem}
       isEventStarted={isEventStarted}
       eventStartTimestamp={eventStartTimestamp}
       activeAgendaItem={activeAgendaItem}
