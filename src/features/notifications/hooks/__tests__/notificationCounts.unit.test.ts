@@ -45,12 +45,14 @@ describe('calculateNotificationCounts', () => {
 function projectionRow({
   recipientId = null,
   recipientEntityType = null,
+  category = null,
   read = false,
   dismissed = false,
   purged = false,
 }: {
   recipientId?: string | null;
   recipientEntityType?: string | null;
+  category?: string | null;
   read?: boolean;
   dismissed?: boolean;
   purged?: boolean;
@@ -58,6 +60,7 @@ function projectionRow({
   return {
     recipient_id: recipientId,
     recipient_entity_type: recipientEntityType,
+    category,
     viewer_state: [
       {
         read_at: read ? 1 : null,
@@ -75,6 +78,7 @@ describe('calculateNotificationCountsFromProjection', () => {
       projectionRow({ recipientId: 'user-1' }),
       projectionRow({ recipientId: 'user-1', read: true }),
       projectionRow({ recipientEntityType: 'group' }),
+      projectionRow({ recipientEntityType: 'event', category: 'entity_activity' }),
       projectionRow({ recipientEntityType: 'event', dismissed: true }),
       projectionRow({ recipientEntityType: 'blog', purged: true }),
     ];
@@ -83,7 +87,7 @@ describe('calculateNotificationCountsFromProjection', () => {
       all: 3,
       unread: 2,
       personal: 1,
-      entity: 1,
+      entity: 2,
       trash: 1,
     });
   });

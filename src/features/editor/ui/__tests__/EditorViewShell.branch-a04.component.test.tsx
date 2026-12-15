@@ -272,6 +272,23 @@ describe('EditorViewShell branch contract', () => {
     }
   );
 
+  it('lets a voter create and submit proposals in the full text without granting mode controls', () => {
+    const model = baseModel({
+      mode: 'suggest_event',
+      canSuggestInEvent: true,
+      isOwnerOrCollaborator: false,
+      onEventSuggestionConfirm: vi.fn(),
+      onEventSuggestionCancel: vi.fn(),
+    });
+    render(<EditorViewShell model={model} />);
+
+    expect(mocks.plateProps?.readOnly).toBe(false);
+    expect(mocks.plateProps?.isOwnerOrCollaborator).toBe(false);
+    expect(mocks.plateProps?.onEventSuggestionConfirm).toBe(model.onEventSuggestionConfirm);
+    expect(mocks.plateProps?.onEventSuggestionCancel).toBe(model.onEventSuggestionCancel);
+    expect(screen.queryByTestId('version-control')).toBeNull();
+  });
+
   it('forwards conservative fallbacks for a non-amendment without toolbar privileges', () => {
     vi.stubGlobal('MutationObserver', FakeMutationObserver);
     const { container } = render(

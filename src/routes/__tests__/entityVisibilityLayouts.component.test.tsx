@@ -1,6 +1,7 @@
 /* @vitest-environment jsdom */
 
 import { cleanup, render } from '@testing-library/react';
+import { isNotFound, isRedirect } from '@tanstack/react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
@@ -19,7 +20,8 @@ const mocks = vi.hoisted(() => ({
   pathname: '/group/entity-1',
 }));
 
-vi.mock('@tanstack/react-router', () => ({
+vi.mock('@tanstack/react-router', async importOriginal => ({
+  ...(await importOriginal<typeof import('@tanstack/react-router')>()),
   useRouterState: ({ select }: { select: (state: unknown) => unknown }) =>
     select({ location: { pathname: mocks.pathname } }),
   createFileRoute: () => (options: Record<string, unknown>) => ({
@@ -68,6 +70,13 @@ interface TestRoute {
   component: React.ComponentType;
 }
 
+const eventId = 'a2fcc138-cf2d-4174-a2c4-131437a54734';
+const eventBeforeLoad = (
+  EventRoute as unknown as {
+    beforeLoad: (context: { params: { id: string }; location: { href: string } }) => void;
+  }
+).beforeLoad;
+
 const entityRoutes = [
   [AmendmentRoute, 'amendment', mocks.preloadAmendment, 'entity-1', undefined],
   [BlogRoute, 'blog', mocks.preloadBlog, 'entity-1', undefined],
@@ -87,6 +96,43 @@ beforeEach(() => {
 });
 
 afterEach(() => cleanup());
+
+describe('event route IDs', () => {
+  it.each(['', '/agenda/item-1?tab=notes&filter=a%2Bb#item'])(
+    'redirects an occurrence link%s',
+    suffix => {
+      const occurrenceId = `${eventId}_rrule_1`;
+
+      expect.assertions(3);
+      try {
+        eventBeforeLoad({
+          params: { id: occurrenceId },
+          location: { href: `/event/${occurrenceId}${suffix}` },
+        });
+      } catch (error) {
+        if (!isRedirect(error)) throw error;
+        expect(error.status).toBe(307);
+        expect(error.headers.get('Location')).toBe(`/event/${eventId}${suffix}`);
+        expect(error.options.replace).toBe(true);
+      }
+    }
+  );
+
+  it('continues normally for a stored event ID', () => {
+    expect(() =>
+      eventBeforeLoad({ params: { id: eventId }, location: { href: `/event/${eventId}` } })
+    ).not.toThrow();
+  });
+
+  it('handles a malformed event ID as not found', () => {
+    expect.assertions(1);
+    try {
+      eventBeforeLoad({ params: { id: 'invalid' }, location: { href: '/event/invalid' } });
+    } catch (error) {
+      expect(isNotFound(error)).toBe(true);
+    }
+  });
+});
 
 describe('entity visibility route layouts', () => {
   it.each([

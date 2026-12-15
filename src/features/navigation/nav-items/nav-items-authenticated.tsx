@@ -120,7 +120,8 @@ export const navItemsAuthenticated = (
   const getEventSecondaryNavItems = (
     eventId: string,
     isAdmin = false,
-    canViewNotifications = false
+    canViewNotifications = false,
+    canViewProtocol = false
   ): NavigationItem[] => {
     const items: NavigationItem[] = [
       {
@@ -137,6 +138,17 @@ export const navItemsAuthenticated = (
         href: `/event/${eventId}/agenda`,
         onClick: () => navigate({ to: `/event/${eventId}/agenda` }),
       },
+      ...(canViewProtocol
+        ? [
+            {
+              id: 'protocol',
+              label: translate('navigation.secondary.event.protocol'),
+              icon: 'FileText' as const,
+              href: `/event/${eventId}/protocol`,
+              onClick: () => navigate({ to: `/event/${eventId}/protocol` }),
+            },
+          ]
+        : []),
       {
         id: 'network',
         label: translate('navigation.secondary.event.network'),
@@ -539,7 +551,8 @@ export const navItemsAuthenticated = (
       canManageMembers?: boolean,
       canViewNotifications?: boolean,
       canAccessGroupOperation?: boolean,
-      canAccessGroupEditor?: boolean
+      canAccessGroupEditor?: boolean,
+      canViewEventProtocol?: boolean
     ) => {
       switch (currentPrimaryRoute) {
         case 'projects':
@@ -549,7 +562,8 @@ export const navItemsAuthenticated = (
             ? getEventSecondaryNavItems(
                 eventId,
                 isEventAdmin ?? false,
-                canViewNotifications ?? false
+                canViewNotifications ?? false,
+                canViewEventProtocol ?? false
               )
             : null;
         case 'user':

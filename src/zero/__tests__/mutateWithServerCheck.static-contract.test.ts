@@ -127,6 +127,11 @@ describe('mutate-with-server-check', () => {
       // The agenda phase must follow the accepted election or vote transition.
       'features/agendas/hooks/useAgendaActionBar.ts',
       'features/agendas/hooks/useAgendaNavigation.ts',
+      // Quick-added agenda batches wait for server authorization before they report success.
+      'features/agendas/hooks/useAgendaQuickAdd.ts',
+      // Agenda links and lead edits report success only after server authorization.
+      'features/agendas/ui/AgendaLinkAmendment.tsx',
+      'features/agendas/ui/useEditElectionVoteDialogController.ts',
       'features/amendments/city-design/hooks/useCityDesignPageController.ts',
       'features/amendments/ui/useAmendmentProcessFlowController.ts',
       // Project editors flush and confirm persisted revisions before an AI run starts.
@@ -139,6 +144,11 @@ describe('mutate-with-server-check', () => {
       'features/editor/hooks/useEditorOperations.ts',
       'features/editor/hooks/useEditor.ts',
       'features/events/hooks/useEventMutations.ts',
+      // Event agenda batches and protocol edits wait for server acceptance.
+      'features/events/ui/EventAgendaSettings.tsx',
+      'features/events/ui/protocol/AgendaProtocolNote.tsx',
+      'features/events/ui/protocol/EventProtocolPage.tsx',
+      'features/events/ui/protocol/ProtocolDocumentEditor.tsx',
       'features/notifications/hooks/useNotificationActions.ts',
       // Shared project chats wait for server authorization of creation, membership and runs.
       'features/project-chat/ui/ProjectChatPanel.tsx',
@@ -148,11 +158,15 @@ describe('mutate-with-server-check', () => {
       'features/todos/hooks/useTodoMutations.ts',
       // Inline edits and favorites keep pending controls active until the server accepts them.
       'features/todos/ui/CompactTodoRow.tsx',
+      // Todo detail links wait for the linked-entity mutation to be accepted.
+      'features/todos/ui/todo-detail-dialog.tsx',
       // Studio commands await acceptance and their authorized receipt before reporting success.
       'zero/communication-studio/useStudioClient.ts',
       'zero/communication-studio/useEventPresentation.ts',
       // Group invitations wait for the server to authorize and apply the batch before success.
       'zero/events/useEventActions.ts',
+      // Co-host changes report success only after server confirmation.
+      'zero/events/useEventCohostActions.ts',
       'zero/preferences/useWorkspacePreferences.ts',
       'features/vote-cast/hooks/useVotePasswordConfirmation.ts',
       'features/vote-cast/ui/VoteCastDialog.tsx',

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { descriptionPlainText, richTextDescriptionSchema } from '@/zero/shared/richTextDescription';
 import { datasetRowConditionsSchema } from './datasetRowConditions';
 
 const text = z.string().max(10_000);
@@ -53,6 +54,9 @@ export const dataViewConfigurationSchema = z.object({
   presentation: z.object({
     title: text.optional(),
     description: text.optional(),
+    descriptionContent: richTextDescriptionSchema
+      .refine(value => descriptionPlainText(value).length <= 10_000)
+      .optional(),
     xAxisLabel: text.optional(),
     yAxisLabel: text.optional(),
     showLegend: z.boolean().optional(),

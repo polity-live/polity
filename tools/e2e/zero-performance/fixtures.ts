@@ -115,6 +115,12 @@ export class Fixtures {
 
   private baseline(table: string, field: string, column: Column): unknown {
     if (field === 'id') return FIXTURE_ID;
+    if (table === 'event_protocol_note' && field === 'content') return [];
+    if (table === 'event_protocol_version') {
+      if (field === 'version') return 1;
+      if (field === 'content_hash') return 'a'.repeat(64);
+      if (field === 'content') return { title: null, startAt: null, timeZone: null, items: [] };
+    }
     if (table === 'studio_project' && field === 'document_schema_version') return 6;
     if (ownFields.has(field) || field.endsWith('_user_id')) return OWNER_ID;
     if (field === 'visibility') return 'private';

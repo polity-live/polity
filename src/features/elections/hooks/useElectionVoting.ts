@@ -27,13 +27,10 @@ interface UseElectionVotingOptions {
   groupName?: string;
 }
 
-/** Extract winner ID from the election description field (format: "winner:<id>") */
 function getWinnerId(
-  election: { description?: string | null } | null | undefined
+  election: { winner_candidate_id?: string | null } | null | undefined
 ): string | undefined {
-  if (!election?.description) return undefined;
-  const match = election.description.match(/^winner:(.+)$/);
-  return match?.[1];
+  return election?.winner_candidate_id ?? undefined;
 }
 
 export function useElectionVoting({
@@ -196,7 +193,7 @@ export function useElectionVoting({
         updateElection({
           id: electionId,
           status: 'completed',
-          description: `winner:${result.winner.id}`,
+          winner_candidate_id: result.winner.id,
         })
       );
 

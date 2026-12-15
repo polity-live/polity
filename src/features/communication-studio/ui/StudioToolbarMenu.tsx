@@ -20,6 +20,7 @@ export function StudioToolbarMenu({
   onCloseAutoFocus,
   triggerRef,
   resetKey,
+  side = 'bottom',
 }: {
   label: string;
   tooltip?: string;
@@ -32,6 +33,7 @@ export function StudioToolbarMenu({
   onCloseAutoFocus?: ComponentProps<typeof DropdownMenuContent>['onCloseAutoFocus'];
   triggerRef?: ComponentProps<typeof DropdownMenuTrigger>['ref'];
   resetKey?: number;
+  side?: 'top' | 'bottom';
 }) {
   const [open, setOpen] = useState(false);
   useEffect(() => {
@@ -63,6 +65,7 @@ export function StudioToolbarMenu({
       </DropdownMenuTrigger>
       <DropdownMenuContent
         align="start"
+        side={side}
         className={cn(
           'z-[60] max-h-[75dvh] w-max max-w-[calc(100vw-1rem)] min-w-0 overflow-y-auto',
           className

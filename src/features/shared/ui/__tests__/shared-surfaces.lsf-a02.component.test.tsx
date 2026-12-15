@@ -104,9 +104,6 @@ vi.mock('@/features/shared/ui/ui-platejs/editor', () => ({
   Editor: (props: any) => <div data-testid="editor" {...props} />,
   EditorContainer: ({ children }: any) => <div>{children}</div>,
 }));
-vi.mock('@/features/shared/ui/ui-platejs/fixed-toolbar-buttons', () => ({
-  FixedToolbarButtons: () => <div>toolbar</div>,
-}));
 vi.mock('@/features/shared/logic/entityCardHelpers', () => ({
   getEntityIcon: () => (props: any) => <i {...props} />,
 }));
@@ -189,12 +186,17 @@ describe('A02 shared surface LSF contracts', () => {
           onCoordinatesChange={vi.fn()}
         />
         <InlineSwitch aria-label="inline" />
-        <SimpleRichTextEditorView editor={{} as never} onChange={onChange} />
+        <SimpleRichTextEditorView
+          editor={{} as never}
+          onChange={onChange}
+          toolbar={<span>Editor toolbar</span>}
+        />
       </MotionProvider>
     );
     fireEvent.click(screen.getByText('pages.notFound.goBack'));
     expect(mocks.back).toHaveBeenCalledOnce();
     expect(screen.getByTestId('geo')).toBeTruthy();
+    expect(screen.getByText('Editor toolbar')).toBeTruthy();
     fireEvent.click(screen.getByTestId('editor').closest('button')!);
     expect(onChange).toHaveBeenCalledWith({ value: [] });
 

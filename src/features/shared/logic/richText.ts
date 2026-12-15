@@ -50,7 +50,10 @@ function parseStructuredRichText(value: unknown): Value | null {
   if (typeof value === 'string') {
     try {
       const parsed = JSON.parse(value) as unknown;
-      if (Array.isArray(parsed)) {
+      if (
+        Array.isArray(parsed) &&
+        parsed.every(node => isRecord(node) && typeof node.type === 'string')
+      ) {
         return parsed.map(sanitizeElement);
       }
     } catch {
@@ -123,6 +126,11 @@ export function richTextToPlainText(value: unknown): string {
 
 export function hasRichTextContent(value: unknown): boolean {
   return richTextToPlainText(value).length > 0;
+}
+
+export function richTextToFormValue(value: unknown): string {
+  if (typeof value === 'string') return value;
+  return Array.isArray(value) ? JSON.stringify(value) : '';
 }
 
 export function toZeroRichTextValue(value: Value): MutableJSONValue {

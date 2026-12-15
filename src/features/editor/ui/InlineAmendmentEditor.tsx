@@ -12,16 +12,8 @@ import { useMemo, useCallback } from 'react';
 import { useEditor } from '../hooks/useEditor';
 import { useEditorOperations } from '../hooks/useEditorOperations';
 import { useEditorUsers } from '../hooks/useEditorUsers';
-import { useSuggestionIdAssignment } from '@/features/documents/hooks/use-suggestion-id-assignment';
-import {
-  countChangedCharacters,
-  createChangeRequestDiffSnapshot,
-  createChangeRequestDiffSnapshotFromContent,
-  type SuggestionContent,
-} from '@/features/change-requests/utils/suggestion-extraction';
+import { useAmendmentEventSuggestions } from '../hooks/useAmendmentEventSuggestions';
 import type { ResolvedSuggestion } from '@/features/shared/ui/ui-platejs/block-suggestion';
-import { toast } from '@/features/shared/ui/ui/sonner';
-import { translate as translateText } from '@/features/shared/hooks/use-translation';
 import type { EditorUser } from '../types';
 import type { EditingMode } from '@/zero/amendments/editing-mode-policy';
 
@@ -40,29 +32,6 @@ interface InlineAmendmentEditorProps {
   editingMode?: EditingMode | null;
 }
 import { InlineAmendmentEditorView } from './InlineAmendmentEditorView';
-
-function getSuggestionDiscussionId(suggestion: ResolvedSuggestion) {
-  return (
-    suggestion.keyId?.replace('suggestion_', '') ||
-    suggestion.suggestionId ||
-    (suggestion as { id?: string }).id
-  );
-}
-
-function createSnapshotFromResolvedSuggestion(suggestion: ResolvedSuggestion) {
-  const content: SuggestionContent = {
-    type: suggestion.type ?? 'unknown',
-    text: (suggestion as { text?: string }).text ?? '',
-    newText: suggestion.newText ?? '',
-    properties: (suggestion as { properties?: SuggestionContent['properties'] }).properties ?? {},
-    newProperties: suggestion.newProperties ?? {},
-  };
-
-  return {
-    ...createChangeRequestDiffSnapshotFromContent(content),
-    changed_character_count: countChangedCharacters(content),
-  };
-}
 
 export function InlineAmendmentEditor({
   amendmentId,
@@ -86,6 +55,10 @@ export function InlineAmendmentEditor({
     setDiscussions,
     setSelectedCrIds,
     getLatestContent,
+    getContentRevision,
+    acknowledgeEventSuggestionSave,
+    discardLocalEventSuggestion,
+    canSuggestInEvent,
   } = useEditor({
     entityType: 'amendment',
     entityId: amendmentId,
@@ -126,53 +99,19 @@ export function InlineAmendmentEditor({
 
   const editorUsers = useEditorUsers(entity, currentUser);
 
-  const handleChangeRequestCreate = useCallback(
-    ({
-      crId,
-      discussionId,
-      changeRequestEntityId,
-      status,
-      votingStatus,
-      discussions: nextDiscussions,
-    }: {
-      crId: string;
-      discussionId: string;
-      changeRequestEntityId: string;
-      status?: string;
-      votingStatus?: string;
-      discussions: typeof discussions;
-    }) => {
-      if (!amendmentIdFromEntity) return;
-      const documentContent = getLatestContent();
-      const snapshot = createChangeRequestDiffSnapshot(discussionId, documentContent);
-      return editorOps.handleSuggestionCreated({
-        id: changeRequestEntityId,
-        crId,
-        discussionId,
-        amendmentId: amendmentIdFromEntity,
-        processBranchId: effectiveProcessBranchId,
-        changedCharacterCount: snapshot.changed_character_count,
-        change_type: snapshot.change_type,
-        original_text: snapshot.original_text,
-        new_text: snapshot.new_text,
-        original_properties: snapshot.original_properties,
-        new_properties: snapshot.new_properties,
-        status,
-        votingStatus,
-        documentContent,
-        discussions: nextDiscussions,
-      });
-    },
-    [amendmentIdFromEntity, effectiveProcessBranchId, editorOps, getLatestContent]
-  );
-
-  useSuggestionIdAssignment({
-    enabled: resolvedMode === 'suggest_event',
-    confirmationMode: resolvedMode === 'suggest_event' ? 'event_suggestion' : 'none',
+  const { onEventSuggestionConfirm, onEventSuggestionCancel } = useAmendmentEventSuggestions({
+    enabled: canSuggestInEvent && resolvedMode === 'suggest_event',
+    userId,
+    amendmentId: amendmentIdFromEntity,
+    processBranchId: effectiveProcessBranchId,
     documentId: contentEntityId,
     discussions,
-    onDiscussionsUpdate: setDiscussions,
-    onChangeRequestCreate: handleChangeRequestCreate,
+    setDiscussions,
+    getLatestContent,
+    getContentRevision,
+    acknowledgeEventSuggestionSave,
+    discardLocalEventSuggestion,
+    editorOps,
   });
 
   const onSuggestionAccepted = useCallback(
@@ -229,143 +168,6 @@ export function InlineAmendmentEditor({
     ]
   );
 
-  const onEventSuggestionConfirm = useCallback(
-    async (suggestion: ResolvedSuggestion) => {
-      if (resolvedMode !== 'suggest_event' || !amendmentIdFromEntity) return;
-
-      const discussionId = getSuggestionDiscussionId(suggestion);
-      const discussion = discussions.find(d => d.id === discussionId);
-      if (!discussion) {
-        toast.error(
-          translateText(
-            'features.amendments.eventSuggestions.confirmMissingDiscussion',
-            'Suggestion not found.'
-          )
-        );
-        return;
-      }
-
-      const crId = discussion.crId || suggestion.crId;
-      if (!crId) {
-        toast.error(
-          translateText(
-            'features.amendments.eventSuggestions.confirmMissingCrId',
-            'Suggestion is still being prepared.'
-          )
-        );
-        return;
-      }
-
-      const snapshot = createSnapshotFromResolvedSuggestion(suggestion);
-      const changeRequestEntityId = discussion.changeRequestEntityId ?? crypto.randomUUID();
-      const submitted = discussion.changeRequestEntityId
-        ? await editorOps.handlePendingSuggestionSubmitted({
-            id: discussion.changeRequestEntityId,
-            changedCharacterCount: snapshot.changed_character_count,
-            change_type: snapshot.change_type,
-            original_text: snapshot.original_text,
-            new_text: snapshot.new_text,
-            original_properties: snapshot.original_properties,
-            new_properties: snapshot.new_properties,
-          })
-        : await editorOps.handleSuggestionCreated({
-            id: changeRequestEntityId,
-            crId,
-            discussionId,
-            amendmentId: amendmentIdFromEntity,
-            processBranchId: effectiveProcessBranchId,
-            changedCharacterCount: snapshot.changed_character_count,
-            change_type: snapshot.change_type,
-            original_text: snapshot.original_text,
-            new_text: snapshot.new_text,
-            original_properties: snapshot.original_properties,
-            new_properties: snapshot.new_properties,
-            status: 'open',
-            votingStatus: 'open',
-            documentContent: getLatestContent(),
-            discussions,
-          });
-
-      if (submitted) {
-        await setDiscussions(
-          discussions.map(d =>
-            d.id === discussion.id
-              ? {
-                  ...d,
-                  crId,
-                  changeRequestEntityId,
-                  confirmationStatus: 'confirmed',
-                  changeRequestStatus: 'open',
-                  confirmedAt: Date.now(),
-                }
-              : d
-          )
-        );
-        toast.success(
-          translateText(
-            'features.amendments.eventSuggestions.confirmed',
-            'Change request submitted.'
-          )
-        );
-      } else {
-        toast.error(
-          translateText(
-            'features.amendments.eventSuggestions.confirmFailed',
-            'Failed to submit change request.'
-          )
-        );
-      }
-    },
-    [
-      amendmentIdFromEntity,
-      discussions,
-      effectiveProcessBranchId,
-      editorOps,
-      getLatestContent,
-      resolvedMode,
-      setDiscussions,
-    ]
-  );
-
-  const onEventSuggestionCancel = useCallback(
-    async (suggestion: ResolvedSuggestion) => {
-      if (resolvedMode !== 'suggest_event') return;
-
-      const discussionId = getSuggestionDiscussionId(suggestion);
-      const discussion = discussions.find(d => d.id === discussionId);
-      if (discussion?.confirmationStatus === 'confirmed') {
-        toast.error(
-          translateText(
-            'features.amendments.eventSuggestions.cancelConfirmed',
-            'Submitted change requests cannot be withdrawn.'
-          )
-        );
-        throw new Error('Submitted change requests cannot be withdrawn.');
-      }
-
-      if (discussion?.changeRequestEntityId) {
-        const deleted = await editorOps.handlePendingSuggestionDiscarded(
-          discussion.changeRequestEntityId
-        );
-        if (!deleted) {
-          toast.error(
-            translateText(
-              'features.amendments.eventSuggestions.cancelFailed',
-              'Failed to discard change request.'
-            )
-          );
-          throw new Error('Failed to discard pending change request.');
-        }
-      }
-
-      await setDiscussions(discussions.filter(d => d.id !== discussionId));
-      toast.success(
-        translateText('features.amendments.eventSuggestions.cancelled', 'Suggestion discarded.')
-      );
-    },
-    [discussions, editorOps, resolvedMode, setDiscussions]
-  );
-
   return (
     <InlineAmendmentEditorView
       amendmentId={amendmentId}
@@ -388,7 +190,7 @@ export function InlineAmendmentEditor({
       editorOps={editorOps}
       currentUser={currentUser}
       editorUsers={editorUsers}
-      handleChangeRequestCreate={handleChangeRequestCreate}
+      canSuggestInEvent={canSuggestInEvent}
       onSuggestionAccepted={onSuggestionAccepted}
       onSuggestionDeclined={onSuggestionDeclined}
       onEventSuggestionConfirm={onEventSuggestionConfirm}

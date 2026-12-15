@@ -135,6 +135,17 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('EventTimelineCardView', () => {
+  it('only adds the Co-Hosted badge to events marked as co-hosted', () => {
+    const ordinary = props();
+    const { container, rerender } = render(<EventTimelineCardView {...ordinary} />);
+
+    expect(container.textContent).not.toContain('features.events.cohosts.coHostedBadge');
+    rerender(
+      <EventTimelineCardView {...ordinary} event={{ ...ordinary.event, isCoHosted: true }} />
+    );
+    expect(container.textContent).toContain('features.events.cohosts.coHostedBadge');
+  });
+
   it('renders upcoming defaults and dispatches request/subscription hook fallbacks', () => {
     const viewProps = props();
     const { container } = render(<EventTimelineCardView {...(viewProps as any)} />);

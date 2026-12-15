@@ -1,3 +1,5 @@
+import { richTextToPlainText } from '@/features/shared/logic/richText';
+import { CreateDescriptionField } from '../ui/inputs/CreateDescriptionField';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { useAuth } from '@/providers/auth-provider';
@@ -12,6 +14,9 @@ import {
 } from '@/zero/events/useEventState';
 import { useUserState } from '@/zero/users/useUserState';
 import { useTodoMutations } from '@/features/todos/hooks/useTodoMutations';
+import { TODO_LINK_KINDS } from '@/features/todos/logic/todoLinks';
+import type { TodoLinks } from '@/features/todos/types/todo.types';
+import { TodoLinkEditor } from '@/features/todos/ui/TodoLinkEditor';
 import { useCommonState } from '@/zero/common/useCommonState';
 import { extractHashtagTags } from '@/zero/common/hashtagHelpers';
 import { getUserDisplayName } from '@/features/search/utils/searchUtils';
@@ -131,6 +136,7 @@ export function useCreateTodoForm(): CreateFormConfig {
   const [visibility, setVisibility] = useState<'public' | 'authenticated' | 'private'>('private');
   const [tags, setTags] = useState<string[]>([]);
   const [assigneeId, setAssigneeId] = useState('');
+  const [links, setLinks] = useState<TodoLinks>({});
 
   useEffect(() => {
     setGroupId(groupIdParam);
@@ -148,6 +154,7 @@ export function useCreateTodoForm(): CreateFormConfig {
       tags?: string[];
       groupId?: string;
       visibility?: 'public' | 'authenticated' | 'private';
+      links?: TodoLinks;
     }>('todo');
     if (!restoreDraft) return;
 
@@ -161,6 +168,7 @@ export function useCreateTodoForm(): CreateFormConfig {
     setTags(restoreDraft.formState.tags ?? []);
     setGroupId(restoreDraft.formState.groupId ?? '');
     setVisibility(restoreDraft.formState.visibility ?? 'private');
+    setLinks(restoreDraft.formState.links ?? {});
   }, []);
 
   useEffect(() => {
@@ -228,6 +236,8 @@ export function useCreateTodoForm(): CreateFormConfig {
           dueDate: toLocalDeadlineTimestamp(dueDate, dueTime) ?? undefined,
           tags,
           groupId: groupId || undefined,
+          ...(links.event ? { eventId: links.event.id } : {}),
+          ...(links.amendment ? { amendmentId: links.amendment.id } : {}),
           visibility: groupId ? 'group' : visibility,
         },
         { notificationMode: 'silent' }
@@ -269,6 +279,7 @@ export function useCreateTodoForm(): CreateFormConfig {
             tags,
             groupId,
             visibility,
+            ...(links.event || links.amendment ? { links } : {}),
           },
           mutationPayload: createResult.payload,
           target,
@@ -341,15 +352,22 @@ export function useCreateTodoForm(): CreateFormConfig {
                 : { value: visibility, onChange: setVisibility },
             },
             {
+              key: 'todo-links',
+              kind: 'customComponent',
+              component: TodoLinkEditor,
+              props: { links, onChange: setLinks },
+            },
+            {
               key: 'description',
-              kind: 'text',
-              multiline: true,
-              label: t('pages.create.todo.descriptionLabel'),
-              hint: t('pages.create.todo.tips.description'),
-              value: description,
-              onValueChange: setDescription,
-              placeholder: t('pages.create.todo.descriptionPlaceholder'),
-              rows: 4,
+              kind: 'customComponent',
+              component: CreateDescriptionField,
+              props: {
+                label: t('pages.create.todo.descriptionLabel'),
+                hint: t('pages.create.todo.tips.description'),
+                value: description,
+                onChange: setDescription,
+                placeholder: t('pages.create.todo.descriptionPlaceholder'),
+              },
             },
           ],
         },
@@ -438,7 +456,7 @@ export function useCreateTodoForm(): CreateFormConfig {
                 entityType: 'todo',
                 badge: t('pages.create.todo.reviewBadge'),
                 title: title || t('pages.create.todo.titlePlaceholder'),
-                subtitle: description || undefined,
+                subtitle: richTextToPlainText(description) || undefined,
                 sections: [
                   {
                     title: t('pages.create.todo.priorityLabel'),
@@ -467,6 +485,11 @@ export function useCreateTodoForm(): CreateFormConfig {
                       ...(groupId
                         ? [{ label: t('pages.create.common.group'), value: groupDisplayName }]
                         : []),
+                      ...TODO_LINK_KINDS.flatMap(kind => {
+                        const target = links[kind];
+                        const label = t(`features.todos.links.${kind}`);
+                        return target ? [{ label, value: target.title || label }] : [];
+                      }),
                       ...(assigneeName
                         ? [
                             {
@@ -506,6 +529,7 @@ export function useCreateTodoForm(): CreateFormConfig {
       preferredHashtagSuggestions,
       assigneeName,
       allowedAssigneeUserIds,
+      links,
       memberGroupIds,
       isLoading,
       groupId,

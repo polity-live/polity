@@ -306,7 +306,7 @@ BEGIN
     (
       demo_role_id,
       'Decision Terminal Demo Manager',
-      'Can manage and test voting flows for the Decision Terminal demo event.',
+      public.plain_description_to_rich_text('Can manage and test voting flows for the Decision Terminal demo event.'),
       'event',
       demo_event_id,
       'assigned',
@@ -318,7 +318,7 @@ BEGIN
     (
       office_role_id,
       'Demo Session Chair',
-      'Office used by the demo election.',
+      public.plain_description_to_rich_text('Office used by the demo election.'),
       'event',
       demo_event_id,
       'elected',
@@ -429,7 +429,7 @@ BEGIN
       demo_event_id,
       demo_user_id,
       'Emergency field budget reallocation',
-      'Indicative vote with urgent closing time.',
+      public.plain_description_to_rich_text('Indicative vote with urgent closing time.'),
       'vote',
       'active',
       1,
@@ -450,7 +450,7 @@ BEGIN
       demo_event_id,
       demo_user_id,
       'Final vote on transport coalition mandate',
-      'Final vote with prior indicative pulse.',
+      public.plain_description_to_rich_text('Final vote with prior indicative pulse.'),
       'vote',
       'active',
       2,
@@ -471,7 +471,7 @@ BEGIN
       demo_event_id,
       demo_user_id,
       'Election of the demo session chair',
-      'Indicative election with visible leaderboard data.',
+      public.plain_description_to_rich_text('Indicative election with visible leaderboard data.'),
       'election',
       'active',
       3,
@@ -492,7 +492,7 @@ BEGIN
       demo_event_id,
       demo_user_id,
       'Closed charter clarification vote',
-      'Recently closed vote for result widgets.',
+      public.plain_description_to_rich_text('Recently closed vote for result widgets.'),
       'vote',
       'completed',
       4,
@@ -513,7 +513,7 @@ BEGIN
       demo_event_id,
       demo_user_id,
       'Closed secretary election',
-      'Recently closed election for result widgets.',
+      public.plain_description_to_rich_text('Recently closed election for result widgets.'),
       'election',
       'completed',
       5,
@@ -594,7 +594,7 @@ BEGIN
       urgent_vote_id,
       agenda_budget_id,
       'Emergency field budget reallocation',
-      'Move 18% of outreach reserve into field operations before the evening session.',
+      public.plain_description_to_rich_text('Move 18% of outreach reserve into field operations before the evening session.'),
       'indicative',
       'closing',
       'simple',
@@ -610,7 +610,7 @@ BEGIN
       final_vote_id,
       agenda_transport_id,
       'Transport coalition mandate',
-      'Authorize the negotiating team to finalize the local transport coalition mandate.',
+      public.plain_description_to_rich_text('Authorize the negotiating team to finalize the local transport coalition mandate.'),
       'final',
       'closing',
       'simple',
@@ -626,7 +626,7 @@ BEGIN
       closed_vote_id,
       agenda_charter_id,
       'Charter clarification package',
-      'Approve the procedural clarification package for future hybrid assemblies.',
+      public.plain_description_to_rich_text('Approve the procedural clarification package for future hybrid assemblies.'),
       'closed',
       'closing',
       'simple',
@@ -737,7 +737,7 @@ BEGIN
       agenda_chair_id,
       office_role_id,
       'Election of the demo session chair',
-      'Choose a chair for the remainder of the demo assembly.',
+      public.plain_description_to_rich_text('Choose a chair for the remainder of the demo assembly.'),
       'indicative',
       'relative',
       'scheduled',
@@ -756,7 +756,7 @@ BEGIN
       agenda_secretary_id,
       office_role_id,
       'Election of the demo secretary',
-      'Recently closed election used to verify result rendering.',
+      public.plain_description_to_rich_text('Recently closed election used to verify result rendering.'),
       'closed',
       'relative',
       'scheduled',
@@ -782,12 +782,12 @@ BEGIN
     created_at
   )
   VALUES
-    ('d6100000-0000-4000-a000-000000000001', live_election_id, user_mina_id, 'Mina Bauer', 'Continuity and fast facilitation.', 'nominated', 1, seed_now),
-    ('d6100000-0000-4000-a000-000000000002', live_election_id, user_omar_id, 'Omar Stein', 'Consensus-first moderation.', 'nominated', 2, seed_now),
-    ('d6100000-0000-4000-a000-000000000003', live_election_id, user_leah_id, 'Leah Novak', 'Structured debate and concise summaries.', 'nominated', 3, seed_now),
-    ('d6100000-0000-4000-a000-000000000004', closed_election_id, user_mina_id, 'Mina Bauer', 'Final result winner.', 'nominated', 1, seed_now),
-    ('d6100000-0000-4000-a000-000000000005', closed_election_id, user_omar_id, 'Omar Stein', 'Final result runner-up.', 'nominated', 2, seed_now),
-    ('d6100000-0000-4000-a000-000000000006', closed_election_id, user_leah_id, 'Leah Novak', 'Final result candidate.', 'nominated', 3, seed_now);
+    ('d6100000-0000-4000-a000-000000000001', live_election_id, user_mina_id, 'Mina Bauer', public.plain_description_to_rich_text('Continuity and fast facilitation.'), 'nominated', 1, seed_now),
+    ('d6100000-0000-4000-a000-000000000002', live_election_id, user_omar_id, 'Omar Stein', public.plain_description_to_rich_text('Consensus-first moderation.'), 'nominated', 2, seed_now),
+    ('d6100000-0000-4000-a000-000000000003', live_election_id, user_leah_id, 'Leah Novak', public.plain_description_to_rich_text('Structured debate and concise summaries.'), 'nominated', 3, seed_now),
+    ('d6100000-0000-4000-a000-000000000004', closed_election_id, user_mina_id, 'Mina Bauer', public.plain_description_to_rich_text('Final result winner.'), 'nominated', 1, seed_now),
+    ('d6100000-0000-4000-a000-000000000005', closed_election_id, user_omar_id, 'Omar Stein', public.plain_description_to_rich_text('Final result runner-up.'), 'nominated', 2, seed_now),
+    ('d6100000-0000-4000-a000-000000000006', closed_election_id, user_leah_id, 'Leah Novak', public.plain_description_to_rich_text('Final result candidate.'), 'nominated', 3, seed_now);
 
   INSERT INTO public.elector (id, election_id, user_id, created_at)
   VALUES
@@ -1462,7 +1462,7 @@ BEGIN
     g_s_fraktion,
     g_s_b5,
     'Acceptance route S_Fraktion to Stadtverwaltung',
-    'S_Fraktion -> Stadtparlament -> Bauausschuss -> Stadtparlament -> Bauausschuss -> Stadtparlament -> Stadtverwaltung, plus S_B5 entry.',
+    public.plain_description_to_rich_text('S_Fraktion -> Stadtparlament -> Bauausschuss -> Stadtparlament -> Bauausschuss -> Stadtparlament -> Stadtverwaltung, plus S_B5 entry.'),
     true,
     'active',
     owner_id,
@@ -1795,7 +1795,7 @@ BEGIN
   SELECT
     id,
     'Member',
-    'Default member role for the deterministic B/H/K fixture.',
+    public.plain_description_to_rich_text('Default member role for the deterministic B/H/K fixture.'),
     'group',
     group_id,
     'assigned',
@@ -2269,7 +2269,7 @@ BEGIN
   SELECT
     id,
     'Organizer',
-    'Event organizer with full permissions for the deterministic B/H/K fixture.',
+    public.plain_description_to_rich_text('Event organizer with full permissions for the deterministic B/H/K fixture.'),
     'event',
     event_id,
     'assigned',
@@ -2573,12 +2573,12 @@ BEGIN
     created_at
   )
   VALUES
-    (r_a1_author, 'Author', 'Full amendment control for A1.', 'amendment', a_a1, 'assigned', 'public', 'member', 1, seed_now),
-    (r_a1_collaborator, 'Collaborator', 'Can edit A1.', 'amendment', a_a1, 'assigned', 'public', 'member', 2, seed_now),
-    (r_a2_author, 'Author', 'Full amendment control for A2.', 'amendment', a_a2, 'assigned', 'public', 'member', 1, seed_now),
-    (r_a2_collaborator, 'Collaborator', 'Can edit A2.', 'amendment', a_a2, 'assigned', 'public', 'member', 2, seed_now),
-    (r_a3_author, 'Author', 'Full amendment control for A3.', 'amendment', a_a3, 'assigned', 'public', 'member', 1, seed_now),
-    (r_a3_collaborator, 'Collaborator', 'Can edit A3.', 'amendment', a_a3, 'assigned', 'public', 'member', 2, seed_now)
+    (r_a1_author, 'Author', public.plain_description_to_rich_text('Full amendment control for A1.'), 'amendment', a_a1, 'assigned', 'public', 'member', 1, seed_now),
+    (r_a1_collaborator, 'Collaborator', public.plain_description_to_rich_text('Can edit A1.'), 'amendment', a_a1, 'assigned', 'public', 'member', 2, seed_now),
+    (r_a2_author, 'Author', public.plain_description_to_rich_text('Full amendment control for A2.'), 'amendment', a_a2, 'assigned', 'public', 'member', 1, seed_now),
+    (r_a2_collaborator, 'Collaborator', public.plain_description_to_rich_text('Can edit A2.'), 'amendment', a_a2, 'assigned', 'public', 'member', 2, seed_now),
+    (r_a3_author, 'Author', public.plain_description_to_rich_text('Full amendment control for A3.'), 'amendment', a_a3, 'assigned', 'public', 'member', 1, seed_now),
+    (r_a3_collaborator, 'Collaborator', public.plain_description_to_rich_text('Can edit A3.'), 'amendment', a_a3, 'assigned', 'public', 'member', 2, seed_now)
   ON CONFLICT (id) DO UPDATE
   SET
     name = EXCLUDED.name,
@@ -3492,7 +3492,7 @@ BEGIN
     (
       agenda_future_vote_id, demo_event_id, demo_user_id,
       'Future vote on the neighborhood climate fund',
-      'Scheduled vote used to demonstrate upcoming Decision Terminal items.',
+      public.plain_description_to_rich_text('Scheduled vote used to demonstrate upcoming Decision Terminal items.'),
       'vote', 'planned', 6, 90, 'scheduled',
       seed_now + INTERVAL '7 days', seed_now + INTERVAL '7 days 90 minutes',
       NULL, NULL, 'simple', 5400, 'final', seed_now, seed_now
@@ -3500,7 +3500,7 @@ BEGIN
     (
       agenda_future_election_id, demo_event_id, demo_user_id,
       'Future election of the climate fund rapporteur',
-      'Scheduled election used to demonstrate upcoming Decision Terminal items.',
+      public.plain_description_to_rich_text('Scheduled election used to demonstrate upcoming Decision Terminal items.'),
       'election', 'planned', 7, 90, 'scheduled',
       seed_now + INTERVAL '10 days', seed_now + INTERVAL '10 days 90 minutes',
       NULL, NULL, 'relative', 5400, 'indicative', seed_now, seed_now
@@ -3531,7 +3531,7 @@ BEGIN
   )
   VALUES (
     future_vote_id, agenda_future_vote_id, 'Neighborhood climate fund',
-    'Approve the next funding round for resident-led shade and cooling projects.',
+    public.plain_description_to_rich_text('Approve the next funding round for resident-led shade and cooling projects.'),
     'final', 'closing', 'simple', 'scheduled', 5400,
     seed_now + INTERVAL '7 days 90 minutes',
     'public', 'named', seed_now, seed_now
@@ -3572,7 +3572,7 @@ BEGIN
   VALUES (
     future_election_id, agenda_future_election_id, office_role_id,
     'Climate fund rapporteur',
-    'Elect the rapporteur for the next neighborhood climate fund round.',
+    public.plain_description_to_rich_text('Elect the rapporteur for the next neighborhood climate fund round.'),
     'indicative', 'relative', 'scheduled', 5400,
     seed_now + INTERVAL '10 days 90 minutes',
     'public', 'secret', 'single', 1, 1, seed_now, seed_now
@@ -3600,12 +3600,12 @@ BEGIN
   VALUES
     (
       'da610000-0000-4000-a000-000000000001', future_election_id, u_tobias,
-      'Candidate A', 'Focus on transparent milestone reporting.',
+      'Candidate A', public.plain_description_to_rich_text('Focus on transparent milestone reporting.'),
       'nominated', 1, seed_now
     ),
     (
       'da610000-0000-4000-a000-000000000002', future_election_id, u_vidhisha,
-      'Candidate B', 'Focus on resident outreach and accessible reporting.',
+      'Candidate B', public.plain_description_to_rich_text('Focus on resident outreach and accessible reporting.'),
       'nominated', 2, seed_now
     )
   ON CONFLICT (id) DO UPDATE

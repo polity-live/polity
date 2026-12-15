@@ -1,3 +1,4 @@
+import { richTextToFormValue } from '@/features/shared/logic/richText';
 import { useCallback, useState } from 'react';
 import { gatedToast as toast } from '@/features/notifications/utils/gated-toast';
 import { useTranslation } from '@/features/shared/hooks/use-translation';
@@ -54,7 +55,7 @@ export function useWorkflowEditor(groupId: string) {
     setEditingWorkflow(workflow);
     setDraftStartGroupId(workflow.start_group_id ?? '');
     setDraftName(workflow.name ?? '');
-    setDraftDescription(workflow.description ?? '');
+    setDraftDescription(richTextToFormValue(workflow.description));
     setDraftIsDefaultEntry(workflow.is_default_entry ?? false);
     setDraftSteps(
       [...workflow.steps]

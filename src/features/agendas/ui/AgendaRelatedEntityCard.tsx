@@ -1,5 +1,6 @@
 'use client';
 
+import { richTextToPlainText } from '@/features/shared/logic/richText';
 import { BadgeControl } from '@/features/shared/ui/status';
 import { EditingModeBadge } from '@/features/shared/ui/status';
 import { useTranslation } from '@/features/shared/hooks/use-translation';
@@ -45,7 +46,7 @@ interface AgendaRelatedAmendment {
 interface AgendaRelatedRole {
   readonly id: string;
   title?: string | null;
-  description?: string | null;
+  description?: unknown;
   term?: string | null;
   group?: {
     readonly id: string;
@@ -167,8 +168,10 @@ export function AgendaRelatedRoleCard({
       </TimelineCardHeader>
 
       <TimelineCardContent>
-        {hasText(role.description) ? (
-          <p className="text-muted-foreground line-clamp-3 text-sm">{role.description}</p>
+        {hasText(richTextToPlainText(role.description)) ? (
+          <p className="text-muted-foreground line-clamp-3 text-sm">
+            {richTextToPlainText(role.description)}
+          </p>
         ) : (
           <p className="text-muted-foreground text-sm">
             {t('features.events.agenda.electionFor')} {title}

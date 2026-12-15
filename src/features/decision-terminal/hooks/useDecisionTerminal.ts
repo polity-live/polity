@@ -1,5 +1,6 @@
 'use client';
 
+import { richTextToPlainText } from '@/features/shared/logic/richText';
 import { useMemo, useCallback } from 'react';
 import { useQuery } from '@/zero/observed-query';
 import { useAgendaTimingState } from '@/zero/agendas/useAgendaState';
@@ -640,7 +641,7 @@ export function useDecisionTerminal(
             : vote.amendment?.id
               ? `/amendment/${vote.amendment.id}`
               : '#',
-        summary: vote.description || undefined,
+        summary: richTextToPlainText(vote.description) || undefined,
         eventId: agendaEventId,
         agendaItemId,
         voteId: vote.id,

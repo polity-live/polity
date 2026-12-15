@@ -1,3 +1,4 @@
+import { richTextToPlainText } from '@/features/shared/logic/richText';
 import { buildTimelineCardProps } from '@/features/search/logic/buildTimelineCardProps';
 import { toDate } from '@/features/search/logic/searchMappers';
 import type { SearchContentItem } from '@/features/search/types/search.types';
@@ -559,7 +560,8 @@ export function buildVoteSearchItem(vote: VoteWithDetailsRow): SearchContentItem
     id: vote.id,
     type: 'vote',
     title: vote.title || vote.amendment?.title || translateText('common.entities.vote'),
-    description: vote.description || vote.amendment?.reason || vote.amendment?.preamble,
+    description:
+      richTextToPlainText(vote.description) || vote.amendment?.reason || vote.amendment?.preamble,
     createdAt: toDate(vote.created_at),
     updatedAt: vote.updated_at ? toDate(vote.updated_at) : undefined,
     endDate: vote.closing_end_time ? toDate(vote.closing_end_time) : undefined,

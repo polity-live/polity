@@ -1,9 +1,9 @@
 'use client';
 
+import { DescriptionEditor } from '@/features/shared/ui/form/DescriptionEditor';
 import { BadgeControl } from '@/features/shared/ui/status';
 import {
   FormControlInput,
-  FormControlTextarea,
   FormControlLabel,
   FormControlSelect,
   FormControlSwitch,
@@ -460,9 +460,10 @@ export function WorkflowEditorContentView({
                     <AccordionContent className="space-y-4 px-4 pb-4">
                       <div className="space-y-2">
                         <FormControlLabel>{t('common.description')}</FormControlLabel>
-                        <FormControlTextarea
+                        <DescriptionEditor
+                          ariaLabel={t('common.description')}
                           value={draftDescription}
-                          onChange={event => setDraftDescription(event.target.value)}
+                          onChange={setDraftDescription}
                           placeholder={t('features.network.workflows.descriptionPlaceholder')}
                           className="min-h-[96px]"
                         />

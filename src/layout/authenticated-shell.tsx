@@ -28,6 +28,7 @@ import {
   getAuthenticatedPageFrame,
   getAppShellResponsiveClasses,
   isCityDesignCanvasPath,
+  isStudioProjectPath,
 } from './app-shell-layout';
 import { PageFrame } from './page-frame';
 import { AppTutorialSessionGate } from '@/features/app-tutorial/AppTutorialSessionGate';
@@ -114,6 +115,7 @@ function AuthenticatedShellContent({ children }: { children: ReactNode }) {
   const activeSecondaryIndex = findActiveNavigationItemIndex(secondaryItems, pathname, false);
   const isSecondarySwipeEnabled =
     isSecondaryNavVisible &&
+    !isStudioProjectPath(pathname) &&
     isEntitySecondarySwipeRoute(pathname) &&
     secondaryItems.length > 1 &&
     activeSecondaryIndex !== -1;
@@ -142,7 +144,9 @@ function AuthenticatedShellContent({ children }: { children: ReactNode }) {
     </div>
   ) : (
     <div
-      className={`bg-background min-h-screen ${isCityDesignCanvasPath(pathname) ? 'flow-root' : ''}`}
+      className={`bg-background min-h-screen ${
+        isCityDesignCanvasPath(pathname) || isStudioProjectPath(pathname) ? 'flow-root' : ''
+      }`}
     >
       {['primary', 'combined'].includes(navigationType) && (
         <DynamicNavigation

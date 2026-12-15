@@ -1,3 +1,4 @@
+import { preserveDelegateElectionMetadata } from '@/features/elections/logic/electionAssignmentMetadata';
 import { defineMutator } from '@rocicorp/zero';
 import {
   deriveElectionMaxVotes,
@@ -301,6 +302,15 @@ export const electionSharedMutators = {
   updateElection: defineMutator(updateElectionSchema, async ({ tx, ctx, args }) => {
     await assertElectionManager(tx, ctx, args.id);
     const currentElection = await tx.run(zql.election.where('id', args.id).one());
+    if (args.winner_candidate_id && tx.location === 'server') {
+      const winner = await tx.run(
+        zql.election_candidate
+          .where('id', args.winner_candidate_id)
+          .where('election_id', args.id)
+          .one()
+      );
+      if (!winner) throw new Error('Winner must be a candidate in this election');
+    }
     const { position_id, debug_correlation_id, ...restArgs } = args;
     void debug_correlation_id;
     const electionMode =
@@ -323,6 +333,14 @@ export const electionSharedMutators = {
         : undefined;
     await tx.mutate.election.update({
       ...restArgs,
+      ...(args.description !== undefined && currentElection
+        ? {
+            description: preserveDelegateElectionMetadata(
+              currentElection.description,
+              args.description
+            ),
+          }
+        : {}),
       role_id: args.role_id ?? position_id ?? undefined,
       ...(electionMode !== undefined ? { election_mode: electionMode } : {}),
       ...(seatCount !== undefined ? { seat_count: seatCount } : {}),

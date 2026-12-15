@@ -19,6 +19,7 @@ import {
 } from '@/features/shared/ui/form';
 import { Link } from '@tanstack/react-router';
 import { useAgendaItems } from '../hooks/useAgendaItems';
+import type { AppendAgendaBatch } from '../hooks/useAgendaQuickAdd';
 import {
   Card,
   CardContent,
@@ -64,10 +65,11 @@ import { NamedBallotResultsDialog } from './NamedBallotResultsDialog';
 import { isNamedBallot } from '@/zero/shared';
 import { EventLiveFocusDialog } from './EventLiveFocusDialog';
 import { EventPresentationLauncher } from './EventPresentationLauncher';
+import { EventAgendaQuickAdd } from './EventAgendaQuickAdd';
 import { getAgendaDisplayTimes } from '../logic/getAgendaDisplayTimes';
 import { getValidTimestamp } from '@/zero/agendas/agenda-times';
 import { getAgendaRuntimeStatus } from '../logic/getAgendaRuntimeStatus';
-import { getAgendaDisplayType } from '../logic/agendaUiHelpers';
+import { getAgendaCardPerson, getAgendaDisplayType } from '../logic/agendaUiHelpers';
 import { EventLivestreamPlayer } from '@/features/events/ui/EventLivestreamPlayer';
 import { computeAgendaStats } from '../logic/computeAgendaStats';
 import { getOfflineTallyDialogTitle, getOfflineTallyTooltip } from '../logic/offlineTallyToolbar';
@@ -111,6 +113,7 @@ export interface EventAgendaViewProps {
   updateSpeaker: any;
   removeSpeaker: any;
   reorderAgendaItems: any;
+  appendAgendaBatch: AppendAgendaBatch;
   agendaNav: any;
   previousAgendaItemIdRef: any;
   activeItemRef: any;
@@ -280,6 +283,8 @@ export function EventAgendaView({
   eventLoading,
   agendaItems,
   isLoading,
+  can,
+  appendAgendaBatch,
   agendaNav,
   activeItemRef,
   searchQuery,
@@ -403,7 +408,8 @@ export function EventAgendaView({
 }: EventAgendaViewProps) {
   const streamPanelId = useId();
   const statsPanelId = useId();
-  const agendaStats = computeAgendaStats(agendaItems ?? []);
+  const allAgendaItems = agendaItems ?? [];
+  const agendaStats = computeAgendaStats(allAgendaItems);
   const tutorialElectionCopy = getAppTutorialElectionCopy(language);
   const isTutorialElectionAgendaItem = (item: { type?: string | null } | null | undefined) =>
     Boolean(event?.tutorial_run_id && item?.type === 'election');
@@ -690,10 +696,12 @@ export function EventAgendaView({
             });
         const displayedDescription = isTutorialElectionAgendaItem(item)
           ? tutorialElectionCopy.agendaDescription
-          : resolveAppTutorialFixtureText(item.description, {
-              tutorialRunId: event?.tutorial_run_id,
-              language: language === 'en' ? 'en' : 'de',
-            });
+          : typeof item.description === 'string'
+            ? resolveAppTutorialFixtureText(item.description, {
+                tutorialRunId: event?.tutorial_run_id,
+                language: language === 'en' ? 'en' : 'de',
+              })
+            : item.description;
         const runtimeStatus = getAgendaRuntimeStatus({
           id: item.id,
           status: item.status,
@@ -810,12 +818,7 @@ export function EventAgendaView({
                     description={displayedDescription ?? undefined}
                     type={getAgendaDisplayType(item.type)}
                     status={runtimeStatus as AgendaItemStatus}
-                    creatorName={
-                      [item.creator?.first_name, item.creator?.last_name]
-                        .filter(Boolean)
-                        .join(' ') ||
-                      (item.creator?.email ?? undefined)
-                    }
+                    person={getAgendaCardPerson(item, t('common.entities.user'))}
                     detailsLink={`/event/${eventId}/agenda/${item.id}`}
                     isActive={isActive}
                     footerRight={renderAgendaTimer(item)}
@@ -917,6 +920,11 @@ export function EventAgendaView({
       </div>
     );
   }
+
+  const hasAgendaItems = allAgendaItems.length > 0;
+  const canQuickAdd = event.status !== 'cancelled' && canManageAgenda;
+  const showCreateFirst =
+    event.status !== 'cancelled' && !hasAgendaItems && !canQuickAdd && can('create', 'agendaItems');
 
   return (
     <div data-tutorial-anchor={event?.tutorial_run_id ? 'tutorial-amendment-forwarded' : undefined}>
@@ -1550,21 +1558,27 @@ export function EventAgendaView({
               <CardContent align="center" className="p-8">
                 <Calendar className="text-muted-foreground mx-auto mb-4 h-12 w-12" />
                 <h3 className="mb-2 text-lg font-semibold">
-                  {t('features.events.agenda.noItems')}
+                  {t(
+                    hasAgendaItems ? 'components.empty.noResults' : 'features.events.agenda.noItems'
+                  )}
                 </h3>
-                <p className="text-muted-foreground mb-4">
-                  {t('features.events.agenda.noItemsDescription')}
-                </p>
-                <Button asChild data-action-scope="presentation">
-                  <Link
-                    to="/create/agenda-item"
-                    search={{ eventId }}
-                    data-action-id="agendas.event-agenda.item.create-first"
-                  >
-                    <Plus className="mr-2 h-4 w-4" />
-                    {t('features.events.agenda.createFirstItem')}
-                  </Link>
-                </Button>
+                {!hasAgendaItems && (
+                  <p className="text-muted-foreground mb-4">
+                    {t('features.events.agenda.noItemsDescription')}
+                  </p>
+                )}
+                {showCreateFirst && (
+                  <Button asChild data-action-scope="presentation">
+                    <Link
+                      to="/create/agenda-item"
+                      search={{ eventId }}
+                      data-action-id="agendas.event-agenda.item.create-first"
+                    >
+                      <Plus className="mr-2 h-4 w-4" />
+                      {t('features.events.agenda.createFirstItem')}
+                    </Link>
+                  </Button>
+                )}
               </CardContent>
             </Card>
           ) : (
@@ -1587,6 +1601,17 @@ export function EventAgendaView({
                 </Card>
               ) : null}
             </div>
+          )}
+          {canQuickAdd && (
+            <EventAgendaQuickAdd
+              key={eventId}
+              eventId={eventId}
+              agendaItems={allAgendaItems}
+              start={event.start_date}
+              end={event.end_date}
+              canManageVotes={Boolean(canManageVotes)}
+              appendAgendaBatch={appendAgendaBatch}
+            />
           )}
         </CollectionScope>
 
@@ -1700,6 +1725,7 @@ export function EventAgendaView({
               onOpenChange={actionBarHook.setEditDialogOpen}
               agendaItemId={streamAgendaItem.id}
               agendaItemType={streamAgendaItem.type}
+              agendaItemLeadUserId={streamAgendaItem.lead_user_id}
               agendaItemTitle={displayedStreamAgendaItem?.title ?? null}
               agendaItemDescription={displayedStreamAgendaItem?.description ?? null}
               agendaItemDuration={streamAgendaItem.duration ?? null}

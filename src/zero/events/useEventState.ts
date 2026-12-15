@@ -3,7 +3,7 @@ import { useQuery } from '@/zero/observed-query';
 import { type QueryRowType } from '@rocicorp/zero';
 import {
   parseDelegateElectionMetadata,
-  stripDelegateElectionMetadata,
+  getDelegateElectionVisibleDescription,
 } from '@/features/elections/logic/electionAssignmentMetadata';
 import {
   resolveElectionMode,
@@ -11,7 +11,6 @@ import {
 } from '@/features/elections/logic/electionMode';
 import { queries } from '../queries';
 import { deriveNormalizedGroupRelationships } from '@/features/network/logic/groupConnectionDerived';
-import { translate as translateText } from '@/features/shared/hooks/use-translation';
 
 /** A single event row from the byGroup query (flat, no relations) */
 export type EventByGroupRow = QueryRowType<typeof queries.events.byGroup>;
@@ -35,7 +34,7 @@ interface EventStateOptions {
 interface RoleDisplayLike {
   id: string;
   name?: string | null;
-  description?: string | null;
+  description?: import('@/zero/shared/helpers').MutableJSONValue;
   scope?: string | null;
   group_id?: string | null;
   event_id?: string | null;
@@ -99,7 +98,7 @@ type EventWithDisplayRoles<
 interface EventRoleLike {
   id: string;
   name?: string | null;
-  description?: string | null;
+  description?: import('@/zero/shared/helpers').MutableJSONValue;
   scope?: string | null;
   group_id?: string | null;
   event_id?: string | null;
@@ -174,14 +173,10 @@ function mapRoleForDisplay<T extends RoleDisplayLike>(role: T): DisplayRole<T> {
 function mapElectionRole<T extends object>(election: T): ElectionWithDisplayRole<T> {
   const role =
     'role' in election ? (election as { role?: RoleDisplayLike | null }).role : undefined;
-  const description =
-    translateText('generated.inline.0193_description_cb329146') in election
-      ? stripDelegateElectionMetadata((election as { description?: string | null }).description)
-      : undefined;
-  const delegateAssignmentMeta =
-    'description' in election
-      ? parseDelegateElectionMetadata((election as { description?: string | null }).description)
-      : null;
+  const rawDescription = (
+    election as { description?: import('../shared/helpers').MutableJSONValue }
+  ).description;
+  const delegateAssignmentMeta = parseDelegateElectionMetadata(rawDescription);
   const rawElection = election as {
     election_mode?: string | null;
     seat_count?: number | null;
@@ -203,7 +198,9 @@ function mapElectionRole<T extends object>(election: T): ElectionWithDisplayRole
 
   return {
     ...election,
-    ...(description !== undefined ? { description } : {}),
+    ...(delegateAssignmentMeta && rawDescription !== undefined
+      ? { description: getDelegateElectionVisibleDescription(rawDescription) }
+      : {}),
     ...(delegateAssignmentMeta ? { delegate_assignment_meta: delegateAssignmentMeta } : {}),
     election_mode: electionMode,
     seat_count: seatCount,
@@ -796,6 +793,14 @@ export function useEventsForCalendarWithExceptions() {
 
 export function useGroupEventsForCalendar(groupId?: string) {
   const [events] = useQuery(groupId ? queries.events.byGroupForCalendar({ groupId }) : undefined);
+
+  return { events: events || [] };
+}
+
+export function useHostedGroupEventsForCalendar(groupId?: string) {
+  const [events] = useQuery(
+    groupId ? queries.events.byHostedGroupForCalendar({ groupId }) : undefined
+  );
 
   return { events: events || [] };
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import { DescriptionEditor } from '@/features/shared/ui/form/DescriptionEditor';
 import type { CSSProperties } from 'react';
 
 import { useLanguageStore } from '@/features/shared/global-state/language.store';
@@ -487,13 +488,13 @@ export function BlogBloggersManagerView({
                         onValueChange={setNewRoleName}
                         required
                       />
-                      <ValidatedField
+                      <DescriptionEditor
                         label={translateText('generated.inline.0130_description_optional_f1da5c02')}
                         placeholder={translateText(
                           'generated.inline.0131_describe_this_role_s_purpose_16c2c88f'
                         )}
                         value={newRoleDescription}
-                        onValueChange={setNewRoleDescription}
+                        onChange={setNewRoleDescription}
                       />
                     </div>
                     <DialogFooter>

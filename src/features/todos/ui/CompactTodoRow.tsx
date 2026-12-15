@@ -1,3 +1,4 @@
+import { richTextToPlainText } from '@/features/shared/logic/richText';
 import { useRef, useState } from 'react';
 import { useZero } from '@rocicorp/zero/react';
 import { Calendar, Users, Loader2 } from 'lucide-react';
@@ -13,6 +14,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/features/shared/ui/ui
 import { UserSearchInput } from '@/features/create/ui/inputs/UserSearchInput';
 import { TodoDeadlineInput } from '@/features/create/ui/inputs/TodoDeadlineInput';
 import { useTodoAssigneeOptions } from '../hooks/useTodoAssigneeOptions';
+import { TodoLinkedTargets } from './TodoLinkedTargets';
 import {
   todoDeadlineToFormValues,
   resolveTodoDeadlineTimestamp,
@@ -150,8 +152,9 @@ export function CompactTodoRow({
             {todo.title}
           </SmartLink>
           <span className="text-muted-foreground block truncate text-xs">
-            {todo.group?.name || todo.description}
+            {todo.group?.name || richTextToPlainText(todo.description)}
           </span>
+          <TodoLinkedTargets links={todo} />
         </div>
         <Popover open={assigneesOpen} onOpenChange={setAssigneesOpen}>
           <PopoverTrigger asChild data-action-id="todos.compact.assignee.open">

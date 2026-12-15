@@ -16,6 +16,12 @@ import {
   type GeoLocationShape,
 } from '@/features/shared/logic/geoLocationShape';
 import { CreateSummaryStep } from '../ui/CreateSummaryStep';
+import { AgendaBatchEditor, AgendaBatchTiming } from '@/features/agendas/ui/AgendaBatchEditor';
+import {
+  createAgendaBatchDraft,
+  readAgendaBatchDraft,
+  type AgendaBatchDraft,
+} from '@/features/agendas/logic/agendaBatchDraft';
 import { EventTypeInput } from '../ui/inputs/EventTypeInput';
 import { type DelegateConfig } from '../ui/inputs/DelegateAllocationInput';
 import { useEventActions } from '@/zero/events/useEventActions';
@@ -66,6 +72,8 @@ import {
 } from '@/features/events/logic/eventTimeSeriesValidation';
 import { buildRRule, getRecurrenceDescription } from '@/features/events/logic/rruleHelpers';
 import { EventTimeSeriesSection } from '@/features/events/ui/EventTimeSeriesSection';
+import { EventCohostGroupPicker } from '@/features/events/ui/EventCohostGroupPicker';
+import { supportsEventCohosts } from '@/zero/events/cohosts';
 import {
   EventInviteGroupPicker,
   type EventInviteGroup,
@@ -100,6 +108,8 @@ type CreateEventRestoreState = Partial<{
   groupId: string;
   groupName: string;
   inviteGroup: EventInviteGroup | null;
+  inviteGroups: EventInviteGroup[];
+  cohostGroupIds: string[];
   delegateConfig: DelegateConfig;
   delegateElectionMode: ElectionMode;
   title: string;
@@ -135,6 +145,7 @@ type CreateEventRestoreState = Partial<{
   recurrenceInterval: number;
   recurrenceWeekdays: number[];
   recurrenceEndDate: string;
+  agendaRows: AgendaBatchDraft[];
 }>;
 
 export function useCreateEventForm(): CreateFormConfig {
@@ -153,8 +164,14 @@ export function useCreateEventForm(): CreateFormConfig {
   const [meetingMaxBookings, setMeetingMaxBookings] = useState('10');
   const [groupId, setGroupId] = useState(() => groupIdParam);
   const [groupName, setGroupName] = useState('');
-  const [inviteGroup, setInviteGroup] = useState<EventInviteGroup | null>(null);
-  const initialInviteGroup = eventType === 'open' ? inviteGroup : null;
+  const [inviteGroups, setInviteGroups] = useState<EventInviteGroup[]>([]);
+  const [cohostGroupIds, setCohostGroupIds] = useState<string[]>([]);
+  const selectPrimaryGroup = useCallback((nextGroupId: string) => {
+    setGroupId(nextGroupId);
+    setCohostGroupIds(current =>
+      current.includes(nextGroupId) ? current.filter(id => id !== nextGroupId) : current
+    );
+  }, []);
   const { group } = useGroupById(groupId || undefined);
   const [delegateConfig, setDelegateConfig] = useState<DelegateConfig>({
     allocationMode: 'ratio',
@@ -203,6 +220,13 @@ export function useCreateEventForm(): CreateFormConfig {
   const [recurrenceInterval, setRecurrenceInterval] = useState(1);
   const [recurrenceWeekdays, setRecurrenceWeekdays] = useState<number[]>([]);
   const [recurrenceEndDate, setRecurrenceEndDate] = useState('');
+  const [agendaRows, setAgendaRows] = useState<AgendaBatchDraft[]>([]);
+  const agendaRowsValid = agendaRows.every(row => readAgendaBatchDraft(row).success);
+  const agendaSchedule = buildEventTemporalFields({ startDate, startTime, endDate, endTime });
+  useEffect(() => {
+    selectPrimaryGroup(groupIdParam);
+  }, [groupIdParam, selectPrimaryGroup]);
+
   useEffect(() => {
     const restoreDraft = consumeCreateRestoreDraft<CreateEventRestoreState>('event');
     if (!restoreDraft) return;
@@ -211,9 +235,11 @@ export function useCreateEventForm(): CreateFormConfig {
     setEventType(state.eventType ?? prefilledSearch.eventType);
     setMeetingType(state.meetingType ?? 'one-on-one');
     setMeetingMaxBookings(state.meetingMaxBookings ?? '10');
-    setGroupId(state.groupId ?? groupIdParam);
+    const restoredGroupId = state.groupId ?? groupIdParam;
+    setGroupId(restoredGroupId);
     setGroupName(state.groupName ?? '');
-    setInviteGroup(state.inviteGroup ?? null);
+    setInviteGroups(state.inviteGroups ?? (state.inviteGroup ? [state.inviteGroup] : []));
+    setCohostGroupIds((state.cohostGroupIds ?? []).filter(id => id !== restoredGroupId));
     setDelegateConfig(
       state.delegateConfig ?? {
         allocationMode: 'ratio',
@@ -257,6 +283,7 @@ export function useCreateEventForm(): CreateFormConfig {
     setRecurrenceInterval(state.recurrenceInterval ?? 1);
     setRecurrenceWeekdays(state.recurrenceWeekdays ?? []);
     setRecurrenceEndDate(state.recurrenceEndDate ?? '');
+    setAgendaRows(state.agendaRows ?? []);
   }, [groupIdParam, prefilledSearch]);
   const isRecurring = recurrencePattern !== 'none';
   const locationSummary = formatNamedLocation(locationName, {
@@ -289,6 +316,12 @@ export function useCreateEventForm(): CreateFormConfig {
   const selectedGroupIsValid =
     (!groupRequired || Boolean(groupId)) &&
     (!groupId || (!selectedGroupPermissionPending && !selectedGroupPermissionDenied));
+  const canInviteCohosts =
+    Boolean(groupId) && selectedGroupIsValid && supportsEventCohosts(eventType);
+  const selectedCohostGroupIds = useMemo(
+    () => (canInviteCohosts ? cohostGroupIds.filter(id => id !== groupId) : []),
+    [canInviteCohosts, cohostGroupIds, groupId]
+  );
   const groupInvalidReason =
     !groupId && groupRequired
       ? t('pages.create.event.validation.groupRequiredForAssembly')
@@ -378,10 +411,6 @@ export function useCreateEventForm(): CreateFormConfig {
   }, []);
 
   useEffect(() => {
-    setGroupId(groupIdParam);
-  }, [groupIdParam]);
-
-  useEffect(() => {
     if (!groupId) {
       if (groupName) {
         setGroupName('');
@@ -449,6 +478,8 @@ export function useCreateEventForm(): CreateFormConfig {
 
   const handleSubmit = async (context?: CreateSubmitContext) => {
     if (!title.trim()) return createBlockedSubmitOutcome();
+    const agendaItems = agendaRows.map(readAgendaBatchDraft);
+    if (!agendaItems.every(item => item.success)) return createBlockedSubmitOutcome();
     if (!isValidOptionalEventStreamUrl(streamUrl)) {
       toast.error(t('pages.create.event.streamUrlInvalid'));
       return createBlockedSubmitOutcome();
@@ -609,7 +640,11 @@ export function useCreateEventForm(): CreateFormConfig {
 
       const createEventPayload = {
         event: eventPayload,
-        ...(initialInviteGroup ? { invite_group_id: initialInviteGroup.id } : {}),
+        ...(agendaItems.length ? { agenda_items: agendaItems.map(item => item.data) } : {}),
+        ...(eventType === 'open' && inviteGroups.length
+          ? { invite_group_ids: inviteGroups.map(group => group.id) }
+          : {}),
+        ...(selectedCohostGroupIds.length ? { cohost_group_ids: selectedCohostGroupIds } : {}),
         hashtags,
         process_task_completions: processTaskCompletions,
       };
@@ -628,7 +663,8 @@ export function useCreateEventForm(): CreateFormConfig {
         meetingMaxBookings,
         groupId,
         groupName,
-        inviteGroup: initialInviteGroup,
+        inviteGroups: eventType === 'open' ? inviteGroups : [],
+        cohostGroupIds: selectedCohostGroupIds,
         delegateConfig,
         delegateElectionMode,
         title,
@@ -664,6 +700,7 @@ export function useCreateEventForm(): CreateFormConfig {
         recurrenceInterval,
         recurrenceWeekdays,
         recurrenceEndDate,
+        agendaRows,
       };
 
       if (searchParams.returnTo) {
@@ -843,7 +880,7 @@ export function useCreateEventForm(): CreateFormConfig {
                 value: groupId || undefined,
                 onChange: item => {
                   const nextGroupId = item?.id ?? '';
-                  setGroupId(nextGroupId);
+                  selectPrimaryGroup(nextGroupId);
                   setGroupName(item?.label ?? '');
                   syncGroupSearch(nextGroupId);
                 },
@@ -1051,6 +1088,21 @@ export function useCreateEventForm(): CreateFormConfig {
           isValid: () => true,
           optional: true,
           fields: [
+            ...(canInviteCohosts
+              ? [
+                  {
+                    key: 'cohost-groups',
+                    kind: 'customComponent' as const,
+                    alwaysVisible: true,
+                    component: EventCohostGroupPicker,
+                    props: {
+                      primaryGroupId: groupId,
+                      values: selectedCohostGroupIds,
+                      onValuesChange: setCohostGroupIds,
+                    },
+                  },
+                ]
+              : []),
             ...(eventType === 'open'
               ? [
                   {
@@ -1058,7 +1110,7 @@ export function useCreateEventForm(): CreateFormConfig {
                     kind: 'customComponent' as const,
                     alwaysVisible: true,
                     component: EventInviteGroupPicker,
-                    props: { value: initialInviteGroup, onChange: setInviteGroup },
+                    props: { values: inviteGroups, onValuesChange: setInviteGroups },
                   },
                 ]
               : []),
@@ -1082,11 +1134,40 @@ export function useCreateEventForm(): CreateFormConfig {
             },
           ],
         },
-        // 8. Review
+        {
+          label: t('features.events.agendaBatch.title'),
+          optional: true,
+          collapsible: false,
+          isValid: () => agendaRowsValid,
+          getInvalidReason: () =>
+            agendaRowsValid ? null : t('features.events.agendaBatch.invalidRows'),
+          fields: [
+            {
+              key: 'agenda-batch',
+              kind: 'customComponent',
+              component: AgendaBatchEditor,
+              props: {
+                rows: agendaRows,
+                onChange: setAgendaRows,
+                onAdd: () => {
+                  const row = createAgendaBatchDraft();
+                  setAgendaRows(current => [...current, row]);
+                },
+                children: (
+                  <AgendaBatchTiming
+                    rows={agendaRows}
+                    schedule={{ start: agendaSchedule.start_date, end: agendaSchedule.end_date }}
+                  />
+                ),
+              },
+            },
+          ],
+        },
         {
           label: t('pages.create.common.review'),
           isValid: () =>
             selectedGroupIsValid &&
+            agendaRowsValid &&
             !!title.trim() &&
             hasRequiredDateTimeRange &&
             timeSeriesValidationError === null &&
@@ -1095,6 +1176,7 @@ export function useCreateEventForm(): CreateFormConfig {
             !title.trim()
               ? t('pages.create.validation.titleRequired')
               : (groupInvalidReason ??
+                (!agendaRowsValid ? t('features.events.agendaBatch.invalidRows') : null) ??
                 timeSeriesValidationMessage ??
                 processSchedulingValidationMessage ??
                 null),
@@ -1116,6 +1198,25 @@ export function useCreateEventForm(): CreateFormConfig {
                 },
                 hashtags: hashtags.length > 0 ? hashtags : undefined,
                 sections: [
+                  ...(agendaRows.length
+                    ? [
+                        {
+                          title: t('features.events.agendaBatch.title'),
+                          description: t('features.events.agendaBatch.draftCount', {
+                            count: agendaRows.length,
+                          }),
+                          content: (
+                            <AgendaBatchTiming
+                              rows={agendaRows}
+                              schedule={{
+                                start: agendaSchedule.start_date,
+                                end: agendaSchedule.end_date,
+                              }}
+                            />
+                          ),
+                        },
+                      ]
+                    : []),
                   {
                     title: t('pages.create.event.basicInfo'),
                     fields: [
@@ -1126,11 +1227,11 @@ export function useCreateEventForm(): CreateFormConfig {
                       ...(groupId
                         ? [{ label: t('pages.create.event.associatedGroup'), value: groupName }]
                         : []),
-                      ...(initialInviteGroup
+                      ...(eventType === 'open' && inviteGroups.length
                         ? [
                             {
                               label: t('features.events.participants.groupInvitation.title'),
-                              value: initialInviteGroup.name,
+                              value: inviteGroups.map(group => group.name).join(', '),
                             },
                           ]
                         : []),
@@ -1305,7 +1406,9 @@ export function useCreateEventForm(): CreateFormConfig {
       hashtags,
       preferredHashtagSuggestions,
       eventType,
-      initialInviteGroup,
+      inviteGroups,
+      canInviteCohosts,
+      selectedCohostGroupIds,
       meetingType,
       meetingMaxBookings,
       normalizedMeetingBookings,
@@ -1332,6 +1435,10 @@ export function useCreateEventForm(): CreateFormConfig {
       recurrenceInterval,
       recurrenceWeekdays,
       recurrenceEndDate,
+      agendaRows,
+      agendaRowsValid,
+      agendaSchedule.start_date,
+      agendaSchedule.end_date,
       isRecurring,
       delegatesNominationDeadline,
       amendmentDeadline,
@@ -1340,6 +1447,7 @@ export function useCreateEventForm(): CreateFormConfig {
       groupRequired,
       groupInvalidReason,
       selectedGroupIsValid,
+      selectPrimaryGroup,
       handleDescriptionContentChange,
       eventCreatableGroupIds,
       syncGroupSearch,

@@ -1,13 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { z } from 'zod';
+import { studioProjectSearchSchema } from '@/features/communication-studio/logic/project-routes';
 import { StudioProjectAccess } from '@/features/communication-studio/ui/StudioProjectAccess';
 
 export const Route = createFileRoute('/_authed/studio/$projectId')({
-  validateSearch: z.object({
-    conversationId: z.string().uuid().optional(),
-    workspaceId: z.string().uuid().optional(),
-    focusNodeId: z.string().min(1).max(200).optional(),
-  }),
+  validateSearch: studioProjectSearchSchema,
   component: StudioProject,
 });
 

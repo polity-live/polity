@@ -1,11 +1,13 @@
 'use client';
 
+import { RichTextPreview } from '@/features/shared/ui/rich-text/RichTextPreview';
+import { DescriptionEditor } from '@/features/shared/ui/form/DescriptionEditor';
+
 import { featureThemeClassName } from '@/features/shared/theme';
 import { BadgeControl, TodoPriorityBadge, TodoPriorityIcon } from '@/features/shared/ui/status';
 import {
   FormControlInput,
   FormControlLabel,
-  FormControlTextarea,
   FormControlSelect,
   FormControlSelectContent,
   FormControlSelectItem,
@@ -58,6 +60,8 @@ import type { TodoDiscussionController } from '../hooks/useTodoDiscussion';
 import type { TodoActivityController } from '../hooks/useTodoActivity';
 import { TodoArchiveAction, TodoArchiveBadge } from './TodoArchiveAction';
 import { TodoDiscussionTabs } from './TodoDiscussionTabs';
+import { TodoLinkEditor } from './TodoLinkEditor';
+import { TodoLinkedTargets } from './TodoLinkedTargets';
 type TodoStatus = 'pending' | 'in_progress' | 'completed' | 'cancelled';
 type TodoPriority = 'low' | 'medium' | 'high' | 'urgent';
 type TodoVisibility = 'public' | 'authenticated' | 'private';
@@ -378,16 +382,18 @@ export function TodoDetailDialogView({
               {t('features.todos.detail.description')}
             </FormControlLabel>
             {isEditing && canManageTodos ? (
-              <FormControlTextarea
+              <DescriptionEditor
+                ariaLabel={t('features.todos.detail.description')}
                 value={formData.description}
-                onChange={e => setFormData({ ...formData, description: e.target.value })}
+                onChange={value => setFormData({ ...formData, description: value })}
                 placeholder={t('features.todos.detail.addDescription')}
-                rows={6}
               />
             ) : (
-              <p className="text-muted-foreground text-sm">
-                {todo.description || t('features.todos.detail.noDescription')}
-              </p>
+              <RichTextPreview
+                content={todo.description}
+                emptyText={t('features.todos.detail.noDescription')}
+                className="text-muted-foreground"
+              />
             )}
           </div>
 
@@ -421,6 +427,16 @@ export function TodoDetailDialogView({
               </p>
             )}
           </div>
+
+          {isEditing && canManageTodos ? (
+            <TodoLinkEditor
+              current={todo}
+              links={formData.links}
+              onChange={links => setFormData({ ...formData, links })}
+            />
+          ) : (
+            <TodoLinkedTargets links={todo} />
+          )}
 
           {/* Visibility */}
           <div>

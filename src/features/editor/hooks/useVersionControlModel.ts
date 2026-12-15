@@ -27,7 +27,24 @@ export interface VersionControlProps {
   /** Amendment-specific props for notifications */
   amendmentId?: string;
   amendmentTitle?: string;
+  source?: {
+    versions: readonly VersionHistoryItem[];
+    readOnly?: boolean;
+    create: (title: string) => Promise<void>;
+    rename: (id: string, title: string) => Promise<void>;
+    restore: (id: string) => Promise<void>;
+  };
 }
+
+type VersionHistoryItem = Pick<
+  EditorVersion,
+  'id' | 'version_number' | 'change_summary' | 'created_at'
+> & {
+  content?: EditorVersion['content'];
+  author?: Pick<NonNullable<EditorVersion['author']>, 'first_name' | 'last_name'> & {
+    email?: string | null;
+  };
+};
 
 export function useVersionControlModel({
   entityType,
@@ -35,6 +52,7 @@ export function useVersionControlModel({
   currentContent,
   onRestoreVersion,
   onVersionCreated,
+  source,
 }: VersionControlProps) {
   const { t } = useTranslation();
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
@@ -50,18 +68,18 @@ export function useVersionControlModel({
   // Query all versions for this entity via facade
   const isBlog = entityType === 'blog';
   const { versions: docVersions, isLoading: docVersionsLoading } = useDocumentState({
-    documentId: !isBlog ? entityId : undefined,
-    includeVersions: !isBlog,
+    documentId: !source && !isBlog ? entityId : undefined,
+    includeVersions: !source && !isBlog,
   });
   const { versions: blogVersions, isLoading: blogVersionsLoading } = useBlogState({
     blogId: isBlog ? entityId : undefined,
     includeVersions: isBlog,
   });
-  const versionsData = isBlog ? blogVersions : docVersions;
-  const isLoading = isBlog ? blogVersionsLoading : docVersionsLoading;
+  const versionsData = source?.versions ?? (isBlog ? blogVersions : docVersions);
+  const isLoading = !source && (isBlog ? blogVersionsLoading : docVersionsLoading);
   const versions = useMemo(() => {
     const seen = new Set<string>();
-    return (versionsData as EditorVersion[]).filter(version => {
+    return (versionsData as readonly VersionHistoryItem[]).filter(version => {
       if (seen.has(version.id)) return false;
       seen.add(version.id);
       return true;
@@ -101,21 +119,24 @@ export function useVersionControlModel({
         versions.length > 0 ? Math.max(...versions.map(v => v.version_number ?? 0)) + 1 : 1;
 
       const versionId = crypto.randomUUID();
-      await doCreateVersion({
-        id: versionId,
-        version_number: nextVersionNumber,
-        change_summary: versionTitle,
-        content: toMutableJSONValue(currentContent),
-        document_id: entityType === 'blog' ? '' : entityId,
-        amendment_id: null,
-        blog_id: entityType === 'blog' ? entityId : null,
-      });
+      if (source) await source.create(versionTitle);
+      else
+        await doCreateVersion({
+          id: versionId,
+          version_number: nextVersionNumber,
+          change_summary: versionTitle,
+          content: toMutableJSONValue(currentContent),
+          document_id: entityType === 'blog' ? '' : entityId,
+          amendment_id: null,
+          blog_id: entityType === 'blog' ? entityId : null,
+        });
 
-      await onVersionCreated?.({
-        changeSummary: versionTitle,
-        versionId,
-        versionNumber: nextVersionNumber,
-      });
+      if (!source)
+        await onVersionCreated?.({
+          changeSummary: versionTitle,
+          versionId,
+          versionNumber: nextVersionNumber,
+        });
 
       toast.success(
         t('features.editor.versionControl.versionCreated').replace(
@@ -135,9 +156,10 @@ export function useVersionControlModel({
   };
 
   // Restore a version
-  const handleRestoreVersion = async (version: EditorVersion) => {
+  const handleRestoreVersion = async (version: VersionHistoryItem) => {
     try {
-      onRestoreVersion(version.content as Value);
+      if (source) await source.restore(version.id);
+      else onRestoreVersion(version.content as Value);
       toast.success(
         t('features.editor.versionControl.restoredTo').replace(
           '{{number}}',
@@ -152,7 +174,7 @@ export function useVersionControlModel({
   };
 
   // Start editing a version title
-  const startEditingTitle = (version: EditorVersion) => {
+  const startEditingTitle = (version: VersionHistoryItem) => {
     setEditingVersionId(version.id);
     setEditingTitle(version.change_summary ?? '');
   };
@@ -165,10 +187,12 @@ export function useVersionControlModel({
     }
 
     try {
-      await doUpdateVersion({
-        id: versionId,
-        change_summary: editingTitle,
-      });
+      if (source) await source.rename(versionId, editingTitle);
+      else
+        await doUpdateVersion({
+          id: versionId,
+          change_summary: editingTitle,
+        });
       toast.success(t('features.editor.versionControl.titleUpdated'));
       setEditingVersionId(null);
       setEditingTitle('');
@@ -185,6 +209,7 @@ export function useVersionControlModel({
   };
 
   return {
+    readOnly: source?.readOnly ?? false,
     editingTitle,
     editingVersionId,
     filteredVersions,

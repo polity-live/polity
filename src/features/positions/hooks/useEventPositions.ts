@@ -1,3 +1,4 @@
+import { richTextToFormValue } from '@/features/shared/logic/richText';
 import { useState } from 'react';
 import { toast } from '@/features/shared/ui/ui/sonner';
 import { useEventActions } from '@/zero/events/useEventActions';
@@ -115,7 +116,7 @@ export function useEventRoles(eventId: string) {
   const openEditDialog = (role: (typeof roles)[number]) => {
     setEditingRole(role);
     setTitle(role.title || '');
-    setDescription(role.description || '');
+    setDescription(richTextToFormValue(role.description));
     setCapacity('1');
     setCreateElection(false);
     setEditDialogOpen(true);

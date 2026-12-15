@@ -1,5 +1,47 @@
 export type AgendaDisplayType = 'election' | 'vote' | 'speech' | 'discussion' | 'accreditation';
 
+export function getAgendaLeadRoleKey(type?: string | null) {
+  return type === 'discussion'
+    ? 'features.events.agenda.leadRoleModerator'
+    : 'features.events.agenda.leadRolePresenter';
+}
+
+interface AgendaPersonProfile {
+  first_name?: string | null;
+  last_name?: string | null;
+  handle?: string | null;
+  avatar?: string | null;
+}
+
+export interface AgendaCardPerson {
+  name: string;
+  avatar?: string;
+  roleKey?: ReturnType<typeof getAgendaLeadRoleKey>;
+}
+
+export function getAgendaCardPerson(
+  item: {
+    type?: string | null;
+    lead_user?: AgendaPersonProfile | null;
+    creator?: AgendaPersonProfile | null;
+  },
+  fallbackName: string
+): AgendaCardPerson | undefined {
+  const profile = item.lead_user ?? item.creator;
+  if (!profile) return undefined;
+
+  const profileName = [profile.first_name?.trim(), profile.last_name?.trim()]
+    .filter(Boolean)
+    .join(' ');
+  const handle = profile.handle?.trim();
+  const username = handle ? `@${handle}` : '';
+  return {
+    name: (item.lead_user ? profileName || username : username || profileName) || fallbackName,
+    avatar: profile.avatar ?? undefined,
+    roleKey: item.lead_user ? getAgendaLeadRoleKey(item.type) : undefined,
+  };
+}
+
 function normalizeVotingPhase(value?: string | null) {
   if (value === 'pending') return 'pending';
   if (value === 'final') return 'final';

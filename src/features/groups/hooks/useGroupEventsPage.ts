@@ -1,7 +1,7 @@
 import { useCallback, useMemo } from 'react';
 import { addYears } from 'date-fns';
 import { useNavigate } from '@tanstack/react-router';
-import { useGroupEventsForCalendar } from '@/zero/events/useEventState';
+import { useHostedGroupEventsForCalendar } from '@/zero/events/useEventState';
 import { useCalendarView, type CalendarEvent } from '@/features/events/hooks/useCalendarView';
 import { useCalendarEventFilter } from '@/features/events/hooks/useCalendarEventFilter';
 import { generateRecurringInstances } from '@/features/calendar/logic/recurringEventHelpers';
@@ -18,7 +18,7 @@ export function useGroupEventsPage(groupId: string) {
   const { t, language } = useTranslation();
   const { user } = useAuth();
   const navigate = useNavigate();
-  const { events: eventsData } = useGroupEventsForCalendar(groupId);
+  const { events: eventsData } = useHostedGroupEventsForCalendar(groupId);
   const calendar = useCalendarView();
 
   const events: CalendarEvent[] = useMemo(() => {
@@ -66,6 +66,7 @@ export function useGroupEventsPage(groupId: string) {
           group_id: event.group_id,
           organizerName: event.group?.name || creatorName,
           attendeeCount: event.participants?.length,
+          isCoHosted: Boolean(event.cohost_groups?.length),
           hashtags: extractHashtagTags(event.event_hashtags)?.map((tag: string) => ({
             id: tag,
             tag,

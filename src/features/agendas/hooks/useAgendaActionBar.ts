@@ -54,13 +54,17 @@ interface ElectionCandidateLike {
 interface ElectionLike {
   id: string;
   title?: string | null;
-  description?: string | null;
+  description?: import('@/zero/shared/helpers').MutableJSONValue;
   status?: string | null;
   visibility?: string | null;
   ballot_visibility?: string | null;
   majority_type?: string | null;
   closing_duration_seconds?: number | null;
-  role?: { title?: string | null; name?: string | null; description?: string | null } | null;
+  role?: {
+    title?: string | null;
+    name?: string | null;
+    description?: import('@/zero/shared/helpers').MutableJSONValue;
+  } | null;
   candidates?: readonly ElectionCandidateLike[] | null;
   indicative_participations?:
     | readonly {

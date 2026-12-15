@@ -17,6 +17,8 @@ import { aiFindingToneSchema } from '@/lib/ai/messageContext';
 import { buildAiEntityHref } from '@/lib/ai/entityHref';
 import { executeZeroRead, type ZeroTransaction } from '@/server/zero-mutate';
 import { zql } from '@/zero/schema';
+import { rows, sqlTransaction } from './transaction';
+import { stripDelegateElectionMetadata } from '@/features/elections/logic/electionAssignmentMetadata';
 import { buildAiCreateTools } from './ai-create-tools';
 import { buildAiUpdateTools } from './ai-update-tools';
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
@@ -226,7 +228,7 @@ interface EventSearchRow {
 interface TodoSearchRow {
   id: string;
   title: string | null;
-  description: string | null;
+  description: unknown;
   visibility: string | null;
   status: string | null;
   priority: string | null;
@@ -279,7 +281,7 @@ interface CurrentUserScopeRow {
 interface ElectionSearchRow {
   id: string;
   title: string | null;
-  description: string | null;
+  description: unknown;
   visibility: string | null;
   status: string | null;
   updated_at: number | null;
@@ -288,7 +290,7 @@ interface ElectionSearchRow {
 interface VoteSearchRow {
   id: string;
   title: string | null;
-  description: string | null;
+  description: unknown;
   visibility: string | null;
   status: string | null;
   updated_at: number | null;
@@ -329,7 +331,7 @@ interface LinkRow {
 interface GroupTodoRow {
   id: string;
   title: string | null;
-  description: string | null;
+  description: unknown;
   status: string | null;
   priority: string | null;
   due_date: number | null;
@@ -394,7 +396,7 @@ interface EventAmendmentRow {
 interface EventElectionRow {
   id: string;
   title: string | null;
-  description: string | null;
+  description: unknown;
   status: string | null;
   updated_at: number;
 }
@@ -402,7 +404,7 @@ interface EventElectionRow {
 interface EventVoteRow {
   id: string;
   title: string | null;
-  description: string | null;
+  description: unknown;
   status: string | null;
   updated_at: number;
 }
@@ -663,7 +665,7 @@ function buildEventAttachment(row: EventAttachmentRow): AiChatAttachment {
 
 function buildTodoAttachment(row: TodoAttachmentRow): AiChatAttachment {
   const title = row.title || 'Todo';
-  const description = row.description?.trim() || null;
+  const description = richTextToPlainText(row.description) || null;
   const updatedAt = toOptionalDate(row.updated_at);
   const dueDate = toOptionalDate(row.due_date);
 
@@ -672,7 +674,7 @@ function buildTodoAttachment(row: TodoAttachmentRow): AiChatAttachment {
     row.id,
     title,
     [row.status, row.priority, formatDate(row.due_date)].filter(Boolean).join(' · ') || null,
-    truncate(row.description),
+    truncate(description),
     {
       id: row.id,
       type: 'todo',
@@ -689,7 +691,7 @@ function buildTodoAttachment(row: TodoAttachmentRow): AiChatAttachment {
 
 function buildElectionAttachment(row: ElectionAttachmentRow): AiChatAttachment {
   const title = row.title || 'Wahl';
-  const description = row.description?.trim() || null;
+  const description = stripDelegateElectionMetadata(row.description);
   const updatedAt = toOptionalDate(row.updated_at);
 
   return buildAttachment(
@@ -697,7 +699,7 @@ function buildElectionAttachment(row: ElectionAttachmentRow): AiChatAttachment {
     row.id,
     title,
     [row.status, formatDate(row.updated_at)].filter(Boolean).join(' · ') || null,
-    truncate(row.description),
+    truncate(description),
     {
       id: row.id,
       type: 'election',
@@ -712,7 +714,7 @@ function buildElectionAttachment(row: ElectionAttachmentRow): AiChatAttachment {
 
 function buildVoteAttachment(row: VoteAttachmentRow): AiChatAttachment {
   const title = row.title || 'Abstimmung';
-  const description = row.description?.trim() || null;
+  const description = richTextToPlainText(row.description) || null;
   const updatedAt = toOptionalDate(row.updated_at);
 
   return buildAttachment(
@@ -720,7 +722,7 @@ function buildVoteAttachment(row: VoteAttachmentRow): AiChatAttachment {
     row.id,
     title,
     [row.status, formatDate(row.updated_at)].filter(Boolean).join(' · ') || null,
-    truncate(row.description),
+    truncate(description),
     {
       id: row.id,
       type: 'vote',
@@ -1024,6 +1026,22 @@ async function searchEvents(
   });
 }
 
+async function searchDescriptionIds(
+  tx: ZeroTransaction,
+  table: 'todo' | 'election' | 'vote',
+  pattern: string,
+  limit: number
+): Promise<string[]> {
+  const result = await rows<{ id: string }>(
+    sqlTransaction(tx),
+    `SELECT id FROM public.${table}
+      WHERE title ILIKE $1 OR public.search_document_json_text(description) ILIKE $1
+      ORDER BY id LIMIT $2`,
+    [pattern, limit]
+  );
+  return result.map(row => row.id);
+}
+
 async function searchTodos(
   userId: string,
   relationships: RelationshipSets,
@@ -1033,13 +1051,9 @@ async function searchTodos(
   const pattern = toSearchPattern(query);
 
   return executeZeroRead(async tx => {
-    const data = await tx.run(
-      zql.todo
-        .where(({ cmp, or }) =>
-          or(cmp('title', 'ILIKE', pattern), cmp('description', 'ILIKE', pattern))
-        )
-        .limit(limit)
-    );
+    const ids = await searchDescriptionIds(tx, 'todo', pattern, limit);
+    if (!ids.length) return [];
+    const data = await tx.run(zql.todo.where('id', 'IN', ids));
 
     return asRows<TodoSearchRow>(data)
       .filter(row =>
@@ -1057,13 +1071,9 @@ async function searchElections(query: string, limit: number): Promise<AiChatAtta
   const pattern = toSearchPattern(query);
 
   return executeZeroRead(async tx => {
-    const data = await tx.run(
-      zql.election
-        .where(({ cmp, or }) =>
-          or(cmp('title', 'ILIKE', pattern), cmp('description', 'ILIKE', pattern))
-        )
-        .limit(limit)
-    );
+    const ids = await searchDescriptionIds(tx, 'election', pattern, limit);
+    if (!ids.length) return [];
+    const data = await tx.run(zql.election.where('id', 'IN', ids));
 
     return asRows<ElectionSearchRow>(data)
       .filter(row => checkEntityAccess(row.visibility, true, false))
@@ -1075,13 +1085,9 @@ async function searchVotes(query: string, limit: number): Promise<AiChatAttachme
   const pattern = toSearchPattern(query);
 
   return executeZeroRead(async tx => {
-    const data = await tx.run(
-      zql.vote
-        .where(({ cmp, or }) =>
-          or(cmp('title', 'ILIKE', pattern), cmp('description', 'ILIKE', pattern))
-        )
-        .limit(limit)
-    );
+    const ids = await searchDescriptionIds(tx, 'vote', pattern, limit);
+    if (!ids.length) return [];
+    const data = await tx.run(zql.vote.where('id', 'IN', ids));
 
     return asRows<VoteSearchRow>(data)
       .filter(row => checkEntityAccess(row.visibility, true, false))

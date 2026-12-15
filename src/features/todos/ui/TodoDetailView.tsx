@@ -1,3 +1,4 @@
+import { RichTextPreview } from '@/features/shared/ui/rich-text/RichTextPreview';
 import { BadgeControl } from '@/features/shared/ui/status';
 import { FormControlLabel } from '@/features/shared/ui/form';
 import { Avatar, AvatarFallback, AvatarImage } from '@/features/shared/ui/ui/avatar';
@@ -7,6 +8,7 @@ import { Todo, TodoStatus, TodoPriority } from '../types/todo.types';
 import { formatTodoDate, formatTodoDateTime, isOverdue } from '../utils/todoFormatters';
 import { TodoStatusIcon } from './TodoStatusIcon';
 import { TodoPriorityBadge, TodoPriorityIcon } from './TodoPriorityBadge';
+import { TodoLinkedTargets } from './TodoLinkedTargets';
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
 
 interface TodoDetailViewProps {
@@ -18,6 +20,7 @@ export function TodoDetailView({ todo }: TodoDetailViewProps) {
 
   return (
     <div className="space-y-6">
+      <TodoLinkedTargets links={todo} />
       {/* Status and Priority */}
       <div className="grid grid-cols-2 gap-4">
         <div>
@@ -46,10 +49,11 @@ export function TodoDetailView({ todo }: TodoDetailViewProps) {
         <FormControlLabel className="mb-2 block text-sm font-medium">
           {translateText('generated.inline.0030_description_55f8ebc8')}
         </FormControlLabel>
-        <p className="text-muted-foreground text-sm">
-          {todo.description ||
-            translateText('generated.inline.0145_no_description_provided_2145e21d')}
-        </p>
+        <RichTextPreview
+          content={todo.description}
+          emptyText={translateText('generated.inline.0145_no_description_provided_2145e21d')}
+          className="text-muted-foreground"
+        />
       </div>
 
       {/* Due Date */}

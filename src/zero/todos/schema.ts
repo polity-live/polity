@@ -1,3 +1,4 @@
+import { richTextDescriptionSchema } from '../shared/richTextDescription';
 import { z } from 'zod';
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 import { timestampSchema, jsonStringArraySchema } from '../shared/helpers';
@@ -9,7 +10,7 @@ import { createTimelineEventSchema } from '../common/schema';
 const baseTodoSchema = z.object({
   id: z.string(),
   title: z.string().nullable(),
-  description: z.string().nullable(),
+  description: richTextDescriptionSchema.nullable(),
   status: z.string().nullable(),
   priority: z.string().nullable(),
   due_date: z.number().nullable(),
@@ -19,8 +20,8 @@ const baseTodoSchema = z.object({
   visibility: z.string(),
   creator_id: z.string(),
   group_id: z.string().nullable(),
-  event_id: z.string().nullable(),
-  amendment_id: z.string().nullable(),
+  event_id: z.guid().nullable(),
+  amendment_id: z.guid().nullable(),
   created_at: timestampSchema,
   updated_at: timestampSchema,
 });
@@ -39,6 +40,8 @@ export const updateTodoSchema = baseTodoSchema
     tags: true,
     visibility: true,
     completed_at: true,
+    event_id: true,
+    amendment_id: true,
   })
   .partial()
   .extend({ id: z.string() });

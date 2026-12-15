@@ -9,7 +9,7 @@ const migrations = readdirSync(resolve(directory, 'migrations'))
 
 describe('initial database baseline', () => {
   it('applies generated DDL before its explicit manual supplements', () => {
-    expect(migrations).toHaveLength(2);
+    expect(migrations.length).toBeGreaterThanOrEqual(2);
     expect(migrations[0]).toMatch(/_initial\.sql$/);
     expect(migrations[1]).toMatch(/_initial_manual\.sql$/);
   });

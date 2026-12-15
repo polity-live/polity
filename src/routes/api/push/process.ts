@@ -13,6 +13,15 @@ export const Route = createFileRoute('/api/push/process')({
       POST: async ({ request }) => {
         try {
           authorizePushDelivery(request);
+          const input = (await request.json().catch(() => null)) as { source?: string } | null;
+          if (input?.source === 'scheduler') {
+            const { enqueueDueTodoReminders } = await import('@/server/todo-reminders');
+            const todoReminders = await enqueueDueTodoReminders().catch((error: unknown) => {
+              console.error('[PushDeliveryRoute] Todo reminder scheduling failed', error);
+              return null;
+            });
+            return Response.json({ ...(await executePushDelivery()), todoReminders });
+          }
           return Response.json(await executePushDelivery());
         } catch (error) {
           const status = error instanceof PushDeliveryHttpError ? error.status : 500;

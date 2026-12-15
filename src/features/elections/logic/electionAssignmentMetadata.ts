@@ -1,3 +1,6 @@
+import { richTextToPlainText } from '@/features/shared/logic/richText';
+import { descriptionPlainText } from '@/zero/shared/richTextDescription';
+import type { MutableJSONValue } from '@/zero/shared/helpers';
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
 export const DELEGATE_ELECTION_METADATA_PREFIX = '@delegate-election-meta ';
 
@@ -26,9 +29,9 @@ export function buildDelegateElectionDescription({
 }
 
 export function parseDelegateElectionMetadata(
-  description: string | null | undefined
+  description: unknown
 ): DelegateElectionAssignmentMeta | null {
-  const firstLine = description?.split(/\r?\n/, 1)[0]?.trim() || '';
+  const firstLine = richTextToPlainText(description).split(/\r?\n/, 1)[0]?.trim() || '';
   if (!firstLine.startsWith(DELEGATE_ELECTION_METADATA_PREFIX)) {
     return null;
   }
@@ -69,18 +72,46 @@ export function parseDelegateElectionMetadata(
   }
 }
 
-export function stripDelegateElectionMetadata(description: string | null | undefined) {
+export function stripDelegateElectionMetadata(description: unknown) {
   if (!description) {
     return null;
   }
 
-  const lines = description.split(/\r?\n/);
+  const text = richTextToPlainText(description);
+  const lines = text.split(/\r?\n/);
   if (!lines[0]?.trim().startsWith(DELEGATE_ELECTION_METADATA_PREFIX)) {
-    return description;
+    return text || null;
   }
 
   const visibleDescription = lines.slice(1).join('\n').trim();
   return visibleDescription || null;
+}
+
+export function preserveDelegateElectionMetadata(
+  current: MutableJSONValue,
+  description: MutableJSONValue
+): MutableJSONValue {
+  if (!parseDelegateElectionMetadata(current) || parseDelegateElectionMetadata(description)) {
+    return description;
+  }
+  const metadataLine = descriptionPlainText(current).split('\n', 1)[0];
+  return [
+    { type: 'p', children: [{ text: `${metadataLine}\n` }] },
+    ...(Array.isArray(description) ? description : []),
+  ];
+}
+
+export function getDelegateElectionVisibleDescription(
+  description: MutableJSONValue
+): MutableJSONValue {
+  if (!parseDelegateElectionMetadata(description)) return description;
+  if (Array.isArray(description)) {
+    const [metadataBlock, ...visibleBlocks] = description;
+    if (metadataBlock && !descriptionPlainText(metadataBlock).trimEnd().includes('\n')) {
+      return visibleBlocks.length ? visibleBlocks : null;
+    }
+  }
+  return stripDelegateElectionMetadata(description);
 }
 
 export function buildDelegateSeatRoleName(

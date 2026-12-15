@@ -449,15 +449,10 @@ SELECT set_eq(
   $sql$,
   $sql$
     VALUES
-      ('e9600000-0000-4000-a000-000000000001'::UUID),
       ('e9600000-0000-4000-a000-000000000002'::UUID),
-      ('e9600000-0000-4000-a000-000000000004'::UUID),
-      ('e9600000-0000-4000-a000-000000000005'::UUID),
-      ('e9600000-0000-4000-a000-000000000007'::UUID),
-      ('e9600000-0000-4000-a000-000000000008'::UUID),
       ('e9600000-0000-4000-a000-000000000010'::UUID)
   $sql$,
-  'todo ACLs inherit amendment access and include creator and assignees'
+  'a linked amendment does not add to a personal todo creator and assignee ACL'
 );
 
 SELECT is(

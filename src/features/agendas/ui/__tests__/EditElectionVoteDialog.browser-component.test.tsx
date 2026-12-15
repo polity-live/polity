@@ -1,4 +1,5 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import type { ReactNode } from 'react';
 import { expect, it, vi } from 'vitest';
 import { page } from 'vitest/browser';
 
@@ -6,9 +7,59 @@ import '@/styles.css';
 import { translate } from '@/features/shared/hooks/use-translation';
 import { EditElectionVoteDialog } from '../EditElectionVoteDialog';
 
-vi.mock('@/zero/agendas/useAgendaActions', () => ({ useAgendaActions: () => ({}) }));
+const { updateAgendaItem } = vi.hoisted(() => ({
+  updateAgendaItem: vi.fn(() => ({
+    client: Promise.resolve(),
+    server: Promise.resolve({ type: 'success' }),
+  })),
+}));
+
+vi.mock('@/zero/agendas/useAgendaActions', () => ({
+  useAgendaActions: () => ({ updateAgendaItem }),
+}));
 vi.mock('@/zero/elections/useElectionActions', () => ({ useElectionActions: () => ({}) }));
 vi.mock('@/zero/votes/useVoteActions', () => ({ useVoteActions: () => ({}) }));
+vi.mock('@/features/shared/ui/form/DescriptionEditor', () => ({
+  DescriptionEditor: ({ id }: { id: string }) => <textarea id={id} />,
+}));
+vi.mock('@/features/shared/ui/navigation/LinkSurface.tsx', () => ({
+  LinkSurface: ({ children, href }: { children: ReactNode; href: string }) => (
+    <a href={href}>{children}</a>
+  ),
+}));
+vi.mock('@/zero/users/useUserState', () => ({
+  useUserState: () => ({
+    allUsers: [{ id: 'ada', first_name: 'Ada', last_name: 'Lovelace', handle: 'ada' }],
+  }),
+}));
+
+it.each([
+  ['discussion', 'features.events.agenda.leadRoleModerator'],
+  ['speech', 'features.events.agenda.leadRolePresenter'],
+] as const)('saves the selected user for a %s', async (type, label) => {
+  const onOpenChange = vi.fn();
+  render(
+    <EditElectionVoteDialog
+      open
+      onOpenChange={onOpenChange}
+      agendaItemId="agenda-item"
+      agendaItemType={type}
+      agendaItemTitle="Budget"
+    />
+  );
+
+  const input = screen.getByRole('textbox', { name: translate(label) });
+  fireEvent.focus(input);
+  fireEvent.change(input, { target: { value: 'Ada' } });
+  fireEvent.click(await screen.findByRole('button', { name: /Ada Lovelace/ }));
+  expect(screen.getByText('Ada Lovelace')).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: translate('common.actions.save') }));
+
+  await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
+  expect(updateAgendaItem).toHaveBeenLastCalledWith(
+    expect.objectContaining({ lead_user_id: 'ada' })
+  );
+});
 
 it.each([
   { width: 1024, height: 480 },

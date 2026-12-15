@@ -1,3 +1,7 @@
+import { z } from 'zod';
+
+const eventIdSchema = z.string().uuid();
+
 /**
  * Extract the base event ID from a potentially compound instance ID.
  *
@@ -15,4 +19,9 @@ export function getBaseEventId(instanceId: string): string {
 
   // Otherwise return the ID as-is
   return instanceId;
+}
+
+export function resolveEventRouteId(routeId: string | undefined): string | undefined {
+  const baseId = routeId?.replace(/_rrule_\d+$/, '');
+  return eventIdSchema.safeParse(baseId).data;
 }

@@ -4,6 +4,7 @@ import type { SearchDocument } from '../types/search-document.types';
 import { getSearchDocumentHref } from '../logic/searchResultHref';
 import { PreviewButton } from '@/features/shared/ui/preview/WorkspacePreview';
 import { useTranslation } from '@/features/shared/hooks/use-translation';
+import { TodoLinkedTargets } from '@/features/todos/ui/TodoLinkedTargets';
 
 export { entityTypeDotClasses as searchTypeDotClasses } from '@/features/shared/ui/collections/EntityListRow';
 import { EntityListRow } from '@/features/shared/ui/collections/EntityListRow';
@@ -60,6 +61,9 @@ export function CompactSearchRow({
       type={document.entity_type}
       title={document.title}
       summary={summary}
+      metadata={
+        document.entity_type === 'todo' ? <TodoLinkedTargets links={document.todo} /> : null
+      }
       href={href}
       actionId="search.compact.open"
       actions={<PreviewButton href={href} />}

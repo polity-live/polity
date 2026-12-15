@@ -1,3 +1,4 @@
+import { richTextDescriptionSchema } from '../shared/richTextDescription';
 import { z } from 'zod';
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 import { timestampSchema, nullableTimestampSchema } from '../shared/helpers';
@@ -13,8 +14,9 @@ const baseAgendaItemSchema = z.object({
   event_id: z.string().nullable(),
   amendment_id: z.string().nullable(),
   creator_id: z.string(),
+  lead_user_id: z.uuid().nullable(),
   title: z.string().nullable(),
-  description: z.string().nullable(),
+  description: richTextDescriptionSchema.nullable(),
   type: z.string().nullable(),
   status: z.string().nullable(),
   forwarding_status: z.string().nullable(),
@@ -35,10 +37,13 @@ const baseAgendaItemSchema = z.object({
 export const selectAgendaItemSchema = baseAgendaItemSchema;
 export const createAgendaItemSchema = baseAgendaItemSchema
   .omit({ id: true, created_at: true, updated_at: true, creator_id: true })
-  .extend({ id: z.string() });
+  .extend({ id: z.string(), lead_user_id: baseAgendaItemSchema.shape.lead_user_id.optional() });
 export const createAgendaItemFullSchema = z.object({
   roles: z.array(roleCreateSchema).optional(),
   agenda_items: z.array(createAgendaItemSchema).min(1),
+  quick_amendment: z
+    .object({ id: z.uuid(), document_id: z.uuid(), collaborator_id: z.uuid() })
+    .optional(),
   elections: z.array(createElectionSchema).optional(),
   votes: z
     .array(
@@ -49,11 +54,16 @@ export const createAgendaItemFullSchema = z.object({
     )
     .optional(),
 });
+export const linkAgendaAmendmentSchema = z.object({
+  agenda_item_id: z.uuid(),
+  amendment_id: z.uuid(),
+});
 export const updateAgendaItemSchema = baseAgendaItemSchema
   .pick({
     title: true,
     description: true,
     type: true,
+    lead_user_id: true,
     status: true,
     forwarding_status: true,
     order_index: true,

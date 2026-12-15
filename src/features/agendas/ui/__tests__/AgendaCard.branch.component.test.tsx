@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import { cleanup, fireEvent, render } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -15,8 +15,8 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('@/features/shared/hooks/use-translation.ts', () => ({
   useTranslation: () => ({
-    t: (key: string, values?: { name?: string; title?: string }) =>
-      values?.name ?? values?.title ?? key,
+    t: (key: string, values?: { name?: string; title?: string; role?: string }) =>
+      values?.role ? `${values.role} ${values.name}` : (values?.name ?? values?.title ?? key),
   }),
 }));
 vi.mock('@/features/shared/ui/navigation/LinkSurface.tsx', () => ({
@@ -74,8 +74,7 @@ describe('AgendaCard branches', () => {
         {...base({
           description: 'Description',
           subtitle: 'Subtitle',
-          creatorName: 'Ada',
-          creatorAvatar: '/ada.png',
+          person: { name: '@ada', avatar: '/ada.png' },
           className: 'custom-card',
           isActive: true,
           dragHandle: <span>drag</span>,
@@ -99,7 +98,7 @@ describe('AgendaCard branches', () => {
     expect(mocks.modeBadge).toHaveBeenCalledWith(
       expect.objectContaining({ electionMode: 'list', seatCount: 2 })
     );
-    expect(container.textContent).toContain('Ada');
+    expect(container.textContent).toContain('@ada');
   });
 
   it('uses role group and translation fallbacks while omitting empty amendment and mode', () => {
@@ -141,7 +140,20 @@ describe('AgendaCard branches', () => {
     rerender(<AgendaCard {...base({ footerRight: <span>right only</span> })} />);
     expect(container.textContent).toContain('right only');
 
-    rerender(<AgendaCard {...base({ creatorName: 'Bob' })} />);
+    rerender(<AgendaCard {...base({ person: { name: 'Bob' } })} />);
     expect(container.textContent).toContain('Bob');
+  });
+
+  it('labels the assigned role and shows initials when the profile has no avatar', () => {
+    render(
+      <AgendaCard
+        {...base({
+          person: { name: '@ada', roleKey: 'features.events.agenda.leadRoleModerator' },
+        })}
+      />
+    );
+
+    expect(screen.getByText('features.events.agenda.leadRoleModerator @ada')).toBeTruthy();
+    expect(screen.getByText('A').getAttribute('data-slot')).toBe('avatar-fallback');
   });
 });

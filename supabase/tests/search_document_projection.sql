@@ -55,7 +55,7 @@ VALUES ('87000000-0000-0000-0000-000000000001', 'S-1', 'Search amendment', 'Amen
 INSERT INTO public.todo (
   id, title, description, status, priority, tags, creator_id, group_id, event_id
 )
-VALUES ('88000000-0000-0000-0000-000000000001', 'Search todo', 'Todo body', 'open', 'high', '["todo-topic"]', '81000000-0000-0000-0000-000000000001', '82000000-0000-0000-0000-000000000001', '84000000-0000-0000-0000-000000000001');
+VALUES ('88000000-0000-0000-0000-000000000001', 'Search todo', public.plain_description_to_rich_text('Todo body'), 'open', 'high', '["todo-topic"]', '81000000-0000-0000-0000-000000000001', '82000000-0000-0000-0000-000000000001', '84000000-0000-0000-0000-000000000001');
 
 INSERT INTO public.election (
   id, agenda_item_id, role_id, title, status

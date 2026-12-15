@@ -34,14 +34,20 @@ const mocks = vi.hoisted(() => ({
   eventStudioProject: undefined as
     { id: string; event_id: string; group_id: string | null } | undefined,
   eventProjectQuery: vi.fn(),
+  protocolManager: undefined as { id: string } | undefined,
 }));
 
 vi.mock('@/zero/observed-query', () => ({
-  useQuery: () => [mocks.eventStudioProject],
+  useQuery: (query: unknown) => [
+    query === 'protocolManager' ? mocks.protocolManager : mocks.eventStudioProject,
+  ],
 }));
 
 vi.mock('@/zero/queries', () => ({
-  queries: { studio: { eventProject: mocks.eventProjectQuery } },
+  queries: {
+    studio: { eventProject: mocks.eventProjectQuery },
+    eventProtocols: { managerAccess: () => 'protocolManager' },
+  },
 }));
 
 vi.mock('@tanstack/react-router', () => ({
@@ -132,6 +138,9 @@ vi.mock('@/features/navigation/nav-items/nav-helpers', () => ({
 
 import { useNavigation } from '../useNavigation';
 
+const eventId = 'a2fcc138-cf2d-4174-a2c4-131437a54734';
+const otherEventId = '1c3344db-9010-43c3-8db6-bc9366480412';
+
 function setPrimaryItems() {
   mocks.primaryItems = [
     { id: 'notifications', label: 'Notifications', badge: 99, href: '/notifications' },
@@ -166,6 +175,7 @@ describe('useNavigation', () => {
     mocks.amendmentOptions.mockClear();
     mocks.entityUnreadCalls = [];
     mocks.eventStudioProject = undefined;
+    mocks.protocolManager = undefined;
     mocks.eventProjectQuery.mockClear();
   });
 
@@ -205,25 +215,21 @@ describe('useNavigation', () => {
     ]);
   });
 
-  it('exposes Layers and anchored panel requests for open Studio projects', () => {
-    mocks.location = { pathname: '/studio/project-1', search: undefined };
-    const listener = vi.fn();
-    window.addEventListener('studio-open-panel', listener);
+  it('keeps the normal group navigation in the group Studio', () => {
+    mocks.location = { pathname: '/group/group-1/studio/project-1' };
+    mocks.secondaryItems = [
+      { id: 'overview', href: '/group/group-1' },
+      { id: 'studio', href: '/group/group-1/studio' },
+      { id: 'events', href: '/group/group-1/events' },
+    ];
     const { result } = renderHook(() => useNavigation());
 
-    expect(result.current.secondaryNavItems?.[0]).toMatchObject({
-      id: 'studio-frames',
-      icon: 'Layers3',
-      label: 'translated:features.studio.layers',
-    });
-    act(() => result.current.secondaryNavItems?.[0]?.onClick?.());
-    expect(listener).toHaveBeenCalledOnce();
-    expect((listener.mock.calls[0][0] as CustomEvent).detail).toEqual({
-      panelKey: 'pages',
-      origin: 'secondary-navigation',
-      navigationItemId: 'studio-frames',
-    });
-    window.removeEventListener('studio-open-panel', listener);
+    expect(result.current.currentPrimaryRoute).toBe('group');
+    expect(result.current.secondaryNavItems?.map(item => item.id)).toEqual([
+      'overview',
+      'studio',
+      'events',
+    ]);
   });
 
   it('maps a complete amendment RBAC context and preserves branch navigation', () => {
@@ -324,15 +330,13 @@ describe('useNavigation', () => {
     expect(args[17]).toBe(true);
   });
 
-  it.each([
-    [null, '/studio/project-1'],
-    ['group-1', '/group/group-1/studio/project-1'],
-  ])('opens the linked event Studio project in its scope (%s)', (groupId, href) => {
-    mocks.location = { pathname: '/event/event-1/agenda' };
+  it.each([null, 'group-1'])('opens the linked Studio in the event scope (%s)', groupId => {
+    const href = `/event/${eventId}/studio/project-1`;
+    mocks.location = { pathname: `/event/${eventId}_rrule_1/agenda` };
     mocks.secondaryItems = [
-      { id: 'overview', href: '/event/event-1' },
-      { id: 'agenda', href: '/event/event-1/agenda' },
-      { id: 'network', href: '/event/event-1/network' },
+      { id: 'overview', href: `/event/${eventId}` },
+      { id: 'agenda', href: `/event/${eventId}/agenda` },
+      { id: 'network', href: `/event/${eventId}/network` },
     ];
     const { result, rerender } = renderHook(() => useNavigation());
     expect(result.current.secondaryNavItems?.map(item => item.id)).toEqual([
@@ -340,9 +344,11 @@ describe('useNavigation', () => {
       'agenda',
       'network',
     ]);
-    expect(mocks.eventProjectQuery).toHaveBeenLastCalledWith({ eventId: 'event-1' });
+    expect(mocks.eventProjectQuery).toHaveBeenLastCalledWith({ eventId });
+    expect(mocks.entityUnreadCalls).toContainEqual([eventId, 'event']);
+    expect(mocks.secondaryArgs.at(-1)?.[1]).toBe(eventId);
 
-    mocks.eventStudioProject = { id: 'project-1', event_id: 'event-1', group_id: groupId };
+    mocks.eventStudioProject = { id: 'project-1', event_id: eventId, group_id: groupId };
     rerender();
     expect(result.current.secondaryNavItems?.map(item => item.id)).toEqual([
       'overview',
@@ -357,17 +363,39 @@ describe('useNavigation', () => {
       preloadTarget: { href },
     });
     act(() => studio?.onClick?.());
-    expect(mocks.navigate).toHaveBeenLastCalledWith({ to: href });
+    expect(mocks.navigate).toHaveBeenLastCalledWith({
+      to: '/event/$id/studio/$projectId',
+      params: { id: eventId, projectId: 'project-1' },
+    });
     expect(mocks.secondaryItems).toHaveLength(3);
 
-    mocks.location = { pathname: '/event/event-2/agenda' };
+    mocks.location = { pathname: href };
+    rerender();
+    expect(result.current.currentPrimaryRoute).toBe('event');
+    expect(result.current.secondaryNavItems?.map(item => item.id)).toEqual([
+      'overview',
+      'agenda',
+      'studio',
+      'network',
+    ]);
+
+    mocks.location = { pathname: `/event/${otherEventId}/agenda` };
     rerender();
     expect(result.current.secondaryNavItems?.some(item => item.id === 'studio')).toBe(false);
-    expect(mocks.eventProjectQuery).toHaveBeenLastCalledWith({ eventId: 'event-2' });
+    expect(mocks.eventProjectQuery).toHaveBeenLastCalledWith({ eventId: otherEventId });
+  });
+
+  it('skips the Studio lookup for an invalid event route', () => {
+    mocks.location = { pathname: `/event/${eventId}_rrule_invalid` };
+    const { result } = renderHook(() => useNavigation());
+
+    expect(mocks.eventProjectQuery).not.toHaveBeenCalled();
+    expect(mocks.entityUnreadCalls).toContainEqual(['', 'event']);
+    expect(result.current.secondaryNavItems).toBeNull();
   });
 
   it('handles event administration and notification access independently', () => {
-    mocks.location = { pathname: '/event/event-1' };
+    mocks.location = { pathname: `/event/${eventId}` };
     mocks.manage = new Set(['eventParticipants']);
     mocks.participant = true;
     mocks.canPairs = new Set(['viewNotifications:notifications']);

@@ -1,3 +1,4 @@
+import { richTextToPlainText } from '@/features/shared/logic/richText';
 import { checkPermission } from '@/zero/rbac/check';
 import type { ActionRight, Amendment as PermissionAmendment } from '@/zero/rbac/types';
 
@@ -72,7 +73,7 @@ function buildPermissionAmendment(amendment: RawAmendmentPermissionEntity): Perm
           ? {
               id: String(collaborator.role.id),
               name: collaborator.role.name ?? '',
-              description: collaborator.role.description ?? undefined,
+              description: richTextToPlainText(collaborator.role.description) || undefined,
               scope: 'amendment',
               amendment: { id: String(amendment.id) },
               actionRights: mapRoleActionRights(collaborator.role.action_rights),

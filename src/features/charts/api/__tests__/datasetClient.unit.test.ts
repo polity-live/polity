@@ -197,6 +197,9 @@ describe('dataset client contracts', () => {
       .mockResolvedValueOnce(response({ id: 'snapshot-1' }))
       .mockResolvedValueOnce(response({ error: { code: 'forbidden', message: 'Denied' } }, false));
     const file = new File(['a,b\n1,2'], 'data.csv', { type: 'text/csv' });
+    const descriptionContent = JSON.stringify([
+      { type: 'p', children: [{ text: 'Annual data', bold: true }] },
+    ]);
 
     await uploadDataset(
       {
@@ -204,6 +207,7 @@ describe('dataset client contracts', () => {
         groupId: 'group-1',
         title: 'Population',
         description: 'Annual data',
+        descriptionContent,
       },
       'token'
     );
@@ -213,6 +217,7 @@ describe('dataset client contracts', () => {
     expect(body.get('groupId')).toBe('group-1');
     expect(body.get('title')).toBe('Population');
     expect(body.get('description')).toBe('Annual data');
+    expect(body.get('descriptionContent')).toBe(descriptionContent);
     expect(new Headers(uploadInit.headers).get('Content-Type')).toBeNull();
 
     await expect(archiveDataset('dataset-1')).rejects.toMatchObject({
@@ -229,6 +234,7 @@ describe('dataset client contracts', () => {
     const form = uploadInit.body as FormData;
     expect(form.has('title')).toBe(false);
     expect(form.has('description')).toBe(false);
+    expect(form.has('descriptionContent')).toBe(false);
     expect(new Headers(uploadInit.headers).has('Authorization')).toBe(false);
 
     await loadDatasetColumnValues('snapshot', 'region');

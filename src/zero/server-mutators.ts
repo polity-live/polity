@@ -11,6 +11,7 @@ import { defineMutators } from '@rocicorp/zero';
 import { mutators } from './mutators';
 import { groupServerMutators } from './groups/server-mutators';
 import { eventServerMutators } from './events/server-mutators';
+import { eventProtocolServerMutators } from './event-protocols/server-mutators';
 import { amendmentServerMutators } from './amendments/server-mutators';
 import { blogServerMutators } from './blogs/server-mutators';
 import { agendaServerMutators } from './agendas/server-mutators';
@@ -30,6 +31,7 @@ import { userServerMutators } from './users/server-mutators';
 export const serverMutators = defineMutators(mutators, {
   groups: groupServerMutators,
   events: eventServerMutators,
+  eventProtocols: eventProtocolServerMutators,
   amendments: amendmentServerMutators,
   blogs: blogServerMutators,
   agendas: agendaServerMutators,

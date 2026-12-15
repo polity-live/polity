@@ -1,3 +1,4 @@
+import { richTextToPlainText } from '@/features/shared/logic/richText';
 import { z } from 'zod';
 import {
   appearanceThemeDefinitionSchema,
@@ -257,7 +258,7 @@ export function themeFromApiRow(row: Record<string, unknown>): StudioThemeSnapsh
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, '-'),
     name: row.name,
-    description: row.description ?? undefined,
+    description: richTextToPlainText(row.description) || undefined,
     kind: row.kind ?? (row.group_id ? 'group' : row.owner_id ? 'personal' : 'builtin'),
     groupId: row.group_id ?? null,
     ownerId: row.owner_id ?? null,

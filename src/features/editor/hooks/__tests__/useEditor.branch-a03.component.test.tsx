@@ -3,6 +3,10 @@
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+vi.mock('@/zero/rbac/usePermissions', () => ({
+  usePermissions: () => ({ isLoading: false, canVote: () => false }),
+}));
+
 const mocks = vi.hoisted(() => ({
   amendmentRows: null as any,
   amendmentLoading: false,
@@ -137,6 +141,8 @@ vi.mock('@/features/app-tutorial/events', () => ({
 vi.mock('@/features/amendments/logic/amendmentBranchDisplay', () => ({
   getBranchEditingModeDisabledReasons: (...args: any[]) => mocks.disabledReasons(...args),
   resolveSelectedBranchId: (...args: any[]) => mocks.resolveBranchId(...args),
+  getOrderedBranchSteps: (branch: { step_runs?: unknown[] } | null) => branch?.step_runs ?? [],
+  isBranchEditable: () => true,
 }));
 
 vi.mock('@/features/shared/ui/ui/sonner', () => ({

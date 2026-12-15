@@ -21,7 +21,7 @@ import {
   ToolbarSplitButtonSecondary,
 } from '@/features/shared/ui/layout';
 
-export function BulletedListToolbarButton() {
+export function BulletedListToolbarButton({ compact = false }: { compact?: boolean } = {}) {
   const editor = useEditorRef();
   const { t } = useTranslation();
   const [open, setOpen] = React.useState(false);
@@ -30,6 +30,18 @@ export function BulletedListToolbarButton() {
     editor => someList(editor, [ListStyleType.Disc, ListStyleType.Circle, ListStyleType.Square]),
     []
   );
+
+  if (compact) {
+    return (
+      <ToolbarButton
+        tooltip={t('plateJs.toolbar.bulletedList')}
+        pressed={pressed}
+        onClick={() => toggleList(editor, { listStyleType: ListStyleType.Disc })}
+      >
+        <List className="size-4" />
+      </ToolbarButton>
+    );
+  }
 
   return (
     <ToolbarSplitButton pressed={open}>
@@ -98,7 +110,7 @@ export function BulletedListToolbarButton() {
   );
 }
 
-export function NumberedListToolbarButton() {
+export function NumberedListToolbarButton({ compact = false }: { compact?: boolean } = {}) {
   const editor = useEditorRef();
   const [open, setOpen] = React.useState(false);
   const { t } = useTranslation();
@@ -114,6 +126,18 @@ export function NumberedListToolbarButton() {
       ]),
     []
   );
+
+  if (compact) {
+    return (
+      <ToolbarButton
+        tooltip={t('plateJs.toolbar.numberedList')}
+        pressed={pressed}
+        onClick={() => toggleList(editor, { listStyleType: ListStyleType.Decimal })}
+      >
+        <ListOrdered className="size-4" />
+      </ToolbarButton>
+    );
+  }
 
   return (
     <ToolbarSplitButton pressed={open}>

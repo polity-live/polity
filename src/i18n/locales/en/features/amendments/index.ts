@@ -170,6 +170,7 @@ export const amendmentsTranslations = {
     unspecified: 'not specified',
   },
   eventSuggestions: {
+    proposeChange: 'Suggest a change',
     cancel: 'Cancel suggestion',
     cancelConfirmed: 'Suggestion cancelled',
     cancelFailed: 'The suggestion could not be cancelled',

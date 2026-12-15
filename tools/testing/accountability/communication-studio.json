@@ -2078,20 +2078,26 @@
         "scenarios": ["disabled"]
       }
     ],
-    "src/features/communication-studio/ui/StudioPanel.tsx#communication-studio.studio-panel.change": [
+    "src/features/communication-studio/ui/StudioEventBack.tsx#communication-studio.event.navigate.back": [
       {
-        "file": "src/features/communication-studio/ui/__tests__/keyboard.browser-component.test.tsx",
+        "file": "src/features/communication-studio/ui/__tests__/StudioEditor.browser-component.test.tsx",
         "project": "browser-component",
-        "caseId": "supports native keyboard activation and focus restoration in the %s panel",
-        "scenarios": ["idle", "success", "keyboard", "focus"]
+        "caseId": "returns from a directly opened event Studio to the event (%s)",
+        "scenarios": ["authorized", "redirect", "deep-link", "loading", "error"]
       }
     ],
-    "src/features/communication-studio/ui/StudioPanel.tsx#communication-studio.studio-panel.activate.toolbarbutton-c5c28ba672": [
+    "src/features/communication-studio/ui/StudioPanel.tsx#communication-studio.panel.open.toolbar": [
       {
-        "file": "src/features/communication-studio/ui/__tests__/keyboard.browser-component.test.tsx",
+        "file": "src/features/communication-studio/ui/__tests__/StudioPanel.browser-component.test.tsx",
         "project": "browser-component",
-        "caseId": "supports native keyboard activation and focus restoration in the %s panel",
+        "caseId": "opens and closes the toolbar popover by keyboard and restores trigger focus",
         "scenarios": ["idle", "success", "keyboard", "focus"]
+      },
+      {
+        "file": "src/features/communication-studio/ui/__tests__/StudioPanel.browser-component.test.tsx",
+        "project": "browser-component",
+        "caseId": "opens a mobile toolbar sheet and switches back to a desktop popover on viewport changes",
+        "scenarios": ["success"]
       }
     ],
     "src/features/communication-studio/ui/StudioStatementEntry.tsx#communication-studio.studio-statement-entry.features-studio-title": [
@@ -2364,6 +2370,12 @@
     ]
   },
   "actionDeclarations": {
+    "src/features/communication-studio/ui/StudioEventBack.tsx#ToolbarButton-45ae5f2bac": {
+      "actionId": "communication-studio.event.navigate.back"
+    },
+    "src/features/communication-studio/ui/StudioPanel.tsx#PopoverTrigger-e558429676": {
+      "actionId": "communication-studio.panel.open.toolbar"
+    },
     "src/features/communication-studio/ui/StudioEditor.tsx#button-1488e0d1c3": {
       "actionId": "communication-studio.studio-editor.activate.button-1488e0d1c3"
     },
@@ -2384,9 +2396,6 @@
     },
     "src/features/communication-studio/ui/StudioEditor.tsx#ToolbarButton-30e1803505": {
       "actionId": "communication-studio.studio-editor.activate.toolbarbutton-30e1803505"
-    },
-    "src/features/communication-studio/ui/StudioPanel.tsx#PopoverTrigger-e558429676": {
-      "actionId": "communication-studio.studio-panel.activate.toolbarbutton-c5c28ba672"
     },
     "src/features/communication-studio/ui/StudioDataProperties.tsx#button-58029951be": {
       "actionId": "communication-studio.studio-data-properties.activate.button-f56bde7e05"
@@ -2429,9 +2438,6 @@
     },
     "src/features/communication-studio/ui/StudioDataProperties.tsx#select-bac312eb9b": {
       "actionId": "communication-studio.studio-data-properties.activate.select-1481c471ce"
-    },
-    "src/features/communication-studio/ui/StudioPanel.tsx#ToolbarButton-c0046f9db8": {
-      "actionId": "communication-studio.studio-panel.activate.toolbarbutton-c5c28ba672"
     }
   }
 }

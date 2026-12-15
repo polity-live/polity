@@ -4,7 +4,8 @@ import { useAgendaActions } from '@/zero/agendas/useAgendaActions';
 import { useAgendaItemByAmendment } from '@/zero/agendas/useAgendaState';
 import { useAmendmentActions } from '@/zero/amendments/useAmendmentActions';
 import { useAmendmentState } from '@/zero/amendments/useAmendmentState';
-import { usePermissions } from '@/zero/rbac';
+import { usePermissionEvaluator, usePermissions } from '@/zero/rbac';
+import { getCurrentEventStep } from '@/zero/amendments/process-engine-logic';
 import { useVotingPasswordActions } from '@/zero/voting-password/useVotingPasswordActions';
 import {
   getVotePhase,
@@ -15,10 +16,13 @@ import {
   buildBranchDiffCandidates,
   getBranchEditingMode,
   getLatestBranchWithContent,
+  getOrderedBranchSteps,
   getOrderedBranches,
   getWinnerBranch,
+  isBranchEditable,
   type AmendmentProcessBranchSource,
 } from '@/features/amendments/logic/amendmentBranchDisplay';
+import type { EventSuggestionTarget } from './ChangeRequestsView';
 import { useChangeRequests } from '../hooks/useChangeRequests';
 import {
   buildChangeRequestBranchSections,
@@ -181,10 +185,13 @@ export function useChangeRequestsPageContainerController({
     () => branches.find(branch => branch.id === selectedBranchId) ?? null,
     [branches, selectedBranchId]
   );
-  const selectedBranchEditingMode = getBranchEditingMode(selectedBranch);
   const amendmentEditingMode = normalizeEditingMode(
-    (amendment as { editing_mode?: string | null } | null | undefined)?.editing_mode
+    document?.editing_mode ??
+      (amendment as { editing_mode?: string | null } | null | undefined)?.editing_mode
   );
+  const selectedBranchEditingMode = selectedBranch
+    ? getBranchEditingMode(selectedBranch)
+    : amendmentEditingMode;
 
   const { agendaItem, agendaItemId } = useAgendaItemByAmendment(amendmentId);
   const {
@@ -198,6 +205,52 @@ export function useChangeRequestsPageContainerController({
   const amendmentPermissions = usePermissions({ amendment: amendment as never });
   const eventId = agendaItem?.event_id ?? agendaItem?.event?.id ?? undefined;
   const eventPermissions = usePermissions({ eventId });
+  const eventSuggestionPermissions = usePermissionEvaluator();
+  const eventSuggestionTargets = useMemo(() => {
+    const targets: EventSuggestionTarget[] = [];
+    if (!userId || !amendment) return targets;
+
+    for (const branch of currentBranches) {
+      if (
+        !branch.document ||
+        !isBranchEditable(branch) ||
+        getBranchEditingMode(branch) !== 'suggest_event'
+      )
+        continue;
+      const step = getCurrentEventStep(getOrderedBranchSteps(branch));
+      const currentEventId = step?.event_id ?? amendment.event_id;
+      if (
+        currentEventId &&
+        eventSuggestionPermissions.can({ eventId: currentEventId }, 'active_voting', 'events')
+      ) {
+        targets.push({ branchId: branch.id, agendaItemId: step?.agenda_item_id ?? undefined });
+      }
+    }
+
+    if (
+      branches.length === 0 &&
+      document?.id &&
+      amendmentEditingMode === 'suggest_event' &&
+      amendment.event_id &&
+      eventSuggestionPermissions.can({ eventId: amendment.event_id }, 'active_voting', 'events')
+    ) {
+      targets.push({
+        branchId: null,
+        agendaItemId: eventId === amendment.event_id ? (agendaItemId ?? undefined) : undefined,
+      });
+    }
+    return targets;
+  }, [
+    agendaItemId,
+    amendment,
+    amendmentEditingMode,
+    branches.length,
+    currentBranches,
+    document?.id,
+    eventId,
+    eventSuggestionPermissions,
+    userId,
+  ]);
   const [eventVoteDialogOpen, setEventVoteDialogOpen] = useState(false);
   const [selectedEventVoteItemId, setSelectedEventVoteItemId] = useState<string | null>(null);
   const [passwordError, setPasswordError] = useState<string | null>(null);
@@ -514,6 +567,7 @@ export function useChangeRequestsPageContainerController({
     branchSelectorBranches: branches,
     selectedBranchId,
     selectedBranchEditingMode,
+    eventSuggestionTargets,
     branchDiffCandidates,
     defaultBranchDiffRightCandidateId: defaultDiffRightBranch?.id ?? null,
     onBranchChange,

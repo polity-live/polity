@@ -1,3 +1,4 @@
+import { RichTextPreview } from '@/features/shared/ui/rich-text/RichTextPreview';
 import { featureThemeValue } from '@/features/shared/theme';
 import * as React from 'react';
 import { type HoverTooltipState } from '../hooks/useChartRendererController';
@@ -131,9 +132,10 @@ export function ChartRendererView({
       {presentation.title ? (
         <figcaption className="mb-3">
           <div className="text-sm font-semibold">{presentation.title}</div>
-          {presentation.description ? (
-            <div className="text-muted-foreground mt-1 text-xs">{presentation.description}</div>
-          ) : null}
+          <RichTextPreview
+            className="text-muted-foreground mt-1 text-xs"
+            content={presentation.descriptionContent ?? presentation.description}
+          />
         </figcaption>
       ) : null}
       <AxisLabelFrame chartType={chartType} presentation={presentation}>

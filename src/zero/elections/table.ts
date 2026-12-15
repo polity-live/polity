@@ -1,12 +1,14 @@
-import { table, string, number } from '@rocicorp/zero';
+import type { MutableJSONValue } from '../shared/helpers';
+import { json, table, string, number } from '@rocicorp/zero';
 
 export const election = table('election')
   .columns({
     id: string(),
     agenda_item_id: string().optional(),
     role_id: string().optional(),
+    winner_candidate_id: string().optional(),
     title: string().optional(),
-    description: string().optional(),
+    description: json<MutableJSONValue>().optional(),
     status: string().optional(),
     majority_type: string().optional(),
     closing_type: string().optional(),
@@ -30,7 +32,7 @@ export const electionCandidate = table('election_candidate')
     election_id: string(),
     user_id: string(),
     name: string().optional(),
-    description: string().optional(),
+    description: json<MutableJSONValue>().optional(),
     image_url: string().optional(),
     status: string(),
     order_index: number().optional(),

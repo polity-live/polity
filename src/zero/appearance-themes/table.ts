@@ -6,7 +6,7 @@ export const appearanceTheme = table('appearance_theme')
     id: string(),
     slug: string(),
     name: string(),
-    description: string().optional(),
+    description: json<MutableJSONValue>().optional(),
     kind: string(),
     group_id: string().optional(),
     created_by_id: string().optional(),

@@ -24,9 +24,9 @@ primary_region = "fra"
 
   # Zero 1.13 needs at least five ChangeDB connections plus one per sync
   # worker. ZERO_CHANGE_MAX_CONNS no longer limits that usage.
-  # CVR and ChangeDB share the same Supabase session pool (currently budgeted
-  # at 15): six CVR + at least six ChangeDB leaves three connections of headroom.
-  # Recheck actual pool usage, other consumers and machine count before deploying.
+  # CVR, ChangeDB, and the web API share the 30-connection Supabase session pool.
+  # The CVR reaper opens a separate connection outside the sync worker's limit.
+  # Recheck peak pool usage before adding Machines, sync workers, or API capacity.
   # Upstream replication uses a separate direct database connection.
   ZERO_NUM_SYNC_WORKERS = "1"
   ZERO_CVR_MAX_CONNS = "6"
@@ -59,7 +59,7 @@ primary_region = "fra"
 
 [[vm]]
   size = "shared-cpu-2x"
-  memory = "1gb"
+  memory = "2gb"
 
 [[restart]]
   policy = "on-failure"

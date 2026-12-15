@@ -1,4 +1,3 @@
-import * as React from 'react';
 import type { Value } from 'platejs';
 import { SimpleRichTextEditor } from '@/features/shared/ui/form/SimpleRichTextEditor';
 
@@ -9,6 +8,10 @@ interface MiniPlateEditorProps {
   className?: string;
   editorClassName?: string;
   id?: string;
+  compact?: boolean;
+  ariaLabel?: string;
+  maxLength?: number;
+  disabled?: boolean;
 }
 
 export function MiniPlateEditor({
@@ -18,10 +21,18 @@ export function MiniPlateEditor({
   className,
   editorClassName,
   id,
+  compact,
+  ariaLabel,
+  maxLength,
+  disabled,
 }: MiniPlateEditorProps) {
   return (
     <SimpleRichTextEditor
       id={id}
+      compact={compact}
+      ariaLabel={ariaLabel}
+      maxLength={maxLength}
+      disabled={disabled}
       value={value}
       onChange={onChange}
       placeholder={placeholder}

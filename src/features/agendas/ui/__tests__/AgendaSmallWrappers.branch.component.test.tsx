@@ -245,13 +245,17 @@ describe('small agenda wrappers', () => {
     expect(mocks.streamView).toHaveBeenCalledWith({ marker: 'stream' });
   });
 
-  it('defaults edit-dialog choices and preserves explicit choices', () => {
+  it('forwards the assigned user and explicit choices to the edit controller', () => {
     const base = { open: true, onOpenChange: vi.fn() };
     const { rerender } = render(<EditElectionVoteDialog {...base} />);
-    expect(mocks.editController).toHaveBeenLastCalledWith(expect.objectContaining({ choices: [] }));
+    expect(mocks.editController).toHaveBeenLastCalledWith(
+      expect.objectContaining({ agendaItemLeadUserId: undefined, choices: undefined })
+    );
 
     const choices = [{ id: 'choice-1', label: 'Yes', order_index: 1 }];
-    rerender(<EditElectionVoteDialog {...base} choices={choices} />);
-    expect(mocks.editController).toHaveBeenLastCalledWith(expect.objectContaining({ choices }));
+    rerender(<EditElectionVoteDialog {...base} choices={choices} agendaItemLeadUserId="lead-1" />);
+    expect(mocks.editController).toHaveBeenLastCalledWith(
+      expect.objectContaining({ agendaItemLeadUserId: 'lead-1', choices })
+    );
   });
 });

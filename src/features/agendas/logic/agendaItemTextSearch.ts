@@ -1,3 +1,4 @@
+import { richTextToPlainText } from '@/features/shared/logic/richText';
 import { getAppTutorialElectionCopy } from '@/features/app-tutorial/amendment-fixture';
 import { resolveAppTutorialFixtureText } from '@/features/app-tutorial/fixture-copy';
 
@@ -10,7 +11,7 @@ export function agendaItemTextMatchesSearch({
   loweredSearchQuery,
 }: {
   title?: string | null;
-  description?: string | null;
+  description?: import('@/zero/shared/helpers').MutableJSONValue;
   isTutorialElection: boolean;
   tutorialRunId?: string | null;
   language?: string;
@@ -25,7 +26,10 @@ export function agendaItemTextMatchesSearch({
     : resolveAppTutorialFixtureText(title, { tutorialRunId, language: fixtureLanguage });
   const searchableDescription = isTutorialElection
     ? tutorialCopy.agendaDescription
-    : resolveAppTutorialFixtureText(description, { tutorialRunId, language: fixtureLanguage });
+    : resolveAppTutorialFixtureText(richTextToPlainText(description), {
+        tutorialRunId,
+        language: fixtureLanguage,
+      });
 
   return Boolean(
     searchableTitle?.toLowerCase().includes(loweredSearchQuery) ||

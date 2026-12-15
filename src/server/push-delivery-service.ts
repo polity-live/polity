@@ -224,6 +224,17 @@ async function processDeliveryJob(
     await skipJob(supabase, job, 'disabled_by_settings');
     return 'skipped';
   }
+  if (job.payload.type === 'todo_due_soon' || job.payload.type === 'todo_overdue') {
+    const { data: current, error } = await (supabase.rpc as any)('is_todo_reminder_current', {
+      target_notification_id: job.notification_id ?? job.payload.notificationId ?? null,
+      target_recipient_id: job.user_id,
+    });
+    if (error) throw new Error(error.message);
+    if (!current) {
+      await skipJob(supabase, job, 'todo_reminder_stale');
+      return 'skipped';
+    }
+  }
   try {
     const language = preference?.language === 'de' ? 'de' : 'en';
     const localizedMessage = localizeNotificationCopy(job.payload.message, language);

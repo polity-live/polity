@@ -1,3 +1,4 @@
+import { richTextToPlainText } from '@/features/shared/logic/richText';
 import { useCallback, useMemo } from 'react';
 import { navItemsAuthenticated } from '@/features/navigation/nav-items/nav-items-authenticated.tsx';
 import { createNavItemsUnauthenticated } from '@/features/navigation/nav-items/nav-items-unauthenticated.tsx';
@@ -13,7 +14,7 @@ import { useQuery } from '@/zero/observed-query';
 import { queries } from '@/zero/queries';
 import type { NavigationItem } from '@/features/navigation/types/navigation.types.tsx';
 import { usePermissions } from '@/zero/rbac/usePermissions.ts';
-import { openStudioPanel } from '@/features/communication-studio/logic/panel-events';
+import { eventStudioProjectHref } from '@/features/communication-studio/logic/project-routes';
 import type { Amendment, ActionRight } from '@/zero/rbac/types.ts';
 import { useEntityUnreadCount } from '@/zero/notifications/useEntityUnreadCount.ts';
 import { getBranchPreservingAmendmentNavTarget } from '@/features/navigation/logic/amendmentBranchNavigation';
@@ -22,6 +23,7 @@ import {
   withEntityNotificationBadge,
 } from '@/features/navigation/logic/entityNotificationBadge';
 import { getPrimaryRouteFromPathname } from '@/features/navigation/nav-items/nav-helpers';
+import { resolveEventRouteId } from '@/features/calendar/logic/eventIdUtils';
 
 /**
  * Custom hook that manages navigation items for primary and secondary navigation
@@ -80,14 +82,15 @@ export function useNavigation() {
   );
 
   // Extract IDs from pathname
-  const eventId = pathname.match(/^\/event\/([^/]+)/)?.[1];
+  const eventId = resolveEventRouteId(pathname.match(/^\/event\/([^/]+)/)?.[1]);
   const [eventStudioProject] = useQuery(
     eventId ? queries.studio.eventProject({ eventId }) : undefined
   );
-  const eventStudioHref =
-    eventStudioProject?.event_id === eventId && eventStudioProject
-      ? `${eventStudioProject.group_id ? `/group/${encodeURIComponent(eventStudioProject.group_id)}` : ''}/studio/${encodeURIComponent(eventStudioProject.id)}`
-      : undefined;
+  const [eventProtocolManager] = useQuery(
+    eventId ? queries.eventProtocols.managerAccess({ eventId }) : undefined
+  );
+  const eventStudioProjectId =
+    eventStudioProject?.event_id === eventId ? eventStudioProject?.id : undefined;
   const userId = pathname.match(/^\/user\/([^/]+)/)?.[1];
   const groupId = pathname.match(/^\/group\/([^/]+)/)?.[1];
   const amendmentId = pathname.match(/^\/amendment\/([^/]+)/)?.[1];
@@ -122,7 +125,7 @@ export function useNavigation() {
     const mappedRoles = rawRoles.map(role => ({
       id: role.id,
       name: role.name ?? '',
-      description: role.description ?? undefined,
+      description: richTextToPlainText(role.description) || undefined,
       scope: (role.scope ?? 'amendment') as 'group' | 'event' | 'amendment' | 'blog',
       actionRights: (role.action_rights ?? []).map(ar => ({
         id: String(ar.id),
@@ -172,38 +175,6 @@ export function useNavigation() {
 
   const getSecondaryNavItems = useCallback(
     (currentPrimaryRoute: string | null) => {
-      const studioProjectOpen =
-        /^\/studio\/[^/]+$/.test(pathname) || /^\/group\/[^/]+\/studio\/[^/]+$/.test(pathname);
-      if (studioProjectOpen) {
-        const panel = (panelKey: string, navigationItemId: string) => () =>
-          openStudioPanel({ panelKey, origin: 'secondary-navigation', navigationItemId });
-        return [
-          {
-            id: 'studio-frames',
-            label: t('features.studio.layers'),
-            icon: 'Layers3' as const,
-            onClick: panel('pages', 'studio-frames'),
-          },
-          {
-            id: 'studio-assets',
-            label: t('features.studio.theme'),
-            icon: 'Palette' as const,
-            onClick: panel('theme', 'studio-assets'),
-          },
-          {
-            id: 'studio-elements',
-            label: t('features.studio.elements'),
-            icon: 'Library' as const,
-            onClick: panel('elements', 'studio-elements'),
-          },
-          {
-            id: 'studio-campaign',
-            label: t('features.studio.campaign'),
-            icon: 'Calendar' as const,
-            onClick: panel('captions', 'studio-campaign'),
-          },
-        ] satisfies NavigationItem[];
-      }
       // Determine permissions based on the hook results
       const isEventAdmin = canManage('events') || canManage('eventParticipants'); // 'manage_participants' implies manage
       const isGroupMember = isMember();
@@ -265,11 +236,12 @@ export function useNavigation() {
         canManageMembers,
         canViewNotifications,
         canAccessGroupOperation,
-        canAccessGroupEditor
+        canAccessGroupEditor,
+        currentPrimaryRoute === 'event' && (isParticipant() || eventProtocolManager?.id === eventId)
       );
       if (!baseSecondaryItems) return null;
       const secondaryItems =
-        currentPrimaryRoute === 'event' && eventStudioHref
+        currentPrimaryRoute === 'event' && eventId && eventStudioProjectId
           ? baseSecondaryItems.flatMap(item =>
               item.id === 'agenda'
                 ? [
@@ -278,8 +250,12 @@ export function useNavigation() {
                       id: 'studio',
                       label: t('navigation.primary.studio'),
                       icon: 'Edit' as const,
-                      href: eventStudioHref,
-                      onClick: () => navigate({ to: eventStudioHref }),
+                      href: eventStudioProjectHref(eventId, eventStudioProjectId),
+                      onClick: () =>
+                        navigate({
+                          to: '/event/$id/studio/$projectId',
+                          params: { id: eventId, projectId: eventStudioProjectId },
+                        }),
                     },
                   ]
                 : [item]
@@ -325,13 +301,13 @@ export function useNavigation() {
       });
     },
     [
-      pathname,
       currentBranchId,
       baseGetSecondaryNavItems,
       navigate,
       t,
       eventId,
-      eventStudioHref,
+      eventProtocolManager,
+      eventStudioProjectId,
       userId,
       groupId,
       amendmentId,

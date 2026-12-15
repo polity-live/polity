@@ -167,6 +167,13 @@ export const todosTranslations = {
     todoUpdated: 'Todo updated successfully!',
     todoUpdateFailed: 'Failed to update todo',
   },
+  links: {
+    event: 'Event',
+    amendment: 'Amendment',
+    hidden: 'Hidden link',
+    fieldLabel: { event: 'Link event', amendment: 'Link amendment' },
+    search: { event: 'Find event', amendment: 'Find amendment' },
+  },
   detail: {
     status: 'Status',
     priority: 'Priority',

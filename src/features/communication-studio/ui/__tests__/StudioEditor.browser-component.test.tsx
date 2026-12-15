@@ -78,6 +78,32 @@ async function mount() {
   return view;
 }
 
+it.each([
+  { width: 1280, height: 900, panelSlot: 'popover-content' },
+  { width: 390, height: 844, panelSlot: 'sheet-content' },
+])(
+  'opens the bottom Studio tools with keyboard and restores focus at $width px',
+  async ({ width, height, panelSlot }) => {
+    await page.viewport(width, height);
+    try {
+      await mount();
+      const bottom = within(screen.getByRole('toolbar', { name: 'bottomTools' }));
+      for (const name of ['layers', 'theme', 'elements', 'exports']) {
+        const trigger = bottom.getByRole('button', { name });
+        await activate(trigger);
+        const panel = await screen.findByRole('dialog', { name });
+        if (panelSlot === 'sheet-content') expect(panel).toHaveClass('bottom-0');
+        else expect(panel).toHaveAttribute('data-slot', panelSlot);
+        await userEvent.keyboard('{Escape}');
+        await waitFor(() => expect(screen.queryByRole('dialog', { name })).toBeNull());
+        await waitFor(() => expect(trigger).toHaveFocus());
+      }
+    } finally {
+      await page.viewport(1280, 900);
+    }
+  }
+);
+
 it('keeps the layer name draft editable when its canvas focus target is unavailable', async () => {
   await mount();
   const node = (io.editor.v3Value as StudioDocumentV3).nodes.find(n => n.type === 'shape')!;
@@ -293,21 +319,25 @@ it.each([
 async function editorRouter(
   groupId: string | null = 'group',
   loader: () => Promise<void> = async () => undefined,
-  initial = '/editor'
+  initial = '/editor',
+  eventId?: string
 ) {
   io.realLinks = true;
   useCanonicalDocument();
   const root = createRootRoute({ component: Outlet });
   const editor = createRoute({
     getParentRoute: () => root,
-    path: '/editor',
-    component: () => <StudioWorkspace projectId="project" groupId={groupId} open={vi.fn()} />,
+    path: eventId ? '/event/$id/studio/$projectId' : '/editor',
+    component: () => (
+      <StudioWorkspace projectId="project" groupId={groupId} eventId={eventId} open={vi.fn()} />
+    ),
   });
   const destinations = [
     '/studio',
     '/group/$id/studio',
     '/group/$id/settings',
     '/studio/$projectId',
+    '/event/$id',
   ].map(path =>
     createRoute({
       getParentRoute: () => root,
@@ -326,9 +356,45 @@ async function editorRouter(
   });
   await router.load();
   render(<RouterProvider router={router} />);
-  if (initial === '/editor') await screen.findByTestId('canvas', {}, { timeout: 10000 });
+  if (initial === '/editor' || eventId) await screen.findByTestId('canvas', {}, { timeout: 10000 });
   return router;
 }
+
+it.each([null, 'group'])(
+  'returns from a directly opened event Studio to the event (%s)',
+  async groupId => {
+    let finish: (() => void) | undefined;
+    let reject = false;
+    const eventId = crypto.randomUUID();
+    const href = `/event/${eventId}/studio/project`;
+    const router = await editorRouter(
+      groupId,
+      async () => {
+        if (reject) throw new Error('Event access denied');
+        await new Promise<void>(resolve => {
+          finish = resolve;
+        });
+      },
+      href,
+      eventId
+    );
+    expect(router.state.location.pathname).toBe(href);
+    const back = screen.getByRole('link', { name: 'features.events.backToEvent' });
+    expect(back).toHaveAttribute('href', `/event/${eventId}`);
+    await activate(back);
+    await screen.findByText('Loading destination');
+    await act(async () => finish?.());
+    await screen.findByText('Studio destination opened');
+    expect(router.state.location.pathname).toBe(`/event/${eventId}`);
+
+    reject = true;
+    await act(async () => router.navigate({ to: href as never }));
+    await screen.findByTestId('canvas');
+    await activate(screen.getByRole('link', { name: 'features.events.backToEvent' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Destination access failed');
+    expect(router.state.location.pathname).toBe(`/event/${eventId}`);
+  }
+);
 
 it('edits selected text through native inspector keyboard controls', async () => {
   await mount();
@@ -1118,26 +1184,8 @@ function librarySet(name: string) {
 }
 
 async function elementsPanel() {
-  render(
-    <nav
-      data-navigation-type="secondary"
-      style={{ position: 'fixed', right: 0, top: 50, width: 48, height: 500 }}
-    >
-      <button
-        data-navigation-item-id="studio-elements"
-        onClick={() =>
-          openStudioPanel({
-            panelKey: 'elements',
-            origin: 'secondary-navigation',
-            navigationItemId: 'studio-elements',
-          })
-        }
-      >
-        Open elements panel
-      </button>
-    </nav>
-  );
-  await activate(screen.getByRole('button', { name: 'Open elements panel' }));
+  const bottom = within(screen.getByRole('toolbar', { name: 'bottomTools' }));
+  await activate(bottom.getByRole('button', { name: 'elements' }));
   return within(await screen.findByRole('dialog', { name: 'elements' }));
 }
 
@@ -1183,7 +1231,7 @@ it('saves selected canonical elements through the native library button and disa
   ).toBe(true);
   await userEvent.keyboard('{Escape}');
   const id = await selectText();
-  await activate(screen.getByRole('button', { name: 'Open elements panel' }));
+  await activate(screen.getByRole('button', { name: 'elements' }));
   const panel = within(await screen.findByRole('dialog', { name: 'elements' }));
   const save = panel.getByRole('button', { name: 'saveSelectionToElements' }) as HTMLButtonElement;
   expect(save.getAttribute('data-action-id')).toBe('communication-studio.elements.selection.save');
@@ -1202,7 +1250,7 @@ it('saves selected canonical elements through the native library button and disa
   expect(io.request.mock.calls.filter(([op]) => op === 'elementSetCreate')).toHaveLength(1);
   await act(async () => complete());
   await waitFor(() => expect(save.disabled).toBe(false));
-  await userEvent.click(screen.getByRole('button', { name: 'Select all' }));
+  await activate(screen.getByRole('button', { name: 'Select all' }));
   await act(async () => {
     io.editor.canEdit = false;
     notifyAll();

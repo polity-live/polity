@@ -6,6 +6,7 @@ import { VirtualCommentChildren } from './CommentTreeView';
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
 import { useCallback, useState } from 'react';
 import { DiscussionActionBar, DiscussionTimestamp } from '@/features/shared/ui/comments';
+import { RichTextPreview } from '@/features/shared/ui/rich-text/RichTextPreview';
 export interface ThreadCardViewProps {
   thread: any;
   userId: any;
@@ -83,11 +84,10 @@ export function ThreadCardView({
         <h3 className="mt-2 text-xl font-semibold tracking-tight [overflow-wrap:anywhere] break-words">
           {threadTitle}
         </h3>
-        {threadDescription ? (
-          <p className="mt-2 max-w-4xl text-sm leading-6 [overflow-wrap:anywhere] break-words whitespace-pre-wrap sm:text-base">
-            {threadDescription}
-          </p>
-        ) : null}
+        <RichTextPreview
+          content={thread.description_content ?? threadDescription}
+          className="mt-2 max-w-4xl leading-6 [overflow-wrap:anywhere] break-words whitespace-pre-wrap sm:text-base"
+        />
 
         <DiscussionActionBar
           score={score}

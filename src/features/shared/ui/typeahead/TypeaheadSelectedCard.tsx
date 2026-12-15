@@ -24,6 +24,7 @@ interface TypeaheadSelectedCardProps {
   item: TypeaheadItem;
   variant: 'compact' | 'stacked';
   onRemove?: () => void;
+  action?: ReactNode;
   children?: ReactNode;
   badgeLabel?: ReactNode;
   className?: string;
@@ -35,6 +36,7 @@ export function TypeaheadSelectedCard({
   item,
   variant,
   onRemove,
+  action,
   children,
   badgeLabel,
   className,
@@ -83,8 +85,8 @@ export function TypeaheadSelectedCard({
       </Avatar>
 
       <div className="min-w-0 flex-1">
-        <div className="flex items-start gap-2">
-          <div className="min-w-0 flex-1">
+        <div className={cn('flex items-start gap-2', action && 'flex-wrap sm:flex-nowrap')}>
+          <div className={cn('min-w-0 flex-1', action && 'basis-full sm:basis-0')}>
             <div className="flex flex-wrap items-center gap-2">
               <span className={cn('truncate font-medium', isCompact ? 'text-sm' : 'text-base')}>
                 {item.label}
@@ -101,6 +103,7 @@ export function TypeaheadSelectedCard({
               <p className="text-muted-foreground mt-0.5 truncate text-xs">{item.secondaryLabel}</p>
             ) : null}
           </div>
+          {action ? <div className="relative z-10 ml-auto shrink-0">{action}</div> : null}
           {disabled || !onRemove ? null : (
             <button
               data-action-id="shared.typeahead-selected-card.activate.button"

@@ -1,6 +1,8 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import type { MutableJSONValue } from '@/zero/shared/helpers';
+import { richTextToFormValue } from '@/features/shared/logic/richText';
+import { useState, useEffect, useRef } from 'react';
 import { useTranslation } from '@/features/shared/hooks/use-translation';
 import { useAgendaActions } from '@/zero/agendas/useAgendaActions';
 import { useElectionActions } from '@/zero/elections/useElectionActions';
@@ -11,7 +13,7 @@ import {
   resolveVoteBallotVisibility,
   type BallotVisibility,
 } from '@/zero/shared';
-import { waitForClientApply } from '@/zero/mutate-with-server-check';
+import { serverConfirmed, waitForClientApply } from '@/zero/mutate-with-server-check';
 
 // ─── Types ───────────────────────────────────────────────────────────
 
@@ -47,8 +49,9 @@ interface EditElectionVoteDialogProps {
   onOpenChange: (open: boolean) => void;
   agendaItemId?: string;
   agendaItemType?: string | null;
+  agendaItemLeadUserId?: string | null;
   agendaItemTitle?: string | null;
-  agendaItemDescription?: string | null;
+  agendaItemDescription?: MutableJSONValue;
   agendaItemDuration?: number | null;
   /** Set for election agenda items */
   election?: ElectionSettings | null;
@@ -62,6 +65,7 @@ export function useEditElectionVoteDialogController({
   onOpenChange,
   agendaItemId,
   agendaItemType,
+  agendaItemLeadUserId,
   agendaItemTitle,
   agendaItemDescription,
   agendaItemDuration,
@@ -100,17 +104,25 @@ export function useEditElectionVoteDialogController({
   );
   const [maxVotes, setMaxVotes] = useState(election?.max_votes ?? 1);
   const [title, setTitle] = useState(agendaItemTitle ?? '');
-  const [description, setDescription] = useState(agendaItemDescription ?? '');
+  const [description, setDescription] = useState(richTextToFormValue(agendaItemDescription));
   const [duration, setDuration] = useState(
     typeof agendaItemDuration === 'number' && agendaItemDuration > 0 ? agendaItemDuration : 30
   );
   const [localChoices, setLocalChoices] = useState<VoteChoice[]>(choices);
   const [newChoiceLabel, setNewChoiceLabel] = useState('');
   const [saving, setSaving] = useState(false);
+  const [leadUserDraft, setLeadUserId] = useState<string | null | undefined>(undefined);
+  const leadUserId = leadUserDraft === undefined ? (agendaItemLeadUserId ?? null) : leadUserDraft;
+  const leadSaveAttemptedRef = useRef(false);
+
+  useEffect(() => {
+    leadSaveAttemptedRef.current = false;
+    setLeadUserId(undefined);
+  }, [open, agendaItemId]);
 
   // Sync state when dialog opens or entity changes
   useEffect(() => {
-    if (!open) {
+    if (!open || leadSaveAttemptedRef.current) {
       return;
     }
 
@@ -133,7 +145,7 @@ export function useEditElectionVoteDialogController({
     }
 
     setTitle(agendaItemTitle ?? '');
-    setDescription(agendaItemDescription ?? '');
+    setDescription(richTextToFormValue(agendaItemDescription));
     setDuration(
       typeof agendaItemDuration === 'number' && agendaItemDuration > 0 ? agendaItemDuration : 30
     );
@@ -141,6 +153,7 @@ export function useEditElectionVoteDialogController({
     setNewChoiceLabel('');
   }, [
     open,
+    agendaItemId,
     entity,
     isElection,
     election,
@@ -178,14 +191,17 @@ export function useEditElectionVoteDialogController({
       const normalizedDuration = Number.isFinite(duration) ? Math.max(1, duration) : 30;
 
       if (agendaItemId) {
-        await waitForClientApply(
-          agendaActions.updateAgendaItem({
-            id: agendaItemId,
-            title: normalizedTitle,
-            description: normalizedDescription,
-            duration: normalizedDuration,
-          })
-        );
+        const hasLeadUserEdit = leadUserDraft !== undefined;
+        if (hasLeadUserEdit) leadSaveAttemptedRef.current = true;
+        const result = agendaActions.updateAgendaItem({
+          id: agendaItemId,
+          title: normalizedTitle,
+          description: normalizedDescription,
+          duration: normalizedDuration,
+          ...(hasLeadUserEdit ? { lead_user_id: leadUserDraft } : {}),
+        });
+        await waitForClientApply(result);
+        if (hasLeadUserEdit) await serverConfirmed(result);
       }
 
       if (isElection && election) {
@@ -251,6 +267,7 @@ export function useEditElectionVoteDialogController({
     open,
     onOpenChange,
     agendaItemId,
+    agendaItemType,
     agendaItemTitle,
     agendaItemDescription,
     agendaItemDuration,
@@ -282,6 +299,8 @@ export function useEditElectionVoteDialogController({
     setDescription,
     duration,
     setDuration,
+    leadUserId,
+    setLeadUserId,
     localChoices,
     setLocalChoices,
     newChoiceLabel,

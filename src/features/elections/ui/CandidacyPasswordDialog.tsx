@@ -1,5 +1,6 @@
 'use client';
 
+import { RichTextPreview } from '@/features/shared/ui/rich-text/RichTextPreview';
 import {
   Dialog,
   DialogDescription,
@@ -22,7 +23,7 @@ export interface CandidacyPasswordDialogProps {
   open: boolean;
   mode: CandidacyPasswordDialogMode;
   electionTitle?: string | null;
-  electionDescription?: string | null;
+  electionDescription?: unknown;
   roleTitle?: string | null;
   candidatesCount?: number | null;
   majorityType?: string | null;
@@ -101,7 +102,10 @@ export function CandidacyPasswordDialog({
                 <div className="space-y-1">
                   {electionTitle ? <p className="font-medium">{electionTitle}</p> : null}
                   {electionDescription ? (
-                    <p className="text-muted-foreground text-sm">{electionDescription}</p>
+                    <RichTextPreview
+                      className="text-muted-foreground"
+                      content={electionDescription}
+                    />
                   ) : null}
                 </div>
 

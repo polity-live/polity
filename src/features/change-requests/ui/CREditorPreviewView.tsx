@@ -18,6 +18,8 @@ export interface CREditorPreviewViewProps {
   userId: any;
   userRecord?: any;
   agendaItemId: any;
+  processBranchId?: string | null;
+  triggerLabel?: string;
   editor: any;
   isInteractive: any;
   isOpen: any;
@@ -31,6 +33,8 @@ export function CREditorPreviewView({
   userId,
   userRecord,
   agendaItemId,
+  processBranchId,
+  triggerLabel,
   editor,
   isInteractive,
   isOpen,
@@ -49,7 +53,7 @@ export function CREditorPreviewView({
             className="gap-1"
           >
             {isOpen ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
-            {translateText('generated.inline.0288_document_preview_88c64603')}
+            {triggerLabel ?? translateText('generated.inline.0288_document_preview_88c64603')}
           </Button>
         </CollapsibleTrigger>
         {toolbarEnd ? (
@@ -64,6 +68,7 @@ export function CREditorPreviewView({
               userId={userId}
               userRecord={userRecord}
               agendaItemId={agendaItemId}
+              processBranchId={processBranchId}
               editingMode={editingMode}
             />
           </div>

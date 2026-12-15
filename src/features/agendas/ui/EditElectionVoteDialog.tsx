@@ -1,5 +1,6 @@
 'use client';
 
+import type { MutableJSONValue } from '@/zero/shared/helpers';
 // ─── Types ───────────────────────────────────────────────────────────
 
 interface ElectionSettings {
@@ -32,8 +33,9 @@ interface EditElectionVoteDialogProps {
   onOpenChange: (open: boolean) => void;
   agendaItemId?: string;
   agendaItemType?: string | null;
+  agendaItemLeadUserId?: string | null;
   agendaItemTitle?: string | null;
-  agendaItemDescription?: string | null;
+  agendaItemDescription?: MutableJSONValue;
   agendaItemDuration?: number | null;
   /** Set for election agenda items */
   election?: ElectionSettings | null;
@@ -50,6 +52,7 @@ export function EditElectionVoteDialog({
   onOpenChange,
   agendaItemId,
   agendaItemType,
+  agendaItemLeadUserId,
   agendaItemTitle,
   agendaItemDescription,
   agendaItemDuration,
@@ -62,6 +65,7 @@ export function EditElectionVoteDialog({
     onOpenChange,
     agendaItemId,
     agendaItemType,
+    agendaItemLeadUserId,
     agendaItemTitle,
     agendaItemDescription,
     agendaItemDuration,

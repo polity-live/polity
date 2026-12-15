@@ -49,6 +49,8 @@ interface TypeaheadSearchBaseProps {
 export interface TypeaheadSingleProps extends TypeaheadSearchBaseProps {
   multiple?: false;
   value?: string;
+  /** Display data for the current selection, independent of the search results. */
+  selectedItem?: TypeaheadItem;
   onChange: (item: TypeaheadItem | null) => void;
   values?: never;
   onValuesChange?: never;
@@ -59,6 +61,7 @@ export interface TypeaheadMultiProps extends TypeaheadSearchBaseProps {
   values: readonly string[];
   onValuesChange: (nextIds: string[]) => void;
   value?: never;
+  selectedItem?: never;
   onChange?: never;
 }
 
@@ -221,7 +224,8 @@ export function TypeaheadSearchBaseContainer(props: TypeaheadSearchBaseComponent
     );
     return TYPEAHEAD_ENTITY_ORDER.flatMap(type => groups[type] ?? []);
   }, [filteredResults, showAllResults]);
-  const selectedItem = multiple ? null : singleValue ? (selectedItems[0] ?? null) : null;
+  const suppliedSelection = props.selectedItem?.id === singleValue ? props.selectedItem : undefined;
+  const selectedItem = multiple ? null : (suppliedSelection ?? selectedItems[0] ?? null);
 
   useEffect(() => {
     setSelectedIndex(currentIndex =>

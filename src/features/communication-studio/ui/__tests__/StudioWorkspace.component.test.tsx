@@ -339,7 +339,7 @@ describe('Studio toolbar workflows', () => {
   it('renders one icon toolbar and a separate compact project status row', async () => {
     ydoc.pages[0].name = 'Different page name';
     await show();
-    expect(screen.getAllByRole('toolbar')).toHaveLength(1);
+    expect(screen.getAllByRole('toolbar')).toHaveLength(2);
     const toolbar = screen.getByRole('toolbar', { name: 'tools' });
     for (const name of [
       'selection',
@@ -351,7 +351,6 @@ describe('Studio toolbar workflows', () => {
       'upload',
       'Undo',
       'redo',
-      'guides',
     ]) {
       const control = within(toolbar).getByRole('button', { name });
       expect(control.querySelector('svg')).toBeTruthy();
@@ -364,6 +363,16 @@ describe('Studio toolbar workflows', () => {
     expect(screen.queryByPlaceholderText('Find text')).toBeNull();
     expect(within(toolbar).queryByRole('button', { name: 'more' })).toBeNull();
     expect(within(toolbar).queryByRole('button', { name: 'captions' })).toBeNull();
+  });
+  it('places canvas navigation and output actions in the bottom toolbar', async () => {
+    await show();
+    const top = within(screen.getByRole('toolbar', { name: 'tools' }));
+    const bottom = within(screen.getByRole('toolbar', { name: 'bottomTools' }));
+    for (const name of ['layers', 'theme', 'elements', 'preview', 'guides', 'exports']) {
+      expect(bottom.getByRole('button', { name }).querySelector('svg')).toBeTruthy();
+      expect(top.queryByRole('button', { name })).toBeNull();
+    }
+    expect(bottom.getAllByRole('button')).toHaveLength(6);
   });
   it('dispatches canvas tools and zoom through the typed canvas handle', async () => {
     await show();

@@ -89,6 +89,17 @@ export const event = table('event')
   })
   .primaryKey('id');
 
+export const eventCohostGroup = table('event_cohost_group')
+  .columns({
+    id: string(),
+    event_id: string(),
+    group_id: string(),
+    inviting_group_id: string(),
+    status: string<'pending' | 'accepted'>(),
+    created_at: number(),
+  })
+  .primaryKey('id');
+
 export const eventActivity = table('event_activity')
   .columns({
     id: string(),

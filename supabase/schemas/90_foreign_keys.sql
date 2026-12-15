@@ -96,6 +96,9 @@ ALTER TABLE ONLY public.agenda_item_change_request
 ALTER TABLE ONLY public.agenda_item
     ADD CONSTRAINT agenda_item_creator_id_fkey FOREIGN KEY (creator_id) REFERENCES public."user"(id) ON DELETE CASCADE;
 
+ALTER TABLE ONLY public.agenda_item
+    ADD CONSTRAINT agenda_item_lead_user_id_fkey FOREIGN KEY (lead_user_id) REFERENCES public."user"(id) ON DELETE SET NULL;
+
 ALTER TABLE ONLY public.ai_change_set
     ADD CONSTRAINT ai_change_set_actor_id_fkey FOREIGN KEY (actor_id) REFERENCES public."user"(id) ON DELETE CASCADE;
 
@@ -536,6 +539,15 @@ ALTER TABLE ONLY public.event_activity
 
 ALTER TABLE ONLY public.event_activity
     ADD CONSTRAINT event_activity_subject_user_id_fkey FOREIGN KEY (subject_user_id) REFERENCES public."user"(id) ON DELETE SET NULL;
+
+ALTER TABLE ONLY public.event_cohost_group
+    ADD CONSTRAINT event_cohost_group_event_id_fkey FOREIGN KEY (event_id) REFERENCES public.event(id) ON DELETE CASCADE;
+
+ALTER TABLE ONLY public.event_cohost_group
+    ADD CONSTRAINT event_cohost_group_group_id_fkey FOREIGN KEY (group_id) REFERENCES public."group"(id) ON DELETE CASCADE;
+
+ALTER TABLE ONLY public.event_cohost_group
+    ADD CONSTRAINT event_cohost_group_inviting_group_id_fkey FOREIGN KEY (inviting_group_id) REFERENCES public."group"(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY public.event_assembly_scope
     ADD CONSTRAINT event_assembly_scope_event_id_fkey FOREIGN KEY (event_id) REFERENCES public.event(id) ON DELETE CASCADE;
@@ -1312,7 +1324,13 @@ ALTER TABLE ONLY public.todo_assignment
     ADD CONSTRAINT todo_assignment_user_id_fkey FOREIGN KEY (user_id) REFERENCES public."user"(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY public.todo
+    ADD CONSTRAINT todo_amendment_id_fkey FOREIGN KEY (amendment_id) REFERENCES public.amendment(id) ON DELETE SET NULL;
+
+ALTER TABLE ONLY public.todo
     ADD CONSTRAINT todo_creator_id_fkey FOREIGN KEY (creator_id) REFERENCES public."user"(id) ON DELETE CASCADE;
+
+ALTER TABLE ONLY public.todo
+    ADD CONSTRAINT todo_event_id_fkey FOREIGN KEY (event_id) REFERENCES public.event(id) ON DELETE SET NULL;
 
 ALTER TABLE ONLY public.todo
     ADD CONSTRAINT todo_tutorial_run_id_fkey FOREIGN KEY (tutorial_run_id) REFERENCES public.app_tutorial_run(id) ON DELETE CASCADE;
@@ -1358,3 +1376,6 @@ ALTER TABLE ONLY public.voter
 
 ALTER TABLE ONLY public.voting_password
     ADD CONSTRAINT voting_password_user_id_fkey FOREIGN KEY (user_id) REFERENCES public."user"(id) ON DELETE CASCADE;
+
+ALTER TABLE ONLY public.election
+    ADD CONSTRAINT election_winner_candidate_id_fkey FOREIGN KEY (winner_candidate_id) REFERENCES public.election_candidate(id) ON DELETE SET NULL;

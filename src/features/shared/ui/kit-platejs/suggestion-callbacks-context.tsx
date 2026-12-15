@@ -15,6 +15,10 @@ export interface SuggestionCallbacks {
 
 const SuggestionCallbacksContext = React.createContext<SuggestionCallbacks>({});
 
+export const SuggestionActionsContext = React.createContext<
+  ((suggestion: ResolvedSuggestion) => React.ReactNode) | undefined
+>(undefined);
+
 export function SuggestionCallbacksProvider({
   children,
   callbacks,

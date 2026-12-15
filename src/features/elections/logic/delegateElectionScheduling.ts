@@ -14,7 +14,7 @@ function delegateAssemblyFallback() {
 interface DelegateElectionRoleLike {
   elections?:
     | readonly {
-        description?: string | null;
+        description?: import('@/zero/shared/helpers').MutableJSONValue;
       }[]
     | null;
 }

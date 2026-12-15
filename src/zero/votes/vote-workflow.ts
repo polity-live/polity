@@ -1,3 +1,5 @@
+export const STANDARD_AGENDA_VOTE_CHOICES = ['Yes', 'No', 'Abstain'] as const;
+
 export const VOTE_PHASE = {
   pending: 'pending',
   internal: 'internal',

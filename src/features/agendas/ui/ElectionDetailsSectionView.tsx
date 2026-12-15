@@ -1,3 +1,5 @@
+import { RichTextPreview } from '@/features/shared/ui/rich-text/RichTextPreview';
+import { richTextToPlainText } from '@/features/shared/logic/richText';
 import { Link } from '@tanstack/react-router';
 import { useId } from 'react';
 import {
@@ -23,7 +25,7 @@ interface ElectionDetailsSectionViewProps {
     role?: {
       id: string;
       title?: string | null;
-      description?: string | null;
+      description?: unknown;
       term?: string | null;
       group_id?: string | null;
       group?: { id: string; name?: string | null } | null;
@@ -85,10 +87,10 @@ export function ElectionDetailsSectionView({
                 </div>
               )}
 
-              {role?.description && (
+              {richTextToPlainText(role?.description) && (
                 <div>
                   <p className="text-muted-foreground text-xs font-medium">{labels.description}</p>
-                  <p className="text-sm whitespace-pre-wrap">{role.description}</p>
+                  <RichTextPreview className="whitespace-pre-wrap" content={role?.description} />
                 </div>
               )}
 

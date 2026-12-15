@@ -1,5 +1,6 @@
 'use client';
 
+import { richTextToPlainText } from '@/features/shared/logic/richText';
 import { FavoriteButton } from '@/features/shared/ui/navigation/FavoriteButton';
 
 import { BadgeControl, VisibilityBadge } from '@/features/shared/ui/status';
@@ -24,6 +25,7 @@ import {
 import { getEntityGradientClasses, getMotionPreset } from '@/features/shared/theme';
 import { HashtagDisplay } from '@/features/shared/ui/hashtags';
 import { extractHashtags } from '@/zero/common/hashtagHelpers';
+import type { EventWikiRow } from '@/zero/events/queries';
 import {
   ActionBar,
   ResponsiveActionLabel,
@@ -154,6 +156,10 @@ export function EventWikiContentView({
   toggleSubscribe,
   user,
 }: EventWikiContentViewProps) {
+  const cohostGroups =
+    (event as EventWikiRow).cohost_groups?.flatMap(cohost =>
+      cohost.group ? [cohost.group] : []
+    ) ?? [];
   const noVotingPasswordSettingsHref = user?.id
     ? `/user/${user.id}/settings?tab=passwords`
     : undefined;
@@ -271,7 +277,11 @@ export function EventWikiContentView({
             </p>
             {event.group && (
               <p className="text-muted-foreground text-xs">
-                {t('components.labels.partOf')}{' '}
+                {t(
+                  cohostGroups.length
+                    ? 'features.events.cohosts.primaryGroup'
+                    : 'components.labels.partOf'
+                )}{' '}
                 <Link
                   to="/group/$id"
                   params={{ id: event.group.id }}
@@ -279,6 +289,23 @@ export function EventWikiContentView({
                 >
                   {event.group.name}
                 </Link>
+              </p>
+            )}
+            {cohostGroups.length > 0 && (
+              <p className="text-muted-foreground text-xs">
+                {t('features.events.cohosts.title')}{' '}
+                {cohostGroups.map((group, index) => (
+                  <span key={group.id}>
+                    {index > 0 && ', '}
+                    <Link
+                      to="/group/$id"
+                      params={{ id: group.id }}
+                      className="hover:text-foreground hover:underline"
+                    >
+                      {group.name}
+                    </Link>
+                  </span>
+                ))}
               </p>
             )}
           </div>
@@ -562,17 +589,19 @@ export function EventWikiContentView({
                           </BadgeControl>
                         )}
                       </CardTitle>
-                      {election.description && (
-                        <CardDescription>{election.description}</CardDescription>
+                      {richTextToPlainText(election.description) && (
+                        <CardDescription>
+                          {richTextToPlainText(election.description)}
+                        </CardDescription>
                       )}
                     </CardHeader>
                     <CardContent>
                       {election.role && (
                         <div className="bg-background/50 rounded-md border p-3">
                           <div className="text-sm font-medium">{election.role.title}</div>
-                          {election.role.description && (
+                          {richTextToPlainText(election.role.description) && (
                             <div className="text-muted-foreground mt-1 text-xs">
-                              {election.role.description}
+                              {richTextToPlainText(election.role.description)}
                             </div>
                           )}
                         </div>

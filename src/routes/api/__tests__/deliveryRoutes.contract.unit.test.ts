@@ -18,6 +18,7 @@ const mocks = vi.hoisted(() => {
     SubscriptionConflictError,
     authorizeDelivery: vi.fn(),
     cleanupTutorial: vi.fn(),
+    enqueueTodoReminders: vi.fn(),
     executeDelivery: vi.fn(),
     getSession: vi.fn(),
     getSubscription: vi.fn(),
@@ -51,6 +52,9 @@ vi.mock('@/server/push-delivery-service', () => ({
   getPushTestStatus: mocks.getTestStatus,
   processPushTest: mocks.processTest,
   schedulePushTest: mocks.scheduleTest,
+}));
+vi.mock('@/server/todo-reminders', () => ({
+  enqueueDueTodoReminders: mocks.enqueueTodoReminders,
 }));
 vi.mock('@/server/newsletter-routes', () => ({
   handleNewsletterSyncRequest: mocks.handleNewsletter,
@@ -116,6 +120,7 @@ beforeEach(() => {
   mocks.registerSubscription.mockResolvedValue({ id: 'subscription-1' });
   mocks.unregisterSubscription.mockResolvedValue(undefined);
   mocks.executeDelivery.mockResolvedValue({ delivered: 2 });
+  mocks.enqueueTodoReminders.mockResolvedValue(3);
   mocks.scheduleTest.mockResolvedValue({ jobId: 'job-1' });
   mocks.getTestStatus.mockResolvedValue({ status: 'sent' });
   mocks.processTest.mockResolvedValue({ status: 'sent' });
@@ -191,6 +196,16 @@ describe('push delivery and test routes', () => {
     const response = await pushProcess({ request: incoming });
     expect(response.status).toBe(200);
     expect(mocks.authorizeDelivery).toHaveBeenCalledWith(incoming);
+    expect(mocks.enqueueTodoReminders).not.toHaveBeenCalled();
+  });
+
+  it('queues reminders on the authenticated scheduler tick even when no push is sent', async () => {
+    mocks.executeDelivery.mockResolvedValueOnce({ delivered: 0 });
+    const incoming = request('POST', { source: 'scheduler' });
+    const response = await pushProcess({ request: incoming });
+    expect(mocks.authorizeDelivery).toHaveBeenCalledWith(incoming);
+    expect(mocks.enqueueTodoReminders).toHaveBeenCalledOnce();
+    expect(await response.json()).toEqual({ delivered: 0, todoReminders: 3 });
   });
 
   it.each([

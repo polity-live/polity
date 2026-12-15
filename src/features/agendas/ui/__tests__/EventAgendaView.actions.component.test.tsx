@@ -1,8 +1,10 @@
 /* @vitest-environment jsdom */
 
-import { cleanup, createEvent, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, createEvent, fireEvent, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { encodeAppError } from '@/features/shared/errors';
 import type { EventAgendaViewProps } from '../EventAgendaView';
 import { EventAgendaView } from '../EventAgendaView';
 
@@ -22,6 +24,8 @@ const mocks = vi.hoisted(() => ({
   editDialog: vi.fn(),
   card: vi.fn(),
 }));
+
+HTMLElement.prototype.scrollIntoView ??= vi.fn();
 
 vi.mock('@tanstack/react-router', () => ({
   Link: ({ children, to, search, ...props }: any) => {
@@ -209,6 +213,8 @@ function makeProps(overrides: Record<string, unknown> = {}) {
     eventLoading: false,
     agendaItems: [],
     isLoading: false,
+    can: vi.fn(() => false),
+    appendAgendaBatch: vi.fn(),
     agendaNav: {
       hasPreviousItem: false,
       hasNextItem: false,
@@ -393,13 +399,200 @@ describe('EventAgendaView actions', () => {
       'agendas.event-agenda.calendar.back'
     );
 
-    rerender(<EventAgendaView {...makeProps()} />);
+    rerender(
+      <EventAgendaView
+        {...makeProps({ canManageAgenda: false, can: (action: string) => action === 'create' })}
+      />
+    );
     const createLink = screen.getByRole('link', {
       name: 'features.events.agenda.createFirstItem',
     });
     expect(createLink.getAttribute('data-action-id')).toBe(
       'agendas.event-agenda.item.create-first'
     );
+  });
+
+  it('opens the quick add editor after the agenda, supports keyboard input, and discards on cancel', async () => {
+    const user = userEvent.setup();
+    const existing = {
+      id: 'item-1',
+      title: 'Budget',
+      type: 'discussion',
+      status: 'pending',
+      duration: 30,
+      order_index: 1,
+    };
+    const appendAgendaBatch = vi.fn();
+    render(
+      <EventAgendaView
+        {...makeProps({
+          agendaItems: [existing],
+          filteredAgendaItems: [existing],
+          confirmedAgendaItems: [existing],
+          appendAgendaBatch,
+        })}
+      />
+    );
+
+    const open = screen.getByRole('button', { name: 'New' });
+    expect(
+      screen.getByRole('article').compareDocumentPosition(open) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    open.focus();
+    await user.keyboard('{Enter}');
+
+    const getTitle = () =>
+      within(screen.getByRole('table')).getByRole('textbox', { name: 'Title' });
+    expect(document.activeElement).toBe(getTitle());
+    await user.keyboard('Draft');
+    const cancel = screen.getByRole('button', { name: 'Cancel' });
+    cancel.focus();
+    await user.keyboard('{Enter}');
+    expect(screen.queryByRole('table')).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'New' }));
+    expect(appendAgendaBatch).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', { name: 'New' }));
+    expect(getTitle().getAttribute('value')).toBe('');
+  });
+
+  it('shows quick add for agenda managers on empty and filtered agendas and hides it when unavailable', () => {
+    const props = makeProps();
+    const { rerender } = render(<EventAgendaView {...props} />);
+    expect(screen.getByText('features.events.agenda.noItems')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'New' })).toBeTruthy();
+    expect(
+      screen.queryByRole('link', { name: 'features.events.agenda.createFirstItem' })
+    ).toBeNull();
+
+    rerender(
+      <EventAgendaView {...props} agendaItems={[{ id: 'hidden-item' }]} searchQuery="no match" />
+    );
+    expect(screen.getByText('components.empty.noResults')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'New' })).toBeTruthy();
+
+    rerender(<EventAgendaView {...props} canManageAgenda={false} />);
+    expect(screen.queryByRole('button', { name: 'New' })).toBeNull();
+    expect(
+      screen.queryByRole('link', { name: 'features.events.agenda.createFirstItem' })
+    ).toBeNull();
+
+    rerender(<EventAgendaView {...props} event={{ ...props.event, status: 'cancelled' }} />);
+    expect(screen.queryByRole('button', { name: 'New' })).toBeNull();
+  });
+
+  it('requires valid draft rows and saves a single point with the active event id', async () => {
+    const eventId = crypto.randomUUID();
+    const appendAgendaBatch = vi.fn(() => ({ server: Promise.resolve({ type: 'success' }) }));
+    render(<EventAgendaView {...makeProps({ eventId, appendAgendaBatch })} />);
+    fireEvent.click(screen.getByRole('button', { name: 'New' }));
+
+    const editor = within(screen.getByRole('table'));
+    const title = editor.getByRole('textbox', { name: 'Title' });
+    const duration = editor.getByRole('spinbutton', { name: 'Duration (min)' });
+    const save = screen.getByRole<HTMLButtonElement>('button', { name: 'Save' });
+    expect(save.disabled).toBe(true);
+    fireEvent.change(title, { target: { value: '  Opening  ' } });
+    fireEvent.change(duration, { target: { value: '1.5' } });
+    expect(save.disabled).toBe(true);
+    fireEvent.click(save);
+    expect(appendAgendaBatch).not.toHaveBeenCalled();
+
+    fireEvent.change(duration, { target: { value: '10' } });
+    fireEvent.click(save);
+    expect(appendAgendaBatch).toHaveBeenCalledExactlyOnceWith({
+      event_id: eventId,
+      items: [expect.objectContaining({ title: 'Opening', duration: 10, type: 'discussion' })],
+    });
+    const open = await screen.findByRole('button', { name: 'New' });
+    expect(document.activeElement).toBe(open);
+  });
+
+  it('retains the ordered batch after server rejection and retries with the same item ids', async () => {
+    const eventId = crypto.randomUUID();
+    let rejectFirstSave!: () => void;
+    const first = new Promise(resolve => {
+      rejectFirstSave = () =>
+        resolve({
+          type: 'error',
+          error: { type: 'app', message: encodeAppError('permission_denied') },
+        });
+    });
+    const appendAgendaBatch = vi
+      .fn()
+      .mockReturnValueOnce({ server: first })
+      .mockReturnValueOnce({ server: Promise.resolve({ type: 'success' }) });
+    const start = Date.UTC(2026, 11, 15, 11);
+    render(
+      <EventAgendaView
+        {...makeProps({
+          eventId,
+          event: { id: eventId, title: 'Assembly', start_date: start, end_date: start + 3_600_000 },
+          agendaItems: [{ id: 'hidden-item', duration: 30, order_index: 1 }],
+          searchQuery: 'no match',
+          appendAgendaBatch,
+        })}
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'New' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Add row' }));
+    const editor = within(screen.getByRole('table'));
+    const [opening, closing] = editor.getAllByRole('textbox', { name: 'Title' });
+    fireEvent.change(opening, { target: { value: 'Opening' } });
+    fireEvent.change(closing, { target: { value: 'Closing' } });
+    fireEvent.click(editor.getByRole('button', { name: 'Move row 2 up' }));
+    expect(screen.getByText(/The event is expected to end at/)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: /Saving/ }).disabled).toBe(true);
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Cancel' }).disabled).toBe(true);
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Add row' }).disabled).toBe(true);
+    expect(editor.getAllByRole<HTMLInputElement>('textbox').every(input => input.disabled)).toBe(
+      true
+    );
+    expect(appendAgendaBatch).toHaveBeenCalledExactlyOnceWith({
+      event_id: eventId,
+      items: [
+        expect.objectContaining({ title: 'Closing', duration: 30 }),
+        expect.objectContaining({ title: 'Opening', duration: 30 }),
+      ],
+    });
+
+    rejectFirstSave();
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      'You do not have permission to perform this action.'
+    );
+    expect(editor.getAllByRole<HTMLInputElement>('textbox').map(input => input.value)).toEqual([
+      'Closing',
+      'Opening',
+    ]);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(appendAgendaBatch.mock.calls[1]).toEqual(appendAgendaBatch.mock.calls[0]);
+    await screen.findByRole('button', { name: 'New' });
+    expect(screen.getByDisplayValue('no match')).toBeTruthy();
+  });
+
+  it('enables vote and election types only for vote managers', async () => {
+    const user = userEvent.setup();
+    const props = makeProps({ canManageVotes: false });
+    const { rerender } = render(<EventAgendaView {...props} />);
+    await user.click(screen.getByRole('button', { name: 'New' }));
+    const getType = () => within(screen.getByRole('table')).getByRole('combobox', { name: 'Type' });
+    getType().focus();
+    await user.keyboard('{Enter}');
+    for (const name of ['Vote', 'Election']) {
+      expect(screen.getByRole('option', { name }).getAttribute('aria-disabled')).toBe('true');
+    }
+    await user.keyboard('{Escape}');
+
+    rerender(<EventAgendaView {...props} canManageVotes />);
+    getType().focus();
+    await user.keyboard('{Enter}');
+    for (const name of ['Vote', 'Election']) {
+      expect(screen.getByRole('option', { name }).hasAttribute('aria-disabled')).toBe(false);
+    }
   });
 
   it('dispatches live, statistics, stream, and filter controls through stable actions', () => {
@@ -863,7 +1056,8 @@ describe('EventAgendaView actions', () => {
       completed_at: now - 1_000,
       order_index: null,
       duration: 0,
-      creator: { first_name: 'Ada', last_name: 'Lovelace', email: 'fallback@test' },
+      creator: { handle: 'creator', avatar: '/creator.png' },
+      lead_user: { first_name: 'Ada', last_name: 'Lovelace', avatar: '/lead.png' },
     };
     const ongoing = {
       id: 'ongoing',
@@ -876,7 +1070,9 @@ describe('EventAgendaView actions', () => {
       duration: 10,
       amendment_id: 'amendment-1',
       amendment: { id: 'amendment-1' },
-      creator: { first_name: '', last_name: '', email: 'creator@test' },
+      lead_user_id: 'hidden-lead',
+      lead_user: undefined,
+      creator: { first_name: 'Grace', handle: 'creator', avatar: '/creator.png' },
     };
     const future = {
       id: 'future',
@@ -929,12 +1125,17 @@ describe('EventAgendaView actions', () => {
     );
 
     expect(document.body.textContent).toContain('Election of the District Chair');
-    expect(mocks.card.mock.calls.find(call => call[0].id === 'completed')?.[0].creatorName).toBe(
-      'Ada Lovelace'
-    );
-    expect(mocks.card.mock.calls.find(call => call[0].id === 'ongoing')?.[0].creatorName).toBe(
-      'creator@test'
-    );
+    expect(mocks.card.mock.calls.find(call => call[0].id === 'completed')?.[0].person).toEqual({
+      name: 'Ada Lovelace',
+      avatar: '/lead.png',
+      roleKey: 'features.events.agenda.leadRoleModerator',
+    });
+    expect(mocks.card.mock.calls.find(call => call[0].id === 'ongoing')?.[0].person).toEqual({
+      name: '@creator',
+      avatar: '/creator.png',
+      roleKey: undefined,
+    });
+    expect(mocks.card.mock.calls.find(call => call[0].id === 'plain')?.[0].person).toBeUndefined();
     expect(document.body.textContent).toContain('features.events.agenda.election');
     expect(document.body.textContent).toContain('features.events.agenda.amendment');
 

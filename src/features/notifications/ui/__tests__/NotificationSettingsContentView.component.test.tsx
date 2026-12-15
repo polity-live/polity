@@ -1,6 +1,7 @@
 /* @vitest-environment jsdom */
 
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import type { ComponentProps, ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -83,6 +84,8 @@ vi.mock('@/features/shared/ui/feedback', () => ({
 const SETTING_KEYS = {
   deliverySettings: ['inAppNotifications', 'emailNotifications'],
   groupNotifications: [
+    'newTodos',
+    'cohostInvitations',
     'tasksAssigned',
     'paymentNotifications',
     'newEvents',
@@ -98,6 +101,9 @@ const SETTING_KEYS = {
     'membershipInvitations',
   ],
   eventNotifications: [
+    'newTodos',
+    'agendaAssignments',
+    'publishedProtocols',
     'agendaItems',
     'elections',
     'votes',
@@ -114,6 +120,7 @@ const SETTING_KEYS = {
     'meetingBookings',
   ],
   amendmentNotifications: [
+    'newTodos',
     'changeRequests',
     'changeRequestDecisions',
     'newCollaborators',
@@ -149,6 +156,7 @@ const SETTING_KEYS = {
     'overdueAlerts',
   ],
   socialNotifications: [
+    'conversationInvitations',
     'newFollowers',
     'mentions',
     'directMessages',
@@ -215,6 +223,41 @@ afterEach(() => {
 });
 
 describe('NotificationSettingsContentView', () => {
+  it('updates each new notification preference and disables its switch while saving', async () => {
+    const user = userEvent.setup({ document: window.document });
+    const props = createProps();
+    const { container, rerender } = render(<NotificationSettingsContentView {...props} />);
+    const controls = [
+      ['groupNotifications', 'newTodos'],
+      ['groupNotifications', 'cohostInvitations'],
+      ['eventNotifications', 'newTodos'],
+      ['eventNotifications', 'agendaAssignments'],
+      ['eventNotifications', 'publishedProtocols'],
+      ['amendmentNotifications', 'newTodos'],
+      ['socialNotifications', 'conversationInvitations'],
+    ] as const;
+    for (const [category, key] of controls) {
+      const control = container.querySelector<HTMLButtonElement>(
+        `[data-action-id="notifications.settings.toggle.${slug(category)}-${slug(key)}"]`
+      )!;
+      expect(control.getAttribute('aria-checked')).toBe('false');
+      control.focus();
+      expect(document.activeElement).toBe(control);
+      await user.keyboard(' ');
+      expect(props[UPDATER_BY_CATEGORY[category]]).toHaveBeenLastCalledWith({ [key]: true });
+      props.settings[category][key] = true;
+    }
+
+    rerender(<NotificationSettingsContentView {...props} isUpdating />);
+    for (const [category, key] of controls) {
+      const control = container.querySelector<HTMLButtonElement>(
+        `[data-action-id="notifications.settings.toggle.${slug(category)}-${slug(key)}"]`
+      )!;
+      expect(control.getAttribute('aria-checked')).toBe('true');
+      expect(control.disabled).toBe(true);
+    }
+  });
+
   it('dispatches every notification preference through stable settings actions', () => {
     const props = createProps();
     const { container } = render(<NotificationSettingsContentView {...props} />);
@@ -271,7 +314,7 @@ describe('NotificationSettingsContentView', () => {
     expect(container.querySelector('.lucide-loader-circle')).toBeTruthy();
   });
 
-  it('requests browser permission only when in-app notifications are enabled from default', () => {
+  it('updates in-app delivery independently of browser permission', () => {
     const requestPermission = vi.fn();
     Object.defineProperty(window, 'Notification', {
       configurable: true,
@@ -283,7 +326,7 @@ describe('NotificationSettingsContentView', () => {
       container.querySelector('[data-action-id="notifications.settings.toggle.delivery-in-app"]')!
     );
     expect(props.updateDeliverySettings).toHaveBeenLastCalledWith({ inAppNotifications: true });
-    expect(requestPermission).toHaveBeenCalledOnce();
+    expect(requestPermission).not.toHaveBeenCalled();
 
     mocks.settingChanges.get('notifications.settings.toggle.delivery-email')?.(true);
     expect(props.updateDeliverySettings).toHaveBeenLastCalledWith({ emailNotifications: true });
@@ -296,7 +339,7 @@ describe('NotificationSettingsContentView', () => {
     fireEvent.click(
       container.querySelector('[data-action-id="notifications.settings.toggle.delivery-in-app"]')!
     );
-    expect(requestPermission).toHaveBeenCalledOnce();
+    expect(requestPermission).not.toHaveBeenCalled();
 
     const enabled = createProps();
     enabled.settings.deliverySettings.inAppNotifications = true;
@@ -305,6 +348,6 @@ describe('NotificationSettingsContentView', () => {
       container.querySelector('[data-action-id="notifications.settings.toggle.delivery-in-app"]')!
     );
     expect(enabled.updateDeliverySettings).toHaveBeenLastCalledWith({ inAppNotifications: false });
-    expect(requestPermission).toHaveBeenCalledOnce();
+    expect(requestPermission).not.toHaveBeenCalled();
   });
 });

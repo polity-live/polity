@@ -2,8 +2,13 @@ import { defineMutator } from '@rocicorp/zero';
 import { sqlTransaction } from '@/server/transaction';
 import { validateStudioStatementRefs } from '@/server/studio/service';
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
+import { parseMentions } from '@/features/shared/logic/mentionHelpers';
+import { afterCommit } from '@/server/after-commit';
 import { mutators } from '../mutators';
+import { applyStatementQueryAccess } from '../rbac/query-access';
 import { zql } from '../schema';
+import { userName } from '../server-helpers';
+import { fireNotification } from '../server-notify';
 import { syncEntityHashtagsForCreate } from '../common/server-hashtags';
 import {
   createStatementFullMutatorSchema,
@@ -15,6 +20,55 @@ import { STATEMENT_STORY_DURATION_MS, cleanStatementString, getStatementHeadline
 type StatementMutatorInput = Parameters<typeof mutators.statements.create.fn>[0];
 type StatementTx = StatementMutatorInput['tx'];
 type StatementCtx = StatementMutatorInput['ctx'];
+interface StatementCopy {
+  title?: string | null;
+  text?: string | null;
+}
+
+function getMentionHandles(copy: StatementCopy) {
+  return new Set(
+    [copy.title, copy.text].flatMap(value =>
+      parseMentions(value ?? '').map(mention => mention.value)
+    )
+  );
+}
+
+async function notifyNewMentions(
+  tx: StatementTx,
+  ctx: StatementCtx,
+  statementId: string,
+  copy: StatementCopy,
+  previous: StatementCopy = {}
+) {
+  const previousHandles = getMentionHandles(previous);
+  const added = [...getMentionHandles(copy)].filter(handle => !previousHandles.has(handle));
+  if (!added.length) return;
+
+  const users = await tx.run(zql.user.where('handle', 'IN', added).where('id', '!=', ctx.userID));
+  const now = Date.now();
+  const accessible = await Promise.all(
+    users.map(async user => ({
+      userId: user.id,
+      statement: await tx.run(
+        applyStatementQueryAccess(zql.statement.where('id', statementId), user.id, now).one()
+      ),
+    }))
+  );
+  const recipients = accessible.filter(row => row.statement);
+  if (!recipients.length) return;
+
+  const senderName = await userName(tx, ctx.userID);
+  for (const { userId } of recipients) {
+    void afterCommit(`statement-mention:${statementId}:${userId}`, () =>
+      fireNotification('notifyStatementMention', {
+        senderId: ctx.userID,
+        senderName,
+        recipientUserId: userId,
+        statementId,
+      })
+    );
+  }
+}
 
 interface StatementTimelineEventInput {
   eventType: 'statement_posted' | 'updated';
@@ -74,6 +128,7 @@ export const statementServerMutators = {
     await validateStudioStatementRefs(ctx.userID, args, () => sqlTransaction(tx));
     await mutators.statements.create.fn({ tx, ctx, args });
 
+    await notifyNewMentions(tx, ctx, args.id, args);
     if (args.visibility !== 'public') return;
     const now = Date.now();
     const isStory = Boolean(args.is_story);
@@ -125,6 +180,13 @@ export const statementServerMutators = {
 
     if (!previousStatement) return;
 
+    const nextStatement = {
+      title: args.title !== undefined ? args.title : previousStatement.title,
+      text: args.text !== undefined ? args.text : previousStatement.text,
+      image_url: args.image_url !== undefined ? args.image_url : previousStatement.image_url,
+      video_url: args.video_url !== undefined ? args.video_url : previousStatement.video_url,
+    };
+    await notifyNewMentions(tx, ctx, args.id, nextStatement, previousStatement);
     const nextVisibility = args.visibility ?? previousStatement.visibility;
     if (nextVisibility !== 'public') return;
     const nextIsStory = args.is_story ?? previousStatement.is_story;
@@ -133,13 +195,6 @@ export const statementServerMutators = {
         previousStatement.expires_at ??
         Date.now() + STATEMENT_STORY_DURATION_MS)
       : null;
-    const nextStatement = {
-      title: args.title !== undefined ? args.title : previousStatement.title,
-      text: args.text !== undefined ? args.text : previousStatement.text,
-      image_url: args.image_url !== undefined ? args.image_url : previousStatement.image_url,
-      video_url: args.video_url !== undefined ? args.video_url : previousStatement.video_url,
-    };
-
     await createStatementTimelineEvent(tx, ctx, {
       eventType: 'updated',
       statementId: args.id,

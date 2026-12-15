@@ -125,6 +125,12 @@ function resolveBlockSuggestion(
 ): Record<string, unknown> | null {
   const type = mark.type;
   const action = suggestionResolutions?.get(mark.id ?? '') ?? 'reject';
+  if (type === 'update') {
+    return {
+      ...stripBlockSuggestion(node),
+      ...(action === 'accept' ? mark.newProperties : mark.properties),
+    };
+  }
 
   if (action === 'accept') {
     if (type === 'remove') return null;

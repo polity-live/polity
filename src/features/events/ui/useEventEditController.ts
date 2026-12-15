@@ -14,11 +14,13 @@ import { useAllGroups, useUserGroupsWithManageEvents } from '@/zero/groups/useGr
 import { toTypeaheadItems } from '@/features/shared/ui/typeahead/toTypeaheadItems';
 import { formatNamedLocation } from '@/features/shared/logic/locationHelpers';
 import { hasOpenElectorateSnapshot } from '@/zero/events/attendance-mode';
+export type EventSettingsTab = 'basic-info' | 'time-series' | 'event-type' | 'agenda';
+
 interface EventEditProps {
   eventId: string;
   mode?: 'create' | 'edit';
-  defaultTab?: 'basic-info' | 'time-series' | 'event-type';
-  onTabChange?: (tab: 'basic-info' | 'time-series' | 'event-type') => void;
+  defaultTab?: EventSettingsTab;
+  onTabChange?: (tab: EventSettingsTab) => void;
 }
 
 export function useEventEditController({
@@ -38,7 +40,7 @@ export function useEventEditController({
 
   useEffect(() => setActiveTab(defaultTab ?? 'basic-info'), [defaultTab]);
 
-  const handleTabChange = (tab: 'basic-info' | 'time-series' | 'event-type') => {
+  const handleTabChange = (tab: EventSettingsTab) => {
     setActiveTab(tab);
     onTabChange?.(tab);
   };
@@ -141,6 +143,10 @@ export function useEventEditController({
 
   // Main edit form
   const onFormSubmit = (e: React.FormEvent) => {
+    if (activeTab === 'agenda') {
+      e.preventDefault();
+      return;
+    }
     if (isCreating && !showReview) {
       e.preventDefault();
       setShowReview(true);

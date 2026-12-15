@@ -203,7 +203,7 @@ export function ProjectChatPanel({
   };
   return (
     <div
-      className="fixed right-[calc(max(var(--app-shell-desktop-right-offset,0rem),var(--app-shell-chat-dock-right-offset,0rem))+1rem)] bottom-[calc(max(var(--app-shell-mobile-bottom-offset,0rem),var(--app-shell-chat-dock-bottom-offset,0rem))+env(safe-area-inset-bottom,0px)+0.5rem)] z-30"
+      className="fixed right-[calc(max(var(--app-shell-desktop-right-offset,0rem),var(--app-shell-chat-dock-right-offset,0rem))+1rem)] bottom-[calc(var(--project-chat-bottom-offset)+env(safe-area-inset-bottom,0px)+0.5rem)] z-30 [--project-chat-bottom-offset:max(var(--app-shell-mobile-bottom-offset,0rem),var(--app-shell-chat-dock-bottom-offset,0rem),var(--project-chat-min-bottom-offset,0rem))]"
       data-project-chat-dock
     >
       <button
@@ -228,7 +228,7 @@ export function ProjectChatPanel({
         hidden={!open}
         inert={!open ? true : undefined}
         style={size ? { width: size.width, height: size.height } : undefined}
-        className="bg-background relative flex h-[min(72dvh,42rem)] max-h-[calc(100dvh-var(--app-shell-mobile-top-offset,0rem)-max(var(--app-shell-mobile-bottom-offset,0rem),var(--app-shell-chat-dock-bottom-offset,0rem))-env(safe-area-inset-bottom,0px)-1rem)] min-h-0 w-[calc(100vw-2rem)] max-w-[calc(100vw-max(var(--app-shell-desktop-right-offset,0rem),var(--app-shell-chat-dock-right-offset,0rem))-2rem)] flex-col overflow-hidden rounded-t-xl border shadow-2xl md:h-[min(70dvh,42rem)] md:w-[25rem] md:rounded-t-lg"
+        className="bg-background relative flex h-[min(72dvh,42rem)] max-h-[calc(100dvh-var(--app-shell-mobile-top-offset,0rem)-var(--project-chat-bottom-offset)-env(safe-area-inset-bottom,0px)-1rem)] min-h-0 w-[calc(100vw-2rem)] max-w-[calc(100vw-max(var(--app-shell-desktop-right-offset,0rem),var(--app-shell-chat-dock-right-offset,0rem))-2rem)] flex-col overflow-hidden rounded-t-xl border shadow-2xl md:h-[min(70dvh,42rem)] md:w-[25rem] md:rounded-t-lg"
       >
         {(['width', 'height', 'both'] as const).map(direction => (
           <button

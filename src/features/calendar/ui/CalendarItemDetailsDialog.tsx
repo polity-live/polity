@@ -1,3 +1,4 @@
+import { RichTextPreview } from '@/features/shared/ui/rich-text/RichTextPreview';
 import { BadgeControl } from '@/features/shared/ui/status';
 import { ScrollableDialogContent } from '@/features/shared/ui/dialog';
 import { Link } from '@tanstack/react-router';
@@ -180,9 +181,10 @@ export function CalendarItemDetailsDialog({
                 <div className="text-muted-foreground mb-1 text-xs font-medium tracking-wide uppercase">
                   {t('features.events.detail.description')}
                 </div>
-                <p className="text-muted-foreground text-sm whitespace-pre-wrap">
-                  {item.description}
-                </p>
+                <RichTextPreview
+                  content={item.descriptionContent ?? item.description}
+                  className="text-muted-foreground whitespace-pre-wrap"
+                />
               </div>
             )}
 

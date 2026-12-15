@@ -63,6 +63,7 @@ interface PlateEditorProps {
   isOwnerOrCollaborator?: boolean; // Whether user can change modes
   readOnly?: boolean;
   showFixedToolbar?: boolean;
+  extraPlugins?: NonNullable<Parameters<typeof usePlateEditor>[0]>['plugins'];
   showSettingsDialog?: boolean;
   selectedCrIds?: Set<string> | null; // Filter suggestions to selected CRs
   onSelectedCrIdsChange?: (crIds: Set<string> | null) => void;
@@ -108,6 +109,7 @@ export function PlateEditor({
   isOwnerOrCollaborator = true,
   readOnly = false,
   showFixedToolbar = true,
+  extraPlugins,
   showSettingsDialog = true,
   selectedCrIds,
   onSelectedCrIdsChange,
@@ -132,7 +134,8 @@ export function PlateEditor({
   // in a ref above, and subsequent controlled updates go through the effect below.
   const editorConfig = React.useMemo(() => {
     const baseValue = initialValueRef.current;
-    const plugins = showFixedToolbar ? EditorKit : EditorKitWithoutFixedToolbar;
+    const basePlugins = showFixedToolbar ? EditorKit : EditorKitWithoutFixedToolbar;
+    const plugins = extraPlugins ? [...basePlugins, ...extraPlugins] : basePlugins;
 
     if (currentUser && users) {
       return {
@@ -158,7 +161,16 @@ export function PlateEditor({
       plugins,
       value: baseValue,
     };
-  }, [isControlled, initialValue, currentUser, users, documentTitle, documentId, showFixedToolbar]);
+  }, [
+    isControlled,
+    initialValue,
+    currentUser,
+    users,
+    documentTitle,
+    documentId,
+    showFixedToolbar,
+    extraPlugins,
+  ]);
 
   const editor = usePlateEditor(editorConfig);
   useProjectTextSelection(documentId, () => editor.selection);

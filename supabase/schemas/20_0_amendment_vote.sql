@@ -42,7 +42,7 @@ CREATE TABLE public.vote (
     agenda_item_id uuid,
     amendment_id uuid,
     title text,
-    description text,
+    description jsonb,
     status text DEFAULT 'pending'::text NOT NULL,
     purpose text NOT NULL,
     majority_type text DEFAULT 'relative'::text NOT NULL,

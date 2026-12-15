@@ -21,6 +21,19 @@ export function getValidTimestamp(value: number | null | undefined) {
   return typeof value === 'number' && value > 0 && value <= MAX_DATE_TIMESTAMP ? value : undefined;
 }
 
+export function calculateAgendaEndTime(
+  start: number,
+  items: readonly Pick<AgendaCalculableItem, 'duration' | 'completed_at' | 'end_time'>[]
+) {
+  return items.reduce((time, item) => {
+    return (
+      getValidTimestamp(item.completed_at) ??
+      getValidTimestamp(item.end_time) ??
+      time + getAgendaDurationMinutes(item) * 60_000
+    );
+  }, start);
+}
+
 export function withCalculatedAgendaTimes<T extends AgendaCalculableItem>(
   items: T[]
 ): (T & {

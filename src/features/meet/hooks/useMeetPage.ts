@@ -20,6 +20,8 @@ import {
   formatMonth,
 } from '@/features/meet/logic/date-helpers.ts';
 import { useTranslation } from '@/features/shared/hooks/use-translation';
+import { richTextToPlainText } from '@/features/shared/logic/richText';
+import type { MutableJSONValue } from '@/zero/shared/helpers';
 
 export type CalendarView = CalendarViewMode;
 
@@ -75,7 +77,7 @@ interface CreateMeetingArgs {
 interface UpdateMeetingArgs {
   id: string;
   title: string;
-  description: string;
+  description: MutableJSONValue;
   meetingType: 'one-on-one' | 'public-meeting';
   startDate: Date;
   durationMinutes: number;
@@ -133,7 +135,7 @@ export function useMeetPage(userId: string) {
           id: inst.id,
           parentEventId: meeting.id,
           title: inst.title ?? t('common.entities.meeting'),
-          description: typeof inst.description === 'string' ? inst.description : null,
+          description: richTextToPlainText(inst.description) || null,
           meetingType: meeting.meeting_type ?? null,
           startDate: inst.start_date ?? 0,
           endDate: inst.end_date ?? 0,
@@ -288,7 +290,7 @@ export function useMeetPage(userId: string) {
         eventActions.updateEvent({
           id: args.id,
           title: args.title.trim(),
-          description: args.description.trim() || null,
+          description: args.description,
           visibility: args.meetingType === 'public-meeting' ? 'public' : 'private',
           meeting_type: args.meetingType,
           max_bookings: args.maxBookings,

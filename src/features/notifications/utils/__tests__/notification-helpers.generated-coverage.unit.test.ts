@@ -32,6 +32,9 @@ function generatedParams(mode: 'truthy' | 'empty' | 'same') {
         if (key === 'recipientUserIds') {
           return mode === 'empty' ? [] : ['recipient-1', 'recipient-2'];
         }
+        if (key === 'winnerNames') {
+          return mode === 'empty' ? [] : ['Winner'];
+        }
         if (mode === 'empty') return null;
         if (mode === 'same') return 'same-value';
         if (key.endsWith('Count') || key.endsWith('Votes') || key === 'amount') return 2;

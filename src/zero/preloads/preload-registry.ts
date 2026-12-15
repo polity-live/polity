@@ -11,6 +11,7 @@ interface PreloadHandle {
 interface PreloadableZero {
   preload: (query: unknown, options?: { ttl?: TTL }) => PreloadHandle;
   clientID?: string;
+  readonly closed?: boolean;
 }
 
 export interface ZeroPreloadEntry {
@@ -34,6 +35,17 @@ export interface RetainedZeroPreload {
 
 const registries = new WeakMap<object, Map<string, PreloadRecord>>();
 let activationSequence = 0;
+
+function isClientClosedError(error: unknown): boolean {
+  if (typeof error !== 'object' || error === null || !('details' in error)) return false;
+  const { details } = error;
+  return (
+    typeof details === 'object' &&
+    details !== null &&
+    'kind' in details &&
+    details.kind === 'ClientClosed'
+  );
+}
 
 function getRegistry(zero: object) {
   let registry = registries.get(zero);
@@ -128,7 +140,9 @@ export function retainZeroPreloadHandle(
     },
     error => {
       observePreload(zero.clientID, entry.key, 'preload-error', ttl, activationID);
-      console.warn(`Zero preload failed for ${entry.key}`, error);
+      if (!zero.closed || !isClientClosedError(error)) {
+        console.warn(`Zero preload failed for ${entry.key}`, error);
+      }
       settle();
     }
   );

@@ -1,3 +1,4 @@
+import { richTextToPlainText } from '@/features/shared/logic/richText';
 import { toTypeaheadItems } from '@/features/shared/ui/typeahead/toTypeaheadItems';
 import { useRolesWithGroups } from '@/zero/events/useEventState';
 import { useMemo } from 'react';
@@ -39,8 +40,7 @@ export function useRoleSearchInputController({
         filteredRoles,
         'role',
         role => role.title || 'Role',
-        role =>
-          typeof role.description === 'string' ? role.description.substring(0, 60) : undefined
+        role => richTextToPlainText(role.description).slice(0, 60) || undefined
       ),
     [filteredRoles]
   );

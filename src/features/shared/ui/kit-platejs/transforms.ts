@@ -114,6 +114,8 @@ export const setBlockType = (editor: PlateEditor, type: string, { at }: { at?: P
     const setEntry = (entry: NodeEntry<TElement>) => {
       const [node, path] = entry;
 
+      if (node.structureProtected === true) return;
+
       if (node[KEYS.listType]) {
         editor.tf.unsetNodes([KEYS.listType, 'indent'], { at: path });
       }

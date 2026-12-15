@@ -17,7 +17,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock('@tanstack/react-router', () => ({ useNavigate: () => mocks.navigate }));
 vi.mock('@/providers/auth-provider', () => ({ useAuth: () => ({ user: mocks.user }) }));
 vi.mock('@/zero/events/useEventState', () => ({
-  useGroupEventsForCalendar: () => ({ events: mocks.events }),
+  useHostedGroupEventsForCalendar: () => ({ events: mocks.events }),
 }));
 vi.mock('@/features/events/hooks/useCalendarEventFilter', () => ({
   useCalendarEventFilter: (events: any[]) => ({
@@ -80,6 +80,7 @@ describe('useGroupEventsPage', () => {
       { id: 'bookable', is_bookable: true, tutorial_run_id: null },
       {
         id: 'ordinary',
+        cohost_groups: [],
         title: null,
         description: null,
         start_date: null,
@@ -130,6 +131,7 @@ describe('useGroupEventsPage', () => {
       },
       {
         id: 'creator-fallback',
+        cohost_groups: [{ id: 'confirmed-cohost' }],
         title: '',
         description: '',
         start_date: 1,
@@ -147,6 +149,8 @@ describe('useGroupEventsPage', () => {
     ];
     const { result } = renderHook(() => useGroupEventsPage('group'));
     expect(result.current.events).toHaveLength(3);
+    expect(result.current.events[0].isCoHosted).toBe(false);
+    expect(result.current.events[2].isCoHosted).toBe(true);
     expect(result.current.events[0]).toMatchObject({
       id: 'ordinary',
       title: '',

@@ -16,6 +16,26 @@ vi.mock('@/features/shared/hooks/use-translation', () => ({
   translate: (key: string) => key,
 }));
 
+vi.mock('@/features/shared/ui/form/DescriptionEditor', () => ({
+  DescriptionEditor: ({
+    id,
+    label,
+    onChange,
+  }: {
+    id: string;
+    label: string;
+    onChange: (value: string) => void;
+  }) => (
+    <input
+      id={id}
+      aria-label={label}
+      onChange={event => {
+        onChange(JSON.stringify([{ type: 'p', children: [{ text: event.currentTarget.value }] }]));
+      }}
+    />
+  ),
+}));
+
 vi.mock('@/features/shared/ui/dialog', () => ({
   ScrollableDialogContent: ({
     children,
@@ -1560,14 +1580,12 @@ describe('DataViewDialogView action contracts', () => {
     fireEvent.click(
       view.container.querySelector('[data-action-id="charts.data-view.filters.clear"]')!
     );
-    for (const id of [
-      'data-view-title',
-      'data-view-description',
-      'data-view-x-label',
-      'data-view-y-label',
-    ]) {
+    for (const id of ['data-view-title', 'data-view-x-label', 'data-view-y-label']) {
       fireEvent.change(view.container.querySelector(`#${id}`)!, { target: { value: 'Updated' } });
     }
+    fireEvent.change(view.getByRole('textbox', { name: 'plateJs.dataView.description' }), {
+      target: { value: 'Updated' },
+    });
     fireEvent.click(
       view.container.querySelector('[data-action-id="charts.data-view.chart.toggle-grid"]')!
     );
@@ -1578,6 +1596,12 @@ describe('DataViewDialogView action contracts', () => {
     for (const [updater] of builder.setPresentation.mock.calls) {
       if (typeof updater === 'function') updater(builder.presentation);
     }
+    expect(
+      builder.setPresentation.mock.calls.some(
+        ([updater]) =>
+          typeof updater === 'function' && updater(builder.presentation).description === 'Updated'
+      )
+    ).toBe(true);
 
     const table = model({ stage: 'build', view: 'table' });
     view.rerender(<DataViewDialogView model={table} />);

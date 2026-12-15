@@ -157,6 +157,7 @@ describe('EVENT_ACTION_RIGHTS', () => {
       },
       { resource: 'events', action: 'manage_speakers', label: 'Manage Speakers' },
       { resource: 'events', action: 'manage_votes', label: 'Manage Votes' },
+      { resource: 'events', action: 'minutes', label: 'Take minutes' },
       { resource: 'events', action: 'speak', label: 'Speak in Events' },
       { resource: 'events', action: 'active_voting', label: 'Active Voting Rights' },
       {

@@ -42,10 +42,6 @@ vi.mock('@/features/meet/hooks/useMeetPage', () => ({
   useMeetPage: () => mocks.meet,
 }));
 
-vi.mock('@/features/shared/logic/richText', () => ({
-  richTextToPlainText: (value: unknown) => (typeof value === 'string' ? value : ''),
-}));
-
 vi.mock('../UserMeetingSchedulerView', () => ({
   UserMeetingSchedulerView: (props: Record<string, unknown>) => {
     mocks.viewProps = props;
@@ -301,6 +297,7 @@ describe('UserMeetingScheduler branch campaign A07', () => {
         end_date: Date.parse('2026-08-23T11:00:00Z'),
         title: 'Public',
         meeting_type: 'public-meeting',
+        description: [{ type: 'p', children: [{ text: 'Public agenda', bold: true }] }],
       },
     ];
     view.rerender(<UserMeetingScheduler userId="user-7" />);
@@ -315,7 +312,11 @@ describe('UserMeetingScheduler branch campaign A07', () => {
     act(() => props().setEditMaxBookings('0'));
     await act(async () => props().handleSubmitEdit());
     expect(mocks.meet.handleUpdateMeeting).toHaveBeenLastCalledWith(
-      expect.objectContaining({ meetingType: 'public-meeting', maxBookings: 10 })
+      expect.objectContaining({
+        meetingType: 'public-meeting',
+        maxBookings: 10,
+        description: [{ type: 'p', children: [{ text: 'Public agenda', bold: true }] }],
+      })
     );
 
     act(() =>

@@ -31,6 +31,7 @@ function createTx(location: 'client' | 'server' = 'server') {
     run: vi.fn(),
     mutate: {
       event: mutationTable(),
+      event_cohost_group: mutationTable(),
       event_activity: mutationTable(),
       event_participant: mutationTable(),
       event_participant_role: mutationTable(),
@@ -477,6 +478,7 @@ describe('shared event CRUD and offline roster mutators', () => {
     );
 
     const cancelled = createTx();
+    cancelled.run.mockResolvedValueOnce([{ id: 'pending-cohost' }]);
     await mutators.cancel.fn({
       tx: cancelled,
       ctx,
@@ -485,6 +487,9 @@ describe('shared event CRUD and offline roster mutators', () => {
     expect(cancelled.mutate.event.update).toHaveBeenCalledWith(
       expect.objectContaining({ status: 'cancelled', cancelled_by_id: 'actor' })
     );
+    expect(cancelled.mutate.event_cohost_group.delete).toHaveBeenCalledWith({
+      id: 'pending-cohost',
+    });
 
     for (const currentEvent of [
       null,

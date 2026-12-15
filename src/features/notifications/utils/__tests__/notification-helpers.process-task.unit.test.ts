@@ -55,10 +55,12 @@ vi.mock('@supabase/supabase-js', () => ({
 }));
 
 import {
+  notifyAgendaItemCreated,
   notifyElectionEnded,
   notifyElectionStarted,
   notifyGroupAmendmentSupportConfirmed,
   notifyGroupEventAssigned,
+  notifyLinkedTodoCreated,
   notifyProcessTaskCreated,
   notifyVotingCompleted,
   notifyVotingPhaseStarted,
@@ -266,6 +268,59 @@ describe('event participant notification fanout', () => {
       ],
       notification: [],
     };
+  });
+
+  it('keeps agenda activity visible and sends personal copies only to enabled participants', async () => {
+    supabaseMock.state.tables.event_participant.push({
+      event_id: 'event-1',
+      user_id: 'muted-user',
+      status: 'active',
+    });
+    supabaseMock.state.tables.notification_setting = [
+      { user_id: 'muted-user', event_notifications: { agendaItems: false } },
+    ];
+
+    await notifyAgendaItemCreated({
+      senderId: 'actor-user',
+      eventId: 'event-1',
+      agendaItemId: 'agenda-1',
+      agendaItemTitle: 'Agenda item',
+    });
+
+    expect(supabaseMock.state.tables.notification).toEqual([
+      expect.objectContaining({
+        recipient_event_id: 'event-1',
+        recipient_id: null,
+        category: 'entity_activity',
+        action_url: '/event/event-1/agenda/agenda-1',
+      }),
+      expect.objectContaining({ recipient_id: 'confirmed-user', category: null }),
+    ]);
+  });
+
+  it('uses the event task preference for personal delivery and keeps event history', async () => {
+    supabaseMock.state.tables.notification_setting = [
+      { user_id: 'confirmed-user', event_notifications: { newTodos: false, agendaItems: true } },
+    ];
+    const task = {
+      senderId: 'actor-user',
+      entityType: 'event',
+      entityId: 'event-1',
+      todoId: 'todo-1',
+      todoTitle: 'Event task',
+    } as const;
+
+    await notifyLinkedTodoCreated(task);
+    await notifyLinkedTodoCreated({ ...task, recipientUserId: 'confirmed-user' });
+
+    expect(supabaseMock.state.tables.notification).toEqual([
+      expect.objectContaining({
+        recipient_event_id: 'event-1',
+        recipient_id: null,
+        type: 'event_todo_created',
+        action_url: '/todos/todo-1',
+      }),
+    ]);
   });
 
   it.each([

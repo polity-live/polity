@@ -23,6 +23,7 @@ import { SmartLink } from '@/features/shared/ui/navigation/SmartLink';
 import { PolityZeroListView } from '@/features/shared/virtualization';
 import { queries } from '@/zero/queries';
 import { mapTimelineEvent } from '../hooks/useCivicTimeline';
+import { TodoLinkedTargets } from '@/features/todos/ui/TodoLinkedTargets';
 
 interface CivicTimelineRailProps {
   sections: CivicTimelineSection[];
@@ -214,6 +215,7 @@ function TimelineArticle({
                 {item.title}
               </SmartLink>
             </h3>
+            <TodoLinkedTargets links={item.todoLinks} />
             {item.sourceName || item.locationLabel ? (
               <div className="text-muted-foreground mt-1 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-sm">
                 {item.sourceName ? (

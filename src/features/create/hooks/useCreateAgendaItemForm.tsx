@@ -1,9 +1,10 @@
+import { CreateDescriptionField } from '../ui/inputs/CreateDescriptionField';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearch } from '@tanstack/react-router';
 import { useQuery } from '@/zero/observed-query';
 import { toast } from '@/features/shared/ui/ui/sonner';
 import { useAuth } from '@/providers/auth-provider';
-import { richTextToPlainText } from '@/features/shared/logic/richText';
+import { richTextToFormValue, richTextToPlainText } from '@/features/shared/logic/richText';
 import { toTypeaheadItems } from '@/features/shared/ui/typeahead/toTypeaheadItems';
 import { CreateSummaryStep } from '../ui/CreateSummaryStep';
 import type { CreateFormConfig, CreateSubmitContext } from '../types/create-form.types';
@@ -11,6 +12,15 @@ import { RoleSearchInput } from '../ui/inputs/RoleSearchInput';
 import { CreateInlineNotice } from '../ui/CreateInlineNotice';
 import { AgendaDelegateAssignmentNotice } from '../ui/inputs/AgendaDelegateAssignmentNotice';
 import { AgendaTypeSelectorInput } from '../ui/inputs/AgendaTypeSelectorInput';
+import {
+  AgendaAmendmentModeInput,
+  type AgendaAmendmentMode,
+} from '../ui/inputs/AgendaAmendmentModeInput';
+import {
+  AMENDMENT_TARGET_EVENT_CLOSED_MESSAGE,
+  isAmendmentTargetEventOpen,
+} from '@/features/amendments/logic/amendmentTargetEventEligibility';
+import { localizeAppError } from '@/features/shared/errors';
 import { AgendaMajorityTypeInput } from '../ui/inputs/AgendaMajorityTypeInput';
 import { AgendaDelegateSeatNotice } from '../ui/inputs/AgendaDelegateSeatNotice';
 import { AgendaDelegateTargetNotice } from '../ui/inputs/AgendaDelegateTargetNotice';
@@ -31,7 +41,7 @@ import {
   buildOpenAssignments,
   getRemainingSeatCount,
 } from '@/features/groups/logic/openAssignments';
-import { VOTE_PHASE, VOTE_PURPOSE } from '@/zero/votes/vote-workflow';
+import { STANDARD_AGENDA_VOTE_CHOICES, VOTE_PHASE, VOTE_PURPOSE } from '@/zero/votes/vote-workflow';
 import {
   buildDelegateElectionAgendaItemDescription,
   buildDelegateElectionAgendaItemTitle,
@@ -56,6 +66,7 @@ import {
 } from '@/features/elections/logic/electionMode';
 import { ElectionModeInput } from '@/features/elections/ui/ElectionModeInput';
 import { BallotVisibilityInput } from '@/features/agendas/ui/BallotVisibilityInput';
+import { AgendaLeadUserField } from '@/features/agendas/ui/AgendaLeadUserField';
 import {
   defaultElectionBallotVisibility,
   defaultVoteBallotVisibility,
@@ -186,11 +197,13 @@ export function useCreateAgendaItemForm(): CreateFormConfig {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [type, setType] = useState<AgendaItemType>(typeParam || 'discussion');
+  const [leadUserId, setLeadUserId] = useState<string | null>(null);
   const [order, setOrder] = useState(1);
   const [hasCustomOrder, setHasCustomOrder] = useState(false);
   const [duration, setDuration] = useState('');
   const [eventId, setEventId] = useState(eventIdParam || '');
   const [amendmentId, setAmendmentId] = useState('');
+  const [amendmentMode, setAmendmentMode] = useState<AgendaAmendmentMode>('none');
   const [roleId, setRoleId] = useState('');
   const [majorityType, setMajorityType] = useState<MajorityType>('simple');
   const [timeLimit, setTimeLimit] = useState('');
@@ -331,7 +344,9 @@ export function useCreateAgendaItemForm(): CreateFormConfig {
         roleTitle,
       })
     );
-    setDescription(roleRenewalRole?.description || roleRenewalAssignment.description);
+    setDescription(
+      richTextToFormValue(roleRenewalRole?.description) || roleRenewalAssignment.description
+    );
 
     if (eventIdParam) {
       setEventId(eventIdParam);
@@ -353,10 +368,12 @@ export function useCreateAgendaItemForm(): CreateFormConfig {
         type: AgendaItemType;
         title: string;
         description: string;
+        leadUserId: string | null;
         order: number;
         hasCustomOrder: boolean;
         duration: string;
         amendmentId: string;
+        amendmentMode: AgendaAmendmentMode;
         roleId: string;
         majorityType: MajorityType;
         timeLimit: string;
@@ -373,10 +390,12 @@ export function useCreateAgendaItemForm(): CreateFormConfig {
     setType(state.type ?? 'discussion');
     setTitle(state.title ?? '');
     setDescription(state.description ?? '');
+    setLeadUserId(state.leadUserId ?? null);
     setOrder(state.order ?? 1);
     setHasCustomOrder(state.hasCustomOrder ?? false);
     setDuration(state.duration ?? '');
     setAmendmentId(state.amendmentId ?? '');
+    setAmendmentMode(state.amendmentMode ?? (state.amendmentId ? 'existing' : 'none'));
     setRoleId(state.roleId ?? '');
     setMajorityType(state.majorityType ?? 'simple');
     setTimeLimit(state.timeLimit ?? '');
@@ -439,7 +458,16 @@ export function useCreateAgendaItemForm(): CreateFormConfig {
     : listSeatCountInvalid
       ? t('pages.create.agendaItem.validation.seatCountRequired')
       : null;
-  const agendaItemInvalidReason = basicInfoInvalidReason ?? votingSettingsInvalidReason;
+  const amendmentInvalidReason =
+    isVoteType &&
+    amendmentMode === 'existing' &&
+    !userAmendments.some(amendment => amendment.id === amendmentId)
+      ? t('features.events.agendaBatch.amendmentRequired')
+      : isVoteType && amendmentMode === 'quick' && !isAmendmentTargetEventOpen(selectedEvent)
+        ? localizeAppError(AMENDMENT_TARGET_EVENT_CLOSED_MESSAGE)
+        : null;
+  const agendaItemInvalidReason =
+    basicInfoInvalidReason ?? votingSettingsInvalidReason ?? amendmentInvalidReason;
   const assignmentModeLabel = delegateAssignment?.targetEvent?.delegate_election_mode
     ? getElectionModeLabel(
         normalizeDelegateElectionMode(delegateAssignment.targetEvent.delegate_election_mode)
@@ -455,12 +483,14 @@ export function useCreateAgendaItemForm(): CreateFormConfig {
     orderIndex: number;
     eventId: string;
     isVotable: boolean;
+    linkedAmendmentId?: string | null;
   }): AgendaItemCreateInput => {
     return {
       id: args.agendaItemId,
       title: args.title,
       description: args.description,
       type,
+      lead_user_id: leadUserId,
       order_index: args.orderIndex,
       duration: duration ? parseInt(duration, 10) : 0,
       status: 'pending',
@@ -471,7 +501,7 @@ export function useCreateAgendaItemForm(): CreateFormConfig {
       activated_at: 0,
       completed_at: 0,
       event_id: args.eventId,
-      amendment_id: amendmentId || null,
+      amendment_id: args.linkedAmendmentId ?? null,
       voting_phase: args.isVotable ? 'indicative' : null,
       majority_type: args.isVotable ? majorityType : null,
       time_limit: args.isVotable && timeLimit ? parseInt(timeLimit, 10) * 60 : null,
@@ -729,7 +759,7 @@ export function useCreateAgendaItemForm(): CreateFormConfig {
   };
 
   const handleSubmit = async (context?: CreateSubmitContext) => {
-    if (!hasSelectableEvent || !title.trim()) {
+    if (!hasSelectableEvent || !title.trim() || amendmentInvalidReason) {
       return createBlockedSubmitOutcome();
     }
 
@@ -767,6 +797,16 @@ export function useCreateAgendaItemForm(): CreateFormConfig {
     });
 
     try {
+      const quickAmendment =
+        isVoteType && amendmentMode === 'quick'
+          ? {
+              id: crypto.randomUUID(),
+              document_id: crypto.randomUUID(),
+              collaborator_id: crypto.randomUUID(),
+            }
+          : undefined;
+      const linkedAmendmentId =
+        quickAmendment?.id ?? (isVoteType && amendmentMode === 'existing' ? amendmentId : null);
       const agendaItems: AgendaItemCreateInput[] = [];
       const elections: AgendaElectionCreateInput[] = [];
       const roles: AgendaRoleCreateInput[] = [];
@@ -804,6 +844,7 @@ export function useCreateAgendaItemForm(): CreateFormConfig {
             orderIndex: resolvedOrder,
             eventId,
             isVotable: isVoteType,
+            linkedAmendmentId,
           })
         );
 
@@ -823,10 +864,10 @@ export function useCreateAgendaItemForm(): CreateFormConfig {
               visibility: 'public',
               ballot_visibility: ballotVisibility,
               agenda_item_id: agendaItemId,
-              amendment_id: amendmentId || null,
+              amendment_id: linkedAmendmentId,
               offline_electorate_size: 0,
             },
-            choices: ['Yes', 'No', 'Abstain'].map((label, index) => ({
+            choices: STANDARD_AGENDA_VOTE_CHOICES.map((label, index) => ({
               id: crypto.randomUUID(),
               vote_id: voteId,
               label,
@@ -841,6 +882,7 @@ export function useCreateAgendaItemForm(): CreateFormConfig {
         ...(roles.length > 0 ? { roles } : {}),
         ...(elections.length > 0 ? { elections } : {}),
         ...(votes.length > 0 ? { votes } : {}),
+        ...(quickAmendment ? { quick_amendment: quickAmendment } : {}),
       };
       const primaryAgendaItem = agendaItems[0];
       if (!primaryAgendaItem) {
@@ -879,10 +921,12 @@ export function useCreateAgendaItemForm(): CreateFormConfig {
             type,
             title,
             description,
+            leadUserId,
             order,
             hasCustomOrder,
             duration,
             amendmentId,
+            amendmentMode,
             roleId,
             majorityType,
             timeLimit,
@@ -912,10 +956,12 @@ export function useCreateAgendaItemForm(): CreateFormConfig {
                 type,
                 title,
                 description,
+                leadUserId,
                 order,
                 hasCustomOrder,
                 duration,
                 amendmentId,
+                amendmentMode,
                 roleId,
                 majorityType,
                 timeLimit,
@@ -977,13 +1023,14 @@ export function useCreateAgendaItemForm(): CreateFormConfig {
             },
             {
               key: 'description',
-              kind: 'text',
-              multiline: true,
-              label: t('pages.create.agendaItem.descriptionLabel'),
-              value: description,
-              onValueChange: setDescription,
-              placeholder: t('pages.create.agendaItem.descriptionPlaceholder'),
-              rows: 3,
+              kind: 'customComponent',
+              component: CreateDescriptionField,
+              props: {
+                label: t('pages.create.agendaItem.descriptionLabel'),
+                value: description,
+                onChange: setDescription,
+                placeholder: t('pages.create.agendaItem.descriptionPlaceholder'),
+              },
             },
             ...(delegateAssignment
               ? [
@@ -1081,6 +1128,12 @@ export function useCreateAgendaItemForm(): CreateFormConfig {
                     ),
                     onTypeChange: setType,
                   },
+                },
+                {
+                  key: 'lead-user',
+                  kind: 'customComponent',
+                  component: AgendaLeadUserField,
+                  props: { agendaItemType: type, value: leadUserId, onChange: setLeadUserId },
                 },
               ],
             },
@@ -1225,15 +1278,27 @@ export function useCreateAgendaItemForm(): CreateFormConfig {
           : []),
         {
           label: t('pages.create.agendaItem.additionalLinks'),
-          isValid: alwaysValidCreateStep,
-          optional: true,
+          isValid: () => !amendmentInvalidReason,
+          getInvalidReason: () => amendmentInvalidReason,
+          optional: !isVoteType,
           fields: [
             ...(isVoteType
               ? [
                   {
+                    key: 'amendment-mode',
+                    kind: 'customComponent' as const,
+                    component: AgendaAmendmentModeInput,
+                    props: { value: amendmentMode, onChange: setAmendmentMode },
+                  },
+                ]
+              : []),
+            ...(isVoteType && amendmentMode === 'existing'
+              ? [
+                  {
                     key: 'amendment',
                     kind: 'typeahead' as const,
-                    label: t('pages.create.agendaItem.amendmentOptional'),
+                    label: t('pages.create.agendaItem.amendmentLabel'),
+                    required: true,
                     props: {
                       items: toTypeaheadItems(
                         userAmendments,
@@ -1330,7 +1395,8 @@ export function useCreateAgendaItemForm(): CreateFormConfig {
             !!title.trim() &&
             !isAssignmentLoading &&
             !assignmentLookupFailed &&
-            !listSeatCountInvalid,
+            !listSeatCountInvalid &&
+            !amendmentInvalidReason,
           getInvalidReason: () => agendaItemInvalidReason,
           fields: [
             {
@@ -1342,7 +1408,7 @@ export function useCreateAgendaItemForm(): CreateFormConfig {
                 badge: t('pages.create.agendaItem.reviewBadge'),
                 secondaryBadge: agendaTypeLabel,
                 title: title || t('pages.create.agendaItem.titlePlaceholder'),
-                subtitle: description || undefined,
+                subtitle: richTextToPlainText(description) || undefined,
                 sections: [
                   {
                     title: t('pages.create.agendaItem.basicInfo'),
@@ -1369,7 +1435,15 @@ export function useCreateAgendaItemForm(): CreateFormConfig {
                   {
                     title: t('pages.create.agendaItem.additionalLinks'),
                     fields: [
-                      ...(amendmentId
+                      ...(isVoteType && amendmentMode === 'quick'
+                        ? [
+                            {
+                              label: t('features.events.agendaBatch.quickAmendment'),
+                              value: title.trim(),
+                            },
+                          ]
+                        : []),
+                      ...(isVoteType && amendmentMode === 'existing' && amendmentId
                         ? [
                             {
                               label: t('pages.create.agendaItem.amendmentLabel'),
@@ -1462,6 +1536,8 @@ export function useCreateAgendaItemForm(): CreateFormConfig {
     [
       agendaTypeLabel,
       amendmentId,
+      amendmentMode,
+      amendmentInvalidReason,
       assignmentLookupFailed,
       ballotVisibility,
       assignmentModeLabel,
@@ -1477,6 +1553,7 @@ export function useCreateAgendaItemForm(): CreateFormConfig {
       isElectionType,
       isSubmitting,
       isVoteType,
+      leadUserId,
       basicInfoInvalidReason,
       votingSettingsInvalidReason,
       agendaItemInvalidReason,

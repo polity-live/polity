@@ -14,8 +14,11 @@ import {
   applyEventParticipantOrManagerQueryAccess,
   applyGroupQueryAccess,
   applyGroupDiscoveryQueryAccess,
+  applyGroupManagerQueryAccess,
   applyGroupMembershipSelfOrManagerQueryAccess,
   applyRoleQueryAccess,
+  applyTutorialRunOwnerQueryAccess,
+  applyUserQueryAccess,
   applyVoteManagerQueryAccess,
   applyVoteQueryAccess,
   applyVoteQueryAccessFromAuthorizedAgendaItem,
@@ -55,6 +58,58 @@ const DISCOVERY_EVENT_PARTICIPANT_STATUSES = ['invited', ...WIKI_ACTIVE_EVENT_PA
 
 function applyEventAccess<T>(q: T, userID: string | undefined): T {
   return applyEventQueryAccess(q, userID);
+}
+
+export function cohostGroupsManagedByGroup(groupId: string, userID: string | undefined) {
+  return zql.event_cohost_group
+    .where('group_id', groupId)
+    .whereExists(
+      'group',
+      group =>
+        applyGroupManagerQueryAccess(
+          applyTutorialRunOwnerQueryAccess(group, userID),
+          userID,
+          'manage',
+          ['events']
+        ),
+      { flip: false }
+    );
+}
+
+function visibleConfirmedCohosts(
+  cohosts: typeof zql.event_cohost_group,
+  userID: string | undefined
+) {
+  return cohosts
+    .where('status', 'accepted')
+    .whereExists('group', group => applyGroupDiscoveryQueryAccess(group, userID));
+}
+
+function buildGroupCalendarQuery(
+  groupId: string,
+  userID: string | undefined,
+  includeCohosts: boolean
+) {
+  const events = applyEventAccess(zql.event, userID);
+  const scopedEvents = includeCohosts
+    ? events.where(({ or, cmp, exists }) =>
+        or(
+          cmp('group_id', groupId),
+          exists('cohost_groups', cohost =>
+            visibleConfirmedCohosts(cohost.where('group_id', groupId), userID)
+          )
+        )
+      )
+    : events.where('group_id', groupId);
+
+  return scopedEvents
+    .related('creator')
+    .related('group', group => applyGroupDiscoveryQueryAccess(group, userID))
+    .related('participants', q =>
+      applyEventParticipantOrManagerQueryAccess(q, userID).related('user')
+    )
+    .related('exceptions')
+    .related('event_hashtags', q => q.related('hashtag'));
 }
 
 function applyEventParticipantEventAccess<T>(
@@ -199,6 +254,23 @@ export const eventQueries = {
     applyEventAccess(zql.event.where('id', id), userID).one()
   ),
 
+  cohostsForEventManagement: defineQuery(
+    z.object({ eventId: z.uuid() }),
+    ({ args: { eventId }, ctx: { userID } }) =>
+      zql.event_cohost_group
+        .where('event_id', eventId)
+        .whereExists('event', event =>
+          applyEventManagerQueryAccess(applyEventAccess(event, userID), userID)
+        )
+        .related('group', group => applyGroupDiscoveryQueryAccess(group, userID))
+        .orderBy('created_at', 'asc')
+  ),
+
+  cohostsForGroupManagement: defineQuery(
+    z.object({ groupId: z.uuid() }),
+    ({ args: { groupId }, ctx: { userID } }) => cohostGroupsManagedByGroup(groupId, userID)
+  ),
+
   byGroup: defineQuery(
     z.object({ groupId: z.string() }),
     ({ args: { groupId }, ctx: { userID } }) =>
@@ -306,7 +378,11 @@ export const eventQueries = {
             .related('group', group => applyGroupDiscoveryQueryAccess(group, userID))
             .related('event_hashtags', link => link.related('hashtag'))
             .related('participants')
-            .related('agenda_items', item => item.related('election').related('amendment'))
+            .related('agenda_items', item =>
+              item
+                .related('election')
+                .related('amendment', amendment => applyAmendmentQueryAccess(amendment, userID))
+            )
         )
         .related('participant_roles', role => role.related('role'))
         .limit(limit);
@@ -738,6 +814,8 @@ export const eventQueries = {
     ({ args: { eventId }, ctx: { userID } }) =>
       applyAgendaItemQueryAccess(zql.agenda_item, userID)
         .where('event_id', eventId)
+        .orderBy('order_index', 'asc')
+        .orderBy('id', 'asc')
         .related('election', q =>
           applyElectionQueryAccessFromAuthorizedAgendaItem(q, userID)
             .related('candidates')
@@ -752,7 +830,8 @@ export const eventQueries = {
     ({ args: { eventId }, ctx: { userID } }) =>
       applyAgendaItemQueryAccess(zql.agenda_item, userID)
         .where('event_id', eventId)
-        .related('creator')
+        .related('creator', q => applyUserQueryAccess(q, userID))
+        .related('lead_user', q => applyUserQueryAccess(q, userID))
         .related('event', event => applyEventAccess(event, userID))
         .related('election', q =>
           applyElectionQueryAccessFromAuthorizedAgendaItem(q, userID)
@@ -882,7 +961,8 @@ export const eventQueries = {
   agendaItemDetail: defineQuery(z.object({ id: z.string() }), ({ args: { id }, ctx: { userID } }) =>
     applyAgendaItemQueryAccess(zql.agenda_item, userID)
       .where('id', id)
-      .related('creator')
+      .related('creator', q => applyUserQueryAccess(q, userID))
+      .related('lead_user', q => applyUserQueryAccess(q, userID))
       .related('event', q => applyEventAccess(q, userID).related('creator'))
       .related('election', q =>
         applyElectionQueryAccessFromAuthorizedAgendaItem(q, userID)
@@ -1203,6 +1283,13 @@ export const eventQueries = {
       .where('id', id)
       .related('creator')
       .related('group', group => applyGroupDiscoveryQueryAccess(group, userID))
+      .related('cohost_groups', cohost =>
+        cohost
+          .where('status', 'accepted')
+          .whereExists('group', group => applyGroupDiscoveryQueryAccess(group, userID))
+          .related('group', group => applyGroupDiscoveryQueryAccess(group, userID))
+          .orderBy('created_at', 'asc')
+      )
       .related('event_hashtags', q => q.related('hashtag'))
       .related('roles', q =>
         q
@@ -1434,7 +1521,11 @@ export const eventQueries = {
                 { flip: false }
               )
             )
-            .related('agenda_items', q => q.related('election').related('amendment'))
+            .related('agenda_items', item =>
+              item
+                .related('election')
+                .related('amendment', amendment => applyAmendmentQueryAccess(amendment, userID))
+            )
         )
   ),
 
@@ -1465,16 +1556,15 @@ export const eventQueries = {
   /** Group events with creator, participants→user, exceptions, hashtags (for group calendar view) */
   byGroupForCalendar: defineQuery(
     z.object({ groupId: z.string() }),
+    ({ args: { groupId }, ctx: { userID } }) => buildGroupCalendarQuery(groupId, userID, false)
+  ),
+
+  byHostedGroupForCalendar: defineQuery(
+    z.object({ groupId: z.string() }),
     ({ args: { groupId }, ctx: { userID } }) =>
-      applyEventAccess(zql.event, userID)
-        .where('group_id', groupId)
-        .related('creator')
-        .related('group', group => applyGroupDiscoveryQueryAccess(group, userID))
-        .related('participants', q =>
-          applyEventParticipantOrManagerQueryAccess(q, userID).related('user')
-        )
-        .related('exceptions')
-        .related('event_hashtags', q => q.related('hashtag'))
+      buildGroupCalendarQuery(groupId, userID, true).related('cohost_groups', cohosts =>
+        visibleConfirmedCohosts(cohosts, userID).limit(1)
+      )
   ),
 
   /** Events created by a user with participants→user, exceptions, hashtags (for meet page) */

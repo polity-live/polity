@@ -23,6 +23,13 @@ const branchSelectorMock = vi.hoisted(() =>
     <div data-testid="amendment-branch-selector-section" />
   ))
 );
+const previewMock = vi.hoisted(() =>
+  vi.fn((props: Record<string, unknown>) => (
+    <button type="button">{String(props.triggerLabel)}</button>
+  ))
+);
+
+vi.mock('../CREditorPreview', () => ({ CREditorPreview: previewMock }));
 
 vi.mock('@tanstack/react-router', () => ({
   Link: ({
@@ -117,6 +124,45 @@ function baseProps() {
 }
 
 describe('ChangeRequestsView branch sections', () => {
+  it('offers the first event suggestion in the eligible path when the list is empty', () => {
+    const emptySections = ['first', 'second'].map(branchId => ({
+      id: branchId,
+      branchId,
+      title: branchId,
+      editingMode: 'suggest_event' as const,
+      totalCount: 0,
+      openCount: 0,
+      approvedCount: 0,
+      declinedCount: 0,
+      timelineItems: [],
+      diffMap: {},
+      discussions: [],
+    }));
+    const props = {
+      ...baseProps(),
+      timelineItems: [],
+      branchSections: emptySections,
+      eventSuggestionTargets: [{ branchId: 'second', agendaItemId: 'second-item' }],
+    };
+    const view = render(<ChangeRequestsView {...props} />);
+
+    expect(
+      screen.getAllByRole('button', { name: 'features.amendments.eventSuggestions.proposeChange' })
+    ).toHaveLength(1);
+    expect(previewMock).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        processBranchId: 'second',
+        agendaItemId: 'second-item',
+        allowInteractiveEditor: true,
+      }),
+      undefined
+    );
+
+    view.rerender(<ChangeRequestsView {...props} selectedBranchId="first" />);
+    expect(
+      screen.queryByRole('button', { name: 'features.amendments.eventSuggestions.proposeChange' })
+    ).toBeNull();
+  });
   it('uses the shell spacing without a hidden-heading gap or additional mobile inset', () => {
     const { container } = render(<ChangeRequestsView {...baseProps()} />);
     const content = container.querySelector('[data-slot="change-requests-page-content"]');

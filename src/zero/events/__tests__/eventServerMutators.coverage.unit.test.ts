@@ -115,7 +115,8 @@ vi.mock('../../server-helpers', () => ({
   recomputeGroupCounters: mocks.recomputeGroupCounters,
   syncUserWithEventConversation: mocks.syncUserWithEventConversation,
 }));
-vi.mock('../../rbac/constants', () => ({
+vi.mock('../../rbac/constants', async importOriginal => ({
+  ...(await importOriginal<typeof import('../../rbac/constants')>()),
   DEFAULT_EVENT_ROLES: mocks.defaultRoles,
   DEFAULT_ASSEMBLY_EVENT_GUEST_ROLE: mocks.guestRole,
 }));
@@ -791,24 +792,36 @@ describe('server event mutator orchestration', () => {
   });
 
   it('invites only eligible group members and tolerates a legacy event without an invite role', async () => {
+    const firstGroup = '10000000-0000-4000-8000-000000000002';
+    const secondGroup = '10000000-0000-4000-8000-000000000003';
     const args = {
       event_id: '10000000-0000-4000-8000-000000000001',
-      group_id: '10000000-0000-4000-8000-000000000002',
+      group_ids: [firstGroup, secondGroup, firstGroup],
     };
     const event = { id: args.event_id, status: 'active', event_type: 'open', visibility: null };
-    const group = { id: args.group_id };
     const members = [
-      { user_id: 'new', status: 'active' },
-      { user_id: 'existing', status: 'active' },
-      { user_id: 'pending', status: 'invited' },
+      { group_id: firstGroup, user_id: 'new', status: 'active' },
+      { group_id: firstGroup, user_id: 'existing', status: 'active' },
+      { group_id: firstGroup, user_id: 'pending', status: 'invited' },
+      { group_id: secondGroup, user_id: 'new', status: 'active' },
+      { group_id: secondGroup, user_id: 'new-from-second-group', status: 'active' },
     ];
-    const roster = { event: [event], group: [group], group_membership: [members] };
+    const roster = {
+      event: [event],
+      group: [[{ id: firstGroup }, { id: secondGroup }]],
+      group_membership: [members],
+    };
     const tx = queueTx({ ...roster, event_participant: [[{ user_id: 'existing' }]] });
     vi.mocked(resolveDefaultEventParticipantRoleId).mockResolvedValueOnce(null);
     await mutators.inviteGroupMembers.fn({ tx, ctx, args });
-    expect(tx.mutate.event_participant.insert).toHaveBeenCalledOnce();
-    expect(tx.mutate.event_participant.insert).toHaveBeenCalledWith(
+    expect(tx.mutate.event_participant.insert).toHaveBeenCalledTimes(2);
+    expect(tx.mutate.event_participant.insert).toHaveBeenNthCalledWith(
+      1,
       expect.objectContaining({ user_id: 'new', status: 'invited', visibility: 'public' })
+    );
+    expect(tx.mutate.event_participant.insert).toHaveBeenNthCalledWith(
+      2,
+      expect.objectContaining({ user_id: 'new-from-second-group', status: 'invited' })
     );
     expect(tx.mutate.event_participant_role.insert).not.toHaveBeenCalled();
 
@@ -816,7 +829,7 @@ describe('server event mutator orchestration', () => {
     await mutators.inviteGroupMembers.fn({ tx: none, ctx, args });
     expect(none.mutate.event_participant.insert).not.toHaveBeenCalled();
 
-    const missingGroup = queueTx({ ...roster, group: [null] });
+    const missingGroup = queueTx({ ...roster, group: [[{ id: firstGroup }]] });
     await expect(mutators.inviteGroupMembers.fn({ tx: missingGroup, ctx, args })).rejects.toThrow(
       'Group not found.'
     );
@@ -1125,6 +1138,7 @@ describe('server event mutator orchestration', () => {
       args: { event_id: 'event', instance_date: null } as never,
     });
 
+    const appointment = Date.UTC(2026, 6, 1, 10, 0);
     const available = queueTx({
       event_participant: [
         [
@@ -1133,23 +1147,38 @@ describe('server event mutator orchestration', () => {
           { user_id: 'same', instance_date: 5 },
         ],
       ],
-      event: [{ is_bookable: true, creator_id: 'creator', max_bookings: null }],
+      event: [
+        { is_bookable: true, creator_id: 'creator', max_bookings: null, timezone: 'Europe/Berlin' },
+      ],
     });
     await mutators.bookMeeting.fn({
       tx: available,
       ctx,
-      args: { event_id: 'event', instance_date: 6 },
+      args: { event_id: 'event', instance_date: appointment },
     });
-    expect(mocks.fireNotification).toHaveBeenCalledWith('notifyMeetingBooked', expect.any(Object));
+    expect(mocks.fireNotification).toHaveBeenCalledWith(
+      'notifyMeetingBooked',
+      expect.objectContaining({ recipientUserId: 'creator', meetingTime: '2026-07-01 12:00 GMT+2' })
+    );
+
+    await mutators.cancelMeetingBooking.fn({
+      tx: queueTx({
+        event: [{ creator_id: 'creator', timezone: 'Europe/Berlin' }],
+        event_participant: [[{ user_id: 'actor', instance_date: appointment }]],
+      }),
+      ctx,
+      args: { event_id: 'event', instance_date: appointment },
+    });
 
     await mutators.cancelMeetingBooking.fn({
       tx: createTx(),
       ctx,
       args: { event_id: 'event', instance_date: undefined } as never,
     });
-    expect(mocks.fireNotification).toHaveBeenCalledWith(
+    expect(mocks.fireNotification).toHaveBeenCalledTimes(2);
+    expect(mocks.fireNotification).toHaveBeenLastCalledWith(
       'notifyMeetingCancelled',
-      expect.any(Object)
+      expect.objectContaining({ recipientUserId: 'creator', meetingTime: '2026-07-01 12:00 GMT+2' })
     );
   });
 });

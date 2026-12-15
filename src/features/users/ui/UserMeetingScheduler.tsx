@@ -4,7 +4,11 @@ import { useState } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 import { format } from 'date-fns';
 import { useMeetPage } from '@/features/meet/hooks/useMeetPage';
-import { richTextToPlainText } from '@/features/shared/logic/richText';
+import {
+  richTextToFormValue,
+  toRichTextValue,
+  toZeroRichTextValue,
+} from '@/features/shared/logic/richText';
 import { UserMeetingSchedulerView } from './UserMeetingSchedulerView';
 
 interface UserMeetingSchedulerProps {
@@ -98,7 +102,7 @@ export function UserMeetingScheduler({ userId }: UserMeetingSchedulerProps) {
 
     setEditingMeetingId(meeting.id);
     setEditTitle(meeting.title ?? instance.title);
-    setEditDescription(richTextToPlainText(meeting.description));
+    setEditDescription(richTextToFormValue(meeting.description));
     setEditDate(startDate);
     setEditTime(format(startDate, 'HH:mm'));
     setEditDuration(String(durationMinutes));
@@ -121,7 +125,7 @@ export function UserMeetingScheduler({ userId }: UserMeetingSchedulerProps) {
       id: editingMeetingId,
       startDate,
       title: trimmedEditTitle,
-      description: editDescription,
+      description: editDescription ? toZeroRichTextValue(toRichTextValue(editDescription)) : null,
       meetingType: editType,
       durationMinutes: parseInt(editDuration),
       maxBookings: editType === 'one-on-one' ? 1 : parseInt(editMaxBookings) || 10,
