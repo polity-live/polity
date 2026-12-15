@@ -1,7 +1,7 @@
+import { DescriptionEditor } from '@/features/shared/ui/form/DescriptionEditor';
 import { featureThemeClassName } from '@/features/shared/theme';
 import {
   FormControlLabel,
-  FormControlTextarea,
   FormControlSelect,
   FormControlSelectContent,
   FormControlSelectItem,
@@ -9,18 +9,21 @@ import {
   FormControlSelectValue,
 } from '@/features/shared/ui/form';
 import { Circle, Clock, CheckCircle2, XCircle, Flag, AlertCircle } from 'lucide-react';
-import { TodoFormData, TodoStatus, TodoPriority } from '../types/todo.types';
+import { TodoFormData, TodoStatus, TodoPriority, TodoLinkSource } from '../types/todo.types';
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
 import { TodoDeadlineInput } from '@/features/create/ui/inputs/TodoDeadlineInput';
+import { TodoLinkEditor } from './TodoLinkEditor';
 
 interface TodoDetailEditProps {
   formData: TodoFormData;
+  todo?: TodoLinkSource;
   onUpdate: (updates: Partial<TodoFormData>) => void;
   isTutorialTodo?: boolean;
 }
 
 export function TodoDetailEdit({
   formData,
+  todo,
   onUpdate,
   isTutorialTodo = false,
 }: TodoDetailEditProps) {
@@ -140,11 +143,11 @@ export function TodoDetailEdit({
         <FormControlLabel className="mb-2 block text-sm font-medium">
           {translateText('generated.inline.0030_description_55f8ebc8')}
         </FormControlLabel>
-        <FormControlTextarea
+        <DescriptionEditor
+          ariaLabel={translateText('generated.inline.0030_description_55f8ebc8')}
           value={formData.description}
-          onChange={e => onUpdate({ description: e.target.value })}
+          onChange={value => onUpdate({ description: value })}
           placeholder={translateText('generated.inline.1170_add_a_description_8c1d830e')}
-          rows={6}
         />
       </div>
 
@@ -152,6 +155,11 @@ export function TodoDetailEdit({
         dueDate={formData.dueDate}
         dueTime={formData.dueTime}
         onChange={onUpdate}
+      />
+      <TodoLinkEditor
+        current={todo}
+        links={formData.links}
+        onChange={links => onUpdate({ links })}
       />
     </div>
   );

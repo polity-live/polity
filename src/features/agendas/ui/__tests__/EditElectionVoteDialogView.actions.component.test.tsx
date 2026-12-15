@@ -9,6 +9,17 @@ import { EditElectionVoteDialogView } from '../EditElectionVoteDialogView';
 vi.mock('@/features/create/ui/inputs/VisibilityInput', () => ({
   VisibilityInput: () => <div data-testid="visibility-input" />,
 }));
+vi.mock('@/features/shared/ui/form/DescriptionEditor', () => ({
+  DescriptionEditor: ({
+    id,
+    value,
+    onChange,
+  }: {
+    id: string;
+    value: string;
+    onChange: (value: string) => void;
+  }) => <textarea id={id} value={value} onChange={event => onChange(event.target.value)} />,
+}));
 vi.mock('../BallotVisibilityInput', () => ({
   BallotVisibilityInput: () => <div data-testid="ballot-visibility-input" />,
 }));

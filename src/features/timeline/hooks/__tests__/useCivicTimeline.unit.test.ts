@@ -24,6 +24,31 @@ import {
 
 afterEach(() => vi.useRealTimers());
 
+it('uses the current Todo relations for both feed events and discovery results', () => {
+  const links = { event: { id: 'event-1', title: 'Current event' }, amendment: null };
+  const activity = mapTimelineEvent({
+    id: 'timeline-1',
+    content_type: 'todo',
+    todo: { id: 'todo-1', ...links },
+  } as unknown as Parameters<typeof mapTimelineEvent>[0]);
+  const result = mapSearchDocument(
+    {
+      id: 'todo:todo-1',
+      entity_id: 'todo-1',
+      entity_type: 'todo',
+      title: 'Todo',
+      created_at: 1,
+      todo: links,
+    },
+    null,
+    []
+  );
+
+  for (const item of [activity, result]) {
+    expect(item).toMatchObject({ type: 'todo', href: '/todos/todo-1', todoLinks: links });
+  }
+});
+
 const activatedAt = new Date('2026-06-19T13:05:00Z').getTime();
 const plannedStart = new Date('2026-06-20T08:00:00Z').getTime();
 

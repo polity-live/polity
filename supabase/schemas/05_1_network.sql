@@ -206,7 +206,7 @@ CREATE TABLE public.group_workflow (
     group_id uuid NOT NULL,
     start_group_id uuid,
     name text,
-    description text,
+    description jsonb,
     is_default_entry boolean DEFAULT false NOT NULL,
     status text,
     created_by_id uuid NOT NULL,

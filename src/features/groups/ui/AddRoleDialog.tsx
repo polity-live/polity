@@ -1,10 +1,6 @@
+import { DescriptionEditor } from '@/features/shared/ui/form/DescriptionEditor';
 import { featureThemeClassName } from '@/features/shared/theme';
-import {
-  ChoiceCardField,
-  FormControlTextarea,
-  FormControlLabel,
-  SwitchField,
-} from '@/features/shared/ui/form';
+import { ChoiceCardField, FormControlLabel, SwitchField } from '@/features/shared/ui/form';
 /**
  * Add Role Dialog Component
  *
@@ -143,13 +139,14 @@ export function AddRoleDialog({
                   <FormControlLabel htmlFor="role-description">
                     {translateText('generated.inline.0030_description_55f8ebc8')}
                   </FormControlLabel>
-                  <FormControlTextarea
+                  <DescriptionEditor
                     id="role-description"
+                    ariaLabel={translateText('generated.inline.0030_description_55f8ebc8')}
                     placeholder={translateText(
                       'generated.inline.0617_describe_what_this_role_does_and_how_it_shoul_e5a3b6d4'
                     )}
                     value={form.description}
-                    onChange={e => onFormChange({ description: e.target.value })}
+                    onChange={value => onFormChange({ description: value })}
                     className={getValidatedSurfaceClassName(form.description.trim().length > 0)}
                   />
                   <p

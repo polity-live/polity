@@ -1,3 +1,4 @@
+import { RichTextPreview } from '@/features/shared/ui/rich-text/RichTextPreview';
 import * as React from 'react';
 import { Loader2Icon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -107,9 +108,10 @@ export function DataViewRenderer({
           <p className="mt-2 text-3xl font-semibold tabular-nums">
             {projection.value.toLocaleString(undefined, { maximumFractionDigits: 2 })}
           </p>
-          {element.presentation.description ? (
-            <p className="text-muted-foreground mt-2 text-xs">{element.presentation.description}</p>
-          ) : null}
+          <RichTextPreview
+            className="text-muted-foreground mt-2 text-xs"
+            content={element.presentation.descriptionContent ?? element.presentation.description}
+          />
         </div>
         <DataViewAttribution source={element.source} className="mt-3" />
       </div>
@@ -121,9 +123,10 @@ export function DataViewRenderer({
       {element.presentation.title ? (
         <figcaption className="mb-3">
           <p className="text-sm font-semibold">{element.presentation.title}</p>
-          {element.presentation.description ? (
-            <p className="text-muted-foreground mt-1 text-xs">{element.presentation.description}</p>
-          ) : null}
+          <RichTextPreview
+            className="text-muted-foreground mt-1 text-xs"
+            content={element.presentation.descriptionContent ?? element.presentation.description}
+          />
         </figcaption>
       ) : null}
       <div className="overflow-x-auto">

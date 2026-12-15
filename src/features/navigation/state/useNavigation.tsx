@@ -1,3 +1,4 @@
+import { richTextToPlainText } from '@/features/shared/logic/richText';
 import { useCallback, useMemo } from 'react';
 import { navItemsAuthenticated } from '@/features/navigation/nav-items/nav-items-authenticated.tsx';
 import { createNavItemsUnauthenticated } from '@/features/navigation/nav-items/nav-items-unauthenticated.tsx';
@@ -22,6 +23,7 @@ import {
   withEntityNotificationBadge,
 } from '@/features/navigation/logic/entityNotificationBadge';
 import { getPrimaryRouteFromPathname } from '@/features/navigation/nav-items/nav-helpers';
+import { resolveEventRouteId } from '@/features/calendar/logic/eventIdUtils';
 
 /**
  * Custom hook that manages navigation items for primary and secondary navigation
@@ -80,9 +82,12 @@ export function useNavigation() {
   );
 
   // Extract IDs from pathname
-  const eventId = pathname.match(/^\/event\/([^/]+)/)?.[1];
+  const eventId = resolveEventRouteId(pathname.match(/^\/event\/([^/]+)/)?.[1]);
   const [eventStudioProject] = useQuery(
     eventId ? queries.studio.eventProject({ eventId }) : undefined
+  );
+  const [eventProtocolManager] = useQuery(
+    eventId ? queries.eventProtocols.managerAccess({ eventId }) : undefined
   );
   const eventStudioHref =
     eventStudioProject?.event_id === eventId && eventStudioProject
@@ -122,7 +127,7 @@ export function useNavigation() {
     const mappedRoles = rawRoles.map(role => ({
       id: role.id,
       name: role.name ?? '',
-      description: role.description ?? undefined,
+      description: richTextToPlainText(role.description) || undefined,
       scope: (role.scope ?? 'amendment') as 'group' | 'event' | 'amendment' | 'blog',
       actionRights: (role.action_rights ?? []).map(ar => ({
         id: String(ar.id),
@@ -265,7 +270,8 @@ export function useNavigation() {
         canManageMembers,
         canViewNotifications,
         canAccessGroupOperation,
-        canAccessGroupEditor
+        canAccessGroupEditor,
+        currentPrimaryRoute === 'event' && (isParticipant() || eventProtocolManager?.id === eventId)
       );
       if (!baseSecondaryItems) return null;
       const secondaryItems =
@@ -331,6 +337,7 @@ export function useNavigation() {
       navigate,
       t,
       eventId,
+      eventProtocolManager,
       eventStudioHref,
       userId,
       groupId,

@@ -1,4 +1,4 @@
-import { ChangeRequestsView } from './ChangeRequestsView';
+import { ChangeRequestsView, type EventSuggestionTarget } from './ChangeRequestsView';
 import { VoteCastDialog } from '@/features/vote-cast/ui/VoteCastDialog';
 import type { EditingMode } from '@/zero/amendments/editing-mode-policy';
 import { useTranslation } from '@/features/shared/hooks/use-translation';
@@ -26,6 +26,7 @@ export interface ChangeRequestsPageContainerViewProps {
   branchSelectorBranches: any;
   selectedBranchId: any;
   selectedBranchEditingMode: EditingMode;
+  eventSuggestionTargets?: readonly EventSuggestionTarget[];
   branchDiffCandidates: any;
   defaultBranchDiffRightCandidateId: any;
   onBranchChange: any;
@@ -72,6 +73,7 @@ export function ChangeRequestsPageContainerView({
   branchSelectorBranches,
   selectedBranchId,
   selectedBranchEditingMode,
+  eventSuggestionTargets,
   branchDiffCandidates,
   defaultBranchDiffRightCandidateId,
   onBranchChange,
@@ -127,6 +129,7 @@ export function ChangeRequestsPageContainerView({
         obsoleteBranchSections={projectFixtureValue(obsoleteBranchSections)}
         branchSelectorBranches={branchSelectorBranches}
         selectedBranchId={selectedBranchId}
+        eventSuggestionTargets={eventSuggestionTargets}
         branchDiffCandidates={branchDiffCandidates}
         defaultBranchDiffRightCandidateId={defaultBranchDiffRightCandidateId}
         onBranchChange={onBranchChange}

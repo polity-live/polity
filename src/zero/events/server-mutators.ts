@@ -34,6 +34,10 @@ import {
   eventCancelSchema,
   eventFullCreateMutatorSchema,
   eventInviteGroupMembersSchema,
+  eventInviteCohostGroupSchema,
+  eventInviteCohostGroupsSchema,
+  eventRemoveCohostGroupSchema,
+  eventRespondToCohostInvitationSchema,
   createEventRoleSchema,
   deleteEventRoleSchema,
   bookMeetingSchema,
@@ -56,6 +60,11 @@ import {
   hasOpenElectorateSnapshot,
   resolveEventAttendanceMode,
 } from './attendance-mode';
+import {
+  inviteEventCohostGroups,
+  removeEventCohostGroup,
+  respondToEventCohostInvitation,
+} from './server-cohosts';
 
 async function addEventParticipantRoleLink(
   tx: Parameters<typeof mutators.events.create.fn>[0]['tx'],
@@ -338,34 +347,45 @@ function isAssemblyEventType(eventType: string | null | undefined) {
   return eventType === 'general_assembly' || eventType === 'delegate_assembly';
 }
 
-async function inviteGroupMembers({
-  tx,
-  ctx,
-  args,
-}: Parameters<typeof mutators.events.inviteGroupMembers.fn>[0]) {
-  await can(tx, ctx, { action: 'manage_participants', resource: 'events', eventId: args.event_id });
-  await can(tx, ctx, { action: 'manage', resource: 'groupMemberships', groupId: args.group_id });
+async function inviteGroupMembers(
+  tx: Parameters<typeof mutators.events.create.fn>[0]['tx'],
+  ctx: { readonly userID: string },
+  eventId: string,
+  groupIds: readonly string[]
+) {
+  if (groupIds.length === 0) return;
 
-  const [event, group] = await Promise.all([
-    tx.run(zql.event.where('id', args.event_id).one()),
-    tx.run(zql.group.where('id', args.group_id).one()),
+  const targetIds = [...new Set(groupIds)];
+  await can(tx, ctx, { action: 'manage_participants', resource: 'events', eventId });
+  for (const groupId of targetIds) {
+    await can(tx, ctx, { action: 'manage', resource: 'groupMemberships', groupId });
+  }
+
+  const [event, groups] = await Promise.all([
+    tx.run(zql.event.where('id', eventId).one()),
+    tx.run(zql.group.where('id', 'IN', targetIds)),
   ]);
   if (event?.event_type !== 'open' || event.status === 'cancelled') {
     throw new Error('Group invitations require an open event that has not been cancelled.');
   }
-  if (!group) {
+  if (groups.length !== targetIds.length) {
     throw new Error('Group not found.');
   }
 
   // The Zero transaction holds the authority lock across the roster read and inserts.
   const [memberships, participants] = await Promise.all([
-    tx.run(zql.group_membership.where('group_id', group.id)),
+    tx.run(zql.group_membership.where('group_id', 'IN', targetIds).orderBy('group_id', 'asc')),
     tx.run(zql.event_participant.where('event_id', event.id).where('instance_date', 'IS', null)),
   ]);
-  const existingUserIds = new Set(participants.map(participant => participant.user_id));
-  const invitedUserIds = memberships
-    .filter(member => isActiveGroupStatus(member.status) && !existingUserIds.has(member.user_id))
-    .map(member => member.user_id);
+  const seenUserIds = new Set(participants.map(participant => participant.user_id));
+  const invitedUserIds: string[] = [];
+  const invitedCountByGroup = new Map<string, number>();
+  for (const member of memberships) {
+    if (!isActiveGroupStatus(member.status) || seenUserIds.has(member.user_id)) continue;
+    seenUserIds.add(member.user_id);
+    invitedUserIds.push(member.user_id);
+    invitedCountByGroup.set(member.group_id, (invitedCountByGroup.get(member.group_id) ?? 0) + 1);
+  }
   if (invitedUserIds.length === 0) return;
 
   const roleId = await resolveDefaultEventParticipantRoleId(tx, event.id, 'invited');
@@ -391,14 +411,16 @@ async function inviteGroupMembers({
     }
   }
 
-  await appendEntityActivity(tx, ctx, {
-    table: 'event_activity',
-    entityField: 'event_id',
-    entityId: event.id,
-    action: 'participant_added',
-    severity: 'high',
-    context: { operation: 'group_invitations', group_id: group.id, count: invitedUserIds.length },
-  });
+  for (const [groupId, count] of invitedCountByGroup) {
+    await appendEntityActivity(tx, ctx, {
+      table: 'event_activity',
+      entityField: 'event_id',
+      entityId: event.id,
+      action: 'participant_added',
+      severity: 'high',
+      context: { operation: 'group_invitations', group_id: groupId, count },
+    });
+  }
   await recomputeEventCounters(tx, event.id);
   for (const userId of invitedUserIds) {
     void afterCommit(`event-invite:${event.id}:${userId}`, () =>
@@ -640,14 +662,25 @@ export const eventServerMutators = {
   }),
 
   createFull: defineMutator(eventFullCreateMutatorSchema, async ({ tx, ctx, args }) => {
-    await eventServerMutators.create.fn({ tx, ctx, args: args.event });
-    if (args.invite_group_id) {
-      await inviteGroupMembers({
-        tx,
-        ctx,
-        args: { event_id: args.event.id, group_id: args.invite_group_id },
-      });
+    if (args.agenda_items?.length) {
+      const event = await tx.run(zql.event.where('id', args.event.id).one());
+      if (event?.creator_id === ctx.userID) {
+        const items = await tx.run(
+          zql.agenda_item.where('event_id', event.id).where('creator_id', ctx.userID)
+        );
+        const savedIds = new Set(items.map(item => item.id));
+        if (args.agenda_items.every(item => savedIds.has(item.id))) return;
+      }
     }
+    await eventServerMutators.create.fn({ tx, ctx, args: args.event });
+    if (args.cohost_group_ids?.length) {
+      await inviteEventCohostGroups(tx, ctx, args.event.id, args.cohost_group_ids);
+    }
+    const inviteGroupIds = args.invite_group_ids ?? [];
+    await inviteGroupMembers(tx, ctx, args.event.id, [
+      ...inviteGroupIds,
+      ...(args.invite_group_id ? [args.invite_group_id] : []),
+    ]);
     await syncEntityHashtagsForCreate(tx, ctx, 'event', args.event.id, args.hashtags);
 
     for (const completion of args.process_task_completions ?? []) {
@@ -657,9 +690,33 @@ export const eventServerMutators = {
         args: completion,
       });
     }
+    if (args.agenda_items?.length) {
+      const { appendEventAgendaBatch } = await import('../agendas/server-mutators');
+      await appendEventAgendaBatch(tx, ctx, args.event.id, args.agenda_items);
+    }
   }),
 
-  inviteGroupMembers: defineMutator(eventInviteGroupMembersSchema, inviteGroupMembers),
+  inviteGroupMembers: defineMutator(eventInviteGroupMembersSchema, ({ tx, ctx, args }) =>
+    inviteGroupMembers(
+      tx,
+      ctx,
+      args.event_id,
+      'group_ids' in args ? args.group_ids : [args.group_id]
+    )
+  ),
+  inviteCohostGroup: defineMutator(eventInviteCohostGroupSchema, ({ tx, ctx, args }) =>
+    inviteEventCohostGroups(tx, ctx, args.event_id, [args.group_id])
+  ),
+  inviteCohostGroups: defineMutator(eventInviteCohostGroupsSchema, ({ tx, ctx, args }) =>
+    inviteEventCohostGroups(tx, ctx, args.event_id, args.group_ids)
+  ),
+  respondToCohostInvitation: defineMutator(
+    eventRespondToCohostInvitationSchema,
+    ({ tx, ctx, args }) => respondToEventCohostInvitation(tx, ctx, args.id, args.decision)
+  ),
+  removeCohostGroup: defineMutator(eventRemoveCohostGroupSchema, ({ tx, ctx, args }) =>
+    removeEventCohostGroup(tx, ctx, args.id, args.status)
+  ),
 
   createOfflineParticipant: defineMutator(
     eventOfflineParticipantCreateSchema,

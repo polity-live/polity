@@ -167,6 +167,13 @@ export const todosTranslations = {
     todoUpdated: 'Todo erfolgreich aktualisiert!',
     todoUpdateFailed: 'Todo konnte nicht aktualisiert werden',
   },
+  links: {
+    event: 'Veranstaltung',
+    amendment: 'Antrag',
+    hidden: 'Ausgeblendete Verknüpfung',
+    fieldLabel: { event: 'Veranstaltung verknüpfen', amendment: 'Antrag verknüpfen' },
+    search: { event: 'Veranstaltung suchen', amendment: 'Antrag suchen' },
+  },
   detail: {
     status: 'Status',
     priority: 'Priorität',

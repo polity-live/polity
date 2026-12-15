@@ -33,7 +33,7 @@ export interface InlineAmendmentEditorViewProps {
   editorOps: any;
   currentUser: any;
   editorUsers: any;
-  handleChangeRequestCreate: any;
+  canSuggestInEvent?: boolean;
   onSuggestionAccepted: any;
   onSuggestionDeclined: any;
   onEventSuggestionConfirm: any;
@@ -53,6 +53,7 @@ export function InlineAmendmentEditorView({
   contentEntityId,
   currentUser,
   editorUsers,
+  canSuggestInEvent = false,
   onSuggestionAccepted,
   onSuggestionDeclined,
   onEventSuggestionConfirm,
@@ -80,7 +81,8 @@ export function InlineAmendmentEditorView({
           onChange={setContent}
           documentId={contentEntityId}
           currentMode={resolvedMode}
-          isOwnerOrCollaborator={true}
+          isOwnerOrCollaborator={false}
+          readOnly={!canSuggestInEvent || resolvedMode !== 'suggest_event'}
           currentUser={
             currentUser
               ? { id: currentUser.id, name: currentUser.name, avatar: currentUser.avatarUrl }
@@ -91,8 +93,8 @@ export function InlineAmendmentEditorView({
           onDiscussionsChange={setDiscussions}
           onSuggestionAccepted={onSuggestionAccepted}
           onSuggestionDeclined={onSuggestionDeclined}
-          onEventSuggestionConfirm={onEventSuggestionConfirm}
-          onEventSuggestionCancel={onEventSuggestionCancel}
+          onEventSuggestionConfirm={canSuggestInEvent ? onEventSuggestionConfirm : undefined}
+          onEventSuggestionCancel={canSuggestInEvent ? onEventSuggestionCancel : undefined}
           selectedCrIds={selectedCrIds}
           onSelectedCrIdsChange={setSelectedCrIds}
           datasetContext={{
@@ -100,7 +102,7 @@ export function InlineAmendmentEditorView({
             defaultGroupName: entity.metadata?.groupName ?? null,
             canViewDatasets: entity.metadata?.canViewDatasets ?? false,
             canManageDatasets: entity.metadata?.canManageDatasets ?? false,
-            canUploadDatasets: true,
+            canUploadDatasets: false,
           }}
         />
       </div>

@@ -945,6 +945,9 @@ export const amendmentSharedMutators = {
       await tx.mutate.document.update({
         id: documentId,
         content: args.document_content,
+        ...(args.expected_content_revision !== undefined
+          ? { content_revision: args.expected_content_revision + 1 }
+          : {}),
         updated_at: now,
       });
 
@@ -965,10 +968,12 @@ export const amendmentSharedMutators = {
       const {
         document_content: _documentContent,
         discussions: _discussions,
+        expected_content_revision: _expectedContentRevision,
         ...changeRequestArgs
       } = args;
       void _documentContent;
       void _discussions;
+      void _expectedContentRevision;
       await invokeCreateChangeRequest({
         tx,
         ctx,
@@ -1661,16 +1666,18 @@ export const amendmentSharedMutators = {
 
   // Change Request update
   updateChangeRequest: defineMutator(updateChangeRequestSchema, async ({ tx, ctx, args }) => {
+    const { event_suggestion_submission: _submission, ...updates } = args;
+    void _submission;
     const existing = await tx.run(zql.change_request.where('id', args.id).one());
     await tx.mutate.change_request.update({
-      ...args,
+      ...updates,
       updated_at: Date.now(),
     });
     if (existing) {
       const changes = buildActivityChanges(
         existing,
-        args,
-        Object.keys(args).filter(
+        updates,
+        Object.keys(updates).filter(
           key => !['id', 'votes_for', 'votes_against', 'votes_abstain'].includes(key)
         )
       );

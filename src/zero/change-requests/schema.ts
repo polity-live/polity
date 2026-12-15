@@ -65,6 +65,7 @@ export const createChangeRequestSchema = baseChangeRequestSchema
 export const createDocumentChangeRequestSchema = createChangeRequestSchema.extend({
   document_content: jsonSchema,
   discussions: jsonSchema,
+  expected_content_revision: z.number().int().nonnegative().optional(),
 });
 
 export const createCityDesignChangeRequestsSchema = z.object({
@@ -94,9 +95,20 @@ export const updateChangeRequestSchema = baseChangeRequestSchema
     changed_character_count: true,
   })
   .partial()
-  .extend({ id: z.string() });
+  .extend({
+    id: z.string(),
+    event_suggestion_submission: z
+      .object({
+        document_content: jsonSchema,
+        expected_content_revision: z.number().int().nonnegative(),
+      })
+      .optional(),
+  });
 
-export const deleteChangeRequestSchema = z.object({ id: z.string() });
+export const deleteChangeRequestSchema = z.object({
+  id: z.string(),
+  expected_content_revision: z.number().int().nonnegative().optional(),
+});
 
 export const finalizeInternalChangeRequestVoteSchema = z.object({
   change_request_id: z.string(),

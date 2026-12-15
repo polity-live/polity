@@ -1,6 +1,7 @@
 'use client';
 
 import { useLayoutEffect, useRef } from 'react';
+import type { ReactNode } from 'react';
 import { FileText } from 'lucide-react';
 
 import { ShareButton } from '@/features/shared/ui/action-buttons/ShareButton.tsx';
@@ -26,6 +27,49 @@ interface EditorViewShellProps {
   model: EditorViewModel;
 }
 
+export const documentEditorContentClass = 'px-0 md:px-[max(64px,calc(50%-350px))]';
+
+export function DocumentEditorSurface({
+  toolbar,
+  heading,
+  metadata,
+  description,
+  children,
+  compact = false,
+  tutorialAnchor,
+}: {
+  toolbar?: ReactNode;
+  heading: ReactNode;
+  metadata?: ReactNode;
+  description?: ReactNode;
+  children: ReactNode;
+  compact?: boolean;
+  tutorialAnchor?: string;
+}) {
+  return (
+    <div className={cn('w-full pb-8', compact ? 'pt-7' : 'pt-8')}>
+      {toolbar ? (
+        <div className="scrollbar-hide mb-6 overflow-x-auto">
+          <div className="flex w-max min-w-full items-center justify-end gap-4">{toolbar}</div>
+        </div>
+      ) : null}
+      <Card className="mt-4" data-tutorial-anchor={tutorialAnchor}>
+        <CardHeader>
+          <div className="flex min-w-0 items-start gap-4">
+            <FileText className="h-8 w-8 shrink-0" />
+            <div className="min-w-0 flex-1">{heading}</div>
+          </div>
+          {description ? <CardDescription>{description}</CardDescription> : null}
+          {metadata ? (
+            <div className="mt-4 flex flex-wrap items-center gap-4 text-sm">{metadata}</div>
+          ) : null}
+        </CardHeader>
+        <CardContent>{children}</CardContent>
+      </Card>
+    </div>
+  );
+}
+
 export function EditorViewShell({ model }: EditorViewShellProps) {
   const {
     activeCursorUserIds,
@@ -33,6 +77,7 @@ export function EditorViewShell({ model }: EditorViewShellProps) {
     amendmentTitle,
     canManageChangeRequestVotes,
     canVoteOnChangeRequests,
+    canSuggestInEvent,
     capabilities,
     compactToolbarSpacing,
     content,
@@ -54,6 +99,8 @@ export function EditorViewShell({ model }: EditorViewShellProps) {
     modeDisabledReasons,
     onSuggestionAccepted,
     onSuggestionDeclined,
+    onEventSuggestionConfirm,
+    onEventSuggestionCancel,
     onFinalizeInternalVote,
     onVoteAbstain,
     onVoteAccept,
@@ -81,12 +128,10 @@ export function EditorViewShell({ model }: EditorViewShellProps) {
   const changeRequestMotionScopeRef = useRef<HTMLDivElement>(null);
   const changeRequestMotionSignatureRef = useRef<string | undefined>(undefined);
   const enableChangeRequestLoadMotion = entityType === 'amendment' || entityType === 'blog';
-  const plateReadOnly =
-    readOnly ||
-    (entityType === 'amendment' &&
-      (mode === 'suggest_event' || mode === 'event_final_closing_vote'));
-  const disablePlateDiscussionWrites =
+  const isAmendmentEventPhase =
     entityType === 'amendment' && (mode === 'suggest_event' || mode === 'event_final_closing_vote');
+  const canWriteEventSuggestion = mode === 'suggest_event' && canSuggestInEvent && !readOnly;
+  const plateReadOnly = readOnly || (isAmendmentEventPhase && !canWriteEventSuggestion);
 
   useLayoutEffect(() => {
     if (!enableChangeRequestLoadMotion) {
@@ -186,11 +231,12 @@ export function EditorViewShell({ model }: EditorViewShellProps) {
   }
 
   return (
-    <div className={cn('w-full pb-8', compactToolbarSpacing ? 'pt-7' : 'pt-8')}>
-      {/* Top toolbar */}
-      {showTopToolbar ? (
-        <div className="scrollbar-hide mb-6 overflow-x-auto">
-          <div className="flex w-max min-w-full items-center justify-end gap-4">
+    <DocumentEditorSurface
+      compact={compactToolbarSpacing}
+      tutorialAnchor={entityType === 'amendment' ? 'amendment-text-editor' : undefined}
+      toolbar={
+        showTopToolbar ? (
+          <>
             {/* Share Button */}
             {capabilities.sharing && (
               <ShareButton
@@ -202,17 +248,21 @@ export function EditorViewShell({ model }: EditorViewShellProps) {
             )}
 
             {/* Version Control */}
-            {capabilities.versioning && userId && contentEntityId && !plateReadOnly && (
-              <VersionControl
-                entityType={entityType}
-                entityId={contentEntityId}
-                currentContent={content}
-                currentUserId={userId}
-                onRestoreVersion={restoreVersion}
-                amendmentId={amendmentId}
-                amendmentTitle={amendmentTitle}
-              />
-            )}
+            {capabilities.versioning &&
+              userId &&
+              contentEntityId &&
+              !plateReadOnly &&
+              !isAmendmentEventPhase && (
+                <VersionControl
+                  entityType={entityType}
+                  entityId={contentEntityId}
+                  currentContent={content}
+                  currentUserId={userId}
+                  onRestoreVersion={restoreVersion}
+                  amendmentId={amendmentId}
+                  amendmentTitle={amendmentTitle}
+                />
+              )}
 
             {/* Suggestion View Toggle (visible in suggest/vote modes) */}
             {(mode === 'suggest_internal' ||
@@ -243,123 +293,115 @@ export function EditorViewShell({ model }: EditorViewShellProps) {
                 {statusBadgeLabel}
               </BadgeControl>
             ) : null}
-          </div>
-        </div>
-      ) : null}
-
-      {/* Editor Card */}
-      <Card
-        className="mt-4"
-        data-tutorial-anchor={entityType === 'amendment' ? 'amendment-text-editor' : undefined}
-      >
-        <CardHeader>
-          <div className="flex min-w-0 items-start gap-4">
-            <FileText className="h-8 w-8 shrink-0" />
-            <div className="min-w-0 flex-1">
-              <EditorHeader
-                title={title}
-                onTitleChange={setTitle}
-                isEditingTitle={isEditingTitle}
-                setIsEditingTitle={setIsEditingTitle}
-                canEditTitle={!readOnly}
-                isSavingTitle={isSavingTitle}
-                saveStatus={saveStatus}
-                hasUnsavedChanges={hasUnsavedChanges}
-                presenceSlot={
-                  <OnlineCollaboratorAvatars
-                    collaborators={entity.collaborators}
-                    onlinePeerMap={onlinePeerMap}
-                    activeCursorUserIds={activeCursorUserIds}
-                    currentUserId={userId}
-                    presenceColorByUserId={presenceColorByUserId}
-                    enabled={capabilities.presence}
-                  />
-                }
-              />
-            </div>
-          </div>
-          <CardDescription>{t('features.editor.description')}</CardDescription>
-
-          {/* Entity-specific metadata */}
-          <div className="mt-4 flex flex-wrap items-center gap-4 text-sm">
-            {entity.metadata?.amendmentCode && (
-              <BadgeControl variant="secondary" textStyle="mono">
-                {entity.metadata.amendmentCode}
-              </BadgeControl>
-            )}
-            {entity.metadata?.blogUpvotes !== undefined && (
-              <span className="text-muted-foreground">
-                {entity.metadata.blogUpvotes} {t('features.editor.metadata.upvotes')}
-              </span>
-            )}
-          </div>
-        </CardHeader>
-        <CardContent>
-          <div
-            ref={changeRequestMotionScopeRef}
-            className={cn(
-              'min-h-[600px]',
-              enableChangeRequestLoadMotion && 'change-request-load-motion'
-            )}
-            data-change-request-motion-ready={enableChangeRequestLoadMotion ? 'false' : undefined}
-            data-change-request-motion-complete={
-              enableChangeRequestLoadMotion ? 'false' : undefined
-            }
-          >
-            <PlateEditor
-              key={contentEntityId}
-              value={content}
-              onChange={setContent}
-              editorClassName="px-0 md:px-[max(64px,calc(50%-350px))]"
-              documentId={contentEntityId}
-              documentTitle={title}
-              currentMode={mode}
-              modeDisabledReasons={modeDisabledReasons}
-              onModeChange={setMode}
-              isOwnerOrCollaborator={!plateReadOnly && isOwnerOrCollaborator}
-              readOnly={plateReadOnly}
-              currentUser={
-                currentUser
-                  ? {
-                      id: currentUser.id,
-                      name: currentUser.name,
-                      avatar: currentUser.avatarUrl,
-                    }
-                  : undefined
-              }
-              users={editorUsers}
-              discussions={discussions}
-              onDiscussionsChange={disablePlateDiscussionWrites ? undefined : setDiscussions}
-              onSuggestionAccepted={canManageChangeRequestVotes ? onSuggestionAccepted : undefined}
-              onSuggestionDeclined={canManageChangeRequestVotes ? onSuggestionDeclined : undefined}
-              onVoteAccept={canVoteOnChangeRequests ? onVoteAccept : undefined}
-              onVoteReject={canVoteOnChangeRequests ? onVoteReject : undefined}
-              onVoteAbstain={canVoteOnChangeRequests ? onVoteAbstain : undefined}
-              onFinalizeInternalVote={
-                canManageChangeRequestVotes ? onFinalizeInternalVote : undefined
-              }
-              selectedCrIds={selectedCrIds}
-              onSelectedCrIdsChange={setSelectedCrIds}
-              remoteCursors={{
-                entityId: contentEntityId,
-                userId,
-                userName: currentUser?.name || 'Anonymous',
-                userColor,
-                enabled: capabilities.presence,
-                onActiveCursorsChange: setActiveCursorUserIds,
-              }}
-              datasetContext={{
-                defaultGroupId: entity.metadata?.groupId ?? null,
-                defaultGroupName: entity.metadata?.groupName ?? null,
-                canViewDatasets: entity.metadata?.canViewDatasets ?? false,
-                canManageDatasets: entity.metadata?.canManageDatasets ?? false,
-                canUploadDatasets:
-                  entityType === 'amendment' && !plateReadOnly && isOwnerOrCollaborator,
-              }}
+          </>
+        ) : undefined
+      }
+      heading={
+        <EditorHeader
+          title={title}
+          onTitleChange={setTitle}
+          isEditingTitle={isEditingTitle}
+          setIsEditingTitle={setIsEditingTitle}
+          canEditTitle={!readOnly && (!isAmendmentEventPhase || isOwnerOrCollaborator)}
+          isSavingTitle={isSavingTitle}
+          saveStatus={saveStatus}
+          hasUnsavedChanges={hasUnsavedChanges}
+          presenceSlot={
+            <OnlineCollaboratorAvatars
+              collaborators={entity.collaborators}
+              onlinePeerMap={onlinePeerMap}
+              activeCursorUserIds={activeCursorUserIds}
+              currentUserId={userId}
+              presenceColorByUserId={presenceColorByUserId}
+              enabled={capabilities.presence}
             />
-          </div>
-        </CardContent>
-      </Card>
-    </div>
+          }
+        />
+      }
+      description={t('features.editor.description')}
+      metadata={
+        <>
+          {entity.metadata?.amendmentCode && (
+            <BadgeControl variant="secondary" textStyle="mono">
+              {entity.metadata.amendmentCode}
+            </BadgeControl>
+          )}
+          {entity.metadata?.blogUpvotes !== undefined && (
+            <span className="text-muted-foreground">
+              {entity.metadata.blogUpvotes} {t('features.editor.metadata.upvotes')}
+            </span>
+          )}
+        </>
+      }
+    >
+      <div
+        ref={changeRequestMotionScopeRef}
+        className={cn(
+          'min-h-[600px]',
+          enableChangeRequestLoadMotion && 'change-request-load-motion'
+        )}
+        data-change-request-motion-ready={enableChangeRequestLoadMotion ? 'false' : undefined}
+        data-change-request-motion-complete={enableChangeRequestLoadMotion ? 'false' : undefined}
+      >
+        <PlateEditor
+          key={contentEntityId}
+          value={content}
+          onChange={setContent}
+          editorClassName={documentEditorContentClass}
+          documentId={contentEntityId}
+          documentTitle={title}
+          currentMode={mode}
+          modeDisabledReasons={modeDisabledReasons}
+          onModeChange={setMode}
+          isOwnerOrCollaborator={!plateReadOnly && !isAmendmentEventPhase && isOwnerOrCollaborator}
+          readOnly={plateReadOnly}
+          currentUser={
+            currentUser
+              ? {
+                  id: currentUser.id,
+                  name: currentUser.name,
+                  avatar: currentUser.avatarUrl,
+                }
+              : undefined
+          }
+          users={editorUsers}
+          discussions={discussions}
+          onDiscussionsChange={plateReadOnly ? undefined : setDiscussions}
+          onEventSuggestionConfirm={canWriteEventSuggestion ? onEventSuggestionConfirm : undefined}
+          onEventSuggestionCancel={canWriteEventSuggestion ? onEventSuggestionCancel : undefined}
+          onSuggestionAccepted={
+            !isAmendmentEventPhase && canManageChangeRequestVotes ? onSuggestionAccepted : undefined
+          }
+          onSuggestionDeclined={
+            !isAmendmentEventPhase && canManageChangeRequestVotes ? onSuggestionDeclined : undefined
+          }
+          onVoteAccept={canVoteOnChangeRequests ? onVoteAccept : undefined}
+          onVoteReject={canVoteOnChangeRequests ? onVoteReject : undefined}
+          onVoteAbstain={canVoteOnChangeRequests ? onVoteAbstain : undefined}
+          onFinalizeInternalVote={canManageChangeRequestVotes ? onFinalizeInternalVote : undefined}
+          selectedCrIds={selectedCrIds}
+          onSelectedCrIdsChange={setSelectedCrIds}
+          remoteCursors={{
+            entityId: contentEntityId,
+            userId,
+            userName: currentUser?.name || 'Anonymous',
+            userColor,
+            enabled: capabilities.presence,
+            onActiveCursorsChange: setActiveCursorUserIds,
+          }}
+          datasetContext={{
+            defaultGroupId: entity.metadata?.groupId ?? null,
+            defaultGroupName: entity.metadata?.groupName ?? null,
+            canViewDatasets: entity.metadata?.canViewDatasets ?? false,
+            canManageDatasets: entity.metadata?.canManageDatasets ?? false,
+            canUploadDatasets:
+              entityType === 'amendment' &&
+              !plateReadOnly &&
+              !isAmendmentEventPhase &&
+              isOwnerOrCollaborator,
+          }}
+        />
+      </div>
+    </DocumentEditorSurface>
   );
 }

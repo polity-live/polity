@@ -25,7 +25,7 @@ export interface SaveWorkflowDefinitionInput {
   editing_group_id: string;
   start_group_id: string;
   name: string;
-  description: string;
+  description: import('@/zero/shared/helpers').MutableJSONValue;
   is_default_entry: boolean;
   created_by_id: string;
   steps: WorkflowDraftStepInput[];

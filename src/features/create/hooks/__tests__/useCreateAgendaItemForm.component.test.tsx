@@ -32,6 +32,7 @@ let sourceAllocationsResultType = 'complete';
 let sourceGroupRolesResultType = 'complete';
 let restoredAgendaDraft: { formState: Record<string, any> } | null = null;
 let sourceGroup: { id: string; name?: string | null } | null = null;
+const leadUserId = 'c0d00000-0000-4000-8000-000000000001';
 const hoistedMocks = vi.hoisted(() => ({
   mutateMock: vi.fn((_input: unknown) => ({
     client: Promise.resolve(),
@@ -98,7 +99,8 @@ vi.mock('@/features/shared/hooks/use-translation', () => ({
   }),
 }));
 
-vi.mock('@/features/shared/logic/richText', () => ({
+vi.mock(import('@/features/shared/logic/richText'), async importOriginal => ({
+  ...(await importOriginal()),
   richTextToPlainText: (value: unknown) => (typeof value === 'string' ? value : ''),
 }));
 
@@ -185,6 +187,12 @@ function findAnyField<TKind extends CreateFormFieldDescriptor['kind']>(
     ...(step.sections?.flatMap(section => section.fields ?? []) ?? []),
   ]);
   return findField(fields, key, kind);
+}
+
+function setAgendaDescription(config: ReturnType<typeof useCreateAgendaItemForm>, value: string) {
+  const field = findAnyField(config, 'description', 'customComponent');
+  const { onChange } = field.props as { onChange: (value: string) => void };
+  onChange(value);
 }
 
 describe('useCreateAgendaItemForm', () => {
@@ -382,6 +390,7 @@ describe('useCreateAgendaItemForm', () => {
         type: 'vote',
         title: 'Restored vote',
         description: 'Restored description',
+        leadUserId,
         order: 7,
         hasCustomOrder: true,
         duration: '15',
@@ -402,6 +411,9 @@ describe('useCreateAgendaItemForm', () => {
 
     expect(findAnyField(result.current, 'order', 'text').value).toBe(7);
     expect(findAnyField(result.current, 'duration', 'text').value).toBe('15');
+    expect(findAnyField(result.current, 'lead-user', 'customComponent').props?.value).toBe(
+      leadUserId
+    );
     expect(findAnyField(result.current, 'amendment', 'typeahead').props.value).toBe('amendment-1');
     const review = findAnyField(result.current, 'review', 'customComponent').props as any;
     expect(review.sections.flatMap((section: any) => section.fields).length).toBeGreaterThan(7);
@@ -435,9 +447,12 @@ describe('useCreateAgendaItemForm', () => {
 
     act(() => {
       findAnyField(result.current, 'title', 'text').onValueChange('  Budget vote  ');
-      findAnyField(result.current, 'description', 'text').onValueChange('  Decide now  ');
+      setAgendaDescription(result.current, '  Decide now  ');
       findAnyField(result.current, 'order', 'text').onValueChange('0');
       findAnyField(result.current, 'duration', 'text').onValueChange('20');
+      (findAnyField(result.current, 'lead-user', 'customComponent').props as any).onChange(
+        leadUserId
+      );
       (findAnyField(result.current, 'majority-type', 'customComponent').props as any).onChange(
         'absolute'
       );
@@ -445,6 +460,11 @@ describe('useCreateAgendaItemForm', () => {
       (findAnyField(result.current, 'ballot-visibility', 'customComponent').props as any).onChange(
         'secret'
       );
+      (findAnyField(result.current, 'amendment-mode', 'customComponent').props as any).onChange(
+        'existing'
+      );
+    });
+    act(() => {
       (findAnyField(result.current, 'amendment', 'typeahead').props as any).onChange({
         id: 'amendment-1',
       });
@@ -458,6 +478,7 @@ describe('useCreateAgendaItemForm', () => {
     const payload = (mutateMock.mock.calls.at(-1)?.[0] as any)?.payload;
     expect(payload.agenda_items[0]).toMatchObject({
       type: 'vote',
+      lead_user_id: leadUserId,
       duration: 20,
       order_index: 1,
       voting_phase: 'indicative',
@@ -483,9 +504,16 @@ describe('useCreateAgendaItemForm', () => {
     expect(retry).toBeTypeOf('function');
     retry();
     expect(hoistedMocks.trackCreateFinalizationMock).toHaveBeenCalledTimes(2);
+    for (const [finalization] of hoistedMocks.trackCreateFinalizationMock.mock.calls) {
+      expect(finalization.draft.formState.leadUserId).toBe(leadUserId);
+      expect(finalization.draft.mutationPayload.agenda_items[0].lead_user_id).toBe(leadUserId);
+    }
   });
 
-  it('submits a non-votable discussion with empty optional values', async () => {
+  it.each([
+    { name: 'without a moderator', selectedLead: null },
+    { name: 'with a moderator', selectedLead: leadUserId },
+  ])('submits a non-votable discussion $name', async ({ selectedLead }) => {
     searchParams = { eventId: 'event-member', type: 'discussion' };
     eventAgendaItems = [{ order_index: null }, { order_index: 4 }];
     const { result } = renderHook(() => useCreateAgendaItemForm());
@@ -493,6 +521,11 @@ describe('useCreateAgendaItemForm', () => {
     act(() => {
       findAnyField(result.current, 'title', 'text').onValueChange('Discussion');
       (findAnyField(result.current, 'event', 'typeahead').props as any).onChange(null);
+      if (selectedLead) {
+        (findAnyField(result.current, 'lead-user', 'customComponent').props as any).onChange(
+          selectedLead
+        );
+      }
     });
 
     await act(async () => {
@@ -505,6 +538,7 @@ describe('useCreateAgendaItemForm', () => {
         agenda_items: [
           expect.objectContaining({
             type: 'discussion',
+            lead_user_id: selectedLead,
             order_index: 5,
             duration: 0,
             amendment_id: null,
@@ -574,7 +608,7 @@ describe('useCreateAgendaItemForm', () => {
 
     act(() => {
       findAnyField(hook.result.current, 'title', 'text').onValueChange('Board members');
-      findAnyField(hook.result.current, 'description', 'text').onValueChange('');
+      setAgendaDescription(hook.result.current, '');
       findAnyField(hook.result.current, 'seat-count', 'text').onValueChange('3');
       (findAnyField(hook.result.current, 'election-mode', 'customComponent').props as any).onChange(
         'list'
@@ -795,6 +829,11 @@ describe('useCreateAgendaItemForm', () => {
     const amendmentHook = renderHook(() => useCreateAgendaItemForm());
     act(() => {
       findAnyField(amendmentHook.result.current, 'title', 'text').onValueChange('Fallback label');
+      (
+        findAnyField(amendmentHook.result.current, 'amendment-mode', 'customComponent').props as any
+      ).onChange('existing');
+    });
+    act(() => {
       (findAnyField(amendmentHook.result.current, 'amendment', 'typeahead').props as any).onChange({
         id: 'amendment-without-title',
       });
@@ -813,6 +852,38 @@ describe('useCreateAgendaItemForm', () => {
     );
   });
 
+  it('creates a quick motion and one pending vote in the agenda mutation', async () => {
+    searchParams = { type: 'vote', eventId: 'event-member' };
+    const { result } = renderHook(() => useCreateAgendaItemForm());
+    act(() => {
+      findAnyField(result.current, 'title', 'text').onValueChange('  Budget  ');
+      (findAnyField(result.current, 'amendment-mode', 'customComponent').props as any).onChange(
+        'quick'
+      );
+    });
+
+    await act(async () => {
+      await result.current.onSubmit?.();
+    });
+
+    const lastMutationCall = mutateMock.mock.calls.at(-1);
+    if (!lastMutationCall) throw new Error('Expected the agenda mutation to run');
+    const payload = (lastMutationCall[0] as any).payload;
+    expect(payload.agenda_items).toEqual([
+      expect.objectContaining({ title: 'Budget', amendment_id: payload.quick_amendment.id }),
+    ]);
+    expect(payload.votes).toEqual([
+      {
+        vote: expect.objectContaining({
+          agenda_item_id: payload.agenda_items[0].id,
+          amendment_id: payload.quick_amendment.id,
+          status: 'pending',
+        }),
+        choices: ['Yes', 'No', 'Abstain'].map(label => expect.objectContaining({ label })),
+      },
+    ]);
+  });
+
   it.each(['list', 'single'] as const)(
     'creates delegate-assignment seat roles and %s election records',
     async electionMode => {
@@ -826,7 +897,7 @@ describe('useCreateAgendaItemForm', () => {
       };
       sourceGroup = { id: 'group-1', name: 'Source Group' };
       sourceGroupRoles = electionMode === 'list' ? (null as any) : [];
-      const allocatedSeats = electionMode === 'single' ? 1 : 2;
+      const allocatedSeats = 2;
       sourceAllocations = [
         {
           id: 'allocation-1',
@@ -849,7 +920,12 @@ describe('useCreateAgendaItemForm', () => {
         );
       });
 
-      act(() => findAnyField(result.current, 'description', 'text').onValueChange(''));
+      act(() => setAgendaDescription(result.current, ''));
+      act(() =>
+        (findAnyField(result.current, 'lead-user', 'customComponent').props as any).onChange(
+          leadUserId
+        )
+      );
       expect(findAnyField(result.current, 'delegate-assignment', 'customComponent')).toBeTruthy();
       expect(findAnyField(result.current, 'delegate-target', 'customComponent')).toBeTruthy();
       await act(async () => {
@@ -860,6 +936,9 @@ describe('useCreateAgendaItemForm', () => {
       expect(payload.roles).toHaveLength(allocatedSeats);
       expect(payload.elections).toHaveLength(electionMode === 'list' ? 1 : allocatedSeats);
       expect(payload.agenda_items).toHaveLength(electionMode === 'list' ? 1 : allocatedSeats);
+      expect(
+        payload.agenda_items.map((item: { lead_user_id: string }) => item.lead_user_id)
+      ).toEqual(Array(electionMode === 'list' ? 1 : allocatedSeats).fill(leadUserId));
       expect(payload.elections[0].election_mode).toBe(electionMode);
     }
   );

@@ -1,24 +1,23 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react';
-import type { Value } from 'platejs';
-import { usePlateEditor } from 'platejs/react';
+import type { AnyPluginConfig, Value } from 'platejs';
+import { type CreatePlateEditorOptions, usePlateEditor } from 'platejs/react';
 
-import { toRichTextValue } from '@/features/shared/logic/richText';
-import { EditorKit } from '@/features/shared/ui/kit-platejs/editor-kit';
-
-const SIMPLE_EDITOR_KIT = EditorKit.filter(plugin => {
-  const key = String(plugin.key);
-
-  return key !== 'fixed-toolbar' && key !== 'floating-toolbar';
-});
+import { richTextToPlainText, toRichTextValue } from '@/features/shared/logic/richText';
 
 interface UseSimpleRichTextEditorControllerOptions {
   value: Value;
   onChange: (value: Value) => void;
+  plugins: NonNullable<CreatePlateEditorOptions<Value, AnyPluginConfig>['plugins']>;
+  maxLength?: number;
+  compact?: boolean;
 }
 
 export function useSimpleRichTextEditorController({
   value,
   onChange,
+  plugins,
+  maxLength,
+  compact,
 }: UseSimpleRichTextEditorControllerOptions) {
   const normalizedValue = useMemo(() => toRichTextValue(value), [value]);
   const onChangeRef = useRef(onChange);
@@ -31,7 +30,7 @@ export function useSimpleRichTextEditorController({
   }, [onChange]);
 
   const editor = usePlateEditor({
-    plugins: SIMPLE_EDITOR_KIT,
+    plugins,
     value: initialValueRef.current,
   });
 
@@ -43,21 +42,32 @@ export function useSimpleRichTextEditorController({
     }
 
     previousValueKeyRef.current = nextValueKey;
+    if (compact && !richTextToPlainText(normalizedValue) && !richTextToPlainText(editor.children)) {
+      return;
+    }
+
     isApplyingExternalValue.current = true;
     editor.selection = null;
     editor.children = normalizedValue;
     (editor as unknown as { onChange?: () => void }).onChange?.();
     isApplyingExternalValue.current = false;
-  }, [editor, normalizedValue]);
+  }, [compact, editor, normalizedValue]);
 
-  const handleChange = useCallback(({ value: nextValue }: { value: Value }) => {
-    if (isApplyingExternalValue.current) {
-      return;
-    }
+  const handleChange = useCallback(
+    ({ value: nextValue }: { value: Value }) => {
+      if (isApplyingExternalValue.current) return;
+      if (maxLength !== undefined && richTextToPlainText(nextValue).length > maxLength) {
+        isApplyingExternalValue.current = true;
+        editor.tf.setValue(toRichTextValue(previousValueKeyRef.current));
+        isApplyingExternalValue.current = false;
+        return;
+      }
 
-    previousValueKeyRef.current = JSON.stringify(nextValue);
-    onChangeRef.current(nextValue);
-  }, []);
+      previousValueKeyRef.current = JSON.stringify(nextValue);
+      onChangeRef.current(nextValue);
+    },
+    [editor, maxLength]
+  );
 
   return {
     editor,

@@ -9,6 +9,7 @@ export const dataset = table('dataset')
     provider_resource_id: string().optional(),
     title: string(),
     description: string().optional(),
+    description_content: json<MutableJSONValue>().optional(),
     license: string().optional(),
     publisher: string().optional(),
     language: string(),

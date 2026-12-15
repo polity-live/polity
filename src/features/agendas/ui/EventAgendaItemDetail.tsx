@@ -1,4 +1,5 @@
 import { useNavigate } from '@tanstack/react-router';
+import { AgendaLinkAmendment } from './AgendaLinkAmendment';
 import { useEventAgendaItem } from '../hooks/useEventAgendaItem';
 import { useAgendaActionBar } from '../hooks/useAgendaActionBar';
 import { useAgendaNavigation } from '../hooks/useAgendaNavigation';
@@ -200,6 +201,7 @@ export function collectCRSummaryIdentityKeys(summary: {
 }
 
 import { EventAgendaItemDetailView } from './EventAgendaItemDetailView';
+import { AgendaProtocolNote } from '@/features/events/ui/protocol/AgendaProtocolNote';
 export function EventAgendaItemDetail({
   eventId,
   agendaItemId,
@@ -1850,6 +1852,11 @@ export function EventAgendaItemDetail({
       virtualizeChangeRequests
       eventId={eventId}
       agendaItemId={agendaItemId}
+      protocolNote={
+        agendaItem?.event_id === eventId ? (
+          <AgendaProtocolNote key={agendaItemId} eventId={eventId} agendaItemId={agendaItemId} />
+        ) : null
+      }
       t={t}
       language={language}
       navigate={navigate}
@@ -1885,6 +1892,18 @@ export function EventAgendaItemDetail({
       canBeCandidate={canBeCandidate}
       canManageAgenda={canManageAgenda}
       canManageVotes={canManageVotes}
+      linkAmendmentControl={
+        canManageVotes &&
+        can('update', 'agendaItems') &&
+        event?.status !== 'cancelled' &&
+        agendaItem?.type === 'vote' &&
+        !agendaItem.amendment_id &&
+        (detailRuntimeStatus === 'planned' || detailRuntimeStatus === 'pending') &&
+        vote?.status === VOTE_PHASE.pending &&
+        !vote.amendment_id ? (
+          <AgendaLinkAmendment key={agendaItem.id} agendaItemId={agendaItem.id} />
+        ) : null
+      }
       canManageVoteSequence={canManageVoteSequence}
       canJoinSpeakerList={canJoinSpeakerList}
       canManageOfflineTallies={canManageOfflineTallies}

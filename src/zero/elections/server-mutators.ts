@@ -707,6 +707,44 @@ async function syncConfirmedDelegatesFromSeatRoles(
   });
 }
 
+export function resolveFinalElectionResults(election: {
+  description?: unknown;
+  election_mode?: string | null;
+  seat_count?: number | null;
+  max_votes?: number | null;
+  majority_type?: string | null;
+  candidates: readonly CandidateLike[];
+  final_selections: readonly SelectionLike[];
+  offline_tallies: readonly ElectionOfflineTallyLike[];
+}) {
+  const metadata = parseDelegateElectionMetadata(election.description);
+  const mode = resolveElectionMode({
+    electionMode: election.election_mode,
+    seatCount: election.seat_count,
+    maxVotes: election.max_votes,
+    delegateAssignmentMode: metadata?.mode ?? null,
+  });
+  const seatCount = metadata
+    ? Math.max(1, metadata.seatRoleIds.length)
+    : resolveElectionSeatCount({
+        electionMode: mode,
+        seatCount: election.seat_count,
+        maxVotes: election.max_votes,
+        fallbackSeatCount: 1,
+      });
+  const ballots = {
+    candidates: election.candidates,
+    selections: election.final_selections,
+    offlineTallies: election.offline_tallies,
+  };
+  const resolution =
+    metadata?.mode === 'list' || mode === 'list' || seatCount > 1
+      ? resolveMultiSeatWinners({ ...ballots, seatCount })
+      : resolveSingleWinner({ ...ballots, majorityType: election.majority_type });
+
+  return { metadata, mode, seatCount, resolution };
+}
+
 async function applyElectionAssignments(
   tx: ElectionServerTx,
   args: {
@@ -734,36 +772,17 @@ async function applyElectionAssignments(
     };
   }
 
-  const metadata = parseDelegateElectionMetadata(election.description);
-  const resolvedMode = resolveElectionMode({
-    electionMode: election.election_mode,
-    seatCount: election.seat_count,
-    maxVotes: election.max_votes,
-    delegateAssignmentMode: metadata?.mode ?? null,
+  const {
+    metadata,
+    mode: resolvedMode,
+    seatCount: resolvedSeatCount,
+    resolution: winnerResolution,
+  } = resolveFinalElectionResults({
+    ...election,
+    candidates: election.candidates || [],
+    final_selections: election.final_selections || [],
+    offline_tallies: election.offline_tallies || [],
   });
-  const resolvedSeatCount = metadata
-    ? Math.max(1, metadata.seatRoleIds.length)
-    : resolveElectionSeatCount({
-        electionMode: resolvedMode,
-        seatCount: election.seat_count,
-        maxVotes: election.max_votes,
-        fallbackSeatCount: 1,
-      });
-
-  const winnerResolution =
-    metadata?.mode === 'list' || resolvedMode === 'list' || resolvedSeatCount > 1
-      ? resolveMultiSeatWinners({
-          candidates: election.candidates || [],
-          selections: election.final_selections || [],
-          offlineTallies: election.offline_tallies || [],
-          seatCount: resolvedSeatCount,
-        })
-      : resolveSingleWinner({
-          candidates: election.candidates || [],
-          selections: election.final_selections || [],
-          offlineTallies: election.offline_tallies || [],
-          majorityType: election.majority_type,
-        });
 
   logElectionFlowServer('election-close-final-vote', 'winner-resolution-computed', {
     correlationId: args.correlationId ?? null,

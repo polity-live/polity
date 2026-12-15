@@ -7,6 +7,7 @@ CREATE TABLE public.dataset (
     provider_resource_id text,
     title text NOT NULL,
     description text,
+    description_content jsonb,
     license text,
     publisher text,
     language text DEFAULT 'en'::text NOT NULL,

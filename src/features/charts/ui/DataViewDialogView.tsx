@@ -1,3 +1,10 @@
+import { DescriptionEditor } from '@/features/shared/ui/form/DescriptionEditor';
+import { RichTextPreview } from '@/features/shared/ui/rich-text/RichTextPreview';
+import {
+  richTextToPlainText,
+  toRichTextValue,
+  toZeroRichTextValue,
+} from '@/features/shared/logic/richText';
 import { DatasetProcessingError } from './DatasetProcessingError';
 import { datasetRawDownloadTarget } from '../logic/datasetRawDownload';
 import * as React from 'react';
@@ -149,7 +156,12 @@ function ResultRow({
           <p className="mt-2 line-clamp-2 text-sm font-medium">
             {datasetDescriptionText(result.title).replaceAll('_', ' ')}
           </p>
-          {result.description ? (
+          {result.descriptionContent ? (
+            <RichTextPreview
+              className="text-muted-foreground mt-1 line-clamp-2 text-xs whitespace-pre-line"
+              content={result.descriptionContent}
+            />
+          ) : result.description ? (
             <p className="text-muted-foreground mt-1 line-clamp-2 text-xs whitespace-pre-line">
               {datasetDescriptionText(result.description)}
             </p>
@@ -333,7 +345,12 @@ function DatasetDetails({ model }: DataViewDialogViewProps) {
             <p className="text-muted-foreground mt-1 text-sm">{result.publisher}</p>
           ) : null}
         </div>
-        {result.description ? (
+        {result.descriptionContent ? (
+          <RichTextPreview
+            className="text-muted-foreground text-sm leading-6 whitespace-pre-line"
+            content={result.descriptionContent}
+          />
+        ) : result.description ? (
           <p className="text-muted-foreground text-sm leading-6 whitespace-pre-line">
             {datasetDescriptionText(result.description)}
           </p>
@@ -1366,15 +1383,18 @@ function AdvancedOptions({ model }: DataViewDialogViewProps) {
           value={model.presentation.title ?? ''}
           onValueChange={value => model.setPresentation(current => ({ ...current, title: value }))}
         />
-        <TextField
+        <DescriptionEditor
           id="data-view-description"
           label={t('plateJs.dataView.description')}
-          value={model.presentation.description ?? ''}
-          onValueChange={value =>
-            model.setPresentation(current => ({ ...current, description: value }))
+          value={model.presentation.descriptionContent ?? model.presentation.description}
+          maxLength={10_000}
+          onChange={value =>
+            model.setPresentation(current => ({
+              ...current,
+              description: richTextToPlainText(value),
+              descriptionContent: value ? toZeroRichTextValue(toRichTextValue(value)) : undefined,
+            }))
           }
-          multiline
-          rows={2}
         />
         {model.view === 'chart' && model.chartType !== 'pie' ? (
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
@@ -1544,9 +1564,10 @@ function ProjectionPreview({ model }: DataViewDialogViewProps) {
       {model.presentation.title ? (
         <div className="mb-4">
           <p className="text-sm font-semibold">{model.presentation.title}</p>
-          {model.presentation.description ? (
-            <p className="text-muted-foreground mt-1 text-xs">{model.presentation.description}</p>
-          ) : null}
+          <RichTextPreview
+            className="text-muted-foreground mt-1 text-xs"
+            content={model.presentation.descriptionContent ?? model.presentation.description}
+          />
         </div>
       ) : null}
       <table
@@ -1795,13 +1816,11 @@ function UploadSheet({ model }: DataViewDialogViewProps) {
             required={model.uploadMode === 'manual'}
             disabled={model.uploading}
           />
-          <TextField
+          <DescriptionEditor
             id="data-upload-description"
             label={t('plateJs.dataView.datasetDescription')}
             value={model.uploadDescription}
-            onValueChange={model.setUploadDescription}
-            multiline
-            rows={2}
+            onChange={model.setUploadDescription}
             disabled={model.uploading}
           />
           {model.uploadMode === 'file' ? (

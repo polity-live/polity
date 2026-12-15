@@ -1,0 +1,31 @@
+@media print {
+  body:has([data-event-protocol-print]),
+  body :has([data-event-protocol-print]) {
+    display: block !important;
+    position: static !important;
+    block-size: auto !important;
+    min-block-size: 0 !important;
+    inline-size: auto !important;
+    max-inline-size: none !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    transform: none !important;
+  }
+
+  :is(body, body *):has([data-event-protocol-print])
+    > :not([data-event-protocol-print], :has([data-event-protocol-print])) {
+    display: none !important;
+  }
+
+  [data-event-protocol-print] article {
+    background: white !important;
+    color: black !important;
+    border: 0;
+    padding: 0;
+  }
+
+  [data-event-protocol-print] :is(h2, h3) {
+    break-after: avoid;
+  }
+}

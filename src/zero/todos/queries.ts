@@ -1,5 +1,5 @@
 import { applyGroupDiscoveryQueryAccess } from '../rbac/query-access';
-import { defineQuery, type QueryRowType } from '@rocicorp/zero';
+import { defineQuery, type ExpressionBuilder, type QueryRowType } from '@rocicorp/zero';
 import { z } from 'zod';
 import {
   applyGroupManagerQueryAccess,
@@ -7,7 +7,8 @@ import {
   denyAllRows,
   isAuthenticatedUserId,
 } from '../rbac/query-access';
-import { zql } from '../schema';
+import { type Schema, zql } from '../schema';
+import { withTodoLinks } from '../shared/todo-links';
 import { virtualPageLimitSchema } from '../virtualization';
 
 const todoStartSchema = z
@@ -71,7 +72,7 @@ export const todoQueries = {
       ctx: { userID },
     }) => {
       const direction = dir === 'forward' ? 'desc' : 'asc';
-      let q: any = applyTodoQueryAccess(zql.todo, userID)
+      let q: any = withTodoLinks(applyTodoQueryAccess(zql.todo, userID), userID)
         .where(({ cmp }) =>
           archive === 'archived' ? cmp('archived_at', '>', 0) : cmp('archived_at', 'IS', null)
         )
@@ -83,9 +84,7 @@ export const todoQueries = {
         )
         .related('creator')
         .related('assignments', (assignment: any) => assignment.related('user'))
-        .related('group', group => applyGroupDiscoveryQueryAccess(group, userID))
-        .related('event')
-        .related('amendment');
+        .related('group', group => applyGroupDiscoveryQueryAccess(group, userID));
 
       if (status !== 'all') q = q.where('status', status);
       if (assigneeId)
@@ -97,10 +96,13 @@ export const todoQueries = {
       if (priority) q = q.where('priority', priority);
       const normalizedQuery = query.trim();
       if (normalizedQuery) {
-        q = q.where(({ or, cmp }: any) =>
+        const pattern = `%${normalizedQuery}%`;
+        q = q.where(({ or, cmp, exists }: ExpressionBuilder<'todo', Schema>) =>
           or(
-            cmp('title', 'ILIKE', `%${normalizedQuery}%`),
-            cmp('description', 'ILIKE', `%${normalizedQuery}%`)
+            cmp('title', 'ILIKE', pattern),
+            exists('search_documents', document =>
+              document.where('id', 'LIKE', 'todo:%').where('summary', 'ILIKE', pattern)
+            )
           )
         );
       }
@@ -172,13 +174,11 @@ export const todoQueries = {
   byIdWithRelations: defineQuery(
     z.object({ id: z.string() }),
     ({ args: { id }, ctx: { userID } }) =>
-      applyTodoQueryAccess(zql.todo, userID)
+      withTodoLinks(applyTodoQueryAccess(zql.todo, userID), userID)
         .where('id', id)
         .related('creator')
         .related('assignments', q => q.related('user'))
         .related('group', group => applyGroupDiscoveryQueryAccess(group, userID))
-        .related('event')
-        .related('amendment')
         .related('threads', thread =>
           thread.related('user').related('comments', comment =>
             comment
@@ -207,15 +207,13 @@ export const todoQueries = {
   allWithRelations: defineQuery(
     z.object({ archive: todoArchiveModeSchema }),
     ({ args: { archive }, ctx: { userID } }) =>
-      applyTodoQueryAccess(zql.todo, userID)
+      withTodoLinks(applyTodoQueryAccess(zql.todo, userID), userID)
         .where(({ cmp }) =>
           archive === 'archived' ? cmp('archived_at', '>', 0) : cmp('archived_at', 'IS', null)
         )
         .related('creator')
         .related('assignments', q => q.related('user'))
         .related('group', group => applyGroupDiscoveryQueryAccess(group, userID))
-        .related('event')
-        .related('amendment')
         .orderBy(archive === 'archived' ? 'archived_at' : 'created_at', 'desc')
   ),
 
@@ -223,7 +221,7 @@ export const todoQueries = {
   byGroupWithRelations: defineQuery(
     z.object({ group_id: z.string(), archive: todoArchiveModeSchema }),
     ({ args: { group_id, archive }, ctx: { userID } }) =>
-      applyTodoQueryAccess(zql.todo, userID)
+      withTodoLinks(applyTodoQueryAccess(zql.todo, userID), userID)
         .where(({ cmp }) =>
           archive === 'archived' ? cmp('archived_at', '>', 0) : cmp('archived_at', 'IS', null)
         )
@@ -231,8 +229,6 @@ export const todoQueries = {
         .related('creator')
         .related('assignments', q => q.related('user'))
         .related('group', group => applyGroupDiscoveryQueryAccess(group, userID))
-        .related('event')
-        .related('amendment')
         .orderBy(archive === 'archived' ? 'archived_at' : 'created_at', 'desc')
   ),
 

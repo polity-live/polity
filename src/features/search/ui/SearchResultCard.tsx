@@ -257,6 +257,8 @@ function toContentItem(document: SearchDocument): SearchContentItem | null {
     item.groupName = groupName;
   }
 
+  if (type === 'todo') item.todoLinks = document.todo;
+
   if (type === 'user') {
     item.authorId = document.entity_id;
     item.authorName = document.title;

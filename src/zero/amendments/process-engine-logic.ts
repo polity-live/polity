@@ -25,6 +25,15 @@ export function isTerminalStepStatus(
   return TERMINAL_STEP_STATUSES.has((status ?? 'scheduled') as AmendmentProcessStatus);
 }
 
+export function getCurrentEventStep<T extends { event_id?: string | null; status?: string | null }>(
+  orderedSteps: readonly T[]
+): T | undefined {
+  return (
+    orderedSteps.find(step => step.event_id && !isTerminalStepStatus(step.status)) ??
+    orderedSteps.find(step => step.event_id)
+  );
+}
+
 export function isTerminalBranchStatus(status: string | null | undefined) {
   return TERMINAL_BRANCH_STATUSES.has(status ?? '');
 }

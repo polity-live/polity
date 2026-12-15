@@ -11,7 +11,8 @@ BEGIN
       'canvas_control', 'canvas_vote', 'canvas_comment', 'canvas_history',
       'canvas_library', 'canvas_role_capability', 'canvas_receipt',
       'studio_editor_action', 'studio_element_set', 'studio_element_set_revision',
-      'studio_live_source', 'event_presentation', 'event_presentation_device'
+      'studio_live_source', 'event_presentation', 'event_presentation_device',
+      'event_protocol', 'event_protocol_note', 'event_protocol_version'
     ] LOOP
       IF NOT EXISTS (
         SELECT 1 FROM pg_publication_tables

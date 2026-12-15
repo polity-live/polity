@@ -10,24 +10,26 @@ export function EventInviteGroupDialog({ eventId }: { eventId: string }) {
   const { inviteGroupMembers } = useEventActions();
   const formId = useId();
   const [open, setOpen] = useState(false);
-  const [group, setGroup] = useState<EventInviteGroup | null>(null);
+  const [groups, setGroups] = useState<EventInviteGroup[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const title = t('features.events.participants.groupInvitation.title');
 
   function changeOpen(next: boolean) {
     if (submitting) return;
     setOpen(next);
-    if (!next) setGroup(null);
+    if (!next) setGroups([]);
   }
 
   async function submit() {
-    if (!group || submitting) return;
+    if (groups.length === 0 || submitting) return;
 
     setSubmitting(true);
     try {
-      if (await inviteGroupMembers({ event_id: eventId, group_id: group.id })) {
+      if (
+        await inviteGroupMembers({ event_id: eventId, group_ids: groups.map(group => group.id) })
+      ) {
         setOpen(false);
-        setGroup(null);
+        setGroups([]);
       }
     } finally {
       setSubmitting(false);
@@ -60,7 +62,7 @@ export function EventInviteGroupDialog({ eventId }: { eventId: string }) {
           <Button
             type="submit"
             form={formId}
-            disabled={!group || submitting}
+            disabled={groups.length === 0 || submitting}
             aria-busy={submitting}
             data-action-id="events.group-invitation.members.send"
           >
@@ -78,8 +80,8 @@ export function EventInviteGroupDialog({ eventId }: { eventId: string }) {
         data-action-id="events.group-invitation.members.send"
       >
         <EventInviteGroupPicker
-          value={group}
-          onChange={setGroup}
+          values={groups}
+          onValuesChange={setGroups}
           disabled={submitting}
           data-action-id="events.group-invitation.group.select"
           data-action-kind="selection"

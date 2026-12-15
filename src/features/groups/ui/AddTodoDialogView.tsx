@@ -1,3 +1,4 @@
+import { DescriptionEditor } from '@/features/shared/ui/form/DescriptionEditor';
 import { Plus } from 'lucide-react';
 
 import {
@@ -8,7 +9,6 @@ import {
   FormControlSelectItem,
   FormControlSelectTrigger,
   FormControlSelectValue,
-  FormControlTextarea,
 } from '@/features/shared/ui/form';
 import { TodoDeadlineInput } from '@/features/create/ui/inputs/TodoDeadlineInput';
 import { ScrollableDialogContent } from '@/features/shared/ui/dialog';
@@ -89,14 +89,14 @@ export function AddTodoDialogView({
               <FormControlLabel htmlFor="todo-description">
                 {translateText('generated.inline.0030_description_55f8ebc8')}
               </FormControlLabel>
-              <FormControlTextarea
+              <DescriptionEditor
                 id="todo-description"
+                ariaLabel={translateText('generated.inline.0030_description_55f8ebc8')}
                 placeholder={translateText(
                   'generated.inline.0636_task_description_optional_e457f179'
                 )}
                 value={description}
-                onChange={event => onDescriptionChange(event.target.value)}
-                rows={3}
+                onChange={onDescriptionChange}
               />
             </div>
             <div className="space-y-2">

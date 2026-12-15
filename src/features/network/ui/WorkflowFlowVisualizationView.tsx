@@ -1,4 +1,6 @@
 'use client';
+
+import { richTextToPlainText } from '@/features/shared/logic/richText';
 import { featureThemeClassName } from '@/features/shared/theme';
 import { CivicNetworkFlow } from '@/features/network/ui/CivicNetworkFlow';
 import { createWorkflowStepLegendItem } from '@/features/network/ui/networkVisualHelpers';
@@ -82,7 +84,7 @@ export function WorkflowFlowVisualizationView({
       containerClassName="h-full min-h-0"
       panelConfig={{
         title: workflow.name ?? t('features.network.workflows.title'),
-        description: workflow.description ?? undefined,
+        description: richTextToPlainText(workflow.description) || undefined,
         panelCollapsed,
         onPanelCollapsedChange: setPanelCollapsed,
         legendCollapsed,

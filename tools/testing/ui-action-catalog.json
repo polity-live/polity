@@ -46342,6 +46342,285 @@
       "accountabilityStatus": "accounted"
     },
     {
+      "key": "src/features/events/ui/protocol/AgendaProtocolNote.tsx#events.protocol.note.open-report",
+      "debtKey": "src/features/events/ui/protocol/AgendaProtocolNote.tsx#/event/$id/protocol",
+      "file": "src/features/events/ui/protocol/AgendaProtocolNote.tsx",
+      "actionId": "events.protocol.note.open-report",
+      "identifierSource": "data-action-id",
+      "tag": "Link",
+      "line": 106,
+      "column": 6,
+      "kind": "navigation",
+      "classification": "canonical-action",
+      "accessibilityIssues": [],
+      "scenarios": ["authorized", "redirect", "deep-link", "loading", "error"],
+      "roles": ["anonymous", "authenticated"],
+      "testRefs": [
+        {
+          "file": "src/features/events/ui/protocol/__tests__/EventProtocolPage.component.test.tsx",
+          "project": "component",
+          "caseId": "shows loading and error states when opening a report or note",
+          "scenarios": ["authorized", "redirect", "deep-link", "loading", "error"]
+        }
+      ],
+      "suggestedTestRefs": [
+        "src/features/events/ui/protocol/__tests__/EventProtocolPage.component.test.tsx"
+      ],
+      "accountabilityStatus": "accounted"
+    },
+    {
+      "key": "src/features/events/ui/protocol/AgendaProtocolNote.tsx#events.protocol.note.reload",
+      "debtKey": "src/features/events/ui/protocol/AgendaProtocolNote.tsx#Button-bcd292bfaa",
+      "file": "src/features/events/ui/protocol/AgendaProtocolNote.tsx",
+      "actionId": "events.protocol.note.reload",
+      "identifierSource": "data-action-id",
+      "tag": "Button",
+      "line": 85,
+      "column": 12,
+      "kind": "async-action",
+      "classification": "canonical-action",
+      "accessibilityIssues": [],
+      "handler": "setEdit",
+      "scenarios": ["idle", "loading", "success", "error", "unauthorized", "disabled"],
+      "roles": ["anonymous", "authenticated"],
+      "testRefs": [
+        {
+          "file": "src/features/events/ui/protocol/__tests__/EventProtocolPage.component.test.tsx",
+          "project": "component",
+          "caseId": "protects typed notes from being overwritten after a concurrent edit",
+          "scenarios": ["idle", "success", "loading", "disabled"]
+        },
+        {
+          "file": "src/features/events/ui/protocol/__tests__/EventProtocolPage.component.test.tsx",
+          "project": "component",
+          "caseId": "waits for the newer revision before letting an organizer reload after a save conflict",
+          "scenarios": ["loading", "error", "disabled"]
+        },
+        {
+          "file": "src/zero/event-protocols/__tests__/protocol.database-integration.test.ts",
+          "project": "database-integration",
+          "caseId": "restricts protocol access and publishes immutable, aggregate-only versions",
+          "scenarios": ["unauthorized"]
+        }
+      ],
+      "suggestedTestRefs": [
+        "src/features/events/ui/protocol/__tests__/EventProtocolPage.component.test.tsx"
+      ],
+      "accountabilityStatus": "accounted"
+    },
+    {
+      "key": "src/features/events/ui/protocol/AgendaProtocolNote.tsx#events.protocol.note.save",
+      "debtKey": "src/features/events/ui/protocol/AgendaProtocolNote.tsx#Button-22fba3ff2f",
+      "file": "src/features/events/ui/protocol/AgendaProtocolNote.tsx",
+      "actionId": "events.protocol.note.save",
+      "identifierSource": "data-action-id",
+      "tag": "Button",
+      "line": 75,
+      "column": 10,
+      "kind": "async-action",
+      "classification": "canonical-action",
+      "accessibilityIssues": [],
+      "scenarios": ["idle", "loading", "success", "error", "unauthorized", "disabled"],
+      "roles": ["anonymous", "authenticated"],
+      "testRefs": [
+        {
+          "file": "src/features/events/ui/protocol/__tests__/EventProtocolPage.component.test.tsx",
+          "project": "component",
+          "caseId": "protects typed notes from being overwritten after a concurrent edit",
+          "scenarios": ["idle", "success", "loading", "disabled"]
+        },
+        {
+          "file": "src/features/events/ui/protocol/__tests__/EventProtocolPage.component.test.tsx",
+          "project": "component",
+          "caseId": "waits for the newer revision before letting an organizer reload after a save conflict",
+          "scenarios": ["loading", "error", "disabled"]
+        },
+        {
+          "file": "src/zero/event-protocols/__tests__/protocol.database-integration.test.ts",
+          "project": "database-integration",
+          "caseId": "restricts protocol access and publishes immutable, aggregate-only versions",
+          "scenarios": ["unauthorized"]
+        }
+      ],
+      "suggestedTestRefs": [
+        "src/features/events/ui/protocol/__tests__/EventProtocolPage.component.test.tsx"
+      ],
+      "accountabilityStatus": "accounted"
+    },
+    {
+      "key": "src/features/events/ui/protocol/EventProtocolPage.tsx#events.protocol.draft.publish",
+      "debtKey": "src/features/events/ui/protocol/EventProtocolPage.tsx#Button-48ffca5d15",
+      "file": "src/features/events/ui/protocol/EventProtocolPage.tsx",
+      "actionId": "events.protocol.draft.publish",
+      "identifierSource": "data-action-id",
+      "tag": "Button",
+      "line": 169,
+      "column": 10,
+      "kind": "async-action",
+      "classification": "canonical-action",
+      "accessibilityIssues": [],
+      "scenarios": ["idle", "loading", "success", "error", "unauthorized", "disabled"],
+      "roles": ["anonymous", "authenticated"],
+      "testRefs": [
+        {
+          "file": "src/features/events/ui/protocol/__tests__/EventProtocolPage.component.test.tsx",
+          "project": "component",
+          "caseId": "lets the organizer create, preview, and publish the reviewed draft",
+          "scenarios": ["idle", "success"]
+        },
+        {
+          "file": "src/features/events/ui/protocol/__tests__/EventProtocolPage.component.test.tsx",
+          "project": "component",
+          "caseId": "keeps publication explicit when a preview has become stale",
+          "scenarios": ["error"]
+        },
+        {
+          "file": "src/features/events/ui/protocol/__tests__/EventProtocolPage.component.test.tsx",
+          "project": "component",
+          "caseId": "blocks repeat requests during review and publication and reports a preview error",
+          "scenarios": ["loading", "disabled", "error"]
+        },
+        {
+          "file": "src/features/events/ui/protocol/__tests__/EventProtocolPage.component.test.tsx",
+          "project": "component",
+          "caseId": "shows an access-denied state when neither query grants access",
+          "scenarios": ["unauthorized"]
+        }
+      ],
+      "suggestedTestRefs": [
+        "src/features/events/ui/protocol/__tests__/EventProtocolPage.component.test.tsx"
+      ],
+      "accountabilityStatus": "accounted"
+    },
+    {
+      "key": "src/features/events/ui/protocol/EventProtocolPage.tsx#events.protocol.draft.review",
+      "debtKey": "src/features/events/ui/protocol/EventProtocolPage.tsx#Button-c14b752489",
+      "file": "src/features/events/ui/protocol/EventProtocolPage.tsx",
+      "actionId": "events.protocol.draft.review",
+      "identifierSource": "data-action-id",
+      "tag": "Button",
+      "line": 140,
+      "column": 12,
+      "kind": "async-action",
+      "classification": "canonical-action",
+      "accessibilityIssues": [],
+      "scenarios": ["idle", "loading", "success", "error", "unauthorized", "disabled"],
+      "roles": ["anonymous", "authenticated"],
+      "testRefs": [
+        {
+          "file": "src/features/events/ui/protocol/__tests__/EventProtocolPage.component.test.tsx",
+          "project": "component",
+          "caseId": "lets the organizer create, preview, and publish the reviewed draft",
+          "scenarios": ["idle", "success"]
+        },
+        {
+          "file": "src/features/events/ui/protocol/__tests__/EventProtocolPage.component.test.tsx",
+          "project": "component",
+          "caseId": "blocks repeat requests during review and publication and reports a preview error",
+          "scenarios": ["loading", "disabled", "error"]
+        },
+        {
+          "file": "src/features/events/ui/protocol/__tests__/EventProtocolPage.component.test.tsx",
+          "project": "component",
+          "caseId": "shows an access-denied state when neither query grants access",
+          "scenarios": ["unauthorized"]
+        }
+      ],
+      "suggestedTestRefs": [
+        "src/features/events/ui/protocol/__tests__/EventProtocolPage.component.test.tsx"
+      ],
+      "accountabilityStatus": "accounted"
+    },
+    {
+      "key": "src/features/events/ui/protocol/EventProtocolPage.tsx#events.protocol.report.print",
+      "debtKey": "src/features/events/ui/protocol/EventProtocolPage.tsx#Button-e50e1a7ba0",
+      "file": "src/features/events/ui/protocol/EventProtocolPage.tsx",
+      "actionId": "events.protocol.report.print",
+      "identifierSource": "data-action-id",
+      "tag": "Button",
+      "line": 122,
+      "column": 12,
+      "kind": "interaction",
+      "classification": "canonical-action",
+      "accessibilityIssues": [],
+      "handler": "print",
+      "scenarios": ["idle", "success", "keyboard", "focus"],
+      "roles": ["anonymous", "authenticated"],
+      "testRefs": [
+        {
+          "file": "src/features/events/ui/protocol/__tests__/EventProtocolPage.component.test.tsx",
+          "project": "component",
+          "caseId": "prints the published report for an attendee using the keyboard",
+          "scenarios": ["idle", "success", "keyboard", "focus"]
+        }
+      ],
+      "suggestedTestRefs": [
+        "src/features/events/ui/protocol/__tests__/EventProtocolPage.component.test.tsx"
+      ],
+      "accountabilityStatus": "accounted"
+    },
+    {
+      "key": "src/features/events/ui/protocol/EventProtocolPage.tsx#events.protocol.report.show-published",
+      "debtKey": "src/features/events/ui/protocol/EventProtocolPage.tsx#Button-7acf61b5f9",
+      "file": "src/features/events/ui/protocol/EventProtocolPage.tsx",
+      "actionId": "events.protocol.report.show-published",
+      "identifierSource": "data-action-id",
+      "tag": "Button",
+      "line": 131,
+      "column": 12,
+      "kind": "interaction",
+      "classification": "canonical-action",
+      "accessibilityIssues": [],
+      "handler": "setShowPreview",
+      "scenarios": ["idle", "success", "keyboard", "focus"],
+      "roles": ["anonymous", "authenticated"],
+      "testRefs": [
+        {
+          "file": "src/features/events/ui/protocol/__tests__/EventProtocolPage.component.test.tsx",
+          "project": "component",
+          "caseId": "lets the organizer switch back to the published version with the keyboard",
+          "scenarios": ["idle", "success", "keyboard", "focus"]
+        }
+      ],
+      "suggestedTestRefs": [
+        "src/features/events/ui/protocol/__tests__/EventProtocolPage.component.test.tsx"
+      ],
+      "accountabilityStatus": "accounted"
+    },
+    {
+      "key": "src/features/events/ui/protocol/EventProtocolReport.tsx#events.protocol.report.open-agenda-item",
+      "debtKey": "src/features/events/ui/protocol/EventProtocolReport.tsx#/event/$id/agenda/$agendaItemId",
+      "file": "src/features/events/ui/protocol/EventProtocolReport.tsx",
+      "actionId": "events.protocol.report.open-agenda-item",
+      "identifierSource": "data-action-id",
+      "tag": "Link",
+      "line": 92,
+      "column": 18,
+      "kind": "navigation",
+      "classification": "canonical-action",
+      "accessibilityIssues": [],
+      "scenarios": ["authorized", "redirect", "deep-link", "loading", "error"],
+      "roles": ["anonymous", "authenticated"],
+      "testRefs": [
+        {
+          "file": "src/features/events/ui/protocol/__tests__/EventProtocolPage.component.test.tsx",
+          "project": "component",
+          "caseId": "lets the organizer create, preview, and publish the reviewed draft",
+          "scenarios": ["authorized", "redirect", "deep-link"]
+        },
+        {
+          "file": "src/features/events/ui/protocol/__tests__/EventProtocolPage.component.test.tsx",
+          "project": "component",
+          "caseId": "shows loading and error states when opening a report or note",
+          "scenarios": ["loading", "error"]
+        }
+      ],
+      "suggestedTestRefs": [
+        "src/features/events/ui/protocol/__tests__/EventProtocolPage.component.test.tsx"
+      ],
+      "accountabilityStatus": "accounted"
+    },
+    {
       "key": "src/features/file-upload/ui/FileDropzone.tsx#file-upload.dropzone.browse",
       "debtKey": "src/features/file-upload/ui/FileDropzone.tsx#FileUploadTrigger-2a4cab0a15",
       "file": "src/features/file-upload/ui/FileDropzone.tsx",

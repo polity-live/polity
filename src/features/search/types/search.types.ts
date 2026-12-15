@@ -1,5 +1,6 @@
 import type { useSearchState } from '@/zero/shared/useSearchState';
 import type { ElectionForSearchRow } from '@/zero/elections/queries';
+import type { TodoLinks } from '@/features/todos/types/todo.types';
 
 /** Candidate row derived from elections-for-search query */
 type ElectionCandidateRow = ElectionForSearchRow['candidates'][number];
@@ -105,6 +106,7 @@ export interface SearchContentItem {
   dueDate?: Date;
   isCompleted?: boolean;
   archived?: boolean;
+  todoLinks?: TodoLinks | null;
   isRecurring?: boolean;
   recurrencePattern?: string | null;
   assigneeCount?: number;

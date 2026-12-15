@@ -202,7 +202,7 @@ CREATE TABLE public.group_offline_membership_role (
 CREATE TABLE public.role (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     name text,
-    description text,
+    description jsonb,
     scope text,
     group_id uuid,
     event_id uuid,

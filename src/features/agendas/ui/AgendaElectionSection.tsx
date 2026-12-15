@@ -1,5 +1,6 @@
 'use client';
 import { getWinningCandidateIds } from '../logic/getWinningCandidateIds';
+import { RichTextPreview } from '@/features/shared/ui/rich-text/RichTextPreview';
 
 import { featureThemeClassName } from '@/features/shared/theme';
 import { BadgeControl } from '@/features/shared/ui/status';
@@ -427,6 +428,10 @@ export function AgendaElectionSection({
                         {formatCountPercent(visibleCount, visiblePercent)}
                       </span>
                     </div>
+                    <RichTextPreview
+                      className="text-muted-foreground"
+                      content={candidate.description}
+                    />
                     <div className="bg-muted/40 h-1.5 overflow-hidden rounded-full">
                       <div
                         className={cn(

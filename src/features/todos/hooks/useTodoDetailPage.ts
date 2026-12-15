@@ -1,9 +1,10 @@
+import { richTextToFormValue } from '@/features/shared/logic/richText';
 import { useState, useEffect } from 'react';
 import { useTodoState } from '@/zero/todos/useTodoState';
 import { useTodoMutations } from './useTodoMutations';
 import { TodoFormData, TodoStatus, TodoPriority } from '../types/todo.types';
 import { useAuth } from '@/providers/auth-provider';
-import { checkEntityAccess } from '@/features/auth/logic/checkEntityAccess';
+import { getTodoLinkUpdates } from '../logic/todoLinks';
 import { resolveTodoDeadlineTimestamp, todoDeadlineToFormValues } from '../utils/todoFormatters';
 import { useTodoDiscussion } from './useTodoDiscussion';
 import { usePermissions } from '@/zero/rbac';
@@ -20,39 +21,35 @@ export function useTodoDetailPage(todoId: string) {
   const { archiveTodo, unarchiveTodo } = useTodoActions();
   const { user } = useAuth();
 
-  const { todo, assignments } = useTodoState({ todoId });
+  const { todo } = useTodoState({ todoId });
   const discussion = useTodoDiscussion(todo);
   const activity = useTodoActivity(todo);
   const { canManage } = usePermissions({ groupId: todo?.group_id ?? undefined });
 
-  // Visibility access check: creator or assignee can access private todos
-  const isCreatorOrAssignee =
-    !!user?.id &&
-    (todo?.creator_id === user.id || (assignments ?? []).some(a => a.user_id === user.id));
-  const canAccess = checkEntityAccess(todo?.visibility, !!user?.id, isCreatorOrAssignee);
+  const canAccess = Boolean(todo);
   const canManageTodos = Boolean(
     user?.id && (todo?.group_id ? canManage('groupTodos') : todo?.creator_id === user.id)
   );
 
   const [formData, setFormData] = useState<TodoFormData>({
     title: todo?.title || '',
-    description: todo?.description || '',
+    description: richTextToFormValue(todo?.description),
     status: (todo?.status || 'pending') as TodoStatus,
     priority: (todo?.priority || 'medium') as TodoPriority,
     ...todoDeadlineToFormValues(todo?.due_date),
   });
 
   useEffect(() => {
-    if (todo) {
+    if (todo && !isEditing) {
       setFormData({
         title: todo.title || '',
-        description: todo.description || '',
+        description: richTextToFormValue(todo.description),
         status: (todo.status || 'pending') as TodoStatus,
         priority: (todo.priority || 'medium') as TodoPriority,
         ...todoDeadlineToFormValues(todo.due_date),
       });
     }
-  }, [todo]);
+  }, [isEditing, todo]);
 
   const handleSave = async () => {
     if (!todo) return;
@@ -64,6 +61,7 @@ export function useTodoDetailPage(todoId: string) {
       status: formData.status,
       priority: formData.priority,
       due_date: resolveTodoDeadlineTimestamp(todo.due_date, formData.dueDate, formData.dueTime),
+      ...getTodoLinkUpdates(formData.links),
     };
 
     if (formData.status === 'completed' && todo.status !== 'completed') {
@@ -89,7 +87,7 @@ export function useTodoDetailPage(todoId: string) {
     if (!todo) return;
     setFormData({
       title: todo.title || '',
-      description: todo.description || '',
+      description: richTextToFormValue(todo.description),
       status: (todo.status || 'pending') as TodoStatus,
       priority: (todo.priority || 'medium') as TodoPriority,
       ...todoDeadlineToFormValues(todo.due_date),

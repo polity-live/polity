@@ -47,6 +47,7 @@ export function VersionControlView({ model }: VersionControlViewProps) {
     isCreating,
     isHistoryDialogOpen,
     isLoading,
+    readOnly,
     saveEditedTitle,
     searchQuery,
     setEditingTitle,
@@ -64,52 +65,54 @@ export function VersionControlView({ model }: VersionControlViewProps) {
   return (
     <div className="flex items-center gap-2">
       {/* Create Version Button */}
-      <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
-        <DialogTrigger asChild>
-          <Button variant="outline" size="sm" data-action-id="editor.version.create.open">
-            <Plus className="mr-2 h-4 w-4" />
-            {t('features.editor.versionControl.saveVersion')}
-          </Button>
-        </DialogTrigger>
-        <ScrollableDialogContent>
-          <DialogHeader>
-            <DialogTitle>{t('features.editor.versionControl.createVersion')}</DialogTitle>
-            <DialogDescription>
-              {t('features.editor.versionControl.createDescription')}
-            </DialogDescription>
-          </DialogHeader>
-          <div className="grid gap-4 py-4">
-            <div className="grid gap-2">
-              <FormControlLabel htmlFor="version-title">
-                {t('features.editor.versionControl.versionTitle')}
-              </FormControlLabel>
-              <FormControlInput
-                id="version-title"
-                value={versionTitle}
-                onChange={e => setVersionTitle(e.target.value)}
-                placeholder={t('features.editor.versionControl.titlePlaceholder')}
-              />
+      {!readOnly && (
+        <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
+          <DialogTrigger asChild>
+            <Button variant="outline" size="sm" data-action-id="editor.version.create.open">
+              <Plus className="mr-2 h-4 w-4" />
+              {t('features.editor.versionControl.saveVersion')}
+            </Button>
+          </DialogTrigger>
+          <ScrollableDialogContent>
+            <DialogHeader>
+              <DialogTitle>{t('features.editor.versionControl.createVersion')}</DialogTitle>
+              <DialogDescription>
+                {t('features.editor.versionControl.createDescription')}
+              </DialogDescription>
+            </DialogHeader>
+            <div className="grid gap-4 py-4">
+              <div className="grid gap-2">
+                <FormControlLabel htmlFor="version-title">
+                  {t('features.editor.versionControl.versionTitle')}
+                </FormControlLabel>
+                <FormControlInput
+                  id="version-title"
+                  value={versionTitle}
+                  onChange={e => setVersionTitle(e.target.value)}
+                  placeholder={t('features.editor.versionControl.titlePlaceholder')}
+                />
+              </div>
             </div>
-          </div>
-          <DialogFooter>
-            <Button
-              variant="outline"
-              data-action-id="editor.version.create.cancel"
-              onClick={() => setIsCreateDialogOpen(false)}
-            >
-              {t('common.cancel')}
-            </Button>
-            <Button
-              data-action-id="editor.version.create.submit"
-              onClick={handleCreateVersion}
-              disabled={isCreating}
-            >
-              {isCreating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              {t('features.editor.versionControl.save')}
-            </Button>
-          </DialogFooter>
-        </ScrollableDialogContent>
-      </Dialog>
+            <DialogFooter>
+              <Button
+                variant="outline"
+                data-action-id="editor.version.create.cancel"
+                onClick={() => setIsCreateDialogOpen(false)}
+              >
+                {t('common.cancel')}
+              </Button>
+              <Button
+                data-action-id="editor.version.create.submit"
+                onClick={handleCreateVersion}
+                disabled={isCreating}
+              >
+                {isCreating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                {t('features.editor.versionControl.save')}
+              </Button>
+            </DialogFooter>
+          </ScrollableDialogContent>
+        </Dialog>
+      )}
 
       {/* Version History Button */}
       <Dialog open={isHistoryDialogOpen} onOpenChange={setIsHistoryDialogOpen}>
@@ -205,19 +208,21 @@ export function VersionControlView({ model }: VersionControlViewProps) {
                         ) : (
                           <>
                             <span className="font-medium">{version.change_summary ?? ''}</span>
-                            <Button
-                              data-action-id="editor.version.title.edit"
-                              variant="ghost"
-                              size="sm"
-                              aria-label={t(
-                                'features.editor.versionControl.editTitle',
-                                'Edit title'
-                              )}
-                              className="h-6 w-6 p-0"
-                              onClick={() => startEditingTitle(version)}
-                            >
-                              <Pencil className="h-3 w-3" />
-                            </Button>
+                            {!readOnly && (
+                              <Button
+                                data-action-id="editor.version.title.edit"
+                                variant="ghost"
+                                size="sm"
+                                aria-label={t(
+                                  'features.editor.versionControl.editTitle',
+                                  'Edit title'
+                                )}
+                                className="h-6 w-6 p-0"
+                                onClick={() => startEditingTitle(version)}
+                              >
+                                <Pencil className="h-3 w-3" />
+                              </Button>
+                            )}
                           </>
                         )}
                       </div>
@@ -236,14 +241,16 @@ export function VersionControlView({ model }: VersionControlViewProps) {
                         )}
                       </div>
                     </div>
-                    <Button
-                      data-action-id="editor.version.restore"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => handleRestoreVersion(version)}
-                    >
-                      {t('features.editor.versionControl.restore')}
-                    </Button>
+                    {!readOnly && (
+                      <Button
+                        data-action-id="editor.version.restore"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => handleRestoreVersion(version)}
+                      >
+                        {t('features.editor.versionControl.restore')}
+                      </Button>
+                    )}
                   </div>
                 ))}
               </div>

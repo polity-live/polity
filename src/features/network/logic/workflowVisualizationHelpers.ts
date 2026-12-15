@@ -1,3 +1,4 @@
+import { richTextToPlainText } from '@/features/shared/logic/richText';
 import type { WorkflowWithStepsRow } from '@/zero/network/queries';
 import type { WorkflowFlowVisualizationWorkflow } from '@/features/network/ui/WorkflowFlowVisualization';
 
@@ -28,7 +29,7 @@ export function toWorkflowVisualizationWorkflow(
 ): WorkflowFlowVisualizationWorkflow {
   return {
     name: workflow.name,
-    description: workflow.description ?? null,
+    description: richTextToPlainText(workflow.description) || null,
     startGroup: workflow.start_group_id
       ? {
           id: workflow.start_group?.id ?? workflow.start_group_id,

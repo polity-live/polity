@@ -6,7 +6,7 @@ import { EventEdit } from '@/features/events/ui/EventEdit';
 import { usePermissions } from '@/zero/rbac';
 
 const settingsSearchSchema = z.object({
-  tab: z.enum(['basic-info', 'time-series', 'event-type']).optional(),
+  tab: z.enum(['basic-info', 'time-series', 'event-type', 'agenda']).optional(),
 });
 
 export const Route = createFileRoute('/_authed/event/$id/settings')({

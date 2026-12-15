@@ -1,3 +1,4 @@
+import { richTextDescriptionSchema } from '../shared/richTextDescription';
 import { z } from 'zod';
 import type { StandardSchemaV1 } from '@standard-schema/spec';
 import {
@@ -433,7 +434,7 @@ export type GroupGuestRole = z.infer<typeof groupGuestRoleSelectSchema>;
 const roleBaseSchema = z.object({
   id: z.string(),
   name: z.string().nullable(),
-  description: z.string().nullable(),
+  description: richTextDescriptionSchema.nullable(),
   scope: z.string().nullable(),
   group_id: z.string().nullable(),
   event_id: z.string().nullable(),

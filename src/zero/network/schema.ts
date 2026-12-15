@@ -1,3 +1,4 @@
+import { richTextDescriptionSchema } from '../shared/richTextDescription';
 import { z } from 'zod';
 import { timestampSchema } from '../shared/helpers';
 import type { DerivedNetworkRelationshipRow } from './derived';
@@ -279,7 +280,7 @@ const groupWorkflowBaseSchema = z.object({
   group_id: z.string(),
   start_group_id: z.string().nullable(),
   name: z.string().nullable(),
-  description: z.string().nullable(),
+  description: richTextDescriptionSchema.nullable(),
   is_default_entry: z.boolean(),
   status: workflowStatusSchema.nullable(),
   created_by_id: z.string(),
@@ -408,7 +409,7 @@ export const saveWorkflowDefinitionSchema = z.object({
   editing_group_id: z.string(),
   start_group_id: z.string(),
   name: z.string().trim().min(1),
-  description: z.string().trim(),
+  description: richTextDescriptionSchema.nullable(),
   is_default_entry: z.boolean(),
   created_by_id: z.string(),
   steps: z.array(workflowDraftStepInputSchema).min(1),

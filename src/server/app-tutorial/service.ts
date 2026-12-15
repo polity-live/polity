@@ -368,7 +368,7 @@ async function createFixtures(tx: Transaction, runId: string, userId: string) {
         id, name, description, scope, event_id, visibility
       ) values (
         ${participantRoleId}, 'Tutorial-Teilnehmende',
-        'Rolle für Abstimmung und Agenda im isolierten Live-Tutorial.',
+        ${tx.json(richText('Rolle für Abstimmung und Agenda im isolierten Live-Tutorial.'))},
         'event', ${eventId}, 'authenticated'
       )
     `;
@@ -495,7 +495,7 @@ async function createFixtures(tx: Transaction, runId: string, userId: string) {
     ) values (
       ${firstAgendaItemId}, ${firstEventId}, ${amendmentId}, ${userId},
       ${APP_TUTORIAL_AMENDMENT_AGENDA_TITLE},
-      'Beratung und Abstimmung des vorbereiteten Amendments.',
+      ${tx.json(richText('Beratung und Abstimmung des vorbereiteten Amendments.'))},
       'amendment', 'scheduled', 0, 30, 'relative', 'final'
     )
   `;
@@ -508,7 +508,7 @@ async function createFixtures(tx: Transaction, runId: string, userId: string) {
     ) values (
       ${amendmentVoteId}, ${firstAgendaItemId}, ${amendmentId},
       'Klimafitte Euckenstraße annehmen',
-      'Finale Abstimmung über die vorbereitete Stadtgestaltung.',
+      ${tx.json(richText('Finale Abstimmung über die vorbereitete Stadtgestaltung.'))},
       'final', 'closing', 'relative', 'moderator', 'authenticated', 'named', now()
     )
   `;
@@ -532,7 +532,7 @@ async function createFixtures(tx: Transaction, runId: string, userId: string) {
       creator_id, group_id, tutorial_run_id
     ) values (
       ${networkTodoId}, 'Münchner Klimarat im Netzwerk verknüpfen',
-      'Verknüpfe die Initiative als Untergruppe mit dem Münchner Klimarat und frage Informations- und Antragsrecht an.',
+      ${tx.json(richText('Verknüpfe die Initiative als Untergruppe mit dem Münchner Klimarat und frage Informations- und Antragsrecht an.'))},
       'pending', 'high', ${new Date(Date.now() + 3 * 24 * 60 * 60 * 1000)},
       'authenticated', ${userId}, ${initiativeGroupId}, ${runId}
     )
@@ -1547,7 +1547,7 @@ async function applyEffect(
         ) values (
           ${forwardedAgendaItemId}, ${secondEventId}, ${amendmentId},
           ${run.user_id}, 'Klimafitte Euckenstraße weiterberaten',
-          'Automatisch aus dem ersten Event chronologisch weitergeleitet.',
+          ${tx.json(richText('Automatisch aus dem ersten Event chronologisch weitergeleitet.'))},
           'amendment', 'scheduled', 'received', 0, 30, 'relative', 'final'
         )
       `;
@@ -1564,7 +1564,7 @@ async function applyEffect(
       ) values (
         ${electionAgendaItemId}, ${firstEventId}, ${run.user_id},
         ${APP_TUTORIAL_ELECTION_AGENDA_TITLE},
-        ${APP_TUTORIAL_ELECTION_AGENDA_DESCRIPTION},
+        ${tx.json(richText(APP_TUTORIAL_ELECTION_AGENDA_DESCRIPTION))},
         'election', 'in-progress', 1, 20, 'relative', 'final', now(), now()
       )
     `;
@@ -1576,7 +1576,7 @@ async function applyEffect(
       ) values (
         ${electionId}, ${electionAgendaItemId},
         ${APP_TUTORIAL_ELECTION_TITLE},
-        ${APP_TUTORIAL_ELECTION_DESCRIPTION},
+        ${tx.json(richText(APP_TUTORIAL_ELECTION_DESCRIPTION))},
         'final', 'relative', 'moderator', 'authenticated', 'named',
         'single', 1, 1, now()
       )
@@ -1588,7 +1588,7 @@ async function applyEffect(
         ) values (
           ${randomUUID()}, ${electionId}, ${syntheticCandidates[index].user_id},
           ${index === 0 ? 'Leonie Brandt' : 'Murat Demir'},
-          'Simulierte Kandidatur im Live-Tutorial.', 'nominated', ${index}
+          ${tx.json(richText('Simulierte Kandidatur im Live-Tutorial.'))}, 'nominated', ${index}
         )
       `;
     }

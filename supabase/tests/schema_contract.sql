@@ -31,8 +31,8 @@ SELECT is(
     WHERE namespace.nspname = 'public'
       AND relation.relkind = 'r'
   ),
-  178,
-  'the application owns 178 public tables'
+  186,
+  'the application owns 186 public tables'
 );
 
 SELECT is(
@@ -46,8 +46,8 @@ SELECT is(
       AND column_definition.attnum > 0
       AND NOT column_definition.attisdropped
   ),
-  1864,
-  'all 1864 application columns are installed'
+  1927,
+  'all 1927 application columns are installed'
 );
 
 SELECT is(
@@ -90,8 +90,8 @@ SELECT is(
     WHERE namespace.nspname = 'public'
       AND constraint_definition.contype = 'c'
   ),
-  156,
-  'all 156 business CHECK constraints are installed'
+  175,
+  'all 175 business CHECK constraints are installed'
 );
 
 SELECT is(
@@ -103,8 +103,8 @@ SELECT is(
     WHERE namespace.nspname = 'public'
       AND constraint_definition.contype = 'f'
   ),
-  435,
-  'all 435 foreign keys are installed'
+  458,
+  'all 458 foreign keys are installed'
 );
 
 SELECT is(
@@ -116,8 +116,8 @@ SELECT is(
     WHERE namespace.nspname = 'public'
       AND constraint_definition.contype = 'u'
   ),
-  68,
-  'all 68 UNIQUE constraints are installed'
+  71,
+  'all 71 UNIQUE constraints are installed'
 );
 
 SELECT is(
@@ -132,8 +132,8 @@ SELECT is(
       AND index_definition.indisunique
       AND constraint_definition.oid IS NULL
   ),
-  30,
-  'all 30 standalone and partial uniqueness rules are installed'
+  31,
+  'all 31 standalone and partial uniqueness rules are installed'
 );
 
 SELECT is(
@@ -142,8 +142,8 @@ SELECT is(
     FROM pg_indexes index_definition
     WHERE index_definition.schemaname = 'public'
   ),
-  727,
-  'all 727 application indexes are installed'
+  747,
+  'all 747 application indexes are installed'
 );
 
 SELECT is(
@@ -160,8 +160,8 @@ SELECT is(
           AND dependency.deptype = 'e'
       )
   ),
-  112,
-  'all 112 application functions are installed'
+  117,
+  'all 117 application functions are installed'
 );
 
 SELECT is(
@@ -236,8 +236,8 @@ SELECT is(
     WHERE namespace.nspname IN ('public', 'auth')
       AND NOT trigger_definition.tgisinternal
   ),
-  117,
-  'all 117 application triggers are installed'
+  121,
+  'all 121 application triggers are installed'
 );
 
 SELECT is(
@@ -260,8 +260,8 @@ SELECT is(
     FROM pg_policies policy_definition
     WHERE policy_definition.schemaname IN ('public', 'storage')
   ),
-  162,
-  'all 162 RLS policies are installed'
+  163,
+  'all 163 RLS policies are installed'
 );
 
 SELECT is(

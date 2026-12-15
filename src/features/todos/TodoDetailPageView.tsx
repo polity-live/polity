@@ -143,6 +143,7 @@ export function TodoDetailPageView({
           {isEditing ? (
             <TodoDetailEdit
               formData={formData}
+              todo={todo}
               onUpdate={handleFormUpdate}
               isTutorialTodo={Boolean(todo.tutorial_run_id)}
             />

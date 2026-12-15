@@ -3,7 +3,7 @@
 CREATE TABLE public.todo (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     title text,
-    description text,
+    description jsonb,
     status text,
     priority text,
     due_date timestamp with time zone,
@@ -57,11 +57,15 @@ CREATE INDEX idx_todo_activity_todo_severity_created ON public.todo_activity USI
 
 CREATE INDEX idx_todo_archived_at ON public.todo USING btree (archived_at DESC) WHERE (archived_at IS NOT NULL);
 
+CREATE INDEX idx_todo_amendment ON public.todo USING btree (amendment_id) WHERE (amendment_id IS NOT NULL);
+
 CREATE INDEX idx_todo_assignment_todo ON public.todo_assignment USING btree (todo_id);
 
 CREATE INDEX idx_todo_assignment_user ON public.todo_assignment USING btree (user_id);
 
 CREATE INDEX idx_todo_creator ON public.todo USING btree (creator_id);
+
+CREATE INDEX idx_todo_event ON public.todo USING btree (event_id) WHERE (event_id IS NOT NULL);
 
 CREATE INDEX idx_todo_group ON public.todo USING btree (group_id);
 

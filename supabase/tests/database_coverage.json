@@ -1,23 +1,23 @@
 {
   "version": 1,
   "expectedInventory": {
-    "tables": 184,
-    "columns": 1922,
-    "primaryKeys": 184,
-    "checks": 165,
-    "foreignKeys": 453,
-    "uniqueConstraints": 72,
-    "uniqueIndexes": 31,
-    "uniqueRules": 103,
-    "indexes": 746,
-    "functions": 112,
-    "triggers": 117,
-    "policies": 166,
+    "tables": 192,
+    "columns": 1985,
+    "primaryKeys": 192,
+    "checks": 184,
+    "foreignKeys": 476,
+    "uniqueConstraints": 75,
+    "uniqueIndexes": 32,
+    "uniqueRules": 107,
+    "indexes": 766,
+    "functions": 117,
+    "triggers": 121,
+    "policies": 167,
     "cronBranches": 2
   },
   "expectedBehaviorAssertions": {
-    "checkViolations": 125,
-    "uniqueViolations": 89
+    "checkViolations": 128,
+    "uniqueViolations": 92
   },
   "globalTests": {
     "catalog": "schema_contract.sql",
@@ -47,6 +47,7 @@
     {
       "source": "03_event.sql",
       "behavior": [
+        "event_cohost_groups.sql",
         "events_agenda_delegation.sql",
         "schema_constraints.sql",
         "entity_activity_logs.sql"
@@ -67,6 +68,18 @@
     {
       "source": "06_agenda.sql",
       "behavior": ["events_agenda_delegation.sql"]
+    },
+    {
+      "source": "06_1_event_protocol.sql",
+      "behavior": ["event_protocol.sql"]
+    },
+    {
+      "source": "06_2_protocol_workflow.sql",
+      "behavior": ["event_protocol_workflow.sql"]
+    },
+    {
+      "source": "06_3_protocol_suggestion_draft.sql",
+      "behavior": ["event_protocol_workflow.sql"]
     },
     {
       "source": "07_blog.sql",
@@ -282,6 +295,7 @@
     {
       "source": "90_foreign_keys.sql",
       "behavior": [
+        "event_cohost_groups.sql",
         "ai_diagnostics.sql",
         "group_email_invitations.sql",
         "governance_voting.sql",
@@ -324,6 +338,7 @@
     {
       "source": "91_triggers.sql",
       "behavior": [
+        "event_cohost_groups.sql",
         "event_studio.sql",
         "account_configuration.sql",
         "canvas_workflows.sql",
@@ -359,6 +374,11 @@
       "source": "92_managed_policies.sql",
       "behavior": ["studio_zero_commands.sql"],
       "securityBehavior": ["studio_zero_commands.sql", "storage_rls.sql"]
+    },
+    {
+      "source": "98_event_cohosts_publication.sql",
+      "behavior": [],
+      "operations": ["event_cohost_groups.sql"]
     },
     {
       "source": "98_publications.sql",

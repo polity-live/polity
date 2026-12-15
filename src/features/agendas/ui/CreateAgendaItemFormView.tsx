@@ -1,18 +1,9 @@
+import { RichTextPreview } from '@/features/shared/ui/rich-text/RichTextPreview';
+import { richTextToPlainText } from '@/features/shared/logic/richText';
+import { DescriptionEditor } from '@/features/shared/ui/form/DescriptionEditor';
 import { BadgeControl } from '@/features/shared/ui/status';
-import {
-  FormControlInput,
-  FormControlTextarea,
-  FormControlLabel,
-  TypeSelector,
-} from '@/features/shared/ui/form';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@/features/shared/ui/ui/card';
+import { FormControlInput, FormControlLabel, TypeSelector } from '@/features/shared/ui/form';
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/features/shared/ui/ui/card';
 import { Button } from '@/features/shared/ui/ui/button';
 import { Carousel, CarouselContent, CarouselItem } from '@/features/shared/ui/ui/carousel';
 import { TypeaheadSearch } from '@/features/shared/ui/typeahead/TypeaheadSearch';
@@ -98,16 +89,14 @@ export function CreateAgendaItemFormView({ controller }: CreateAgendaItemFormVie
                     <FormControlLabel htmlFor="agenda-description">
                       {translateText('generated.inline.0030_description_55f8ebc8')}
                     </FormControlLabel>
-                    <FormControlTextarea
+                    <DescriptionEditor
                       id="agenda-description"
+                      ariaLabel={translateText('generated.inline.0030_description_55f8ebc8')}
                       placeholder={translateText(
                         'generated.inline.0031_describe_this_agenda_item_optional_7065a335'
                       )}
                       value={formData.description}
-                      onChange={event =>
-                        setFormData({ ...formData, description: event.target.value })
-                      }
-                      rows={3}
+                      onChange={value => setFormData({ ...formData, description: value })}
                     />
                   </div>
                 </div>
@@ -196,7 +185,7 @@ export function CreateAgendaItemFormView({ controller }: CreateAgendaItemFormVie
                           userRoles,
                           'role',
                           role => role.title || translateText('features.events.agenda.role'),
-                          role => role.description?.substring(0, 60)
+                          role => richTextToPlainText(role.description).slice(0, 60) || undefined
                         )}
                         value={formData.roleId}
                         onChange={(item: TypeaheadItem | null) =>
@@ -235,7 +224,10 @@ export function CreateAgendaItemFormView({ controller }: CreateAgendaItemFormVie
                           translateText('generated.inline.0011_untitled_agenda_item_fcb0e488')}
                       </CardTitle>
                       {formData.description && (
-                        <CardDescription>{formData.description}</CardDescription>
+                        <RichTextPreview
+                          className="text-muted-foreground"
+                          content={formData.description}
+                        />
                       )}
                     </CardHeader>
                     <CardContent className="space-y-3">

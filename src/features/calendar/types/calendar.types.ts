@@ -17,12 +17,14 @@ export type CalendarEvent = Omit<
   end_date: number;
   title: string;
   description: string;
+  descriptionContent?: EventForCalendarRow['description'];
   location?: string;
   location_url?: string | null;
   organizer?: CalendarUser;
   groupName?: string;
   organizerName?: string;
   attendeeCount?: number;
+  isCoHosted?: boolean;
   hashtags?: { id: string; tag: string }[];
   isMeeting?: boolean;
   isOwner?: boolean;

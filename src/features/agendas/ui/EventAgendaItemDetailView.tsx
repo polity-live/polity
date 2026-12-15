@@ -13,6 +13,7 @@ import { AgendaElectionSection, isAutoAssignedRoleElection } from './AgendaElect
 import { OfflineTallyDialog } from './OfflineTallyDialog';
 import { AgendaActionBar } from './AgendaActionBar';
 import { EditElectionVoteDialog } from './EditElectionVoteDialog';
+import type { ReactNode } from 'react';
 import { VoteCastDialog } from '@/features/vote-cast/ui/VoteCastDialog';
 import { CandidacyPasswordDialog } from '@/features/elections/ui/CandidacyPasswordDialog';
 import { VirtualAgendaChangeRequestCardsList } from './VirtualAgendaChangeRequestCardsList';
@@ -28,6 +29,7 @@ import { isMockCRTimelineItem } from '../logic/createMockCRTimelineItems';
 import { AgendaActiveItemHeader } from './AgendaActiveItemHeader';
 import { getValidTimestamp } from '@/zero/agendas/agenda-times';
 import { getAgendaDisplayTimes } from '../logic/getAgendaDisplayTimes';
+import { getAgendaCardPerson } from '../logic/agendaUiHelpers';
 import { AgendaContextTabs, AgendaPageShell, AgendaVotingWorkspace } from './AgendaUiSystem';
 import {
   APP_TUTORIAL_AMENDMENT_AGENDA_TITLE,
@@ -46,6 +48,7 @@ export interface EventAgendaItemDetailViewProps {
   virtualizeChangeRequests?: boolean;
   eventId: any;
   agendaItemId: any;
+  protocolNote?: ReactNode;
   t: any;
   language?: string;
   navigate: any;
@@ -81,6 +84,7 @@ export interface EventAgendaItemDetailViewProps {
   canBeCandidate: any;
   canManageAgenda: any;
   canManageVotes: any;
+  linkAmendmentControl?: ReactNode;
   canManageVoteSequence?: any;
   canJoinSpeakerList: any;
   canManageOfflineTallies: any;
@@ -215,6 +219,7 @@ export interface EventAgendaItemDetailViewProps {
 }
 
 export function EventAgendaItemDetailView({
+  protocolNote,
   virtualizeChangeRequests = false,
   eventId,
   agendaItemId,
@@ -245,6 +250,7 @@ export function EventAgendaItemDetailView({
   delegateAssignmentMeta,
   delegateTargetEvent,
   canManageAgenda,
+  linkAmendmentControl,
   canManageVoteSequence = canManageAgenda,
   canJoinSpeakerList,
   hasVotingRight,
@@ -359,12 +365,15 @@ export function EventAgendaItemDetailView({
         tutorialRunId: event?.tutorial_run_id ?? agendaItem?.amendment?.tutorial_run_id,
         language: language === 'en' ? 'en' : 'de',
       });
+  const storedAgendaDescription = agendaItem?.description;
   const displayedAgendaDescription = isTutorialElectionAgendaItem
     ? tutorialElectionCopy.agendaDescription
-    : resolveAppTutorialFixtureText(agendaItem?.description, {
-        tutorialRunId: event?.tutorial_run_id ?? agendaItem?.amendment?.tutorial_run_id,
-        language: language === 'en' ? 'en' : 'de',
-      });
+    : typeof storedAgendaDescription === 'string'
+      ? resolveAppTutorialFixtureText(storedAgendaDescription, {
+          tutorialRunId: event?.tutorial_run_id ?? agendaItem?.amendment?.tutorial_run_id,
+          language: language === 'en' ? 'en' : 'de',
+        })
+      : storedAgendaDescription;
   const displayedElection =
     election && isTutorialElectionAgendaItem
       ? {
@@ -851,6 +860,8 @@ export function EventAgendaItemDetailView({
       {/* Spacer for fixed toolbar */}
       <div className="h-10" />
 
+      {linkAmendmentControl}
+
       <OfflineTallyDialog
         data-action-scope="presentation"
         open={offlineTallyDialogOpen}
@@ -987,6 +998,7 @@ export function EventAgendaItemDetailView({
         onOpenChange={actionBarHook.setEditDialogOpen}
         agendaItemId={agendaItem.id}
         agendaItemType={agendaItem.type}
+        agendaItemLeadUserId={agendaItem.lead_user_id}
         agendaItemTitle={displayedAgendaTitle ?? null}
         agendaItemDescription={displayedAgendaDescription ?? null}
         agendaItemDuration={agendaItem.duration ?? null}
@@ -1003,6 +1015,10 @@ export function EventAgendaItemDetailView({
         topLabel={toolbarAgendaItemTopNumber ? `TOP-${toolbarAgendaItemTopNumber}` : undefined}
         title={displayedAgendaTitle ?? t('features.events.agenda.details', 'Details')}
         description={displayedAgendaDescription ?? agendaItem.amendment?.reason ?? undefined}
+        person={getAgendaCardPerson(
+          { type: agendaItem.type, lead_user: agendaItem.lead_user },
+          t('common.entities.user')
+        )}
         status={detailRuntimeStatus}
         type={agendaItem.type ?? 'discussion'}
         amendmentId={agendaItem.amendment_id ?? agendaItem.amendment?.id ?? null}
@@ -1032,6 +1048,8 @@ export function EventAgendaItemDetailView({
           speakers={<div data-testid="agenda-detail-context-speakers">{speakerListPanel}</div>}
         />
       </section>
+
+      {protocolNote}
 
       {hasResultsPanel ? (
         <AgendaVotingWorkspace

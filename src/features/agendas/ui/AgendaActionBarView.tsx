@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
 import { ToolbarButton, ToolbarSeparator } from '@/features/shared/ui/layout';
+import { Spinner } from '@/features/shared/ui/ui/spinner';
 import { FixedAgendaToolbar } from './FixedAgendaToolbar';
 import { cn } from '@/features/shared/utils/utils';
 export interface AgendaActionBarViewProps {
@@ -204,7 +205,9 @@ export function AgendaActionBarView({
     showVoteButton ||
     showOfflineTallyAction
   );
+  const showNavigationLoading = showLifecycleControls && navigationLoading;
   const showNavigationGroup = Boolean(
+    showNavigationLoading ||
     (showLifecycleControls && onPreviousItem) ||
     currentAgendaItem ||
     showStartButton ||
@@ -480,7 +483,6 @@ export function AgendaActionBarView({
               tooltip={t('features.events.navigation.previous')}
               onClick={onPreviousItem}
               disabled={!hasPreviousItem || navigationLoading}
-              loading={navigationLoading}
             >
               <ChevronLeft />
             </ToolbarButton>
@@ -500,6 +502,12 @@ export function AgendaActionBarView({
               </span>
             </ToolbarButton>
           ) : null}
+          {showNavigationLoading ? (
+            <Spinner className="text-muted-foreground shrink-0 motion-reduce:animate-none" />
+          ) : null}
+          <span role="status" className="sr-only">
+            {showNavigationLoading ? t('common.loading.navigation') : null}
+          </span>
           {showStartButton ? (
             <ToolbarButton
               data-action-id="agendas.toolbar.item.start"
@@ -507,7 +515,6 @@ export function AgendaActionBarView({
               tooltip={t('features.events.navigation.start')}
               onClick={onStartItem}
               disabled={startDisabled}
-              loading={navigationLoading}
               className="border-0 text-[var(--badge-success-fg)] shadow-none hover:bg-[var(--badge-success-bg)]"
             >
               <Play />
@@ -519,7 +526,6 @@ export function AgendaActionBarView({
               tooltip={t('features.events.navigation.complete')}
               onClick={onCompleteItem}
               disabled={completeDisabled}
-              loading={navigationLoading}
               successState={isCurrentItemCompleted}
               className={cn(
                 isCurrentItemCompleted
@@ -536,7 +542,6 @@ export function AgendaActionBarView({
               tooltip={t('features.events.navigation.next')}
               onClick={onNextItem}
               disabled={nextDisabled}
-              loading={navigationLoading}
             >
               <ChevronRight />
             </ToolbarButton>

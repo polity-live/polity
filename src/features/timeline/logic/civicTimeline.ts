@@ -1,4 +1,5 @@
 import type { ContentType } from '../constants/content-type-config';
+import type { TodoLinks } from '@/features/todos/types/todo.types';
 
 export type CivicTimelineType =
   | 'group'
@@ -8,6 +9,7 @@ export type CivicTimelineType =
   | 'vote'
   | 'election'
   | 'statement'
+  | 'todo'
   | 'blog'
   | 'workflow'
   | 'user';
@@ -38,6 +40,7 @@ export interface CivicTimelineItem {
   href: string;
   sourceName?: string | null;
   sourceHref?: string | null;
+  todoLinks?: TodoLinks | null;
   timestamp: Date;
   startDate?: Date | null;
   endDate?: Date | null;
@@ -100,6 +103,7 @@ export const CIVIC_TIMELINE_CONTENT_TYPES: ContentType[] = [
   'election',
   'amendment',
   'statement',
+  'todo',
   'blog',
   'group',
   'user',

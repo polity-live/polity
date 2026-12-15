@@ -1,4 +1,5 @@
 import { defineMutator } from '@rocicorp/zero';
+import type { Value } from 'platejs';
 import { mutators } from '../mutators';
 import { zql } from '../schema';
 import { fireNotification } from '../server-notify';
@@ -48,9 +49,14 @@ import {
 } from '../change-requests/schema';
 import {
   assertDocumentSuggestionIntegrity,
+  assertOnlyDocumentSuggestionChanged,
   assertPersistedDocumentChangeRequestIntegrity,
   isCityDesignChangeRequestSource,
 } from '../change-requests/document-integrity';
+import { applySuggestionToContent } from '@/features/change-requests/logic/applySuggestionToContent';
+import { toMutableJSONValue } from '../shared/helpers';
+import { assertChangeRequestProcessBranch } from './shared-mutators';
+import { getCurrentEventStep } from './process-engine-logic';
 import {
   createAmendmentSupportVoteSchema,
   updateAmendmentSupportVoteSchema,
@@ -374,12 +380,7 @@ async function findCurrentProcessEventId(
         .where('branch_id', processBranchId)
         .orderBy('order_index', 'asc')
     );
-    const activeBranchEventStep =
-      branchSteps.find(
-        step => step.event_id && !TERMINAL_PROCESS_STEP_STATUSES.has(step.status ?? '')
-      ) ?? branchSteps.find(step => Boolean(step.event_id));
-
-    return activeBranchEventStep?.event_id ?? amendment.event_id ?? null;
+    return getCurrentEventStep(branchSteps)?.event_id ?? amendment.event_id ?? null;
   }
 
   if (!amendment.current_process_run_id) {
@@ -391,11 +392,43 @@ async function findCurrentProcessEventId(
       .where('process_run_id', amendment.current_process_run_id)
       .orderBy('order_index', 'asc')
   );
-  const activeEventStep =
-    steps.find(step => step.event_id && !TERMINAL_PROCESS_STEP_STATUSES.has(step.status ?? '')) ??
-    steps.find(step => Boolean(step.event_id));
+  return getCurrentEventStep(steps)?.event_id ?? amendment.event_id ?? null;
+}
 
-  return activeEventStep?.event_id ?? amendment.event_id ?? null;
+async function loadEventSuggestionDocumentScope(
+  tx: AmendmentServerTx,
+  amendment: Awaited<ReturnType<typeof loadAmendmentForMutation>>,
+  branchId: string | null | undefined
+) {
+  const branch = await assertChangeRequestProcessBranch(tx, amendment, branchId);
+  const documentId = branch?.document_id ?? amendment.document_id;
+  if (!documentId) throw new Error('Document not found');
+  return { branch, documentId };
+}
+
+async function writeEventSuggestionDiscussions(
+  tx: AmendmentServerTx,
+  amendmentId: string,
+  branchId: string | null | undefined,
+  discussions: unknown,
+  now: number
+) {
+  const update = { discussions: toMutableJSONValue(discussions), updated_at: now };
+  if (branchId) {
+    await tx.mutate.amendment_process_branch.update({ id: branchId, ...update });
+  } else {
+    await tx.mutate.amendment.update({ id: amendmentId, ...update });
+  }
+}
+
+function resolveEventSuggestionId(
+  request: { id: string; suggestion_id?: string | null },
+  discussions: unknown
+) {
+  if (request.suggestion_id) return request.suggestion_id;
+  if (!Array.isArray(discussions)) return null;
+  const discussion = discussions.find(entry => entry?.changeRequestEntityId === request.id);
+  return typeof discussion?.id === 'string' ? discussion.id : null;
 }
 
 async function assertCanCreateChangeRequest(
@@ -1485,7 +1518,7 @@ export const amendmentServerMutators = {
   createDocumentChangeRequest: defineMutator(
     createDocumentChangeRequestSchema,
     async ({ tx, ctx, args }) => {
-      await assertCanCreateChangeRequest(
+      const amendment = await assertCanCreateChangeRequest(
         tx,
         ctx,
         args.amendment_id,
@@ -1497,6 +1530,15 @@ export const amendmentServerMutators = {
         discussions: args.discussions,
         content: args.document_content,
       });
+      if (args.expected_content_revision !== undefined) {
+        const { documentId } = await loadEventSuggestionDocumentScope(
+          tx,
+          amendment,
+          args.process_branch_id
+        );
+        const { assertContentRevision } = await import('@/server/project-chat/revisions');
+        await assertContentRevision(tx, 'document', documentId, args.expected_content_revision);
+      }
 
       const wasCreated = (await mutators.amendments.createDocumentChangeRequest.fn({
         tx,
@@ -1510,10 +1552,12 @@ export const amendmentServerMutators = {
       const {
         document_content: _documentContent,
         discussions: _discussions,
+        expected_content_revision: _expectedContentRevision,
         ...changeRequestArgs
       } = args;
       void _documentContent;
       void _discussions;
+      void _expectedContentRevision;
       await completeChangeRequestCreation(tx, ctx, changeRequestArgs);
     }
   ),
@@ -1704,9 +1748,70 @@ export const amendmentServerMutators = {
       await assertCanMutateAmendment(tx, ctx, previous.amendment_id, 'update');
     }
 
-    await mutators.amendments.updateChangeRequest.fn({ tx, ctx, args });
-
     const now = Date.now();
+    let updates = args;
+    const submission = args.event_suggestion_submission;
+    if (submission) {
+      if (
+        !isSubmittingOwnPendingChangeRequest ||
+        branchMode !== 'suggest_event' ||
+        isCityDesignChangeRequestSource(previous.source_type)
+      ) {
+        throw new PermissionError('update', 'changeRequests', 'event suggestion');
+      }
+      await assertCanCreateChangeRequest(tx, ctx, amendment.id, previous.process_branch_id);
+      const { branch, documentId } = await loadEventSuggestionDocumentScope(
+        tx,
+        amendment,
+        previous.process_branch_id
+      );
+      const { assertContentRevision } = await import('@/server/project-chat/revisions');
+      await assertContentRevision(tx, 'document', documentId, submission.expected_content_revision);
+      const document = await tx.run(zql.document.where('id', documentId).one());
+      if (!Array.isArray(document?.content)) throwAppError('project_revision_conflict');
+      const discussions = branch ? branch.discussions : amendment.discussions;
+      const suggestionId = resolveEventSuggestionId(previous, discussions);
+      if (!suggestionId) throwAppError('validation_failed');
+      const snapshot = assertDocumentSuggestionIntegrity({
+        changeRequestId: previous.id,
+        discussionId: suggestionId,
+        discussions,
+        content: submission.document_content,
+      });
+      assertOnlyDocumentSuggestionChanged(
+        document.content as Value,
+        submission.document_content as Value,
+        suggestionId
+      );
+      await tx.mutate.document.update({
+        id: documentId,
+        content: submission.document_content,
+        content_revision: submission.expected_content_revision + 1,
+        updated_at: now,
+      });
+      await writeEventSuggestionDiscussions(
+        tx,
+        amendment.id,
+        previous.process_branch_id,
+        (Array.isArray(discussions) ? discussions : []).map(discussion =>
+          discussion &&
+          typeof discussion === 'object' &&
+          'id' in discussion &&
+          discussion.id === suggestionId
+            ? {
+                ...discussion,
+                confirmationStatus: 'confirmed',
+                changeRequestStatus: 'open',
+                votingStatus: 'open',
+                confirmedAt: now,
+              }
+            : discussion
+        ),
+        now
+      );
+      updates = { id: previous.id, ...snapshot, status: 'open', voting_status: 'open' };
+    }
+    await mutators.amendments.updateChangeRequest.fn({ tx, ctx, args: updates });
 
     if (
       args.status !== undefined &&
@@ -1808,6 +1913,54 @@ export const amendmentServerMutators = {
 
     if (previous.user_id !== ctx.userID) {
       await assertCanMutateAmendment(tx, ctx, previous.amendment_id, 'manage');
+    }
+
+    if (
+      (previous.suggestion_id || args.expected_content_revision !== undefined) &&
+      !isCityDesignChangeRequestSource(previous.source_type)
+    ) {
+      const amendment = await loadAmendmentForMutation(tx, previous.amendment_id);
+      const { branch, documentId } = await loadEventSuggestionDocumentScope(
+        tx,
+        amendment,
+        previous.process_branch_id
+      );
+      const document = await tx.run(zql.document.where('id', documentId).one());
+      const revision = document?.content_revision ?? 0;
+      const { assertContentRevision } = await import('@/server/project-chat/revisions');
+      await assertContentRevision(
+        tx,
+        'document',
+        documentId,
+        args.expected_content_revision ?? revision
+      );
+      const now = Date.now();
+      const discussions = branch ? branch.discussions : amendment.discussions;
+      const suggestionId = resolveEventSuggestionId(previous, discussions);
+      if (!suggestionId) throwAppError('validation_failed');
+      if (Array.isArray(document?.content)) {
+        await tx.mutate.document.update({
+          id: documentId,
+          content: toMutableJSONValue(
+            applySuggestionToContent(document.content as Value, suggestionId, 'reject')
+          ),
+          content_revision: revision + 1,
+          updated_at: now,
+        });
+      }
+      await writeEventSuggestionDiscussions(
+        tx,
+        amendment.id,
+        previous.process_branch_id,
+        (Array.isArray(discussions) ? discussions : []).filter(
+          discussion =>
+            !discussion ||
+            typeof discussion !== 'object' ||
+            !('id' in discussion) ||
+            discussion.id !== suggestionId
+        ),
+        now
+      );
     }
 
     await mutators.amendments.deleteChangeRequest.fn({ tx, ctx, args });

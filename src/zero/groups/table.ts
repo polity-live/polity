@@ -182,7 +182,7 @@ export const role = table('role')
   .columns({
     id: string(),
     name: string().optional(),
-    description: string().optional(),
+    description: json<MutableJSONValue>().optional(),
     scope: string().optional(),
     group_id: string().optional(),
     event_id: string().optional(),

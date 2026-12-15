@@ -198,7 +198,7 @@ export const groupWorkflow = table('group_workflow')
     group_id: string(),
     start_group_id: string().optional(),
     name: string().optional(),
-    description: string().optional(),
+    description: json<MutableJSONValue>().optional(),
     is_default_entry: boolean(),
     status: string().optional(),
     created_by_id: string(),

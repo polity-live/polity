@@ -24,6 +24,8 @@ interface CREditorPreviewProps {
   };
   /** Agenda item ID — optional, passed to interactive editor */
   agendaItemId?: string;
+  processBranchId?: string | null;
+  triggerLabel?: string;
   toolbarEnd?: ReactNode;
 }
 import { CREditorPreviewView } from './CREditorPreviewView';
@@ -37,6 +39,8 @@ export function CREditorPreview({
   userId,
   userRecord,
   agendaItemId,
+  processBranchId,
+  triggerLabel,
   toolbarEnd,
 }: CREditorPreviewProps) {
   const { editor, isInteractive, isOpen, onOpenChange } = useCREditorPreviewModel({
@@ -56,6 +60,8 @@ export function CREditorPreview({
       userId={userId}
       userRecord={userRecord}
       agendaItemId={agendaItemId}
+      processBranchId={processBranchId}
+      triggerLabel={triggerLabel}
       editor={editor}
       isInteractive={isInteractive}
       isOpen={isOpen}

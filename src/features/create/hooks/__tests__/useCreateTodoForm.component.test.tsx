@@ -181,10 +181,40 @@ describe('useCreateTodoForm', () => {
       'title',
       'group',
       'visibility',
+      'todo-links',
       'description',
     ]);
     expect(result.current.steps[1].fields?.map(field => field.key)).toEqual(['assignee']);
     expect(result.current.steps[2].fields?.map(field => field.key)).toEqual(['priority', 'status']);
+  });
+
+  it.each([undefined, 'group-1'])('submits both optional links for group %s', async groupId => {
+    searchParams = { groupId };
+    const { result } = renderHook(() => useCreateTodoForm());
+    const fields = result.current.steps[0].fields ?? [];
+    const linksField = findField(fields, 'todo-links', 'customComponent');
+    const links = {
+      event: { id: 'event-1', title: 'Assembly' },
+      amendment: { id: 'amendment-1', title: 'Budget motion' },
+    };
+
+    act(() => {
+      findField(fields, 'title', 'text').onValueChange('Prepare agenda');
+      (linksField.props as { onChange: (value: typeof links) => void }).onChange(links);
+    });
+    await act(async () => {
+      await result.current.onSubmit();
+    });
+
+    expect(createTodo).toHaveBeenCalledWith(
+      expect.objectContaining({ groupId, eventId: 'event-1', amendmentId: 'amendment-1' }),
+      { notificationMode: 'silent' }
+    );
+    expect(trackCreateFinalization).toHaveBeenCalledWith(
+      expect.objectContaining({
+        draft: expect.objectContaining({ formState: expect.objectContaining({ links }) }),
+      })
+    );
   });
 
   it('uses current active group memberships plus participated events when no group is selected', () => {
@@ -552,9 +582,11 @@ describe('useCreateTodoForm', () => {
       findField(result.current.steps[0].fields ?? [], 'title', 'text').onValueChange(
         '  Group task  '
       );
-      findField(result.current.steps[0].fields ?? [], 'description', 'text').onValueChange(
-        '  Details  '
-      );
+      (
+        findField(result.current.steps[0].fields ?? [], 'description', 'customComponent').props as {
+          onChange: (value: string) => void;
+        }
+      ).onChange('  Details  ');
       (
         findField(result.current.steps[1].fields ?? [], 'assignee', 'customComponent').props as any
       ).onChange(['user-1']);

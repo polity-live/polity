@@ -9,7 +9,7 @@ import { queries } from '../queries';
 
 export function normalizeElectionRow<
   TElection extends {
-    description?: string | null;
+    description?: import('@/zero/shared/helpers').MutableJSONValue;
     election_mode?: string | null;
     seat_count?: number | null;
     max_votes?: number | null;

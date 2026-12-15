@@ -254,6 +254,12 @@ export const commonTranslations = {
       'Mehrere oder keine passenden Elemente gefunden. Bitte das gewünschte Element auswählen.',
     target_locked: 'Das ausgewählte Element oder Frame ist gesperrt.',
     context_stale: 'Der Editor-Kontext wurde geändert. Bitte erneut auswählen.',
+    event_protocol_stale:
+      'Das Protokoll hat sich geändert. Lade den aktuellen Stand und prüfe ihn erneut.',
+    event_agenda_changed:
+      'Die Tagesordnung wurde inzwischen geändert. Lade den aktuellen Stand und prüfe ihn erneut.',
+    event_agenda_delete_blocked:
+      'Ein markierter Tagesordnungspunkt ist bereits angelaufen, hat einen Protokolleintrag oder enthält eine begonnene Abstimmung oder Wahl.',
     repair_limit: 'Die Änderung ist erneut fehlgeschlagen. Bitte das gewünschte Ziel präzisieren.',
     ai_workspace_invalid:
       'Der ausgewählte Vorschlag kann nicht als AI-Bearbeitungsziel verwendet werden.',

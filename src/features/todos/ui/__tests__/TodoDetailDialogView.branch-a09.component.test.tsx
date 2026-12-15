@@ -5,7 +5,10 @@ import * as React from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@/features/shared/theme', () => ({ featureThemeClassName: (key: string) => key }));
+vi.mock(import('@/features/shared/theme'), async importOriginal => ({
+  ...(await importOriginal()),
+  featureThemeClassName: (key: string) => key,
+}));
 vi.mock('@/features/shared/ui/status', () => ({
   BadgeControl: ({ children }: any) => <span>{children}</span>,
   TodoPriorityBadge: ({ priority }: any) => <span>badge-{priority}</span>,
@@ -103,7 +106,19 @@ vi.mock('@/features/shared/hooks/use-translation', () => ({
   translate: (_key: string, fallback?: string) => fallback ?? 'translated',
   useTranslation: () => ({ language: 'en', t: (key: string) => key }),
 }));
-vi.mock('../utils/todoFormatters', () => ({ formatTodoDate: (value: number) => `date-${value}` }));
+vi.mock('@/features/shared/ui/form/DescriptionEditor', () => ({
+  DescriptionEditor: ({
+    value,
+    onChange,
+  }: {
+    value: string;
+    onChange: (value: string) => void;
+  }) => <textarea value={value} onChange={event => onChange(event.target.value)} />,
+}));
+vi.mock('../TodoLinkEditor', () => ({ TodoLinkEditor: () => null }));
+vi.mock('../../utils/todoFormatters', () => ({
+  formatTodoDate: (value: number) => `date-${value}`,
+}));
 vi.mock('@/features/create/ui/inputs/TodoDeadlineInput', () => ({
   TodoDeadlineInput: ({ onChange }: any) => (
     <button type="button" onClick={() => onChange({ dueDate: '2026-01-01' })}>

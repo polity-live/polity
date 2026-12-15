@@ -1,3 +1,5 @@
+import { richTextToPlainText } from '@/features/shared/logic/richText';
+import { DescriptionEditor } from '@/features/shared/ui/form/DescriptionEditor';
 import { TableText } from '@/features/shared/ui/data-table/TableText';
 import { Button } from '@/features/shared/ui/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/features/shared/ui/ui/avatar';
@@ -25,15 +27,13 @@ export function EventPositions({ eventId }: { eventId: string }) {
         required
       />
 
-      <ValidatedField
+      <DescriptionEditor
         label={translateText('generated.inline.0130_description_optional_f1da5c02')}
         placeholder={translateText(
           'generated.inline.1040_describe_the_responsibilities_of_this_role_13d141c1'
         )}
         value={form.description}
-        onValueChange={form.setDescription}
-        multiline
-        rows={3}
+        onChange={form.setDescription}
       />
 
       <ValidatedField
@@ -74,7 +74,9 @@ export function EventPositions({ eventId }: { eventId: string }) {
           <div>
             <TableText className="font-medium">{role.title}</TableText>
             {role.description ? (
-              <TableText className="text-muted-foreground text-sm">{role.description}</TableText>
+              <TableText className="text-muted-foreground text-sm">
+                {richTextToPlainText(role.description)}
+              </TableText>
             ) : null}
           </div>
         );

@@ -49,7 +49,13 @@ export function applyTutorialRunOwnerQueryAccess<T>(q: T, userID: string | undef
 }
 
 export function applySearchDocumentQueryAccess<T>(q: T, userID: string | undefined | null): T {
-  const query = applyTutorialRunOwnerQueryAccess(q, userID) as any;
+  const query = (applyTutorialRunOwnerQueryAccess(q, userID) as any).where(
+    ({ or, cmp, exists }: any) =>
+      or(
+        cmp('entity_type', '!=', 'todo'),
+        exists('todo', (todo: any) => applyTodoQueryAccess(todo, userID, true), { flip: false })
+      )
+  );
 
   if (!isAuthenticatedUserId(userID)) {
     return query.where('visibility', 'public') as T;
@@ -496,6 +502,13 @@ export function applyEventManagerQueryAccess<T>(
 ): T {
   const actions = action === 'manage' ? ['manage'] : ['manage', action];
   return applyEventRoleRightAccess(q, userID, actions);
+}
+
+export function whereConfirmedEventParticipant<T>(q: T, userID: string): T {
+  if (!isAuthenticatedUserId(userID)) return denyAllRows(q);
+  return (q as any).whereExists('participants', (participant: any) =>
+    whereAnyOf(participant.where('user_id', userID), 'status', ACTIVE_EVENT_PARTICIPANT_STATUSES)
+  ) as T;
 }
 
 /** Event presentation editing follows the event's agenda administration rights. */

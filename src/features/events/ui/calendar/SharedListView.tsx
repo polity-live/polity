@@ -32,6 +32,7 @@ function toTimelineEvent(event: CalendarEvent) {
     organizerId: event.organizer?.id,
     groupName: event.groupName ?? undefined,
     groupId: event.group_id ?? undefined,
+    isCoHosted: event.isCoHosted,
     hashtags: event.hashtags,
   };
 }

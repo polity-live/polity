@@ -1,12 +1,24 @@
-import { createFileRoute, Outlet } from '@tanstack/react-router';
+import { createFileRoute, notFound, Outlet, redirect } from '@tanstack/react-router';
 import { EntityVisibilityGuard } from '@/features/auth/EntityVisibilityGuard';
 import { useEntityRouteAccess } from '@/features/auth/hooks/useEntityRouteAccess';
+import { resolveEventRouteId } from '@/features/calendar/logic/eventIdUtils';
 import { useZeroReady } from '@/providers/zero-ready-context';
 import { useEventRouteFamilyPreloads } from '@/zero/preloads';
 import { useQuery } from '@/zero/observed-query';
 import { queries } from '@/zero/queries';
 
 export const Route = createFileRoute('/_authed/event/$id')({
+  beforeLoad: ({ params, location }) => {
+    const eventId = resolveEventRouteId(params.id);
+    if (!eventId) throw notFound();
+
+    if (eventId !== params.id) {
+      throw redirect({
+        href: location.href.replace(/^\/event\/[^/?#]+/, `/event/${eventId}`),
+        replace: true,
+      });
+    }
+  },
   component: EventLayout,
 });
 

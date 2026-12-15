@@ -36,6 +36,7 @@ export interface ChartMapping {
 export type ChartTableMode = 'columnMapping' | 'rowsAsSeries' | 'columnsAsSeries';
 
 export interface ChartPresentation {
+  descriptionContent?: import('@/zero/shared/helpers').MutableJSONValue;
   title?: string;
   description?: string;
   xAxisLabel?: string;
@@ -314,6 +315,7 @@ export interface EurostatProjectionResult {
 }
 
 export interface DatasetSearchResult {
+  descriptionContent?: import('@/zero/shared/helpers').MutableJSONValue;
   id: string;
   provider: DatasetProviderId;
   providerDatasetId?: string | null;

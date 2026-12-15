@@ -1,3 +1,4 @@
+import { richTextToPlainText } from '@/features/shared/logic/richText';
 import { useMemo, useState } from 'react';
 import { useTranslation } from '@/features/shared/hooks/use-translation';
 import {
@@ -41,7 +42,7 @@ function getTodoUserLabel(
 function getTodoSearchValues(todo: Todo): readonly string[] {
   return [
     todo.title,
-    todo.description,
+    richTextToPlainText(todo.description),
     ...(todo.tags ?? []),
     ...(todo.assignments?.map(assignment =>
       [
@@ -229,7 +230,7 @@ export function useTodoFilters(
         label: t('features.todos.detail.description'),
         kind: 'text',
         operators: ['contains', 'eq', 'is_set'],
-        getValue: todo => todo.description,
+        getValue: todo => richTextToPlainText(todo.description),
       },
       {
         key: 'status',

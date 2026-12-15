@@ -1,3 +1,8 @@
+import {
+  richTextToPlainText,
+  toRichTextValue,
+  toZeroRichTextValue,
+} from '@/features/shared/logic/richText';
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -934,12 +939,17 @@ export function useDataViewBuilderModel(options: DataViewBuilderOptions) {
     setUploadDownloadAvailable(false);
     setRejectedUploadFile(null);
     try {
+      const description = richTextToPlainText(uploadDescription);
+      const descriptionContent = description
+        ? toZeroRichTextValue(toRichTextValue(uploadDescription))
+        : undefined;
       const result = await uploadDataset(
         {
           file,
           groupId: uploadGroupId,
           title: uploadTitle.trim() || file.name,
-          description: uploadDescription.trim(),
+          description,
+          descriptionContent: descriptionContent ? JSON.stringify(descriptionContent) : undefined,
         },
         session?.access_token
       );
@@ -949,7 +959,8 @@ export function useDataViewBuilderModel(options: DataViewBuilderOptions) {
         provider: 'UPLOAD',
         providerDatasetId: file.name,
         title: uploadTitle.trim() || file.name,
-        description: uploadDescription.trim() || null,
+        description: description || null,
+        descriptionContent,
         publisher: result.publisher || uploadGroup.name,
         sourceUrl: result.sourceUrl,
         snapshotId: result.snapshotId,

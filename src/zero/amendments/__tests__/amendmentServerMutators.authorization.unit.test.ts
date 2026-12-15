@@ -4,6 +4,7 @@ import { PermissionError } from '../../rbac/errors';
 import { encodeAppError } from '@/features/shared/errors/app-error';
 import * as editingModePolicy from '../editing-mode-policy';
 import * as eventModeTransition from '../event-mode-transition';
+import { toMutableJSONValue } from '../../shared/helpers';
 
 const canMock = vi.fn();
 const amendmentCreateMock = vi.fn();
@@ -44,6 +45,11 @@ const processEngineMocks = vi.hoisted(() => ({
 const documentIntegrityMocks = vi.hoisted(() => ({
   assertDocumentSuggestionIntegrity: vi.fn(),
   assertPersistedDocumentChangeRequestIntegrity: vi.fn(),
+  assertContentRevision: vi.fn(),
+}));
+
+vi.mock('@/server/project-chat/revisions', () => ({
+  assertContentRevision: documentIntegrityMocks.assertContentRevision,
 }));
 
 vi.mock('../../rbac/can', () => ({
@@ -139,7 +145,8 @@ vi.mock('../../agendas/server-mutators', () => ({
     initializeChangeRequestVotingMock(...args),
 }));
 
-vi.mock('../../change-requests/document-integrity', () => ({
+vi.mock('../../change-requests/document-integrity', async importOriginal => ({
+  ...(await importOriginal<typeof import('../../change-requests/document-integrity')>()),
   assertDocumentSuggestionIntegrity: documentIntegrityMocks.assertDocumentSuggestionIntegrity,
   assertPersistedDocumentChangeRequestIntegrity:
     documentIntegrityMocks.assertPersistedDocumentChangeRequestIntegrity,
@@ -383,6 +390,7 @@ function addCollaboratorArgs(overrides: Partial<AddCollaboratorArgs> = {}): AddC
 
 describe('amendmentServerMutators authorization', () => {
   beforeEach(() => {
+    documentIntegrityMocks.assertContentRevision.mockReset();
     canMock.mockReset();
     amendmentCreateMock.mockReset();
     amendmentUpdateMock.mockReset();
@@ -1272,6 +1280,179 @@ describe('amendmentServerMutators authorization', () => {
       args: { id: 'cr-pending' },
     });
     expect(canMock).not.toHaveBeenCalled();
+  });
+
+  it.each([false, true])(
+    'submits the latest event text only at the expected document revision (conflict=%s)',
+    async conflict => {
+      const tx = {
+        ...createEventChangeRequestTx(),
+        mutate: { document: { update: vi.fn() }, amendment_process_branch: { update: vi.fn() } },
+      };
+      const amendment = { id: 'amendment-1', document_id: 'original-doc', event_id: 'final-event' };
+      const branch = {
+        id: 'branch-1',
+        process_run_id: 'run-1',
+        document_id: 'branch-doc',
+        editing_mode: 'suggest_event',
+        status: 'scheduled',
+        discussions: [{ id: 'suggestion-1', confirmationStatus: 'pending' }],
+      };
+      const content = (suggested: string) => [
+        {
+          type: 'p',
+          children: [
+            { text: 'Original ' },
+            { text: suggested, 'suggestion_suggestion-1': { id: 'suggestion-1', type: 'insert' } },
+          ],
+        },
+      ];
+      tx.run
+        .mockResolvedValueOnce({
+          id: 'cr-1',
+          amendment_id: amendment.id,
+          process_branch_id: branch.id,
+          user_id: 'user-1',
+          status: 'pending_submission',
+          suggestion_id: 'suggestion-1',
+        })
+        .mockResolvedValueOnce(amendment)
+        .mockResolvedValueOnce(branch)
+        .mockResolvedValueOnce(amendment)
+        .mockResolvedValueOnce(branch)
+        .mockResolvedValueOnce([{ event_id: 'current-event', status: 'scheduled' }])
+        .mockResolvedValueOnce(branch)
+        .mockResolvedValueOnce({ amendment_id: amendment.id })
+        .mockResolvedValueOnce({ id: branch.document_id, content: content('First draft') })
+        .mockResolvedValueOnce(branch)
+        .mockResolvedValueOnce([]);
+      documentIntegrityMocks.assertDocumentSuggestionIntegrity.mockReturnValue({
+        change_type: 'insert',
+        new_text: 'Edited draft',
+        changed_character_count: 12,
+      });
+      if (conflict)
+        documentIntegrityMocks.assertContentRevision.mockRejectedValueOnce(
+          new Error('document changed')
+        );
+
+      const submit = amendmentServerMutators.updateChangeRequest.fn({
+        tx: tx as never,
+        ctx: createCtx(),
+        args: {
+          id: 'cr-1',
+          status: 'open',
+          voting_status: 'open',
+          event_suggestion_submission: {
+            expected_content_revision: 3,
+            document_content: toMutableJSONValue(content('Edited draft')),
+          },
+        },
+      });
+
+      if (conflict) {
+        await expect(submit).rejects.toThrow('document changed');
+        expect(tx.mutate.document.update).not.toHaveBeenCalled();
+        expect(updateChangeRequestMock).not.toHaveBeenCalled();
+      } else {
+        await expect(submit).resolves.toBeUndefined();
+        expect(tx.mutate.document.update).toHaveBeenCalledWith(
+          expect.objectContaining({
+            id: 'branch-doc',
+            content: content('Edited draft'),
+            content_revision: 4,
+          })
+        );
+        expect(tx.mutate.amendment_process_branch.update).toHaveBeenCalledWith(
+          expect.objectContaining({
+            id: 'branch-1',
+            discussions: [
+              expect.objectContaining({ id: 'suggestion-1', confirmationStatus: 'confirmed' }),
+            ],
+          })
+        );
+        expect(updateChangeRequestMock).toHaveBeenCalledWith(
+          expect.objectContaining({
+            args: expect.objectContaining({
+              id: 'cr-1',
+              status: 'open',
+              new_text: 'Edited draft',
+            }),
+          })
+        );
+      }
+      expect(canMock).toHaveBeenCalledExactlyOnceWith(tx, createCtx(), {
+        eventId: 'current-event',
+        action: 'active_voting',
+        resource: 'events',
+      });
+      expect(documentIntegrityMocks.assertContentRevision).toHaveBeenCalledWith(
+        tx,
+        'document',
+        'branch-doc',
+        3
+      );
+    }
+  );
+
+  it('discards the saved mark and discussion along with the author’s pending request', async () => {
+    const tx = {
+      ...createEventChangeRequestTx(),
+      mutate: { document: { update: vi.fn() }, amendment_process_branch: { update: vi.fn() } },
+    };
+    const kept = { id: 'other-suggestion', confirmationStatus: 'pending' };
+    const content = [
+      {
+        type: 'p',
+        children: [
+          { text: 'Base text' },
+          {
+            text: 'Discard this',
+            'suggestion_suggestion-1': { id: 'suggestion-1', type: 'insert' },
+          },
+        ],
+      },
+    ];
+    tx.run
+      .mockResolvedValueOnce({
+        id: 'cr-1',
+        amendment_id: 'amendment-1',
+        process_branch_id: 'branch-1',
+        user_id: 'user-1',
+        status: 'pending_submission',
+        suggestion_id: 'suggestion-1',
+      })
+      .mockResolvedValueOnce({ id: 'amendment-1' })
+      .mockResolvedValueOnce({
+        id: 'branch-1',
+        process_run_id: 'run-1',
+        document_id: 'branch-doc',
+        discussions: [{ id: 'suggestion-1', confirmationStatus: 'pending' }, kept],
+      })
+      .mockResolvedValueOnce({ amendment_id: 'amendment-1' })
+      .mockResolvedValueOnce({ id: 'branch-doc', content, content_revision: 3 })
+      .mockResolvedValueOnce({ id: 'amendment-1' });
+
+    await amendmentServerMutators.deleteChangeRequest.fn({
+      tx: tx as never,
+      ctx: createCtx(),
+      args: { id: 'cr-1', expected_content_revision: 3 },
+    });
+
+    expect(tx.mutate.document.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: 'branch-doc',
+        content: [{ type: 'p', children: [{ text: 'Base text' }] }],
+        content_revision: 4,
+      })
+    );
+    expect(tx.mutate.amendment_process_branch.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: 'branch-1',
+        discussions: [kept],
+      })
+    );
+    expect(changeRequestDeleteMock).toHaveBeenCalledOnce();
   });
 
   it('rejects deleting already submitted change requests', async () => {

@@ -47,7 +47,7 @@ export interface GroupRoleAssignmentLike {
   id: string;
   title?: string | null;
   name?: string | null;
-  description?: string | null;
+  description?: import('@/zero/shared/helpers').MutableJSONValue;
   assignment_mode?: string | null;
   scope?: string | null;
   is_recurring?: boolean | null;
@@ -59,7 +59,7 @@ export interface GroupRoleAssignmentLike {
     | readonly {
         id: string;
         status?: string | null;
-        description?: string | null;
+        description?: import('@/zero/shared/helpers').MutableJSONValue;
         agenda_item?: {
           event?: AssignmentEventSummary | null;
         } | null;

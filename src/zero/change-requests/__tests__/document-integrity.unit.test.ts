@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   assertDocumentSuggestionIntegrity,
+  assertOnlyDocumentSuggestionChanged,
   assertPersistedDocumentChangeRequestIntegrity,
   isCityDesignChangeRequestSource,
 } from '../document-integrity';
@@ -23,6 +24,39 @@ const content = [
 ];
 
 describe('document change request integrity', () => {
+  it('allows the proposed text to change while preserving the original text and other suggestions', () => {
+    const otherSuggestion = { text: ' other', suggestion_other: { id: 'other', type: 'insert' } };
+    const before = [
+      {
+        type: 'p',
+        children: [{ text: 'Original text' }, content[0].children[0]!, otherSuggestion],
+      },
+    ];
+    const after = [
+      {
+        type: 'p',
+        children: [
+          { text: 'Original ' },
+          { text: 'text' },
+          { ...content[0].children[0]!, text: 'edited' },
+          otherSuggestion,
+        ],
+      },
+    ];
+    expect(() => assertOnlyDocumentSuggestionChanged(before, after, 'suggestion-1')).not.toThrow();
+    expect(() =>
+      assertOnlyDocumentSuggestionChanged(
+        before,
+        [
+          {
+            type: 'p',
+            children: after[0].children.slice(0, -1),
+          },
+        ],
+        'suggestion-1'
+      )
+    ).toThrow('project_revision_conflict');
+  });
   it('returns a concrete snapshot for a linked suggestion', () => {
     expect(
       assertDocumentSuggestionIntegrity({

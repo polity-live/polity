@@ -23,7 +23,7 @@ export interface DelegateAssemblyDelegateLike {
 }
 
 export interface DelegateAssemblyScheduledElectionLike {
-  description?: string | null;
+  description?: import('@/zero/shared/helpers').MutableJSONValue;
   agenda_item?: {
     event?: {
       id?: string | null;

@@ -116,6 +116,7 @@ import { Route as AuthedEventIdNetworkRouteImport } from './routes/_authed/event
 import { Route as AuthedEventIdNotificationsRouteImport } from './routes/_authed/event/$id/notifications'
 import { Route as AuthedEventIdParticipantsRouteImport } from './routes/_authed/event/$id/participants'
 import { Route as AuthedEventIdPresentationRouteImport } from './routes/_authed/event/$id/presentation'
+import { Route as AuthedEventIdProtocolRouteImport } from './routes/_authed/event/$id/protocol'
 import { Route as AuthedEventIdRolesRouteImport } from './routes/_authed/event/$id/roles'
 import { Route as AuthedEventIdSettingsRouteImport } from './routes/_authed/event/$id/settings'
 import { Route as AuthedEventIdStreamRouteImport } from './routes/_authed/event/$id/stream'
@@ -717,6 +718,11 @@ const AuthedEventIdPresentationRoute =
     path: '/presentation',
     getParentRoute: () => AuthedEventIdRoute,
   } as any)
+const AuthedEventIdProtocolRoute = AuthedEventIdProtocolRouteImport.update({
+  id: '/protocol',
+  path: '/protocol',
+  getParentRoute: () => AuthedEventIdRoute,
+} as any)
 const AuthedEventIdRolesRoute = AuthedEventIdRolesRouteImport.update({
   id: '/roles',
   path: '/roles',
@@ -1109,6 +1115,7 @@ export interface FileRoutesByFullPath {
   '/event/$id/notifications': typeof AuthedEventIdNotificationsRoute
   '/event/$id/participants': typeof AuthedEventIdParticipantsRoute
   '/event/$id/presentation': typeof AuthedEventIdPresentationRoute
+  '/event/$id/protocol': typeof AuthedEventIdProtocolRoute
   '/event/$id/roles': typeof AuthedEventIdRolesRoute
   '/event/$id/settings': typeof AuthedEventIdSettingsRoute
   '/event/$id/stream': typeof AuthedEventIdStreamRoute
@@ -1260,6 +1267,7 @@ export interface FileRoutesByTo {
   '/event/$id/notifications': typeof AuthedEventIdNotificationsRoute
   '/event/$id/participants': typeof AuthedEventIdParticipantsRoute
   '/event/$id/presentation': typeof AuthedEventIdPresentationRoute
+  '/event/$id/protocol': typeof AuthedEventIdProtocolRoute
   '/event/$id/roles': typeof AuthedEventIdRolesRoute
   '/event/$id/settings': typeof AuthedEventIdSettingsRoute
   '/event/$id/stream': typeof AuthedEventIdStreamRoute
@@ -1417,6 +1425,7 @@ export interface FileRoutesById {
   '/_authed/event/$id/notifications': typeof AuthedEventIdNotificationsRoute
   '/_authed/event/$id/participants': typeof AuthedEventIdParticipantsRoute
   '/_authed/event/$id/presentation': typeof AuthedEventIdPresentationRoute
+  '/_authed/event/$id/protocol': typeof AuthedEventIdProtocolRoute
   '/_authed/event/$id/roles': typeof AuthedEventIdRolesRoute
   '/_authed/event/$id/settings': typeof AuthedEventIdSettingsRoute
   '/_authed/event/$id/stream': typeof AuthedEventIdStreamRoute
@@ -1579,6 +1588,7 @@ export interface FileRouteTypes {
     | '/event/$id/notifications'
     | '/event/$id/participants'
     | '/event/$id/presentation'
+    | '/event/$id/protocol'
     | '/event/$id/roles'
     | '/event/$id/settings'
     | '/event/$id/stream'
@@ -1730,6 +1740,7 @@ export interface FileRouteTypes {
     | '/event/$id/notifications'
     | '/event/$id/participants'
     | '/event/$id/presentation'
+    | '/event/$id/protocol'
     | '/event/$id/roles'
     | '/event/$id/settings'
     | '/event/$id/stream'
@@ -1886,6 +1897,7 @@ export interface FileRouteTypes {
     | '/_authed/event/$id/notifications'
     | '/_authed/event/$id/participants'
     | '/_authed/event/$id/presentation'
+    | '/_authed/event/$id/protocol'
     | '/_authed/event/$id/roles'
     | '/_authed/event/$id/settings'
     | '/_authed/event/$id/stream'
@@ -2752,6 +2764,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedEventIdPresentationRouteImport
       parentRoute: typeof AuthedEventIdRoute
     }
+    '/_authed/event/$id/protocol': {
+      id: '/_authed/event/$id/protocol'
+      path: '/protocol'
+      fullPath: '/event/$id/protocol'
+      preLoaderRoute: typeof AuthedEventIdProtocolRouteImport
+      parentRoute: typeof AuthedEventIdRoute
+    }
     '/_authed/event/$id/roles': {
       id: '/_authed/event/$id/roles'
       path: '/roles'
@@ -3207,6 +3226,7 @@ interface AuthedEventIdRouteChildren {
   AuthedEventIdNotificationsRoute: typeof AuthedEventIdNotificationsRoute
   AuthedEventIdParticipantsRoute: typeof AuthedEventIdParticipantsRoute
   AuthedEventIdPresentationRoute: typeof AuthedEventIdPresentationRoute
+  AuthedEventIdProtocolRoute: typeof AuthedEventIdProtocolRoute
   AuthedEventIdRolesRoute: typeof AuthedEventIdRolesRoute
   AuthedEventIdSettingsRoute: typeof AuthedEventIdSettingsRoute
   AuthedEventIdStreamRoute: typeof AuthedEventIdStreamRoute
@@ -3219,6 +3239,7 @@ const AuthedEventIdRouteChildren: AuthedEventIdRouteChildren = {
   AuthedEventIdNotificationsRoute: AuthedEventIdNotificationsRoute,
   AuthedEventIdParticipantsRoute: AuthedEventIdParticipantsRoute,
   AuthedEventIdPresentationRoute: AuthedEventIdPresentationRoute,
+  AuthedEventIdProtocolRoute: AuthedEventIdProtocolRoute,
   AuthedEventIdRolesRoute: AuthedEventIdRolesRoute,
   AuthedEventIdSettingsRoute: AuthedEventIdSettingsRoute,
   AuthedEventIdStreamRoute: AuthedEventIdStreamRoute,

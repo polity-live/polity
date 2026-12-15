@@ -4,7 +4,7 @@ CREATE TABLE public.appearance_theme (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     slug text NOT NULL,
     name text NOT NULL,
-    description text,
+    description jsonb,
     kind text NOT NULL,
     group_id uuid,
     created_by_id uuid,

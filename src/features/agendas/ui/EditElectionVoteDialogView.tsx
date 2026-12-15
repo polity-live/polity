@@ -1,8 +1,8 @@
 'use client';
 
+import { DescriptionEditor } from '@/features/shared/ui/form/DescriptionEditor';
 import {
   FormControlInput,
-  FormControlTextarea,
   FormControlLabel,
   FormControlSelect,
   FormControlRadioGroup,
@@ -25,10 +25,12 @@ import { Loader2, Plus, X } from 'lucide-react';
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
 import { BallotVisibilityInput } from './BallotVisibilityInput';
 import { AgendaDialogBody, AgendaDialogContent } from './AgendaUiSystem';
+import { AgendaLeadUserField } from './AgendaLeadUserField';
 export interface EditElectionVoteDialogViewProps {
   open: any;
   onOpenChange: any;
   agendaItemId: any;
+  agendaItemType?: string | null;
   agendaItemTitle: any;
   agendaItemDescription: any;
   agendaItemDuration: any;
@@ -60,6 +62,8 @@ export interface EditElectionVoteDialogViewProps {
   setDescription: any;
   duration: any;
   setDuration: any;
+  leadUserId: string | null;
+  setLeadUserId: (userId: string | null) => void;
   localChoices: any[];
   setLocalChoices: any;
   newChoiceLabel: any;
@@ -74,6 +78,8 @@ export interface EditElectionVoteDialogViewProps {
 export function EditElectionVoteDialogView({
   open,
   onOpenChange,
+  agendaItemId,
+  agendaItemType,
   t,
   isElection,
   isVote,
@@ -95,6 +101,8 @@ export function EditElectionVoteDialogView({
   setDescription,
   duration,
   setDuration,
+  leadUserId,
+  setLeadUserId,
   localChoices,
   newChoiceLabel,
   setNewChoiceLabel,
@@ -142,11 +150,11 @@ export function EditElectionVoteDialogView({
             <FormControlLabel htmlFor="agenda-description">
               {t('features.events.agenda.item.description')}
             </FormControlLabel>
-            <FormControlTextarea
+            <DescriptionEditor
               id="agenda-description"
+              ariaLabel={t('features.events.agenda.item.description')}
               value={description}
-              onChange={e => setDescription(e.target.value)}
-              rows={4}
+              onChange={setDescription}
               placeholder={t('features.events.agenda.editItemDescriptionPlaceholder')}
             />
           </div>
@@ -164,6 +172,16 @@ export function EditElectionVoteDialogView({
               onChange={e => setDuration(Number(e.target.value) || 1)}
             />
           </div>
+
+          {agendaItemId && (
+            <AgendaLeadUserField
+              agendaItemType={agendaItemType}
+              value={leadUserId}
+              onChange={setLeadUserId}
+              disablePortal
+              disabled={saving}
+            />
+          )}
 
           {showsBallotSettings && (
             <>

@@ -1,3 +1,4 @@
+import { richTextDescriptionSchema } from '../shared/richTextDescription';
 import { z } from 'zod';
 import {
   ballotVisibilitySchema,
@@ -15,7 +16,7 @@ const baseVoteSchema = z.object({
   agenda_item_id: z.string().nullable(),
   amendment_id: z.string().nullable(),
   title: z.string().nullable(),
-  description: z.string().nullable(),
+  description: richTextDescriptionSchema.nullable(),
   status: z.enum(['pending', 'internal', 'indicative', 'final', 'closed']).nullable(),
   purpose: z.enum(['change_request', 'closing', 'merge_variant']),
   majority_type: z.string().nullable(),

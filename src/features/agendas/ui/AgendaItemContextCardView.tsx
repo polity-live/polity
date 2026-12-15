@@ -1,5 +1,7 @@
 'use client';
 
+import { RichTextPreview } from '@/features/shared/ui/rich-text/RichTextPreview';
+import { richTextToPlainText } from '@/features/shared/logic/richText';
 import { featureThemeClassName } from '@/features/shared/theme';
 import { Link } from '@tanstack/react-router';
 import { Card, CardContent } from '@/features/shared/ui/ui/card';
@@ -570,11 +572,12 @@ export function AgendaItemContextCardView({
         </div>
 
         {/* Description */}
-        {agendaItem.description && (
+        {richTextToPlainText(agendaItem.description) && (
           <div className="bg-muted/50 rounded-lg p-4">
-            <p className="text-muted-foreground text-sm whitespace-pre-wrap">
-              {agendaItem.description}
-            </p>
+            <RichTextPreview
+              className="text-muted-foreground whitespace-pre-wrap"
+              content={agendaItem.description}
+            />
           </div>
         )}
 

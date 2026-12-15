@@ -172,6 +172,7 @@ export const amendmentsTranslations = {
     unspecified: 'nicht angegeben',
   },
   eventSuggestions: {
+    proposeChange: 'Änderung vorschlagen',
     cancel: 'Vorschlag zurückziehen',
     cancelConfirmed: 'Vorschlag zurückgezogen',
     cancelFailed: 'Der Vorschlag konnte nicht zurückgezogen werden',

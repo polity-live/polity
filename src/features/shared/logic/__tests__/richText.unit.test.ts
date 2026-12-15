@@ -29,6 +29,7 @@ describe('rich text normalization', () => {
     expect(toRichTextValue('[{"type":"p","children":[{"text":"JSON"}]}]')).toHaveLength(1);
     expect(toRichTextValue('[]')).toBe(EMPTY_RICH_TEXT_VALUE);
     expect(toRichTextValue('{')).toEqual([{ type: 'p', children: [{ text: '{' }] }]);
+    expect(toRichTextValue('[123]')).toEqual([{ type: 'p', children: [{ text: '[123]' }] }]);
     expect(toRichTextValue('"plain"')).toEqual([{ type: 'p', children: [{ text: '"plain"' }] }]);
     expect(toRichTextValue(null)).toBe(EMPTY_RICH_TEXT_VALUE);
   });

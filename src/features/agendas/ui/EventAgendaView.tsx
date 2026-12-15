@@ -67,7 +67,7 @@ import { EventPresentationLauncher } from './EventPresentationLauncher';
 import { getAgendaDisplayTimes } from '../logic/getAgendaDisplayTimes';
 import { getValidTimestamp } from '@/zero/agendas/agenda-times';
 import { getAgendaRuntimeStatus } from '../logic/getAgendaRuntimeStatus';
-import { getAgendaDisplayType } from '../logic/agendaUiHelpers';
+import { getAgendaCardPerson, getAgendaDisplayType } from '../logic/agendaUiHelpers';
 import { EventLivestreamPlayer } from '@/features/events/ui/EventLivestreamPlayer';
 import { computeAgendaStats } from '../logic/computeAgendaStats';
 import { getOfflineTallyDialogTitle, getOfflineTallyTooltip } from '../logic/offlineTallyToolbar';
@@ -690,10 +690,12 @@ export function EventAgendaView({
             });
         const displayedDescription = isTutorialElectionAgendaItem(item)
           ? tutorialElectionCopy.agendaDescription
-          : resolveAppTutorialFixtureText(item.description, {
-              tutorialRunId: event?.tutorial_run_id,
-              language: language === 'en' ? 'en' : 'de',
-            });
+          : typeof item.description === 'string'
+            ? resolveAppTutorialFixtureText(item.description, {
+                tutorialRunId: event?.tutorial_run_id,
+                language: language === 'en' ? 'en' : 'de',
+              })
+            : item.description;
         const runtimeStatus = getAgendaRuntimeStatus({
           id: item.id,
           status: item.status,
@@ -810,12 +812,7 @@ export function EventAgendaView({
                     description={displayedDescription ?? undefined}
                     type={getAgendaDisplayType(item.type)}
                     status={runtimeStatus as AgendaItemStatus}
-                    creatorName={
-                      [item.creator?.first_name, item.creator?.last_name]
-                        .filter(Boolean)
-                        .join(' ') ||
-                      (item.creator?.email ?? undefined)
-                    }
+                    person={getAgendaCardPerson(item, t('common.entities.user'))}
                     detailsLink={`/event/${eventId}/agenda/${item.id}`}
                     isActive={isActive}
                     footerRight={renderAgendaTimer(item)}
@@ -1700,6 +1697,7 @@ export function EventAgendaView({
               onOpenChange={actionBarHook.setEditDialogOpen}
               agendaItemId={streamAgendaItem.id}
               agendaItemType={streamAgendaItem.type}
+              agendaItemLeadUserId={streamAgendaItem.lead_user_id}
               agendaItemTitle={displayedStreamAgendaItem?.title ?? null}
               agendaItemDescription={displayedStreamAgendaItem?.description ?? null}
               agendaItemDuration={streamAgendaItem.duration ?? null}

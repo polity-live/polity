@@ -1,3 +1,4 @@
+import { richTextToFormValue } from '@/features/shared/logic/richText';
 import { buildRecurringEventFields } from '@/features/events/logic/buildRecurringEventFields';
 import { parseRRuleToFormState } from '@/features/events/logic/rruleHelpers';
 import type { GroupRole, RoleEditorFormState } from '../types/group.types';
@@ -31,7 +32,7 @@ export function roleToEditorForm(role: GroupRole): RoleEditorFormState {
 
   return {
     name: role.name ?? '',
-    description: role.description ?? '',
+    description: richTextToFormValue(role.description),
     assignee_kind: role.assignee_kind === 'guest' ? 'guest' : 'member',
     assignment_mode: role.assignment_mode === 'elected' ? 'elected' : 'assigned',
     visibility:

@@ -103,7 +103,8 @@ vi.mock('@/zero/groups/useGroupState', () => ({
   }),
 }));
 
-vi.mock('platejs/react', () => ({
+vi.mock('platejs/react', async importOriginal => ({
+  ...(await importOriginal<typeof import('platejs/react')>()),
   useEditorRef: () => ({
     api: { findPath: editorMocks.findPath },
     tf: {

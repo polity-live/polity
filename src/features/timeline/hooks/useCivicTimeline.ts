@@ -1,5 +1,6 @@
 'use client';
 
+import { richTextToPlainText } from '@/features/shared/logic/richText';
 import { useMemo } from 'react';
 import { useQuery } from '@/zero/observed-query';
 import { queries } from '@/zero/queries';
@@ -34,7 +35,7 @@ import {
   type CivicTimelineType,
 } from '../logic/civicTimeline';
 
-const DISCOVER_TYPES = ['event', 'amendment', 'group', 'blog', 'statement', 'election'];
+const DISCOVER_TYPES = ['event', 'amendment', 'group', 'blog', 'statement', 'election', 'todo'];
 
 interface SearchDocumentLike {
   id: string;
@@ -53,6 +54,7 @@ interface SearchDocumentLike {
   engagement_score?: number | null;
   trending_score?: number | null;
   topics?: readonly { topic?: string | null }[];
+  todo?: CivicTimelineItem['todoLinks'];
   group?: {
     id?: string | null;
     name?: string | null;
@@ -120,6 +122,7 @@ export function normalizeTimelineType(value?: string | null): CivicTimelineType 
     normalized === 'vote' ||
     normalized === 'election' ||
     normalized === 'statement' ||
+    normalized === 'todo' ||
     normalized === 'blog' ||
     normalized === 'workflow' ||
     normalized === 'user'
@@ -142,6 +145,8 @@ export function getHref(type: CivicTimelineType, entityId: string, fallbackHref 
       return `/blog/${entityId}`;
     case 'statement':
       return `/statement/${entityId}`;
+    case 'todo':
+      return `/todos/${entityId}`;
     case 'user':
       return `/user/${entityId}`;
     case 'vote':
@@ -238,7 +243,7 @@ export function mapSubscribedItem(item: TimelineItem): CivicTimelineItem | null 
     entityId,
     type,
     title: item.title,
-    description: item.description,
+    description: richTextToPlainText(item.description) || null,
     href,
     sourceName: item.groupName ?? item.eventName ?? item.authorName,
     sourceHref: item.groupId
@@ -285,6 +290,7 @@ export function mapTimelineEvent(
   const group = event.group;
   const user = event.user;
   const entityId =
+    (type === 'todo' ? event.todo?.id : undefined) ||
     event.entity_id ||
     eventEntity?.id ||
     event.amendment?.id ||
@@ -319,6 +325,7 @@ export function mapTimelineEvent(
   const startDate = asDate(eventEntity?.start_date) ?? undefined;
   const civicItem: CivicTimelineItem = {
     id: `timeline-event:${event.id}`,
+    ...(type === 'todo' ? { todoLinks: event.todo } : {}),
     entityId,
     type,
     title:
@@ -395,7 +402,7 @@ export function mapAgendaItemToCivicTimelineItem(
     entityId: item.id,
     type: 'agenda_item',
     title: item.title || item.amendment?.title || translateText('common.entities.agendaItem'),
-    description: item.description,
+    description: richTextToPlainText(item.description) || null,
     href,
     sourceName: event.title,
     sourceHref: `/event/${event.id}`,
@@ -502,6 +509,7 @@ export function mapSearchDocument(
   });
   const civicItem: CivicTimelineItem = {
     id: `discover:${document.id}`,
+    ...(type === 'todo' ? { todoLinks: document.todo } : {}),
     entityId,
     type,
     title: document.title,

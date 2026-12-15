@@ -1,0 +1,172 @@
+{
+  "version": 1,
+  "sourceReferences": {
+    "src/features/events/ui/protocol/EventProtocolPage.tsx": [
+      {
+        "file": "src/features/events/ui/protocol/__tests__/EventProtocolPage.component.test.tsx",
+        "project": "component",
+        "caseId": "lets the organizer create, preview, and publish the reviewed draft"
+      },
+      {
+        "file": "src/features/events/ui/protocol/__tests__/EventProtocolPage.component.test.tsx",
+        "project": "component",
+        "caseId": "keeps publication explicit when a preview has become stale"
+      },
+      {
+        "file": "src/features/events/ui/protocol/__tests__/EventProtocolPage.component.test.tsx",
+        "project": "component",
+        "caseId": "prints the published report for an attendee using the keyboard"
+      }
+    ],
+    "src/features/events/ui/protocol/AgendaProtocolNote.tsx": [
+      {
+        "file": "src/features/events/ui/protocol/__tests__/EventProtocolPage.component.test.tsx",
+        "project": "component",
+        "caseId": "protects typed notes from being overwritten after a concurrent edit"
+      },
+      {
+        "file": "src/features/events/ui/protocol/__tests__/EventProtocolPage.component.test.tsx",
+        "project": "component",
+        "caseId": "waits for the newer revision before letting an organizer reload after a save conflict"
+      }
+    ],
+    "src/features/events/ui/protocol/EventProtocolReport.tsx": [
+      {
+        "file": "src/features/events/ui/protocol/__tests__/EventProtocolPage.component.test.tsx",
+        "project": "component",
+        "caseId": "prints the published report for an attendee using the keyboard"
+      },
+      {
+        "file": "src/features/events/ui/protocol/__tests__/EventProtocolPage.component.test.tsx",
+        "project": "component",
+        "caseId": "lets the organizer create, preview, and publish the reviewed draft"
+      }
+    ]
+  },
+  "actionReferences": {
+    "src/features/events/ui/protocol/AgendaProtocolNote.tsx#events.protocol.note.open-report": [
+      {
+        "file": "src/features/events/ui/protocol/__tests__/EventProtocolPage.component.test.tsx",
+        "project": "component",
+        "caseId": "shows loading and error states when opening a report or note",
+        "scenarios": ["authorized", "redirect", "deep-link", "loading", "error"]
+      }
+    ],
+    "src/features/events/ui/protocol/AgendaProtocolNote.tsx#events.protocol.note.reload": [
+      {
+        "file": "src/features/events/ui/protocol/__tests__/EventProtocolPage.component.test.tsx",
+        "project": "component",
+        "caseId": "protects typed notes from being overwritten after a concurrent edit",
+        "scenarios": ["idle", "success", "loading", "disabled"]
+      },
+      {
+        "file": "src/features/events/ui/protocol/__tests__/EventProtocolPage.component.test.tsx",
+        "project": "component",
+        "caseId": "waits for the newer revision before letting an organizer reload after a save conflict",
+        "scenarios": ["loading", "error", "disabled"]
+      },
+      {
+        "file": "src/zero/event-protocols/__tests__/protocol.database-integration.test.ts",
+        "project": "database-integration",
+        "caseId": "restricts protocol access and publishes immutable, aggregate-only versions",
+        "scenarios": ["unauthorized"]
+      }
+    ],
+    "src/features/events/ui/protocol/AgendaProtocolNote.tsx#events.protocol.note.save": [
+      {
+        "file": "src/features/events/ui/protocol/__tests__/EventProtocolPage.component.test.tsx",
+        "project": "component",
+        "caseId": "protects typed notes from being overwritten after a concurrent edit",
+        "scenarios": ["idle", "success", "loading", "disabled"]
+      },
+      {
+        "file": "src/features/events/ui/protocol/__tests__/EventProtocolPage.component.test.tsx",
+        "project": "component",
+        "caseId": "waits for the newer revision before letting an organizer reload after a save conflict",
+        "scenarios": ["loading", "error", "disabled"]
+      },
+      {
+        "file": "src/zero/event-protocols/__tests__/protocol.database-integration.test.ts",
+        "project": "database-integration",
+        "caseId": "restricts protocol access and publishes immutable, aggregate-only versions",
+        "scenarios": ["unauthorized"]
+      }
+    ],
+    "src/features/events/ui/protocol/EventProtocolPage.tsx#events.protocol.draft.publish": [
+      {
+        "file": "src/features/events/ui/protocol/__tests__/EventProtocolPage.component.test.tsx",
+        "project": "component",
+        "caseId": "lets the organizer create, preview, and publish the reviewed draft",
+        "scenarios": ["idle", "success"]
+      },
+      {
+        "file": "src/features/events/ui/protocol/__tests__/EventProtocolPage.component.test.tsx",
+        "project": "component",
+        "caseId": "keeps publication explicit when a preview has become stale",
+        "scenarios": ["error"]
+      },
+      {
+        "file": "src/features/events/ui/protocol/__tests__/EventProtocolPage.component.test.tsx",
+        "project": "component",
+        "caseId": "blocks repeat requests during review and publication and reports a preview error",
+        "scenarios": ["loading", "disabled", "error"]
+      },
+      {
+        "file": "src/features/events/ui/protocol/__tests__/EventProtocolPage.component.test.tsx",
+        "project": "component",
+        "caseId": "shows an access-denied state when neither query grants access",
+        "scenarios": ["unauthorized"]
+      }
+    ],
+    "src/features/events/ui/protocol/EventProtocolPage.tsx#events.protocol.draft.review": [
+      {
+        "file": "src/features/events/ui/protocol/__tests__/EventProtocolPage.component.test.tsx",
+        "project": "component",
+        "caseId": "lets the organizer create, preview, and publish the reviewed draft",
+        "scenarios": ["idle", "success"]
+      },
+      {
+        "file": "src/features/events/ui/protocol/__tests__/EventProtocolPage.component.test.tsx",
+        "project": "component",
+        "caseId": "blocks repeat requests during review and publication and reports a preview error",
+        "scenarios": ["loading", "disabled", "error"]
+      },
+      {
+        "file": "src/features/events/ui/protocol/__tests__/EventProtocolPage.component.test.tsx",
+        "project": "component",
+        "caseId": "shows an access-denied state when neither query grants access",
+        "scenarios": ["unauthorized"]
+      }
+    ],
+    "src/features/events/ui/protocol/EventProtocolPage.tsx#events.protocol.report.print": [
+      {
+        "file": "src/features/events/ui/protocol/__tests__/EventProtocolPage.component.test.tsx",
+        "project": "component",
+        "caseId": "prints the published report for an attendee using the keyboard",
+        "scenarios": ["idle", "success", "keyboard", "focus"]
+      }
+    ],
+    "src/features/events/ui/protocol/EventProtocolPage.tsx#events.protocol.report.show-published": [
+      {
+        "file": "src/features/events/ui/protocol/__tests__/EventProtocolPage.component.test.tsx",
+        "project": "component",
+        "caseId": "lets the organizer switch back to the published version with the keyboard",
+        "scenarios": ["idle", "success", "keyboard", "focus"]
+      }
+    ],
+    "src/features/events/ui/protocol/EventProtocolReport.tsx#events.protocol.report.open-agenda-item": [
+      {
+        "file": "src/features/events/ui/protocol/__tests__/EventProtocolPage.component.test.tsx",
+        "project": "component",
+        "caseId": "lets the organizer create, preview, and publish the reviewed draft",
+        "scenarios": ["authorized", "redirect", "deep-link"]
+      },
+      {
+        "file": "src/features/events/ui/protocol/__tests__/EventProtocolPage.component.test.tsx",
+        "project": "component",
+        "caseId": "shows loading and error states when opening a report or note",
+        "scenarios": ["loading", "error"]
+      }
+    ]
+  }
+}

@@ -105,11 +105,12 @@ describe('useTodoMutations branch contract', () => {
     expect(outcome.payload).toEqual(
       expect.objectContaining({
         assignment: expect.objectContaining({ user_id: 'assignee' }),
+        todo: expect.objectContaining({ event_id: 'event', amendment_id: 'amendment' }),
         timeline_event: expect.objectContaining({
           entity_id: 'todo-explicit',
           group_id: 'group',
-          event_id: 'event',
-          amendment_id: 'amendment',
+          event_id: null,
+          amendment_id: null,
         }),
       })
     );
@@ -117,7 +118,7 @@ describe('useTodoMutations branch contract', () => {
     expect(mocks.todo.createFullTodo).toHaveBeenCalledWith(expect.any(Object), options);
   });
 
-  it('uses empty public timeline fallbacks and reports create failures', async () => {
+  it('uses null public timeline references and reports create failures', async () => {
     const { result } = renderHook(() => useTodoMutations());
     await act(async () => {
       const outcome = await result.current.createTodo({
@@ -128,9 +129,9 @@ describe('useTodoMutations branch contract', () => {
       expect(outcome.success).toBe(true);
       expect((outcome as any).payload.timeline_event).toMatchObject({
         description: '',
-        group_id: '',
-        event_id: '',
-        amendment_id: '',
+        group_id: null,
+        event_id: null,
+        amendment_id: null,
       });
     });
 

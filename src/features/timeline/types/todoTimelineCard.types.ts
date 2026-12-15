@@ -1,4 +1,4 @@
-import type { TodoStatus } from '@/features/todos/types/todo.types';
+import type { TodoLinks, TodoStatus } from '@/features/todos/types/todo.types';
 
 export interface TodoTimelineCardTodo {
   id: string;
@@ -18,6 +18,7 @@ export interface TodoTimelineCardTodo {
   creatorId?: string;
   creatorName?: string;
   archived?: boolean;
+  links?: TodoLinks | null;
 }
 
 export interface TodoTimelineUrgency {

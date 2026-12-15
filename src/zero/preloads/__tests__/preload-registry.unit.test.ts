@@ -157,7 +157,10 @@ describe('Zero preload registry', () => {
     const failure = Promise.reject(new Error('offline'));
     const preload = vi.fn(() => ({ cleanup, complete: failure }));
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    const retained = retainZeroPreloadHandle({ preload }, { key: 'ttl', query: {}, ttl: '10m' });
+    const retained = retainZeroPreloadHandle(
+      { preload, closed: true },
+      { key: 'ttl', query: {}, ttl: '10m' }
+    );
     await expect(retained.complete).rejects.toThrow('offline');
     await Promise.resolve();
     expect(preload).toHaveBeenCalledWith({}, { ttl: '10m' });
@@ -165,4 +168,32 @@ describe('Zero preload registry', () => {
     retained.release();
     expect(cleanup).toHaveBeenCalledOnce();
   });
+
+  it.each([true, false])(
+    'checks the client state on a ClientClosed rejection (closed: %s)',
+    async closed => {
+      const failure = {
+        error: 'app',
+        details: { kind: 'ClientClosed' },
+      };
+      let reject!: (reason: unknown) => void;
+      const complete = new Promise<void>((_, rejectPreload) => {
+        reject = rejectPreload;
+      });
+      const cleanup = vi.fn();
+      const zero = { preload: () => ({ cleanup, complete }), closed: false };
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+      const retained = retainZeroPreloadHandle(zero, entry());
+
+      retained.release();
+      expect(cleanup).not.toHaveBeenCalled();
+      zero.closed = closed;
+      reject(failure);
+
+      await expect(retained.complete).rejects.toBe(failure);
+      expect(warn).toHaveBeenCalledTimes(closed ? 0 : 1);
+      retained.release();
+      expect(cleanup).toHaveBeenCalledOnce();
+    }
+  );
 });

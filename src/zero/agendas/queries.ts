@@ -42,7 +42,7 @@ export const agendaQueries = {
             pq.related('group', group => applyGroupDiscoveryQueryAccess(group, userID))
           )
         )
-        .related('amendment')
+        .related('amendment', amendment => applyAmendmentQueryAccess(amendment, userID))
         .related('votes', q => applyVoteQueryAccess(q, userID))
   ),
 

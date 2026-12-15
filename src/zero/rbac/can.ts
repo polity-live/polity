@@ -1,3 +1,4 @@
+import { richTextToPlainText } from '@/features/shared/logic/richText';
 /**
  * Server-side Permission Check for Zero Mutators
  *
@@ -37,7 +38,7 @@ interface PermissionRoleLinkLike {
   role?: {
     id: string;
     name?: string | null;
-    description?: string | null;
+    description?: import('@/zero/shared/helpers').MutableJSONValue;
     scope?: string | null;
     group_id?: string | null;
     event_id?: string | null;
@@ -257,7 +258,7 @@ async function loadBloggerRelations(
       ? {
           id: b.role.id,
           name: b.role.name ?? '',
-          description: b.role.description ?? undefined,
+          description: richTextToPlainText(b.role.description) || undefined,
           scope: (b.role.scope ?? 'blog') as Role['scope'],
           ...(b.role.blog_id ? { blog: { id: b.role.blog_id } } : {}),
           actionRights: mapActionRights(b.role.action_rights),
@@ -305,7 +306,7 @@ async function loadAmendment(
         ? {
             id: collaborator.role.id,
             name: collaborator.role.name ?? '',
-            description: collaborator.role.description ?? undefined,
+            description: richTextToPlainText(collaborator.role.description) || undefined,
             scope: (collaborator.role.scope ?? 'amendment') as Role['scope'],
             ...(collaborator.role.amendment_id
               ? { amendment: { id: collaborator.role.amendment_id } }
@@ -343,7 +344,7 @@ function mapRolesFromLinks<T extends PermissionRoleLinkLike>(
       {
         id: link.role.id,
         name: link.role.name ?? '',
-        description: link.role.description ?? undefined,
+        description: richTextToPlainText(link.role.description) || undefined,
         scope: (link.role.scope ?? fallbackScope) as Role['scope'],
         ...(link.role.group_id ? { group: { id: link.role.group_id } } : {}),
         ...(link.role.event_id ? { event: { id: link.role.event_id } } : {}),

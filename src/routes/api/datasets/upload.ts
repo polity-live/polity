@@ -5,6 +5,7 @@ import { persistDatasetSnapshot } from '@/server/datasets/service';
 import { assertDatasetSize, bytesToText } from '@/server/datasets/storage';
 import { loadDatasetContributionGroupName } from '@/server/datasets/access';
 import { appErrorHttpBody, appErrorHttpBodyFrom } from '@/features/shared/errors/app-error';
+import { descriptionPlainText, richTextDescriptionSchema } from '@/zero/shared/richTextDescription';
 
 export const Route = createFileRoute('/api/datasets/upload')({
   server: {
@@ -21,6 +22,11 @@ export const Route = createFileRoute('/api/datasets/upload')({
           const groupId = String(formData.get('groupId') ?? '').trim();
           const title = String(formData.get('title') ?? '').trim();
           const description = String(formData.get('description') ?? '').trim();
+          const serializedDescription = formData.get('descriptionContent');
+          const descriptionContent =
+            typeof serializedDescription === 'string'
+              ? richTextDescriptionSchema.parse(JSON.parse(serializedDescription))
+              : null;
 
           if (!(file instanceof File)) {
             return Response.json(appErrorHttpBody('validation_failed'), { status: 400 });
@@ -40,7 +46,11 @@ export const Route = createFileRoute('/api/datasets/upload')({
             providerDatasetId: file.name,
             providerResourceId: crypto.randomUUID(),
             title: title || file.name,
-            description: description || null,
+            description:
+              (descriptionContent === null
+                ? description
+                : descriptionPlainText(descriptionContent).trim()) || null,
+            descriptionContent,
             publisher,
             sourceUrl: null,
             metadata: {

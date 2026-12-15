@@ -1,3 +1,5 @@
+import { richTextToFormValue } from '@/features/shared/logic/richText';
+import { DescriptionEditor } from '@/features/shared/ui/form/DescriptionEditor';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CheckCircle2, Copy, Palette, Plus, Send, Trash2 } from 'lucide-react';
 import { useQuery, useZero } from '@/zero/observed-query';
@@ -61,7 +63,7 @@ interface ThemeRow {
   id: string;
   slug: string;
   name: string;
-  description?: string | null;
+  description?: import('@/zero/shared/helpers').MutableJSONValue;
   group_id?: string | null;
   current_revision?: RevisionRow | null;
   revisions?: readonly RevisionRow[];
@@ -87,7 +89,7 @@ function toEditorState(row: ThemeRow): EditorState | null {
   return {
     themeId: row.id,
     name: row.name,
-    description: row.description ?? '',
+    description: richTextToFormValue(row.description),
     light: source.light_palette,
     dark: source.dark_palette,
     fonts: source.fonts,
@@ -430,11 +432,12 @@ export function GroupThemeSettings({ groupId = null }: { groupId?: string | null
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="theme-description">{t('pages.group.themes.description')}</Label>
-            <Input
+            <DescriptionEditor
               id="theme-description"
+              ariaLabel={t('pages.group.themes.description')}
               value={editor.description}
               maxLength={280}
-              onChange={event => setEditor({ ...editor, description: event.target.value })}
+              onChange={value => setEditor({ ...editor, description: value })}
             />
           </div>
         </div>

@@ -11,6 +11,7 @@ export const thread = table('thread')
     todo_id: string().optional(),
     user_id: string(),
     content: string().optional(),
+    description_content: json<MutableJSONValue>().optional(),
     status: string(),
     resolved_at: number().optional(),
     upvotes: number(),

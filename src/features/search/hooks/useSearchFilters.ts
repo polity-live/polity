@@ -1,3 +1,4 @@
+import { richTextToPlainText } from '@/features/shared/logic/richText';
 import { useMemo } from 'react';
 import { useSearchData } from './useSearchData';
 import { SearchFilters } from '../types/search.types';
@@ -124,7 +125,7 @@ export function useSearchFilters(data: SearchData | undefined, filters: SearchFi
         }
 
         const matchesTitle = filterByQuery(todo.title || '', query);
-        const matchesDescription = todo.description && filterByQuery(todo.description, query);
+        const matchesDescription = filterByQuery(richTextToPlainText(todo.description), query);
         const matchesGroup = todo.group?.name && filterByQuery(todo.group.name, query);
         const matchesCreator =
           filterByQuery(todo.creator?.first_name, query) ||
@@ -141,8 +142,7 @@ export function useSearchFilters(data: SearchData | undefined, filters: SearchFi
     () =>
       data?.elections?.filter(election => {
         const matchesTitle = filterByQuery(election.title || '', query);
-        const matchesDescription =
-          election.description && filterByQuery(election.description, query);
+        const matchesDescription = filterByQuery(richTextToPlainText(election.description), query);
         const matchesGroup =
           election.role?.group?.name && filterByQuery(election.role.group.name, query);
         const matchesRole = election.role?.name && filterByQuery(election.role.name, query);

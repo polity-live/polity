@@ -5,6 +5,7 @@ import { memoizeQueryDefinitions } from './query-definitions';
 import { userQueries } from './users/queries';
 import { groupQueries } from './groups/queries';
 import { eventQueries } from './events/queries';
+import { eventProtocolQueries } from './event-protocols/queries';
 import { amendmentQueries } from './amendments/queries';
 import { documentQueries } from './documents/queries';
 import { agendaQueries } from './agendas/queries';
@@ -34,6 +35,7 @@ export const queries = defineQueries({
   users: userQueries,
   groups: memoizeQueryDefinitions(groupQueries),
   events: memoizeQueryDefinitions(eventQueries),
+  eventProtocols: eventProtocolQueries,
   amendments: memoizeQueryDefinitions(amendmentQueries),
   documents: documentQueries,
   agendas: memoizeQueryDefinitions(agendaQueries),

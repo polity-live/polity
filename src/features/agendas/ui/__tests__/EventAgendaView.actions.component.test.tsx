@@ -863,7 +863,8 @@ describe('EventAgendaView actions', () => {
       completed_at: now - 1_000,
       order_index: null,
       duration: 0,
-      creator: { first_name: 'Ada', last_name: 'Lovelace', email: 'fallback@test' },
+      creator: { handle: 'creator', avatar: '/creator.png' },
+      lead_user: { first_name: 'Ada', last_name: 'Lovelace', avatar: '/lead.png' },
     };
     const ongoing = {
       id: 'ongoing',
@@ -876,7 +877,9 @@ describe('EventAgendaView actions', () => {
       duration: 10,
       amendment_id: 'amendment-1',
       amendment: { id: 'amendment-1' },
-      creator: { first_name: '', last_name: '', email: 'creator@test' },
+      lead_user_id: 'hidden-lead',
+      lead_user: undefined,
+      creator: { first_name: 'Grace', handle: 'creator', avatar: '/creator.png' },
     };
     const future = {
       id: 'future',
@@ -929,12 +932,17 @@ describe('EventAgendaView actions', () => {
     );
 
     expect(document.body.textContent).toContain('Election of the District Chair');
-    expect(mocks.card.mock.calls.find(call => call[0].id === 'completed')?.[0].creatorName).toBe(
-      'Ada Lovelace'
-    );
-    expect(mocks.card.mock.calls.find(call => call[0].id === 'ongoing')?.[0].creatorName).toBe(
-      'creator@test'
-    );
+    expect(mocks.card.mock.calls.find(call => call[0].id === 'completed')?.[0].person).toEqual({
+      name: 'Ada Lovelace',
+      avatar: '/lead.png',
+      roleKey: 'features.events.agenda.leadRoleModerator',
+    });
+    expect(mocks.card.mock.calls.find(call => call[0].id === 'ongoing')?.[0].person).toEqual({
+      name: '@creator',
+      avatar: '/creator.png',
+      roleKey: undefined,
+    });
+    expect(mocks.card.mock.calls.find(call => call[0].id === 'plain')?.[0].person).toBeUndefined();
     expect(document.body.textContent).toContain('features.events.agenda.election');
     expect(document.body.textContent).toContain('features.events.agenda.amendment');
 

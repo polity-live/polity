@@ -1,3 +1,4 @@
+import { richTextToPlainText } from '@/features/shared/logic/richText';
 import { TableText } from '@/features/shared/ui/data-table/TableText';
 import { featureThemeClassName } from '@/features/shared/theme';
 /**
@@ -203,7 +204,7 @@ export function PositionsTable({
           <TableText className="font-medium">{row.original.title}</TableText>
           {row.original.description ? (
             <TableText className="text-muted-foreground text-sm">
-              {row.original.description}
+              {richTextToPlainText(row.original.description)}
             </TableText>
           ) : null}
         </div>

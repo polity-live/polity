@@ -14,7 +14,7 @@ interface AgendaItemContextCardProps {
   agendaItem: {
     id: string;
     title: string;
-    description?: string;
+    description?: unknown;
     type: string;
     status: string;
     duration?: number;

@@ -1,12 +1,20 @@
 'use client';
+
+import { richTextToFormValue } from '@/features/shared/logic/richText';
 import { useEffect, useState } from 'react';
 import { useGroupState } from '@/zero/groups/useGroupState.ts';
 import { useTodoActions } from '@/zero/todos/useTodoActions.ts';
 import { useTodoState } from '@/zero/todos/useTodoState.ts';
-import { waitForClientApply } from '@/zero/mutate-with-server-check';
+import { serverConfirmed, waitForClientApply } from '@/zero/mutate-with-server-check';
 import { toast } from '@/features/shared/ui/ui/sonner';
 import { useTranslation } from '@/features/shared/hooks/use-translation';
-import type { Todo } from '../types/todo.types';
+import type {
+  Todo,
+  TodoFormData as BaseTodoFormData,
+  TodoStatus,
+  TodoPriority,
+} from '../types/todo.types';
+import { getTodoLinkUpdates } from '../logic/todoLinks';
 import {
   isOverdue as isTodoOverdue,
   resolveTodoDeadlineTimestamp,
@@ -17,17 +25,9 @@ import { useAuth } from '@/providers/auth-provider';
 import { usePermissions } from '@/zero/rbac';
 import { useTodoActivity } from '../hooks/useTodoActivity';
 
-type TodoStatus = 'pending' | 'in_progress' | 'completed' | 'cancelled';
-type TodoPriority = 'low' | 'medium' | 'high' | 'urgent';
 type TodoVisibility = 'public' | 'authenticated' | 'private';
 
-interface TodoFormData {
-  title: string;
-  description: string;
-  status: TodoStatus;
-  priority: TodoPriority;
-  dueDate: string;
-  dueTime: string;
+interface TodoFormData extends BaseTodoFormData {
   tags: string[];
   visibility: TodoVisibility;
 }
@@ -50,7 +50,7 @@ function getSelectedUserIds(todo: Todo): string[] {
 function getInitialFormData(todo: Todo): TodoFormData {
   return {
     title: todo.title || '',
-    description: todo.description || '',
+    description: richTextToFormValue(todo.description),
     status: (todo.status || 'pending') as TodoStatus,
     priority: (todo.priority || 'medium') as TodoPriority,
     ...todoDeadlineToFormValues(todo.due_date),
@@ -150,6 +150,7 @@ export function TodoDetailDialog({
         due_date: resolveTodoDeadlineTimestamp(todo.due_date, formData.dueDate, formData.dueTime),
         tags: formData.tags,
         visibility: formData.visibility,
+        ...getTodoLinkUpdates(formData.links),
       };
 
       if (formData.status === 'completed' && todo.status !== 'completed') {
@@ -159,7 +160,9 @@ export function TodoDetailDialog({
       }
 
       // Update todo
-      await waitForClientApply(updateTodo({ id: todo.id, ...updates }));
+      const update = updateTodo({ id: todo.id, ...updates });
+      await waitForClientApply(update);
+      if (formData.links) await serverConfirmed(update);
 
       // Handle assignment changes
       const currentAssignmentIds =

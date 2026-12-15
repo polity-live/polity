@@ -29,6 +29,18 @@ vi.mock('@/features/shared/hooks/use-translation', () => ({
   translate: (key: string) => key,
   useTranslation: () => ({ t: (key: string) => key }),
 }));
+vi.mock('@/features/shared/hooks/useTypeaheadData', () => ({
+  useTypeaheadData: () => ({ items: [] }),
+}));
+vi.mock('@/features/shared/ui/form/DescriptionEditor', () => ({
+  DescriptionEditor: ({
+    value,
+    onChange,
+  }: {
+    value: string;
+    onChange: (value: string) => void;
+  }) => <textarea value={value} onChange={event => onChange(event.target.value)} />,
+}));
 vi.mock('../ui/kanban-board-view', () => ({ KanbanBoardView: () => <div>Kanban</div> }));
 vi.mock('../ui/todo-detail-dialog.tsx', () => ({
   TodoDetailDialog: () => <div>Todo Details</div>,
