@@ -767,7 +767,8 @@ async function assertFixtureIntegrity(tx: Transaction, run: RunRow) {
 export async function getAppTutorialRun(userId: string): Promise<PublicAppTutorialRun | null> {
   const sql = getAppTutorialSql();
   return sql.begin(async tx => {
-    const run = await loadOpenRun(tx, userId);
+    await lockUser(tx, userId);
+    const run = await loadOpenRun(tx, userId, true);
     if (!run) return null;
     if (run.expires_at.getTime() <= Date.now()) {
       await cleanupRun(tx, run.id);

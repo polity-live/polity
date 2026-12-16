@@ -11,11 +11,14 @@ import { Button } from '@/features/shared/ui/ui/button';
 import { Card, CardContent } from '@/features/shared/ui/ui/card';
 import { startTutorial } from './api';
 
-let pendingTutorialStart: ReturnType<typeof startTutorial> | null = null;
+let pendingTutorialStart: Promise<void> | null = null;
 
-function startTutorialDeduplicated(restart: boolean) {
+function startTutorialDeduplicated(restart: boolean, navigate: ReturnType<typeof useNavigate>) {
   if (!pendingTutorialStart) {
-    pendingTutorialStart = startTutorial(restart).finally(() => {
+    pendingTutorialStart = (async () => {
+      const { run } = await startTutorial(restart);
+      await navigate({ to: run.route as never, replace: true });
+    })().finally(() => {
       pendingTutorialStart = null;
     });
   }
@@ -32,8 +35,7 @@ export function TutorialLauncherPage() {
   const launch = useCallback(async () => {
     setError(null);
     try {
-      const { run } = await startTutorialDeduplicated(search.restart);
-      await navigate({ to: run.route as never, replace: true });
+      await startTutorialDeduplicated(search.restart, navigate);
     } catch (launchError) {
       setError(localizeAppError(launchError));
     }
@@ -42,8 +44,7 @@ export function TutorialLauncherPage() {
   const rebuild = useCallback(async () => {
     setError(null);
     try {
-      const { run } = await startTutorialDeduplicated(true);
-      await navigate({ to: run.route as never, replace: true });
+      await startTutorialDeduplicated(true, navigate);
     } catch (launchError) {
       setError(localizeAppError(launchError));
     }
