@@ -221,6 +221,13 @@ describe('CivicTimelineRail', () => {
     };
     const { rerender } = render(<CivicTimelineRail {...(viewProps as any)} />);
     expect(mocks.listProps?.context.entityIds).toEqual([]);
+    expect(mocks.listProps?.permalinkID).toBeUndefined();
+    rerender(
+      <CivicTimelineRail
+        {...(viewProps as any)}
+        queryContext={{ ...viewProps.queryContext, permalinkId: 'event-1' }}
+      />
+    );
     expect(mocks.listProps?.permalinkID).toBe('event-1');
     expect(mocks.listProps?.getRowKey({ id: 'row-1' })).toBe('row-1');
     expect(mocks.listProps?.toStartRow({ id: 'row-1', created_at: 10 })).toEqual({

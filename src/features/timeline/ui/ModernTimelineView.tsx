@@ -44,6 +44,7 @@ export function ModernTimelineView({
   setRadiusKm,
   activeItemId,
   setActiveItemId,
+  railPermalinkId,
   decisionTerminal,
   civicTimeline,
   activeFilterCount,
@@ -226,7 +227,11 @@ export function ModernTimelineView({
               onItemSelect={handleRailItemSelect}
               queryContext={
                 virtualizeTimeline && filters.contentTypes.length > 0 && !useFilteredSections
-                  ? { contentTypes: filters.contentTypes, dateRange: filters.dateRange }
+                  ? {
+                      contentTypes: filters.contentTypes,
+                      dateRange: filters.dateRange,
+                      permalinkId: railPermalinkId,
+                    }
                   : undefined
               }
             />

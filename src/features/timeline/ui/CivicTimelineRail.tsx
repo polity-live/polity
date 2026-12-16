@@ -35,6 +35,7 @@ interface CivicTimelineRailProps {
     entityIds?: string[];
     contentTypes: string[];
     dateRange?: DateRangeFilter;
+    permalinkId?: string;
   };
 }
 
@@ -330,11 +331,7 @@ export function CivicTimelineRail({
             query: queries.common.timelineFeedById({ id, ...feedFilters }) as never,
             options: { ttl: settled ? ('5m' as const) : ('none' as const) },
           })}
-          permalinkID={
-            activeItemId?.startsWith('timeline-event:')
-              ? activeItemId.slice('timeline-event:'.length)
-              : undefined
-          }
+          permalinkID={queryContext.permalinkId}
           renderRow={(row, index) => {
             const item = mapTimelineEvent(row);
             return item ? (
