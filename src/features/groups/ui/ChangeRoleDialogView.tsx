@@ -105,14 +105,12 @@ export function ChangeRoleDialogView({
           <DialogDescription>
             {memberReady ? (
               <>
-                {translateText(
-                  'generated.inline.0663_select_all_roles_that_should_apply_to_4fca25fe'
-                )}
+                {translateText('features.groups.roleDetails.assignRolesTo')}{' '}
                 <span className="font-medium">{memberName}</span>.
                 {currentRoleNames && (
                   <>
                     {' '}
-                    {translateText('generated.inline.0664_current_roles_48ba4d9c')}
+                    {translateText('generated.inline.0664_current_roles_48ba4d9c')}{' '}
                     <span className="font-medium">{currentRoleNames}</span>.
                   </>
                 )}
@@ -172,17 +170,18 @@ export function ChangeRoleDialogView({
                       data-action-id="groups.roles.change.toggle-rights"
                       type="button"
                       variant="ghost"
-                      className="hover:bg-muted/40 flex h-auto w-full items-center justify-between rounded-none px-4 py-4 text-left"
+                      className="hover:bg-muted/40 flex h-auto w-full items-center justify-between rounded-none px-4 py-4 text-left whitespace-normal"
                     >
-                      <div className="space-y-1">
+                      <div className="min-w-0 space-y-1">
                         <div className="flex items-center gap-2 text-sm font-semibold">
                           <ShieldCheck className="h-4 w-4" />
                           {translateText('generated.inline.0665_effective_action_rights_9ecdee26')}
                         </div>
-                        <p className="text-muted-foreground text-sm">
-                          {rightsSummary.length}
-                          {translateText('generated.inline.0666_rights_from_64a77ee2')}{' '}
-                          {selectedRoleNames || noSelectedRolesLabel.toLowerCase()}
+                        <p className="text-muted-foreground text-sm break-words">
+                          {translateText('features.groups.roleDetails.rightsFrom', {
+                            count: rightsSummary.length,
+                            roles: selectedRoleNames || noSelectedRolesLabel.toLowerCase(),
+                          })}
                           {translateText(
                             'generated.inline.0667_source_details_update_as_you_change_the_role__ae8c3148'
                           )}
