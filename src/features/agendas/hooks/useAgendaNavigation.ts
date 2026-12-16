@@ -204,18 +204,17 @@ export function useAgendaNavigation(
           status: 'active',
         });
         await waitForClientApply(eventResult);
+        const reportEventStarted = () =>
+          reportAppTutorialAction({ type: 'mutation', event: 'event.started' });
         if (tutorialIsActive) {
           trackServerFinalization(eventResult, {
+            onSuccess: reportEventStarted,
             onError: error => toast.error(localizeAppError(error)),
           });
         } else {
           await serverConfirmed(eventResult);
+          reportEventStarted();
         }
-
-        reportAppTutorialAction({
-          type: 'mutation',
-          event: 'event.started',
-        });
 
         toast.success(translateText('features.agendas.toasts.activated', { title: item.title }));
       } catch (error) {

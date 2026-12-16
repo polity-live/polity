@@ -128,7 +128,7 @@ describe('useAgendaNavigation', () => {
     rerender({ value: projection });
     expect(result.current.canNavigate).toBe(false);
   });
-  it('reports a successful event start even while tutorial metadata is absent', async () => {
+  it('reports the tutorial event start after server confirmation even without tutorial metadata', async () => {
     const { result } = renderHook(() => useAgendaNavigation('event-1'));
 
     await act(async () => {
@@ -142,14 +142,14 @@ describe('useAgendaNavigation', () => {
     });
     expect(mocks.serverConfirmed).not.toHaveBeenCalled();
     expect(mocks.trackServerFinalization).toHaveBeenCalledTimes(2);
-    for (const [, options] of mocks.trackServerFinalization.mock.calls) {
-      (options as { onError: (error: Error) => void }).onError(new Error('server rejected'));
-    }
-    expect(mocks.toastError).toHaveBeenCalledTimes(2);
+    expect(mocks.reportTutorialAction).not.toHaveBeenCalled();
+    const [, options] = mocks.trackServerFinalization.mock.lastCall!;
+    (options as { onSuccess: () => void }).onSuccess();
     expect(mocks.reportTutorialAction).toHaveBeenCalledWith({
       type: 'mutation',
       event: 'event.started',
     });
+    expect(mocks.toastError).not.toHaveBeenCalled();
     expect(mocks.toastSuccess).toHaveBeenCalled();
   });
 
