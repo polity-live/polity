@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures/test';
+import { waitForAppReady } from './fixtures/readiness';
 
 interface NavigationLayoutSample {
   type: string;
@@ -120,6 +121,38 @@ async function expectNavigationBars(page: Page) {
 }
 
 test.describe('responsive navigation reload', () => {
+  test('dismisses the floating navigation by pressing the backdrop @pr @mobile', async ({
+    isMobile,
+    page,
+  }) => {
+    await page.goto('/home');
+    await waitForAppReady(page);
+    const primary = page.locator('[data-navigation-type="primary"]');
+    const options = primary.locator(
+      `[data-action-id="navigation.state-switcher.${isMobile ? 'mobile' : 'desktop'}.open"]`
+    );
+    const floatingMode = page.locator(
+      '[data-action-id="navigation.view.as-button.select"]:visible'
+    );
+    if (isMobile) {
+      await options.tap();
+      await floatingMode.tap();
+    } else {
+      await options.press('Enter');
+      await floatingMode.press('Enter');
+    }
+
+    const open = page.locator('[data-action-id="navigation.overlay.open"]:visible');
+    if (isMobile) await open.tap();
+    else await open.press('Enter');
+    const backdrop = page.locator('[data-action-id="navigation.overlay.backdrop.close"]:visible');
+    await expect(backdrop).toBeVisible();
+    if (isMobile) await page.touchscreen.tap(12, 12);
+    else await page.mouse.click(12, 12);
+    await expect(backdrop).toBeHidden();
+    await expect(open).toBeVisible();
+  });
+
   test('never exposes desktop sidebars during an authenticated mobile reload @pr @mobile @critical', async ({
     page,
     seed,
