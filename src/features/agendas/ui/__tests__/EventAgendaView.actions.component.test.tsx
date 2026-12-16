@@ -1240,6 +1240,39 @@ describe('EventAgendaView actions', () => {
     expect(mocks.actionBar).toHaveBeenCalled();
   });
 
+  it('starts the next open agenda item in live focus after the current item is completed', () => {
+    const pending = {
+      id: 'following-discussion',
+      title: 'Following discussion',
+      type: 'discussion',
+      status: 'pending',
+    };
+    const props = makeProps({
+      canManageAgenda: true,
+      liveFocusOpen: true,
+      toolbarAgendaItem: pending,
+      streamAgendaItem: pending,
+    });
+    const agendaNav = { ...props.agendaNav, currentAgendaItem: null, hasStartableItem: true };
+    const { rerender } = render(<EventAgendaView {...props} agendaNav={agendaNav} />);
+
+    expect(mocks.liveFocus.mock.calls.at(-1)?.[0]).toEqual(
+      expect.objectContaining({
+        onNextItem: agendaNav.startFirstPendingItem,
+        nextItemDisabled: false,
+        completeItemDisabled: true,
+      })
+    );
+
+    rerender(<EventAgendaView {...props} agendaNav={{ ...agendaNav, hasStartableItem: false }} />);
+    expect(mocks.liveFocus.mock.calls.at(-1)?.[0]).toEqual(
+      expect.objectContaining({
+        onNextItem: agendaNav.moveToNextItem,
+        nextItemDisabled: true,
+      })
+    );
+  });
+
   it('uses the tutorial named-results title for an election stream', () => {
     render(
       <EventAgendaView

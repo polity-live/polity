@@ -496,10 +496,13 @@ export function EventAgendaView({
     ? isToolbarAgendaItemActive && (canManageVoteSequence || canManageVotes || canManageAgenda)
     : isToolbarAgendaItemActive && canManageAgenda;
   const liveFocusCompleteItemDisabled =
-    !toolbarAgendaItem || Boolean(agendaNav.isCurrentItemCompleted) || Boolean(agendaNav.isLoading);
+    !toolbarAgendaItem ||
+    !agendaNav.currentAgendaItem ||
+    Boolean(agendaNav.isCurrentItemCompleted) ||
+    Boolean(agendaNav.isLoading);
+  const liveFocusCanStartItem = agendaNav.hasStartableItem;
   const liveFocusNextItemDisabled =
-    !agendaNav.hasNextItem ||
-    !agendaNav.canMoveToNextItem ||
+    (!liveFocusCanStartItem && !agendaNav.canMoveToNextItem) ||
     Boolean(agendaNav.isLoading) ||
     !toolbarAgendaItem;
   const streamAgendaDisplayTimes = streamAgendaItem
@@ -1175,7 +1178,9 @@ export function EventAgendaView({
             closeFinalVoteLabel={closeVoteTooltip}
             onCompleteItem={canCompleteAgendaItem ? agendaNav.completeCurrentItem : undefined}
             completeItemDisabled={!canCompleteAgendaItem || liveFocusCompleteItemDisabled}
-            onNextItem={agendaNav.moveToNextItem}
+            onNextItem={
+              liveFocusCanStartItem ? agendaNav.startFirstPendingItem : agendaNav.moveToNextItem
+            }
             nextItemDisabled={liveFocusNextItemDisabled}
             votingPhase={liveFocusVotingPhase}
             isVotingActionAvailable={liveFocusIsVotingActionAvailable}
