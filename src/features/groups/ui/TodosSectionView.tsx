@@ -68,9 +68,9 @@ export function TodosSectionView({
     <>
       <Card>
         <CardHeader>
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <CardTitle>{translateText('generated.inline.0733_todos_a4114a83')}</CardTitle>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <Button
                 data-action-id="groups.todos.toggle.archive"
                 variant={archiveMode === 'archived' ? 'secondary' : 'outline'}
