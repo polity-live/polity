@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import { cleanup, fireEvent, render } from '@testing-library/react';
+import { cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/features/shared/theme', () => ({
@@ -110,6 +110,14 @@ function clickEveryInteractiveWrapper(container: HTMLElement) {
   }
 }
 
+function expectSubscriptionButton(container: HTMLElement, type: string, subscribed: boolean) {
+  const button = within(container).getByRole('button', {
+    name: 'components.actionBar.subscribe',
+    pressed: subscribed,
+  });
+  expect(button.getAttribute('data-action-id')).toBe(`timeline.${type}.subscription.toggle`);
+}
+
 afterEach(cleanup);
 
 describe('timeline card DOM callback contracts', () => {
@@ -139,6 +147,7 @@ describe('timeline card DOM callback contracts', () => {
       />
     );
     clickEveryInteractiveWrapper(container);
+    expectSubscriptionButton(container, 'amendment', false);
     expect(container.textContent).toContain('hashtags');
   });
 
@@ -156,6 +165,7 @@ describe('timeline card DOM callback contracts', () => {
         />
       );
       clickEveryInteractiveWrapper(container);
+      expectSubscriptionButton(container, 'blog', false);
       unmount();
     }
   });
@@ -186,6 +196,7 @@ describe('timeline card DOM callback contracts', () => {
       />
     );
     clickEveryInteractiveWrapper(container);
+    expectSubscriptionButton(container, 'event', false);
     expect(container.textContent).toContain('hashtags');
   });
 
@@ -253,12 +264,13 @@ describe('timeline card DOM callback contracts', () => {
         {...({
           user: { id: 'u', name: 'User', hashtags: [{ tag: 'x' }] },
           t,
-          subscription: subscription(),
+          subscription: { ...subscription(), isSubscribed: true },
           initials: 'U',
         } as any)}
       />
     );
     clickEveryInteractiveWrapper(user.container);
+    expectSubscriptionButton(user.container, 'user', true);
     user.unmount();
 
     const video = render(

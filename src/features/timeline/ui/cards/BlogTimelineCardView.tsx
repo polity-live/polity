@@ -220,6 +220,8 @@ export function BlogTimelineCardView({
         <Button
           data-action-id="timeline.blog.subscription.toggle"
           data-action-kind="async-action"
+          aria-label={t('components.actionBar.subscribe')}
+          aria-pressed={subscription.isSubscribed}
           variant={subscription.isSubscribed ? 'outline' : 'ghost'}
           size="sm"
           onClick={e => {
