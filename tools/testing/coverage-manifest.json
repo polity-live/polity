@@ -4366,7 +4366,7 @@
         {
           "file": "src/features/agendas/ui/__tests__/AgendaActiveItemHeader.component.test.tsx",
           "project": "component",
-          "caseId": "deduplicates voting times that match agenda start and end",
+          "caseId": "renders amendment identity, description, and group exactly once",
           "evidence": {
             "kind": "instrumented-full-suite",
             "relation": "direct",

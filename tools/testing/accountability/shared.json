@@ -3522,6 +3522,20 @@
         "scenarios": ["authorized", "redirect", "deep-link", "loading", "error"]
       }
     ],
+    "src/features/shared/ui/wiki/InfoTabs.tsx#shared.info-tabs.online.open-link": [
+      {
+        "file": "src/features/shared/ui/wiki/__tests__/InfoTabs.component.test.tsx",
+        "project": "component",
+        "caseId": "shows both external actions only in the Location & Date panel",
+        "scenarios": ["authorized", "redirect", "deep-link"]
+      },
+      {
+        "file": "src/features/shared/ui/wiki/__tests__/InfoTabs.component.test.tsx",
+        "project": "component",
+        "caseId": "omits the section when neither link is available",
+        "scenarios": ["loading", "error"]
+      }
+    ],
     "src/features/shared/ui/wiki/InfoTabs.tsx#shared.info-tabs.select.components-info-tabs-about": [
       {
         "file": "src/features/shared/ui/__tests__/SharedActionAccountability.unit.test.ts",

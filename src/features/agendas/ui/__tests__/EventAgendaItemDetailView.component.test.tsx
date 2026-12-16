@@ -1299,6 +1299,7 @@ describe('EventAgendaItemDetailView', () => {
     expect(document.body.textContent).toContain(
       'generated.inline.0051_tagesordnungspunkt_nicht_gefunden_6faf6631'
     );
+    expect(screen.getByRole('link').getAttribute('href')).toBe('/event/event-1/agenda');
 
     rerender(<EventAgendaItemDetailView {...props} event={null} />);
     expect(document.body.textContent).toContain(

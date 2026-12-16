@@ -65,6 +65,7 @@ describe('AgendaActiveItemHeader', () => {
     expect(screen.getByRole('link', { name: 'Amendment: A1' }).getAttribute('href')).toBe(
       '/amendment/amendment-1'
     );
+    expect(screen.getByRole('link', { name: 'K1' }).getAttribute('href')).toBe('/group/group-1');
   });
 
   it('deduplicates a voting end that matches the agenda end', () => {

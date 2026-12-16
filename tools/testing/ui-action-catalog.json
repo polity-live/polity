@@ -1290,7 +1290,7 @@
         {
           "file": "src/features/agendas/ui/__tests__/AgendaActiveItemHeader.component.test.tsx",
           "project": "component",
-          "caseId": "deduplicates voting times that match agenda start and end",
+          "caseId": "renders amendment identity, description, and group exactly once",
           "scenarios": ["authorized", "redirect", "deep-link", "loading", "error"],
           "evidence": {
             "kind": "instrumented-full-suite",
@@ -1334,7 +1334,7 @@
         {
           "file": "src/features/agendas/ui/__tests__/AgendaActiveItemHeader.component.test.tsx",
           "project": "component",
-          "caseId": "deduplicates voting times that match agenda start and end",
+          "caseId": "renders amendment identity, description, and group exactly once",
           "scenarios": ["authorized", "redirect", "deep-link", "loading", "error"],
           "evidence": {
             "kind": "instrumented-full-suite",
@@ -4150,9 +4150,9 @@
       "roles": ["anonymous", "authenticated"],
       "testRefs": [
         {
-          "file": "src/features/agendas/ui/__tests__/AgendaActiveItemHeader.component.test.tsx",
+          "file": "src/features/agendas/ui/__tests__/EventAgendaItemDetailView.component.test.tsx",
           "project": "component",
-          "caseId": "deduplicates voting times that match agenda start and end",
+          "caseId": "renders loading and missing-record boundaries",
           "scenarios": ["authorized", "redirect", "deep-link", "loading", "error"],
           "evidence": {
             "kind": "instrumented-full-suite",
@@ -93140,61 +93140,6 @@
       "accountabilityStatus": "accounted"
     },
     {
-      "key": "src/features/shared/ui/wiki/InfoTabs.tsx#a-7c39b4f78f",
-      "debtKey": "src/features/shared/ui/wiki/InfoTabs.tsx#a-7c39b4f78f",
-      "file": "src/features/shared/ui/wiki/InfoTabs.tsx",
-      "identifierSource": "unidentified",
-      "tag": "a",
-      "line": 448,
-      "column": 24,
-      "kind": "navigation",
-      "classification": "canonical-action",
-      "accessibilityIssues": [],
-      "scenarios": ["authorized", "redirect", "deep-link", "loading", "error"],
-      "roles": ["anonymous", "authenticated"],
-      "testRefs": [],
-      "suggestedTestRefs": [
-        "src/features/shared/ui/wiki/__tests__/ActivityLogView.component.test.tsx",
-        "src/features/shared/ui/wiki/__tests__/EntityWikiMedia.component.test.tsx",
-        "src/features/shared/ui/wiki/__tests__/InfoTabs.branches.component.test.tsx",
-        "src/features/shared/ui/wiki/__tests__/InfoTabs.browser-component.test.tsx",
-        "src/features/shared/ui/wiki/__tests__/InfoTabs.component.test.tsx",
-        "src/features/shared/ui/wiki/__tests__/WikiParticipationDirectory.branches.component.test.tsx",
-        "src/features/shared/ui/wiki/__tests__/WikiParticipationDirectory.component.test.tsx",
-        "src/features/shared/ui/wiki/__tests__/WikiRosterSummaryCard.component.test.tsx",
-        "src/features/shared/ui/wiki/__tests__/WikiRosterSummaryIntegration.component.test.tsx"
-      ],
-      "accountabilityStatus": "new-gap"
-    },
-    {
-      "key": "src/features/shared/ui/wiki/InfoTabs.tsx#Button-ec2de9ad0e",
-      "debtKey": "src/features/shared/ui/wiki/InfoTabs.tsx#Button-ec2de9ad0e",
-      "file": "src/features/shared/ui/wiki/InfoTabs.tsx",
-      "identifierSource": "unidentified",
-      "tag": "Button",
-      "line": 447,
-      "column": 22,
-      "kind": "interaction",
-      "classification": "transparent-wrapper",
-      "aliasOfLegacyFingerprint": "7c39b4f78f",
-      "accessibilityIssues": [],
-      "scenarios": ["idle", "success", "keyboard", "focus"],
-      "roles": ["anonymous", "authenticated"],
-      "testRefs": [],
-      "suggestedTestRefs": [
-        "src/features/shared/ui/wiki/__tests__/ActivityLogView.component.test.tsx",
-        "src/features/shared/ui/wiki/__tests__/EntityWikiMedia.component.test.tsx",
-        "src/features/shared/ui/wiki/__tests__/InfoTabs.branches.component.test.tsx",
-        "src/features/shared/ui/wiki/__tests__/InfoTabs.browser-component.test.tsx",
-        "src/features/shared/ui/wiki/__tests__/InfoTabs.component.test.tsx",
-        "src/features/shared/ui/wiki/__tests__/WikiParticipationDirectory.branches.component.test.tsx",
-        "src/features/shared/ui/wiki/__tests__/WikiParticipationDirectory.component.test.tsx",
-        "src/features/shared/ui/wiki/__tests__/WikiRosterSummaryCard.component.test.tsx",
-        "src/features/shared/ui/wiki/__tests__/WikiRosterSummaryIntegration.component.test.tsx"
-      ],
-      "accountabilityStatus": "new-gap"
-    },
-    {
       "key": "src/features/shared/ui/wiki/InfoTabs.tsx#shared.info-tabs.components-activity-log-title",
       "debtKey": "src/features/shared/ui/wiki/InfoTabs.tsx#TabsTrigger-7a769eb29c",
       "file": "src/features/shared/ui/wiki/InfoTabs.tsx",
@@ -93250,6 +93195,89 @@
           "project": "unit",
           "caseId": "accounts shared navigation actions across authorization redirects deep links loading and errors",
           "scenarios": ["authorized", "redirect", "deep-link", "loading", "error"]
+        }
+      ],
+      "suggestedTestRefs": [
+        "src/features/shared/ui/wiki/__tests__/ActivityLogView.component.test.tsx",
+        "src/features/shared/ui/wiki/__tests__/EntityWikiMedia.component.test.tsx",
+        "src/features/shared/ui/wiki/__tests__/InfoTabs.branches.component.test.tsx",
+        "src/features/shared/ui/wiki/__tests__/InfoTabs.browser-component.test.tsx",
+        "src/features/shared/ui/wiki/__tests__/InfoTabs.component.test.tsx",
+        "src/features/shared/ui/wiki/__tests__/WikiParticipationDirectory.branches.component.test.tsx",
+        "src/features/shared/ui/wiki/__tests__/WikiParticipationDirectory.component.test.tsx",
+        "src/features/shared/ui/wiki/__tests__/WikiRosterSummaryCard.component.test.tsx",
+        "src/features/shared/ui/wiki/__tests__/WikiRosterSummaryIntegration.component.test.tsx"
+      ],
+      "accountabilityStatus": "accounted"
+    },
+    {
+      "key": "src/features/shared/ui/wiki/InfoTabs.tsx#shared.info-tabs.online.open-link",
+      "debtKey": "src/features/shared/ui/wiki/InfoTabs.tsx#Button-ec2de9ad0e",
+      "file": "src/features/shared/ui/wiki/InfoTabs.tsx",
+      "actionId": "shared.info-tabs.online.open-link",
+      "identifierSource": "data-action-id",
+      "tag": "Button",
+      "line": 447,
+      "column": 22,
+      "kind": "interaction",
+      "classification": "transparent-wrapper",
+      "aliasOfLegacyFingerprint": "13a365fe0b",
+      "accessibilityIssues": [],
+      "scenarios": ["idle", "success", "keyboard", "focus"],
+      "roles": ["anonymous", "authenticated"],
+      "testRefs": [
+        {
+          "file": "src/features/shared/ui/wiki/__tests__/InfoTabs.component.test.tsx",
+          "project": "component",
+          "caseId": "shows both external actions only in the Location & Date panel",
+          "scenarios": ["authorized", "redirect", "deep-link"]
+        },
+        {
+          "file": "src/features/shared/ui/wiki/__tests__/InfoTabs.component.test.tsx",
+          "project": "component",
+          "caseId": "omits the section when neither link is available",
+          "scenarios": ["loading", "error"]
+        }
+      ],
+      "suggestedTestRefs": [
+        "src/features/shared/ui/wiki/__tests__/ActivityLogView.component.test.tsx",
+        "src/features/shared/ui/wiki/__tests__/EntityWikiMedia.component.test.tsx",
+        "src/features/shared/ui/wiki/__tests__/InfoTabs.branches.component.test.tsx",
+        "src/features/shared/ui/wiki/__tests__/InfoTabs.browser-component.test.tsx",
+        "src/features/shared/ui/wiki/__tests__/InfoTabs.component.test.tsx",
+        "src/features/shared/ui/wiki/__tests__/WikiParticipationDirectory.branches.component.test.tsx",
+        "src/features/shared/ui/wiki/__tests__/WikiParticipationDirectory.component.test.tsx",
+        "src/features/shared/ui/wiki/__tests__/WikiRosterSummaryCard.component.test.tsx",
+        "src/features/shared/ui/wiki/__tests__/WikiRosterSummaryIntegration.component.test.tsx"
+      ],
+      "accountabilityStatus": "merged-alias"
+    },
+    {
+      "key": "src/features/shared/ui/wiki/InfoTabs.tsx#shared.info-tabs.online.open-link",
+      "debtKey": "src/features/shared/ui/wiki/InfoTabs.tsx#a-7c39b4f78f",
+      "file": "src/features/shared/ui/wiki/InfoTabs.tsx",
+      "actionId": "shared.info-tabs.online.open-link",
+      "identifierSource": "data-action-id",
+      "tag": "a",
+      "line": 454,
+      "column": 24,
+      "kind": "navigation",
+      "classification": "canonical-action",
+      "accessibilityIssues": [],
+      "scenarios": ["authorized", "redirect", "deep-link", "loading", "error"],
+      "roles": ["anonymous", "authenticated"],
+      "testRefs": [
+        {
+          "file": "src/features/shared/ui/wiki/__tests__/InfoTabs.component.test.tsx",
+          "project": "component",
+          "caseId": "shows both external actions only in the Location & Date panel",
+          "scenarios": ["authorized", "redirect", "deep-link"]
+        },
+        {
+          "file": "src/features/shared/ui/wiki/__tests__/InfoTabs.component.test.tsx",
+          "project": "component",
+          "caseId": "omits the section when neither link is available",
+          "scenarios": ["loading", "error"]
         }
       ],
       "suggestedTestRefs": [
