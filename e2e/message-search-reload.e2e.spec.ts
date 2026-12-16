@@ -29,19 +29,18 @@ test('finds older messages after sending a reply and reloading @pr @acceptance',
 
     await page.locator('[data-action-id="messages.composer.text.change"]').fill(reply);
     await page.locator('[data-action-id="messages.composer.send"]').click();
-    await expect
-      .poll(async () => {
-        const rows = await db()`
-        select content from public.message
-        where conversation_id = ${fixture.conversationId}::uuid and sender_id = ${seed.userId}::uuid
-      `;
-        return rows.map(row => row.content);
-      })
-      .toEqual([reply]);
+    const readReplies = () => db()`
+      select id, content from public.message
+      where conversation_id = ${fixture.conversationId}::uuid and sender_id = ${seed.userId}::uuid
+    `;
+    await expect.poll(readReplies).toEqual([{ id: expect.any(String), content: reply }]);
+    const [storedReply] = await readReplies();
 
     await page.reload();
     await waitForAppReady(page);
-    const persistedReply = page.getByText(reply, { exact: true }).last();
+    const persistedReply = page
+      .locator(`#message-${storedReply.id}`)
+      .getByText(reply, { exact: true });
     await expect(persistedReply).toBeVisible();
     if (testInfo.project.use.isMobile) {
       await page.locator('[data-action-id="messages.conversation.back"]').click();

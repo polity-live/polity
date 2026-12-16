@@ -108425,7 +108425,7 @@
         {
           "file": "src/routes/__tests__/route-open-accountability.R03.component.test.tsx",
           "project": "component",
-          "caseId": "R03 group blog index renders its translated route content",
+          "caseId": "R03 group blog index redirects to the group publications route",
           "evidence": {
             "relation": "direct"
           }

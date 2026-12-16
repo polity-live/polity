@@ -83,9 +83,15 @@ test('appends a choice after retained choices when editing a vote @pr @mobile', 
   await edit.click();
   await expect(dialog.locator('[data-action-id="agendas.edit-vote.choice.remove"]')).toHaveCount(3);
   const choices = dialog.getByRole('button', { name: /^Remove choice / });
-  await expect(choices.nth(0)).toHaveAccessibleName('Remove choice Second option');
-  await expect(choices.nth(1)).toHaveAccessibleName('Remove choice Third option');
-  await expect(choices.nth(2)).toHaveAccessibleName('Remove choice Appended option');
+  await expect
+    .poll(() =>
+      choices.evaluateAll(buttons => buttons.map(button => button.getAttribute('aria-label')))
+    )
+    .toEqual([
+      'Remove choice Second option',
+      'Remove choice Third option',
+      'Remove choice Appended option',
+    ]);
 });
 
 test('labels election settings and discards changes on cancel @pr @mobile', async ({
