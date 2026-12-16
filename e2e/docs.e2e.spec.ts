@@ -29,19 +29,23 @@ test.describe('public documentation', () => {
     await expect(page.locator(`section#${sectionId}`)).toBeVisible();
   });
 
-  test('renders the article navigation and redirects legacy links @nightly', async ({ page }) => {
+  test('renders the article navigation and redirects legacy links @nightly @mobile', async ({
+    page,
+    isMobile,
+  }) => {
     await page.goto('/docs/groups');
 
     await expect(page).toHaveURL(/\/docs\/guides\/groups$/);
     await expect(page.getByRole('heading', { level: 1, name: /Groups|Gruppen/ })).toBeVisible();
-    await expect(
-      page.getByRole('navigation', { name: /On this page|Auf dieser Seite/ })
-    ).toBeVisible();
-    await expect(
-      page
-        .getByRole('navigation', { name: /On this page|Auf dieser Seite/ })
-        .getByRole('link', { name: /Typical workflow|Typischer Ablauf/ })
-    ).toBeVisible();
+    if (isMobile) {
+      await page.getByText(/Show page overview|Seitenübersicht anzeigen/).click();
+    }
+
+    const contents = page.getByRole('navigation', { name: /On this page|Auf dieser Seite/ });
+    await expect(contents).toBeVisible();
+    await contents.getByRole('link', { name: /Typical workflow|Typischer Ablauf/ }).click();
+    await expect(page).toHaveURL(/\/docs\/guides\/groups#workflow$/);
+    await expect(page.locator('section#workflow')).toBeInViewport();
   });
 
   test('uses a drawer and collapsible page overview on mobile @nightly @mobile', async ({
