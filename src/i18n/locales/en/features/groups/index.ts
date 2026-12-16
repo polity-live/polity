@@ -534,6 +534,8 @@ export const groupsTranslations = {
     title: 'Amendments',
     noAmendments: 'No amendments found',
     searchPlaceholder: 'Search amendments...',
+    clearStatusFilter: 'Clear status filter',
+    clearHashtagFilter: 'Clear hashtag filter',
     createAmendment: 'Create Amendment',
   },
   common: {

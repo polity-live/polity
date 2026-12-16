@@ -549,6 +549,8 @@ export const groupsTranslations = {
     title: 'Anträge',
     noAmendments: 'Keine Anträge gefunden',
     searchPlaceholder: 'Anträge suchen...',
+    clearStatusFilter: 'Statusfilter zurücksetzen',
+    clearHashtagFilter: 'Hashtag-Filter zurücksetzen',
     createAmendment: 'Antrag erstellen',
   },
   common: {

@@ -80,6 +80,8 @@ export function AmendmentSearchAndFilters({
           data-action-id="groups.amendments.toggle.filters"
           variant="outline"
           size="icon"
+          aria-label={t('features.groups.common.filters.title')}
+          aria-expanded={showFilters}
           onClick={onToggleFilters}
         >
           <Filter className="h-4 w-4" />
@@ -107,6 +109,7 @@ export function AmendmentSearchAndFilters({
                 type="button"
                 variant="ghost"
                 size="icon"
+                aria-label={t('features.groups.amendments.clearStatusFilter')}
                 className="hover:text-destructive ml-2 h-4 w-4 p-0 text-inherit hover:bg-transparent"
                 onClick={e => {
                   e.stopPropagation();
@@ -131,6 +134,7 @@ export function AmendmentSearchAndFilters({
                 type="button"
                 variant="ghost"
                 size="icon"
+                aria-label={t('features.groups.amendments.clearHashtagFilter')}
                 className="hover:text-destructive ml-2 h-4 w-4 p-0 text-inherit hover:bg-transparent"
                 onClick={e => {
                   e.stopPropagation();
