@@ -199,11 +199,9 @@ export const agendaQueries = {
             .related('choices', cq => cq.orderBy('order_index', 'asc'))
             .related('voters', vq => applyVoteVoterOrManagerQueryAccess(vq, userID).related('user'))
             .related('indicative_participations', ip =>
-              ip
-                .whereExists('voter', voter => applyVoteVoterOrManagerQueryAccess(voter, userID), {
-                  flip: false,
-                })
-                .related('decisions', dq => dq.related('choice'))
+              applyVoteVoterOrManagerQueryAccess(ip, userID).related('decisions', dq =>
+                dq.related('choice')
+              )
             )
             .related('indicative_decisions', dq =>
               dq
