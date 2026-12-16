@@ -80,6 +80,36 @@ function applyTimelineEventAccess<T>(q: T, userID: string | undefined | null, no
   ) as T;
 }
 
+const timelineFeedFilters = z.object({
+  contentTypes: z.array(z.string()).default([]),
+  dateBounds: z.object({ start: z.number(), end: z.number() }).optional(),
+});
+
+function applyTimelineFeedFilters(
+  query: typeof zql.timeline_event,
+  { contentTypes, dateBounds }: z.infer<typeof timelineFeedFilters>
+) {
+  const filtered =
+    contentTypes.length > 0 ? whereAnyOf(query, 'content_type', contentTypes) : query;
+  if (!dateBounds) return filtered;
+
+  return filtered.where(({ and, or, cmp, exists }) =>
+    or(
+      exists('event', event =>
+        event.where('start_date', '>=', dateBounds.start).where('start_date', '<=', dateBounds.end)
+      ),
+      and(
+        or(
+          cmp('event_id', 'IS', null),
+          exists('event', event => event.where('start_date', 'IS', null))
+        ),
+        cmp('created_at', '>=', dateBounds.start),
+        cmp('created_at', '<=', dateBounds.end)
+      )
+    )
+  );
+}
+
 export const commonQueries = {
   viewerSubscriptions: defineQuery(z.object({}), ({ ctx: { userID } }) =>
     requireQueryUser(zql.subscriber, userID, 'subscriber_id')
@@ -257,18 +287,20 @@ export const commonQueries = {
   timelineFeedPage: defineQuery(
     z.object({
       entityIds: z.array(z.string()).default([]),
-      contentTypes: z.array(z.string()).default([]),
+      ...timelineFeedFilters.shape,
       now: z.number(),
       limit: virtualPageLimitSchema,
       start: z.object({ id: z.string(), created_at: z.number() }).nullable().default(null),
       dir: z.enum(['forward', 'backward']).default('forward'),
     }),
-    ({ args: { entityIds, contentTypes, now, limit, start, dir }, ctx: { userID } }) => {
+    ({ args: { entityIds, now, limit, start, dir, ...filters }, ctx: { userID } }) => {
       // Page in timeline order, checking access through each candidate's indexed
       // entity relationships instead of enumerating every access join direction.
-      let q = applyTimelineEventAccess(zql.timeline_event, userID, now);
+      let q = applyTimelineFeedFilters(
+        applyTimelineEventAccess(zql.timeline_event, userID, now),
+        filters
+      );
       if (entityIds.length > 0) q = whereAnyOf(q, 'entity_id', entityIds);
-      if (contentTypes.length > 0) q = whereAnyOf(q, 'content_type', contentTypes);
       const direction = dir === 'backward' ? 'asc' : 'desc';
       q = q.orderBy('created_at', direction).orderBy('id', direction);
       if (start) q = q.start(start, { inclusive: false });
@@ -296,9 +328,9 @@ export const commonQueries = {
   ),
 
   timelineFeedById: defineQuery(
-    z.object({ id: z.string(), now: z.number() }),
-    ({ args: { id, now }, ctx: { userID } }) =>
-      applyTimelineEventAccess(zql.timeline_event, userID, now)
+    z.object({ id: z.string(), now: z.number(), ...timelineFeedFilters.shape }),
+    ({ args: { id, now, ...filters }, ctx: { userID } }) =>
+      applyTimelineFeedFilters(applyTimelineEventAccess(zql.timeline_event, userID, now), filters)
         .where('id', id)
         .related('actor')
         .related('user')

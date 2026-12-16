@@ -156,7 +156,7 @@ describe('ModernTimelineView', () => {
     expect(screen.getByText('features.timeline.around.discoverCount:3')).toBeTruthy();
     expect(screen.getByText('features.timeline.around.noUserLocation')).toBeTruthy();
     expect(screen.getByRole('link').getAttribute('href')).toBe('/search');
-    expect(mocks.railProps?.queryContext).toEqual({ contentTypes: ['event'] });
+    expect(mocks.railProps?.queryContext).toEqual({ contentTypes: ['event'], dateRange: 'all' });
     mocks.headerProps?.onFilterClick();
     expect(viewProps.setShowFilterPanel).toHaveBeenCalledWith(expect.any(Function));
     mocks.filterProps?.onClose();

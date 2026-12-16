@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { MapPinned, Sparkles } from 'lucide-react';
 
@@ -54,6 +54,7 @@ export function ModernTimelineView({
   handleRailItemSelect,
 }: ModernTimelineViewProps) {
   const { t } = useTranslation();
+  const filterTrigger = useRef<HTMLButtonElement>(null);
   const [localMapVisible, setLocalMapVisible] = useState(false);
   const showMap = mapVisible ?? localMapVisible;
   const { handlers: timelineModeSwipeHandlers } = useSwipeNavigation({
@@ -103,6 +104,7 @@ export function ModernTimelineView({
         sortBy={filters.sortBy}
         onSortChange={handleSortChange}
         onFilterClick={() => setShowFilterPanel(current => !current)}
+        filterTriggerRef={filterTrigger}
         activeFilterCount={activeFilterCount}
         decisionsBadge={decisionTerminal.urgentCount}
         showSort={false}
@@ -148,6 +150,11 @@ export function ModernTimelineView({
         <TimelineFilterPanel
           open={showFilterPanel}
           onClose={() => setShowFilterPanel(false)}
+          onCloseAutoFocus={event => {
+            if (!filterTrigger.current) return;
+            event.preventDefault();
+            filterTrigger.current.focus();
+          }}
           contentTypes={filters.contentTypes}
           contentTypeOptions={CIVIC_TIMELINE_CONTENT_TYPES}
           onContentTypesChange={setContentTypes}
@@ -214,7 +221,11 @@ export function ModernTimelineView({
               isLoading={civicTimeline.isLoading}
               onActiveItemChange={setActiveItemId}
               onItemSelect={handleRailItemSelect}
-              queryContext={virtualizeTimeline ? { contentTypes: filters.contentTypes } : undefined}
+              queryContext={
+                virtualizeTimeline && filters.contentTypes.length > 0
+                  ? { contentTypes: filters.contentTypes, dateRange: filters.dateRange }
+                  : undefined
+              }
             />
           </div>
 

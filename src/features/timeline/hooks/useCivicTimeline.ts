@@ -537,14 +537,12 @@ export function mapSearchDocument(
   };
 }
 
-export function passesDateFilter(item: CivicTimelineItem, dateRange: TimelineFilters['dateRange']) {
-  if (dateRange === 'all') return true;
-
-  const now = new Date();
-  const timestamp = getCivicTimelineTimestamp(item).getTime();
-
+export function getTimelineDateBounds(dateRange: TimelineFilters['dateRange'], now: Date) {
+  if (dateRange === 'all') return undefined;
   if (dateRange === 'today') {
-    return new Date(timestamp).toDateString() === now.toDateString();
+    const start = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    const nextDay = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime();
+    return { start, end: nextDay - 1 };
   }
 
   const maxAge =
@@ -554,7 +552,14 @@ export function passesDateFilter(item: CivicTimelineItem, dateRange: TimelineFil
         ? 30 * 86_400_000
         : 365 * 86_400_000;
 
-  return Math.abs(now.getTime() - timestamp) <= maxAge;
+  return { start: now.getTime() - maxAge, end: now.getTime() + maxAge };
+}
+
+export function passesDateFilter(item: CivicTimelineItem, dateRange: TimelineFilters['dateRange']) {
+  const bounds = getTimelineDateBounds(dateRange, new Date());
+  if (!bounds) return true;
+  const timestamp = getCivicTimelineTimestamp(item).getTime();
+  return timestamp >= bounds.start && timestamp <= bounds.end;
 }
 
 export function getEngagementValue(item: CivicTimelineItem) {

@@ -1,5 +1,6 @@
 'use client';
 
+import type { ComponentProps } from 'react';
 import { FormControlLabel, FormControlCheckbox } from '@/features/shared/ui/form';
 import { X, RotateCcw } from 'lucide-react';
 import {
@@ -22,6 +23,7 @@ export interface TimelineFilterPanelProps {
   open: boolean;
   /** Callback to close the panel */
   onClose: () => void;
+  onCloseAutoFocus?: ComponentProps<typeof ScrollableSheetContent>['onCloseAutoFocus'];
   /** Selected content types */
   contentTypes: ContentType[];
   /** Callback when content type selection changes */
@@ -135,6 +137,7 @@ const RADIUS_OPTIONS: { value: TimelineRadiusFilter; labelKey: string; label: st
 export function TimelineFilterPanel({
   open,
   onClose,
+  onCloseAutoFocus,
   contentTypes,
   onContentTypesChange,
   onContentTypeToggle,
@@ -164,7 +167,10 @@ export function TimelineFilterPanel({
 
   return (
     <Sheet open={open} onOpenChange={isOpen => !isOpen && onClose()}>
-      <ScrollableSheetContent className="w-[320px] sm:w-[400px]">
+      <ScrollableSheetContent
+        className="w-[320px] sm:w-[400px]"
+        onCloseAutoFocus={onCloseAutoFocus}
+      >
         <SheetHeader>
           <SheetTitle className="flex items-center justify-between">
             {t('features.timeline.filters.title', { defaultValue: 'Filters' })}
