@@ -33,8 +33,6 @@ describe('message composer control shapes', () => {
     const { container } = render(
       <MessageInputView
         conversation={{ status: 'accepted' }}
-        currentUserId="user-1"
-        onSendMessage={vi.fn()}
         t={t}
         textareaRef={createRef<HTMLTextAreaElement>()}
         attachments={{
@@ -63,10 +61,6 @@ describe('message composer control shapes', () => {
         handleAttachmentTypeSelect={vi.fn()}
         handleAttachmentSelect={vi.fn()}
         handleSendMessage={vi.fn()}
-        otherParticipantName="Kai"
-        otherUser={null}
-        isPendingDirectConversation={false}
-        isConversationRequester={false}
       />
     );
 

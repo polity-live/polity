@@ -29,8 +29,6 @@ function MessageComposerFlow({ onSend }: { onSend: (message: string) => void }) 
   return (
     <MessageInputView
       conversation={{ status: 'active' }}
-      currentUserId="user-current"
-      onSendMessage={onSend}
       t={t}
       textareaRef={textareaRef}
       attachments={{
@@ -62,10 +60,6 @@ function MessageComposerFlow({ onSend }: { onSend: (message: string) => void }) 
         onSend(messageText.trim());
         setMessageText('');
       }}
-      otherUser={null}
-      otherParticipantName="Other"
-      isPendingDirectConversation={false}
-      isConversationRequester={false}
     />
   );
 }

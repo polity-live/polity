@@ -151,9 +151,7 @@ describe('message wrapper branches', () => {
     const view = render(<MessageInput conversation={conversation} onSendMessage={vi.fn()} />);
     expect(view.container.textContent).toBe('');
     state.inputController = { label: 'input' };
-    view.rerender(
-      <MessageInput conversation={conversation} currentUserId="user" onSendMessage={vi.fn()} />
-    );
+    view.rerender(<MessageInput conversation={conversation} onSendMessage={vi.fn()} />);
     expect(screen.getByTestId('message-input-view').textContent).toBe('input');
 
     view.rerender(

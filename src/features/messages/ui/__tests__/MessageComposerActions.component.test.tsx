@@ -130,10 +130,6 @@ describe('message composer action contracts', () => {
         handleAttachmentTypeSelect={handleAttachmentTypeSelect}
         handleAttachmentSelect={handleAttachmentSelect}
         handleSendMessage={handleSendMessage}
-        otherUser={null}
-        otherParticipantName="Ada"
-        isPendingDirectConversation={false}
-        isConversationRequester={false}
       />
     );
 

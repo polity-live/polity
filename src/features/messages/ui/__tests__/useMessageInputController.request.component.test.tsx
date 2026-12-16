@@ -32,27 +32,14 @@ const pendingConversation = {
 };
 
 describe('useMessageInputController pending requests', () => {
-  it('hides the composer from the recipient without a loaded requested_by relation', () => {
+  it('hides the composer while the direct request is pending', () => {
     const { result } = renderHook(() =>
       useMessageInputController({
         conversation: pendingConversation as any,
-        currentUserId: 'user-recipient',
         onSendMessage: vi.fn(),
       })
     );
 
     expect(result.current).toBeNull();
-  });
-
-  it('keeps the composer available to the sender', () => {
-    const { result } = renderHook(() =>
-      useMessageInputController({
-        conversation: pendingConversation as any,
-        currentUserId: 'user-sender',
-        onSendMessage: vi.fn(),
-      })
-    );
-
-    expect(result.current?.isConversationRequester).toBe(true);
   });
 });

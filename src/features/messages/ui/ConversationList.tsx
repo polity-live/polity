@@ -26,6 +26,7 @@ interface ConversationListProps {
   conversations: Conversation[];
   conversationOnlineStatus: Readonly<Record<string, boolean>>;
   selectedConversationId: string | null;
+  isThreadOpen?: boolean;
   onSelectConversation: (id: string) => void;
   searchQuery: string;
   onSearchChange: (query: string) => void;
@@ -44,6 +45,7 @@ export function ConversationList({
   conversations,
   conversationOnlineStatus,
   selectedConversationId,
+  isThreadOpen,
   onSelectConversation,
   searchQuery,
   onSearchChange,
@@ -116,6 +118,7 @@ export function ConversationList({
       filterButtons={filterButtons}
       isMobileScreen={isMobileScreen}
       isLoading={isLoading}
+      isThreadOpen={isThreadOpen}
       onConversationFilterChange={onConversationFilterChange}
       onDeleteConversationClick={onDeleteConversationClick}
       onNewAiConversationClick={onNewAiConversationClick}

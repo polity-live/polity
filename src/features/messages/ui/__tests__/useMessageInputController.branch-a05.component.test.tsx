@@ -12,8 +12,6 @@ const mocks = vi.hoisted(() => ({
     (value: string, start: number, end: number, replacement: string) =>
       `${value.slice(0, start)}${replacement}${value.slice(end)}`
   ),
-  getOtherParticipant: vi.fn(),
-  isConversationRequester: vi.fn(),
   attachments: {
     selectedAttachments: [] as Record<string, unknown>[],
     attachmentOptions: [] as Record<string, any>[],
@@ -26,10 +24,6 @@ const mocks = vi.hoisted(() => ({
 vi.mock('@/features/shared/hooks/use-translation', () => ({
   useTranslation: () => ({ t: mocks.t }),
   translate: mocks.t,
-}));
-vi.mock('../../logic/messageUtils', () => ({
-  getOtherParticipant: mocks.getOtherParticipant,
-  isConversationRequester: mocks.isConversationRequester,
 }));
 vi.mock('../../logic/assistantComposer', async importOriginal => {
   const actual = await importOriginal<typeof import('../../logic/assistantComposer')>();
@@ -59,7 +53,6 @@ const directConversation = {
 function renderController(
   overrides: {
     conversation?: Record<string, unknown>;
-    currentUserId?: string;
     onSendMessage?: (content: string, contextJson: string) => Promise<boolean>;
   } = {}
 ) {
@@ -68,7 +61,6 @@ function renderController(
     ...renderHook(() =>
       useMessageInputController({
         conversation: (overrides.conversation ?? directConversation) as never,
-        currentUserId: overrides.currentUserId ?? 'current-user',
         onSendMessage,
       })
     ),
@@ -79,8 +71,6 @@ function renderController(
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.parseActiveMentionQuery.mockReturnValue(null);
-  mocks.getOtherParticipant.mockReturnValue(null);
-  mocks.isConversationRequester.mockReturnValue(true);
   mocks.attachments.selectedAttachments = [];
   mocks.attachments.attachmentOptions = [];
   mocks.attachments.isUploadingAttachments = false;
@@ -111,7 +101,7 @@ describe('useMessageInputController branch contract', () => {
     act(() => result.current?.setMessageText('ordinary message'));
     expect(mocks.attachmentCatalog).toHaveBeenLastCalledWith('conversation-1', false);
   });
-  it('covers absent mentions, empty suggestions, fallback names, and pending-request visibility', () => {
+  it('covers absent mentions, empty suggestions, and pending-request visibility', () => {
     const accepted = renderController();
     expect(accepted.result.current).toEqual(
       expect.objectContaining({
@@ -119,12 +109,10 @@ describe('useMessageInputController branch contract', () => {
         attachmentTypeSuggestions: [],
         attachmentSuggestions: [],
         hasSuggestionPanel: false,
-        otherParticipantName: 't:common.labels.unspecifiedUser',
       })
     );
 
     cleanup();
-    mocks.isConversationRequester.mockReturnValue(false);
     const hidden = renderController({
       conversation: {
         ...directConversation,
@@ -294,16 +282,5 @@ describe('useMessageInputController branch contract', () => {
       '',
       JSON.stringify(mocks.attachments.selectedAttachments)
     );
-  });
-
-  it('formats complete and partial participant names without the translation fallback', () => {
-    mocks.getOtherParticipant.mockReturnValue({ first_name: 'Ada', last_name: 'Lovelace' });
-    const complete = renderController();
-    expect(complete.result.current?.otherParticipantName).toBe('Ada Lovelace');
-
-    cleanup();
-    mocks.getOtherParticipant.mockReturnValue({ first_name: '', last_name: 'Lovelace' });
-    const partial = renderController();
-    expect(partial.result.current?.otherParticipantName).toBe('Lovelace');
   });
 });

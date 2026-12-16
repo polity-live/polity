@@ -51,7 +51,13 @@ describe('ConversationListView', () => {
     expect(listCard.getAttribute('aria-hidden')).toBe('true');
     expect(listCard.hasAttribute('inert')).toBe(true);
 
-    rerender(<ConversationListView {...props} selectedConversationId={null} />);
+    rerender(
+      <ConversationListView
+        {...props}
+        selectedConversationId="deleted-conversation"
+        isThreadOpen={false}
+      />
+    );
 
     expect(listCard.classList.contains('invisible')).toBe(false);
     expect(listCard.classList.contains('absolute')).toBe(false);
