@@ -124,10 +124,15 @@ export function useEventActions() {
 
   // ── Participation ──────────────────────────────────────────────────
   const joinEvent = useCallback(
-    (args: Parameters<typeof mutators.events.joinEvent>[0]) => {
+    (
+      args: Parameters<typeof mutators.events.joinEvent>[0],
+      options?: { monitorServerError?: boolean }
+    ) => {
       const result = zero.mutate(mutators.events.joinEvent(args));
-      toast.success(t('features.events.toasts.joined'));
-      onServerError(result, () => toast.error(t('features.events.toasts.joinFailed')));
+      if (options?.monitorServerError !== false) {
+        toast.success(t('features.events.toasts.joined'));
+        onServerError(result, () => toast.error(t('features.events.toasts.joinFailed')));
+      }
       return result;
     },
     [zero, t]
@@ -160,19 +165,31 @@ export function useEventActions() {
   );
 
   const leaveEvent = useCallback(
-    (args: Parameters<typeof mutators.events.leaveEvent>[0]) => {
+    (
+      args: Parameters<typeof mutators.events.leaveEvent>[0],
+      options?: { monitorServerError?: boolean }
+    ) => {
       const result = zero.mutate(mutators.events.leaveEvent(args));
-      toast.success(t('features.events.toasts.left'));
-      onServerError(result, () => toast.error(t('features.events.toasts.leaveFailed')));
+      if (options?.monitorServerError !== false) {
+        toast.success(t('features.events.toasts.left'));
+        onServerError(result, () => toast.error(t('features.events.toasts.leaveFailed')));
+      }
       return result;
     },
     [zero, t]
   );
 
   const updateParticipant = useCallback(
-    (args: Parameters<typeof mutators.events.updateParticipant>[0]) => {
+    (
+      args: Parameters<typeof mutators.events.updateParticipant>[0],
+      options?: { monitorServerError?: boolean }
+    ) => {
       const result = zero.mutate(mutators.events.updateParticipant(args));
-      onServerError(result, () => toast.error(t('features.events.toasts.updateParticipantFailed')));
+      if (options?.monitorServerError !== false) {
+        onServerError(result, () =>
+          toast.error(t('features.events.toasts.updateParticipantFailed'))
+        );
+      }
       return result;
     },
     [zero, t]
