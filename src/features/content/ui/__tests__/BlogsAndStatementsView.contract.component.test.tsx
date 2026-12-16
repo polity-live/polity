@@ -32,10 +32,6 @@ vi.mock('@/features/shared/ui/form', () => ({
   FormControlInput: (props: any) => <input {...props} />,
 }));
 
-vi.mock('@/features/shared/ui/ui/button', () => ({
-  Button: ({ children, ...props }: any) => <button {...props}>{children}</button>,
-}));
-
 vi.mock('@/features/shared/ui/filter-controls', () => ({
   FilterButton: ({ active, children, ...props }: any) => (
     <button aria-pressed={active} {...props}>
@@ -72,6 +68,7 @@ vi.mock('@/features/shared/virtualization', () => ({
       : {
           id: 'statement-1',
           created_at: 20,
+          title: 'Council resolution',
           text: 'Council statement',
           user: { first_name: 'Ada', last_name: 'Lovelace' },
           statement_hashtags: [],
@@ -139,19 +136,14 @@ describe('BlogsAndStatementsView', () => {
   it('maps virtual rows and queries while preserving edit and delete handler effects', () => {
     render(<BlogsAndStatementsView {...baseProps} searchQuery=" budget " />);
 
-    const edit = document.querySelector<HTMLAnchorElement>(
-      'a[data-action-id="content.blogs-and-statements.blog.edit"]'
-    );
-    expect(edit).toBeTruthy();
-    expect(edit!.getAttribute('href')).toBe('/editor/blog-1');
-    const deleteButton = screen
-      .getAllByRole('button')
-      .find(button => button.getAttribute('data-action-id')?.endsWith('blog.delete'));
-    expect(deleteButton).toBeTruthy();
-    fireEvent.click(deleteButton!);
+    const edit = screen.getByRole('link', { name: 'features.blogs.edit' });
+    expect(edit.getAttribute('href')).toBe('/editor/blog-1');
+    expect(edit.querySelector('button')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'features.blogs.delete' }));
     expect(baseProps.onDeleteBlog).toHaveBeenCalledWith('blog-1', 'Budget');
     expect(screen.getByText('blog:Budget')).toBeTruthy();
     expect(screen.getByText('statement:Council statement')).toBeTruthy();
+    expect(mocks.statementCards[0].title).toBe('Council resolution');
 
     const blogGrid = mocks.grids.find(grid => grid.historyKey.endsWith('-blogs'));
     expect(blogGrid.getLanes(639)).toBe(1);

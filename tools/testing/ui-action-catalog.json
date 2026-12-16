@@ -37194,43 +37194,16 @@
     },
     {
       "key": "src/features/content/ui/BlogsAndStatementsView.tsx#content.blogs-and-statements.blog.create",
-      "debtKey": "src/features/content/ui/BlogsAndStatementsView.tsx#/create/blog-entry",
-      "file": "src/features/content/ui/BlogsAndStatementsView.tsx",
-      "actionId": "content.blogs-and-statements.blog.create",
-      "identifierSource": "data-action-id",
-      "tag": "Link",
-      "line": 276,
-      "column": 14,
-      "kind": "navigation",
-      "classification": "canonical-action",
-      "accessibilityIssues": [],
-      "scenarios": ["authorized", "redirect", "deep-link", "loading", "error"],
-      "roles": ["anonymous", "authenticated"],
-      "testRefs": [
-        {
-          "file": "src/features/content/ui/__tests__/BlogsAndStatementsView.contract.component.test.tsx",
-          "project": "component",
-          "caseId": "supports search, filter selection, keyboard focus, and permission-scoped creation deep links",
-          "scenarios": ["authorized", "redirect", "deep-link", "loading", "error"]
-        }
-      ],
-      "suggestedTestRefs": [
-        "src/features/content/ui/__tests__/BlogsAndStatementsView.contract.component.test.tsx"
-      ],
-      "accountabilityStatus": "accounted"
-    },
-    {
-      "key": "src/features/content/ui/BlogsAndStatementsView.tsx#content.blogs-and-statements.blog.create",
-      "debtKey": "src/features/content/ui/BlogsAndStatementsView.tsx#Button-f6040926a0",
+      "debtKey": "src/features/content/ui/BlogsAndStatementsView.tsx#Button-25041c8b80",
       "file": "src/features/content/ui/BlogsAndStatementsView.tsx",
       "actionId": "content.blogs-and-statements.blog.create",
       "identifierSource": "data-action-id",
       "tag": "Button",
-      "line": 281,
-      "column": 16,
+      "line": 282,
+      "column": 14,
       "kind": "interaction",
       "classification": "transparent-wrapper",
-      "aliasOfLegacyFingerprint": "content.blogs-and-statements.blog.create",
+      "aliasOfLegacyFingerprint": "8f0a013ba5",
       "accessibilityIssues": [],
       "scenarios": ["idle", "success", "keyboard", "focus"],
       "roles": ["anonymous", "authenticated"],
@@ -37252,15 +37225,42 @@
         "source": {
           "file": "src/features/content/ui/BlogsAndStatementsView.tsx",
           "tag": "Button",
-          "line": 258,
+          "line": 266,
           "identifierSource": "derived"
         },
         "resolution": "alias-of-action",
         "evidence": {
           "scannerClassification": "transparent-wrapper",
-          "aliasFingerprint": "content.blogs-and-statements.blog.create"
+          "aliasFingerprint": "content.blogs-and-statements.statement.create"
         }
       }
+    },
+    {
+      "key": "src/features/content/ui/BlogsAndStatementsView.tsx#content.blogs-and-statements.blog.create",
+      "debtKey": "src/features/content/ui/BlogsAndStatementsView.tsx#/create/blog-entry",
+      "file": "src/features/content/ui/BlogsAndStatementsView.tsx",
+      "actionId": "content.blogs-and-statements.blog.create",
+      "identifierSource": "data-action-id",
+      "tag": "Link",
+      "line": 283,
+      "column": 16,
+      "kind": "navigation",
+      "classification": "canonical-action",
+      "accessibilityIssues": [],
+      "scenarios": ["authorized", "redirect", "deep-link", "loading", "error"],
+      "roles": ["anonymous", "authenticated"],
+      "testRefs": [
+        {
+          "file": "src/features/content/ui/__tests__/BlogsAndStatementsView.contract.component.test.tsx",
+          "project": "component",
+          "caseId": "supports search, filter selection, keyboard focus, and permission-scoped creation deep links",
+          "scenarios": ["authorized", "redirect", "deep-link", "loading", "error"]
+        }
+      ],
+      "suggestedTestRefs": [
+        "src/features/content/ui/__tests__/BlogsAndStatementsView.contract.component.test.tsx"
+      ],
+      "accountabilityStatus": "accounted"
     },
     {
       "key": "src/features/content/ui/BlogsAndStatementsView.tsx#content.blogs-and-statements.blog.delete",
@@ -37269,7 +37269,7 @@
       "actionId": "content.blogs-and-statements.blog.delete",
       "identifierSource": "data-action-id",
       "tag": "Button",
-      "line": 136,
+      "line": 140,
       "column": 14,
       "kind": "interaction",
       "classification": "canonical-action",
@@ -37292,43 +37292,16 @@
     },
     {
       "key": "src/features/content/ui/BlogsAndStatementsView.tsx#content.blogs-and-statements.blog.edit",
-      "debtKey": "src/features/content/ui/BlogsAndStatementsView.tsx#Link-08082b6a4e",
-      "file": "src/features/content/ui/BlogsAndStatementsView.tsx",
-      "actionId": "content.blogs-and-statements.blog.edit",
-      "identifierSource": "data-action-id",
-      "tag": "Link",
-      "line": 123,
-      "column": 14,
-      "kind": "navigation",
-      "classification": "canonical-action",
-      "accessibilityIssues": [],
-      "scenarios": ["authorized", "redirect", "deep-link", "loading", "error"],
-      "roles": ["anonymous", "authenticated"],
-      "testRefs": [
-        {
-          "file": "src/features/content/ui/__tests__/BlogsAndStatementsView.contract.component.test.tsx",
-          "project": "component",
-          "caseId": "maps virtual rows and queries while preserving edit and delete handler effects",
-          "scenarios": ["authorized", "redirect", "deep-link", "loading", "error"]
-        }
-      ],
-      "suggestedTestRefs": [
-        "src/features/content/ui/__tests__/BlogsAndStatementsView.contract.component.test.tsx"
-      ],
-      "accountabilityStatus": "accounted"
-    },
-    {
-      "key": "src/features/content/ui/BlogsAndStatementsView.tsx#content.blogs-and-statements.blog.edit",
       "debtKey": "src/features/content/ui/BlogsAndStatementsView.tsx#Button-1716b728a9",
       "file": "src/features/content/ui/BlogsAndStatementsView.tsx",
       "actionId": "content.blogs-and-statements.blog.edit",
       "identifierSource": "data-action-id",
       "tag": "Button",
-      "line": 127,
-      "column": 16,
+      "line": 125,
+      "column": 14,
       "kind": "interaction",
       "classification": "transparent-wrapper",
-      "aliasOfLegacyFingerprint": "content.blogs-and-statements.blog.edit",
+      "aliasOfLegacyFingerprint": "b063bf4a2a",
       "accessibilityIssues": [],
       "scenarios": ["idle", "success", "keyboard", "focus"],
       "roles": ["anonymous", "authenticated"],
@@ -37361,13 +37334,40 @@
       }
     },
     {
+      "key": "src/features/content/ui/BlogsAndStatementsView.tsx#content.blogs-and-statements.blog.edit",
+      "debtKey": "src/features/content/ui/BlogsAndStatementsView.tsx#Link-08082b6a4e",
+      "file": "src/features/content/ui/BlogsAndStatementsView.tsx",
+      "actionId": "content.blogs-and-statements.blog.edit",
+      "identifierSource": "data-action-id",
+      "tag": "Link",
+      "line": 132,
+      "column": 16,
+      "kind": "navigation",
+      "classification": "canonical-action",
+      "accessibilityIssues": [],
+      "scenarios": ["authorized", "redirect", "deep-link", "loading", "error"],
+      "roles": ["anonymous", "authenticated"],
+      "testRefs": [
+        {
+          "file": "src/features/content/ui/__tests__/BlogsAndStatementsView.contract.component.test.tsx",
+          "project": "component",
+          "caseId": "maps virtual rows and queries while preserving edit and delete handler effects",
+          "scenarios": ["authorized", "redirect", "deep-link", "loading", "error"]
+        }
+      ],
+      "suggestedTestRefs": [
+        "src/features/content/ui/__tests__/BlogsAndStatementsView.contract.component.test.tsx"
+      ],
+      "accountabilityStatus": "accounted"
+    },
+    {
       "key": "src/features/content/ui/BlogsAndStatementsView.tsx#content.blogs-and-statements.filter.select",
       "debtKey": "src/features/content/ui/BlogsAndStatementsView.tsx#FilterButton-0e7fae8f31",
       "file": "src/features/content/ui/BlogsAndStatementsView.tsx",
       "actionId": "content.blogs-and-statements.filter.select",
       "identifierSource": "data-action-id",
       "tag": "FilterButton",
-      "line": 263,
+      "line": 269,
       "column": 12,
       "kind": "interaction",
       "classification": "canonical-action",
@@ -37390,43 +37390,16 @@
     },
     {
       "key": "src/features/content/ui/BlogsAndStatementsView.tsx#content.blogs-and-statements.statement.create",
-      "debtKey": "src/features/content/ui/BlogsAndStatementsView.tsx#/create/statement",
-      "file": "src/features/content/ui/BlogsAndStatementsView.tsx",
-      "actionId": "content.blogs-and-statements.statement.create",
-      "identifierSource": "data-action-id",
-      "tag": "Link",
-      "line": 288,
-      "column": 14,
-      "kind": "navigation",
-      "classification": "canonical-action",
-      "accessibilityIssues": [],
-      "scenarios": ["authorized", "redirect", "deep-link", "loading", "error"],
-      "roles": ["anonymous", "authenticated"],
-      "testRefs": [
-        {
-          "file": "src/features/content/ui/__tests__/BlogsAndStatementsView.contract.component.test.tsx",
-          "project": "component",
-          "caseId": "supports search, filter selection, keyboard focus, and permission-scoped creation deep links",
-          "scenarios": ["authorized", "redirect", "deep-link", "loading", "error"]
-        }
-      ],
-      "suggestedTestRefs": [
-        "src/features/content/ui/__tests__/BlogsAndStatementsView.contract.component.test.tsx"
-      ],
-      "accountabilityStatus": "accounted"
-    },
-    {
-      "key": "src/features/content/ui/BlogsAndStatementsView.tsx#content.blogs-and-statements.statement.create",
-      "debtKey": "src/features/content/ui/BlogsAndStatementsView.tsx#Button-25041c8b80",
+      "debtKey": "src/features/content/ui/BlogsAndStatementsView.tsx#Button-f6040926a0",
       "file": "src/features/content/ui/BlogsAndStatementsView.tsx",
       "actionId": "content.blogs-and-statements.statement.create",
       "identifierSource": "data-action-id",
       "tag": "Button",
-      "line": 293,
-      "column": 16,
+      "line": 294,
+      "column": 14,
       "kind": "interaction",
       "classification": "transparent-wrapper",
-      "aliasOfLegacyFingerprint": "content.blogs-and-statements.statement.create",
+      "aliasOfLegacyFingerprint": "88fa5baa02",
       "accessibilityIssues": [],
       "scenarios": ["idle", "success", "keyboard", "focus"],
       "roles": ["anonymous", "authenticated"],
@@ -37448,15 +37421,42 @@
         "source": {
           "file": "src/features/content/ui/BlogsAndStatementsView.tsx",
           "tag": "Button",
-          "line": 266,
+          "line": 258,
           "identifierSource": "derived"
         },
         "resolution": "alias-of-action",
         "evidence": {
           "scannerClassification": "transparent-wrapper",
-          "aliasFingerprint": "content.blogs-and-statements.statement.create"
+          "aliasFingerprint": "content.blogs-and-statements.blog.create"
         }
       }
+    },
+    {
+      "key": "src/features/content/ui/BlogsAndStatementsView.tsx#content.blogs-and-statements.statement.create",
+      "debtKey": "src/features/content/ui/BlogsAndStatementsView.tsx#/create/statement",
+      "file": "src/features/content/ui/BlogsAndStatementsView.tsx",
+      "actionId": "content.blogs-and-statements.statement.create",
+      "identifierSource": "data-action-id",
+      "tag": "Link",
+      "line": 300,
+      "column": 16,
+      "kind": "navigation",
+      "classification": "canonical-action",
+      "accessibilityIssues": [],
+      "scenarios": ["authorized", "redirect", "deep-link", "loading", "error"],
+      "roles": ["anonymous", "authenticated"],
+      "testRefs": [
+        {
+          "file": "src/features/content/ui/__tests__/BlogsAndStatementsView.contract.component.test.tsx",
+          "project": "component",
+          "caseId": "supports search, filter selection, keyboard focus, and permission-scoped creation deep links",
+          "scenarios": ["authorized", "redirect", "deep-link", "loading", "error"]
+        }
+      ],
+      "suggestedTestRefs": [
+        "src/features/content/ui/__tests__/BlogsAndStatementsView.contract.component.test.tsx"
+      ],
+      "accountabilityStatus": "accounted"
     },
     {
       "key": "src/features/create/hooks/useCreateStudioProjectForm.tsx#create.studio.campaign.edit-count",
