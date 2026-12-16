@@ -199,7 +199,9 @@ export function useEditor(options: UseEditorOptions): EditorState & EditorAction
   });
 
   // State
-  const [title, setTitleState] = useState('');
+  const [titleDraft, setTitleDraft] = useState<{ contextKey: string | null; value: string } | null>(
+    null
+  );
   const [content, setContentState] = useState<Value>(DEFAULT_EDITOR_CONTENT);
   const [discussions, setDiscussionsState] = useState<TDiscussion[]>([]);
   const [mode, setModeState] = useState<EditorMode>('edit');
@@ -321,6 +323,10 @@ export function useEditor(options: UseEditorOptions): EditorState & EditorAction
     if (!entity) return null;
     return `${entity.id}:${entity.metadata?.processBranchId ?? 'main'}`;
   }, [entity]);
+  const title =
+    titleDraft && titleDraft.contextKey === entityContextKey
+      ? titleDraft.value
+      : (entity?.title ?? '');
 
   const effectiveProcessBranchId = useMemo(() => {
     if (entityType !== 'amendment') return null;
@@ -403,7 +409,7 @@ export function useEditor(options: UseEditorOptions): EditorState & EditorAction
         entityId,
         entityType,
       });
-      setTitleState(entity.title || '');
+      setTitleDraft(null);
       setContentState(initialContent);
       latestEditorContent.current = initialContent;
       latestEditorContentSignature.current = getEditorContentSignature(initialContent);
@@ -740,7 +746,8 @@ export function useEditor(options: UseEditorOptions): EditorState & EditorAction
         return;
       }
 
-      setTitleState(newTitle);
+      const draft = { contextKey: entityContextKey, value: newTitle };
+      setTitleDraft(draft);
 
       if (titleSaveTimeoutRef.current) {
         clearTimeout(titleSaveTimeoutRef.current);
@@ -774,6 +781,7 @@ export function useEditor(options: UseEditorOptions): EditorState & EditorAction
           }
           if (result) {
             trackServerFinalization(result, {
+              onSuccess: () => setTitleDraft(current => (current === draft ? null : current)),
               onError: error => {
                 console.error('Title save failed on server:', error);
                 toast.error(translateText('generated.inline.0415_failed_to_save_title_8dd73295'));
@@ -789,7 +797,16 @@ export function useEditor(options: UseEditorOptions): EditorState & EditorAction
         }
       }, 500);
     },
-    [entityType, entityId, contentEntityId, userId, zero, documentData?.amendment_id, readOnly]
+    [
+      entityType,
+      entityId,
+      contentEntityId,
+      userId,
+      zero,
+      documentData?.amendment_id,
+      readOnly,
+      entityContextKey,
+    ]
   );
 
   // Discussions change handler
