@@ -87,8 +87,8 @@ const baseSpeakerListSchema = z.object({
   order_index: z.number().nullable(),
   time: z.number().nullable(),
   completed: z.boolean(),
-  start_time: nullableTimestampSchema,
-  end_time: nullableTimestampSchema,
+  start_time: z.number().nullable(),
+  end_time: z.number().nullable(),
   created_at: timestampSchema,
 });
 

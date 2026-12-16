@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { type CarouselApi } from '@/features/shared/ui/ui/carousel';
 import { useTranslation } from '@/features/shared/hooks/use-translation';
+import { getValidTimestamp } from '@/zero/agendas/agenda-times';
 
 interface Speaker {
   id: string;
@@ -72,7 +73,10 @@ export function useAgendaSpeakerListSectionController({
   const currentSpeakerIndex = sortedSpeakers.findIndex(speaker => !speaker.completed);
   const currentSpeaker = currentSpeakerIndex >= 0 ? sortedSpeakers[currentSpeakerIndex] : null;
   const queueStartTime =
-    agendaStartTime ?? currentSpeaker?.startTime ?? sortedSpeakers[0]?.startTime ?? Date.now();
+    getValidTimestamp(agendaStartTime) ??
+    getValidTimestamp(currentSpeaker?.startTime) ??
+    getValidTimestamp(sortedSpeakers[0]?.startTime) ??
+    Date.now();
 
   useEffect(() => {
     const interval = window.setInterval(() => {
@@ -94,7 +98,7 @@ export function useAgendaSpeakerListSectionController({
       const isCurrent = index === currentSpeakerIndex;
       const isPast = speaker.completed;
       const isCurrentUser = speaker.user?.id === userId && !speaker.completed;
-      const activeStartTime = speaker.startTime ?? estimatedStartTime;
+      const activeStartTime = getValidTimestamp(speaker.startTime) ?? estimatedStartTime;
       const activeEndTime = activeStartTime + durationMinutes * 60 * 1000;
       const msUntilStart = estimatedStartTime - now;
       const msUntilEnd = activeEndTime - now;
