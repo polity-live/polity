@@ -312,7 +312,13 @@ export async function assignGroupRoleHolder(
     end_date: null,
     created_at: now,
   });
-  return { groupId: role.group_id, roleTitle: role.name, replacedHolder: current.length > 0 };
+  return {
+    groupId: role.group_id,
+    roleTitle: role.name,
+    previousHolderIds: [...new Set(current.map(entry => entry.user_id))].filter(
+      userId => userId !== args.user_id
+    ),
+  };
 }
 
 async function assertRolesAssignableToMembers(

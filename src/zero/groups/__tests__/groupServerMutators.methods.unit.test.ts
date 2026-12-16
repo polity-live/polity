@@ -37,6 +37,7 @@ const mocks = vi.hoisted(() => {
   ) as Record<string, { fn: ReturnType<typeof vi.fn> }>;
   return {
     shared,
+    assignRoleHolder: vi.fn(),
     notify: vi.fn(),
     conflict: vi.fn(async () => ({ blocking: false, conflicts: [] })),
     groupMeta: { group_type: 'base' } as Record<string, any> | null,
@@ -60,6 +61,7 @@ const mocks = vi.hoisted(() => {
 });
 
 vi.mock('../../mutators', () => ({ mutators: { groups: mocks.shared } }));
+vi.mock('../shared-mutators', () => ({ assignGroupRoleHolder: mocks.assignRoleHolder }));
 vi.mock('../../server-notify', () => ({ fireNotification: mocks.notify }));
 vi.mock('@/server/group-conflict-validation', () => ({
   assertNoBlockingGroupConflicts: mocks.conflict,
@@ -126,6 +128,7 @@ vi.mock('../../common/server-hashtags', () => ({
 }));
 
 import { groupServerMutators as mutators } from '../server-mutators';
+import { withAfterCommit } from '@/server/after-commit';
 
 function table() {
   return { insert: vi.fn(), update: vi.fn(), delete: vi.fn() };
@@ -596,6 +599,32 @@ describe('group server profile, role, right, and history notifications', () => {
     }
   });
 
+  it('notifies previous and new role holders after the assignment commits', async () => {
+    mocks.assignRoleHolder.mockResolvedValueOnce({
+      groupId: 'group',
+      roleTitle: 'Role',
+      previousHolderIds: ['outgoing'],
+    });
+    await withAfterCommit(async () => {
+      await mutators.assignRoleHolder.fn({
+        tx: createTx(),
+        ctx,
+        args: { id: 'history', role_id: 'role', user_id: 'incoming', reason: 'appointed' },
+      });
+      expect(mocks.notify).not.toHaveBeenCalled();
+    });
+    expect(mocks.notify).toHaveBeenNthCalledWith(
+      1,
+      'notifyRoleVacated',
+      expect.objectContaining({ recipientUserId: 'outgoing' })
+    );
+    expect(mocks.notify).toHaveBeenNthCalledWith(
+      2,
+      'notifyRoleAssigned',
+      expect.objectContaining({ recipientUserId: 'incoming' })
+    );
+  });
+
   it('notifies assigned and vacated role holders only with complete context', async () => {
     const assigned = createTx();
     assigned.run.mockResolvedValueOnce({ id: 'role', group_id: 'group', name: 'Role' });
@@ -615,13 +644,22 @@ describe('group server profile, role, right, and history notifications', () => {
 
     const vacated = createTx();
     vacated.run
-      .mockResolvedValueOnce({ id: 'history', role_id: 'role', end_date: null })
+      .mockResolvedValueOnce({
+        id: 'history',
+        role_id: 'role',
+        user_id: 'outgoing',
+        end_date: null,
+      })
       .mockResolvedValueOnce({ id: 'role', group_id: 'group', name: 'Role' });
     await mutators.updateRoleHolderHistory.fn({
       tx: vacated,
       ctx,
       args: { id: 'history', end_date: 1 } as never,
     });
+    expect(mocks.notify).toHaveBeenCalledWith(
+      'notifyRoleVacated',
+      expect.objectContaining({ recipientUserId: 'outgoing', groupId: 'group', roleTitle: 'Role' })
+    );
 
     const noPosition = createTx();
     noPosition.run

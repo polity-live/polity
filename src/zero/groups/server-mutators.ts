@@ -1412,7 +1412,9 @@ export const groupServerMutators = {
       roleTitle: assignment.roleTitle,
     };
     void afterCommit(`role-holder-assigned:${args.id}`, async () => {
-      if (assignment.replacedHolder) await fireNotification('notifyRoleVacated', context);
+      for (const recipientUserId of assignment.previousHolderIds) {
+        await fireNotification('notifyRoleVacated', { ...context, recipientUserId });
+      }
       await fireNotification('notifyRoleAssigned', { ...context, recipientUserId: args.user_id });
     });
   }),
@@ -1451,6 +1453,7 @@ export const groupServerMutators = {
           const gName = await groupName(tx, pos.group_id);
           fireNotification('notifyRoleVacated', {
             senderId: ctx.userID,
+            recipientUserId: oldHistory.user_id,
             groupId: pos.group_id,
             groupName: gName,
             roleTitle: pos.name,
