@@ -99,7 +99,8 @@ const membership = (extra: any = {}) => ({
   created_at: null,
   ...extra,
 });
-const cell = (column: any, value: any) => column.cell({ row: { original: value } });
+const cell = (column: any, value: any) =>
+  column.cell({ row: { original: value }, column: { columnDef: column } });
 
 describe('membership table branch cells', () => {
   it('covers active-member sorting, provenance, delegation, roles, dates, actions, and virtual data', () => {

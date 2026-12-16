@@ -1,6 +1,7 @@
 /* @vitest-environment jsdom */
 
-import { cleanup, fireEvent, render } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { MemberRightsDialog } from '../MemberRightsDialog';
@@ -19,6 +20,41 @@ vi.mock('@/features/shared/hooks/use-translation', () => ({
 afterEach(cleanup);
 
 describe('MemberRightsDialog actions', () => {
+  it('returns keyboard focus to the opener when the controlled dialog closes', async () => {
+    function MembershipActions() {
+      const [open, setOpen] = useState(false);
+      return (
+        <>
+          <button type="button" onClick={() => setOpen(true)}>
+            View access rights
+          </button>
+          <MemberRightsDialog
+            isOpen={open}
+            onOpenChange={setOpen}
+            membership={{
+              id: 'membership-1',
+              user: { id: 'user-1', first_name: 'Ada', last_name: 'Lovelace' },
+              roles: [],
+            }}
+            onNavigateToUser={() => undefined}
+          />
+        </>
+      );
+    }
+
+    render(<MembershipActions />);
+    const opener = screen.getByRole('button', { name: 'View access rights' });
+    opener.focus();
+    fireEvent.click(opener);
+    await screen.findByRole('dialog');
+    const close = document.querySelector<HTMLElement>(
+      '[data-action-id="groups.member-rights.close.dialog"]'
+    )!;
+    close.focus();
+    fireEvent.click(close);
+    await waitFor(() => expect(document.activeElement).toBe(opener));
+  });
+
   it('opens the profile and closes through stable dialog actions', () => {
     const onNavigateToUser = vi.fn();
     const onOpenChange = vi.fn();

@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowUpDown, Eye } from 'lucide-react';
 import { TableActionIconButton, type ColumnDef } from '@/features/shared/ui/data-table';
+import { actionsColumn } from '@/features/shared/ui/data-table/actionsColumn';
 import { StatusBadge as SharedStatusBadge } from '@/features/shared/ui/status';
 import { UserTableCell } from '@/features/shared/ui/data-table';
 import { getRightLabel } from '@/features/shared/ui/status';
@@ -130,32 +131,26 @@ export function MembershipRightsAlignmentPanel<TMembership extends Participation
       },
       cell: ({ row }) => <RoleList membership={row.original.membership} />,
     },
-    {
-      id: 'actions',
-      header: t('features.groups.memberships.rightsAlignment.columns.actions'),
-      meta: {
-        pinToEnd: true,
-        headerClassName: 'text-right',
-        cellClassName: 'text-right',
-      },
-      cell: ({ row }) => (
+    actionsColumn<MembershipRightsAlignmentRow<TMembership>>(
+      t('features.groups.memberships.rightsAlignment.columns.actions'),
+      row => (
         <div className="flex justify-end gap-2">
           <TableActionIconButton
             data-action-id="groups.members.rights-alignment.view-rights"
             label={t('features.groups.memberships.rightsAlignment.actions.rights')}
             icon={<Eye className="h-4 w-4" />}
-            onClick={() => onOpenRightsDialog(row.original.membership)}
+            onClick={() => onOpenRightsDialog(row.membership)}
           />
           <TableActionIconButton
             data-action-id="groups.members.rights-alignment.change-role"
             label={t('features.groups.memberships.rightsAlignment.actions.manageRoles')}
             icon={<ArrowUpDown className="h-4 w-4" />}
             variant="outline"
-            onClick={() => onOpenChangeRoleDialog(row.original.membership)}
+            onClick={() => onOpenChangeRoleDialog(row.membership)}
           />
         </div>
-      ),
-    },
+      )
+    ),
   ];
   return (
     <MembershipRightsAlignmentPanelView

@@ -1,4 +1,5 @@
 import { TableText } from '@/features/shared/ui/data-table/TableText';
+import { actionsColumn } from '@/features/shared/ui/data-table/actionsColumn';
 /**
  * Active Members Table Component
  *
@@ -221,51 +222,41 @@ export function ActiveMembersTable<TMembership extends ParticipationLike>({
         return <span className="text-muted-foreground">{createdAt}</span>;
       },
     },
-    {
-      id: 'actions',
-      header: actionsColumnLabel,
-      meta: {
-        pinToEnd: true,
-        headerClassName: 'text-right',
-        cellClassName: 'text-right',
-      },
-      cell: ({ row }) => {
-        const membership = row.original;
-        const userId = membership.user?.id || null;
-        const effectiveReadOnly = Boolean(
-          (membership as TMembership & { effectiveReadOnly?: boolean }).effectiveReadOnly
-        );
+    actionsColumn<TMembership>(actionsColumnLabel, membership => {
+      const userId = membership.user?.id || null;
+      const effectiveReadOnly = Boolean(
+        (membership as TMembership & { effectiveReadOnly?: boolean }).effectiveReadOnly
+      );
 
-        return (
-          <div className="flex justify-end gap-2">
+      return (
+        <div className="flex justify-end gap-2">
+          <TableActionIconButton
+            data-action-id="groups.members.active.view-rights"
+            label={rightsLabel}
+            icon={<Eye className="h-4 w-4" />}
+            onClick={() => onOpenRightsDialog(membership)}
+          />
+          {!effectiveReadOnly ? (
             <TableActionIconButton
-              data-action-id="groups.members.active.view-rights"
-              label={rightsLabel}
-              icon={<Eye className="h-4 w-4" />}
-              onClick={() => onOpenRightsDialog(membership)}
+              data-action-id="groups.members.active.change-role"
+              label={resolvedManageRolesLabel}
+              icon={<ArrowUpDown className="h-4 w-4" />}
+              variant="outline"
+              onClick={() => onOpenChangeRoleDialog(membership)}
             />
-            {!effectiveReadOnly ? (
-              <TableActionIconButton
-                data-action-id="groups.members.active.change-role"
-                label={resolvedManageRolesLabel}
-                icon={<ArrowUpDown className="h-4 w-4" />}
-                variant="outline"
-                onClick={() => onOpenChangeRoleDialog(membership)}
-              />
-            ) : null}
-            {membership.source !== 'derived' && !effectiveReadOnly && userId ? (
-              <TableActionIconButton
-                data-action-id="groups.members.active.remove"
-                label={resolvedRemoveLabel}
-                icon={<Trash2 className="h-4 w-4" />}
-                destructive
-                onClick={() => onRemove(membership.id, userId)}
-              />
-            ) : null}
-          </div>
-        );
-      },
-    },
+          ) : null}
+          {membership.source !== 'derived' && !effectiveReadOnly && userId ? (
+            <TableActionIconButton
+              data-action-id="groups.members.active.remove"
+              label={resolvedRemoveLabel}
+              icon={<Trash2 className="h-4 w-4" />}
+              destructive
+              onClick={() => onRemove(membership.id, userId)}
+            />
+          ) : null}
+        </div>
+      );
+    }),
   ];
 
   return (

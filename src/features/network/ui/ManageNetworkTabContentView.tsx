@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { RoleTag } from '@/features/groups/ui/RoleTag';
 import { Button } from '@/features/shared/ui/ui/button';
 import { ManagementSection, ManagementToolbar } from '@/features/shared/ui/form';
@@ -11,6 +11,7 @@ import {
 } from '@/features/shared/ui/action-submission';
 import { EntitySearchBar, type FilterOption } from '@/features/shared/ui/typeahead';
 import { DataTable, VirtualDataTable, type ColumnDef } from '@/features/shared/ui/data-table';
+import { actionsColumn } from '@/features/shared/ui/data-table/actionsColumn';
 import { PolityZeroListView } from '@/features/shared/virtualization';
 import { Skeleton } from '@/features/shared/ui/ui/skeleton';
 import { queries } from '@/zero/queries';
@@ -52,32 +53,6 @@ import type {
 } from '../types/network.types';
 import { getCurrentGroupRelationshipDisplay } from '../logic/groupRelationshipDisplay';
 import type { SiblingMembershipMode } from '../logic/groupRelationshipSentence';
-
-function RelationshipActionsCell<T extends object>({
-  row,
-  column,
-}: {
-  row: { original: T };
-  column: { columnDef: { meta?: unknown } };
-}) {
-  const { renderActions } = column.columnDef.meta as { renderActions: (value: T) => ReactNode };
-  return renderActions(row.original);
-}
-
-function relationshipActionsColumn<T extends object>(
-  header: string,
-  renderActions: (value: T) => ReactNode
-): ColumnDef<T> {
-  // TanStack renders cell functions as components. Keep the action cell mounted
-  // while live data and the event handlers in its column metadata change.
-  const meta = {
-    pinToEnd: true,
-    headerClassName: 'text-right',
-    cellClassName: 'text-right',
-    renderActions,
-  };
-  return { id: 'actions', header, meta, cell: RelationshipActionsCell<T> };
-}
 
 export interface ManageNetworkTabProps {
   canManageRelationships: boolean;
@@ -679,7 +654,7 @@ export function ManageNetworkTabContentView({
       },
     },
     ...(canManageRelationships
-      ? [relationshipActionsColumn(t('common.actions.actions'), renderIncomingRequestActions)]
+      ? [actionsColumn(t('common.actions.actions'), renderIncomingRequestActions)]
       : []),
   ];
 
@@ -700,7 +675,7 @@ export function ManageNetworkTabContentView({
       cell: ({ row }) => renderRequestDateCell(row.original),
     },
     ...(canManageRelationships
-      ? [relationshipActionsColumn(t('common.actions.actions'), renderOutgoingRequestActions)]
+      ? [actionsColumn(t('common.actions.actions'), renderOutgoingRequestActions)]
       : []),
   ];
 
@@ -762,56 +737,53 @@ export function ManageNetworkTabContentView({
     },
     ...(canManageRelationships
       ? [
-          relationshipActionsColumn<GroupedRelationshipSummary>(
-            t('common.actions.actions'),
-            relationship => (
-              <div className="flex items-center justify-end gap-1">
-                <LinkGroupDialog
-                  currentGroupId={groupId}
-                  currentGroupName={groupName}
-                  initialTargetGroupId={relationship.group.id}
-                  initialRelationshipType={relationship.type}
-                  initialRights={relationship.rights}
-                  trigger={
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-8 w-8"
-                      data-action-id="network.relationship.active.edit"
-                    >
-                      <Pencil className="h-4 w-4" />
-                      <span className="sr-only">
-                        {translateText('generated.inline.0801_edit_relationship_e03de7d7')}
-                      </span>
-                    </Button>
-                  }
-                  allRelationships={allRelationships}
-                />
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-8 w-8"
-                  data-action-id="network.relationship.active.delete.open"
-                  data-network-delete-target={relationship.group.id}
-                  onClick={() =>
-                    setDeleteDialog({
-                      title: t('common.network.deleteAllRelationships'),
-                      description: t('common.network.deleteRelationshipDescription', {
-                        groupName: relationship.group.name,
-                      }),
-                      target: { type: 'active', groupId: relationship.group.id },
-                      triggerKey: relationship.group.id,
-                    })
-                  }
-                >
-                  <Trash2 className="h-4 w-4" />
-                  <span className="sr-only">
-                    {translateText('generated.inline.0802_delete_relationship_98af16bc')}
-                  </span>
-                </Button>
-              </div>
-            )
-          ),
+          actionsColumn<GroupedRelationshipSummary>(t('common.actions.actions'), relationship => (
+            <div className="flex items-center justify-end gap-1">
+              <LinkGroupDialog
+                currentGroupId={groupId}
+                currentGroupName={groupName}
+                initialTargetGroupId={relationship.group.id}
+                initialRelationshipType={relationship.type}
+                initialRights={relationship.rights}
+                trigger={
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8"
+                    data-action-id="network.relationship.active.edit"
+                  >
+                    <Pencil className="h-4 w-4" />
+                    <span className="sr-only">
+                      {translateText('generated.inline.0801_edit_relationship_e03de7d7')}
+                    </span>
+                  </Button>
+                }
+                allRelationships={allRelationships}
+              />
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8"
+                data-action-id="network.relationship.active.delete.open"
+                data-network-delete-target={relationship.group.id}
+                onClick={() =>
+                  setDeleteDialog({
+                    title: t('common.network.deleteAllRelationships'),
+                    description: t('common.network.deleteRelationshipDescription', {
+                      groupName: relationship.group.name,
+                    }),
+                    target: { type: 'active', groupId: relationship.group.id },
+                    triggerKey: relationship.group.id,
+                  })
+                }
+              >
+                <Trash2 className="h-4 w-4" />
+                <span className="sr-only">
+                  {translateText('generated.inline.0802_delete_relationship_98af16bc')}
+                </span>
+              </Button>
+            </div>
+          )),
         ]
       : []),
   ];
