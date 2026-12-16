@@ -26,6 +26,7 @@ CREATE TABLE public.search_document (
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
     engagement_score integer DEFAULT 0 NOT NULL,
     trending_score double precision DEFAULT 0 NOT NULL,
+    comment_count integer DEFAULT 0 NOT NULL,
     tutorial_run_id uuid,
     CONSTRAINT search_document_pkey PRIMARY KEY (id)
 );
@@ -53,6 +54,31 @@ ALTER TABLE public.search_document ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.search_document_acl ENABLE ROW LEVEL SECURITY;
 
 ALTER TABLE public.search_document_topic ENABLE ROW LEVEL SECURITY;
+
+CREATE FUNCTION public.search_document_comment_count(payload jsonb) RETURNS integer
+    LANGUAGE sql IMMUTABLE
+    SET search_path TO ''
+    AS $$
+  SELECT CASE
+    WHEN jsonb_typeof(payload #> '{stats,comments}') = 'number' THEN
+      least(2147483647, greatest(0, trunc((payload #>> '{stats,comments}')::numeric)))::integer
+    ELSE 0
+  END;
+$$;
+
+CREATE FUNCTION public.sync_search_document_comment_count() RETURNS trigger
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+BEGIN
+  NEW.comment_count := public.search_document_comment_count(NEW.card_payload);
+  RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER sync_search_document_comment_count
+  BEFORE INSERT OR UPDATE OF card_payload ON public.search_document
+  FOR EACH ROW EXECUTE FUNCTION public.sync_search_document_comment_count();
 
 CREATE FUNCTION public.amendment_supporting_group_count(target_amendment_id uuid) RETURNS integer
     LANGUAGE sql STABLE SECURITY DEFINER

@@ -154,11 +154,12 @@ describe('shared query branch contracts', () => {
       sort: 'trending',
       start: { created_at: 9, id: 'start', trending_score: 3 },
     });
-    invoke('searchDocumentPage', {
+    const discussed = invoke('searchDocumentPage', {
       ...defaults,
       engagement: 'discussed',
       query: 'discussion',
     });
+    expect(discussed.calls).toContainEqual(['where', 'comment_count', '>=', 1]);
 
     expect(mocks.queries.some(query => query.calls.some(call => call[0] === 'start'))).toBe(true);
     expect(mocks.queries.some(query => query.calls.some(call => call[0] === 'whereExists'))).toBe(

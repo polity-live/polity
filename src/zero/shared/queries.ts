@@ -93,7 +93,7 @@ function applySearchText(q: any, query: string) {
 function applyEngagementFilter(q: any, engagement: SearchEngagementFilter) {
   if (engagement === 'popular') return q.where('engagement_score', '>=', 5);
   if (engagement === 'rising') return q.where('trending_score', '>=', 1);
-  if (engagement === 'discussed') return q.where('engagement_score', '>=', 1);
+  if (engagement === 'discussed') return q.where('comment_count', '>=', 1);
   return q;
 }
 

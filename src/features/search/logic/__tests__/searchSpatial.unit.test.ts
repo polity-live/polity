@@ -83,6 +83,7 @@ describe('searchSpatial', () => {
       updated_at: Date.now(),
       engagement_score: 0,
       trending_score: 0,
+      comment_count: 0,
       topics: [],
       group: null,
     } as SearchDocument;

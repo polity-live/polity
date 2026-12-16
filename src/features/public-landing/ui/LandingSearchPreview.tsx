@@ -77,6 +77,7 @@ export function LandingSearchPreview() {
         updated_at: Date.now() - index * 1000 * 60 * 15,
         engagement_score: 32 - index,
         trending_score: 18 - index,
+        comment_count: 0,
         tutorial_run_id: null,
         topics: [{ topic: 'climate' }, { topic: index === 0 ? 'amendments' : 'events' }],
         group: {
