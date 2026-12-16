@@ -130,6 +130,8 @@ describe('shared query branch contracts', () => {
     };
 
     invoke('searchDocumentPage', defaults);
+    const emptySelection = invoke('searchDocumentPage', { ...defaults, types: null });
+    expect(emptySelection.calls).toContainEqual(['where', 'entity_type', 'IN', []]);
     invoke('searchDocumentPage', {
       ...defaults,
       bounds: { east: 13, north: 53, south: 52, west: 12 },

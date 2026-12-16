@@ -146,7 +146,12 @@ export function useSearchPage() {
   const searchContext = useMemo<SearchListContext>(
     () => ({
       query: searchQuery,
-      types: contentTypes.length === ALL_CONTENT_TYPES.length ? [] : contentTypes,
+      types:
+        contentTypes.length === ALL_CONTENT_TYPES.length
+          ? []
+          : contentTypes.length
+            ? contentTypes
+            : null,
       topics,
       createdAfter: createdAfterForRange(dateRange),
       engagement,

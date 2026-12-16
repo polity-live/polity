@@ -144,6 +144,20 @@ describe('useSearchURL branch matrix', () => {
     expect(destination).toContain('view=spatial');
   });
 
+  it('round-trips an explicit empty type selection separately from the default', () => {
+    searchParams = { q: 'assembly', types: 'group' };
+    const { result, rerender } = renderHook(() => useSearchURL());
+
+    act(() => result.current.setContentTypes([]));
+    act(() => vi.advanceTimersByTime(250));
+    expect(navigateMock.mock.lastCall?.[0].to).toBe('/search?q=assembly&types=none');
+
+    searchParams = { q: 'assembly', types: 'none' };
+    rerender();
+    expect(result.current.contentTypes).toEqual([]);
+    expect(result.current.searchQuery).toBe('assembly');
+  });
+
   it('cancels a pending URL update when unmounted', () => {
     const { unmount } = renderHook(() => useSearchURL());
     unmount();

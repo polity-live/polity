@@ -6,7 +6,7 @@ import type { SearchListContext } from '../types/search-document.types';
 export function useStableSearchListContext(context: SearchListContext): SearchListContext {
   const normalized: SearchListContext = {
     query: context.query,
-    types: [...context.types].sort(),
+    types: context.types ? [...context.types].sort() : null,
     topics: [...context.topics].sort(),
     createdAfter: context.createdAfter,
     engagement: context.engagement,

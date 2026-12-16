@@ -63,7 +63,7 @@ const searchBoundsSchema = z
 
 const searchDocumentPageArgsSchema = z.object({
   query: z.string().default(''),
-  types: z.array(z.string()).default([]),
+  types: z.array(z.string()).nullable().default([]),
   topics: z.array(z.string()).default([]),
   createdAfter: z.number().nullable().default(null),
   engagement: searchEngagementSchema.default('all'),
@@ -167,8 +167,10 @@ export const searchQueries = {
       q = applySpatialBounds(q, bounds);
       if (ownerUserId) q = q.where('owner_user_id', ownerUserId);
 
-      const normalizedTypes = types.map(type => type.trim()).filter(Boolean);
-      if (normalizedTypes.length > 0) {
+      const normalizedTypes = types?.map(type => type.trim()).filter(Boolean);
+      if (types === null) {
+        q = whereAnyOf(q, 'entity_type', []);
+      } else if (normalizedTypes?.length) {
         q = whereAnyOf(q, 'entity_type', normalizedTypes);
       }
 

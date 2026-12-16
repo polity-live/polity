@@ -5,7 +5,7 @@ import type {
 } from '@/features/timeline/hooks/useTimelineFilters';
 import { ALL_CONTENT_TYPES } from '@/features/timeline/hooks/useTimelineFilters';
 import type { ContentType } from '@/features/timeline/constants/content-type-config';
-import { searchDocumentPageArgs } from '../shared/search-query-helpers';
+import { NO_SEARCH_CONTENT_TYPES, searchDocumentPageArgs } from '../shared/search-query-helpers';
 
 export interface SearchRoutePreloadParams {
   q?: string;
@@ -65,7 +65,8 @@ function createdAfterForRange(range?: DateRangeFilter): number | null {
   return null;
 }
 
-function parseContentTypes(typesParam?: string): ContentType[] {
+function parseContentTypes(typesParam?: string): ContentType[] | null {
+  if (typesParam === NO_SEARCH_CONTENT_TYPES) return null;
   if (!typesParam) return [];
 
   const parsed = typesParam
