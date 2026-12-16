@@ -485,6 +485,30 @@ describe('useCreateAgendaItemForm', () => {
     expect(hoistedMocks.trackCreateFinalizationMock).toHaveBeenCalledTimes(2);
   });
 
+  it('clears or replaces a preselected event without restoring the route default', async () => {
+    searchParams = { eventId: 'event-member', type: 'discussion' };
+    const { result } = renderHook(() => useCreateAgendaItemForm());
+    const eventField = () => findAnyField(result.current, 'event', 'typeahead').props as any;
+
+    act(() => {
+      findAnyField(result.current, 'title', 'text').onValueChange('Discussion');
+      eventField().onChange(null);
+    });
+    expect(eventField().value).toBeUndefined();
+    expect(result.current.steps[0].getInvalidReason?.()).toBe(
+      'pages.create.agendaItem.validation.eventRequired'
+    );
+    await act(async () => {
+      await result.current.onSubmit?.();
+    });
+    expect(mutateMock).not.toHaveBeenCalled();
+
+    act(() => {
+      eventField().onChange({ id: 'event-participant' });
+    });
+    expect(eventField().value).toBe('event-participant');
+  });
+
   it('submits a non-votable discussion with empty optional values', async () => {
     searchParams = { eventId: 'event-member', type: 'discussion' };
     eventAgendaItems = [{ order_index: null }, { order_index: 4 }];
@@ -492,7 +516,6 @@ describe('useCreateAgendaItemForm', () => {
 
     act(() => {
       findAnyField(result.current, 'title', 'text').onValueChange('Discussion');
-      (findAnyField(result.current, 'event', 'typeahead').props as any).onChange(null);
     });
 
     await act(async () => {
