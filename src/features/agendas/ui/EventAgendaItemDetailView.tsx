@@ -992,11 +992,7 @@ export function EventAgendaItemDetailView({
         agendaItemDuration={agendaItem.duration ?? null}
         election={displayedElection ?? undefined}
         vote={vote ?? undefined}
-        choices={choices.map((c: any) => ({
-          id: c.id,
-          label: c.label,
-          order_index: c.order_index,
-        }))}
+        choices={choices}
       />
 
       <AgendaActiveItemHeader

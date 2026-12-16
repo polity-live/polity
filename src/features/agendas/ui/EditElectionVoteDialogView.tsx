@@ -1,5 +1,6 @@
 'use client';
 
+import { useRef } from 'react';
 import {
   FormControlInput,
   FormControlTextarea,
@@ -34,7 +35,7 @@ export interface EditElectionVoteDialogViewProps {
   agendaItemDuration: any;
   election: any;
   vote: any;
-  choices: any[];
+  choices: readonly unknown[];
   t: any;
   agendaActions: any;
   electionActions: any;
@@ -103,6 +104,7 @@ export function EditElectionVoteDialogView({
   handleRemoveChoice,
   handleSave,
 }: EditElectionVoteDialogViewProps) {
+  const opener = useRef<HTMLElement | null>(null);
   const showsBallotSettings = isElection || isVote;
   const titleKey = isElection
     ? 'features.events.agenda.editElectionSettings'
@@ -115,6 +117,18 @@ export function EditElectionVoteDialogView({
       <AgendaDialogContent
         size="standard"
         className="max-h-[calc(100dvh-2rem)] grid-rows-[auto_minmax(0,1fr)_auto]"
+        onOpenAutoFocus={() => {
+          const active = document.activeElement;
+          opener.current =
+            active instanceof HTMLElement && active !== document.body ? active : null;
+        }}
+        onCloseAutoFocus={event => {
+          const target = opener.current;
+          opener.current = null;
+          if (!target?.isConnected) return;
+          event.preventDefault();
+          target.focus();
+        }}
       >
         <DialogHeader separator>
           <DialogTitle>{t(titleKey)}</DialogTitle>

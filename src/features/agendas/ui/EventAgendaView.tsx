@@ -271,6 +271,8 @@ export interface EventAgendaViewProps {
   formatTime: any;
 }
 
+const EMPTY_VOTE_CHOICES = [] as const;
+
 export function EventAgendaView({
   virtualizeChangeRequests = false,
   eventId,
@@ -1768,11 +1770,7 @@ export function EventAgendaView({
               agendaItemDuration={streamAgendaItem.duration ?? null}
               election={displayedStreamElection ?? undefined}
               vote={streamVote ?? undefined}
-              choices={(streamVote?.choices ?? []).map((choice: any) => ({
-                id: choice.id,
-                label: choice.label,
-                order_index: choice.order_index,
-              }))}
+              choices={streamVote?.choices ?? EMPTY_VOTE_CHOICES}
             />
           </DeferredAgendaDialog>
         ) : null}

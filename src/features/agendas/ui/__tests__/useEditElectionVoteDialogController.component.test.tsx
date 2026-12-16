@@ -187,6 +187,39 @@ describe('useEditElectionVoteDialogController', () => {
     );
   });
 
+  it('keeps unsaved title and majority changes when live data rerenders the editor', async () => {
+    const vote = { id: 'vote-1', majority_type: 'absolute' };
+    const choice = { id: 'choice-1', label: 'Yes', order_index: 0 };
+    const onOpenChange = vi.fn();
+    const { result, rerender } = renderHook(
+      ({ open, choices, ballot }) =>
+        useEditElectionVoteDialogController({
+          open,
+          onOpenChange,
+          agendaItemId: 'agenda-1',
+          agendaItemTitle: 'Original agenda title',
+          agendaItemType: 'vote',
+          vote: ballot,
+          choices,
+        }),
+      { initialProps: { open: true, choices: [choice], ballot: vote } }
+    );
+
+    act(() => {
+      result.current.setTitle('Revised agenda title');
+      result.current.setMajorityType('relative');
+    });
+    rerender({ open: true, choices: [{ ...choice }], ballot: { ...vote } });
+    await act(() => result.current.handleSave());
+
+    expect(agendaActions.updateAgendaItem).toHaveBeenCalledWith(
+      expect.objectContaining({ title: 'Revised agenda title' })
+    );
+    expect(voteActions.updateVote).toHaveBeenCalledWith(
+      expect.objectContaining({ majority_type: 'relative' })
+    );
+  });
+
   it('saves an election and its agenda item with normalized values', async () => {
     const onOpenChange = vi.fn();
     const election = { id: 'election-1' };

@@ -55,7 +55,7 @@ interface EditElectionVoteDialogProps {
   /** Set for vote agenda items */
   vote?: VoteSettings | null;
   /** Current choices (for votes only) */
-  choices?: VoteChoice[];
+  choices?: readonly VoteChoice[];
 }
 export function useEditElectionVoteDialogController({
   open,
@@ -83,74 +83,68 @@ export function useEditElectionVoteDialogController({
   const isElection = Boolean(election);
   const isVote = !isElection && Boolean(vote);
   const entity = election || vote;
+  const entityId = entity?.id;
+  const initialMajorityType = entity?.majority_type || 'relative';
   const initialClosingType = entity?.closing_type || 'moderator';
   const initialClosingDuration = entity?.closing_duration_seconds
     ? Math.round(entity.closing_duration_seconds / 60)
     : 5;
+  const initialVisibility = (entity?.visibility as Visibility) ?? 'public';
+  const initialBallotVisibility = isElection
+    ? resolveElectionBallotVisibility(entity?.ballot_visibility)
+    : resolveVoteBallotVisibility(entity?.ballot_visibility);
+  const initialMaxVotes = election?.max_votes ?? 1;
+  const initialTitle = agendaItemTitle ?? '';
+  const initialDescription = agendaItemDescription ?? '';
+  const initialDuration =
+    typeof agendaItemDuration === 'number' && agendaItemDuration > 0 ? agendaItemDuration : 30;
 
-  // Local form state
-  const [majorityType, setMajorityType] = useState(entity?.majority_type || 'relative');
+  const [majorityType, setMajorityType] = useState(initialMajorityType);
   const [closingType, setClosingType] = useState(initialClosingType);
   const [closingDuration, setClosingDuration] = useState(initialClosingDuration);
-  const [visibility, setVisibility] = useState<Visibility>(
-    (entity?.visibility as Visibility) ?? 'public'
-  );
-  const [ballotVisibility, setBallotVisibility] = useState<BallotVisibility>(
-    isElection
-      ? resolveElectionBallotVisibility(entity?.ballot_visibility)
-      : resolveVoteBallotVisibility(entity?.ballot_visibility)
-  );
-  const [maxVotes, setMaxVotes] = useState(election?.max_votes ?? 1);
-  const [title, setTitle] = useState(agendaItemTitle ?? '');
-  const [description, setDescription] = useState(agendaItemDescription ?? '');
-  const [duration, setDuration] = useState(
-    typeof agendaItemDuration === 'number' && agendaItemDuration > 0 ? agendaItemDuration : 30
-  );
-  const [localChoices, setLocalChoices] = useState<VoteChoice[]>(choices);
+  const [visibility, setVisibility] = useState<Visibility>(initialVisibility);
+  const [ballotVisibility, setBallotVisibility] =
+    useState<BallotVisibility>(initialBallotVisibility);
+  const [maxVotes, setMaxVotes] = useState(initialMaxVotes);
+  const [title, setTitle] = useState(initialTitle);
+  const [description, setDescription] = useState(initialDescription);
+  const [duration, setDuration] = useState(initialDuration);
+  const [localChoices, setLocalChoices] = useState(() => [...choices]);
   const [newChoiceLabel, setNewChoiceLabel] = useState('');
   const [saving, setSaving] = useState(false);
 
-  // Sync state when dialog opens or entity changes
+  // Live query rows can change identity while the settings they carry stay the same.
   useEffect(() => {
-    if (!open) {
-      return;
-    }
-
-    if (entity) {
-      setMajorityType(entity.majority_type || 'relative');
-      setClosingType(initialClosingType);
-      setClosingDuration(initialClosingDuration);
-      setVisibility((entity.visibility as Visibility) ?? 'public');
-      setBallotVisibility(
-        isElection
-          ? resolveElectionBallotVisibility(entity.ballot_visibility)
-          : resolveVoteBallotVisibility(entity.ballot_visibility)
-      );
-    }
-
-    if (isElection && election) {
-      setMaxVotes(election.max_votes ?? 1);
-    }
-
-    setTitle(agendaItemTitle ?? '');
-    setDescription(agendaItemDescription ?? '');
-    setDuration(
-      typeof agendaItemDuration === 'number' && agendaItemDuration > 0 ? agendaItemDuration : 30
-    );
-    setLocalChoices(choices);
-    setNewChoiceLabel('');
+    if (!open) return;
+    setMajorityType(initialMajorityType);
+    setClosingType(initialClosingType);
+    setClosingDuration(initialClosingDuration);
+    setVisibility(initialVisibility);
+    setBallotVisibility(initialBallotVisibility);
+    setMaxVotes(initialMaxVotes);
+    setTitle(initialTitle);
+    setDescription(initialDescription);
+    setDuration(initialDuration);
   }, [
     open,
-    entity,
+    agendaItemId,
+    entityId,
+    initialMajorityType,
     initialClosingType,
     initialClosingDuration,
-    isElection,
-    election,
-    agendaItemTitle,
-    agendaItemDescription,
-    agendaItemDuration,
-    choices,
+    initialVisibility,
+    initialBallotVisibility,
+    initialMaxVotes,
+    initialTitle,
+    initialDescription,
+    initialDuration,
   ]);
+
+  useEffect(() => {
+    if (!open) return;
+    setLocalChoices([...choices]);
+    setNewChoiceLabel('');
+  }, [open, agendaItemId, entityId, choices]);
 
   const handleAddChoice = () => {
     const label = newChoiceLabel.trim();
