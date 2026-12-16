@@ -519,6 +519,8 @@ export const plateJsTranslations = {
     uploadCsv: 'CSV hochladen',
     row: 'Zeile',
     column: 'Spalte',
+    columnName: 'Name der Spalte {{number}}',
+    cellValue: '{{column}}, Zeile {{number}}',
     removeColumn: 'Spalte entfernen',
     removeRow: 'Zeile entfernen',
     category: 'Kategorie / X',
