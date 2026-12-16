@@ -168,6 +168,10 @@ export function useOnboarding(): UseOnboardingReturn {
   const [data, setData] = useState<OnboardingData>(initialOnboardingData);
 
   useEffect(() => {
+    getOnboardingStorage()?.setItem(ONBOARDING_MARKER_KEY, 'true');
+  }, []);
+
+  useEffect(() => {
     persistOnboardingProgress(getOnboardingStorage(), step, data);
   }, [data, step]);
 
