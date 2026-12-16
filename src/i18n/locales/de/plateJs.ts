@@ -11,6 +11,7 @@ export const plateJsTranslations = {
     alignLeft: 'Links',
     alignCenter: 'Zentriert',
     alignRight: 'Rechts',
+    alignJustify: 'Blocksatz',
     askAI: 'KI fragen',
     delete: 'Löschen',
     duplicate: 'Duplizieren',

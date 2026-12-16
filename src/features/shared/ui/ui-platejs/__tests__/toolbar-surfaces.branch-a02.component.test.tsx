@@ -102,7 +102,11 @@ vi.mock('@/features/shared/ui/ui/dropdown-menu.tsx', () => ({
       {children}
     </div>
   ),
-  DropdownMenuRadioItem: ({ children, value }: any) => <div data-value={value}>{children}</div>,
+  DropdownMenuRadioItem: ({ children, value, 'aria-label': label, textValue }: any) => (
+    <div role="menuitemradio" aria-label={label} data-value={value} data-text-value={textValue}>
+      {children}
+    </div>
+  ),
 }));
 vi.mock('../FixedToolbarView', () => ({
   FixedToolbarView: ({ className }: { className: string }) => (
@@ -147,7 +151,13 @@ describe('toolbar surfaces branch campaign A02', () => {
     fireEvent.click(screen.getByText('change-align'));
     expect(onOpenChange).toHaveBeenCalledWith(true);
     expect(onValueChange).toHaveBeenCalledWith('right');
-    expect(view.container.querySelectorAll('[data-value]')).toHaveLength(4);
+    expect(screen.getAllByRole('menuitemradio')).toHaveLength(4);
+    for (const alignment of ['Left', 'Center', 'Right', 'Justify']) {
+      const optionLabel = `plateJs.blockContextMenu.align${alignment}`;
+      expect(screen.getByRole('menuitemradio', { name: optionLabel }).dataset.textValue).toBe(
+        optionLabel
+      );
+    }
     view.rerender(
       <AlignToolbarButtonView
         dropdownProps={{}}

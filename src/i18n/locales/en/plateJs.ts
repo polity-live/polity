@@ -642,5 +642,6 @@ export const plateJsTranslations = {
     alignLeft: 'Left',
     alignCenter: 'Center',
     alignRight: 'Right',
+    alignJustify: 'Justify',
   },
 } as const;

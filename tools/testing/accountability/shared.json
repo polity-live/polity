@@ -3952,9 +3952,6 @@
     "src/features/shared/ui/ui-platejs/AIToolbarButtonView.tsx#ToolbarButton-32eb1a78bf": {
       "actionId": "shared.aitoolbar-button-view.activate.handle-click"
     },
-    "src/features/shared/ui/ui-platejs/AlignToolbarButtonView.tsx#DropdownMenuRadioItem-88e432462c": {
-      "actionId": "shared.align-toolbar-button-view.activate.dropdown-menu-radio-item"
-    },
     "src/features/shared/ui/ui-platejs/AlignToolbarButtonView.tsx#ToolbarButton-3e86ed97bb": {
       "actionId": "shared.align-toolbar-button-view.activate.toolbar-button"
     },
