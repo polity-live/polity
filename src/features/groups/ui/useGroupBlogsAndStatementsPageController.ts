@@ -11,7 +11,7 @@ export function useGroupBlogsAndStatementsPageController({
   groupId,
 }: GroupBlogsAndStatementsPageProps) {
   const { t } = useTranslation();
-  const { blogs, statements, filter, setFilter, searchQuery, setSearchQuery } =
+  const { blogs, statements, isLoading, filter, setFilter, searchQuery, setSearchQuery } =
     useGroupBlogsAndStatementsPage({ groupId });
 
   const { canCreate, canManage } = usePermissions({ groupId });
@@ -38,6 +38,7 @@ export function useGroupBlogsAndStatementsPageController({
     t,
     blogs,
     statements,
+    isLoading,
     filter,
     setFilter,
     searchQuery,

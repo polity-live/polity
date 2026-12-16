@@ -4,6 +4,7 @@ export interface GroupBlogsAndStatementsPageViewProps {
   t: any;
   blogs: any[];
   statements: any;
+  isLoading?: boolean;
   filter: any;
   setFilter: any;
   searchQuery: any;
@@ -22,6 +23,7 @@ export function GroupBlogsAndStatementsPageView({
   groupId,
   blogs,
   statements,
+  isLoading,
   filter,
   setFilter,
   searchQuery,
@@ -37,6 +39,7 @@ export function GroupBlogsAndStatementsPageView({
       groupId={groupId}
       blogs={blogs as Parameters<typeof BlogsAndStatementsView>[0]['blogs']}
       statements={statements as Parameters<typeof BlogsAndStatementsView>[0]['statements']}
+      isLoading={isLoading}
       filter={filter}
       setFilter={setFilter}
       searchQuery={searchQuery}

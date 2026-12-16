@@ -215,6 +215,19 @@ describe('BlogsAndStatementsView', () => {
     ).toBeNull();
   });
 
+  it('reports an empty search in the selected tab once the collections load', () => {
+    const props = {
+      ...baseProps,
+      filter: 'statements' as const,
+      statements: [],
+      searchQuery: 'term',
+    };
+    const { rerender } = render(<BlogsAndStatementsView {...props} isLoading />);
+    expect(screen.queryByRole('status')).toBeNull();
+    rerender(<BlogsAndStatementsView {...props} />);
+    expect(screen.getByRole('status').textContent).toBe('pages.search.noResults');
+  });
+
   it('covers all virtual query modes, callbacks, and optional row fields', () => {
     const view = render(<BlogsAndStatementsView {...baseProps} />);
     const blogGrid = mocks.grids.find(grid => grid.historyKey.endsWith('-blogs'));

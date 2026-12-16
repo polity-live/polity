@@ -57,6 +57,7 @@ interface BlogsAndStatementsViewProps {
   groupId: string;
   blogs: BlogItem[];
   statements: StatementItem[];
+  isLoading?: boolean;
   filter: ContentFilter;
   setFilter: (filter: ContentFilter) => void;
   searchQuery: string;
@@ -225,6 +226,7 @@ function BlogsAndStatementsViewContent({
   groupId,
   blogs,
   statements,
+  isLoading,
   filter,
   setFilter,
   searchQuery,
@@ -236,6 +238,8 @@ function BlogsAndStatementsViewContent({
   onDeleteBlog,
 }: BlogsAndStatementsViewProps) {
   const { t } = useTranslation();
+  const showBlogs = filter !== 'statements' && blogs.length > 0;
+  const showStatements = filter !== 'blogs' && statements.length > 0;
 
   const filters: { value: ContentFilter; label: string }[] = [
     { value: 'all', label: translateText('generated.inline.0045_all_6a720856') },
@@ -312,7 +316,7 @@ function BlogsAndStatementsViewContent({
       </div>
 
       {/* Blog section */}
-      {filter !== 'statements' && blogs.length > 0 && (
+      {showBlogs && (
         <div className="space-y-3">
           {filter === 'all' && (
             <h2 className="flex items-center gap-2 text-lg font-semibold">
@@ -332,7 +336,7 @@ function BlogsAndStatementsViewContent({
       )}
 
       {/* Statement section */}
-      {filter !== 'blogs' && statements.length > 0 && (
+      {showStatements && (
         <div className="space-y-3">
           {filter === 'all' && (
             <h2 className="flex items-center gap-2 text-lg font-semibold">
@@ -348,16 +352,13 @@ function BlogsAndStatementsViewContent({
       )}
 
       {/* Empty state */}
-      {filter !== 'statements' &&
-        blogs.length === 0 &&
-        filter !== 'blogs' &&
-        statements.length === 0 && (
-          <div className="py-12 text-center">
-            <p className="text-muted-foreground">
-              {translateText('generated.inline.0301_no_content_yet_f4efebd0')}
-            </p>
-          </div>
-        )}
+      {!isLoading && !showBlogs && !showStatements && (
+        <p role="status" className="text-muted-foreground py-12 text-center">
+          {searchQuery.trim()
+            ? t('pages.search.noResults')
+            : translateText('generated.inline.0301_no_content_yet_f4efebd0')}
+        </p>
+      )}
     </div>
   );
 }
