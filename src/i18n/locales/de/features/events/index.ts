@@ -93,6 +93,11 @@ export const eventsTranslations = {
     eventEnd: 'Event-Ende',
   },
   agenda: {
+    accreditation: {
+      approveRequest: 'Akkreditierung bestätigen',
+      rejectRequest: 'Akkreditierung ablehnen',
+      revokeApproval: 'Akkreditierung widerrufen',
+    },
     title: 'Tagesordnung',
     backToAgenda: 'Zurück zur Tagesordnung',
     speakerList: 'Redeliste',

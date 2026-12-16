@@ -127,6 +127,7 @@ export function AccreditationSectionView({ controller }: AccreditationSectionVie
                       <Button
                         data-action-id="agendas.accreditation.request.approve"
                         data-action-kind="async-action"
+                        aria-label={t('features.events.agenda.accreditation.approveRequest')}
                         size="sm"
                         variant="outline"
                         onClick={() => approveAccreditation({ accreditation_id: acc.id })}
@@ -136,6 +137,7 @@ export function AccreditationSectionView({ controller }: AccreditationSectionVie
                       <Button
                         data-action-id="agendas.accreditation.request.reject"
                         data-action-kind="async-action"
+                        aria-label={t('features.events.agenda.accreditation.rejectRequest')}
                         size="sm"
                         variant="outline"
                         onClick={() => rejectAccreditation({ accreditation_id: acc.id })}
@@ -148,6 +150,7 @@ export function AccreditationSectionView({ controller }: AccreditationSectionVie
                     <Button
                       data-action-id="agendas.accreditation.approval.revoke"
                       data-action-kind="async-action"
+                      aria-label={t('features.events.agenda.accreditation.revokeApproval')}
                       size="sm"
                       variant="outline"
                       onClick={() => revokeAccreditation({ accreditation_id: acc.id })}
