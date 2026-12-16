@@ -57,6 +57,9 @@ export function ModernTimelineView({
   const filterTrigger = useRef<HTMLButtonElement>(null);
   const [localMapVisible, setLocalMapVisible] = useState(false);
   const showMap = mapVisible ?? localMapVisible;
+  // The paged feed supports types and dates. The civic sections also resolve topics and distance.
+  const useFilteredSections =
+    filters.topics.length > 0 || (radiusKm !== 'all' && !!civicTimeline.userCoordinates);
   const { handlers: timelineModeSwipeHandlers } = useSwipeNavigation({
     canSwipePrev: mode === 'decisions',
     canSwipeNext: mode === 'timeline',
@@ -222,7 +225,7 @@ export function ModernTimelineView({
               onActiveItemChange={setActiveItemId}
               onItemSelect={handleRailItemSelect}
               queryContext={
-                virtualizeTimeline && filters.contentTypes.length > 0
+                virtualizeTimeline && filters.contentTypes.length > 0 && !useFilteredSections
                   ? { contentTypes: filters.contentTypes, dateRange: filters.dateRange }
                   : undefined
               }

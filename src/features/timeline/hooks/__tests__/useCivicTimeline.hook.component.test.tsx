@@ -149,6 +149,17 @@ function agendaItem(overrides: Record<string, unknown> = {}) {
 }
 
 describe('useCivicTimeline orchestration', () => {
+  it('keeps the activity when its topic matches but its entity summary does not', () => {
+    mocks.subscribed = { items: [subscribed()], isLoading: false };
+    mocks.subscription = { events: [event()], isLoading: false };
+
+    const { result } = renderHook(() =>
+      useCivicTimeline(options({ filters: { ...filters, topics: ['feed-topic'] } }))
+    );
+
+    expect(result.current.items.map(item => item.id)).toEqual(['timeline-event:event-feed-1']);
+  });
+
   it('combines settled sources, removes duplicates, and derives map and topic output', () => {
     mocks.subscribed = {
       isLoading: false,

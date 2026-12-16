@@ -650,23 +650,33 @@ export function useCivicTimeline({
 
   const userCoordinates = useMemo(() => deriveCivicCoordinates(dbUser), [dbUser]);
   const interestTags = useMemo(() => extractHashtagTags(userHashtags), [userHashtags]);
+  const preferTimelineEvents =
+    filters.topics.length > 0 || (radiusKm !== 'all' && !!userCoordinates);
 
   const primaryItems = useMemo(() => {
-    const items: CivicTimelineItem[] = [];
-
-    items.push(...subscribedTimeline.items.flatMap(item => mapSubscribedItem(item) ?? []));
-    items.push(...subscriptionTimeline.events.flatMap(event => mapTimelineEvent(event) ?? []));
+    const subscribed = subscribedTimeline.items.flatMap(item => mapSubscribedItem(item) ?? []);
+    const updates = subscriptionTimeline.events.flatMap(event => mapTimelineEvent(event) ?? []);
+    const items = preferTimelineEvents ? [...updates, ...subscribed] : [...subscribed, ...updates];
     items.push(...agendaItems.flatMap(item => mapAgendaItemToCivicTimelineItem(item) ?? []));
     items.push(...decisions.map(mapDecisionItem));
+    return items;
+  }, [
+    agendaItems,
+    decisions,
+    preferTimelineEvents,
+    subscribedTimeline.items,
+    subscriptionTimeline.events,
+  ]);
 
+  const filteredPrimaryItems = useMemo(() => {
     const seen = new Set<string>();
-    return items.filter(item => {
+    return applyFilters(primaryItems, filters, radiusKm, userCoordinates).filter(item => {
       const key = `${item.type}:${item.entityId}`;
       if (seen.has(key)) return false;
       seen.add(key);
       return true;
     });
-  }, [agendaItems, decisions, subscribedTimeline.items, subscriptionTimeline.events]);
+  }, [filters, primaryItems, radiusKm, userCoordinates]);
 
   const discoverItems = useMemo(
     () =>
@@ -674,11 +684,6 @@ export function useCivicTimeline({
         document => mapSearchDocument(document, userCoordinates, interestTags) ?? []
       ),
     [discoverRows, interestTags, userCoordinates]
-  );
-
-  const filteredPrimaryItems = useMemo(
-    () => applyFilters(primaryItems, filters, radiusKm, userCoordinates),
-    [filters, primaryItems, radiusKm, userCoordinates]
   );
 
   const filteredDiscoverItems = useMemo(

@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
   mappedItem: undefined as any,
   pageArgs: [] as any[],
   singleArgs: [] as any[],
+  dateBounds: { start: 10, end: 100 },
 }));
 
 vi.mock('@/features/shared/theme', () => ({
@@ -59,6 +60,7 @@ vi.mock('@/zero/queries', () => ({
   },
 }));
 vi.mock('../../hooks/useCivicTimeline', () => ({
+  getTimelineDateBounds: (range: string) => (range === 'all' ? undefined : mocks.dateBounds),
   mapTimelineEvent: () => mocks.mappedItem,
 }));
 
@@ -215,7 +217,7 @@ describe('CivicTimelineRail', () => {
       sections: [],
       activeItemId: 'timeline-event:event-1',
       isLoading: true,
-      queryContext: { contentTypes: ['event'] },
+      queryContext: { contentTypes: ['event'], dateRange: 'week' },
     };
     const { rerender } = render(<CivicTimelineRail {...(viewProps as any)} />);
     expect(mocks.listProps?.context.entityIds).toEqual([]);
@@ -237,6 +239,8 @@ describe('CivicTimelineRail', () => {
     expect(mocks.listProps?.getSingleQuery({ id: 'row-1', settled: false }).options.ttl).toBe(
       'none'
     );
+    expect(mocks.pageArgs.at(-1)?.dateBounds).toEqual(mocks.dateBounds);
+    expect(mocks.singleArgs.at(-1)?.dateBounds).toEqual(mocks.dateBounds);
     expect(mocks.listProps?.renderSkeleton(1).props.className).toContain('h-44');
     render(mocks.listProps?.renderEmpty());
     expect(screen.getAllByTestId('skeleton').length).toBeGreaterThan(0);

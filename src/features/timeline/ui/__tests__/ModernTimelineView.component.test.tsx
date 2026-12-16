@@ -170,6 +170,21 @@ describe('ModernTimelineView', () => {
     expect(container.querySelector('a')).toBeNull();
     expect(mocks.railProps?.queryContext).toBeUndefined();
   });
+
+  it.each([
+    { radiusKm: 25, topics: [] },
+    { radiusKm: 'all', topics: ['climate'] },
+  ])('uses the filtered civic sections for $radiusKm and $topics', ({ radiusKm, topics }) => {
+    const viewProps = props({
+      virtualizeTimeline: true,
+      radiusKm,
+      filters: { ...props().filters, topics },
+    });
+    render(<ModernTimelineView {...(viewProps as any)} />);
+
+    expect(mocks.railProps?.queryContext).toBeUndefined();
+    expect(mocks.railProps?.sections).toBe(viewProps.civicTimeline.sections);
+  });
 });
 
 it('keeps the map off until requested and explains missing locations compactly', () => {
