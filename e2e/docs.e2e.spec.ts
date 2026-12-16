@@ -29,6 +29,34 @@ test.describe('public documentation', () => {
     await expect(page.locator(`section#${sectionId}`)).toBeVisible();
   });
 
+  test('returns focus to the search opener on dismissal @nightly @mobile', async ({ page }) => {
+    await page.goto('/docs/guides/groups');
+
+    const trigger = page.locator('[data-action-id="docs.shell.search.open"]');
+    const search = page.getByRole('combobox', { name: searchLabel });
+    await trigger.press('Enter');
+    await expect(search).toBeFocused();
+    await search.press('Escape');
+    await expect(search).toBeHidden();
+    await expect(trigger).toBeFocused();
+
+    await trigger.click();
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: /^(Close|Schließen)$/ })
+      .click();
+    await expect(search).toBeHidden();
+    await expect(trigger).toBeFocused();
+
+    const home = page.locator('[data-action-id="docs.shell.home.open"]').filter({ visible: true });
+    await home.focus();
+    await home.press('/');
+    await expect(search).toBeFocused();
+    await search.press('Escape');
+    await expect(search).toBeHidden();
+    await expect(home).toBeFocused();
+  });
+
   test('renders the article navigation and redirects legacy links @nightly @mobile', async ({
     page,
     isMobile,
