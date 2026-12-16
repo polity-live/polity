@@ -224,6 +224,9 @@ function t(key: string, paramsOrFallback?: string | Record<string, string | numb
     'features.amendments.process.groupDecisions': 'Group decisions',
     'features.amendments.process.groupDecisionsDescription': 'Group decisions',
     'features.amendments.process.noGroupDecisions': 'No group decisions',
+    'features.amendments.process.notBefore': 'not before {{date}}',
+    'features.amendments.process.notAfter': 'not after {{date}}',
+    'features.amendments.process.selectEventForStep': 'Select event for step {{step}}',
   };
 
   const params = typeof paramsOrFallback === 'object' ? paramsOrFallback : undefined;
@@ -933,7 +936,10 @@ describe('AmendmentProcessFlowView branch redesign', () => {
     expect(screen.getByText('Current event')).toBeTruthy();
     expect(screen.getByText('Step event')).toBeTruthy();
     expect(screen.getByText('No event selected')).toBeTruthy();
+    expect(screen.getByText(/^not before \d{2}\.\d{2}\.\d{4}/)).toBeTruthy();
+    expect(screen.getByText(/^not after \d{2}\.\d{2}\.\d{4}/)).toBeTruthy();
     const typeaheadProps = (typeaheadMock.mock.calls.at(-1) as any)?.[0];
+    expect(typeaheadProps.placeholder).toBe('Select event for step 4');
     typeaheadProps.onChange(null);
     typeaheadProps.onChange({ id: 'titled' });
     expect(props.updateBranchEventDraft).toHaveBeenCalledWith('editor-workflow', null);

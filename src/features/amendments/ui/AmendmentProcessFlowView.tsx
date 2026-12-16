@@ -1033,14 +1033,20 @@ export function AmendmentProcessFlowView({
                           <div className="text-muted-foreground flex flex-wrap gap-3 text-xs">
                             {row.segment?.requiredAfter ? (
                               <span>
-                                {t('features.amendments.process.notBefore', 'Not before')}{' '}
-                                {formatDateTime(row.segment.requiredAfter)}
+                                {t(
+                                  'features.amendments.process.notBefore',
+                                  { date: formatDateTime(row.segment.requiredAfter) },
+                                  'Not before {{date}}'
+                                )}
                               </span>
                             ) : null}
                             {row.segment?.requiredBefore ? (
                               <span>
-                                {t('features.amendments.process.notAfter', 'Not after')}{' '}
-                                {formatDateTime(row.segment.requiredBefore)}
+                                {t(
+                                  'features.amendments.process.notAfter',
+                                  { date: formatDateTime(row.segment.requiredBefore) },
+                                  'Not after {{date}}'
+                                )}
                               </span>
                             ) : null}
                           </div>
@@ -1067,7 +1073,8 @@ export function AmendmentProcessFlowView({
                               }
                               placeholder={t(
                                 'features.amendments.process.selectEventForStep',
-                                'Select event for this step'
+                                { step: step.order_index + 1 },
+                                'Select event for step {{step}}'
                               )}
                               disablePortal
                             />
