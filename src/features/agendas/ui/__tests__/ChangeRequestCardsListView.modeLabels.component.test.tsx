@@ -325,6 +325,26 @@ describe('ChangeRequestCardsListView uncovered branch contracts', () => {
     fireEvent.click(screen.getByRole('radio', { name: 'Sort by changed characters' }));
   });
 
+  it('keeps an empty search from falling back to the full change request sequence', () => {
+    const item = { id: 'existing', change_request: { title: 'Bridge path' } };
+    render(
+      <ChangeRequestCardsListView
+        {...baseProps}
+        editingMode="view"
+        isVotingActive={false}
+        activeTab="all"
+        hasCRCategoryItems
+        crItems={[item]}
+        sequenceItems={[item]}
+        filteredItems={[]}
+        searchQuery="absent request"
+      />
+    );
+
+    expect(screen.getByText('No change requests')).toBeTruthy();
+    expect(screen.queryByText('Bridge path')).toBeNull();
+  });
+
   it('renders shared text and street previews across their selection modes', () => {
     const textItem = { id: 'text', change_request: { title: 'Text CR' } };
     const cityItem = {

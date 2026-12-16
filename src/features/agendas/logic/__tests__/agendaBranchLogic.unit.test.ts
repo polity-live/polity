@@ -84,6 +84,12 @@ describe('mock change-request timeline branches', () => {
     expect(getCRFilterStatus({ _originalStatus: 'open' })).toBe('open');
     expect(getCRFilterStatus({ status: 'completed' } as any, () => 'passed')).toBe('accepted');
     expect(getCRFilterStatus({ status: 'completed' } as any, () => 'rejected')).toBe('rejected');
+    expect(getCRFilterStatus({ status: 'completed', result_status: 'rejected' }, () => 'tie')).toBe(
+      'rejected'
+    );
+    expect(getCRFilterStatus({ status: 'completed', result_status: 'passed' }, () => 'tie')).toBe(
+      'accepted'
+    );
     expect(getCRFilterStatus({ status: 'completed' } as any, () => 'other')).toBe('accepted');
     expect(getCRFilterStatus({ status: 'completed' } as any)).toBe('accepted');
     expect(getCRFilterStatus({ status: 'pending' } as any, vi.fn())).toBe('open');
