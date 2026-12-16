@@ -83,6 +83,56 @@ it('reports the group role removal only as the server finalizes it', () => {
   );
 });
 
+it.each([
+  ['acceptGuestInvitation', 'generated.inline.1285_guest_invitation_accepted_28e5e390'],
+  ['revokeGuestAccess', 'generated.inline.0559_guest_access_revoked_3c6108ee'],
+] as const)('reports %s only after server confirmation', (action, message) => {
+  const { result } = renderHook(() => useGroupActions());
+  const mutation = result.current[action]({ id: 'guest-access' });
+
+  expect(mocks.success).not.toHaveBeenCalled();
+  expect(mocks.trackServerFinalization).toHaveBeenCalledWith(
+    mutation,
+    expect.objectContaining({ onSuccess: expect.any(Function), onError: expect.any(Function) })
+  );
+  const { onSuccess, onError } = mocks.trackServerFinalization.mock.calls[0][1];
+  onSuccess();
+  expect(mocks.success).toHaveBeenCalledExactlyOnceWith(message);
+
+  const error = new Error('Rejected');
+  onError(error);
+  expect(mocks.handleMutationError).toHaveBeenCalledWith(
+    error,
+    expect.any(String),
+    expect.any(Function)
+  );
+});
+
+it('reports a member role assignment after server confirmation', () => {
+  const { result } = renderHook(() => useGroupActions());
+  const mutation = result.current.syncMembershipRoles({
+    group_membership_id: 'membership',
+    role_ids: ['role'],
+  });
+
+  expect(mocks.success).not.toHaveBeenCalled();
+  expect(mocks.trackServerFinalization).toHaveBeenCalledWith(
+    mutation,
+    expect.objectContaining({ onSuccess: expect.any(Function), onError: expect.any(Function) })
+  );
+  const { onSuccess, onError } = mocks.trackServerFinalization.mock.calls[0][1];
+  onSuccess();
+  expect(mocks.success).toHaveBeenCalledExactlyOnceWith('features.groups.toasts.memberRoleUpdated');
+
+  const error = new Error('Rejected');
+  onError(error);
+  expect(mocks.handleMutationError).toHaveBeenCalledWith(
+    error,
+    'features.groups.toasts.memberRoleUpdateFailed',
+    expect.any(Function)
+  );
+});
+
 it('invokes every group action and every optimistic error callback', () => {
   const { result } = renderHook(() => useGroupActions());
   const actions = result.current;

@@ -20,8 +20,7 @@ import {
 
 /**
  * Action hook for group mutations.
- * Every function is a thin wrapper around a custom mutator + sonner toast.
- * Mutations are optimistic — toasts show instantly, server errors appear in the background.
+ * Mutators apply optimistically. Confirmed outcomes are reported in the background.
  */
 export function useGroupActions() {
   const zero = useZero();
@@ -202,27 +201,31 @@ export function useGroupActions() {
   );
 
   const acceptGuestInvitation = useCallback(
-    (args: Parameters<typeof mutators.groups.acceptGuestInvitation>[0]) => {
+    (
+      args: Parameters<typeof mutators.groups.acceptGuestInvitation>[0],
+      successMessage = translateText('generated.inline.1285_guest_invitation_accepted_28e5e390')
+    ) => {
       const result = zero.mutate(mutators.groups.acceptGuestInvitation(args));
-      toast.success(translateText('generated.inline.1285_guest_invitation_accepted_28e5e390'));
-      onServerError(result, msg =>
-        handleMutationError(toMutationError(msg), 'Failed to accept guest invitation', t)
-      );
+      trackServerFinalization(result, {
+        onSuccess: () => toast.success(successMessage),
+        onError: error => handleMutationError(error, 'Failed to accept guest invitation', t),
+      });
       return result;
     },
-    [zero]
+    [zero, t]
   );
 
   const revokeGuestAccess = useCallback(
     (args: Parameters<typeof mutators.groups.revokeGuestAccess>[0]) => {
       const result = zero.mutate(mutators.groups.revokeGuestAccess(args));
-      toast.success(translateText('generated.inline.0559_guest_access_revoked_3c6108ee'));
-      onServerError(result, msg =>
-        handleMutationError(toMutationError(msg), 'Failed to revoke guest access', t)
-      );
+      trackServerFinalization(result, {
+        onSuccess: () =>
+          toast.success(translateText('generated.inline.0559_guest_access_revoked_3c6108ee')),
+        onError: error => handleMutationError(error, 'Failed to revoke guest access', t),
+      });
       return result;
     },
-    [zero]
+    [zero, t]
   );
 
   const syncGuestRoles = useCallback(
@@ -288,17 +291,14 @@ export function useGroupActions() {
   const syncMembershipRoles = useCallback(
     (args: Parameters<typeof mutators.groups.syncMembershipRoles>[0]) => {
       const result = zero.mutate(mutators.groups.syncMembershipRoles(args));
-      toast.success(t('features.groups.toasts.memberRoleUpdated'));
-      onServerError(result, msg =>
-        handleMutationError(
-          toMutationError(msg),
-          t('features.groups.toasts.memberRoleUpdateFailed'),
-          t
-        )
-      );
+      trackServerFinalization(result, {
+        onSuccess: () => toast.success(t('features.groups.toasts.memberRoleUpdated')),
+        onError: error =>
+          handleMutationError(error, t('features.groups.toasts.memberRoleUpdateFailed'), t),
+      });
       return result;
     },
-    [zero]
+    [zero, t]
   );
 
   const addOfflineMembershipRole = useCallback(
