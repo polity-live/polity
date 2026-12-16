@@ -187,6 +187,17 @@ describe('useVerifyFormController', () => {
     );
   });
 
+  it('clears the previous verification error when requesting a replacement code', async () => {
+    mocks.verify.mockResolvedValueOnce({ success: false, isNewUser: false, error: 'expired' });
+    const { result } = renderHook(() => useVerifyFormController());
+    act(() => result.current.onCodePaste(pasteEvent('123456')));
+    await waitFor(() => expect(result.current.displayError).toBe('expired'));
+
+    await act(async () => result.current.onResendCode());
+    expect(result.current.displayError).toBeNull();
+    expect(result.current.code).toEqual(['', '', '', '', '', '']);
+  });
+
   it('exposes verification and resend loading state', async () => {
     mocks.isVerifying = true;
     let resolveRequest!: (success: boolean) => void;

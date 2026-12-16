@@ -94,6 +94,7 @@ export function useVerifyFormController() {
 
   const handleResendCode = async () => {
     setIsResending(true);
+    setVerificationError(null);
     clearError();
 
     const success = await requestMagicCode(email);
