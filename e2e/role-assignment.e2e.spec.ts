@@ -1,6 +1,7 @@
 import { expect, test } from './fixtures/test';
 import { db } from './fixtures/db';
 import { gotoReady } from './fixtures/domains/groups';
+import { waitForAppReady } from './fixtures/readiness';
 
 test('member receives a role and can see the persisted assignment after reload @pr', async ({
   page,
@@ -50,5 +51,32 @@ test('member receives a role and can see the persisted assignment after reload @
   const persistedRow = activeMemberRow();
   await expect(persistedRow.getByText(seed.roleName, { exact: true })).toBeVisible({
     timeout: 30_000,
+  });
+});
+
+test('keeps the selected membership tab visible after a deep link and reload @pr @mobile', async ({
+  page,
+  seed,
+}) => {
+  const route = `/group/${seed.groupId}/memberships?tab=roles`;
+  const byUserTab = { name: 'Memberships by user', exact: true };
+  const membershipTabs = page
+    .getByRole('tablist')
+    .filter({ has: page.getByRole('tab', byUserTab) });
+  const selectedRoleTab = membershipTabs.getByRole('tab', {
+    exact: true,
+    name: 'Roles',
+    selected: true,
+  });
+
+  await gotoReady(page, route);
+  await expect(selectedRoleTab).toBeInViewport({ ratio: 1 });
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await waitForAppReady(page);
+  await expect(selectedRoleTab).toBeInViewport({ ratio: 1 });
+
+  await selectedRoleTab.press('Home');
+  await expect(membershipTabs.getByRole('tab', { ...byUserTab, selected: true })).toBeInViewport({
+    ratio: 1,
   });
 });

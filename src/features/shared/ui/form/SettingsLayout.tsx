@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useCallback, type ReactNode } from 'react';
 
 import { PageHeader } from '@/features/shared/ui/layout';
 import { Tabs, TabsList, TabsTrigger } from '@/features/shared/ui/ui/tabs';
@@ -76,6 +76,18 @@ export function SettingsTabs<TValue extends string>({
   listClassName,
   action,
 }: SettingsTabsProps<TValue>) {
+  const revealActiveTab = useCallback((tab: HTMLButtonElement | null) => {
+    const list = tab?.closest<HTMLElement>('[role="tablist"]');
+    if (!tab || !list) return;
+
+    const { left, right } = tab.getBoundingClientRect();
+    const visibleLeft = list.getBoundingClientRect().left + list.clientLeft;
+    const visibleRight = visibleLeft + list.clientWidth;
+    const offset = left < visibleLeft ? left - visibleLeft : Math.max(0, right - visibleRight);
+
+    if (offset !== 0) list.scrollLeft += offset;
+  }, []);
+
   return (
     <Tabs
       value={value}
@@ -93,6 +105,7 @@ export function SettingsTabs<TValue extends string>({
             {tabs.map(tab => (
               <TabsTrigger
                 key={tab.value}
+                ref={tab.value === value ? revealActiveTab : undefined}
                 value={tab.value}
                 disabled={tab.disabled}
                 className="min-h-9 shrink-0 rounded-md px-3 data-[state=active]:shadow-none"
