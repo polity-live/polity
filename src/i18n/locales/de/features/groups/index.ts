@@ -586,6 +586,7 @@ export const groupsTranslations = {
   operation: {
     title: 'Betrieb',
     description: 'Gruppenbetriebs-Einstellungen',
+    paymentCount: '{{visible}} von {{total}} Zahlungen angezeigt',
   },
   notifications: {
     title: 'Benachrichtigungen',

@@ -571,6 +571,7 @@ export const groupsTranslations = {
   operation: {
     title: 'Operation',
     description: 'Group operation settings',
+    paymentCount: '{{visible}} of {{total}} payments shown',
   },
   notifications: {
     title: 'Notifications',

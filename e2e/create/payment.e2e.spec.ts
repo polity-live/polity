@@ -14,6 +14,16 @@ test.describe('create/payment', () => {
     });
   });
 
+  test('shows a readable count in the empty transaction list @pr @mobile', async ({
+    page,
+    seed,
+  }) => {
+    await gotoReady(page, `/group/${seed.groupId}/operation#payments`);
+    await expect(
+      page.locator('#payments').getByText('0 of 0 payments shown', { exact: true })
+    ).toBeVisible();
+  });
+
   test('keeps both group payment actions visible on a narrow screen @pr @mobile', async ({
     page,
     seed,
