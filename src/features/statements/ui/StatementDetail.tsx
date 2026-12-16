@@ -94,7 +94,7 @@ export function StatementDetail({ model }: StatementDetailProps) {
       <div className="mx-auto max-w-3xl">
         <Card>
           <div className="flex">
-            <div className="bg-muted/30 flex flex-col items-center px-2 py-4">
+            <div className="bg-muted/30 flex shrink-0 flex-col items-center px-2 py-4">
               <VoteButtons
                 upvotes={computedUpvotes}
                 downvotes={computedDownvotes}
@@ -103,7 +103,7 @@ export function StatementDetail({ model }: StatementDetailProps) {
               />
             </div>
 
-            <div className="flex-1 p-4">
+            <div className="min-w-0 flex-1 p-4 [overflow-wrap:anywhere]">
               <div className="text-muted-foreground mb-2 flex flex-wrap items-center gap-1.5 text-xs">
                 {group ? (
                   <Link
@@ -208,7 +208,7 @@ export function StatementDetail({ model }: StatementDetailProps) {
               ) : null}
 
               <div className="border-t pt-2">
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <span className="text-muted-foreground inline-flex items-center text-xs">
                     <MessageSquare className="mr-1 h-4 w-4" />
                     {computedCommentCount} {labels.comments}
