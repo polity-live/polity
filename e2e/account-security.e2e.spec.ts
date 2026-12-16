@@ -4,7 +4,7 @@ import { ALPHA_WARNING_SESSION_KEY } from '@/features/shared/constants';
 
 import { expect, test } from './fixtures/test';
 import { signInThroughUi } from './fixtures/auth-flow-page';
-import { e2eBaseUrl } from './fixtures/db';
+import { db, e2eBaseUrl } from './fixtures/db';
 
 const inbucketUrl = process.env.INBUCKET_URL ?? 'http://127.0.0.1:54324';
 
@@ -59,6 +59,12 @@ test('globally revokes sessions when the password changes @nightly @agent1-promo
 }) => {
   const newPassword = `${e2eUser.password}-changed`;
   let secondaryContext: BrowserContext | undefined;
+  const countSessions = async () => {
+    const [row] = await db()`
+      select count(*)::int as count from auth.sessions where user_id = ${e2eUser.id}::uuid
+    `;
+    return row?.count ?? 0;
+  };
 
   try {
     secondaryContext = await browser.newContext({ baseURL: e2eBaseUrl() });
@@ -69,6 +75,7 @@ test('globally revokes sessions when the password changes @nightly @agent1-promo
     const secondaryPage = await secondaryContext.newPage();
     await secondaryPage.goto('/auth/sign-in');
     await signInThroughUi(secondaryPage, e2eUser);
+    await expect.poll(countSessions).toBeGreaterThanOrEqual(2);
 
     await page.goto(`/user/${e2eUser.id}/settings?tab=passwords`);
     await page.locator('#account-password').fill(newPassword);
@@ -101,13 +108,17 @@ test('globally revokes sessions when the password changes @nightly @agent1-promo
       .click();
 
     await expect(page).toHaveURL(/\/auth\/sign-in/);
-    await secondaryPage.reload();
-    await expect(secondaryPage).toHaveURL(/\/auth\/sign-in/);
+    await expect.poll(countSessions).toBe(0);
+    await secondaryPage.reload({ waitUntil: 'domcontentloaded' });
+    await expect(secondaryPage).toHaveURL(/\/auth\/sign-in/, { timeout: 30_000 });
 
     const signInForm = page.locator('form[data-action-id="auth.sign-in.submit.password"]');
     await signInForm.locator('#email').fill(e2eUser.email);
     await signInForm.locator('#password').fill(e2eUser.password);
     await signInForm.getByRole('button', { name: 'Sign in', exact: true }).click();
+    await expect(
+      signInForm.getByText(/invalid email or password|invalid login credentials/i)
+    ).toBeVisible();
     await expect(page).toHaveURL(/\/auth\/sign-in/);
 
     await signInThroughUi(
