@@ -307,19 +307,21 @@ describe('GroupMembershipsContentView', () => {
     expect(helpers.compareDisplayRoles({ name: undefined }, { name: undefined })).toBe(0);
   });
 
-  it('deduplicates and sorts roles, applies valid filters, and exercises virtual sources', () => {
+  it('passes active members in display order and keeps cursor sources for pending rows and roles', () => {
     const roleA = { id: 'a', name: 'Alpha', sort_order: 1 };
     const roleB = { id: 'b', name: 'beta', sort_order: 1 };
     const roleHigh = { id: 'high', name: null, sort_order: 5 };
     const roleUnset = { id: 'unset', name: undefined, sort_order: null };
     const active = { id: 'active', created_at: 10, roles: [roleA, roleHigh] };
+    const otherActive = { id: 'other-active', created_at: 5, roles: [roleB] };
     const request = { id: 'request', created_at: 20, roles: [roleB] };
     const invitation = { id: 'invite', created_at: 30, roles: [roleUnset] };
     const rendered = render(
       <GroupMembershipsContentView
         {...props({
           memberRoles: [null, { id: '' }, roleB, roleA],
-          activeMembers: [active],
+          activeMembers: [active, otherActive],
+          membershipsAreLoading: true,
           membershipsByRoleMembers: [active, { id: 'other', roles: [roleUnset] }],
           pendingRequests: [request],
           pendingInvitations: [invitation],
@@ -332,6 +334,11 @@ describe('GroupMembershipsContentView', () => {
       'b',
       'unset',
     ]);
+    expect(last('ActiveMembersTable')).toMatchObject({
+      members: [active, otherActive],
+      virtualizeMembers: true,
+      isLoading: true,
+    });
     const offlineRenderCount = captures.components.OfflineRosterCard?.length ?? 0;
     act(() => last('ParticipationRoleFilterBar').onSelectedRoleIdsChange(['a', 'missing']));
     expect(last('ActiveMembersTable').members).toEqual([active]);
@@ -341,7 +348,6 @@ describe('GroupMembershipsContentView', () => {
     for (const source of [
       last('PendingRequestsTable').virtualSource,
       last('PendingInvitationsTable').virtualSource,
-      last('ActiveMembersTable').virtualSource,
       last('MembershipsByRoleTables').getVirtualSource('a'),
     ]) {
       expect(

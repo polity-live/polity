@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next';
 
 import {
   DataTable,
+  LocalVirtualDataTable,
   VirtualDataTable,
   TableActionIconButton,
   type ColumnDef,
@@ -45,6 +46,8 @@ interface ActiveMembersTableProps<TMembership extends ParticipationLike> {
   showBaseGroupColumn?: boolean;
   showDelegateRepresentationColumn?: boolean;
   virtualSource?: VirtualDataTableSource<TMembership, any, any>;
+  virtualizeMembers?: boolean;
+  isLoading?: boolean;
 }
 
 export function ActiveMembersTable<TMembership extends ParticipationLike>({
@@ -64,6 +67,8 @@ export function ActiveMembersTable<TMembership extends ParticipationLike>({
   showBaseGroupColumn = false,
   showDelegateRepresentationColumn = false,
   virtualSource,
+  virtualizeMembers = false,
+  isLoading = false,
 }: ActiveMembersTableProps<TMembership>) {
   const { t } = useTranslation();
   const directWithoutPathLabel = t('features.groups.memberships.composition.directWithoutPath');
@@ -280,6 +285,14 @@ export function ActiveMembersTable<TMembership extends ParticipationLike>({
         <VirtualDataTable
           columns={columns}
           source={virtualSource}
+          emptyTitle={t('components.membershipTables.noActiveMembers')}
+        />
+      ) : virtualizeMembers ? (
+        <LocalVirtualDataTable
+          columns={columns}
+          rows={members}
+          getRowKey={membership => membership.id}
+          isLoading={isLoading}
           emptyTitle={t('components.membershipTables.noActiveMembers')}
         />
       ) : (

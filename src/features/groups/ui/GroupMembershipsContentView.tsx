@@ -89,6 +89,7 @@ export interface GroupMembershipsContentViewProps {
   memberRightsOpen: any;
   memberRoles: any;
   memberSearchQuery: any;
+  membershipsAreLoading?: boolean;
   membershipsByRoleMembers: any;
   membershipSort: any;
   navigate: any;
@@ -201,6 +202,7 @@ export function GroupMembershipsContentView({
   memberRightsOpen,
   memberRoles,
   memberSearchQuery,
+  membershipsAreLoading,
   membershipsByRoleMembers,
   membershipSort,
   navigate,
@@ -340,7 +342,6 @@ export function GroupMembershipsContentView({
     return {
       requested: makeSource(['requested'], 'requested'),
       invited: makeSource(['invited'], 'invited'),
-      active: makeSource(['active', 'member', 'admin', 'confirmed', 'owner'], 'active'),
       byRole: (roleId: string) =>
         makeSource(['active', 'member', 'admin', 'confirmed', 'owner'], `role-${roleId}`, [roleId]),
     };
@@ -562,7 +563,8 @@ export function GroupMembershipsContentView({
             />
             <ActiveMembersTable
               members={filteredActiveMembers}
-              virtualSource={membershipVirtualSources.active}
+              virtualizeMembers
+              isLoading={membershipsAreLoading}
               sort={membershipSort}
               onSortChange={handleMembershipSortChange}
               onOpenRightsDialog={handleOpenMemberRights}

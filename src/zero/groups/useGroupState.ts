@@ -751,7 +751,10 @@ export function useGroupById(groupId?: string) {
 
 // ── Group Memberships ───────────────────────────────────────────────
 
-export function useGroupMemberships(groupId?: string) {
+export function useGroupMemberships(
+  groupId?: string,
+  additionalActiveStatuses?: readonly string[]
+) {
   const [membershipsData, membershipsResult] = useQuery(
     groupId ? queries.groups.membershipsWithRolesAndRights({ groupId }) : undefined
   );
@@ -770,6 +773,7 @@ export function useGroupMemberships(groupId?: string) {
           m.status === 'active' ||
           m.status === 'admin' ||
           m.status === 'member' ||
+          additionalActiveStatuses?.includes(m.status ?? '') ||
           m.role?.name === 'Board Member'
         ) {
           active.push(m);
@@ -787,7 +791,7 @@ export function useGroupMemberships(groupId?: string) {
         requestedMemberships: requested,
         pendingMemberships: pending,
       };
-    }, [memberships]);
+    }, [additionalActiveStatuses, memberships]);
 
   return {
     memberships,
