@@ -4,6 +4,11 @@ export type TodoStatus = 'pending' | 'in_progress' | 'completed' | 'cancelled';
 export type TodoTab = 'all' | TodoStatus | 'archived';
 export type TodoPriority = 'low' | 'medium' | 'high' | 'urgent';
 
+export interface TodoKanbanQuery {
+  query: string;
+  status?: TodoStatus;
+}
+
 export interface TodoFormData {
   title: string;
   description: string;

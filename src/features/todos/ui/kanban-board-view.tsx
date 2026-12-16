@@ -2,7 +2,7 @@ import { useCallback, useMemo, useRef, type DragEventHandler } from 'react';
 
 import { TodoTimelineCard } from '@/features/timeline/ui/cards/TodoTimelineCard';
 import { cn } from '@/features/shared/utils/utils';
-import type { Todo, TodoStatus } from '../types/todo.types';
+import type { Todo, TodoKanbanQuery, TodoStatus } from '../types/todo.types';
 import {
   PolityLocalListView,
   rowAttributes,
@@ -32,7 +32,7 @@ interface KanbanBoardViewProps {
   onCardDragEnd: (todo: Todo) => void;
   onCardClick: (todo: Todo) => void;
   onToggleComplete: (todo: Todo) => void;
-  virtualQuery?: { query: string };
+  virtualQuery?: TodoKanbanQuery;
 }
 
 function isTodoStatus(status: string | null | undefined): status is TodoStatus {
@@ -147,7 +147,7 @@ export function KanbanBoardView({
             </p>
           </div>
 
-          {virtualQuery ? (
+          {virtualQuery && (!virtualQuery.status || virtualQuery.status === column.id) ? (
             <VirtualKanbanColumn
               column={column}
               query={virtualQuery.query}

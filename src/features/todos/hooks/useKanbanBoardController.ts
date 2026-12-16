@@ -7,14 +7,14 @@ import { useTodoActions } from '@/zero/todos/useTodoActions.ts';
 import { serverConfirmed, waitForClientApply } from '@/zero/mutate-with-server-check';
 import { reportAppTutorialAction } from '@/features/app-tutorial/events';
 
-import type { Todo, TodoStatus } from '../types/todo.types';
+import type { Todo, TodoKanbanQuery, TodoStatus } from '../types/todo.types';
 import { getTodoTutorialAnchor } from '../logic/tutorialTodoAnchor';
 import type { KanbanColumn } from '../ui/kanban-board-view';
 
 interface UseKanbanBoardControllerProps {
   canManageTodos: boolean;
   todos: Todo[];
-  virtualQuery?: { query: string };
+  virtualQuery?: TodoKanbanQuery;
 }
 
 export function useKanbanBoardController({

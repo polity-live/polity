@@ -146,12 +146,11 @@ export function TodosPageView({
             todos={displayTodos}
             virtualQuery={
               !hasTutorialTodo &&
-              selectedTab !== 'archived' &&
               activeCustomFilterIds.length === 0 &&
               Object.values(quickFilterValues ?? {}).every(value =>
                 Array.isArray(value) ? value.length === 0 : !value
               )
-                ? { query: searchQuery }
+                ? { query: searchQuery, status: selectedTab === 'all' ? undefined : selectedTab }
                 : undefined
             }
           />
