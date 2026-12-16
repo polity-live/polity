@@ -241,7 +241,12 @@ describe('useEditElectionVoteDialogController', () => {
 
   it('saves a vote, adding and deleting only changed choices', async () => {
     const onOpenChange = vi.fn();
-    const vote = { id: 'vote-1', ballot_visibility: 'named' };
+    const vote = {
+      id: 'vote-1',
+      ballot_visibility: 'named',
+      closing_type: 'time',
+      closing_duration_seconds: 347,
+    };
     const choices = [
       { id: 'keep', label: 'Keep', order_index: 0 },
       { id: 'delete', label: 'Delete', order_index: 1 },
@@ -275,9 +280,12 @@ describe('useEditElectionVoteDialogController', () => {
       expect.objectContaining({
         id: 'vote-1',
         description: null,
-        closing_duration_seconds: null,
         ballot_visibility: 'named',
       })
+    );
+    expect(voteActions.updateVote.mock.calls[0]?.[0]).not.toHaveProperty('closing_type');
+    expect(voteActions.updateVote.mock.calls[0]?.[0]).not.toHaveProperty(
+      'closing_duration_seconds'
     );
     expect(voteActions.createVoteChoice).toHaveBeenCalledTimes(1);
     expect(voteActions.createVoteChoice).toHaveBeenCalledWith(

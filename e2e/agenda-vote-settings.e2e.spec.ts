@@ -105,3 +105,41 @@ test('labels election settings and discards changes on cancel @pr @mobile', asyn
   await edit.click();
   await expect(maxVotes).toHaveValue(originalMaxVotes);
 });
+
+test('preserves the timed election duration when editing only its title @pr @mobile', async ({
+  e2eRun,
+  page,
+  seed,
+}) => {
+  const sql = db();
+  const title = `${e2eRun.prefix} Retitled election`;
+  await sql`
+    update public.election
+    set closing_type = 'time', closing_duration_seconds = 347, updated_at = '2020-01-01'
+    where id = ${seed.electionId}::uuid;
+  `;
+
+  await page.goto(`/event/${seed.eventId}/agenda/${seed.agendaItemId}`);
+  await waitForAppReady(page);
+  await page.locator('[data-action-id="agendas.toolbar.item.edit"]').click();
+  const dialog = page.getByRole('dialog', { name: 'Election Settings' });
+  await expect(dialog.getByRole('spinbutton', { name: 'Duration (minutes)' })).toHaveValue('6');
+  await dialog.locator('#agenda-title').fill(title);
+  await dialog.getByRole('button', { name: 'Save' }).click();
+  await expect(dialog).toBeHidden();
+
+  await expect
+    .poll(async () => {
+      const [row] = await sql`
+      select agenda_item.title, election.closing_duration_seconds, election.updated_at > '2020-01-01' as updated
+      from public.agenda_item join public.election on election.agenda_item_id = agenda_item.id
+      where agenda_item.id = ${seed.agendaItemId}::uuid and election.id = ${seed.electionId}::uuid
+    `;
+      return row;
+    })
+    .toEqual({ title, closing_duration_seconds: 347, updated: true });
+
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await waitForAppReady(page);
+  await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
+});

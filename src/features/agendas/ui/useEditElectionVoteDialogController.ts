@@ -83,13 +83,15 @@ export function useEditElectionVoteDialogController({
   const isElection = Boolean(election);
   const isVote = !isElection && Boolean(vote);
   const entity = election || vote;
+  const initialClosingType = entity?.closing_type || 'moderator';
+  const initialClosingDuration = entity?.closing_duration_seconds
+    ? Math.round(entity.closing_duration_seconds / 60)
+    : 5;
 
   // Local form state
   const [majorityType, setMajorityType] = useState(entity?.majority_type || 'relative');
-  const [closingType, setClosingType] = useState(entity?.closing_type || 'moderator');
-  const [closingDuration, setClosingDuration] = useState(
-    entity?.closing_duration_seconds ? Math.round(entity.closing_duration_seconds / 60) : 5
-  );
+  const [closingType, setClosingType] = useState(initialClosingType);
+  const [closingDuration, setClosingDuration] = useState(initialClosingDuration);
   const [visibility, setVisibility] = useState<Visibility>(
     (entity?.visibility as Visibility) ?? 'public'
   );
@@ -116,10 +118,8 @@ export function useEditElectionVoteDialogController({
 
     if (entity) {
       setMajorityType(entity.majority_type || 'relative');
-      setClosingType(entity.closing_type || 'moderator');
-      setClosingDuration(
-        entity.closing_duration_seconds ? Math.round(entity.closing_duration_seconds / 60) : 5
-      );
+      setClosingType(initialClosingType);
+      setClosingDuration(initialClosingDuration);
       setVisibility((entity.visibility as Visibility) ?? 'public');
       setBallotVisibility(
         isElection
@@ -142,6 +142,8 @@ export function useEditElectionVoteDialogController({
   }, [
     open,
     entity,
+    initialClosingType,
+    initialClosingDuration,
     isElection,
     election,
     agendaItemTitle,
@@ -171,7 +173,15 @@ export function useEditElectionVoteDialogController({
     if (!agendaItemId && !entity) return;
     setSaving(true);
     try {
-      const durationSeconds = closingType === 'time' ? closingDuration * 60 : null;
+      const closingSettingsChanged =
+        closingType !== initialClosingType ||
+        (closingType === 'time' && closingDuration !== initialClosingDuration);
+      const closingSettings = closingSettingsChanged
+        ? {
+            closing_type: closingType,
+            closing_duration_seconds: closingType === 'time' ? closingDuration * 60 : null,
+          }
+        : {};
       const normalizedTitle = title.trim() || null;
       const normalizedDescription = description.trim() || null;
       const normalizedDuration = Number.isFinite(duration) ? Math.max(1, duration) : 30;
@@ -193,8 +203,7 @@ export function useEditElectionVoteDialogController({
             id: election.id,
             description: normalizedDescription,
             majority_type: majorityType,
-            closing_type: closingType,
-            closing_duration_seconds: durationSeconds,
+            ...closingSettings,
             visibility,
             ballot_visibility: ballotVisibility,
             max_votes: maxVotes,
@@ -206,8 +215,7 @@ export function useEditElectionVoteDialogController({
             id: vote.id,
             description: normalizedDescription,
             majority_type: majorityType,
-            closing_type: closingType,
-            closing_duration_seconds: durationSeconds,
+            ...closingSettings,
             visibility,
             ballot_visibility: ballotVisibility,
           })
