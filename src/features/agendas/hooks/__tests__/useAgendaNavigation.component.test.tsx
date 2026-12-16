@@ -279,8 +279,8 @@ describe('useAgendaNavigation', () => {
   });
 
   it.each([
-    ['pending', null, 'pending'],
-    ['completed timestamp', 30, 'completed'],
+    ['pending', null, { status: 'pending', activated_at: null, start_time: null }],
+    ['completed timestamp', 30, { status: 'completed' }],
   ])('deactivates the current %s item before activation', async (_label, completedAt, expected) => {
     mocks.tutorialIsActive.mockReturnValue(false);
     mocks.eventState.event = eventWith(
@@ -296,7 +296,7 @@ describe('useAgendaNavigation', () => {
 
     expect(mocks.updateAgendaItem).toHaveBeenNthCalledWith(1, {
       id: 'current',
-      status: expected,
+      ...expected,
     });
     expect(mocks.serverConfirmed).toHaveBeenCalledTimes(3);
     expect(mocks.trackServerFinalization).not.toHaveBeenCalled();
@@ -369,6 +369,35 @@ describe('useAgendaNavigation', () => {
     await act(() => second.result.current.moveToPreviousItem());
     expect(mocks.updateAgendaItem).toHaveBeenCalledWith(
       expect.objectContaining({ id: 'previous', status: 'in-progress' })
+    );
+  });
+
+  it('clears stale timestamps when returning to a completed item', async () => {
+    mocks.eventState.event = eventWith(
+      [
+        agendaItem({ id: 'previous', status: 'completed', completed_at: 20, end_time: 20 }),
+        agendaItem({ status: 'active', order_index: 2, activated_at: 30, start_time: 30 }),
+      ],
+      'agenda-1'
+    );
+    const { result } = renderHook(() => useAgendaNavigation('event-1'));
+
+    await act(() => result.current.moveToPreviousItem());
+
+    expect(mocks.updateAgendaItem).toHaveBeenNthCalledWith(1, {
+      id: 'agenda-1',
+      status: 'pending',
+      activated_at: null,
+      start_time: null,
+    });
+    expect(mocks.updateAgendaItem).toHaveBeenNthCalledWith(
+      2,
+      expect.objectContaining({
+        id: 'previous',
+        status: 'in-progress',
+        completed_at: null,
+        end_time: null,
+      })
     );
   });
 

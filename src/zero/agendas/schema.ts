@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import type { StandardSchemaV1 } from '@standard-schema/spec';
-import { timestampSchema, nullableTimestampSchema } from '../shared/helpers';
+import { timestampSchema } from '../shared/helpers';
 import { createElectionSchema } from '../elections/schema';
 import { roleCreateSchema } from '../groups/schema';
 import { createVoteChoiceSchema, createVoteSchema } from '../votes/schema';
@@ -21,10 +21,10 @@ const baseAgendaItemSchema = z.object({
   order_index: z.number().nullable(),
   duration: z.number().nullable(),
   scheduled_time: z.string().nullable(),
-  start_time: nullableTimestampSchema,
-  end_time: nullableTimestampSchema,
-  activated_at: nullableTimestampSchema,
-  completed_at: nullableTimestampSchema,
+  start_time: timestampSchema.nullable(),
+  end_time: timestampSchema.nullable(),
+  activated_at: timestampSchema.nullable(),
+  completed_at: timestampSchema.nullable(),
   majority_type: z.string().nullable(),
   time_limit: z.number().nullable(),
   voting_phase: z.enum(['internal', 'indicative', 'final', 'closed']).nullable(),
