@@ -172,7 +172,7 @@ describe('useEditor', () => {
     expect(hookMocks.updateDocumentContent).not.toHaveBeenCalled();
   });
 
-  it('serializes overlapping confirmed saves and advances the revision only after each acceptance', async () => {
+  it('saves only the latest queued edit after the preceding server confirmation', async () => {
     let completeFirst!: () => void;
     const first = new Promise<void>(resolve => {
       completeFirst = resolve;
@@ -181,18 +181,18 @@ describe('useEditor', () => {
     const hook = renderEditableAmendment();
     await waitFor(() => expect(hook.result.current.mode).toBe('edit'));
     act(() => hook.result.current.setContent(edited('First edit')));
-    act(() => hook.result.current.setContent(edited('Second edit')));
+    act(() => hook.result.current.setContent(edited('Intermediate edit')));
+    act(() => hook.result.current.setContent(edited('Latest edit')));
     expect(hookMocks.updateDocumentContent).toHaveBeenCalledTimes(1);
     await act(async () => {
       completeFirst();
       await first;
     });
     await waitFor(() => expect(hook.result.current.saveStatus).toBe('saved'));
-    expect(
-      hookMocks.updateDocumentContent.mock.calls.map(
-        ([args]) => (args as { expected_content_revision: number }).expected_content_revision
-      )
-    ).toEqual([0, 1]);
+    expect(hookMocks.updateDocumentContent.mock.calls.map(([args]) => args)).toEqual([
+      expect.objectContaining({ expected_content_revision: 0, content: edited('First edit') }),
+      expect.objectContaining({ expected_content_revision: 1, content: edited('Latest edit') }),
+    ]);
     await expect(
       flushProjectEditor(bridgeScope, { surface: 'amendment_text' })
     ).resolves.toMatchObject({ contentRevision: 2 });

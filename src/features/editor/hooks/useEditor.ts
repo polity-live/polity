@@ -686,18 +686,26 @@ export function useEditor(options: UseEditorOptions): EditorState & EditorAction
       // Clear pending trailing save
       if (contentSaveTimeoutRef.current) {
         clearTimeout(contentSaveTimeoutRef.current);
+        contentSaveTimeoutRef.current = null;
       }
 
-      const now = Date.now();
-      if (now - lastSaveTime.current >= 1000) {
-        // Leading edge: save immediately
-        saveContent(newContent);
-      } else {
-        // Trailing edge: schedule save after throttle window
-        contentSaveTimeoutRef.current = setTimeout(() => {
-          saveContent(newContent);
-        }, 1000);
+      const saveInProgress = pendingContentSave.current;
+      if (!saveInProgress && Date.now() - lastSaveTime.current >= 1000) {
+        void saveContent(newContent);
+        return;
       }
+
+      // Edits can replace this timer while it waits for server confirmation.
+      const timer = setTimeout(
+        async () => {
+          await pendingContentSave.current?.catch(() => undefined);
+          if (contentSaveTimeoutRef.current !== timer) return;
+          contentSaveTimeoutRef.current = null;
+          await saveContent(newContent);
+        },
+        saveInProgress ? 0 : 1000
+      );
+      contentSaveTimeoutRef.current = timer;
     },
     [contentEntityId, userId, saveContent, broadcastContent, readOnly, entityType]
   );
