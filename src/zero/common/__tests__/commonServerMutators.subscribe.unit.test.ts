@@ -16,6 +16,7 @@ const mocks = vi.hoisted(() => ({
   recomputeEventCounters: vi.fn(),
   recomputeAmendmentCounters: vi.fn(),
   recomputeBlogCounters: vi.fn(),
+  query: vi.fn(),
 }));
 
 vi.mock('../../mutators', () => ({
@@ -57,6 +58,14 @@ const baseArgs = {
   blog_id: null,
 };
 
+function subscriptionTransaction() {
+  return {
+    location: 'server',
+    dbTransaction: { query: mocks.query },
+    run: vi.fn().mockResolvedValue(null),
+  };
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.sharedSubscribe.mockResolvedValue(undefined);
@@ -66,6 +75,7 @@ beforeEach(() => {
   mocks.eventTitle.mockResolvedValue('Civic Event');
   mocks.amendmentTitle.mockResolvedValue('Civic Amendment');
   mocks.blogTitle.mockResolvedValue('Civic Blog');
+  mocks.query.mockReset().mockResolvedValue([]);
 });
 
 describe('commonServerMutators.subscribe notifications', () => {
@@ -102,9 +112,7 @@ describe('commonServerMutators.subscribe notifications', () => {
   ] as const)(
     'passes the resolved sender name to $helper',
     async ({ field, id, helper, expected }) => {
-      const tx = {
-        run: vi.fn().mockResolvedValue(null),
-      };
+      const tx = subscriptionTransaction();
 
       await commonServerMutators.subscribe.fn({
         tx: tx as never,
@@ -123,7 +131,7 @@ describe('commonServerMutators.subscribe notifications', () => {
   );
 
   it('recomputes every supplied counter and follows another user only once', async () => {
-    const tx = { run: vi.fn() };
+    const tx = subscriptionTransaction();
     await commonServerMutators.subscribe.fn({
       tx: tx as never,
       ctx: { userID: 'sender', email: '' },
@@ -164,6 +172,7 @@ describe('commonServerMutators.subscribe notifications', () => {
 
   it('includes resolved blog group and owner recipients', async () => {
     const tx = {
+      ...subscriptionTransaction(),
       run: vi
         .fn()
         .mockResolvedValueOnce({ id: 'blog-1', group_id: 'group-1' })
@@ -178,6 +187,34 @@ describe('commonServerMutators.subscribe notifications', () => {
       'notifyBlogNewSubscriber',
       expect.objectContaining({ groupId: 'group-1', ownerId: 'owner-1' })
     );
+  });
+
+  it('retains the original subscription without repeating counters or notices', async () => {
+    const tx = subscriptionTransaction();
+    tx.run.mockResolvedValue({ id: 'group-1' });
+    mocks.query.mockResolvedValueOnce([]).mockResolvedValueOnce([{ id: 'original-subscription' }]);
+
+    await commonServerMutators.subscribe.fn({
+      tx: tx as never,
+      ctx: { userID: 'sender', email: '' },
+      args: { ...baseArgs, group_id: 'group-1' },
+    });
+
+    const relationship = ['sender', null, 'group-1', null, null, null];
+    expect(mocks.query).toHaveBeenNthCalledWith(
+      1,
+      expect.stringContaining('pg_advisory_xact_lock'),
+      relationship
+    );
+    expect(mocks.query).toHaveBeenNthCalledWith(
+      2,
+      expect.stringContaining('from public.subscriber'),
+      relationship
+    );
+    expect(tx.run).toHaveBeenCalledOnce();
+    expect(mocks.sharedSubscribe).not.toHaveBeenCalled();
+    expect(mocks.recomputeGroupCounters).not.toHaveBeenCalled();
+    expect(mocks.fireNotification).not.toHaveBeenCalled();
   });
 
   it('handles missing and populated unsubscribe rows', async () => {
