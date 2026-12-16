@@ -1,4 +1,12 @@
-import { createContext, useCallback, useContext, useMemo, useRef, type ReactNode } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  type ReactNode,
+} from 'react';
 import { useNavigate, useRouter, useRouterState } from '@tanstack/react-router';
 import { useQuery } from '@/zero/observed-query';
 import { Eye } from 'lucide-react';
@@ -231,14 +239,31 @@ export function WorkspacePreviewProvider({ children }: { children: ReactNode }) 
     [navigate, router]
   );
   const previewContext = useMemo(() => ({ openPreview }), [openPreview]);
-  const closePreview = () => {
+  const closePreview = useCallback(() => {
     if (pushedFrom.current === location.pathname) {
       pushedFrom.current = null;
       router.history.back();
     } else {
       void navigate({ to: '.', search: true, hash: '', replace: true, resetScroll: false });
     }
-  };
+  }, [location.pathname, navigate, router]);
+
+  useEffect(() => {
+    function dismissFocusedPreview(event: KeyboardEvent) {
+      if (event.key !== 'Escape' || event.defaultPrevented || !(event.target instanceof Element)) {
+        return;
+      }
+      const overlay = event.target.closest(
+        '[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]'
+      );
+      if (!overlay?.hasAttribute('data-workspace-preview')) return;
+      event.preventDefault();
+      closePreview();
+    }
+
+    window.addEventListener('keydown', dismissFocusedPreview, true);
+    return () => window.removeEventListener('keydown', dismissFocusedPreview, true);
+  }, [closePreview]);
   return (
     <PreviewContext.Provider value={previewContext}>
       {children}
