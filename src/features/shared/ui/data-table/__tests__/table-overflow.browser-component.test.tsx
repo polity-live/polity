@@ -8,7 +8,7 @@ import { RoleTag } from '@/features/groups/ui/RoleTag';
 import { Button } from '@/features/shared/ui/ui/button';
 import { DataTable, EntityCell, UserTableCell, VirtualDataTable, type ColumnDef } from '..';
 
-const { descriptions, longName, longRole, rows } = vi.hoisted(() => {
+const { descriptions, longName, longRole, rows, windowRows } = vi.hoisted(() => {
   const descriptions = [
     'Kurze Beschreibung',
     'Eine ausführliche Beschreibung der Mitgliedschaft. '.repeat(24).trim(),
@@ -17,18 +17,46 @@ const { descriptions, longName, longRole, rows } = vi.hoisted(() => {
   const longName = 'UntrennbarerPersonenname'.repeat(12);
   const longRole = 'UntrennbarerRollenname'.repeat(12);
   const rows = descriptions.map((description, index) => ({ id: String(index), description }));
-  return { descriptions, longName, longRole, rows };
+  const windowRows = Array.from({ length: 24 }, (_, index) => ({
+    id: String(index),
+    description: `Window row ${index + 1}`,
+  }));
+  return { descriptions, longName, longRole, rows, windowRows };
 });
 
 vi.mock('@/features/shared/virtualization', () => ({
-  usePolityZeroList: () => ({
-    items: rows.map((row, index) => ({ index, key: row.id, row })),
-    rowsEmpty: false,
-    spaceAfter: 0,
-    spaceBefore: 0,
-    total: rows.length,
-  }),
+  usePolityZeroList: ({ scrollStateKey }: { scrollStateKey: string }) => {
+    const visible = scrollStateKey === 'window-test' ? windowRows : rows;
+    return {
+      items: visible.map((row, index) => ({ index, key: row.id, row })),
+      rowsEmpty: false,
+      spaceAfter: 0,
+      spaceBefore: 0,
+      total: visible.length,
+    };
+  },
 }));
+
+it('renders every loaded row in a virtual window larger than the default table page', () => {
+  const columns: ColumnDef<(typeof windowRows)[number]>[] = [
+    { id: 'description', header: 'Description', cell: ({ row }) => row.original.description },
+  ];
+  render(
+    <VirtualDataTable
+      columns={columns}
+      source={{
+        context: {},
+        historyKey: 'window-test',
+        getPageQuery: vi.fn(),
+        getSingleQuery: vi.fn(),
+        getRowKey: row => row.id,
+        toStartRow: row => row.id,
+      }}
+    />
+  );
+  expect(screen.getAllByRole('row')).toHaveLength(25);
+  expect(screen.getByText('Window row 24')).toBeTruthy();
+});
 
 const layouts = [
   { width: 1095, virtual: false },

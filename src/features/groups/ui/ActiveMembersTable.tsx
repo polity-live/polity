@@ -47,7 +47,7 @@ interface ActiveMembersTableProps<TMembership extends ParticipationLike> {
   showBaseGroupColumn?: boolean;
   showDelegateRepresentationColumn?: boolean;
   virtualSource?: VirtualDataTableSource<TMembership, any, any>;
-  virtualizeMembers?: boolean;
+  scrollRestorationId?: string;
   isLoading?: boolean;
 }
 
@@ -68,7 +68,7 @@ export function ActiveMembersTable<TMembership extends ParticipationLike>({
   showBaseGroupColumn = false,
   showDelegateRepresentationColumn = false,
   virtualSource,
-  virtualizeMembers = false,
+  scrollRestorationId,
   isLoading = false,
 }: ActiveMembersTableProps<TMembership>) {
   const { t } = useTranslation();
@@ -278,11 +278,13 @@ export function ActiveMembersTable<TMembership extends ParticipationLike>({
           source={virtualSource}
           emptyTitle={t('components.membershipTables.noActiveMembers')}
         />
-      ) : virtualizeMembers ? (
+      ) : scrollRestorationId ? (
         <LocalVirtualDataTable
+          key={scrollRestorationId}
           columns={columns}
           rows={members}
           getRowKey={membership => membership.id}
+          scrollRestorationId={scrollRestorationId}
           isLoading={isLoading}
           emptyTitle={t('components.membershipTables.noActiveMembers')}
         />

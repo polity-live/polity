@@ -563,7 +563,7 @@ export function GroupMembershipsContentView({
             />
             <ActiveMembersTable
               members={filteredActiveMembers}
-              virtualizeMembers
+              scrollRestorationId={`group-${groupId}-active-members`}
               isLoading={membershipsAreLoading}
               sort={membershipSort}
               onSortChange={handleMembershipSortChange}

@@ -1,5 +1,6 @@
 import {
   useCallback,
+  useLayoutEffect,
   useMemo,
   useRef,
   type CSSProperties,
@@ -8,6 +9,7 @@ import {
   type RefObject,
 } from 'react';
 import { flexRender, useTable, type RowData } from '@tanstack/react-table';
+import { useElementScrollRestoration } from '@tanstack/react-router';
 import { rowAttributes } from '@rocicorp/zero-virtual/react';
 
 import { usePolityLocalVirtualizer, usePolityZeroList } from '@/features/shared/virtualization';
@@ -112,6 +114,7 @@ interface LocalVirtualDataTableProps<
 > extends VirtualDataTablePresentation<TRow> {
   rows: readonly TRow[];
   getRowKey: (row: TRow) => string;
+  scrollRestorationId: string;
   isLoading?: boolean;
 }
 
@@ -119,10 +122,13 @@ interface LocalVirtualDataTableProps<
 export function LocalVirtualDataTable<TRow extends RowData>({
   rows,
   getRowKey,
+  scrollRestorationId,
   isLoading = false,
   ...presentation
 }: LocalVirtualDataTableProps<TRow>) {
   const scrollRef = useRef<HTMLDivElement>(null);
+  const savedScroll = useElementScrollRestoration({ id: scrollRestorationId });
+  const restored = useRef(false);
   const loadingRows = isLoading && rows.length === 0;
   const count = loadingRows ? 5 : rows.length;
   const virtualizer = usePolityLocalVirtualizer({
@@ -133,6 +139,13 @@ export function LocalVirtualDataTable<TRow extends RowData>({
     overscan: 10,
     initialRect: { width: 640, height: 672 },
   });
+  useLayoutEffect(() => {
+    if (restored.current || rows.length === 0 || !savedScroll || !scrollRef.current) return;
+    restored.current = true;
+    // The router can restore the page before the member query supplies its rows.
+    scrollRef.current.scrollLeft = savedScroll.scrollX;
+    virtualizer.scrollToOffset(savedScroll.scrollY);
+  }, [rows.length, savedScroll, virtualizer]);
   const visibleItems = virtualizer.getVirtualItems();
   const items = visibleItems.map(item => ({
     key: String(item.key),
@@ -151,6 +164,7 @@ export function LocalVirtualDataTable<TRow extends RowData>({
       {...presentation}
       list={list}
       scrollRef={scrollRef}
+      scrollRestorationId={scrollRestorationId}
       getRowKey={getRowKey}
       measureRow={virtualizer.measureElement}
     />
@@ -161,6 +175,7 @@ function VirtualDataTableView<TRow extends RowData>({
   columns,
   list,
   scrollRef,
+  scrollRestorationId,
   getRowKey,
   measureRow,
   emptyTitle = 'No results',
@@ -172,6 +187,7 @@ function VirtualDataTableView<TRow extends RowData>({
 }: VirtualDataTablePresentation<TRow> & {
   list: TableWindow<TRow>;
   scrollRef: RefObject<HTMLDivElement | null>;
+  scrollRestorationId?: string;
   getRowKey: (row: TRow) => string;
   measureRow?: Ref<HTMLTableRowElement>;
 }) {
@@ -184,6 +200,8 @@ function VirtualDataTableView<TRow extends RowData>({
     data: visibleRows,
     columns,
     getRowId: getRowKey,
+    // The virtualizer has already chosen the rows for this viewport.
+    manualPagination: true,
   });
   const rowsById = new Map(table.getRowModel().rows.map(row => [row.id, row]));
 
@@ -192,7 +210,11 @@ function VirtualDataTableView<TRow extends RowData>({
       className={cn('bg-card min-w-0 overflow-hidden rounded-md border', className)}
       data-slot="virtual-data-table"
     >
-      <div ref={scrollRef} className={cn('overflow-auto', viewportClassName)}>
+      <div
+        ref={scrollRef}
+        data-scroll-restoration-id={scrollRestorationId}
+        className={cn('overflow-auto', viewportClassName)}
+      >
         <Table
           containedInScrollViewport
           className={tableClassName}

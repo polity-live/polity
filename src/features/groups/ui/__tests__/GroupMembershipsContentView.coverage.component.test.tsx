@@ -336,7 +336,7 @@ describe('GroupMembershipsContentView', () => {
     ]);
     expect(last('ActiveMembersTable')).toMatchObject({
       members: [active, otherActive],
-      virtualizeMembers: true,
+      scrollRestorationId: 'group-group-active-members',
       isLoading: true,
     });
     const offlineRenderCount = captures.components.OfflineRosterCard?.length ?? 0;
