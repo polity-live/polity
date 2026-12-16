@@ -132,9 +132,32 @@ describe('OnlineCollaboratorAvatars', () => {
   it('opens the profile popup on hover', async () => {
     renderAvatars();
 
-    fireEvent.mouseEnter(screen.getByRole('button', { name: 'Tobias Hassebrock' }));
+    fireEvent.pointerOver(screen.getByRole('button', { name: 'Tobias Hassebrock' }), {
+      pointerType: 'mouse',
+    });
 
     expect(await screen.findByRole('link', { name: 'Open profile' })).toBeTruthy();
+  });
+
+  it('opens the profile on a touch click when pointer focus arrives first', async () => {
+    renderAvatars();
+    const presence = screen.getByRole('button', { name: 'Tobias Hassebrock' });
+    const matches = presence.matches.bind(presence);
+    vi.spyOn(presence, 'matches').mockImplementation(selector =>
+      selector === ':focus-visible' ? false : matches(selector)
+    );
+
+    fireEvent.pointerOver(presence, { pointerType: 'touch' });
+    fireEvent.pointerDown(presence, { pointerType: 'touch' });
+    fireEvent.focus(presence);
+    expect(presence.getAttribute('aria-expanded')).toBe('false');
+
+    fireEvent.click(presence);
+
+    expect(await screen.findByRole('link', { name: 'Open profile' })).toBeTruthy();
+    expect(presence.getAttribute('aria-expanded')).toBe('true');
+    fireEvent.click(presence);
+    expect(presence.getAttribute('aria-expanded')).toBe('false');
   });
 
   it('renders distinct colors for collaborators with matching deterministic seed prefixes', () => {
