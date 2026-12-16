@@ -484,7 +484,7 @@ describe('GroupMembershipsContentView', () => {
         delete: vi.fn(),
         openAssignHolder: vi.fn(),
         openHistory: vi.fn(),
-        assignHolder: vi.fn(),
+        assignHolder: vi.fn(async () => ({ success: true })),
       },
       dialogs: {
         assignHolder: { open: true, setOpen: vi.fn() },
@@ -616,9 +616,9 @@ describe('GroupMembershipsContentView', () => {
     expect(navigate).toHaveBeenCalledWith({ to: '/user/$id', params: { id: 'user' } });
 
     const assign = last('AssignHolderDialog');
-    await assign.onAssign('user', 'reason');
+    await expect(assign.onAssign('user', 'reason')).resolves.toBe(true);
     groupRoleHook.selectedRole = null as any;
-    await expect(assign.onAssign('user', 'reason')).resolves.toBeUndefined();
+    await expect(assign.onAssign('user', 'reason')).resolves.toBe(false);
   });
 
   it('covers role/dialog fallbacks, anonymous and authenticated callbacks, and hidden offline roster', () => {

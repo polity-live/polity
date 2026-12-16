@@ -9,7 +9,7 @@ import { useGroupRoles as useFacadeGroupRoles } from '@/zero/groups/useGroupStat
 import { useGroupActions } from '@/zero/groups/useGroupActions';
 import { useAgendaActions } from '@/zero/agendas/useAgendaActions';
 import { useElectionActions } from '@/zero/elections/useElectionActions';
-import { waitForClientApply } from '@/zero/mutate-with-server-check';
+import { serverConfirmed, waitForClientApply } from '@/zero/mutate-with-server-check';
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
 import { formatLocalDateInput, toLocalTimestamp } from '@/features/shared/logic/localDateTime';
 
@@ -19,7 +19,7 @@ export function useGroupRoles(groupId: string) {
     createRole: createRoleAction,
     updateRole: updateRoleAction,
     deleteRole: deleteRoleAction,
-    createRoleHolderHistory: createHistoryAction,
+    assignRoleHolder: assignRoleHolderAction,
     updateRoleHolderHistory: updateHistoryAction,
   } = useGroupActions();
   const { createElection: createElectionAction } = useElectionActions();
@@ -189,40 +189,16 @@ export function useGroupRoles(groupId: string) {
     userId: string,
     reason: 'elected' | 'appointed' = 'appointed'
   ) => {
-    toast.success(translateText('generated.inline.1027_holder_assigned_successfully_a9dc4f5b'));
-
     try {
-      const now = Date.now();
-      const role = roles.find(candidateRole => candidateRole.id === roleId);
-
-      // If there's a current holder, end their history entry
-      // End the current active history entry (if exists)
-      const currentHistoryEntry = role?.holder_history?.find(h => !h.end_date);
-      if (currentHistoryEntry) {
-        await waitForClientApply(
-          updateHistoryAction({
-            id: currentHistoryEntry.id,
-            end_date: now,
-          })
-        );
-      }
-
-      // Create new history entry for the new holder
-      const historyId = crypto.randomUUID();
-      await waitForClientApply(
-        createHistoryAction({
-          id: historyId,
-          start_date: now,
+      await serverConfirmed(
+        assignRoleHolderAction({
+          id: crypto.randomUUID(),
           reason: reason,
           role_id: roleId,
           user_id: userId,
-          end_date: null,
         })
       );
-
-      // Update the role's current holder
-      // Note: current_holder_id is tracked via holder_history (active entry = no end_date)
-
+      toast.success(translateText('generated.inline.1027_holder_assigned_successfully_a9dc4f5b'));
       return { success: true };
     } catch (error) {
       console.error('Failed to assign holder:', error);

@@ -15,7 +15,8 @@ function ActionsCell<TRow extends RowData>({
 
 export function actionsColumn<TRow extends RowData>(
   header: string,
-  renderActions: (row: TRow) => ReactNode
+  renderActions: (row: TRow) => ReactNode,
+  className?: string
 ): ColumnDef<TRow> {
   // TanStack renders each cell function as a component. Keep its identity stable
   // as rows and the handlers in its column metadata change.
@@ -23,6 +24,7 @@ export function actionsColumn<TRow extends RowData>(
     pinToEnd: true,
     headerClassName: 'text-right',
     cellClassName: 'text-right',
+    className,
     renderActions,
   };
   return { id: 'actions', header, meta, cell: ActionsCell<TRow> };

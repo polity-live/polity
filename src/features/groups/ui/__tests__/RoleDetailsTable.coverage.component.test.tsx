@@ -97,9 +97,15 @@ describe('RoleDetailsTable branch cells', () => {
     let manage = tableProps.columns.find((column: any) => column.id === 'manage');
     let view = render(
       <>
-        {manage.cell({ row: { original: role() } })}
-        {manage.cell({ row: { original: role({ currentHolder: { source: 'membership' } }) } })}
-        {manage.cell({ row: { original: role({ assignment_mode: 'elected' }) } })}
+        {manage.cell({ column: { columnDef: manage }, row: { original: role() } })}
+        {manage.cell({
+          column: { columnDef: manage },
+          row: { original: role({ currentHolder: { source: 'membership' } }) },
+        })}
+        {manage.cell({
+          column: { columnDef: manage },
+          row: { original: role({ assignment_mode: 'elected' }) },
+        })}
       </>
     );
     view.container
@@ -113,7 +119,14 @@ describe('RoleDetailsTable branch cells', () => {
 
     render(<RoleDetailsTable roles={[]} onEdit={edit} onDelete={remove} />);
     manage = tableProps.columns.find((column: any) => column.id === 'manage');
-    view = render(<>{manage.cell({ row: { original: role({ assignment_mode: 'elected' }) } })}</>);
+    view = render(
+      <>
+        {manage.cell({
+          column: { columnDef: manage },
+          row: { original: role({ assignment_mode: 'elected' }) },
+        })}
+      </>
+    );
     expect(
       view.container.querySelector('[data-action-id="groups.roles.create.election"]')
     ).toBeNull();
@@ -135,8 +148,11 @@ describe('RoleDetailsTable branch cells', () => {
     view = render(
       <>
         {roleColumn.cell({ row: { original: role() } })}
-        {manage.cell({ row: { original: role() } })}
-        {manage.cell({ row: { original: role({ assignment_mode: 'elected' }) } })}
+        {manage.cell({ column: { columnDef: manage }, row: { original: role() } })}
+        {manage.cell({
+          column: { columnDef: manage },
+          row: { original: role({ assignment_mode: 'elected' }) },
+        })}
       </>
     );
     view.container.querySelectorAll('button').forEach(button => fireEvent.click(button));

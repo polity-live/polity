@@ -919,10 +919,15 @@ export function GroupMembershipsContentView({
           onOpenChange={groupRoleHook.dialogs.assignHolder.setOpen}
           role={groupRoleHook.selectedRole}
           groupId={groupId}
-          onAssign={(userId, reason) => {
+          onAssign={async (userId, reason) => {
             const selectedRole = groupRoleHook.selectedRole;
-            if (!selectedRole) return Promise.resolve();
-            return groupRoleHook.actions.assignHolder(selectedRole.id, userId, reason);
+            if (!selectedRole) return false;
+            const result = await groupRoleHook.actions.assignHolder(
+              selectedRole.id,
+              userId,
+              reason
+            );
+            return result.success;
           }}
         />
       ) : null}

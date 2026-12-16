@@ -485,6 +485,12 @@ export function useGroupActions() {
     [zero]
   );
 
+  const assignRoleHolder = useCallback(
+    (args: Parameters<typeof mutators.groups.assignRoleHolder>[0]) =>
+      zero.mutate(mutators.groups.assignRoleHolder(args)),
+    [zero]
+  );
+
   const createRoleHolderHistory = useCallback(
     (
       args: Parameters<typeof mutators.groups.createRoleHolderHistory>[0],
@@ -550,6 +556,7 @@ export function useGroupActions() {
     removeActionRight,
     setupGroupAdminRoles,
 
+    assignRoleHolder,
     createRoleHolderHistory,
     updateRoleHolderHistory,
   };

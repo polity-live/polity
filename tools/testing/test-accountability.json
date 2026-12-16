@@ -45924,6 +45924,12 @@
         "project": "component",
         "caseId": "selects a member and reason and dispatches holder management",
         "scenarios": ["idle", "success", "keyboard", "focus"]
+      },
+      {
+        "file": "src/features/groups/ui/__tests__/AssignHolderDialogView.actions.component.test.tsx",
+        "project": "component",
+        "caseId": "disables cancellation and submission while saving the incumbent",
+        "scenarios": ["disabled"]
       }
     ],
     "src/features/groups/ui/AssignHolderDialogView.tsx#groups.roles.holder.submit": [
@@ -45932,6 +45938,24 @@
         "project": "component",
         "caseId": "selects a member and reason and dispatches holder management",
         "scenarios": ["idle", "success", "keyboard", "focus"]
+      },
+      {
+        "file": "src/features/groups/ui/__tests__/AssignHolderDialogView.actions.component.test.tsx",
+        "project": "component",
+        "caseId": "disables cancellation and submission while saving the incumbent",
+        "scenarios": ["loading", "disabled"]
+      },
+      {
+        "file": "src/features/groups/ui/__tests__/useAssignHolderDialogController.component.test.tsx",
+        "project": "component",
+        "caseId": "keeps the selected member and dialog open after the assignment is rejected",
+        "scenarios": ["error"]
+      },
+      {
+        "file": "src/zero/groups/__tests__/groupSharedMutators.role-holder-history-auth.unit.test.ts",
+        "project": "unit",
+        "caseId": "rejects incumbent assignment without role management rights before touching the existing holder",
+        "scenarios": ["unauthorized"]
       }
     ],
     "src/features/groups/ui/AmendmentSearchAndFilters.tsx#groups.amendments.toggle.filters": [

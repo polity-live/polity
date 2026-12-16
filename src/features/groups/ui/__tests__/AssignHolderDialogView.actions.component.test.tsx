@@ -111,4 +111,26 @@ describe('AssignHolderDialogView actions', () => {
     ).toBe(true);
     expect(document.querySelector('[data-action-id="groups.roles.holder.submit"]')).toBeNull();
   });
+
+  it('disables cancellation and submission while saving the incumbent', () => {
+    const handleSubmit = vi.fn();
+    const onOpenChange = vi.fn();
+    render(
+      <AssignHolderDialogView {...createProps({ submitting: true, handleSubmit, onOpenChange })} />
+    );
+
+    const cancel = document.querySelector<HTMLButtonElement>(
+      '[data-action-id="groups.roles.holder.cancel"]'
+    )!;
+    const submit = document.querySelector<HTMLButtonElement>(
+      '[data-action-id="groups.roles.holder.submit"]'
+    )!;
+    expect(submit.form?.getAttribute('aria-busy')).toBe('true');
+    expect(cancel.disabled).toBe(true);
+    expect(submit.disabled).toBe(true);
+    fireEvent.click(cancel);
+    fireEvent.click(submit);
+    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(handleSubmit).not.toHaveBeenCalled();
+  });
 });

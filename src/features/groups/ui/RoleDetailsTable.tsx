@@ -7,6 +7,7 @@ import { useLanguageStore } from '@/features/shared/global-state/language.store'
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
 import { localizeRoleCopy } from '@/features/roles/logic/localizeRoleCopy';
 import { DataTable, TableActionIconButton, type ColumnDef } from '@/features/shared/ui/data-table';
+import { actionsColumn } from '@/features/shared/ui/data-table/actionsColumn';
 import { TableText } from '@/features/shared/ui/data-table/TableText';
 import { CountBadge, PhaseBadge, StatusBadge, VisibilityBadge } from '@/features/shared/ui/status';
 import { EventSelectCard } from '@/features/shared/ui/typeahead';
@@ -237,113 +238,113 @@ export function RoleDetailsTable<TRole extends RoleRow>({
     },
     ...termColumns,
     {
-      id: 'manage',
-      header: translateText('generated.inline.0721_manage_bf58d17e'),
-      meta: {
-        pinToEnd: true,
-        className: 'min-w-28 sm:min-w-52',
-        headerClassName: 'text-right',
-        cellClassName: 'text-right',
-      },
-      cell: ({ row }) => {
-        const role = row.original;
-        const holderManagedFromMembership = role.currentHolder?.source === 'membership';
-        const canAddMembershipRole = Boolean(onAddMembershipRole && role.assignee_kind !== 'guest');
-        const canAssignHolder = Boolean(onAssignHolder && !holderManagedFromMembership);
-        const showAssignmentMenu = Boolean(
-          onAddMembershipRole && (canAddMembershipRole || canAssignHolder)
-        );
-        const viewHistoryLabel = translateText('generated.inline.0726_view_history_8bc3b1ed');
-        const assignLabel = translateText('generated.inline.0727_assign_24449284');
-        const createElectionLabel = translateText('generated.inline.0728_create_election_678ef240');
-        const editLabel = translateText('generated.inline.0729_edit_5301648d');
-        const deleteLabel = translateText('generated.inline.0537_delete_f6fdbe48');
-        const electionAction = scope === 'group' ? onOpenElectionAssignment : onCreateElection;
-        const assignButton = (
-          <TableActionIconButton
-            data-action-id="groups.roles.assign.holder"
-            label={assignLabel}
-            icon={<UserPlus className="h-4 w-4" />}
-            variant="outline"
-            disabled={!showAssignmentMenu && holderManagedFromMembership}
-            onClick={showAssignmentMenu ? undefined : () => onAssignHolder?.(role)}
-            tooltip={
-              !showAssignmentMenu && holderManagedFromMembership
-                ? translateText('features.groups.roleDetails.derivedIncumbentTooltip')
-                : assignLabel
-            }
-          />
-        );
-
-        return (
-          <div className="flex flex-wrap justify-end gap-2">
-            {onViewHistory ? (
-              <TableActionIconButton
-                data-action-id="groups.roles.view.history"
-                label={viewHistoryLabel}
-                icon={<History className="h-4 w-4" />}
-                variant="outline"
-                onClick={() => onViewHistory(role)}
-              />
-            ) : null}
-            {role.assignment_mode === 'assigned' ? (
-              showAssignmentMenu ? (
-                <DropdownMenu modal={false}>
-                  <DropdownMenuTrigger data-action-scope="presentation" asChild>
-                    {assignButton}
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    {canAddMembershipRole && (
-                      <DropdownMenuItem
-                        data-action-id="groups.roles.assign.add-membership-role"
-                        onSelect={() => onAddMembershipRole?.(role)}
-                      >
-                        {translateText('features.groups.roleDetails.addMembershipRole')}
-                      </DropdownMenuItem>
-                    )}
-                    {canAssignHolder && (
-                      <DropdownMenuItem
-                        data-action-id="groups.roles.assign.set-incumbent"
-                        onSelect={() => onAssignHolder?.(role)}
-                      >
-                        {translateText(
-                          role.currentHolder
-                            ? 'features.groups.roleDetails.replaceIncumbent'
-                            : 'features.groups.roleDetails.assignIncumbent'
-                        )}
-                      </DropdownMenuItem>
-                    )}
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              ) : onAssignHolder ? (
-                assignButton
-              ) : null
-            ) : electionAction ? (
-              <TableActionIconButton
-                data-action-id="groups.roles.create.election"
-                label={createElectionLabel}
-                icon={<Vote className="h-4 w-4" />}
-                variant="outline"
-                onClick={() => electionAction(role.id)}
-              />
-            ) : null}
+      ...actionsColumn<TRole>(
+        translateText('generated.inline.0721_manage_bf58d17e'),
+        role => {
+          const holderManagedFromMembership = role.currentHolder?.source === 'membership';
+          const canAddMembershipRole = Boolean(
+            onAddMembershipRole && role.assignee_kind !== 'guest'
+          );
+          const canAssignHolder = Boolean(onAssignHolder && !holderManagedFromMembership);
+          const showAssignmentMenu = Boolean(
+            onAddMembershipRole && (canAddMembershipRole || canAssignHolder)
+          );
+          const viewHistoryLabel = translateText('generated.inline.0726_view_history_8bc3b1ed');
+          const assignLabel = translateText('generated.inline.0727_assign_24449284');
+          const createElectionLabel = translateText(
+            'generated.inline.0728_create_election_678ef240'
+          );
+          const editLabel = translateText('generated.inline.0729_edit_5301648d');
+          const deleteLabel = translateText('generated.inline.0537_delete_f6fdbe48');
+          const electionAction = scope === 'group' ? onOpenElectionAssignment : onCreateElection;
+          const assignButton = (
             <TableActionIconButton
-              data-action-id="groups.roles.edit.definition"
-              label={editLabel}
-              icon={<PencilLine className="h-4 w-4" />}
+              data-action-id="groups.roles.assign.holder"
+              label={assignLabel}
+              icon={<UserPlus className="h-4 w-4" />}
               variant="outline"
-              onClick={() => onEdit(role)}
+              disabled={!showAssignmentMenu && holderManagedFromMembership}
+              onClick={showAssignmentMenu ? undefined : () => onAssignHolder?.(role)}
+              tooltip={
+                !showAssignmentMenu && holderManagedFromMembership
+                  ? translateText('features.groups.roleDetails.derivedIncumbentTooltip')
+                  : assignLabel
+              }
             />
-            <TableActionIconButton
-              data-action-id="groups.roles.delete.definition"
-              label={deleteLabel}
-              icon={<Trash2 className="h-4 w-4" />}
-              destructive
-              onClick={() => onDelete(role.id)}
-            />
-          </div>
-        );
-      },
+          );
+
+          return (
+            <div className="flex flex-wrap justify-end gap-2">
+              {onViewHistory ? (
+                <TableActionIconButton
+                  data-action-id="groups.roles.view.history"
+                  label={viewHistoryLabel}
+                  icon={<History className="h-4 w-4" />}
+                  variant="outline"
+                  onClick={() => onViewHistory(role)}
+                />
+              ) : null}
+              {role.assignment_mode === 'assigned' ? (
+                showAssignmentMenu ? (
+                  <DropdownMenu modal={false}>
+                    <DropdownMenuTrigger data-action-scope="presentation" asChild>
+                      {assignButton}
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      {canAddMembershipRole && (
+                        <DropdownMenuItem
+                          data-action-id="groups.roles.assign.add-membership-role"
+                          onSelect={() => onAddMembershipRole?.(role)}
+                        >
+                          {translateText('features.groups.roleDetails.addMembershipRole')}
+                        </DropdownMenuItem>
+                      )}
+                      {canAssignHolder && (
+                        <DropdownMenuItem
+                          data-action-id="groups.roles.assign.set-incumbent"
+                          onSelect={() => onAssignHolder?.(role)}
+                        >
+                          {translateText(
+                            role.currentHolder
+                              ? 'features.groups.roleDetails.replaceIncumbent'
+                              : 'features.groups.roleDetails.assignIncumbent'
+                          )}
+                        </DropdownMenuItem>
+                      )}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                ) : onAssignHolder ? (
+                  assignButton
+                ) : null
+              ) : electionAction ? (
+                <TableActionIconButton
+                  data-action-id="groups.roles.create.election"
+                  label={createElectionLabel}
+                  icon={<Vote className="h-4 w-4" />}
+                  variant="outline"
+                  onClick={() => electionAction(role.id)}
+                />
+              ) : null}
+              <TableActionIconButton
+                data-action-id="groups.roles.edit.definition"
+                label={editLabel}
+                icon={<PencilLine className="h-4 w-4" />}
+                variant="outline"
+                onClick={() => onEdit(role)}
+              />
+              <TableActionIconButton
+                data-action-id="groups.roles.delete.definition"
+                label={deleteLabel}
+                icon={<Trash2 className="h-4 w-4" />}
+                destructive
+                onClick={() => onDelete(role.id)}
+              />
+            </div>
+          );
+        },
+        'min-w-28 sm:min-w-52'
+      ),
+      id: 'manage',
     },
   ];
 

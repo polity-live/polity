@@ -149,6 +149,8 @@ describe('mutate-with-server-check', () => {
       // Shared project chats wait for server authorization of creation, membership and runs.
       'features/project-chat/ui/ProjectChatPanel.tsx',
       'features/project-chat/ui/ProjectConversation.tsx',
+      // The assignment dialog stays open until the atomic incumbent change is accepted.
+      'features/roles/hooks/useGroupRoles.ts',
       // Tutorial advancement verifies the Kanban status in the database.
       'features/todos/hooks/useKanbanBoardController.ts',
       'features/todos/hooks/useTodoMutations.ts',
