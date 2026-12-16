@@ -135,6 +135,7 @@ interface ConfirmDialogProps {
   cancelLabel: ReactNode;
   confirmLabel: ReactNode;
   onConfirm: () => void;
+  closeOnConfirm?: boolean;
   confirmVariant?: ButtonProps['variant'];
   disabled?: boolean;
 }
@@ -149,6 +150,7 @@ export function ConfirmDialog({
   cancelLabel,
   confirmLabel,
   onConfirm,
+  closeOnConfirm = true,
   confirmVariant = 'default',
   disabled,
 }: ConfirmDialogProps) {
@@ -163,7 +165,15 @@ export function ConfirmDialog({
         <AlertDialogFooter>
           <AlertDialogCancel disabled={disabled}>{cancelLabel}</AlertDialogCancel>
           <AlertDialogAction asChild>
-            <Button type="button" variant={confirmVariant} disabled={disabled} onClick={onConfirm}>
+            <Button
+              type="button"
+              variant={confirmVariant}
+              disabled={disabled}
+              onClick={event => {
+                if (!closeOnConfirm) event.preventDefault();
+                onConfirm();
+              }}
+            >
               {confirmLabel}
             </Button>
           </AlertDialogAction>

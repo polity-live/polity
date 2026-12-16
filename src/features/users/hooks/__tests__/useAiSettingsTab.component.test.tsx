@@ -64,6 +64,7 @@ beforeEach(() => {
   };
   mocks.createSkill.mockReset().mockReturnValue(confirmedMutation);
   mocks.updateSkill.mockReset().mockReturnValue(confirmedMutation);
+  mocks.deleteSkill.mockReset().mockReturnValue(confirmedMutation);
   vi.stubGlobal('fetch', vi.fn());
   vi.spyOn(console, 'error').mockImplementation(() => undefined);
 });
@@ -336,12 +337,12 @@ describe('useAiSettingsTab', () => {
     act(() => result.current.cancelDeleteSkill());
     expect(result.current.pendingSkillDeletion).toBeNull();
     act(() => result.current.requestDeleteSkill('custom-1'));
-    act(() => result.current.confirmDeleteSkill());
+    await act(async () => result.current.confirmDeleteSkill());
     expect(mocks.deleteSkill).toHaveBeenCalledWith('custom-1');
     expect(result.current.pendingSkillDeletion).toBeNull();
 
     act(() => result.current.startEditSkill('custom-1'));
-    act(() => result.current.deleteSkill('custom-1'));
+    await act(async () => result.current.deleteSkill('custom-1'));
     expect(result.current.isSkillDialogOpen).toBe(false);
     act(() => result.current.cancelSkillEdit());
   });
@@ -390,5 +391,30 @@ describe('useAiSettingsTab', () => {
     await act(async () => result.current.saveSkill());
     expect(mocks.createSkill).toHaveBeenCalledTimes(2);
     expect(result.current.isSkillDialogOpen).toBe(false);
+  });
+
+  it('keeps the confirmation available after deleting a skill is rejected', async () => {
+    mocks.skills = [{ id: 'skill-to-delete', name: 'Keep until confirmed' }];
+    mocks.deleteSkill.mockReturnValueOnce({
+      client: Promise.resolve(),
+      server: Promise.resolve({
+        type: 'error',
+        error: { type: 'app', message: 'Delete rejected' },
+      }),
+    });
+    const { result } = renderHook(() => useAiSettingsTab());
+
+    act(() => result.current.requestDeleteSkill('skill-to-delete'));
+    await act(async () => result.current.confirmDeleteSkill());
+    expect(result.current.pendingSkillDeletion).toEqual({
+      id: 'skill-to-delete',
+      name: 'Keep until confirmed',
+    });
+    expect(result.current.isDeletingSkill).toBe(false);
+    expect(mocks.toastError).toHaveBeenCalledWith('pages.user.ai.skills.deleteFailed');
+
+    await act(async () => result.current.confirmDeleteSkill());
+    expect(mocks.deleteSkill).toHaveBeenCalledTimes(2);
+    expect(result.current.pendingSkillDeletion).toBeNull();
   });
 });

@@ -74,8 +74,9 @@ export function useAiActions() {
   const deleteSkill = useCallback(
     (id: string) => {
       const result = zero.mutate(mutators.ai.deleteSkill({ id }));
-      onServerError(result, msg => console.error('AI skill delete failed:', msg));
-      toast.success(t('pages.user.ai.skills.deleted'));
+      trackServerFinalization(result, {
+        onSuccess: () => toast.success(t('pages.user.ai.skills.deleted')),
+      });
       return result;
     },
     [t, zero]

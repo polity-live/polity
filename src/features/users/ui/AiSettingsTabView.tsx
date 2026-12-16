@@ -452,7 +452,7 @@ export function AiSettingsTabView({
       <DangerConfirmDialog
         open={Boolean(ai.pendingSkillDeletion)}
         onOpenChange={open => {
-          if (!open) {
+          if (!open && !ai.isDeletingSkill) {
             ai.cancelDeleteSkill();
           }
         }}
@@ -464,6 +464,8 @@ export function AiSettingsTabView({
         cancelLabel={t('common.cancel')}
         confirmLabel={t('common.actions.delete')}
         onConfirm={ai.confirmDeleteSkill}
+        closeOnConfirm={false}
+        disabled={ai.isDeletingSkill}
       />
     </div>
   );

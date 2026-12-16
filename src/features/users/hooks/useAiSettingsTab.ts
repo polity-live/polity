@@ -110,6 +110,7 @@ export function useAiSettingsTab() {
   const [pendingSkillDeletion, setPendingSkillDeletion] = useState<PendingSkillDeletion | null>(
     null
   );
+  const [isDeletingSkill, setIsDeletingSkill] = useState(false);
 
   const credentialsByProvider = useMemo(() => {
     const byProvider = new Map(credentials.map(credential => [credential.provider, credential]));
@@ -458,14 +459,23 @@ export function useAiSettingsTab() {
   ]);
 
   const deleteSkill = useCallback(
-    (skillId: string) => {
-      if (editingSkillId === skillId) {
-        cancelSkillEdit();
+    async (skillId: string) => {
+      if (isDeletingSkill) return false;
+      setIsDeletingSkill(true);
+      try {
+        const result = aiActions.deleteSkill(skillId);
+        await Promise.all([waitForClientApply(result), serverConfirmed(result)]);
+        if (editingSkillId === skillId) cancelSkillEdit();
+        return true;
+      } catch (error) {
+        console.error('Failed to delete AI skill:', error);
+        toast.error(t('pages.user.ai.skills.deleteFailed'));
+        return false;
+      } finally {
+        setIsDeletingSkill(false);
       }
-
-      aiActions.deleteSkill(skillId);
     },
-    [aiActions, cancelSkillEdit, editingSkillId]
+    [aiActions, cancelSkillEdit, editingSkillId, isDeletingSkill, t]
   );
 
   const requestDeleteSkill = useCallback(
@@ -487,13 +497,10 @@ export function useAiSettingsTab() {
     setPendingSkillDeletion(null);
   }, []);
 
-  const confirmDeleteSkill = useCallback(() => {
-    if (!pendingSkillDeletion) {
-      return;
+  const confirmDeleteSkill = useCallback(async () => {
+    if (pendingSkillDeletion && (await deleteSkill(pendingSkillDeletion.id))) {
+      setPendingSkillDeletion(null);
     }
-
-    deleteSkill(pendingSkillDeletion.id);
-    setPendingSkillDeletion(null);
   }, [deleteSkill, pendingSkillDeletion]);
 
   const toggleCustomSkillEnabled = useCallback(
@@ -616,6 +623,7 @@ export function useAiSettingsTab() {
     saveSkill,
     deleteSkill,
     pendingSkillDeletion,
+    isDeletingSkill,
     requestDeleteSkill,
     cancelDeleteSkill,
     confirmDeleteSkill,
