@@ -1622,7 +1622,10 @@ export function EventAgenda({ eventId }: EventAgendaProps) {
       typeFilter === 'all' ||
       item.type === typeFilter ||
       (typeFilter === 'vote' && item.type === 'amendment');
-    const matchesStatus = statusFilter === 'all' || item.status === statusFilter;
+    const matchesStatus =
+      statusFilter === 'all' ||
+      item.status === statusFilter ||
+      (statusFilter === 'in-progress' && item.status === 'active');
 
     return matchesSearch && matchesType && matchesStatus;
   });
