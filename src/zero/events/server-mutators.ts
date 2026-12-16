@@ -1016,11 +1016,13 @@ export const eventServerMutators = {
     }
 
     const eTitle = await eventTitle(tx, args.id);
-    fireNotification('notifyScheduleChanged', {
-      senderId: ctx.userID,
-      eventId: args.id,
-      eventTitle: eTitle,
-    });
+    void afterCommit(`event-schedule-changed:${args.id}`, () =>
+      fireNotification('notifyScheduleChanged', {
+        senderId: ctx.userID,
+        eventId: args.id,
+        eventTitle: eTitle,
+      })
+    );
 
     if (assignedGroupId) {
       fireNotification('notifyGroupEventAssigned', {

@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { withAfterCommit } from '@/server/after-commit';
 
 const mocks = vi.hoisted(() => {
   function query(table: string, calls: unknown[][] = []): any {
@@ -658,6 +659,20 @@ describe('server event helper contracts', () => {
 });
 
 describe('server event mutator orchestration', () => {
+  it('notifies participants of an updated schedule only after commit', async () => {
+    const tx = createTx({ event: { id: 'event', event_type: 'meeting', end_date: 100 } });
+    await withAfterCommit(async () => {
+      await mutators.update.fn({ tx, ctx, args: { id: 'event', end_date: 200 } as never });
+      expect(mocks.fireNotification).not.toHaveBeenCalled();
+    });
+
+    expect(mocks.fireNotification).toHaveBeenCalledWith('notifyScheduleChanged', {
+      senderId: 'actor',
+      eventId: 'event',
+      eventTitle: 'Event title',
+    });
+  });
+
   it('delegates creator RBAC bootstrap and runs event-specific server effects', async () => {
     const regular = queueTx({
       event_participant: [{ id: 'creator' }],
