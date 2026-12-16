@@ -260,10 +260,10 @@ export function CityDesignChangeRequestPanel({
       </div>
 
       <div className="bg-background/70 rounded-md border p-3 text-sm">
-        {votedCollaboratorCount}/{eligibleVoterCount}{' '}
         {t(
           'features.amendments.voteControls.collaboratorsWithVoteRightVoted',
-          'collaborators with vote right voted'
+          { voted: votedCollaboratorCount, total: eligibleVoterCount },
+          '{{voted}}/{{total}} collaborators with vote right voted'
         )}
       </div>
 
