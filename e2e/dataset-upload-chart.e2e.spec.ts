@@ -96,12 +96,15 @@ test.describe('dataset response ordering', () => {
     );
     const oldSearch = (url: URL) =>
       url.pathname === '/api/datasets/search' && url.searchParams.get('q') === oldQuery;
-    const delayed = Promise.withResolvers<undefined>();
+    let releaseOldSearch!: () => void;
+    const oldSearchReleased = new Promise<void>(resolve => {
+      releaseOldSearch = resolve;
+    });
     let requestHeld = false;
 
     await page.route(oldSearch, async route => {
       requestHeld = true;
-      await delayed.promise;
+      await oldSearchReleased;
       await route.continue().catch(() => undefined);
     });
 
@@ -125,7 +128,7 @@ test.describe('dataset response ordering', () => {
           response => response.finished(),
           () => undefined
         );
-      delayed.resolve(undefined);
+      releaseOldSearch();
       await oldResponse;
       await page.evaluate(
         () =>
@@ -138,7 +141,7 @@ test.describe('dataset response ordering', () => {
       await expect(oldMatch).toHaveCount(0);
       await expect(input).toHaveValue(newQuery);
     } finally {
-      delayed.resolve(undefined);
+      releaseOldSearch();
       await cleanupDatasetFlow(oldDataset.datasetId);
       await cleanupDatasetFlow(newDataset.datasetId);
     }
