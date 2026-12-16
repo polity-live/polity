@@ -232,6 +232,7 @@ export function GroupSearchStepView({
                       key={group.id}
                       type="button"
                       data-action-id="auth.onboarding.group-search.map-card.toggle"
+                      aria-pressed={isSelected}
                       variants={choiceSelect}
                       initial="rest"
                       animate={isSelected ? 'selected' : 'rest'}

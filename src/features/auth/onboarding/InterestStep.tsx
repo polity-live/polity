@@ -130,6 +130,7 @@ export function InterestStep({
                   key={tag}
                   type="button"
                   data-action-id="auth.onboarding.interests.tag.toggle"
+                  aria-pressed={isSelected}
                   disabled={isLoading}
                   className={cn(
                     'flex items-center gap-2 rounded-md border px-3 py-2 text-sm font-semibold transition-colors',
