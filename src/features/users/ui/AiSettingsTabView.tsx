@@ -300,6 +300,7 @@ export function AiSettingsTabView({
       <Dialog
         open={ai.isSkillDialogOpen}
         onOpenChange={open => {
+          if (ai.isSavingSkill) return;
           if (open) {
             ai.setIsSkillDialogOpen(true);
             return;
@@ -314,7 +315,7 @@ export function AiSettingsTabView({
             <DialogDescription>{skillDialogDescription}</DialogDescription>
           </DialogHeader>
 
-          <div className="space-y-4">
+          <fieldset className="min-w-0 space-y-4" disabled={ai.isSavingSkill}>
             <div className="grid gap-4 md:grid-cols-2">
               <TextField
                 id="ai-skill-name"
@@ -378,6 +379,7 @@ export function AiSettingsTabView({
               {({ id }) => (
                 <HashtagInput
                   inputId={id}
+                  label={t('pages.user.ai.skills.aliases')}
                   value={parseAliases(ai.skillForm.aliases)}
                   onChange={aliases => {
                     ai.touchSkillField('aliases');
@@ -418,14 +420,16 @@ export function AiSettingsTabView({
                 skillFieldEvaluated.systemPrompt
               )}`}
             />
-          </div>
+          </fieldset>
 
           <DialogFooter>
             <Button
               type="button"
               variant="outline"
               onClick={ai.cancelSkillEdit}
+              disabled={ai.isSavingSkill}
               data-action-id="users.ai.skill-dialog.cancel"
+              data-action-kind="interaction"
             >
               {t('common.cancel')}
             </Button>
@@ -433,6 +437,8 @@ export function AiSettingsTabView({
               type="button"
               onClick={ai.saveSkill}
               disabled={!ai.isSkillFormValid}
+              loading={ai.isSavingSkill}
+              loadingLabel={t('common.workspace.saving')}
               data-action-id="users.ai.skill-dialog.save"
             >
               {ai.editingSkillId || isEditingBuiltIn

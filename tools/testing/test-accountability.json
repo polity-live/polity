@@ -40900,6 +40900,12 @@
         "project": "component",
         "caseId": "creates skills, mutates credentials, and closes or saves the skill dialog",
         "scenarios": ["idle", "success", "keyboard", "focus"]
+      },
+      {
+        "file": "src/features/users/ui/__tests__/AiSettingsTabView.actions.component.test.tsx",
+        "project": "component",
+        "caseId": "covers provider, form-validation, dialog, and deletion presentation states",
+        "scenarios": ["disabled"]
       }
     ],
     "src/features/users/ui/AiSettingsTabView.tsx#users.ai.skill-dialog.save": [

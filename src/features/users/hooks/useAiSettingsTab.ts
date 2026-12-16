@@ -10,6 +10,7 @@ import {
 import { useAuth } from '@/providers/auth-provider';
 import { useAiActions } from '@/zero/ai/useAiActions';
 import { useAiState } from '@/zero/ai/useAiState';
+import { serverConfirmed, waitForClientApply } from '@/zero/mutate-with-server-check';
 
 export interface AiCredentialSummary {
   provider: AiProvider;
@@ -99,6 +100,7 @@ export function useAiSettingsTab() {
   const [savingProvider, setSavingProvider] = useState<AiProvider | null>(null);
   const [deletingProvider, setDeletingProvider] = useState<AiProvider | null>(null);
   const [isSkillDialogOpen, setIsSkillDialogOpen] = useState(false);
+  const [isSavingSkill, setIsSavingSkill] = useState(false);
   const [editingSkillId, setEditingSkillId] = useState<string | null>(null);
   const [editingBuiltInSlug, setEditingBuiltInSlug] = useState<string | null>(null);
   const [skillForm, setSkillForm] = useState<SkillFormState>(EMPTY_SKILL_FORM);
@@ -400,7 +402,8 @@ export function useAiSettingsTab() {
     []
   );
 
-  const saveSkill = useCallback(() => {
+  const saveSkill = useCallback(async () => {
+    if (isSavingSkill) return;
     setHasAttemptedSkillSubmit(true);
 
     const name = skillForm.name.trim();
@@ -425,30 +428,29 @@ export function useAiSettingsTab() {
       return;
     }
 
-    if (editingSkillId) {
-      aiActions.updateSkill({
-        id: editingSkillId,
-        slug,
-        name,
-        aliases: skillForm.aliases,
-        system_prompt: systemPrompt,
-      });
-    } else {
-      aiActions.createSkill({
-        slug,
-        name,
-        aliases: skillForm.aliases,
-        system_prompt: systemPrompt,
-      });
+    const skill = { slug, name, aliases: skillForm.aliases, system_prompt: systemPrompt };
+    setIsSavingSkill(true);
+    try {
+      const result = editingSkillId
+        ? aiActions.updateSkill({ ...skill, id: editingSkillId })
+        : aiActions.createSkill(skill);
+      await Promise.all([waitForClientApply(result), serverConfirmed(result)]);
+      cancelSkillEdit();
+    } catch (error) {
+      console.error('Failed to save AI skill:', error);
+      if (editingSkillId) {
+        toast.error(t('common.workspace.saveFailed'));
+      }
+    } finally {
+      setIsSavingSkill(false);
     }
-
-    cancelSkillEdit();
   }, [
     aiActions,
     builtInSkillSlugs,
     cancelSkillEdit,
     editingBuiltInSlug,
     editingSkillId,
+    isSavingSkill,
     isSkillFormValid,
     skillForm,
     skills,
@@ -595,6 +597,7 @@ export function useAiSettingsTab() {
     savingProvider,
     deletingProvider,
     isSkillDialogOpen,
+    isSavingSkill,
     setIsSkillDialogOpen,
     editingSkillId,
     editingBuiltInSlug,

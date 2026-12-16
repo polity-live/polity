@@ -4,7 +4,7 @@ import { gatedToast as toast } from '@/features/notifications/utils/gated-toast'
 import { useTranslation } from '@/features/shared/hooks/use-translation';
 import type { AiToolName } from '@/lib/ai/schemas';
 import { mutators } from '../mutators';
-import { onServerError } from '../mutate-with-server-check';
+import { onServerError, trackServerFinalization } from '../mutate-with-server-check';
 import {
   trackCreationUnlessSilent,
   type CreationMutationOptions,
@@ -62,8 +62,10 @@ export function useAiActions() {
         })
       );
 
-      onServerError(result, msg => console.error('AI skill update failed:', msg));
-      toast.success(t('pages.user.ai.skills.updated'));
+      trackServerFinalization(result, {
+        onError: error => console.error('AI skill update failed:', error),
+        onSuccess: () => toast.success(t('pages.user.ai.skills.updated')),
+      });
       return result;
     },
     [t, zero]

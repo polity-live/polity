@@ -58,6 +58,12 @@ beforeEach(() => {
   mocks.skills = [];
   mocks.tools = [];
   vi.clearAllMocks();
+  const confirmedMutation = {
+    client: Promise.resolve(),
+    server: Promise.resolve({ type: 'success' }),
+  };
+  mocks.createSkill.mockReset().mockReturnValue(confirmedMutation);
+  mocks.updateSkill.mockReset().mockReturnValue(confirmedMutation);
   vi.stubGlobal('fetch', vi.fn());
   vi.spyOn(console, 'error').mockImplementation(() => undefined);
 });
@@ -87,7 +93,7 @@ describe('useAiSettingsTab', () => {
       'pages.user.ai.skills.validationAliasPattern'
     );
 
-    act(() => result.current.saveSkill());
+    await act(async () => result.current.saveSkill());
     expect(result.current.hasAttemptedSkillSubmit).toBe(true);
     expect(result.current.visibleSkillFormErrors.systemPrompt).toBe(
       'pages.user.ai.skills.validationPrompt'
@@ -189,7 +195,7 @@ describe('useAiSettingsTab', () => {
     expect(result.current.deletingProvider).toBeNull();
   });
 
-  it('creates, edits, deletes, and toggles custom and built-in skills and tools', () => {
+  it('creates, edits, deletes, and toggles custom and built-in skills and tools', async () => {
     mocks.skills = [
       {
         id: 'custom-1',
@@ -231,7 +237,7 @@ describe('useAiSettingsTab', () => {
       result.current.updateSkillForm('systemPrompt', '  Do useful work  ');
     });
     expect(result.current.isSkillFormValid).toBe(true);
-    act(() => result.current.saveSkill());
+    await act(async () => result.current.saveSkill());
     expect(mocks.createSkill).toHaveBeenCalledWith({
       slug: 'my-new-skill',
       name: 'My New Skill',
@@ -248,7 +254,7 @@ describe('useAiSettingsTab', () => {
       systemPrompt: 'Custom prompt',
     });
     act(() => result.current.updateSkillForm('name', 'Updated'));
-    act(() => result.current.saveSkill());
+    await act(async () => result.current.saveSkill());
     expect(mocks.updateSkill).toHaveBeenCalledWith(
       expect.objectContaining({ id: 'custom-1', name: 'Updated' })
     );
@@ -262,7 +268,7 @@ describe('useAiSettingsTab', () => {
       result.current.updateSkillForm('slug', 'custom-skill');
       result.current.updateSkillForm('systemPrompt', 'Prompt');
     });
-    act(() => result.current.saveSkill());
+    await act(async () => result.current.saveSkill());
     expect(mocks.toastError).toHaveBeenCalledWith('pages.user.ai.skills.slugExists');
 
     act(() => result.current.startCreateSkill());
@@ -271,12 +277,12 @@ describe('useAiSettingsTab', () => {
       result.current.updateSkillForm('slug', builtInSkill.slug);
       result.current.updateSkillForm('systemPrompt', 'Prompt');
     });
-    act(() => result.current.saveSkill());
+    await act(async () => result.current.saveSkill());
     expect(mocks.toastError).toHaveBeenCalledWith('pages.user.ai.skills.slugExists');
 
     act(() => result.current.startEditBuiltInSkill(builtInSkill.slug));
     expect(result.current.editingBuiltInSlug).toBe(builtInSkill.slug);
-    act(() => result.current.saveSkill());
+    await act(async () => result.current.saveSkill());
     expect(mocks.createSkill).toHaveBeenCalledWith(
       expect.objectContaining({ slug: builtInSkill.slug })
     );
@@ -338,5 +344,51 @@ describe('useAiSettingsTab', () => {
     act(() => result.current.deleteSkill('custom-1'));
     expect(result.current.isSkillDialogOpen).toBe(false);
     act(() => result.current.cancelSkillEdit());
+  });
+
+  it('retains the skill draft after a rejected mutation and closes after a confirmed retry', async () => {
+    const { result } = renderHook(() => useAiSettingsTab());
+    interface RejectedSkillSave {
+      type: 'error';
+      error: { type: string; message: string };
+    }
+    let rejectSave!: (result: RejectedSkillSave) => void;
+    const server = new Promise<RejectedSkillSave>(resolve => {
+      rejectSave = resolve;
+    });
+    mocks.createSkill.mockReturnValueOnce({
+      client: Promise.resolve(),
+      server,
+    });
+    act(() => result.current.startCreateSkill());
+    act(() => {
+      result.current.updateSkillForm('name', 'Recoverable draft');
+      result.current.updateSkillForm('aliases', 'recoverable');
+      result.current.updateSkillForm('systemPrompt', 'Keep this draft when saving fails');
+    });
+    let firstSave: Promise<void> | undefined;
+    act(() => {
+      firstSave = result.current.saveSkill();
+    });
+    expect(result.current.isSavingSkill).toBe(true);
+    expect(result.current.isSkillDialogOpen).toBe(true);
+    await act(async () => result.current.saveSkill());
+    expect(mocks.createSkill).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      rejectSave({ type: 'error', error: { type: 'app', message: 'Save rejected' } });
+      await firstSave;
+    });
+    expect(result.current.isSavingSkill).toBe(false);
+    expect(result.current.isSkillDialogOpen).toBe(true);
+    expect(result.current.skillForm).toMatchObject({
+      name: 'Recoverable draft',
+      aliases: 'recoverable',
+      systemPrompt: 'Keep this draft when saving fails',
+    });
+
+    await act(async () => result.current.saveSkill());
+    expect(mocks.createSkill).toHaveBeenCalledTimes(2);
+    expect(result.current.isSkillDialogOpen).toBe(false);
   });
 });
