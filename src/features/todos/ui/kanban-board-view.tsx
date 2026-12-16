@@ -2,7 +2,12 @@ import { useCallback, useMemo, useRef, type DragEventHandler } from 'react';
 
 import { TodoTimelineCard } from '@/features/timeline/ui/cards/TodoTimelineCard';
 import { cn } from '@/features/shared/utils/utils';
-import type { Todo, TodoKanbanQuery, TodoStatus } from '../types/todo.types';
+import {
+  isTodoStatus,
+  type Todo,
+  type TodoKanbanQuery,
+  type TodoStatus,
+} from '../types/todo.types';
 import {
   PolityLocalListView,
   rowAttributes,
@@ -33,15 +38,6 @@ interface KanbanBoardViewProps {
   onCardClick: (todo: Todo) => void;
   onToggleComplete: (todo: Todo) => void;
   virtualQuery?: TodoKanbanQuery;
-}
-
-function isTodoStatus(status: string | null | undefined): status is TodoStatus {
-  return (
-    status === 'pending' ||
-    status === 'in_progress' ||
-    status === 'completed' ||
-    status === 'cancelled'
-  );
 }
 
 function VirtualKanbanColumn({

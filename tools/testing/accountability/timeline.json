@@ -600,6 +600,12 @@
         "project": "unit",
         "caseId": "wires timeline card consumers to stable navigation and handler intentions",
         "scenarios": ["selected", "unselected", "keyboard", "focus"]
+      },
+      {
+        "file": "src/features/timeline/ui/cards/__tests__/TodoTimelineCardView.actions.component.test.tsx",
+        "project": "component",
+        "caseId": "disables the completion and status controls while the todo is unavailable",
+        "scenarios": ["disabled"]
       }
     ],
     "src/features/timeline/ui/cards/TodoTimelineCardView.tsx#timeline.todo.status.select": [
