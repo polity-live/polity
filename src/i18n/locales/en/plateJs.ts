@@ -195,6 +195,7 @@ export const plateJsTranslations = {
       },
       row: {
         title: 'Row',
+        select: 'Select table row',
         insertBefore: 'Insert row before',
         insertAfter: 'Insert row after',
         delete: 'Delete row',

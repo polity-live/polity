@@ -211,6 +211,7 @@ export const plateJsTranslations = {
       },
       row: {
         title: 'Zeile',
+        select: 'Tabellenzeile auswählen',
         insertBefore: 'Zeile darüber einfügen',
         insertAfter: 'Zeile darunter einfügen',
         delete: 'Zeile löschen',

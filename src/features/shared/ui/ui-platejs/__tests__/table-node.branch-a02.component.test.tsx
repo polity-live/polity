@@ -299,7 +299,7 @@ describe('table node branch campaign A02', () => {
 
   it('covers row dragging, selection, controls, drop directions, and callbacks', () => {
     const view = render(<TableRowElement {...props({ id: 'row', type: 'tr' })} />);
-    fireEvent.click(screen.getByRole('button'));
+    fireEvent.click(screen.getByRole('button', { name: 'plateJs.toolbar.table.row.select' }));
     expect(mocks.select).toHaveBeenCalled();
     const options = mocks.draggableOptions.at(-1)!;
     expect(options.canDropNode({ dragEntry: undefined, dropEntry: [{}, [0, 2]] })).toBe(false);

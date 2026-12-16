@@ -89102,7 +89102,7 @@
       "identifierSource": "manifest-declaration",
       "declarationKey": "src/features/shared/ui/ui-platejs/table-node.tsx#Button-312aef5148",
       "tag": "Button",
-      "line": 442,
+      "line": 443,
       "column": 4,
       "kind": "interaction",
       "classification": "canonical-action",
