@@ -46,7 +46,7 @@ vi.mock('../SettingItem', () => ({
 }));
 
 vi.mock('@/features/shared/ui/form', () => ({
-  FormControlLabel: ({ children }: { children: ReactNode }) => <label>{children}</label>,
+  FormControlLabel: (props: ComponentProps<'label'>) => <label {...props} />,
   FormControlSelect: ({
     children,
     onValueChange,
@@ -240,6 +240,13 @@ describe('NotificationSettingsContentView', () => {
       container.querySelector('[data-action-id="notifications.settings.reset.defaults"]')!
     );
     expect(props.handleReset).toHaveBeenCalledOnce();
+
+    expect(
+      screen.getByRole('button', {
+        name: 'pages.notifications.settingsPage.timeline.refreshFrequency',
+        description: 'pages.notifications.settingsPage.timeline.refreshFrequencyDesc',
+      })
+    ).toBeTruthy();
 
     for (const value of ['realtime', 'every5min', 'every15min', 'manual']) {
       fireEvent.click(
