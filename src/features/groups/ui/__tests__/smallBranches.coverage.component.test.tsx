@@ -214,9 +214,11 @@ describe('small group branch surfaces', () => {
     await act(async () => result.current.handleDeleteBlog('one'));
     expect(mocks.deleteBlog).not.toHaveBeenCalled();
     confirmMock.mockReturnValue(true);
-    mocks.deleteBlog.mockResolvedValueOnce(undefined);
+    mocks.deleteBlog.mockReturnValueOnce({ server: Promise.resolve({ type: 'success' }) });
     await act(async () => result.current.handleDeleteBlog('two'));
-    mocks.deleteBlog.mockRejectedValueOnce(new Error('fail'));
+    mocks.deleteBlog.mockReturnValueOnce({
+      server: Promise.resolve({ type: 'error', error: { type: 'app', message: 'fail' } }),
+    });
     await act(async () => result.current.handleDeleteBlog('three'));
     expect(result.current.getEditorUrl('blog')).toBe('/group/g/blog/blog/editor');
     confirmMock.mockRestore();

@@ -129,6 +129,9 @@ describe('mutate-with-server-check', () => {
       'features/agendas/hooks/useAgendaNavigation.ts',
       'features/amendments/city-design/hooks/useCityDesignPageController.ts',
       'features/amendments/ui/useAmendmentProcessFlowController.ts',
+      // Blog deletion is complete only after the server authorizes and persists it.
+      'features/blogs/hooks/useBlogDetailController.ts',
+      'features/groups/ui/useGroupBlogsAndStatementsPageController.ts',
       // Project editors flush and confirm persisted revisions before an AI run starts.
       'features/communication-studio/hooks/useStudioController.ts',
       // Studio document saves need the accepted mutation before fetching its receipt.

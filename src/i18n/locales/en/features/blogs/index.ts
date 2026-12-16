@@ -32,6 +32,7 @@ export const blogsTranslations = {
     postComment: 'Post Comment',
     noCommentsYet: 'No comments yet. Be the first to comment on this post.',
     writeComment: 'Write your comment...',
+    confirmDeleteTitle: 'Delete blog?',
     confirmDelete: 'Are you sure you want to delete this blog?',
     loginToVote: 'Please log in to vote',
     loginToVoteComment: 'You must be logged in to vote',
