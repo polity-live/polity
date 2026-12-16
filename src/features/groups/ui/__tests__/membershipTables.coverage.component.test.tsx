@@ -8,6 +8,7 @@ const mocks = vi.hoisted(() => ({
   virtual: [] as any[],
   actions: [] as any[],
   requestActions: [] as any[],
+  renderRequestActions: false,
   useFallbackTranslation: false,
 }));
 vi.mock('react-i18next', () => ({
@@ -34,6 +35,10 @@ vi.mock('@/features/groups/logic/membershipComposition', () => ({
 vi.mock('@/features/shared/ui/data-table', () => ({
   DataTable: (props: any) => {
     mocks.data.push(props);
+    if (mocks.renderRequestActions) {
+      const actions = props.columns.find((column: any) => column.id === 'actions');
+      return <div>{props.data.map((value: any) => cell(actions, value))}</div>;
+    }
     return <div data-testid="data" />;
   },
   VirtualDataTable: (props: any) => {
@@ -86,6 +91,7 @@ beforeEach(() => {
   mocks.virtual.length = 0;
   mocks.actions.length = 0;
   mocks.requestActions.length = 0;
+  mocks.renderRequestActions = false;
   mocks.useFallbackTranslation = false;
 });
 afterEach(cleanup);
@@ -355,6 +361,7 @@ describe('membership table branch cells', () => {
       created_at: 1,
       baseGroup: { id: 'b', name: 'Base' },
     });
+    mocks.renderRequestActions = true;
     const view = render(
       <PendingRequestsTable
         requests={[direct, populated]}
@@ -372,7 +379,7 @@ describe('membership table branch cells', () => {
     expect(byId('createdAt').accessorFn(direct)).toBe('');
     render(
       <>
-        {['user', 'role', 'baseGroup', 'createdAt', 'actions'].flatMap(id => [
+        {['user', 'role', 'baseGroup', 'createdAt'].flatMap(id => [
           cell(byId(id), direct),
           cell(byId(id), populated),
         ])}
