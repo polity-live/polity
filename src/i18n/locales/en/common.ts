@@ -118,6 +118,8 @@ export const commonTranslations = {
   },
   accessibility: {
     addTag: 'Add a tag',
+    showPassword: 'Show password',
+    hidePassword: 'Hide password',
     assignHolder: 'Assign holder',
     edit: 'Edit {{entity}}',
     exitFullscreen: 'Exit fullscreen',

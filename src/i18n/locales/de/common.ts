@@ -119,6 +119,8 @@ export const commonTranslations = {
   },
   accessibility: {
     addTag: 'Tag hinzufügen',
+    showPassword: 'Passwort anzeigen',
+    hidePassword: 'Passwort ausblenden',
     assignHolder: 'Inhaber zuweisen',
     edit: '{{entity}} bearbeiten',
     exitFullscreen: 'Vollbild verlassen',
