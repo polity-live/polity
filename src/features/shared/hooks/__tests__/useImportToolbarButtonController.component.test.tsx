@@ -11,10 +11,13 @@ const mocks = vi.hoisted(() => ({
   }[],
   deserializeHtml: vi.fn(() => ['html-node']),
   deserializeMarkdown: vi.fn(() => ['markdown-node']),
+  getEditorDOM: vi.fn((text: string) =>
+    new DOMParser().parseFromString(text, 'text/html').querySelector('[data-slate-editor="true"]')
+  ),
   insertNodes: vi.fn(),
 }));
 vi.mock('@platejs/markdown', () => ({ MarkdownPlugin: Symbol('markdown') }));
-vi.mock('platejs/static', () => ({ getEditorDOMFromHtmlString: (text: string) => ({ text }) }));
+vi.mock('platejs/static', () => ({ getEditorDOMFromHtmlString: mocks.getEditorDOM }));
 vi.mock('platejs/react', () => ({
   useEditorRef: () => ({
     api: { html: { deserialize: mocks.deserializeHtml } },
@@ -42,10 +45,27 @@ describe('useImportToolbarButtonController', () => {
     await act(() => mocks.configs[0].onFilesSuccessfullySelected({ plainFiles: [file] }));
     expect(mocks.deserializeMarkdown).toHaveBeenCalledWith('content');
     expect(mocks.insertNodes).toHaveBeenCalledWith(['markdown-node']);
-    await act(() => mocks.configs[1].onFilesSuccessfullySelected({ plainFiles: [file] }));
-    expect(mocks.deserializeHtml).toHaveBeenCalled();
+    const wrappedHtml = {
+      text: async () => '<div data-slate-editor="true"><p>Plate export</p></div>',
+    } as File;
+    await act(() => mocks.configs[1].onFilesSuccessfullySelected({ plainFiles: [wrappedHtml] }));
+    expect(mocks.deserializeHtml).toHaveBeenLastCalledWith({
+      element: expect.objectContaining({ textContent: 'Plate export' }),
+    });
     expect(mocks.insertNodes).toHaveBeenCalledWith(['html-node']);
     result.current.onOpenMarkdownFilePicker();
     result.current.onOpenHtmlFilePicker();
+  });
+
+  it('passes an ordinary HTML file to the deserializer without requiring a Plate wrapper', async () => {
+    mocks.configs.length = 0;
+    renderHook(() => useImportToolbarButtonController());
+    const html = '<p><strong>Imported bold text</strong></p>';
+    const file = { text: async () => html } as File;
+
+    await act(() => mocks.configs[1].onFilesSuccessfullySelected({ plainFiles: [file] }));
+
+    expect(mocks.deserializeHtml).toHaveBeenLastCalledWith({ element: html });
+    expect(mocks.insertNodes).toHaveBeenCalledWith(['html-node']);
   });
 });
