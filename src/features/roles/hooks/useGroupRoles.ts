@@ -165,8 +165,6 @@ export function useGroupRoles(groupId: string) {
   };
 
   const deleteRoleRecord = async (roleId: string) => {
-    toast.success(translateText('generated.inline.0237_role_deleted_successfully_b714d57c'));
-
     try {
       await waitForClientApply(deleteRoleAction({ id: roleId }));
 

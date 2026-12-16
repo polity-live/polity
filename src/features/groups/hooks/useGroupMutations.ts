@@ -442,8 +442,6 @@ export function useGroupMutations(groupId: string) {
     setIsLoading(true);
     try {
       await waitForClientApply(deleteRoleAction({ id: roleId }));
-
-      toast.success(translateText('generated.inline.0237_role_deleted_successfully_b714d57c'));
       return { success: true };
     } catch (error) {
       console.error('Failed to delete role:', error);

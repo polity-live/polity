@@ -6,7 +6,11 @@ import {
   translate as translateText,
 } from '@/features/shared/hooks/use-translation';
 import { mutators } from '../mutators';
-import { onServerError, toMutationError } from '../mutate-with-server-check';
+import {
+  onServerError,
+  toMutationError,
+  trackServerFinalization,
+} from '../mutate-with-server-check';
 import { DEFAULT_GROUP_ROLES } from '../rbac/constants';
 import { handleMutationError } from '../rbac/handleMutationError';
 import {
@@ -358,13 +362,14 @@ export function useGroupActions() {
   const deleteRole = useCallback(
     (args: Parameters<typeof mutators.groups.deleteRole>[0]) => {
       const result = zero.mutate(mutators.groups.deleteRole(args));
-      toast.success(t('features.groups.toasts.roleDeleted'));
-      onServerError(result, msg =>
-        handleMutationError(toMutationError(msg), t('features.groups.toasts.roleDeleteFailed'), t)
-      );
+      trackServerFinalization(result, {
+        onSuccess: () => toast.success(t('features.groups.toasts.roleDeleted')),
+        onError: error =>
+          handleMutationError(error, t('features.groups.toasts.roleDeleteFailed'), t),
+      });
       return result;
     },
-    [zero]
+    [zero, t]
   );
 
   const updateRole = useCallback(
