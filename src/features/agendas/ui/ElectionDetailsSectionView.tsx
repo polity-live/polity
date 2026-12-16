@@ -53,27 +53,34 @@ export function ElectionDetailsSectionView({
   return (
     <Collapsible open={open} onOpenChange={onOpenChange}>
       <div className="bg-muted/30 rounded-lg border">
-        <CollapsibleTrigger
-          aria-controls={panelId}
-          data-action-id="agendas.election.role-details.toggle"
-          data-action-kind="selection"
-          className="hover:bg-muted/50 flex w-full items-center gap-2 px-4 py-3 text-sm font-medium transition-colors"
-        >
-          {open ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}
-          <UserCheck className="text-muted-foreground h-4 w-4" />
-          <span>{labels.roleDetails}</span>
+        <div className="flex items-center">
+          <CollapsibleTrigger
+            aria-controls={panelId}
+            data-action-id="agendas.election.role-details.toggle"
+            data-action-kind="selection"
+            className="hover:bg-muted/50 flex min-w-0 flex-1 items-center gap-2 px-4 py-3 text-left text-sm font-medium transition-colors"
+          >
+            {open ? (
+              <ChevronDown className="h-4 w-4 shrink-0" />
+            ) : (
+              <ChevronRight className="h-4 w-4 shrink-0" />
+            )}
+            <UserCheck className="text-muted-foreground h-4 w-4 shrink-0" />
+            <span>{labels.roleDetails}</span>
+          </CollapsibleTrigger>
           {group && (
             <Link
               to="/group/$id"
               params={{ id: group.id }}
-              className="text-primary ml-auto flex items-center gap-1 text-xs hover:underline"
-              onClick={e => e.stopPropagation()}
+              className="text-primary flex max-w-[55%] items-center gap-1 px-3 py-3 text-xs hover:underline"
             >
-              {group.name ?? labels.viewGroup}
-              <ExternalLink className="h-3 w-3" />
+              <span className="min-w-0 [overflow-wrap:anywhere]">
+                {group.name ?? labels.viewGroup}
+              </span>
+              <ExternalLink className="h-3 w-3 shrink-0" />
             </Link>
           )}
-        </CollapsibleTrigger>
+        </div>
 
         <div id={panelId} hidden={!open}>
           {open && (
