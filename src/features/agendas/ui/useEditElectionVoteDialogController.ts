@@ -153,14 +153,13 @@ export function useEditElectionVoteDialogController({
   const handleAddChoice = () => {
     const label = newChoiceLabel.trim();
     if (!label) return;
-    setLocalChoices(prev => [
-      ...prev,
-      {
-        id: crypto.randomUUID(),
-        label,
-        order_index: prev.length,
-      },
-    ]);
+    setLocalChoices(prev => {
+      const lastPosition = prev.reduce(
+        (highest, choice) => Math.max(highest, choice.order_index ?? -1),
+        -1
+      );
+      return [...prev, { id: crypto.randomUUID(), label, order_index: lastPosition + 1 }];
+    });
     setNewChoiceLabel('');
   };
 

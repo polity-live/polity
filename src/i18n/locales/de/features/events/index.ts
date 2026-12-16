@@ -166,6 +166,8 @@ export const eventsTranslations = {
     editAgendaItemTitle: 'Tagesordnungspunkt bearbeiten',
     editAgendaItemDescription: 'Titel, Beschreibung und Dauer ändern.',
     editItemDescriptionPlaceholder: 'Kontext für diesen Tagesordnungspunkt hinzufügen...',
+    addChoice: 'Antwortoption hinzufügen',
+    removeChoice: 'Antwortoption {{label}} entfernen',
     // Speaker section
     currentSpeaker: 'Aktueller Redner',
     waitingQueue: 'Warteschlange',

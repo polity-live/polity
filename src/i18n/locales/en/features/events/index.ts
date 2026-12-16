@@ -166,6 +166,8 @@ export const eventsTranslations = {
     editAgendaItemTitle: 'Edit agenda item',
     editAgendaItemDescription: 'Update the title, description, and duration.',
     editItemDescriptionPlaceholder: 'Add context for this agenda item...',
+    addChoice: 'Add choice',
+    removeChoice: 'Remove choice {{label}}',
     // Speaker section
     currentSpeaker: 'Current Speaker',
     waitingQueue: 'Waiting Queue',
