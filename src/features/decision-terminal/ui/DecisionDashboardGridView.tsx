@@ -13,6 +13,7 @@ import 'react-resizable/css/styles.css';
 import { UserCheck } from 'lucide-react';
 
 import type { DecisionTerminalDashboardConfig } from '@/zero/preferences';
+import type { DecisionWidgetMoveKey } from '../hooks/useDecisionDashboardGridController';
 import {
   DECISION_TERMINAL_GRID_BREAKPOINTS,
   DECISION_TERMINAL_GRID_COLUMNS,
@@ -39,6 +40,7 @@ export interface DecisionDashboardGridViewProps {
   searchQuery?: string;
   onBreakpointChange: (breakpoint: string) => void;
   onLayoutPersist: (layout: Layout) => void;
+  onMoveWidget: (id: string, key: DecisionWidgetMoveKey) => void;
   onVoteDecision: (decision: DecisionItem) => void;
 }
 
@@ -66,12 +68,14 @@ function DecisionWidgetPanel({
   isLoading,
   searchQuery,
   onVoteDecision,
+  onMoveWidget,
 }: {
   widget: DecisionTerminalDashboardConfig['widgets'][number];
   decisions: DecisionItem[];
   isLoading: boolean;
   searchQuery: string;
   onVoteDecision: (decision: DecisionItem) => void;
+  onMoveWidget: (id: string, key: DecisionWidgetMoveKey) => void;
 }) {
   const language = useLanguageStore(state => state.language);
   const [onlyConfirmedEventRole, setOnlyConfirmedEventRole] = useState(false);
@@ -88,6 +92,7 @@ function DecisionWidgetPanel({
     <DecisionWidgetFrame
       title={getDecisionWidgetTitle(widget, language)}
       count={widgetDecisions.length}
+      onMove={key => onMoveWidget(widget.id, key)}
       actions={
         <Button
           data-action-id="decision-terminal.dashboard.event-role-filter.toggle"
@@ -123,6 +128,7 @@ export function DecisionDashboardGridView({
   searchQuery = '',
   onBreakpointChange,
   onLayoutPersist,
+  onMoveWidget,
   onVoteDecision,
 }: DecisionDashboardGridViewProps) {
   return (
@@ -157,6 +163,7 @@ export function DecisionDashboardGridView({
               isLoading={isLoading}
               searchQuery={searchQuery}
               onVoteDecision={onVoteDecision}
+              onMoveWidget={onMoveWidget}
             />
           </div>
         ))}

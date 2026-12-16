@@ -294,6 +294,31 @@ describe('DecisionTerminal dashboard', () => {
     );
   });
 
+  it('moves a focused widget to the next grid row and saves only the current breakpoint', () => {
+    render(<DecisionTerminal decisions={[decision()]} />);
+
+    const widget = screen
+      .getByRole('heading', { name: 'All global votes and elections' })
+      .closest('section');
+    const handle = widget?.querySelector<HTMLButtonElement>(
+      '[data-testid="decision-widget-drag-handle"]'
+    );
+    expect(handle).toBeTruthy();
+    handle!.focus();
+    fireEvent.keyDown(handle!, { key: 'ArrowUp' });
+    expect(saveDecisionTerminalDashboard).not.toHaveBeenCalled();
+
+    fireEvent.keyDown(handle!, { key: 'ArrowDown' });
+    expect(saveDecisionTerminalDashboard).toHaveBeenCalledOnce();
+    const [saved] = saveDecisionTerminalDashboard.mock.lastCall ?? [];
+    expect(
+      saved.layouts.lg.find((item: { i: string }) => item.i === 'widget-global-decision-timeline')
+        ?.y
+    ).toBeGreaterThan(0);
+    expect(saved.layouts.xs).toEqual(createDefaultDecisionTerminalDashboardConfig().layouts.xs);
+    expect(document.activeElement).toBe(handle);
+  });
+
   it('resets back to the full basic default layout', () => {
     render(<DecisionTerminal decisions={[decision()]} />);
 
