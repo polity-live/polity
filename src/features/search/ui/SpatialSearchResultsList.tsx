@@ -97,6 +97,7 @@ export function SpatialSearchResultsList({
                     }
                   }}
                   onKeyDown={event => {
+                    if (event.defaultPrevented || event.target !== event.currentTarget) return;
                     if (cell.document && (event.key === 'Enter' || event.key === ' ')) {
                       event.preventDefault();
                       onDocumentSelect(cell.document);
