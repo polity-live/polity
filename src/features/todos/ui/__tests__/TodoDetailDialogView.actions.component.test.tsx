@@ -26,7 +26,9 @@ vi.mock('@/features/shared/ui/ui/popover.tsx', () => ({
   PopoverTrigger: ({ children }: { children: ReactNode }) => <>{children}</>,
 }));
 vi.mock('@/features/shared/ui/ui/command.tsx', () => ({
-  Command: ({ children }: { children: ReactNode }) => <div>{children}</div>,
+  Command: ({ children, shouldFilter }: { children: ReactNode; shouldFilter?: boolean }) => (
+    <div data-command-filter={shouldFilter}>{children}</div>
+  ),
   CommandEmpty: ({ children }: { children: ReactNode }) => <div>{children}</div>,
   CommandGroup: ({ children }: { children: ReactNode }) => <div>{children}</div>,
   CommandInput: (props: any) => <input {...props} onChange={() => undefined} />,
@@ -161,6 +163,16 @@ function viewProps(overrides: Record<string, unknown> = {}) {
 }
 
 describe('TodoDetailDialogView action contracts', () => {
+  it('lets the dialog search determine which group members appear', () => {
+    const { container } = render(
+      <TodoDetailDialogView {...viewProps({ searchQuery: 'Lovelace' })} />
+    );
+
+    const match = container.querySelector('[data-action-id="todos.detail-dialog.assignee.add"]');
+    expect(match?.textContent).toContain('Ada Lovelace');
+    expect(match?.closest('[data-command-filter="false"]')).toBeTruthy();
+  });
+
   it('edits status, priority, and assignees through stable dialog intents', () => {
     const props = viewProps();
     render(<TodoDetailDialogView {...props} />);
