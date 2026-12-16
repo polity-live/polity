@@ -43,7 +43,7 @@ import { resolveDefaultEventParticipantRoleId } from './shared-mutators';
 import { reconcileGeneralAssemblyParticipantsForEvent } from './assembly-reconcile';
 import { reconcileDelegateAllocationsForEvent } from './delegate-allocation-reconcile';
 import { reconcileGroupGraph } from '../network/group-graph-reconcile';
-import { appendEntityActivity } from '../activity/shared';
+import { appendEntityActivity, buildActivityChanges } from '../activity/shared';
 import { loadGroupWithDerivedNetworkMeta } from '../groups/membership-helpers';
 import {
   canCreateDelegateAssemblyForGroup,
@@ -1015,14 +1015,32 @@ export const eventServerMutators = {
       }
     }
 
+    const scheduleChanged =
+      previousEvent &&
+      (buildActivityChanges(previousEvent, args, [
+        'start_date',
+        'end_date',
+        'timezone',
+        'is_recurring',
+      ]).length > 0 ||
+        (previousEvent.is_recurring &&
+          buildActivityChanges(previousEvent, args, [
+            'recurrence_rule',
+            'recurrence_pattern',
+            'recurrence_interval',
+            'recurrence_days',
+            'recurrence_end_date',
+          ]).length > 0));
     const eTitle = await eventTitle(tx, args.id);
-    void afterCommit(`event-schedule-changed:${args.id}`, () =>
-      fireNotification('notifyScheduleChanged', {
-        senderId: ctx.userID,
-        eventId: args.id,
-        eventTitle: eTitle,
-      })
-    );
+    if (scheduleChanged) {
+      void afterCommit(`event-schedule-changed:${args.id}`, () =>
+        fireNotification('notifyScheduleChanged', {
+          senderId: ctx.userID,
+          eventId: args.id,
+          eventTitle: eTitle,
+        })
+      );
+    }
 
     if (assignedGroupId) {
       fireNotification('notifyGroupEventAssigned', {

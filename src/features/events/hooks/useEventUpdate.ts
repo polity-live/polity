@@ -207,6 +207,10 @@ export function useEventUpdate(eventId: string, mode: 'create' | 'edit' = 'edit'
   const initializedRef = useRef<string | null>(null);
   const hashtagsInitializedRef = useRef<string | null>(null);
   const formEntityIdRef = useRef(eventId);
+  const initialTimesRef = useRef<Pick<
+    EventFormData,
+    'startDate' | 'startTime' | 'endDate' | 'endTime'
+  > | null>(null);
 
   useEffect(() => {
     if (formEntityIdRef.current === eventId) return;
@@ -214,6 +218,7 @@ export function useEventUpdate(eventId: string, mode: 'create' | 'edit' = 'edit'
     formEntityIdRef.current = eventId;
     initializedRef.current = null;
     hashtagsInitializedRef.current = null;
+    initialTimesRef.current = null;
     setFormData(createInitialEventFormData());
   }, [eventId]);
 
@@ -272,6 +277,14 @@ export function useEventUpdate(eventId: string, mode: 'create' | 'edit' = 'edit'
         }
       }
 
+      const initialTimes = {
+        startDate: formatLocalDateInput(event.start_date),
+        startTime: formatLocalTimeInput(event.start_date),
+        endDate: formatLocalDateInput(event.end_date),
+        endTime: formatLocalTimeInput(event.end_date),
+      };
+      initialTimesRef.current = initialTimes;
+
       setFormData(previous => ({
         title: event.title || '',
         description: richTextToPlainText(event.description ?? ''),
@@ -293,10 +306,7 @@ export function useEventUpdate(eventId: string, mode: 'create' | 'edit' = 'edit'
         location_boundary_source: event.location_boundary_source ?? null,
         location_geometry: event.location_geometry ?? null,
         location_bounds: event.location_bounds ?? null,
-        startDate: formatLocalDateInput(event.start_date),
-        startTime: formatLocalTimeInput(event.start_date),
-        endDate: formatLocalDateInput(event.end_date),
-        endTime: formatLocalTimeInput(event.end_date),
+        ...initialTimes,
         capacity: event.capacity?.toString() || '',
         groupId: event.group_id || '',
         imageURL: event.image_url || '',
@@ -499,6 +509,12 @@ export function useEventUpdate(eventId: string, mode: 'create' | 'edit' = 'edit'
           return;
         }
 
+        const initialTimes = initialTimesRef.current;
+        const startChanged =
+          formData.startDate !== initialTimes?.startDate ||
+          formData.startTime !== initialTimes?.startTime;
+        const endChanged =
+          formData.endDate !== initialTimes?.endDate || formData.endTime !== initialTimes?.endTime;
         const updateData = {
           id: eventId,
           title: formData.title,
@@ -527,8 +543,8 @@ export function useEventUpdate(eventId: string, mode: 'create' | 'edit' = 'edit'
           location_geometry:
             formData.attendanceMode !== 'online' ? formData.location_geometry : null,
           location_bounds: formData.attendanceMode !== 'online' ? formData.location_bounds : null,
-          start_date,
-          end_date,
+          ...(startChanged ? { start_date } : {}),
+          ...(endChanged ? { end_date } : {}),
           visibility: formData.visibility,
           image_url: formData.imageURL || null,
           video_url: formData.videoURL || null,
