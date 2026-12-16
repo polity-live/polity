@@ -1,13 +1,9 @@
 import { Link } from '@tanstack/react-router';
 import type { ExternalToast } from '@/features/shared/ui/ui/sonner';
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
+import { NO_VOTING_PASSWORD_ERROR } from '@/features/notifications/utils/voting-password-error-toast';
 
-const NO_VOTING_PASSWORD_ERROR = 'No voting password set. Please set your voting PIN first.';
-const INVALID_VOTING_PASSWORD_ERROR = 'Invalid voting password.';
-
-export function isOfflineTallyPasswordError(message: string) {
-  return message === INVALID_VOTING_PASSWORD_ERROR || message === NO_VOTING_PASSWORD_ERROR;
-}
+export { isVotingPasswordError as isOfflineTallyPasswordError } from '@/features/notifications/utils/voting-password-error-toast';
 
 function buildNoVotingPasswordDescription(message: string, userId?: string | null) {
   const settingsHref = userId ? `/user/${userId}/settings?tab=passwords` : null;
