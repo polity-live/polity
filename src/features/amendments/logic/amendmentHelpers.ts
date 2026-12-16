@@ -26,8 +26,9 @@ type VotableAmendment = Pick<
 
 type SupportVoteRow = NonNullable<NonNullable<AmendmentFullRow>['support_votes']>[number];
 
-function normalizeVoteValue(vote: number | null | undefined): Exclude<VoteValue, 0> {
-  return vote === -1 ? -1 : 1;
+function normalizeVoteValue(vote: number | null | undefined): VoteValue {
+  if (vote === 0 || vote === -1) return vote;
+  return 1;
 }
 
 export function deriveVoteState(amendment: VotableAmendment, userId: string | undefined) {
