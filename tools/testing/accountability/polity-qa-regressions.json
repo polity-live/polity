@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "sourceReferences": {
+    "src/features/notifications/logic/notification-copy-keys.ts": [
+      {
+        "file": "src/i18n/__tests__/notification-role-language.component.test.tsx",
+        "project": "component",
+        "caseId": "updates a stored group invitation on the mounted notification card"
+      }
+    ],
+    "src/features/roles/logic/localizeRoleCopy.ts": [
+      {
+        "file": "src/i18n/__tests__/notification-role-language.component.test.tsx",
+        "project": "component",
+        "caseId": "updates role labels, visibility and action rights without translating custom role copy"
+      }
+    ],
+    "src/features/shared/ui/data-table/TableText.tsx": [
+      {
+        "file": "src/features/shared/ui/data-table/__tests__/DataTable.component.test.tsx",
+        "project": "component",
+        "caseId": "keeps truncated text available and pins stable actions for the correct row"
+      }
+    ],
+    "src/features/shared/ui/data-table/actionsColumn.ts": [
+      {
+        "file": "src/features/shared/ui/data-table/__tests__/DataTable.component.test.tsx",
+        "project": "component",
+        "caseId": "keeps truncated text available and pins stable actions for the correct row"
+      }
+    ],
+    "src/features/shared/ui/data-table/tableColumnPresentation.ts": [
+      {
+        "file": "src/features/shared/ui/data-table/__tests__/DataTable.component.test.tsx",
+        "project": "component",
+        "caseId": "keeps truncated text available and pins stable actions for the correct row"
+      }
+    ],
+    "src/features/todos/types/todo.types.ts": [
+      {
+        "file": "src/features/timeline/hooks/__tests__/useTodoTimelineCardController.component.test.tsx",
+        "project": "component",
+        "caseId": "waits for the direct todo before changing status and uses its reactive value"
+      }
+    ],
+    "src/zero/rbac/default-role-copy.ts": [
+      {
+        "file": "src/i18n/__tests__/notification-role-language.component.test.tsx",
+        "project": "component",
+        "caseId": "updates role labels, visibility and action rights without translating custom role copy"
+      }
+    ]
+  },
+  "actionReferences": {},
+  "actionDeclarations": {}
+}

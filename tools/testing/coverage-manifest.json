@@ -632,6 +632,16 @@
       "suggestedTestRefs": []
     },
     {
+      "path": "e2e/agenda-vote-settings.e2e.spec.ts",
+      "domain": "e2e",
+      "owner": "polity/e2e",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
       "path": "e2e/amendment-branch-merge.e2e.spec.ts",
       "domain": "e2e",
       "owner": "polity/e2e",
@@ -1183,6 +1193,16 @@
     },
     {
       "path": "e2e/group-email-invitations.e2e.spec.ts",
+      "domain": "e2e",
+      "owner": "polity/e2e",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
+      "path": "e2e/group-membership-sort.e2e.spec.ts",
       "domain": "e2e",
       "owner": "polity/e2e",
       "kind": "test-infrastructure",
@@ -6314,6 +6334,16 @@
     },
     {
       "path": "src/features/agendas/ui/__tests__/ChangeRequestTimelineCardView.actions.component.test.tsx",
+      "domain": "features:agendas",
+      "owner": "polity/features:agendas",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
+      "path": "src/features/agendas/ui/__tests__/EditElectionVoteDialog.browser-component.test.tsx",
       "domain": "features:agendas",
       "owner": "polity/features:agendas",
       "kind": "test-infrastructure",
@@ -39423,7 +39453,7 @@
         {
           "file": "src/features/editor/hooks/__tests__/useEditor.component.test.tsx",
           "project": "component",
-          "caseId": "serializes overlapping confirmed saves and advances the revision only after each acceptance"
+          "caseId": "saves only the latest queued edit after the preceding server confirmation"
         },
         {
           "file": "src/features/editor/hooks/__tests__/useEditor.component.test.tsx",
@@ -41630,7 +41660,7 @@
         {
           "file": "src/features/events/hooks/__tests__/calendarHooks.coverage.component.test.tsx",
           "project": "component",
-          "caseId": "accepts explicit list initialization",
+          "caseId": "defaults to the list view",
           "evidence": {
             "kind": "instrumented-full-suite",
             "relation": "direct",
@@ -41666,7 +41696,7 @@
         {
           "file": "src/features/events/hooks/__tests__/useCancelEvent.coverage.component.test.tsx",
           "project": "component",
-          "caseId": "cancels and sequentially reassigns selected agenda items",
+          "caseId": "waits for one server mutation to cancel and reassign the selected agenda items",
           "evidence": {
             "kind": "instrumented-full-suite",
             "relation": "direct",
@@ -50458,6 +50488,16 @@
       "suggestedTestRefs": []
     },
     {
+      "path": "src/features/groups/ui/__tests__/RoleDialogs.browser-component.test.tsx",
+      "domain": "features:groups",
+      "owner": "polity/features:groups",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
       "path": "src/features/groups/ui/__tests__/RolesPermissionsTable.component.test.tsx",
       "domain": "features:groups",
       "owner": "polity/features:groups",
@@ -54188,7 +54228,7 @@
         {
           "file": "src/features/messages/ui/__tests__/useMessageInputController.request.component.test.tsx",
           "project": "component",
-          "caseId": "hides the composer from the recipient without a loaded requested_by relation",
+          "caseId": "hides the composer while the direct request is pending",
           "evidence": {
             "kind": "instrumented-full-suite",
             "relation": "direct",
@@ -57218,7 +57258,7 @@
         {
           "file": "src/features/network/hooks/__tests__/useNetworkPage.unit.test.ts",
           "project": "unit",
-          "caseId": "uses and updates a requested network tab from route state",
+          "caseId": "includes the current page group in availableGroups when the global group list omits it",
           "evidence": {
             "kind": "instrumented-full-suite",
             "relation": "direct",
@@ -60670,6 +60710,28 @@
             "coveredStatements": 54,
             "totalStatements": 54
           }
+        }
+      ],
+      "suggestedTestRefs": [
+        "src/features/notifications/logic/__tests__/localizeNotificationCopy.unit.test.ts",
+        "src/features/notifications/logic/__tests__/notificationHelpers.contract.unit.test.ts",
+        "src/features/notifications/logic/__tests__/notificationHelpers.unit.test.ts",
+        "src/features/notifications/logic/__tests__/notificationPermissions.unit.test.ts",
+        "src/features/notifications/logic/__tests__/notificationTypeSettingMap.todoComments.unit.test.ts"
+      ]
+    },
+    {
+      "path": "src/features/notifications/logic/notification-copy-keys.ts",
+      "domain": "features:notifications",
+      "owner": "polity/features:notifications",
+      "kind": "production-code",
+      "verification": "instrument",
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/i18n/__tests__/notification-role-language.component.test.tsx",
+          "project": "component",
+          "caseId": "updates a stored group invitation on the mounted notification card"
         }
       ],
       "suggestedTestRefs": [
@@ -66043,6 +66105,22 @@
         "src/features/roles/hooks/__tests__/useEventRoles.lsf-a07.component.test.tsx",
         "src/features/roles/hooks/__tests__/useGroupRoles.component.test.tsx"
       ]
+    },
+    {
+      "path": "src/features/roles/logic/localizeRoleCopy.ts",
+      "domain": "features:roles",
+      "owner": "polity/features:roles",
+      "kind": "production-code",
+      "verification": "instrument",
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/i18n/__tests__/notification-role-language.component.test.tsx",
+          "project": "component",
+          "caseId": "updates role labels, visibility and action rights without translating custom role copy"
+        }
+      ],
+      "suggestedTestRefs": []
     },
     {
       "path": "src/features/roles/ui/EventRoles.tsx",
@@ -73659,7 +73737,8 @@
         "src/features/shared/ui/data-table/__tests__/DataTableView.branches.component.test.tsx",
         "src/features/shared/ui/data-table/__tests__/UserTableCell.component.test.tsx",
         "src/features/shared/ui/data-table/__tests__/VirtualDataTable.component.test.tsx",
-        "src/features/shared/ui/data-table/__tests__/dataTableFeatures.unit.test.ts"
+        "src/features/shared/ui/data-table/__tests__/dataTableFeatures.unit.test.ts",
+        "src/features/shared/ui/data-table/__tests__/table-overflow.browser-component.test.tsx"
       ]
     },
     {
@@ -73689,7 +73768,8 @@
         "src/features/shared/ui/data-table/__tests__/DataTableView.branches.component.test.tsx",
         "src/features/shared/ui/data-table/__tests__/UserTableCell.component.test.tsx",
         "src/features/shared/ui/data-table/__tests__/VirtualDataTable.component.test.tsx",
-        "src/features/shared/ui/data-table/__tests__/dataTableFeatures.unit.test.ts"
+        "src/features/shared/ui/data-table/__tests__/dataTableFeatures.unit.test.ts",
+        "src/features/shared/ui/data-table/__tests__/table-overflow.browser-component.test.tsx"
       ]
     },
     {
@@ -73719,7 +73799,8 @@
         "src/features/shared/ui/data-table/__tests__/DataTableView.branches.component.test.tsx",
         "src/features/shared/ui/data-table/__tests__/UserTableCell.component.test.tsx",
         "src/features/shared/ui/data-table/__tests__/VirtualDataTable.component.test.tsx",
-        "src/features/shared/ui/data-table/__tests__/dataTableFeatures.unit.test.ts"
+        "src/features/shared/ui/data-table/__tests__/dataTableFeatures.unit.test.ts",
+        "src/features/shared/ui/data-table/__tests__/table-overflow.browser-component.test.tsx"
       ]
     },
     {
@@ -73749,7 +73830,32 @@
         "src/features/shared/ui/data-table/__tests__/DataTableView.branches.component.test.tsx",
         "src/features/shared/ui/data-table/__tests__/UserTableCell.component.test.tsx",
         "src/features/shared/ui/data-table/__tests__/VirtualDataTable.component.test.tsx",
-        "src/features/shared/ui/data-table/__tests__/dataTableFeatures.unit.test.ts"
+        "src/features/shared/ui/data-table/__tests__/dataTableFeatures.unit.test.ts",
+        "src/features/shared/ui/data-table/__tests__/table-overflow.browser-component.test.tsx"
+      ]
+    },
+    {
+      "path": "src/features/shared/ui/data-table/TableText.tsx",
+      "domain": "features:shared",
+      "owner": "polity/features:shared",
+      "kind": "production-code",
+      "verification": "instrument",
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/features/shared/ui/data-table/__tests__/DataTable.component.test.tsx",
+          "project": "component",
+          "caseId": "keeps truncated text available and pins stable actions for the correct row"
+        }
+      ],
+      "suggestedTestRefs": [
+        "src/features/shared/ui/data-table/__tests__/DataTable.component.test.tsx",
+        "src/features/shared/ui/data-table/__tests__/DataTableParts.component.test.tsx",
+        "src/features/shared/ui/data-table/__tests__/DataTableView.branches.component.test.tsx",
+        "src/features/shared/ui/data-table/__tests__/UserTableCell.component.test.tsx",
+        "src/features/shared/ui/data-table/__tests__/VirtualDataTable.component.test.tsx",
+        "src/features/shared/ui/data-table/__tests__/dataTableFeatures.unit.test.ts",
+        "src/features/shared/ui/data-table/__tests__/table-overflow.browser-component.test.tsx"
       ]
     },
     {
@@ -73779,7 +73885,8 @@
         "src/features/shared/ui/data-table/__tests__/DataTableView.branches.component.test.tsx",
         "src/features/shared/ui/data-table/__tests__/UserTableCell.component.test.tsx",
         "src/features/shared/ui/data-table/__tests__/VirtualDataTable.component.test.tsx",
-        "src/features/shared/ui/data-table/__tests__/dataTableFeatures.unit.test.ts"
+        "src/features/shared/ui/data-table/__tests__/dataTableFeatures.unit.test.ts",
+        "src/features/shared/ui/data-table/__tests__/table-overflow.browser-component.test.tsx"
       ]
     },
     {
@@ -73809,7 +73916,8 @@
         "src/features/shared/ui/data-table/__tests__/DataTableView.branches.component.test.tsx",
         "src/features/shared/ui/data-table/__tests__/UserTableCell.component.test.tsx",
         "src/features/shared/ui/data-table/__tests__/VirtualDataTable.component.test.tsx",
-        "src/features/shared/ui/data-table/__tests__/dataTableFeatures.unit.test.ts"
+        "src/features/shared/ui/data-table/__tests__/dataTableFeatures.unit.test.ts",
+        "src/features/shared/ui/data-table/__tests__/table-overflow.browser-component.test.tsx"
       ]
     },
     {
@@ -73873,6 +73981,40 @@
       "suggestedTestRefs": []
     },
     {
+      "path": "src/features/shared/ui/data-table/__tests__/table-overflow.browser-component.test.tsx",
+      "domain": "features:shared",
+      "owner": "polity/features:shared",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
+      "path": "src/features/shared/ui/data-table/actionsColumn.ts",
+      "domain": "features:shared",
+      "owner": "polity/features:shared",
+      "kind": "production-code",
+      "verification": "instrument",
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/features/shared/ui/data-table/__tests__/DataTable.component.test.tsx",
+          "project": "component",
+          "caseId": "keeps truncated text available and pins stable actions for the correct row"
+        }
+      ],
+      "suggestedTestRefs": [
+        "src/features/shared/ui/data-table/__tests__/DataTable.component.test.tsx",
+        "src/features/shared/ui/data-table/__tests__/DataTableParts.component.test.tsx",
+        "src/features/shared/ui/data-table/__tests__/DataTableView.branches.component.test.tsx",
+        "src/features/shared/ui/data-table/__tests__/UserTableCell.component.test.tsx",
+        "src/features/shared/ui/data-table/__tests__/VirtualDataTable.component.test.tsx",
+        "src/features/shared/ui/data-table/__tests__/dataTableFeatures.unit.test.ts",
+        "src/features/shared/ui/data-table/__tests__/table-overflow.browser-component.test.tsx"
+      ]
+    },
+    {
       "path": "src/features/shared/ui/data-table/dataTableFeatures.ts",
       "domain": "features:shared",
       "owner": "polity/features:shared",
@@ -73899,7 +74041,8 @@
         "src/features/shared/ui/data-table/__tests__/DataTableView.branches.component.test.tsx",
         "src/features/shared/ui/data-table/__tests__/UserTableCell.component.test.tsx",
         "src/features/shared/ui/data-table/__tests__/VirtualDataTable.component.test.tsx",
-        "src/features/shared/ui/data-table/__tests__/dataTableFeatures.unit.test.ts"
+        "src/features/shared/ui/data-table/__tests__/dataTableFeatures.unit.test.ts",
+        "src/features/shared/ui/data-table/__tests__/table-overflow.browser-component.test.tsx"
       ]
     },
     {
@@ -73933,7 +74076,31 @@
         "src/features/shared/ui/data-table/__tests__/UserTableCell.component.test.tsx",
         "src/features/shared/ui/data-table/__tests__/VirtualDataTable.component.test.tsx",
         "src/features/shared/ui/data-table/__tests__/dataTableFeatures.unit.test.ts",
-        "tools/testing/performance/city-design/index.html"
+        "src/features/shared/ui/data-table/__tests__/table-overflow.browser-component.test.tsx"
+      ]
+    },
+    {
+      "path": "src/features/shared/ui/data-table/tableColumnPresentation.ts",
+      "domain": "features:shared",
+      "owner": "polity/features:shared",
+      "kind": "production-code",
+      "verification": "instrument",
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/features/shared/ui/data-table/__tests__/DataTable.component.test.tsx",
+          "project": "component",
+          "caseId": "keeps truncated text available and pins stable actions for the correct row"
+        }
+      ],
+      "suggestedTestRefs": [
+        "src/features/shared/ui/data-table/__tests__/DataTable.component.test.tsx",
+        "src/features/shared/ui/data-table/__tests__/DataTableParts.component.test.tsx",
+        "src/features/shared/ui/data-table/__tests__/DataTableView.branches.component.test.tsx",
+        "src/features/shared/ui/data-table/__tests__/UserTableCell.component.test.tsx",
+        "src/features/shared/ui/data-table/__tests__/VirtualDataTable.component.test.tsx",
+        "src/features/shared/ui/data-table/__tests__/dataTableFeatures.unit.test.ts",
+        "src/features/shared/ui/data-table/__tests__/table-overflow.browser-component.test.tsx"
       ]
     },
     {
@@ -73958,6 +74125,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/dialog/__tests__/DialogLayout.browser-component.test.tsx",
         "src/features/shared/ui/dialog/__tests__/DialogShell.component.test.tsx",
         "src/features/shared/ui/dialog/__tests__/ManagementDialog.component.test.tsx"
       ]
@@ -73984,9 +74152,20 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/dialog/__tests__/DialogLayout.browser-component.test.tsx",
         "src/features/shared/ui/dialog/__tests__/DialogShell.component.test.tsx",
         "src/features/shared/ui/dialog/__tests__/ManagementDialog.component.test.tsx"
       ]
+    },
+    {
+      "path": "src/features/shared/ui/dialog/__tests__/DialogLayout.browser-component.test.tsx",
+      "domain": "features:shared",
+      "owner": "polity/features:shared",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
     },
     {
       "path": "src/features/shared/ui/dialog/__tests__/DialogShell.component.test.tsx",
@@ -74033,6 +74212,7 @@
         "src/features/docs/logic/__tests__/aiDocsIndex.unit.test.ts",
         "src/features/messages/logic/__tests__/buildAttachmentCardDataIndex.branch-a06.unit.test.ts",
         "src/features/messages/logic/__tests__/buildAttachmentCardDataIndex.unit.test.ts",
+        "src/features/shared/ui/dialog/__tests__/DialogLayout.browser-component.test.tsx",
         "src/features/shared/ui/dialog/__tests__/DialogShell.component.test.tsx",
         "src/features/shared/ui/dialog/__tests__/ManagementDialog.component.test.tsx",
         "tools/testing/performance/city-design/index.html"
@@ -76905,13 +77085,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -76941,13 +77121,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -76992,6 +77172,16 @@
     },
     {
       "path": "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+      "domain": "features:shared",
+      "owner": "polity/features:shared",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
+      "path": "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
       "domain": "features:shared",
       "owner": "polity/features:shared",
       "kind": "test-infrastructure",
@@ -77135,13 +77325,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -77174,13 +77364,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -77210,13 +77400,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -77246,13 +77436,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -77282,13 +77472,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -77318,13 +77508,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -77354,13 +77544,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -77390,13 +77580,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -77426,13 +77616,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -77462,13 +77652,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -77498,13 +77688,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -77534,13 +77724,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -77570,13 +77760,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -77606,13 +77796,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -77642,13 +77832,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -77678,13 +77868,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -77714,13 +77904,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -77750,13 +77940,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -77786,13 +77976,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -77822,13 +78012,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -77858,13 +78048,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -77894,13 +78084,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -77930,13 +78120,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -77965,12 +78155,12 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx"
       ]
     },
     {
@@ -78015,13 +78205,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -78051,13 +78241,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -78087,13 +78277,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -78123,13 +78313,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -78159,13 +78349,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -78224,13 +78414,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -78260,13 +78450,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -78296,13 +78486,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -78332,13 +78522,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -78368,13 +78558,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -78404,13 +78594,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -78440,13 +78630,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -78476,13 +78666,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -78512,13 +78702,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -78548,13 +78738,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -78584,13 +78774,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -78620,13 +78810,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -78656,13 +78846,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -78692,13 +78882,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -78728,13 +78918,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -78764,13 +78954,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -78800,13 +78990,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -78836,13 +79026,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -78872,13 +79062,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -78908,13 +79098,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -78944,13 +79134,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -78980,13 +79170,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -79016,13 +79206,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -79052,13 +79242,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -79088,13 +79278,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -79124,13 +79314,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -79160,13 +79350,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -79221,13 +79411,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -79267,13 +79457,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -79303,13 +79493,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -79339,13 +79529,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -79375,13 +79565,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -79411,13 +79601,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -79476,13 +79666,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -79512,13 +79702,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -79548,13 +79738,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -79584,13 +79774,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -79620,13 +79810,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -79656,13 +79846,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -79693,12 +79883,12 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx"
       ]
     },
     {
@@ -79768,13 +79958,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -79804,13 +79994,13 @@
         "src/features/shared/ui/kit-platejs/__tests__/ai-kit.branches.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.branches.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/copilot-kit.unit.test.ts",
+        "src/features/shared/ui/kit-platejs/__tests__/dnd-kit.browser-component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/editor-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-callbacks.lsf-a02.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/kit-lsf-rest.A01.component.test.tsx",
         "src/features/shared/ui/kit-platejs/__tests__/mode-sync.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx",
-        "src/features/shared/ui/kit-platejs/__tests__/settings-dialog.branches.component.test.tsx"
+        "src/features/shared/ui/kit-platejs/__tests__/plate-editor.component.test.tsx"
       ]
     },
     {
@@ -88822,14 +89012,14 @@
         "e2e/visual.e2e.spec.ts-snapshots/authenticated-documentation-dialog-open-chromium-desktop-win32.png",
         "src/features/agendas/hooks/__tests__/useOfflineTallyDialogController.component.test.tsx",
         "src/features/agendas/hooks/__tests__/useTransferAgendaItemDialogController.component.test.tsx",
+        "src/features/agendas/ui/__tests__/EditElectionVoteDialog.browser-component.test.tsx",
         "src/features/agendas/ui/__tests__/EditElectionVoteDialogView.actions.component.test.tsx",
         "src/features/agendas/ui/__tests__/EventLiveFocusDialog.component.test.tsx",
         "src/features/agendas/ui/__tests__/NamedBallotResultsDialog.component.test.tsx",
         "src/features/agendas/ui/__tests__/OfflineTallyDialog.component.test.tsx",
         "src/features/agendas/ui/__tests__/TransferAgendaItemDialogView.branch.component.test.tsx",
         "src/features/agendas/ui/__tests__/useEditElectionVoteDialogController.component.test.tsx",
-        "src/features/amendments/city-design/ui/__tests__/CityDesignTopBarView.dialog.a04.component.test.tsx",
-        "src/features/amendments/collaborators/hooks/__tests__/useInviteDialogController.a04.component.test.tsx"
+        "src/features/amendments/city-design/ui/__tests__/CityDesignTopBarView.dialog.a04.component.test.tsx"
       ]
     },
     {
@@ -91218,6 +91408,7 @@
         "src/features/shared/ui/wiki/__tests__/ActivityLogView.component.test.tsx",
         "src/features/shared/ui/wiki/__tests__/EntityWikiMedia.component.test.tsx",
         "src/features/shared/ui/wiki/__tests__/InfoTabs.branches.component.test.tsx",
+        "src/features/shared/ui/wiki/__tests__/InfoTabs.browser-component.test.tsx",
         "src/features/shared/ui/wiki/__tests__/InfoTabs.component.test.tsx",
         "src/features/shared/ui/wiki/__tests__/WikiParticipationDirectory.branches.component.test.tsx",
         "src/features/shared/ui/wiki/__tests__/WikiParticipationDirectory.component.test.tsx",
@@ -91255,6 +91446,7 @@
         "src/features/shared/ui/wiki/__tests__/ActivityLogView.component.test.tsx",
         "src/features/shared/ui/wiki/__tests__/EntityWikiMedia.component.test.tsx",
         "src/features/shared/ui/wiki/__tests__/InfoTabs.branches.component.test.tsx",
+        "src/features/shared/ui/wiki/__tests__/InfoTabs.browser-component.test.tsx",
         "src/features/shared/ui/wiki/__tests__/InfoTabs.component.test.tsx",
         "src/features/shared/ui/wiki/__tests__/WikiParticipationDirectory.branches.component.test.tsx",
         "src/features/shared/ui/wiki/__tests__/WikiParticipationDirectory.component.test.tsx",
@@ -91287,6 +91479,7 @@
         "src/features/shared/ui/wiki/__tests__/ActivityLogView.component.test.tsx",
         "src/features/shared/ui/wiki/__tests__/EntityWikiMedia.component.test.tsx",
         "src/features/shared/ui/wiki/__tests__/InfoTabs.branches.component.test.tsx",
+        "src/features/shared/ui/wiki/__tests__/InfoTabs.browser-component.test.tsx",
         "src/features/shared/ui/wiki/__tests__/InfoTabs.component.test.tsx",
         "src/features/shared/ui/wiki/__tests__/WikiParticipationDirectory.branches.component.test.tsx",
         "src/features/shared/ui/wiki/__tests__/WikiParticipationDirectory.component.test.tsx",
@@ -91324,6 +91517,7 @@
         "src/features/shared/ui/wiki/__tests__/ActivityLogView.component.test.tsx",
         "src/features/shared/ui/wiki/__tests__/EntityWikiMedia.component.test.tsx",
         "src/features/shared/ui/wiki/__tests__/InfoTabs.branches.component.test.tsx",
+        "src/features/shared/ui/wiki/__tests__/InfoTabs.browser-component.test.tsx",
         "src/features/shared/ui/wiki/__tests__/InfoTabs.component.test.tsx",
         "src/features/shared/ui/wiki/__tests__/WikiParticipationDirectory.branches.component.test.tsx",
         "src/features/shared/ui/wiki/__tests__/WikiParticipationDirectory.component.test.tsx",
@@ -91356,6 +91550,7 @@
         "src/features/shared/ui/wiki/__tests__/ActivityLogView.component.test.tsx",
         "src/features/shared/ui/wiki/__tests__/EntityWikiMedia.component.test.tsx",
         "src/features/shared/ui/wiki/__tests__/InfoTabs.branches.component.test.tsx",
+        "src/features/shared/ui/wiki/__tests__/InfoTabs.browser-component.test.tsx",
         "src/features/shared/ui/wiki/__tests__/InfoTabs.component.test.tsx",
         "src/features/shared/ui/wiki/__tests__/WikiParticipationDirectory.branches.component.test.tsx",
         "src/features/shared/ui/wiki/__tests__/WikiParticipationDirectory.component.test.tsx",
@@ -91388,6 +91583,7 @@
         "src/features/shared/ui/wiki/__tests__/ActivityLogView.component.test.tsx",
         "src/features/shared/ui/wiki/__tests__/EntityWikiMedia.component.test.tsx",
         "src/features/shared/ui/wiki/__tests__/InfoTabs.branches.component.test.tsx",
+        "src/features/shared/ui/wiki/__tests__/InfoTabs.browser-component.test.tsx",
         "src/features/shared/ui/wiki/__tests__/InfoTabs.component.test.tsx",
         "src/features/shared/ui/wiki/__tests__/WikiParticipationDirectory.branches.component.test.tsx",
         "src/features/shared/ui/wiki/__tests__/WikiParticipationDirectory.component.test.tsx",
@@ -91417,6 +91613,16 @@
     },
     {
       "path": "src/features/shared/ui/wiki/__tests__/InfoTabs.branches.component.test.tsx",
+      "domain": "features:shared",
+      "owner": "polity/features:shared",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
+      "path": "src/features/shared/ui/wiki/__tests__/InfoTabs.browser-component.test.tsx",
       "domain": "features:shared",
       "owner": "polity/features:shared",
       "kind": "test-infrastructure",
@@ -91503,10 +91709,10 @@
         "src/features/shared/ui/wiki/__tests__/ActivityLogView.component.test.tsx",
         "src/features/shared/ui/wiki/__tests__/EntityWikiMedia.component.test.tsx",
         "src/features/shared/ui/wiki/__tests__/InfoTabs.branches.component.test.tsx",
+        "src/features/shared/ui/wiki/__tests__/InfoTabs.browser-component.test.tsx",
         "src/features/shared/ui/wiki/__tests__/InfoTabs.component.test.tsx",
         "src/features/shared/ui/wiki/__tests__/WikiParticipationDirectory.branches.component.test.tsx",
-        "src/features/shared/ui/wiki/__tests__/WikiParticipationDirectory.component.test.tsx",
-        "src/features/shared/ui/wiki/__tests__/WikiRosterSummaryCard.component.test.tsx"
+        "src/features/shared/ui/wiki/__tests__/WikiParticipationDirectory.component.test.tsx"
       ]
     },
     {
@@ -96734,10 +96940,16 @@
       "path": "src/features/todos/types/todo.types.ts",
       "domain": "features:todos",
       "owner": "polity/features:todos",
-      "kind": "declarative",
-      "verification": "static-contract",
-      "coverageStatus": "not-instrumented",
-      "testRefs": [],
+      "kind": "production-code",
+      "verification": "instrument",
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/features/timeline/hooks/__tests__/useTodoTimelineCardController.component.test.tsx",
+          "project": "component",
+          "caseId": "waits for the direct todo before changing status and uses its reactive value"
+        }
+      ],
       "suggestedTestRefs": []
     },
     {
@@ -101563,6 +101775,16 @@
     },
     {
       "path": "src/i18n/__tests__/locale-quality.static-contract.test.ts",
+      "domain": "src:i18n",
+      "owner": "polity/src:i18n",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
+      "path": "src/i18n/__tests__/notification-role-language.component.test.tsx",
       "domain": "src:i18n",
       "owner": "polity/src:i18n",
       "kind": "test-infrastructure",
@@ -131368,6 +131590,35 @@
       ]
     },
     {
+      "path": "src/zero/rbac/default-role-copy.ts",
+      "domain": "zero:rbac",
+      "owner": "polity/zero:rbac",
+      "kind": "production-code",
+      "verification": "instrument",
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/i18n/__tests__/notification-role-language.component.test.tsx",
+          "project": "component",
+          "caseId": "updates role labels, visibility and action rights without translating custom role copy"
+        }
+      ],
+      "suggestedTestRefs": [
+        "src/zero/rbac/__tests__/amendment-access.unit.test.ts",
+        "src/zero/rbac/__tests__/authorize.unit.test.ts",
+        "src/zero/rbac/__tests__/can.unit.test.ts",
+        "src/zero/rbac/__tests__/check.amendment.unit.test.ts",
+        "src/zero/rbac/__tests__/check.decision-table.unit.test.ts",
+        "src/zero/rbac/__tests__/check.mutation-m06.unit.test.ts",
+        "src/zero/rbac/__tests__/check.status.unit.test.ts",
+        "src/zero/rbac/__tests__/constants.unit.test.ts",
+        "src/zero/rbac/__tests__/creator-bootstrap.unit.test.ts",
+        "src/zero/rbac/__tests__/eventManagerEndpointPlanning.unit.test.ts",
+        "src/zero/rbac/__tests__/handleMutationError.unit.test.ts",
+        "src/zero/rbac/__tests__/queries.authorization.unit.test.ts"
+      ]
+    },
+    {
       "path": "src/zero/rbac/errors.ts",
       "domain": "zero:rbac",
       "owner": "polity/zero:rbac",
@@ -134105,6 +134356,26 @@
     },
     {
       "path": "supabase/migrations/20261014064626_initial_manual.sql",
+      "domain": "database",
+      "owner": "polity/database",
+      "kind": "declarative",
+      "verification": "database-contract",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
+      "path": "supabase/migrations/20261216190900_search_document_comment_count.sql",
+      "domain": "database",
+      "owner": "polity/database",
+      "kind": "declarative",
+      "verification": "database-contract",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
+      "path": "supabase/migrations/20261216194100_project_timeline_video_url.sql",
       "domain": "database",
       "owner": "polity/database",
       "kind": "declarative",
@@ -138574,6 +138845,16 @@
     },
     {
       "path": "tools/testing/accountability/plate-editor-plugins.json",
+      "domain": "tools:testing",
+      "owner": "polity/tools:testing",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
+      "path": "tools/testing/accountability/polity-qa-regressions.json",
       "domain": "tools:testing",
       "owner": "polity/tools:testing",
       "kind": "test-infrastructure",

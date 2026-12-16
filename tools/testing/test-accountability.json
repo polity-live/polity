@@ -9545,7 +9545,7 @@
       {
         "file": "src/features/events/hooks/__tests__/calendarHooks.coverage.component.test.tsx",
         "project": "component",
-        "caseId": "accepts explicit list initialization",
+        "caseId": "defaults to the list view",
         "evidence": {
           "kind": "instrumented-full-suite",
           "relation": "direct",
@@ -9559,7 +9559,7 @@
       {
         "file": "src/features/events/hooks/__tests__/useCancelEvent.coverage.component.test.tsx",
         "project": "component",
-        "caseId": "cancels and sequentially reassigns selected agenda items",
+        "caseId": "waits for one server mutation to cancel and reassign the selected agenda items",
         "evidence": {
           "kind": "instrumented-full-suite",
           "relation": "direct",
@@ -12583,7 +12583,7 @@
       {
         "file": "src/features/messages/ui/__tests__/useMessageInputController.request.component.test.tsx",
         "project": "component",
-        "caseId": "hides the composer from the recipient without a loaded requested_by relation",
+        "caseId": "hides the composer while the direct request is pending",
         "evidence": {
           "kind": "instrumented-full-suite",
           "relation": "direct",
@@ -13437,7 +13437,7 @@
       {
         "file": "src/features/network/hooks/__tests__/useNetworkPage.unit.test.ts",
         "project": "unit",
-        "caseId": "uses and updates a requested network tab from route state",
+        "caseId": "includes the current page group in availableGroups when the global group list omits it",
         "evidence": {
           "kind": "instrumented-full-suite",
           "relation": "direct",
