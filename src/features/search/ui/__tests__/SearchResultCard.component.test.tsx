@@ -137,6 +137,22 @@ describe('SearchResultCard', () => {
     });
   });
 
+  it('passes the URL of an indexed video to its player', () => {
+    render(
+      <SearchResultCard
+        document={makeSearchDocument({
+          entity_type: 'video',
+          image_url: '/poster.jpg',
+          card_payload: { type: 'video', video_url: '/recording.webm' },
+        })}
+      />
+    );
+
+    expect(readDynamicCardProps().props).toMatchObject({
+      video: { thumbnailUrl: '/poster.jpg', videoUrl: '/recording.webm' },
+    });
+  });
+
   it('passes compact search card classes without stretching cards to the virtual row height', () => {
     render(
       <SearchResultCard

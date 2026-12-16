@@ -2250,6 +2250,7 @@ BEGIN
       'ends_at', public.search_document_epoch_ms(NEW.ends_at),
       'entity_type', NEW.entity_type,
       'entity_id', projected_entity_id,
+      'video_url', CASE WHEN projected_type = 'video' THEN nullif(btrim(NEW.video_url), '') END,
       'metadata', coalesce(NEW.metadata, '{}'::jsonb),
       'stats', coalesce(NEW.stats, '{}'::jsonb)
     ),

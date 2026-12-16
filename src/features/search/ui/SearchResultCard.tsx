@@ -197,6 +197,7 @@ function toContentItem(document: SearchDocument): SearchContentItem | null {
     title: document.title,
     description,
     imageUrl: document.image_url,
+    videoUrl: asString(payload.video_url),
     sourceType,
     sourceId,
     createdAt,
