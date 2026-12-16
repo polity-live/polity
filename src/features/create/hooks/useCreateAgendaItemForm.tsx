@@ -223,11 +223,12 @@ export function useCreateAgendaItemForm(): CreateFormConfig {
     }
   }, [eventIdParam, eventId]);
 
+  // Prefill from the route when it changes so the selector can still edit the type.
   useEffect(() => {
-    if (!assignmentId && typeParam && typeParam !== type) {
+    if (!assignmentId && typeParam) {
       setType(typeParam);
     }
-  }, [assignmentId, type, typeParam]);
+  }, [assignmentId, typeParam]);
 
   useEffect(() => {
     if (assignmentId && type !== 'election') {
