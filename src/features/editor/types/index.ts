@@ -294,6 +294,10 @@ export interface EditorActions {
   setSelectedCrIds: (crIds: Set<string> | null) => void;
   restoreVersion: (content: Value) => Promise<void>;
   getLatestContent: () => Value;
+  saveDocumentContent: (
+    content: Value,
+    writeDocument: (expectedRevision: number) => Promise<void>
+  ) => Promise<void>;
 }
 
 /**

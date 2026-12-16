@@ -13,7 +13,7 @@ import type { Value } from 'platejs';
 import { useDocumentActions } from '@/zero/documents/useDocumentActions';
 import { useAmendmentActions } from '@/zero/amendments/useAmendmentActions';
 import { useDocumentState } from '@/zero/documents/useDocumentState';
-import type { EditorEntityType, EditorMode, TDiscussion } from '../types';
+import type { EditorActions, EditorEntityType, EditorMode, TDiscussion } from '../types';
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
 import { useLanguageStore } from '@/features/shared/global-state/language.store';
 import { createChangeRequestDiffSnapshot } from '@/features/change-requests/utils/suggestion-extraction';
@@ -61,10 +61,7 @@ function getDefaultVersionTitle(
 export function useEditorOperations(
   entityType: EditorEntityType,
   entityId: string,
-  saveDocumentContent?: (
-    content: Value,
-    writeDocument: (expectedRevision: number) => Promise<void>
-  ) => Promise<void>
+  saveDocumentContent?: EditorActions['saveDocumentContent']
 ) {
   const { createVersion } = useDocumentActions();
   const {
