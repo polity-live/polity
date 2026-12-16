@@ -109,6 +109,7 @@ export function GroupTimelineCardView({
   const groupHref = href ?? `/group/${group.id}`;
   const membershipLoading = Boolean(isMembershipLoading || membership.isLoading);
   const subscriptionLoading = Boolean(isSubscriptionLoading || subscription.isLoading);
+  const isSubscribed = group.isSubscribed ?? subscription.isSubscribed;
   const requestMembershipDisabledReason = membership.requestJoinDisabledReason;
   const subscriptionLoadingLabel = t('common.checks.subscription');
 
@@ -293,7 +294,9 @@ export function GroupTimelineCardView({
         <Button
           data-action-id="timeline.group.subscription.toggle"
           data-action-kind="async-action"
-          variant={(group.isSubscribed ?? subscription.isSubscribed) ? 'outline' : 'ghost'}
+          aria-label={t('components.actionBar.subscribe')}
+          aria-pressed={isSubscribed}
+          variant={isSubscribed ? 'outline' : 'ghost'}
           size="sm"
           onClick={e => {
             e.stopPropagation();
@@ -303,12 +306,7 @@ export function GroupTimelineCardView({
           loadingLabel={<span className="sr-only">{subscriptionLoadingLabel}</span>}
           className="flex items-center gap-1.5"
         >
-          <Bell
-            className={cn(
-              'h-3.5 w-3.5',
-              (group.isSubscribed ?? subscription.isSubscribed) && groupTone.text
-            )}
-          />
+          <Bell className={cn('h-3.5 w-3.5', isSubscribed && groupTone.text)} />
         </Button>
 
         {/* Share Button */}

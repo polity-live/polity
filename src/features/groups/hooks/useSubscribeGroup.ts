@@ -43,6 +43,15 @@ export function useSubscribeGroup(
   };
   const resolvedPersistedSubscriberCount =
     projectedState?.subscriberCount ?? persistedSubscriberCount;
+  const resolvedIsSubscribed =
+    projectedState && optimisticTargetRef.current === null
+      ? Boolean(
+          authUser?.id &&
+          subscriptionData.subscribers.some(
+            sub => sub.subscriber_id === authUser.id || sub.subscriber_user?.id === authUser.id
+          )
+        )
+      : isSubscribed;
 
   // Update subscription state when data changes
   useEffect(() => {
@@ -187,7 +196,7 @@ export function useSubscribeGroup(
   // Toggle subscribe/unsubscribe
   const toggleSubscribe = async () => {
     if (projectedState?.isLoading || isLoading) return;
-    if (isSubscribed) {
+    if (resolvedIsSubscribed) {
       await unsubscribe();
     } else {
       await subscribe();
@@ -195,15 +204,7 @@ export function useSubscribeGroup(
   };
 
   return {
-    isSubscribed:
-      projectedState && optimisticTargetRef.current === null
-        ? Boolean(
-            authUser?.id &&
-            subscriptionData.subscribers.some(
-              sub => sub.subscriber_id === authUser.id || sub.subscriber_user?.id === authUser.id
-            )
-          )
-        : isSubscribed,
+    isSubscribed: resolvedIsSubscribed,
     subscriberCount:
       projectedState && optimisticTargetRef.current === null
         ? (resolvedPersistedSubscriberCount ?? subscriptionData.subscribers.length)
