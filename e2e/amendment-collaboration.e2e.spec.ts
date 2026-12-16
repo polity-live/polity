@@ -15,6 +15,7 @@ test('invites a collaborator, edits as the second actor, and shares the change @
   page,
   seed,
 }) => {
+  test.setTimeout(240_000);
   const sql = db();
   const actors = governanceActors(e2eRun);
   const collaborator = await authenticateGovernanceActor(browser, actors, 'collaborator');
@@ -57,7 +58,16 @@ test('invites a collaborator, edits as the second actor, and shares the change @
     await expect(editor).toBeEditable();
     // Wait for the persisted document to replace the editor's initial empty value.
     // Starting a selection before hydration can move the caret during typing.
-    await expect(editor).toContainText(`${e2eRun.prefix} original document`);
+    const originalText = `${e2eRun.prefix} original document`;
+    await expect(editor).toContainText(originalText);
+
+    await page.goto(`/amendment/${seed.amendmentId}/text`);
+    await waitForAppReady(page);
+    const ownerEditor = page.locator('[data-slate-editor="true"][contenteditable="true"]');
+    await expect(ownerEditor).toContainText(originalText);
+    await ownerEditor.press('Home');
+    await expect(ownerEditor).toBeFocused();
+
     await editor.press(process.platform === 'darwin' ? 'Meta+A' : 'Control+A');
     await editor.pressSequentially(editedText);
     await expect(editor).toContainText(editedText);
@@ -76,11 +86,13 @@ test('invites a collaborator, edits as the second actor, and shares the change @
       )
       .toContain(editedText);
 
-    await page.goto(`/amendment/${seed.amendmentId}/text`);
+    await expect(ownerEditor).toContainText(editedText, { timeout: 15_000 });
+    await expect(ownerEditor).toBeFocused();
+    await expect.poll(() => page.evaluate(() => getSelection()?.anchorOffset)).toBe(0);
+
+    await page.reload({ waitUntil: 'domcontentloaded' });
     await waitForAppReady(page);
-    await expect(page.locator('[data-slate-editor="true"][contenteditable="true"]')).toContainText(
-      editedText
-    );
+    await expect(ownerEditor).toContainText(editedText);
   } finally {
     await collaboratorContext.close();
     await removeActorAuthState(collaborator);

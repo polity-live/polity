@@ -298,12 +298,14 @@ describe('PlateEditor controller', () => {
     mocks.areEqual.mockReturnValueOnce(true);
     rendered.rerender(<PlateEditor value={semanticValue} onChange={onChange} />);
     expect(mocks.replaceValue).not.toHaveBeenCalled();
+    expect(latestProps().contentVersion).toBe(0);
 
     const remoteValue = [{ type: 'p', children: [{ text: 'remote' }] }] as any;
     mocks.isActive.mockReturnValueOnce(true);
     mocks.replaceValue.mockReturnValueOnce({ anchor: {}, focus: {} });
     rendered.rerender(<PlateEditor value={remoteValue} onChange={onChange} />);
     expect(mocks.replaceValue).toHaveBeenCalledWith(mocks.editor, remoteValue, true);
+    expect(latestProps().contentVersion).toBe(1);
     await act(async () => Promise.resolve());
     expect(latestProps().isUpdatingFromProps.current).toBe(false);
 
@@ -312,6 +314,7 @@ describe('PlateEditor controller', () => {
       throw new Error('replace failed');
     });
     rendered.rerender(<PlateEditor value={failedValue} onChange={onChange} />);
+    expect(latestProps().contentVersion).toBe(1);
     expect(console.warn).toBeDefined();
 
     const stringFailure = [{ type: 'p', children: [{ text: 'string failure' }] }] as any;
