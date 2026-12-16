@@ -15,13 +15,13 @@ export const authTranslations = {
     title: 'Bestätigungscode eingeben',
     description: 'Wir haben einen 6-stelligen Code gesendet an',
     codeLabel: 'Bestätigungscode',
+    digitLabel: 'Ziffer {{position}}',
     submit: 'Verifizieren und anmelden',
     verifying: 'Verifiziere...',
     back: 'Zurück',
     resend: 'Erneut senden',
     footer: {
       checkSpam: 'Keine E-Mail erhalten? Überprüfen Sie Ihren Spam-Ordner.',
-      devNote: 'Entwicklungsmodus: Code verwenden',
     },
   },
   codeSent: {

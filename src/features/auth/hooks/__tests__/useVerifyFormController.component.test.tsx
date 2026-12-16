@@ -73,12 +73,12 @@ describe('useVerifyFormController', () => {
       title: 'auth.verify.title',
       description: 'auth.verify.description',
       codeLabel: 'auth.verify.codeLabel',
+      digitLabel: expect.any(Function),
       verifying: 'auth.verify.verifying',
       submit: 'auth.verify.submit',
       back: 'auth.verify.back',
       resend: 'auth.verify.resend',
       checkSpam: 'auth.verify.footer.checkSpam',
-      devNote: 'auth.verify.footer.devNote',
     });
   });
 

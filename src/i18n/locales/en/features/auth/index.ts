@@ -15,13 +15,13 @@ export const authTranslations = {
     title: 'Enter verification code',
     description: 'We sent a 6-digit code to',
     codeLabel: 'Verification code',
+    digitLabel: 'Digit {{position}}',
     submit: 'Verify and sign in',
     verifying: 'Verifying...',
     back: 'Back',
     resend: 'Resend',
     footer: {
       checkSpam: "Didn't receive an email? Check your spam folder.",
-      devNote: 'Development mode: Use code',
     },
   },
   codeSent: {

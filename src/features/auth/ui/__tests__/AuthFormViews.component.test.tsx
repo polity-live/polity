@@ -51,12 +51,12 @@ const verifyCopy: ComponentProps<typeof VerifyFormView>['copy'] = {
   title: 'Verify email',
   description: 'Enter the code sent to',
   codeLabel: 'Verification code',
+  digitLabel: position => `Digit ${position}`,
   verifying: 'Verifying code',
   submit: 'Verify',
   back: 'Back',
   resend: 'Resend',
   checkSpam: 'Check spam',
-  devNote: 'Development code',
 };
 
 const signInCopy: ComponentProps<typeof SignInFormView>['copy'] = {
@@ -321,6 +321,10 @@ describe('auth form view contracts', () => {
     );
 
     const inputs = screen.getAllByRole('textbox');
+    expect(screen.getByRole('group', { name: 'Verification code' })).toBeTruthy();
+    inputs.forEach((input, index) => {
+      expect(input).toBe(screen.getByRole('textbox', { name: `Digit ${index + 1}` }));
+    });
     fireEvent.change(inputs[0], { target: { value: '9' } });
     fireEvent.keyDown(inputs[1], { key: 'Backspace' });
     fireEvent.paste(inputs[0], { clipboardData: { getData: () => '654321' } });

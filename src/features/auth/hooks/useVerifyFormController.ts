@@ -109,12 +109,12 @@ export function useVerifyFormController() {
     title: t('auth.verify.title'),
     description: t('auth.verify.description'),
     codeLabel: t('auth.verify.codeLabel'),
+    digitLabel: position => t('auth.verify.digitLabel', { position }),
     verifying: t('auth.verify.verifying'),
     submit: t('auth.verify.submit'),
     back: t('auth.verify.back'),
     resend: t('auth.verify.resend'),
     checkSpam: t('auth.verify.footer.checkSpam'),
-    devNote: t('auth.verify.footer.devNote'),
   };
 
   return {
