@@ -1,7 +1,7 @@
 /* @vitest-environment jsdom */
 
-import { cleanup, fireEvent, render } from '@testing-library/react';
-import type { ReactNode } from 'react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import type { ComponentProps, ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { TodoDetailDialogView } from '../TodoDetailDialogView';
@@ -58,7 +58,7 @@ vi.mock('@/features/shared/ui/form', async () => {
   const SelectContext = createContext<(value: string) => void>(() => undefined);
   return {
     FormControlInput: (props: any) => <input {...props} />,
-    FormControlLabel: ({ children }: { children: ReactNode }) => <span>{children}</span>,
+    FormControlLabel: (props: ComponentProps<'label'>) => <label {...props} />,
     FormControlTextarea: (props: any) => <textarea {...props} />,
     VisibilitySelector: () => null,
     FormControlSelect: ({ children, onValueChange, ...props }: any) => (
@@ -175,9 +175,10 @@ describe('TodoDetailDialogView action contracts', () => {
         document.querySelector(`[data-action-id="todos.detail-dialog.priority.${priority}"]`)!
       );
     }
-    const statusTrigger = document.querySelector(
-      '[data-action-id="todos.detail-dialog.status.select"] button'
-    ) as HTMLButtonElement;
+    const statusTrigger = screen.getByRole('button', { name: 'features.todos.detail.status' });
+    expect(screen.getByRole('button', { name: 'features.todos.detail.priority' })).toBeTruthy();
+    expect(screen.getByRole('textbox', { name: 'features.todos.detail.description' })).toBeTruthy();
+    expect(screen.getByRole('textbox', { name: 'features.todos.detail.todoTitle' })).toBeTruthy();
     statusTrigger.focus();
     fireEvent.keyDown(statusTrigger, { key: 'ArrowDown' });
     expect(document.activeElement).toBe(statusTrigger);

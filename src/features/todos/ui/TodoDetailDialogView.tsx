@@ -1,5 +1,6 @@
 'use client';
 
+import { useId } from 'react';
 import { featureThemeClassName } from '@/features/shared/theme';
 import { BadgeControl, TodoPriorityBadge, TodoPriorityIcon } from '@/features/shared/ui/status';
 import {
@@ -156,6 +157,11 @@ export function TodoDetailDialogView({
   handleArchive,
   handleUnarchive,
 }: TodoDetailDialogViewProps) {
+  const statusId = useId();
+  const priorityId = useId();
+  const descriptionId = useId();
+  const titleLabel = t('features.todos.detail.todoTitle');
+
   return (
     <Dialog open={open} onOpenChange={handleDialogOpenChange}>
       <ScrollableDialogContent
@@ -170,7 +176,8 @@ export function TodoDetailDialogView({
                   value={formData.title}
                   onChange={e => setFormData({ ...formData, title: e.target.value })}
                   className="text-2xl font-bold"
-                  placeholder={t('features.todos.detail.todoTitle')}
+                  aria-label={titleLabel}
+                  placeholder={titleLabel}
                 />
               ) : (
                 <span className="text-2xl">{formData.title}</span>
@@ -244,7 +251,7 @@ export function TodoDetailDialogView({
           {/* Status and Priority */}
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <FormControlLabel className="mb-2 block text-sm font-medium">
+              <FormControlLabel htmlFor={statusId} className="mb-2 block text-sm font-medium">
                 {t('features.todos.detail.status')}
               </FormControlLabel>
               {isEditing && canManageTodos ? (
@@ -253,7 +260,10 @@ export function TodoDetailDialogView({
                   onValueChange={(v: TodoStatus) => setFormData({ ...formData, status: v })}
                   data-action-id="todos.detail-dialog.status.select"
                 >
-                  <FormControlSelectTrigger data-action-id="todos.detail-dialog.status.select">
+                  <FormControlSelectTrigger
+                    id={statusId}
+                    data-action-id="todos.detail-dialog.status.select"
+                  >
                     <FormControlSelectValue />
                   </FormControlSelectTrigger>
                   <FormControlSelectContent>
@@ -304,7 +314,7 @@ export function TodoDetailDialogView({
             </div>
 
             <div>
-              <FormControlLabel className="mb-2 block text-sm font-medium">
+              <FormControlLabel htmlFor={priorityId} className="mb-2 block text-sm font-medium">
                 {t('features.todos.detail.priority')}
               </FormControlLabel>
               {isEditing && canManageTodos ? (
@@ -313,7 +323,10 @@ export function TodoDetailDialogView({
                   onValueChange={(v: TodoPriority) => setFormData({ ...formData, priority: v })}
                   data-action-id="todos.detail-dialog.priority.select"
                 >
-                  <FormControlSelectTrigger data-action-id="todos.detail-dialog.priority.select">
+                  <FormControlSelectTrigger
+                    id={priorityId}
+                    data-action-id="todos.detail-dialog.priority.select"
+                  >
                     <FormControlSelectValue />
                   </FormControlSelectTrigger>
                   <FormControlSelectContent>
@@ -374,11 +387,12 @@ export function TodoDetailDialogView({
 
           {/* Description */}
           <div>
-            <FormControlLabel className="mb-2 block text-sm font-medium">
+            <FormControlLabel htmlFor={descriptionId} className="mb-2 block text-sm font-medium">
               {t('features.todos.detail.description')}
             </FormControlLabel>
             {isEditing && canManageTodos ? (
               <FormControlTextarea
+                id={descriptionId}
                 value={formData.description}
                 onChange={e => setFormData({ ...formData, description: e.target.value })}
                 placeholder={t('features.todos.detail.addDescription')}

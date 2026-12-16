@@ -1,7 +1,7 @@
 /* @vitest-environment jsdom */
 
-import { cleanup, fireEvent, render } from '@testing-library/react';
-import type { ReactNode } from 'react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import type { ComponentProps, ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { TodoDetailEdit } from '../TodoDetailEdit';
@@ -18,7 +18,7 @@ vi.mock('@/features/shared/ui/form', async () => {
   const { createContext, useContext } = await import('react');
   const SelectContext = createContext<(value: string) => void>(() => undefined);
   return {
-    FormControlLabel: ({ children }: { children: ReactNode }) => <span>{children}</span>,
+    FormControlLabel: (props: ComponentProps<'label'>) => <label {...props} />,
     FormControlTextarea: (props: Record<string, unknown>) => <textarea {...props} />,
     FormControlSelect: ({ children, onValueChange, ...props }: any) => (
       <SelectContext.Provider value={onValueChange}>
@@ -62,9 +62,15 @@ describe('TodoDetailEdit action contracts', () => {
       />
     );
 
-    const statusTrigger = document.querySelector(
-      '[data-action-id="todos.detail-edit.status.select"] button'
-    ) as HTMLButtonElement;
+    const statusTrigger = screen.getByRole('button', {
+      name: 'generated.inline.0688_status_bae7d5be',
+    });
+    expect(
+      screen.getByRole('button', { name: 'generated.inline.0637_priority_886cbff9' })
+    ).toBeTruthy();
+    expect(
+      screen.getByRole('textbox', { name: 'generated.inline.0030_description_55f8ebc8' })
+    ).toBeTruthy();
     statusTrigger.focus();
     fireEvent.keyDown(statusTrigger, { key: 'ArrowDown' });
     expect(document.activeElement).toBe(statusTrigger);

@@ -60,6 +60,7 @@ describe('remaining auth form branches', () => {
         displayError={null}
         isLoading={false}
         isSigningIn={false}
+        isSendingMagicLink={false}
         isRedirecting={false}
         trimmedEmail="invalid"
         emailIsValid={false}

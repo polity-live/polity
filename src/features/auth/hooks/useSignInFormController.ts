@@ -28,7 +28,7 @@ export function useSignInFormController() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { error, clearError } = useAuthStore();
-  const { isSigningIn, signIn, sendMagicLink } = useAuthSignIn();
+  const { isSigningIn, isSendingMagicLink, signIn, sendMagicLink } = useAuthSignIn();
   const { isRedirecting, continueWithGoogle } = useGoogleAuth();
 
   const [email, setEmail] = useState('');
@@ -131,7 +131,8 @@ export function useSignInFormController() {
     magicLinkSent,
     displayError: localError || error,
     isLoading,
-    isSigningIn,
+    isSigningIn: isSigningIn && !isSendingMagicLink,
+    isSendingMagicLink,
     isRedirecting,
     trimmedEmail,
     emailIsValid,

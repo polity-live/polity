@@ -379,6 +379,7 @@ describe('auth form view contracts', () => {
         displayError="Sign in failed"
         isLoading={false}
         isSigningIn={false}
+        isSendingMagicLink={false}
         isRedirecting={false}
         trimmedEmail="ada@example.test"
         emailIsValid
@@ -421,6 +422,7 @@ describe('auth form view contracts', () => {
         displayError="Not authorized"
         isLoading
         isSigningIn
+        isSendingMagicLink={false}
         isRedirecting
         trimmedEmail="ada@example.test"
         emailIsValid
@@ -434,6 +436,29 @@ describe('auth form view contracts', () => {
     expect(screen.getByRole('button', { name: 'Opening Google' }).hasAttribute('disabled')).toBe(
       true
     );
+    expect(screen.getByRole('button', { name: 'Send magic link' }).hasAttribute('disabled')).toBe(
+      true
+    );
+
+    rerender(
+      <SignInFormView
+        copy={signInCopy}
+        email="ada@example.test"
+        password="secret1"
+        magicLinkSent={false}
+        displayError={null}
+        isLoading
+        isSigningIn={false}
+        isSendingMagicLink
+        isRedirecting={false}
+        trimmedEmail="ada@example.test"
+        emailIsValid
+        showEmailError={false}
+        showEmailSuccess={false}
+        {...callbacks}
+      />
+    );
+    expect(screen.getByRole('button', { name: 'Sign in' }).hasAttribute('disabled')).toBe(true);
     expect(
       screen.getByRole('button', { name: 'Sending magic link' }).hasAttribute('disabled')
     ).toBe(true);
