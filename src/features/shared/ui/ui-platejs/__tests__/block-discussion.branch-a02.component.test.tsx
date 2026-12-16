@@ -380,30 +380,32 @@ describe('BlockDiscussion branch contract', () => {
     configureEditor({ commentNodes: [[{ commentId: item.id }, path]] });
     renderBlock();
 
-    fireEvent.click(screen.getAllByRole('button')[0]!);
+    fireEvent.click(screen.getByRole('button', { name: 'Edit title' }));
     let input = screen.getByRole('textbox');
+    expect(screen.getByRole('button', { name: 'Save' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Cancel' })).toBeTruthy();
     fireEvent.change(input, { target: { value: 'Saved title' } });
     fireEvent.keyDown(input, { key: 'Enter' });
     expect(h.editor.setOption).toHaveBeenCalled();
 
-    fireEvent.click(screen.getAllByRole('button')[0]!);
+    fireEvent.click(screen.getByRole('button', { name: 'Edit title' }));
     input = screen.getByRole('textbox');
     fireEvent.change(input, { target: { value: 'Cancelled title' } });
     fireEvent.keyDown(input, { key: 'Escape' });
     expect(screen.getByText('Initial title')).toBeTruthy();
 
-    fireEvent.click(screen.getAllByRole('button')[0]!);
+    fireEvent.click(screen.getByRole('button', { name: 'Edit title' }));
     fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Button save' } });
-    fireEvent.click(screen.getAllByRole('button')[0]!);
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     expect(h.editor.setOption).toHaveBeenLastCalledWith(
       expect.anything(),
       'discussions',
       expect.arrayContaining([expect.objectContaining({ title: 'Button save' })])
     );
 
-    fireEvent.click(screen.getAllByRole('button')[0]!);
+    fireEvent.click(screen.getByRole('button', { name: 'Edit title' }));
     fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Button cancel' } });
-    fireEvent.click(screen.getAllByRole('button')[1]!);
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(screen.getByText('Initial title')).toBeTruthy();
   });
 

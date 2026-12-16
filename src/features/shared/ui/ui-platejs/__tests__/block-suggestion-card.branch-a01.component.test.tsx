@@ -112,12 +112,14 @@ vi.mock('@/features/shared/ui/ui/button.tsx', () => ({
     children,
     onClick,
     disabled,
+    'aria-label': label,
   }: {
     children: ReactNode;
     onClick?: (event: React.MouseEvent<HTMLButtonElement>) => void;
     disabled?: boolean;
+    'aria-label'?: string;
   }) => (
-    <button type="button" data-disabled={disabled ?? false} onClick={onClick}>
+    <button type="button" aria-label={label} data-disabled={disabled ?? false} onClick={onClick}>
       {children}
     </button>
   ),
@@ -327,10 +329,10 @@ describe('BlockSuggestionCard content and editing', () => {
     const view = render(
       <BlockSuggestionCard idx={0} isLast suggestion={suggestion({ title: 'Initial' })} />
     );
-    fireEvent.click(
-      view.container.querySelector('[data-icon="pencil"]')?.closest('button') as HTMLElement
-    );
+    fireEvent.click(screen.getByRole('button', { name: 'Edit title' }));
     const input = view.container.querySelector('input') as HTMLInputElement;
+    expect(screen.getByRole('button', { name: 'Save' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Cancel' })).toBeTruthy();
     fireEvent.change(input, { target: { value: 'Changed' } });
     fireEvent.keyDown(input, { key: 'ArrowDown' });
     fireEvent.keyDown(input, { key: 'Enter' });

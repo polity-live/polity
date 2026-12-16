@@ -359,10 +359,22 @@ export function BlockSuggestionCard({
                   }
                 }}
               />
-              <Button size="sm" variant="ghost" className="h-7 w-7 p-0" onClick={handleSaveTitle}>
+              <Button
+                size="sm"
+                variant="ghost"
+                className="h-7 w-7 p-0"
+                aria-label={translateText('common.actions.save', 'Save')}
+                onClick={handleSaveTitle}
+              >
                 <Check className="h-3 w-3" />
               </Button>
-              <Button size="sm" variant="ghost" className="h-7 w-7 p-0" onClick={handleCancelEdit}>
+              <Button
+                size="sm"
+                variant="ghost"
+                className="h-7 w-7 p-0"
+                aria-label={translateText('common.actions.cancel', 'Cancel')}
+                onClick={handleCancelEdit}
+              >
                 <X className="h-3 w-3" />
               </Button>
             </div>
@@ -388,6 +400,7 @@ export function BlockSuggestionCard({
                   size="sm"
                   variant="ghost"
                   className="h-6 w-6 shrink-0 p-0"
+                  aria-label={translateText('features.editor.header.editTitle', 'Edit title')}
                   onClick={() => setEditingTitle(true)}
                 >
                   <Pencil className="h-3 w-3" />
