@@ -9,7 +9,7 @@ import { EntityListRow } from '@/features/shared/ui/collections/EntityListRow';
 import { Card, CardHeader, CardTitle, CardDescription } from '@/features/shared/ui/ui/card';
 import { SmartLink } from '@/features/shared/ui/navigation/SmartLink.tsx';
 import { FileText, Calendar } from 'lucide-react';
-import { translate as translateText } from '@/features/shared/hooks/use-translation';
+import { useTranslation } from '@/features/shared/hooks/use-translation';
 
 interface GroupDocumentCardProps {
   document: {
@@ -25,29 +25,26 @@ interface GroupDocumentCardProps {
   href?: string;
 }
 
-/**
- * Format date to localized string
- */
-function formatDate(timestamp: number | string | Date): string {
-  const date = typeof timestamp === 'number' ? new Date(timestamp) : new Date(timestamp);
-  return date.toLocaleDateString('de-DE', {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-  });
-}
-
 export function GroupDocumentCard({ document, href }: GroupDocumentCardProps) {
+  const { t, language } = useTranslation();
   const compact = useCollectionPresentation()?.view === 'compact';
   const collaboratorCount = document.collaborators?.length || 0;
+  const updatedDate = new Date(document.updated_at || document.created_at).toLocaleDateString(
+    language === 'de' ? 'de-DE' : 'en-US',
+    { year: 'numeric', month: 'short', day: 'numeric' }
+  );
+  const updatedLabel = t('features.documents.card.updated', { date: updatedDate });
+  const collaboratorLabel = t('features.documents.card.collaborators', {
+    count: collaboratorCount,
+  });
   if (compact)
     return (
       <EntityListRow
         type="document"
         title={document.title ?? ''}
         href={href}
-        summary={`${translateText('generated.inline.0413_updated_702cad2f')} ${formatDate(document.updated_at || document.created_at)}`}
-        metadata={`${collaboratorCount} ${translateText('generated.inline.0052_collaborator_722018f2')}`}
+        summary={updatedLabel}
+        metadata={collaboratorLabel}
       />
     );
   const content = (
@@ -64,17 +61,10 @@ export function GroupDocumentCard({ document, href }: GroupDocumentCardProps) {
         <CardDescription className="mt-2 flex flex-col gap-2">
           <div className="flex items-center gap-2 text-xs">
             <Calendar className="h-3 w-3" />
-            <span>
-              {translateText('generated.inline.0413_updated_702cad2f')}
-              {formatDate(document.updated_at || document.created_at)}
-            </span>
+            <span>{updatedLabel}</span>
           </div>
           {collaboratorCount > 0 && (
-            <div className="text-muted-foreground text-xs">
-              {collaboratorCount}
-              {translateText('generated.inline.0052_collaborator_722018f2')}
-              {collaboratorCount > 1 ? 's' : ''}
-            </div>
+            <div className="text-muted-foreground text-xs">{collaboratorLabel}</div>
           )}
         </CardDescription>
       </CardHeader>

@@ -42638,7 +42638,7 @@
       "actionId": "documents.card.open",
       "identifierSource": "data-action-id",
       "tag": "SmartLink",
-      "line": 87,
+      "line": 77,
       "column": 8,
       "kind": "navigation",
       "classification": "canonical-action",
