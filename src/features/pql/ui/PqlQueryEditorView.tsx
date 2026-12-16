@@ -11,6 +11,7 @@ import { translate as translateText } from '@/features/shared/hooks/use-translat
 
 interface PqlQueryEditorViewProps<TItem, TFieldKey extends string> {
   className?: string;
+  id?: string;
   fields: readonly PqlFieldDefinition<TItem, TFieldKey>[];
   issues: readonly PqlQueryIssue[];
   onBlur: () => void;
@@ -33,6 +34,7 @@ interface PqlQueryEditorViewProps<TItem, TFieldKey extends string> {
 
 export function PqlQueryEditorView<TItem, TFieldKey extends string>({
   className,
+  id,
   fields,
   issues,
   onBlur,
@@ -58,6 +60,7 @@ export function PqlQueryEditorView<TItem, TFieldKey extends string>({
     <div className={cn('space-y-3', className)}>
       <div className="relative">
         <FormControlTextarea
+          id={id}
           data-action-id="pql.query-editor.query.change"
           ref={textareaRef}
           value={value}
