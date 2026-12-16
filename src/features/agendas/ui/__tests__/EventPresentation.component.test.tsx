@@ -139,6 +139,23 @@ it('keeps launcher clicks and pointer presses from activating the surrounding ev
   expect(cardClick).not.toHaveBeenCalled();
 });
 
+it('opens the Studio editor in the scope of the event project', () => {
+  const { id } = mocks.show.project;
+  const groupId = crypto.randomUUID();
+  const editor = () => document.querySelector('[data-action-id="event.show.editor.open"]');
+  const { rerender } = render(<EventPresentation eventId={event} regie />);
+
+  expect(editor()?.getAttribute('href')).toBe(`/studio/${id}`);
+
+  mocks.show.project = { id, group_id: groupId };
+  rerender(<EventPresentation eventId={event} regie />);
+  expect(editor()?.getAttribute('href')).toBe(`/group/${groupId}/studio/${id}`);
+
+  mocks.show.project = undefined;
+  rerender(<EventPresentation eventId={event} regie />);
+  expect(editor()).toBeNull();
+});
+
 it('navigates multiple slides, exports the chosen format and shows an unfinished export honestly', async () => {
   const second = createEventTemplate('speech', crypto.randomUUID());
   second.nodes[0].zIndex = 10;
