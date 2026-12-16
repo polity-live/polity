@@ -123,6 +123,7 @@ describe('message composer control shapes', () => {
         setSkillAliases={vi.fn()}
         skillPrompt=""
         setSkillPrompt={vi.fn()}
+        isCreatingSkill={false}
         selectedSkillKeySet={new Set()}
         selectedToolKeySet={new Set()}
         searchTools={[]}

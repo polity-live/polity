@@ -68,6 +68,7 @@ function viewProps(overrides: Partial<AssistantMessageInputViewProps> = {}) {
     setSkillAliases: vi.fn(),
     skillPrompt: '',
     setSkillPrompt: vi.fn(),
+    isCreatingSkill: false,
     selectedSkillKeySet: new Set<string>(),
     selectedToolKeySet: new Set<string>(),
     searchTools: [],
@@ -323,25 +324,35 @@ describe('AssistantMessageInputView remaining branches', () => {
   });
 
   it('executes skill form field callbacks and both slug-placeholder branches', () => {
-    const base = viewProps({ skillName: '', skillSlug: '', skillPrompt: '' });
+    const base = viewProps({
+      assistantSettingsOpen: false,
+      skillName: '',
+      skillSlug: '',
+      skillPrompt: '',
+    });
     const rendered = render(<AssistantMessageInputView {...base} />);
-    const inputs = [...document.querySelectorAll('input')].filter(
-      input => input.type !== 'file' && input.type !== 'hidden'
-    );
-    const textareas = document.querySelectorAll('textarea');
+    const name = screen.getByRole('textbox', { name: 'pages.user.ai.skills.name' });
+    const slug = screen.getByRole('textbox', { name: 'pages.user.ai.skills.slug' });
+    const aliases = screen.getByRole('textbox', { name: 'pages.user.ai.skills.aliases' });
+    const systemPrompt = screen.getByRole('textbox', { name: 'pages.user.ai.skills.systemPrompt' });
+    const create = screen.getByRole('button', { name: 'common.create' });
 
-    fireEvent.change(inputs[0], { target: { value: 'Planner' } });
-    fireEvent.change(inputs[1], { target: { value: 'planner' } });
-    if (inputs[2]) {
-      fireEvent.change(inputs[2], { target: { value: 'three' } });
-      fireEvent.keyDown(inputs[2], { key: 'Enter' });
-    }
-    fireEvent.change(textareas[textareas.length - 1], { target: { value: 'Prompt' } });
+    fireEvent.change(name, { target: { value: 'Planner' } });
+    fireEvent.change(slug, { target: { value: 'planner' } });
+    fireEvent.change(aliases, { target: { value: 'three' } });
+    fireEvent.keyDown(aliases, { key: 'Enter' });
+    fireEvent.change(systemPrompt, { target: { value: 'Prompt' } });
     expect(base.setSkillName).toHaveBeenCalledWith('Planner');
     expect(base.setSkillSlug).toHaveBeenCalledWith('planner');
     expect(base.setSkillPrompt).toHaveBeenCalledWith('Prompt');
+    expect(base.setSkillAliases).toHaveBeenCalledWith('one,two,three');
+    expect(create.matches(':disabled')).toBe(false);
 
-    rendered.rerender(<AssistantMessageInputView {...base} skillName="Campaign Planner" />);
+    rendered.rerender(
+      <AssistantMessageInputView {...base} skillName="Campaign Planner" isCreatingSkill />
+    );
     expect(document.querySelector('input[placeholder="campaign-planner"]')).toBeTruthy();
+    expect(name.matches(':disabled')).toBe(true);
+    expect(create.matches(':disabled')).toBe(true);
   });
 });

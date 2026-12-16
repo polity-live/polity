@@ -65,10 +65,10 @@ vi.mock('@/lib/ai/defaultAiTools', () => ({
   ],
 }));
 
-vi.mock('@/features/shared/hooks/use-translation', () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
-  translate: (key: string) => key,
-}));
+vi.mock('@/features/shared/hooks/use-translation', () => {
+  const t = (key: string) => key;
+  return { useTranslation: () => ({ t }), translate: t };
+});
 
 vi.mock('@/providers/auth-provider', () => ({
   useAuth: () => ({ session: mocks.session }),
@@ -198,7 +198,7 @@ describe('useAssistantChat branch coverage', () => {
     mocks.tools = [];
     mocks.unstableCatalogue = false;
     mocks.preferredModelKey = 'openai:byok:model-a';
-    mocks.createSkill.mockReset();
+    mocks.createSkill.mockReset().mockReturnValue({ server: Promise.resolve({ type: 'success' }) });
     mocks.sendMessage.mockReset().mockResolvedValue({ success: true });
     mocks.selectedAttachments = [];
     mocks.clearAttachments.mockReset();
@@ -428,16 +428,14 @@ describe('useAssistantChat branch coverage', () => {
     const { result } = renderAssistant();
     await waitFor(() => expect(result.current.models).toHaveLength(1));
 
-    let slug = '';
-    act(() => {
-      slug = result.current.createSkill({
+    await expect(
+      result.current.createSkill({
         name: ' Custom Name ',
         slug: ' explicit ',
         aliases: ' aliases ',
         systemPrompt: ' prompt ',
-      });
-    });
-    expect(slug).toBe('explicit');
+      })
+    ).resolves.toBe('explicit');
     expect(mocks.createSkill).toHaveBeenLastCalledWith({
       slug: 'explicit',
       name: 'Custom Name',
@@ -445,10 +443,9 @@ describe('useAssistantChat branch coverage', () => {
       system_prompt: 'prompt',
     });
 
-    act(() => {
-      slug = result.current.createSkill({ name: ' Generated ', systemPrompt: ' prompt ' });
-    });
-    expect(slug).toBe('slug:generated');
+    await expect(
+      result.current.createSkill({ name: ' Generated ', systemPrompt: ' prompt ' })
+    ).resolves.toBe('slug:generated');
     expect(mocks.createSkill.mock.calls.at(-1)?.[0].aliases).toBeUndefined();
   });
 

@@ -41732,6 +41732,18 @@
         "project": "component",
         "caseId": "runs every assistant composer intent against deterministic component boundaries",
         "scenarios": ["idle", "success", "keyboard", "focus"]
+      },
+      {
+        "file": "src/features/messages/ui/__tests__/AssistantMessageInputView.branch-a05.component.test.tsx",
+        "project": "component",
+        "caseId": "executes skill form field callbacks and both slug-placeholder branches",
+        "scenarios": ["idle", "disabled"]
+      },
+      {
+        "file": "src/features/messages/ui/__tests__/AssistantMessageInput.branch-a05.component.test.tsx",
+        "project": "component",
+        "caseId": "validates skills, keeps a rejected draft and selects it after a successful retry",
+        "scenarios": ["loading", "success", "error", "unauthorized"]
       }
     ],
     "src/features/messages/ui/AssistantMessageInputView.tsx#messages.assistant.skill.create.open": [

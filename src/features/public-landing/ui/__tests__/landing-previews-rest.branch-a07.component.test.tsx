@@ -234,8 +234,8 @@ describe('remaining landing previews A07', () => {
     expect(await chat.refreshCatalog()).toBeUndefined();
     expect(await chat.resolveAttachmentCardData()).toBeNull();
     expect(await chat.addUploadedFiles()).toBeUndefined();
-    expect(chat.createSkill({ slug: 'slug', name: 'Name' })).toBe('slug');
-    expect(chat.createSkill({ name: 'Name' })).toBe('Name');
+    await expect(chat.createSkill({ slug: 'slug', name: 'Name' })).resolves.toBe('slug');
+    await expect(chat.createSkill({ name: 'Name' })).resolves.toBe('Name');
     expect(await chat.sendAssistantMessage()).toBe(true);
   });
 

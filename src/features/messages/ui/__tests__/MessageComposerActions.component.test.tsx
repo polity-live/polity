@@ -230,6 +230,7 @@ describe('message composer action contracts', () => {
         setSkillAliases={vi.fn()}
         skillPrompt="Plan carefully"
         setSkillPrompt={vi.fn()}
+        isCreatingSkill={false}
         selectedSkillKeySet={new Set(['research'])}
         selectedToolKeySet={new Set()}
         searchTools={[{ name: 'search', label: 'Search', description: 'Find', kind: 'search' }]}
