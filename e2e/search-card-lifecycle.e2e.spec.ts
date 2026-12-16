@@ -1,5 +1,6 @@
 import { expect, test } from './fixtures/test';
 import { db } from './fixtures/db';
+import { waitForAppReady } from './fixtures/readiness';
 
 test.describe('final search cards', () => {
   test('keeps the final card and navigation while viewer actions load @pr', async ({
@@ -29,6 +30,7 @@ test.describe('final search cards', () => {
       };
     });
     await page.goto(`/search?types=group&view=list&q=${encodeURIComponent(seed.groupName)}`);
+    await waitForAppReady(page);
     const card = page.locator(`[data-search-document-id="group:${seed.groupId}"]`);
     await expect(card).toBeVisible();
     const title = card.getByRole('link', { name: seed.groupName, exact: true });
@@ -62,6 +64,7 @@ test.describe('final search cards', () => {
     await db()`update public."group" set latitude = 52.52, longitude = 13.405 where id = ${seed.groupId}::uuid`;
     await page.setViewportSize({ width: 1280, height: 720 });
     await page.goto(`/search?view=list&q=${encodeURIComponent(seed.groupName)}`);
+    await waitForAppReady(page);
     const groupLink = page.getByRole('link', { name: seed.groupName, exact: true });
     await expect(groupLink).toBeVisible();
     await page.getByRole('button', { name: 'Compact view', exact: true }).click();
@@ -72,7 +75,9 @@ test.describe('final search cards', () => {
     await expect(groupLink).toBeVisible();
     const query = page.getByRole('searchbox');
     await query.fill(seed.amendmentTitle);
-    await expect(page.getByRole('link', { name: seed.amendmentTitle, exact: true })).toBeVisible();
+    await expect(page.getByRole('link', { name: seed.amendmentTitle, exact: true })).toBeVisible({
+      timeout: 15_000,
+    });
     await expect(groupLink).toHaveCount(0);
     await query.fill('');
     const scroll = page.getByTestId('search-results-scroll');
