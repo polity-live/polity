@@ -60,6 +60,12 @@
     ],
     "src/features/shared/ui/action-buttons/ShareButtonView.tsx#shared.share-button-view.activate.handle-copy-url": [
       {
+        "file": "src/features/shared/ui/action-buttons/__tests__/ShareButton.action-id.component.test.tsx",
+        "project": "component",
+        "caseId": "opens sharing from a custom canvas toolbar trigger and preserves its action identity",
+        "scenarios": ["idle", "success", "keyboard", "focus"]
+      },
+      {
         "file": "src/features/shared/ui/__tests__/SharedActionAccountability.unit.test.ts",
         "project": "unit",
         "caseId": "accounts shared interaction actions across idle success keyboard and focus",
@@ -3582,9 +3588,6 @@
     },
     "src/features/shared/ui/action-buttons/ShareButtonView.tsx#DropdownMenuItem-b5a17f0cf3-2": {
       "actionId": "shared.share-button-view.activate.handle-share-2"
-    },
-    "src/features/shared/ui/action-buttons/ShareButtonView.tsx#Button-aa909beb38": {
-      "actionId": "shared.share-button-view.activate.handle-copy-url"
     },
     "src/features/shared/ui/action-buttons/ShareButtonView.tsx#Input-77ad5d6a4a": {
       "actionId": "shared.share-button-view.activate.select"
