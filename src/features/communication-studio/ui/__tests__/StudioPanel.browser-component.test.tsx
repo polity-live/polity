@@ -253,3 +253,38 @@ it('keeps keyboard focus on an incoming toolbar action when its popover closes',
   expect(incoming).toHaveFocus();
   view.unmount();
 });
+
+it('keeps focus in the next toolbar panel after switching from a focused panel', async () => {
+  render(
+    <Toolbar>
+      <style>{`
+        [data-slot="popover-content"][aria-label="Layers"][data-state="closed"] {
+          animation: studio-test-panel-exit 750ms;
+        }
+        @keyframes studio-test-panel-exit { from { opacity: 1; } to { opacity: 0; } }
+      `}</style>
+      <StudioPanel label="Layers" panelKey="layers">
+        <button>Choose layer</button>
+      </StudioPanel>
+      <StudioPanel label="Downloads" panelKey="exports">
+        <input aria-label="Search export frames" />
+      </StudioPanel>
+    </Toolbar>
+  );
+
+  screen.getByRole('button', { name: 'Layers' }).focus();
+  await userEvent.keyboard('{Enter}');
+  await userEvent.click(await screen.findByRole('button', { name: 'Choose layer' }));
+
+  screen.getByRole('button', { name: 'Downloads' }).focus();
+  await userEvent.keyboard('{Enter}');
+  const search = await screen.findByRole('textbox', { name: 'Search export frames' });
+  await userEvent.fill(search, 'Selected frame');
+
+  await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Layers' })).toBeNull(), {
+    timeout: 2000,
+  });
+  expect(search).toHaveFocus();
+  expect(search).toHaveValue('Selected frame');
+  expect(search).toBeVisible();
+});
