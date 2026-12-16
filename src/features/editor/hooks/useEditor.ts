@@ -542,38 +542,48 @@ export function useEditor(options: UseEditorOptions): EditorState & EditorAction
 
   // Serialize saves and wait for server acceptance before sending editor context.
   const saveContent = useCallback(
-    async (newContent: Value, propagate = false) => {
+    async (
+      newContent: Value,
+      propagate = false,
+      writeDocument?: (expectedRevision: number) => Promise<void>
+    ) => {
       setSaveStatus('saving');
       const preceding = pendingContentSave.current;
       const operation = (async () => {
         if (preceding) await preceding;
         const signature = JSON.stringify(newContent);
         const base = { ...baseRevision.current };
-        const result =
-          entityType === 'blog'
-            ? zero.mutate(
-                mutators.blogs.update({
-                  id: contentEntityId,
-                  content: toMutableJSONValue(newContent),
-                })
-              )
-            : zero.mutate(
-                mutators.documents.updateContent({
-                  id: contentEntityId,
-                  expected_content_revision: base.revision,
-                  content: toMutableJSONValue(newContent),
-                  ...(entityType === 'amendment' && mode === 'edit'
-                    ? { reconcile_orphaned_change_requests: true }
-                    : {}),
-                })
-              );
-        await serverConfirmed(result);
-        if (baseRevision.current.id === base.id)
+        if (writeDocument) {
+          await writeDocument(base.revision);
+        } else {
+          const result =
+            entityType === 'blog'
+              ? zero.mutate(
+                  mutators.blogs.update({
+                    id: contentEntityId,
+                    content: toMutableJSONValue(newContent),
+                  })
+                )
+              : zero.mutate(
+                  mutators.documents.updateContent({
+                    id: contentEntityId,
+                    expected_content_revision: base.revision,
+                    content: toMutableJSONValue(newContent),
+                    ...(entityType === 'amendment' && mode === 'edit'
+                      ? { reconcile_orphaned_change_requests: true }
+                      : {}),
+                  })
+                );
+          await serverConfirmed(result);
+        }
+        // Every accepted document content mutation advances the server revision.
+        if (entityType !== 'blog' && baseRevision.current.id === base.id) {
           baseRevision.current = {
             id: base.id,
-            revision: base.revision + (signature !== base.signature ? 1 : 0),
+            revision: base.revision + 1,
             signature,
           };
+        }
         lastSaveTime.current = Date.now();
         lastRemoteUpdate.current = Date.now();
         if (JSON.stringify(latestEditorContent.current) === signature) {
@@ -596,6 +606,12 @@ export function useEditor(options: UseEditorOptions): EditorState & EditorAction
     [entityType, contentEntityId, mode, zero]
   );
 
+  const saveDocumentContent = useCallback(
+    (content: Value, writeDocument: (expectedRevision: number) => Promise<void>) =>
+      saveContent(content, true, writeDocument),
+    [saveContent]
+  );
+
   const chatSelection = useProjectTextSelectionSnapshot(contentEntityId);
   useProjectEditorBridge(
     entityType === 'amendment' ? { kind: 'amendment', amendmentId: entityId } : null,
@@ -604,8 +620,15 @@ export function useEditor(options: UseEditorOptions): EditorState & EditorAction
         clearTimeout(contentSaveTimeoutRef.current);
         contentSaveTimeoutRef.current = null;
       }
-      if (pendingContentSave.current) await pendingContentSave.current;
-      if (hasUnsavedChanges) await saveContent(latestEditorContent.current, true);
+      const pending = pendingContentSave.current;
+      if (pending) await pending;
+      const latestContent = latestEditorContent.current;
+      if (
+        hasUnsavedChanges &&
+        (!pending || JSON.stringify(latestContent) !== baseRevision.current.signature)
+      ) {
+        await saveContent(latestContent, true);
+      }
       // Both awaited save paths propagate server rejection. The rendered saveStatus can
       // still describe a previous failure after this retry has already been accepted.
       return {
@@ -1129,5 +1152,6 @@ export function useEditor(options: UseEditorOptions): EditorState & EditorAction
     setSelectedCrIds,
     restoreVersion: handleRestoreVersion,
     getLatestContent,
+    saveDocumentContent,
   };
 }

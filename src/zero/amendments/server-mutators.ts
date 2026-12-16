@@ -6,6 +6,7 @@ import { translate as translateText } from '@/features/shared/hooks/use-translat
 import { throwAppError } from '@/features/shared/errors/app-error';
 import { documentServerMutators } from '../documents/server-mutators';
 import { syncEntityHashtagsForCreate } from '../common/server-hashtags';
+import { assertChangeRequestProcessBranch } from './shared-mutators';
 import {
   amendmentTitle,
   eventTitle,
@@ -1485,12 +1486,24 @@ export const amendmentServerMutators = {
   createDocumentChangeRequest: defineMutator(
     createDocumentChangeRequestSchema,
     async ({ tx, ctx, args }) => {
-      await assertCanCreateChangeRequest(
+      const amendment = await assertCanCreateChangeRequest(
         tx,
         ctx,
         args.amendment_id,
         args.process_branch_id ?? null
       );
+      if (args.expected_content_revision !== undefined) {
+        const branch = await assertChangeRequestProcessBranch(
+          tx,
+          amendment,
+          args.process_branch_id
+        );
+        const documentId = branch?.document_id ?? amendment.document_id;
+        if (!documentId)
+          throw new Error('Cannot create document change request: document not found.');
+        const { assertContentRevision } = await import('@/server/project-chat/revisions');
+        await assertContentRevision(tx, 'document', documentId, args.expected_content_revision);
+      }
       assertDocumentSuggestionIntegrity({
         changeRequestId: args.id,
         discussionId: args.discussion_id,
@@ -1510,10 +1523,12 @@ export const amendmentServerMutators = {
       const {
         document_content: _documentContent,
         discussions: _discussions,
+        expected_content_revision: _expectedRevision,
         ...changeRequestArgs
       } = args;
       void _documentContent;
       void _discussions;
+      void _expectedRevision;
       await completeChangeRequestCreation(tx, ctx, changeRequestArgs);
     }
   ),

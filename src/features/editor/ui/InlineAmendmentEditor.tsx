@@ -86,6 +86,7 @@ export function InlineAmendmentEditor({
     setDiscussions,
     setSelectedCrIds,
     getLatestContent,
+    saveDocumentContent,
   } = useEditor({
     entityType: 'amendment',
     entityId: amendmentId,
@@ -98,7 +99,7 @@ export function InlineAmendmentEditor({
   const amendmentIdFromEntity = entity?.metadata?.amendmentId;
   const effectiveProcessBranchId = entity?.metadata?.processBranchId ?? processBranchId ?? null;
 
-  const editorOps = useEditorOperations('amendment', contentEntityId);
+  const editorOps = useEditorOperations('amendment', contentEntityId, saveDocumentContent);
 
   const entityCurrentUser = useMemo<EditorUser | undefined>(() => {
     if (!userId || !entity) return undefined;

@@ -945,6 +945,9 @@ export const amendmentSharedMutators = {
       await tx.mutate.document.update({
         id: documentId,
         content: args.document_content,
+        ...(args.expected_content_revision !== undefined
+          ? { content_revision: args.expected_content_revision + 1 }
+          : {}),
         updated_at: now,
       });
 
@@ -965,10 +968,12 @@ export const amendmentSharedMutators = {
       const {
         document_content: _documentContent,
         discussions: _discussions,
+        expected_content_revision: _expectedRevision,
         ...changeRequestArgs
       } = args;
       void _documentContent;
       void _discussions;
+      void _expectedRevision;
       await invokeCreateChangeRequest({
         tx,
         ctx,

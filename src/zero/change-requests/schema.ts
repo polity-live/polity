@@ -65,6 +65,7 @@ export const createChangeRequestSchema = baseChangeRequestSchema
 export const createDocumentChangeRequestSchema = createChangeRequestSchema.extend({
   document_content: jsonSchema,
   discussions: jsonSchema,
+  expected_content_revision: z.number().int().nonnegative().optional(),
 });
 
 export const createCityDesignChangeRequestsSchema = z.object({

@@ -58,7 +58,14 @@ function getDefaultVersionTitle(
   }
 }
 
-export function useEditorOperations(entityType: EditorEntityType, entityId: string) {
+export function useEditorOperations(
+  entityType: EditorEntityType,
+  entityId: string,
+  saveDocumentContent?: (
+    content: Value,
+    writeDocument: (expectedRevision: number) => Promise<void>
+  ) => Promise<void>
+) {
   const { createVersion } = useDocumentActions();
   const {
     createChangeRequest,
@@ -122,33 +129,39 @@ export function useEditorOperations(entityType: EditorEntityType, entityId: stri
     }) => {
       const status = params.status ?? 'open';
       try {
-        await serverConfirmed(
-          createDocumentChangeRequest({
-            id: params.id,
-            amendment_id: params.amendmentId,
-            process_branch_id: params.processBranchId ?? null,
-            discussion_id: params.discussionId ?? null,
-            title: params.crId,
-            description: '',
-            status,
-            source_type: null,
-            source_id: null,
-            source_title: null,
-            change_type: params.change_type ?? null,
-            original_text: params.original_text ?? null,
-            new_text: params.new_text ?? null,
-            original_properties: params.original_properties ?? null,
-            new_properties: params.new_properties ?? null,
-            reason: null,
-            changed_character_count: params.changedCharacterCount ?? 0,
-            voting_status: params.votingStatus ?? status,
-            voting_deadline: null,
-            voting_majority_type: null,
-            quorum_required: null,
-            document_content: toMutableJSONValue(params.documentContent),
-            discussions: toMutableJSONValue(params.discussions),
-          })
-        );
+        const create = (expectedRevision?: number) =>
+          serverConfirmed(
+            createDocumentChangeRequest({
+              id: params.id,
+              amendment_id: params.amendmentId,
+              process_branch_id: params.processBranchId ?? null,
+              discussion_id: params.discussionId ?? null,
+              title: params.crId,
+              description: '',
+              status,
+              source_type: null,
+              source_id: null,
+              source_title: null,
+              change_type: params.change_type ?? null,
+              original_text: params.original_text ?? null,
+              new_text: params.new_text ?? null,
+              original_properties: params.original_properties ?? null,
+              new_properties: params.new_properties ?? null,
+              reason: null,
+              changed_character_count: params.changedCharacterCount ?? 0,
+              voting_status: params.votingStatus ?? status,
+              voting_deadline: null,
+              voting_majority_type: null,
+              quorum_required: null,
+              document_content: toMutableJSONValue(params.documentContent),
+              discussions: toMutableJSONValue(params.discussions),
+              ...(expectedRevision !== undefined
+                ? { expected_content_revision: expectedRevision }
+                : {}),
+            })
+          );
+        if (saveDocumentContent) await saveDocumentContent(params.documentContent, create);
+        else await create();
         reportAppTutorialAction({
           type: 'action',
           event: 'change-request.created',
@@ -160,7 +173,7 @@ export function useEditorOperations(entityType: EditorEntityType, entityId: stri
         return false;
       }
     },
-    [createDocumentChangeRequest]
+    [createDocumentChangeRequest, saveDocumentContent]
   );
 
   const handlePendingSuggestionSubmitted = useCallback(
