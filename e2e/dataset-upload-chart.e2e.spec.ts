@@ -4,7 +4,9 @@ import {
   cleanupDatasetFlow,
   getLocalActorAccessToken,
   installDatasetProviderFakes,
+  seedDatasetFlow,
 } from './fixtures/domains/datasets';
+import { gotoReady } from './fixtures/domains/groups';
 
 test('uploads CSV, creates a projection, and exposes chart points @pr @critical @acceptance', async ({
   e2eUser,
@@ -69,4 +71,76 @@ test('uploads CSV, creates a projection, and exposes chart points @pr @critical 
   } finally {
     await cleanupDatasetFlow(datasetId);
   }
+});
+
+test.describe('dataset response ordering', () => {
+  // Hold a browser request while both searches still use the local dataset API.
+  test.use({ serviceWorkers: 'block' });
+
+  test('keeps the newest group dataset query when an earlier response arrives late @pr @mobile', async ({
+    page,
+    seed,
+    e2eRun,
+  }) => {
+    const oldQuery = 'qaoldweather';
+    const newQuery = 'qanewwater';
+    const oldDataset = await seedDatasetFlow(
+      `${e2eRun.prefix}-${oldQuery}`,
+      seed.userId,
+      seed.groupId
+    );
+    const newDataset = await seedDatasetFlow(
+      `${e2eRun.prefix}-${newQuery}`,
+      seed.userId,
+      seed.groupId
+    );
+    const oldSearch = (url: URL) =>
+      url.pathname === '/api/datasets/search' && url.searchParams.get('q') === oldQuery;
+    const delayed = Promise.withResolvers<undefined>();
+    let requestHeld = false;
+
+    await page.route(oldSearch, async route => {
+      requestHeld = true;
+      await delayed.promise;
+      await route.continue().catch(() => undefined);
+    });
+
+    try {
+      await gotoReady(page, `/group/${seed.groupId}/operation#datasets`);
+      const input = page.getByRole('textbox', { name: 'Search datasets' });
+      const oldMatch = page.getByText(oldDataset.title, { exact: true });
+      const newMatch = page.getByText(newDataset.title, { exact: true });
+      await expect(oldMatch).toBeVisible();
+      await expect(newMatch).toBeVisible();
+
+      await input.fill(oldQuery);
+      await expect.poll(() => requestHeld).toBe(true);
+      await input.fill(newQuery);
+      await expect(oldMatch).toHaveCount(0);
+      await expect(newMatch).toBeVisible();
+
+      const oldResponse = page
+        .waitForResponse(response => oldSearch(new URL(response.url())), { timeout: 1_500 })
+        .then(
+          response => response.finished(),
+          () => undefined
+        );
+      delayed.resolve(undefined);
+      await oldResponse;
+      await page.evaluate(
+        () =>
+          new Promise<void>(resolve => {
+            requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+          })
+      );
+
+      await expect(newMatch).toBeVisible();
+      await expect(oldMatch).toHaveCount(0);
+      await expect(input).toHaveValue(newQuery);
+    } finally {
+      delayed.resolve(undefined);
+      await cleanupDatasetFlow(oldDataset.datasetId);
+      await cleanupDatasetFlow(newDataset.datasetId);
+    }
+  });
 });
