@@ -10,6 +10,8 @@ export const timelineTranslations = {
   emptyTimelineHint: 'Your timeline is empty. Start following content to see updates.',
   discoverContent: 'Discover Content',
   noUpdates: 'No updates to show',
+  videoUploadedTitle: 'Video uploaded',
+  videoUploadedDescription: 'A video was added to {{title}}.',
   fallbacks: {
     timelineUpdate: 'Timeline update',
     unnamedGroup: 'Unnamed Group',

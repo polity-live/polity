@@ -248,9 +248,13 @@ export function AmendmentEditContentView({
           <TabsContent value="general" className="space-y-6">
             <MediaUpload
               currentImage={formData.imageURL}
-              onImageChange={(url: string) => setFormData({ ...formData, imageURL: url })}
+              onImageChange={(url: string) =>
+                setFormData((previous: typeof formData) => ({ ...previous, imageURL: url }))
+              }
               currentVideo={formData.videoURL}
-              onVideoChange={(url: string) => setFormData({ ...formData, videoURL: url })}
+              onVideoChange={(url: string) =>
+                setFormData((previous: typeof formData) => ({ ...previous, videoURL: url }))
+              }
               onImageRemove={isCreating ? undefined : handleRemoveImage}
               cleanupOnRemove
               exclusiveMedia
