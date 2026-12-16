@@ -87,10 +87,16 @@ export function TodosSectionView({
                   : `${translateText('features.todos.archive.showArchive')} (${archivedCount})`}
               </Button>
               {archiveMode === 'active' ? (
-                <div className="flex rounded-md border">
+                <div
+                  className="flex rounded-md border"
+                  role="group"
+                  aria-label={translateText('features.todos.title')}
+                >
                   <Button
                     data-action-id="groups.todos.select.kanban"
                     variant={viewMode === 'kanban' ? 'secondary' : 'ghost'}
+                    aria-label={translateText('features.todos.view.kanban')}
+                    aria-pressed={viewMode === 'kanban'}
                     size="sm"
                     className="rounded-r-none border-0"
                     onClick={() => onViewModeChange('kanban')}
@@ -100,6 +106,8 @@ export function TodosSectionView({
                   <Button
                     data-action-id="groups.todos.select.list"
                     variant={viewMode === 'list' ? 'secondary' : 'ghost'}
+                    aria-label={translateText('features.todos.view.list')}
+                    aria-pressed={viewMode === 'list'}
                     size="sm"
                     className="rounded-l-none border-0"
                     onClick={() => onViewModeChange('list')}
