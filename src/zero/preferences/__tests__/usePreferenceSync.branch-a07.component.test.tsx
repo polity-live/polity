@@ -112,6 +112,64 @@ describe('usePreferenceSync branches A07', () => {
     expect(mocks.setNavigationView).not.toHaveBeenCalled();
   });
 
+  it('restores a newer query snapshot after applying cached preferences', () => {
+    mocks.preference = {
+      id: 'existing',
+      created_at: 1,
+      updated_at: 2,
+      theme: 'system',
+      language: 'en',
+      navigation_view: 'asButtonList',
+    };
+    const hook = renderHook(() => usePreferenceSync());
+    expect(mocks.setTheme).toHaveBeenLastCalledWith('system');
+
+    mocks.theme = 'system';
+    mocks.language = 'en';
+    mocks.navigationView = 'asButtonList';
+    hook.rerender();
+    mocks.preference = {
+      ...mocks.preference,
+      updated_at: 3,
+      theme: 'light',
+      language: 'de',
+      navigation_view: 'asLabeledButtonList',
+    };
+    hook.rerender();
+
+    expect(mocks.setTheme).toHaveBeenLastCalledWith('light');
+    expect(mocks.setLanguage).toHaveBeenLastCalledWith('de');
+    expect(mocks.setNavigationView).toHaveBeenLastCalledWith('asLabeledButtonList');
+    expect(mocks.mutate).not.toHaveBeenCalled();
+    expect(mocks.updateUser).not.toHaveBeenCalled();
+  });
+
+  it('keeps a new local theme while an older query update arrives during its save', () => {
+    mocks.preference = { id: 'existing', created_at: 1, updated_at: 2, theme: 'light' };
+    let confirmWrite!: () => void;
+    const server = new Promise<void>(resolve => {
+      confirmWrite = resolve;
+    });
+    mocks.mutate.mockReturnValueOnce({ server });
+    const hook = renderHook(() => usePreferenceSync());
+
+    mocks.theme = 'dark';
+    hook.rerender();
+    expect(mocks.mutate).toHaveBeenCalledWith({
+      type: 'update',
+      args: { id: 'existing', theme: 'dark' },
+    });
+
+    mocks.preference = { ...mocks.preference, updated_at: 3, theme: 'system' };
+    hook.rerender();
+    expect(mocks.setTheme).toHaveBeenCalledExactlyOnceWith('light');
+
+    mocks.preference = { ...mocks.preference, updated_at: 4, theme: 'dark' };
+    hook.rerender();
+    confirmWrite();
+    expect(mocks.mutate).toHaveBeenCalledOnce();
+  });
+
   it('pushes browser defaults for a new user and then persists changed fields', async () => {
     mocks.preference = { id: 'p3', created_at: 1, updated_at: 1, display_currency: 'EUR' };
     const hook = renderHook(() => usePreferenceSync());
