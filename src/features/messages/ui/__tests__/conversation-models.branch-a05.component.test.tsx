@@ -231,7 +231,7 @@ describe('conversation item, header and list branches', () => {
 
   it('configures virtual conversation paging and mobile permalink behavior', () => {
     const rendered = render(
-      <ConversationList {...listProps({ selectedConversationId: 'selected' })} />
+      <ConversationList {...listProps({ selectedConversationId: 'selected', searchQuery: ' ' })} />
     );
     expect(mocks.listProps.isLoading).toBe(false);
     expect(mocks.virtualOptions.permalinkID).toBe('selected');
@@ -255,6 +255,10 @@ describe('conversation item, header and list branches', () => {
       query: 'single',
       options: { ttl: 'none' },
     });
+
+    rendered.rerender(<ConversationList {...listProps({ selectedConversationId: 'selected' })} />);
+    expect(mocks.virtualOptions.permalinkID).toBeUndefined();
+    expect(mocks.virtualOptions.listContextParams.query).toBe('query');
 
     mocks.mobile = true;
     rendered.rerender(
