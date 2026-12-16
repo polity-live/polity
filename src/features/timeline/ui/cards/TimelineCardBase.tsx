@@ -152,11 +152,31 @@ export function TimelineCardBase({
       data-action-id={actionId}
       data-action-scope="presentation"
       className={cardStyles}
-      onClick={onClick}
+      onClick={
+        onClick &&
+        (event => {
+          const target = event.target;
+          if (
+            event.defaultPrevented ||
+            !(target instanceof Element) ||
+            !event.currentTarget.contains(target)
+          )
+            return;
+          const control = target.closest(
+            'a, button, input, select, textarea, label, summary, [contenteditable], [role="button"], [role="link"], [role="menuitem"]'
+          );
+          if (!control || control === event.currentTarget) onClick();
+        })
+      }
       role={onClick ? 'button' : undefined}
       tabIndex={onClick ? 0 : undefined}
       onKeyDown={e => {
-        if (onClick && (e.key === 'Enter' || e.key === ' ')) {
+        if (
+          onClick &&
+          e.target === e.currentTarget &&
+          !e.defaultPrevented &&
+          (e.key === 'Enter' || e.key === ' ')
+        ) {
           e.preventDefault();
           onClick();
         }
