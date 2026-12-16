@@ -106,6 +106,7 @@ export function SettingsTabs<TValue extends string>({
               <TabsTrigger
                 key={tab.value}
                 ref={tab.value === value ? revealActiveTab : undefined}
+                data-action-id="shared.settings-layout.select.tabs-trigger"
                 value={tab.value}
                 disabled={tab.disabled}
                 className="min-h-9 shrink-0 rounded-md px-3 data-[state=active]:shadow-none"

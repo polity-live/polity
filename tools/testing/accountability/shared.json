@@ -3805,9 +3805,6 @@
     "src/features/shared/ui/form/SelectField.tsx#Select-69f1d66347": {
       "actionId": "shared.select-field.select.on-value-change"
     },
-    "src/features/shared/ui/form/SettingsLayout.tsx#TabsTrigger-4ec01aace2": {
-      "actionId": "shared.settings-layout.select.tabs-trigger"
-    },
     "src/features/shared/ui/form/SwitchField.tsx#Switch-99ac5d6a85": {
       "actionId": "shared.switch-field.select.on-checked-change"
     },
