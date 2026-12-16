@@ -108,7 +108,7 @@ describe('UserTimelineCardView', () => {
     fireEvent.click(
       container.querySelector('[data-action-id="timeline.user.subscription.toggle"]')!
     );
-    fireEvent.click(container.querySelector('[data-action-id="timeline.user.message.open"]')!);
+    fireEvent.click(screen.getByRole('link', { name: 'features.timeline.cards.message' }));
     expect(viewProps.subscription.toggleSubscribe).toHaveBeenCalledOnce();
     expect(mocks.baseProps?.href).toBe('/user/user-1');
     expect(container.textContent).toContain('0');

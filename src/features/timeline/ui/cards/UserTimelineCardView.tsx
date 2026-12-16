@@ -212,6 +212,7 @@ export function UserTimelineCardView({
               <Link
                 data-action-id="timeline.user.message.open"
                 data-action-kind="navigation"
+                aria-label={t('features.timeline.cards.message')}
                 to="/messages"
                 search={{ userId: user.id, name: user.name }}
                 onClick={e => {
