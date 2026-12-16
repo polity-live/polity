@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { RoleTag } from '@/features/groups/ui/RoleTag';
 import { Button } from '@/features/shared/ui/ui/button';
 import { ManagementSection, ManagementToolbar } from '@/features/shared/ui/form';
@@ -52,6 +52,32 @@ import type {
 } from '../types/network.types';
 import { getCurrentGroupRelationshipDisplay } from '../logic/groupRelationshipDisplay';
 import type { SiblingMembershipMode } from '../logic/groupRelationshipSentence';
+
+function RelationshipActionsCell<T extends object>({
+  row,
+  column,
+}: {
+  row: { original: T };
+  column: { columnDef: { meta?: unknown } };
+}) {
+  const { renderActions } = column.columnDef.meta as { renderActions: (value: T) => ReactNode };
+  return renderActions(row.original);
+}
+
+function relationshipActionsColumn<T extends object>(
+  header: string,
+  renderActions: (value: T) => ReactNode
+): ColumnDef<T> {
+  // TanStack renders cell functions as components. Keep the action cell mounted
+  // while live data and the event handlers in its column metadata change.
+  const meta = {
+    pinToEnd: true,
+    headerClassName: 'text-right',
+    cellClassName: 'text-right',
+    renderActions,
+  };
+  return { id: 'actions', header, meta, cell: RelationshipActionsCell<T> };
+}
 
 export interface ManageNetworkTabProps {
   canManageRelationships: boolean;
@@ -150,8 +176,7 @@ export function ManageNetworkTabContentView({
     path: string[];
     badges: string[];
   } | null>(null);
-  // Table cell renderers remount when live query results rebuild the columns.
-  // Keep an open confirmation outside those cells so updates cannot dismiss it.
+  // Keep open confirmations independent of rows that can disappear during live updates.
   const [deleteDialog, setDeleteDialog] = useState<{
     title: string;
     description: string;
@@ -654,18 +679,7 @@ export function ManageNetworkTabContentView({
       },
     },
     ...(canManageRelationships
-      ? [
-          {
-            id: 'actions',
-            header: t('common.actions.actions'),
-            meta: {
-              pinToEnd: true,
-              headerClassName: 'text-right',
-              cellClassName: 'text-right',
-            },
-            cell: ({ row }) => renderIncomingRequestActions(row.original),
-          } satisfies ColumnDef<RequestTableRow>,
-        ]
+      ? [relationshipActionsColumn(t('common.actions.actions'), renderIncomingRequestActions)]
       : []),
   ];
 
@@ -686,18 +700,7 @@ export function ManageNetworkTabContentView({
       cell: ({ row }) => renderRequestDateCell(row.original),
     },
     ...(canManageRelationships
-      ? [
-          {
-            id: 'actions',
-            header: t('common.actions.actions'),
-            meta: {
-              pinToEnd: true,
-              headerClassName: 'text-right',
-              cellClassName: 'text-right',
-            },
-            cell: ({ row }) => renderOutgoingRequestActions(row.original),
-          } satisfies ColumnDef<RequestTableRow>,
-        ]
+      ? [relationshipActionsColumn(t('common.actions.actions'), renderOutgoingRequestActions)]
       : []),
   ];
 
@@ -759,22 +762,16 @@ export function ManageNetworkTabContentView({
     },
     ...(canManageRelationships
       ? [
-          {
-            id: 'actions',
-            header: t('common.actions.actions'),
-            meta: {
-              pinToEnd: true,
-              headerClassName: 'text-right',
-              cellClassName: 'text-right',
-            },
-            cell: ({ row }) => (
+          relationshipActionsColumn<GroupedRelationshipSummary>(
+            t('common.actions.actions'),
+            relationship => (
               <div className="flex items-center justify-end gap-1">
                 <LinkGroupDialog
                   currentGroupId={groupId}
                   currentGroupName={groupName}
-                  initialTargetGroupId={row.original.group.id}
-                  initialRelationshipType={row.original.type}
-                  initialRights={row.original.rights}
+                  initialTargetGroupId={relationship.group.id}
+                  initialRelationshipType={relationship.type}
+                  initialRights={relationship.rights}
                   trigger={
                     <Button
                       variant="ghost"
@@ -795,15 +792,15 @@ export function ManageNetworkTabContentView({
                   size="icon"
                   className="h-8 w-8"
                   data-action-id="network.relationship.active.delete.open"
-                  data-network-delete-target={row.original.group.id}
+                  data-network-delete-target={relationship.group.id}
                   onClick={() =>
                     setDeleteDialog({
                       title: t('common.network.deleteAllRelationships'),
                       description: t('common.network.deleteRelationshipDescription', {
-                        groupName: row.original.group.name,
+                        groupName: relationship.group.name,
                       }),
-                      target: { type: 'active', groupId: row.original.group.id },
-                      triggerKey: row.original.group.id,
+                      target: { type: 'active', groupId: relationship.group.id },
+                      triggerKey: relationship.group.id,
                     })
                   }
                 >
@@ -813,8 +810,8 @@ export function ManageNetworkTabContentView({
                   </span>
                 </Button>
               </div>
-            ),
-          } satisfies ColumnDef<GroupedRelationshipSummary>,
+            )
+          ),
         ]
       : []),
   ];
