@@ -342,13 +342,6 @@ describe('voteServerMutators final vote auto-close', () => {
         finalParticipation('voter-3'),
       ])
       .mockResolvedValueOnce([])
-      .mockResolvedValueOnce({
-        id: 'vote-1',
-        status: 'final',
-        agenda_item_id: 'agenda-1',
-        title: 'Vote title',
-        majority_type: 'simple',
-      })
       .mockResolvedValueOnce(null)
       .mockResolvedValueOnce([
         { id: 'accept', label: 'accept', order_index: 0 },
@@ -383,14 +376,13 @@ describe('voteServerMutators final vote auto-close', () => {
       },
     });
 
-    expect(updateVoteFn).toHaveBeenCalledWith(
+    expect(updateVoteFn).not.toHaveBeenCalled();
+    expect(tx.mutate.vote.update).toHaveBeenCalledWith(
       expect.objectContaining({
-        args: expect.objectContaining({
-          id: 'vote-1',
-          status: 'closed',
-          closed_reason: 'all_voters',
-          closed_by_id: 'user-1',
-        }),
+        id: 'vote-1',
+        status: 'closed',
+        closed_reason: 'all_voters',
+        closed_by_id: 'user-1',
       })
     );
     expect(tx.mutate.agenda_item.update).toHaveBeenCalledWith({
@@ -472,13 +464,6 @@ describe('voteServerMutators final vote auto-close', () => {
       .mockResolvedValueOnce([voter('voter-1', 'user-1')])
       .mockResolvedValueOnce([finalParticipation('voter-1')])
       .mockResolvedValueOnce([finalTally])
-      .mockResolvedValueOnce({
-        id: 'vote-1',
-        status: 'final',
-        agenda_item_id: 'agenda-1',
-        title: 'Vote title',
-        majority_type: 'simple',
-      })
       .mockResolvedValueOnce(null)
       .mockResolvedValueOnce([
         { id: 'accept', label: 'accept', order_index: 0 },
@@ -506,13 +491,12 @@ describe('voteServerMutators final vote auto-close', () => {
     });
 
     expect(upsertOfflineTallyFn).toHaveBeenCalledTimes(1);
-    expect(updateVoteFn).toHaveBeenCalledWith(
+    expect(updateVoteFn).not.toHaveBeenCalled();
+    expect(tx.mutate.vote.update).toHaveBeenCalledWith(
       expect.objectContaining({
-        args: expect.objectContaining({
-          id: 'vote-1',
-          status: 'closed',
-          closed_reason: 'all_voters',
-        }),
+        id: 'vote-1',
+        status: 'closed',
+        closed_reason: 'all_voters',
       })
     );
   });

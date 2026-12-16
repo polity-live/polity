@@ -485,17 +485,8 @@ export async function maybeCloseVoteWhenAllFinalVotersVoted(
   );
 
   if (eligibleFinalVoterCount > 0 && recordedFinalVoteCount >= eligibleFinalVoterCount) {
-    await voteServerMutators.updateVote.fn({
-      tx,
-      ctx,
-      args: {
-        id: voteId,
-        status: 'closed',
-        closed_reason: 'all_voters',
-        closed_at: Date.now(),
-        closed_by_id: ctx.userID,
-      },
-    });
+    // Automatic closure is part of recording the last eligible ballot.
+    await closeFinalVoteAutomatically(tx, ctx, vote, Date.now(), 'all_voters');
   }
 }
 
@@ -709,7 +700,7 @@ async function markTimelineVoteResult(
   return timelineLink;
 }
 
-async function closeExpiredFinalVote(
+async function closeFinalVoteAutomatically(
   tx: VoteTx,
   ctx: VoteCtx,
   vote: {
@@ -721,7 +712,8 @@ async function closeExpiredFinalVote(
     purpose?: string | null;
     majority_type?: string | null;
   },
-  now: number
+  now: number,
+  reason: 'time_elapsed' | 'all_voters' = 'time_elapsed'
 ) {
   const voteContext = await loadVoteContext(tx, vote);
   const summary = await summarizeFinalVoteResult(tx, vote);
@@ -729,9 +721,9 @@ async function closeExpiredFinalVote(
   await tx.mutate.vote.update({
     id: vote.id,
     status: VOTE_PHASE.closed,
-    closed_reason: 'time_elapsed',
+    closed_reason: reason,
     closed_at: now,
-    closed_by_id: null,
+    closed_by_id: reason === 'all_voters' ? ctx.userID : null,
     updated_at: now,
   });
 
@@ -774,7 +766,11 @@ async function closeExpiredFinalVote(
     if (agendaItem?.event_id) {
       await recomputeEventCounters(tx, agendaItem.event_id);
 
-      if (!voteContext.isChangeRequestVote || voteContext.isFinalChangeRequestVote) {
+      if (
+        !voteContext.isChangeRequestVote ||
+        voteContext.isFinalChangeRequestVote ||
+        (reason === 'all_voters' && vote.purpose === VOTE_PURPOSE.closing)
+      ) {
         const eTitle = await eventTitle(tx, agendaItem.event_id);
         fireNotification('notifyVotingCompleted', {
           senderId: ctx.userID,
@@ -795,7 +791,7 @@ export const voteServerMutatorTestApi = {
   assertNoOpenChangeRequestsBeforeFinalVote,
   assertOfflineVoteTallyWithinCap,
   assertOnlineVoteAllowed,
-  closeExpiredFinalVote,
+  closeFinalVoteAutomatically,
   findProcessBranchIdForAgendaItem,
   findProcessBranchIdsForVote,
   isAcceptChoice,
@@ -1099,7 +1095,7 @@ export const voteServerMutators = {
             continue;
           }
 
-          await closeExpiredFinalVote(tx, ctx, vote, now);
+          await closeFinalVoteAutomatically(tx, ctx, vote, now);
         }
       }
       // Closing a vote recomputes its event counters. An unchanged polling pass
