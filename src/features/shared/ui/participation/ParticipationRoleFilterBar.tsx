@@ -61,6 +61,8 @@ export function ParticipationRoleFilterBar<TRole extends ParticipationRoleLike>(
     return null;
   }
 
+  const filterButtonClassName =
+    'h-auto min-h-8 max-w-full rounded-md text-left whitespace-normal [overflow-wrap:anywhere]';
   const selectedRoleIdSet = new Set(selectedRoleIds);
 
   const toggleRole = (roleId: string) => {
@@ -80,7 +82,7 @@ export function ParticipationRoleFilterBar<TRole extends ParticipationRoleLike>(
       {label ? <span className="text-muted-foreground text-xs font-medium">{label}</span> : null}
       <FilterButton
         active={selectedRoleIds.length === 0}
-        className="rounded-md"
+        className={filterButtonClassName}
         onClick={() => onSelectedRoleIdsChange([])}
       >
         {allLabel}
@@ -93,7 +95,7 @@ export function ParticipationRoleFilterBar<TRole extends ParticipationRoleLike>(
           <FilterButton
             key={role.id}
             active={selected}
-            className="rounded-md"
+            className={filterButtonClassName}
             onClick={() => toggleRole(role.id)}
           >
             {role.name || translateText('components.membershipTables.roleFallback', 'Role')}

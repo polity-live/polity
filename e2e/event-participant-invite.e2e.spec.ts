@@ -62,3 +62,29 @@ test('participant opens a private event while invited, accepts, and remains list
     await actorPage.close();
   }
 });
+
+test('keeps long participant role filters within the viewport @pr @mobile', async ({
+  isMobile,
+  page,
+  seed,
+}) => {
+  await gotoReady(page, `/event/${seed.eventId}/participants`);
+  const filters = page.locator('[data-slot="participation-role-filter"]');
+  const role = filters.getByRole('button', { name: seed.eventRoleName, exact: true });
+  await expect(role).toBeVisible({ timeout: 30_000 });
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+      )
+    )
+    .toBeLessThanOrEqual(1);
+
+  if (isMobile) await role.tap();
+  else await role.press('Space');
+  await expect(role).toHaveAttribute('aria-pressed', 'true');
+  const allRoles = filters.getByRole('button', { name: 'All roles' });
+  await allRoles.click();
+  await expect(role).toHaveAttribute('aria-pressed', 'false');
+  await expect(allRoles).toHaveAttribute('aria-pressed', 'true');
+});
