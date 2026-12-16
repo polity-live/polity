@@ -5,11 +5,23 @@ import { zql } from '../schema';
 import { can } from '../rbac/can';
 import { isPermissionError } from '../rbac/errors';
 import { fireNotification } from '../server-notify';
-import { electionServerMutators } from '../elections/server-mutators';
+import {
+  assertOfflineElectionTallyWithinCap,
+  electionServerMutators,
+} from '../elections/server-mutators';
 import { groupServerMutators } from '../groups/server-mutators';
-import { voteServerMutators } from '../votes/server-mutators';
+import {
+  assertOfflineVoteTallyWithinCap,
+  maybeCloseVoteWhenAllFinalVotersVoted,
+  voteServerMutators,
+} from '../votes/server-mutators';
 import { snapshotVoteElectorate } from '../ballot-eligibility';
-import { eventTitle, recomputeEventCounters, recomputeEventEndDate } from '../server-helpers';
+import {
+  eventTitle,
+  recomputeEventCounters,
+  recomputeEventEndDate,
+  requireRecentVotingPasswordVerification,
+} from '../server-helpers';
 import { resolveChangeRequestByVoteResult } from '../change-requests/server-resolution';
 import { discardPendingEventSuggestions } from '../change-requests/event-suggestions';
 import { transitionProcessBranchToEventMode } from '../amendments/event-mode-transition';
@@ -32,6 +44,7 @@ import {
   reorderAgendaItemsSchema,
   updateAgendaItemSchema,
   createSpeakerListSchema,
+  saveOfflineTallySchema,
   updateAgendaItemChangeRequestSchema,
   initializeChangeRequestVotingSchema,
   ensureEventSuggestionChangeRequestVotesSchema,
@@ -464,6 +477,54 @@ export const agendaServerMutators = {
         eventId,
         eventTitle: eTitle,
       });
+    }
+  }),
+
+  saveOfflineTally: defineMutator(saveOfflineTallySchema, async ({ tx, ctx, args }) => {
+    await requireRecentVotingPasswordVerification(tx, ctx.userID);
+    // The existing mutations check management rights. Any write is rolled back
+    // if validation of the whole tally or closing the ballot fails.
+    await mutators.agendas.saveOfflineTally.fn({ tx, ctx, args });
+
+    const entryIds = Object.keys(args.counts);
+    const ballot =
+      args.kind === 'election'
+        ? await tx.run(zql.election.where('id', args.ballot_id).one())
+        : await tx.run(zql.vote.where('id', args.ballot_id).one());
+    if (!ballot || ballot.status === 'closed') {
+      throw new Error('Offline tallies require an open ballot.');
+    }
+
+    const entries =
+      args.kind === 'election'
+        ? await tx.run(
+            zql.election_candidate
+              .where('election_id', args.ballot_id)
+              .where('status', '!=', 'withdrawn')
+              .where('id', 'IN', entryIds)
+          )
+        : await tx.run(
+            zql.vote_choice.where('vote_id', args.ballot_id).where('id', 'IN', entryIds)
+          );
+    if (entries.length !== entryIds.length) {
+      throw new Error('An offline tally entry is no longer available.');
+    }
+
+    if (args.kind === 'election') {
+      await assertOfflineElectionTallyWithinCap(tx, {
+        electionId: args.ballot_id,
+        phase: args.phase,
+        counts: args.counts,
+      });
+    } else {
+      await assertOfflineVoteTallyWithinCap(tx, {
+        voteId: args.ballot_id,
+        phase: args.phase,
+        counts: args.counts,
+      });
+      if (args.phase === 'final') {
+        await maybeCloseVoteWhenAllFinalVotersVoted(tx, ctx, args.ballot_id);
+      }
     }
   }),
 

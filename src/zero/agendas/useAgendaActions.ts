@@ -71,6 +71,12 @@ export function useAgendaActions() {
     [t, zero]
   );
 
+  const saveOfflineTally = useCallback(
+    (args: Parameters<typeof mutators.agendas.saveOfflineTally>[0]) =>
+      zero.mutate(mutators.agendas.saveOfflineTally(args)),
+    [zero]
+  );
+
   // ── Speaker List ───────────────────────────────────────────────────
   const addSpeaker = useCallback(
     (
@@ -191,6 +197,7 @@ export function useAgendaActions() {
     updateAgendaItem,
     deleteAgendaItem,
     reorderAgendaItems,
+    saveOfflineTally,
 
     // Speaker list
     addSpeaker,

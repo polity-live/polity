@@ -492,7 +492,7 @@ describe('electionServerMutators.upsertOfflineTally caps', () => {
           count: 4,
         },
       })
-    ).rejects.toThrow('Each candidate can receive at most 3 offline selections.');
+    ).rejects.toThrow('offline_tally_candidate_exceeds_limit');
 
     expect(upsertOfflineTallyFn).not.toHaveBeenCalled();
   });
@@ -546,7 +546,7 @@ describe('electionServerMutators.upsertOfflineTally caps', () => {
           count: 3,
         },
       })
-    ).rejects.toThrow('Offline election totals exceed the current cap of 12 votes');
+    ).rejects.toThrow('offline_tally_exceeds_limit');
 
     expect(upsertOfflineTallyFn).not.toHaveBeenCalled();
   });

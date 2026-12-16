@@ -98,6 +98,15 @@ export const createSpeakerListSchema = baseSpeakerListSchema
   .extend({ id: z.string() });
 export const deleteSpeakerListSchema = z.object({ id: z.string() });
 
+export const saveOfflineTallySchema = z.object({
+  kind: z.enum(['vote', 'election']),
+  ballot_id: z.string(),
+  phase: z.enum(['indicative', 'final']),
+  counts: z
+    .record(z.string(), z.number().int().nonnegative())
+    .refine(counts => Object.keys(counts).length > 0),
+});
+
 // ============================================
 // Agenda Item Change Request (junction)
 // ============================================

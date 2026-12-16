@@ -1,4 +1,5 @@
 import { defineMutator } from '@rocicorp/zero';
+import { throwAppError } from '@/features/shared/errors';
 import {
   parseDelegateElectionMetadata,
   type DelegateElectionAssignmentMeta,
@@ -111,13 +112,12 @@ async function assertOnlineElectionVoteAllowed(
   }
 }
 
-async function assertOfflineElectionTallyWithinCap(
+export async function assertOfflineElectionTallyWithinCap(
   tx: ElectionServerTx,
   args: {
     electionId: string;
     phase: 'indicative' | 'final';
-    nextCandidateId: string;
-    nextCount: number;
+    counts: Readonly<Record<string, number>>;
   }
 ) {
   const [eventId, election] = await Promise.all([
@@ -129,32 +129,26 @@ async function assertOfflineElectionTallyWithinCap(
   }
 
   const confirmedOfflineAttendeeCount = election.offline_electorate_size ?? 0;
-  if (args.nextCount > confirmedOfflineAttendeeCount) {
-    throw new Error(
-      `Each candidate can receive at most ${confirmedOfflineAttendeeCount} offline selections.`
-    );
+  if (Object.values(args.counts).some(count => count > confirmedOfflineAttendeeCount)) {
+    throwAppError('offline_tally_candidate_exceeds_limit', {
+      count: confirmedOfflineAttendeeCount,
+    });
   }
 
   const existingTallies = await tx.run(
     zql.election_offline_tally.where('election_id', args.electionId)
   );
-  const hasMatchingCandidate = existingTallies.some(
-    tally => tally.phase === args.phase && tally.candidate_id === args.nextCandidateId
+  const counts = new Map(
+    existingTallies
+      .filter(tally => tally.phase === args.phase)
+      .map(tally => [tally.candidate_id, tally.count])
   );
-  const totalCount =
-    existingTallies.reduce((sum, tally) => {
-      if (tally.phase !== args.phase) {
-        return sum;
-      }
-
-      return sum + (tally.candidate_id === args.nextCandidateId ? args.nextCount : tally.count);
-    }, 0) + (hasMatchingCandidate ? 0 : args.nextCount);
+  for (const [candidateId, count] of Object.entries(args.counts)) counts.set(candidateId, count);
+  const totalCount = Array.from(counts.values()).reduce((sum, count) => sum + count, 0);
   const maxOfflineVotes = confirmedOfflineAttendeeCount * Math.max(1, election.max_votes ?? 1);
 
   if (totalCount > maxOfflineVotes) {
-    throw new Error(
-      `Offline election totals exceed the current cap of ${maxOfflineVotes} votes (${confirmedOfflineAttendeeCount} confirmed offline attendees x ${Math.max(1, election.max_votes ?? 1)} max votes). Confirm more offline or hybrid attendees on the participants page or reduce the tally.`
-    );
+    throwAppError('offline_tally_exceeds_limit', { count: maxOfflineVotes });
   }
 }
 
@@ -1216,8 +1210,7 @@ export const electionServerMutators = {
     await assertOfflineElectionTallyWithinCap(tx, {
       electionId: args.election_id,
       phase: args.phase,
-      nextCandidateId: args.candidate_id,
-      nextCount: args.count,
+      counts: { [args.candidate_id]: args.count },
     });
     await mutators.elections.upsertOfflineTally.fn({ tx, ctx, args });
   }),

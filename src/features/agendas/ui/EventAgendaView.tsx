@@ -138,8 +138,6 @@ export interface EventAgendaViewProps {
   setRemovingSpeaker: any;
   setMarkingSpeakerComplete: any;
   verifyVotingPassword: any;
-  upsertElectionOfflineTally: any;
-  upsertVoteOfflineTally: any;
   passwordError: any;
   setPasswordError: any;
   attendanceMode: any;

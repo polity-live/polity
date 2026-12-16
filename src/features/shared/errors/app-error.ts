@@ -25,6 +25,8 @@ export const APP_ERROR_CODES = [
   'vote_not_eligible',
   'voting_password_missing',
   'voting_password_invalid',
+  'offline_tally_exceeds_limit',
+  'offline_tally_candidate_exceeds_limit',
   'gender_quota_missing_gender',
   'gender_quota_unsupported_gender',
   'gender_quota_expected_male',

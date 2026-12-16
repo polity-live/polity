@@ -1,4 +1,5 @@
 import { defineMutator } from '@rocicorp/zero';
+import { throwAppError } from '@/features/shared/errors';
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
 import {
   computeVoteResultSummary,
@@ -78,13 +79,12 @@ async function assertOnlineVoteAllowed(
   }
 }
 
-async function assertOfflineVoteTallyWithinCap(
+export async function assertOfflineVoteTallyWithinCap(
   tx: Parameters<typeof mutators.votes.createVote.fn>[0]['tx'],
   args: {
     voteId: string;
     phase: 'indicative' | 'final';
-    nextChoiceId: string;
-    nextCount: number;
+    counts: Readonly<Record<string, number>>;
   }
 ) {
   const eventId = await loadVoteEventId(tx, args.voteId);
@@ -97,20 +97,16 @@ async function assertOfflineVoteTallyWithinCap(
     ? vote.length
     : (vote?.offline_electorate_size ?? 0);
   const existingTallies = await tx.run(zql.vote_offline_tally.where('vote_id', args.voteId));
-  const hasMatchingChoice = existingTallies.some(
-    tally => tally.phase === args.phase && tally.choice_id === args.nextChoiceId
+  const counts = new Map(
+    existingTallies
+      .filter(tally => tally.phase === args.phase)
+      .map(tally => [tally.choice_id, tally.count])
   );
-  const totalCount =
-    existingTallies.reduce((sum, tally) => {
-      if (tally.phase !== args.phase) {
-        return sum;
-      }
-
-      return sum + (tally.choice_id === args.nextChoiceId ? args.nextCount : tally.count);
-    }, 0) + (hasMatchingChoice ? 0 : args.nextCount);
+  for (const [choiceId, count] of Object.entries(args.counts)) counts.set(choiceId, count);
+  const totalCount = Array.from(counts.values()).reduce((sum, count) => sum + count, 0);
 
   if (totalCount > confirmedOfflineAttendeeCount) {
-    throw new Error('Offline vote totals cannot exceed the number of confirmed offline attendees.');
+    throwAppError('offline_tally_exceeds_limit', { count: confirmedOfflineAttendeeCount });
   }
 }
 
@@ -473,7 +469,11 @@ async function syncAgendaItemClosedForAgendaVote(
   });
 }
 
-async function maybeCloseVoteWhenAllFinalVotersVoted(tx: VoteTx, ctx: VoteCtx, voteId: string) {
+export async function maybeCloseVoteWhenAllFinalVotersVoted(
+  tx: VoteTx,
+  ctx: VoteCtx,
+  voteId: string
+) {
   const vote = await tx.run(zql.vote.where('id', voteId).one());
   if (!vote || !isFinalVotePhase(vote.status)) {
     return;
@@ -1155,8 +1155,7 @@ export const voteServerMutators = {
     await assertOfflineVoteTallyWithinCap(tx, {
       voteId: args.vote_id,
       phase: args.phase,
-      nextChoiceId: args.choice_id,
-      nextCount: args.count,
+      counts: { [args.choice_id]: args.count },
     });
     await mutators.votes.upsertOfflineTally.fn({ tx, ctx, args });
     if (args.phase === 'final') {

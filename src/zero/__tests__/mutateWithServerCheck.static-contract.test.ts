@@ -127,6 +127,9 @@ describe('mutate-with-server-check', () => {
       // The agenda phase must follow the accepted election or vote transition.
       'features/agendas/hooks/useAgendaActionBar.ts',
       'features/agendas/hooks/useAgendaNavigation.ts',
+      // Offline summaries report success only once the entire tally is committed.
+      'features/agendas/ui/EventAgenda.tsx',
+      'features/agendas/ui/EventAgendaItemDetail.tsx',
       'features/amendments/city-design/hooks/useCityDesignPageController.ts',
       'features/amendments/ui/useAmendmentProcessFlowController.ts',
       // Blog deletion is complete only after the server authorizes and persists it.

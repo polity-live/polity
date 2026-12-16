@@ -285,6 +285,10 @@ export const commonTranslations = {
     vote_not_eligible: 'Dein Stimmrecht konnte nicht bestätigt werden.',
     voting_password_missing: 'Lege eine Abstimmungs-PIN fest, bevor du fortfährst.',
     voting_password_invalid: 'Die Abstimmungs-PIN ist falsch.',
+    offline_tally_exceeds_limit:
+      'Für diesen Wahlgang sind höchstens {{count}} Offline-Stimmen zulässig.',
+    offline_tally_candidate_exceeds_limit:
+      'Pro Kandidatur sind höchstens {{count}} Offline-Stimmen zulässig.',
     gender_quota_missing_gender:
       'Lege in deinem Profil ein Geschlecht fest, bevor du einer quotierten Redeliste beitrittst.',
     gender_quota_unsupported_gender:

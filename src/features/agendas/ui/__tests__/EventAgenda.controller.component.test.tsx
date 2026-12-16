@@ -38,8 +38,7 @@ const mocks = vi.hoisted(() => ({
   updateAgendaVote: vi.fn(),
   updateSpeaker: vi.fn(),
   verifyVotingPassword: vi.fn(),
-  upsertElectionOfflineTally: vi.fn(),
-  upsertVoteOfflineTally: vi.fn(),
+  saveOfflineTally: vi.fn(),
 }));
 
 vi.mock('@tanstack/react-router', () => ({ useNavigate: () => mocks.navigate }));
@@ -56,6 +55,7 @@ vi.mock('@/zero/agendas/useAgendaActions', () => ({
     initializeChangeRequestVoting: mocks.initializeChangeRequestVoting,
     removeSpeaker: mocks.removeSpeaker,
     reorderAgendaItems: mocks.reorderAgendaItems,
+    saveOfflineTally: mocks.saveOfflineTally,
     updateSpeaker: mocks.updateSpeaker,
   }),
 }));
@@ -90,9 +90,6 @@ vi.mock('@/zero/amendments', () => ({
 vi.mock('@/zero/voting-password/useVotingPasswordActions', () => ({
   useVotingPasswordActions: () => ({ verifyVotingPassword: mocks.verifyVotingPassword }),
 }));
-vi.mock('@/zero/elections/useElectionActions', () => ({
-  useElectionActions: () => ({ upsertOfflineTally: mocks.upsertElectionOfflineTally }),
-}));
 vi.mock('@/zero/elections/useElectionState', () => ({
   normalizeElectionRow: (election: unknown) => election ?? null,
 }));
@@ -100,7 +97,6 @@ vi.mock('@/zero/votes/useVoteActions', () => ({
   useVoteActions: () => ({
     closeExpiredFinalVotesForEvent: mocks.closeExpiredFinalVotesForEvent,
     updateVote: mocks.updateAgendaVote,
-    upsertOfflineTally: mocks.upsertVoteOfflineTally,
   }),
 }));
 vi.mock('../../hooks/useAgendaActionBar', () => ({
@@ -138,7 +134,8 @@ vi.mock('@/zero/events', () => ({
   useEventById: () => ({ event: null }),
   useEventParticipantsByParticipatedEventIds: () => ({ participants: mocks.activeParticipants }),
 }));
-vi.mock('@/zero/mutate-with-server-check', () => ({
+vi.mock('@/zero/mutate-with-server-check', async importOriginal => ({
+  ...(await importOriginal<typeof import('@/zero/mutate-with-server-check')>()),
   trackServerFinalization: mocks.trackServerFinalization,
   waitForClientApply: (value: unknown) => Promise.resolve(value),
 }));
@@ -204,8 +201,7 @@ beforeEach(() => {
     mocks.trackServerFinalization,
     mocks.updateAgendaVote,
     mocks.updateSpeaker,
-    mocks.upsertElectionOfflineTally,
-    mocks.upsertVoteOfflineTally,
+    mocks.saveOfflineTally,
     mocks.verifyVotingPassword,
   ]) {
     mock.mockReset();
@@ -881,7 +877,7 @@ describe('EventAgenda controller contract', () => {
       },
     ];
     mocks.verifyVotingPassword.mockResolvedValue(undefined);
-    mocks.upsertElectionOfflineTally.mockResolvedValue(undefined);
+    mocks.saveOfflineTally.mockReturnValue({ server: Promise.resolve({ type: 'success' }) });
     render(<EventAgenda eventId="event-1" />);
 
     expect(props().toolbarElection.candidates).toEqual(candidates);
@@ -900,7 +896,10 @@ describe('EventAgenda controller contract', () => {
       })
     );
     expect(mocks.verifyVotingPassword).toHaveBeenCalledWith('secret');
-    expect(mocks.upsertElectionOfflineTally).toHaveBeenCalledTimes(2);
+    expect(mocks.saveOfflineTally).toHaveBeenCalledOnce();
+    expect(mocks.saveOfflineTally).toHaveBeenCalledWith(
+      expect.objectContaining({ kind: 'election', phase: 'final' })
+    );
   });
 
   it('derives election participation defaults in final and indicative phases', () => {
@@ -1029,7 +1028,7 @@ describe('EventAgenda controller contract', () => {
       },
     ];
     mocks.verifyVotingPassword.mockResolvedValue(undefined);
-    mocks.upsertVoteOfflineTally.mockResolvedValue(undefined);
+    mocks.saveOfflineTally.mockReturnValue({ server: Promise.resolve({ type: 'success' }) });
     render(<EventAgenda eventId="event-1" />);
 
     expect(props().userHasVoteVoted).toBe(true);
@@ -1044,7 +1043,13 @@ describe('EventAgenda controller contract', () => {
         counts: { no: 2, yes: 2 },
       })
     );
-    expect(mocks.upsertVoteOfflineTally).toHaveBeenCalledTimes(2);
+    expect(mocks.saveOfflineTally).toHaveBeenCalledOnce();
+    expect(mocks.saveOfflineTally).toHaveBeenCalledWith({
+      kind: 'vote',
+      ballot_id: 'vote-1',
+      phase: 'final',
+      counts: { no: 2, yes: 2 },
+    });
 
     mocks.verifyVotingPassword.mockRejectedValueOnce(new Error('Invalid voting password.'));
     await act(async () =>
@@ -1106,7 +1111,7 @@ describe('EventAgenda controller contract', () => {
       }),
     ];
     mocks.verifyVotingPassword.mockResolvedValue(undefined);
-    mocks.upsertVoteOfflineTally.mockResolvedValue(undefined);
+    mocks.saveOfflineTally.mockReturnValue({ server: Promise.resolve({ type: 'success' }) });
     const rendered = render(<EventAgenda eventId="event-1" />);
 
     expect(props().userHasVoteVoted).toBe(false);
@@ -1115,7 +1120,7 @@ describe('EventAgenda controller contract', () => {
     await act(async () =>
       props().handleSubmitOfflineTally({ password: 'secret', counts: { yes: 1 } })
     );
-    expect(mocks.upsertVoteOfflineTally).toHaveBeenCalledTimes(2);
+    expect(mocks.saveOfflineTally).toHaveBeenCalledOnce();
 
     mocks.agendaItems = [
       makeAgenda({

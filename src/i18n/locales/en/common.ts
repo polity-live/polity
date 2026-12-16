@@ -278,6 +278,9 @@ export const commonTranslations = {
     vote_not_eligible: 'Your voting eligibility could not be confirmed.',
     voting_password_missing: 'Set a voting PIN before continuing.',
     voting_password_invalid: 'The voting PIN is incorrect.',
+    offline_tally_exceeds_limit: 'This ballot allows at most {{count}} offline selections.',
+    offline_tally_candidate_exceeds_limit:
+      'Each candidate can receive at most {{count}} offline selections.',
     gender_quota_missing_gender:
       'Set a gender in your profile before joining a gender-quoted speaker list.',
     gender_quota_unsupported_gender:

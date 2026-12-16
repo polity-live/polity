@@ -94,8 +94,6 @@ export interface EventAgendaItemDetailViewProps {
   eligibleFinalVoterCount?: number;
   agendaNav: any;
   verifyVotingPassword: any;
-  upsertElectionOfflineTally: any;
-  upsertVoteOfflineTally: any;
   passwordError: any;
   setPasswordError: any;
   isPasswordVerifying: any;

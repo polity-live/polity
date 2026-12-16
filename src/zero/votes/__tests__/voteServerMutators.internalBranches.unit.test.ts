@@ -196,8 +196,7 @@ describe('vote server eligibility and tally helpers', () => {
     const args = {
       voteId: 'vote-1',
       phase: 'final' as const,
-      nextChoiceId: 'choice-1',
-      nextCount: 1,
+      counts: { 'choice-1': 1 },
     };
     await expect(
       api.assertOfflineVoteTallyWithinCap(txWith([null]) as never, args)
@@ -220,7 +219,7 @@ describe('vote server eligibility and tally helpers', () => {
         { offline_electorate_size: 2 },
         [{ phase: 'final', choice_id: 'choice-1', count: 2 }],
       ]) as never,
-      { ...args, nextCount: 2 }
+      { ...args, counts: { 'choice-1': 2 } }
     );
 
     await expect(
@@ -233,7 +232,7 @@ describe('vote server eligibility and tally helpers', () => {
         ]) as never,
         args
       )
-    ).rejects.toThrow(/cannot exceed/i);
+    ).rejects.toThrow(/offline_tally_exceeds_limit.*"count":0/);
   });
 });
 
