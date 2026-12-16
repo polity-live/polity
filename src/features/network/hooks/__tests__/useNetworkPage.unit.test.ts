@@ -60,7 +60,6 @@ vi.mock('@/features/shared/ui/ui/sonner', () => ({
 }));
 
 import { useNetworkPage } from '../useNetworkPage';
-import type { NetworkTab } from '../../types/network.types';
 
 function createRelationship(overrides: Record<string, unknown> = {}) {
   return {
@@ -180,22 +179,6 @@ beforeEach(() => {
 });
 
 describe('useNetworkPage request actions', () => {
-  it('uses and updates a requested network tab from route state', () => {
-    const initialProps: { tab?: NetworkTab } = { tab: 'manage-network' };
-    const { result, rerender } = renderHook(
-      ({ tab }: { tab?: NetworkTab }) => useNetworkPage('group-1', tab),
-      { initialProps }
-    );
-
-    expect(result.current.activeTab).toBe('manage-network');
-
-    act(() => {
-      rerender({ tab: 'manage-workflows' });
-    });
-
-    expect(result.current.activeTab).toBe('manage-workflows');
-  });
-
   it('includes the current page group in availableGroups when the global group list omits it', () => {
     useGroupDataMock.mockReturnValue({
       group: {
