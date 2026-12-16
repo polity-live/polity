@@ -3,7 +3,7 @@ import { CheckCircle2, Copy, Palette, Plus, Send, Trash2 } from 'lucide-react';
 import { useQuery, useZero } from '@/zero/observed-query';
 import { queries } from '@/zero/queries';
 import { mutators } from '@/zero/mutators';
-import { onServerError } from '@/zero/mutate-with-server-check';
+import { onServerError, serverConfirmed } from '@/zero/mutate-with-server-check';
 import {
   appearanceThemeDefinitionSchema,
   BUILTIN_THEMES,
@@ -287,6 +287,8 @@ export function GroupThemeSettings({ groupId = null }: { groupId?: string | null
   const themes = (Array.isArray(rows) ? rows : []) as unknown as ThemeRow[];
   const [editor, setEditor] = useState<EditorState | null>(null);
   const [saved, setSaved] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState(false);
   const savedTimeout = useRef<number | undefined>(undefined);
 
   useEffect(() => () => window.clearTimeout(savedTimeout.current), []);
@@ -331,6 +333,7 @@ export function GroupThemeSettings({ groupId = null }: { groupId?: string | null
       draftId: revisionId,
       nextVersion: 1,
     };
+    setSaveError(false);
     setEditor(state);
     const common = {
       id: themeId,
@@ -349,44 +352,41 @@ export function GroupThemeSettings({ groupId = null }: { groupId?: string | null
     onServerError(mutation, message => console.error('Theme creation failed:', message));
   };
 
-  const saveDraft = () => {
-    if (!editor || !isSuccessfulThemeParse(parsedTheme)) return null;
-    const currentEditor = editor;
-    const parsed = parsedTheme as Extract<NonNullable<typeof parsedTheme>, { success: true }>;
-    const mutation = zero.mutate(
-      mutators.appearanceThemes.updateDraft({
-        id: currentEditor.themeId,
-        revision_id: currentEditor.draftId,
-        theme_id: currentEditor.themeId,
-        version: currentEditor.nextVersion,
-        name: currentEditor.name,
-        description: currentEditor.description || null,
-        light_palette: parsed.data.light,
-        dark_palette: parsed.data.dark,
-        fonts: parsed.data.fonts,
-        text_styles: parsed.data.textStyles,
-      })
-    );
-    setSaved(true);
+  const saveTheme = async (publish: boolean) => {
+    if (!editor || !parsedTheme?.success || (publish && issues.length > 0)) return;
+    setIsSaving(true);
+    setSaveError(false);
+    setSaved(false);
     window.clearTimeout(savedTimeout.current);
-    savedTimeout.current = window.setTimeout(() => setSaved(false), 1600);
-    onServerError(mutation, message => console.error('Theme draft save failed:', message));
-    return mutation;
-  };
-
-  const publish = () => {
-    if (!editor || !canPublishParsedTheme(parsedTheme, issues)) return;
-    const currentEditor = editor;
-    const draftMutation = saveDraft();
-    if (!draftMutation) return;
-    const mutation = zero.mutate(
-      mutators.appearanceThemes.publish({
-        theme_id: currentEditor.themeId,
-        revision_id: currentEditor.draftId,
-      })
-    );
-    onServerError(mutation, message => console.error('Theme publication failed:', message));
-    setEditor(null);
+    try {
+      const mutation = zero.mutate(
+        mutators.appearanceThemes.updateDraft({
+          id: editor.themeId,
+          revision_id: editor.draftId,
+          theme_id: editor.themeId,
+          version: editor.nextVersion,
+          name: editor.name,
+          description: editor.description || null,
+          light_palette: parsedTheme.data.light,
+          dark_palette: parsedTheme.data.dark,
+          fonts: parsedTheme.data.fonts,
+          text_styles: parsedTheme.data.textStyles,
+          publish,
+        })
+      );
+      await serverConfirmed(mutation);
+      if (publish) {
+        setEditor(null);
+      } else {
+        setSaved(true);
+        savedTimeout.current = window.setTimeout(() => setSaved(false), 1600);
+      }
+    } catch (error) {
+      setSaveError(true);
+      console.error('Theme draft save failed:', error);
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   if (result.type === 'unknown') {
@@ -395,7 +395,7 @@ export function GroupThemeSettings({ groupId = null }: { groupId?: string | null
 
   if (editor) {
     return (
-      <div className="space-y-6">
+      <fieldset disabled={isSaving} aria-busy={isSaving} className="min-w-0 space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 className="text-lg font-semibold">{t('pages.group.themes.editorTitle')}</h3>
@@ -662,13 +662,18 @@ export function GroupThemeSettings({ groupId = null }: { groupId?: string | null
             {t('pages.group.themes.invalidValues')}
           </div>
         )}
+        {saveError && (
+          <p role="alert" className="text-destructive text-sm">
+            {t('pages.group.themes.saveFailed')}
+          </p>
+        )}
 
         <div className="flex flex-wrap justify-end gap-2">
           <Button
             data-action-id="groups.themes.draft.save"
             type="button"
             variant="outline"
-            onClick={saveDraft}
+            onClick={() => void saveTheme(false)}
             disabled={hasInvalidValues}
           >
             {saved && <CheckCircle2 />}
@@ -677,14 +682,14 @@ export function GroupThemeSettings({ groupId = null }: { groupId?: string | null
           <Button
             data-action-id="groups.themes.draft.publish"
             type="button"
-            onClick={publish}
-            disabled={hasInvalidValues || issues.length > 0 || !editor.name.trim()}
+            onClick={() => void saveTheme(true)}
+            disabled={!canPublishParsedTheme(parsedTheme, issues) || !editor.name.trim()}
           >
             <Send />
             {t('pages.group.themes.publish')}
           </Button>
         </div>
-      </div>
+      </fieldset>
     );
   }
 
@@ -719,7 +724,10 @@ export function GroupThemeSettings({ groupId = null }: { groupId?: string | null
                     size="sm"
                     variant="outline"
                     disabled={!state}
-                    onClick={() => state && setEditor(state)}
+                    onClick={() => {
+                      setSaveError(false);
+                      if (state) setEditor(state);
+                    }}
                   >
                     <Palette />
                     {t('pages.group.themes.edit')}

@@ -55,9 +55,9 @@ function openEditor() {
 }
 
 describe('GroupThemeSettings saved feedback timers', () => {
-  it('expires the saved indicator after 1600 milliseconds', () => {
+  it('expires the saved indicator after 1600 milliseconds', async () => {
     const { save } = openEditor();
-    fireEvent.click(save);
+    await act(async () => fireEvent.click(save));
     expect(save.textContent).toContain('pages.group.themes.saved');
     act(() => vi.advanceTimersByTime(1599));
     expect(save.textContent).toContain('pages.group.themes.saved');
@@ -66,11 +66,11 @@ describe('GroupThemeSettings saved feedback timers', () => {
     expect(boundary.mutate).toHaveBeenCalledOnce();
   });
 
-  it('keeps the indicator visible for a full interval after a second save', () => {
+  it('keeps the indicator visible for a full interval after a second save', async () => {
     const { save } = openEditor();
-    fireEvent.click(save);
+    await act(async () => fireEvent.click(save));
     act(() => vi.advanceTimersByTime(1000));
-    fireEvent.click(save);
+    await act(async () => fireEvent.click(save));
     act(() => vi.advanceTimersByTime(600));
     expect(save.textContent).toContain('pages.group.themes.saved');
     act(() => vi.advanceTimersByTime(1000));
@@ -78,14 +78,51 @@ describe('GroupThemeSettings saved feedback timers', () => {
     expect(boundary.mutate).toHaveBeenCalledTimes(2);
   });
 
-  it('cancels the pending saved timer when the editor unmounts', () => {
+  it('cancels the pending saved timer when the editor unmounts', async () => {
     const { save, unmount } = openEditor();
     const beforeSave = vi.getTimerCount();
-    fireEvent.click(save);
+    await act(async () => fireEvent.click(save));
     expect(vi.getTimerCount()).toBe(beforeSave + 1);
     unmount();
     expect(vi.getTimerCount()).toBe(0);
     act(() => vi.advanceTimersByTime(2000));
     expect(boundary.mutate).toHaveBeenCalledOnce();
+  });
+
+  it('keeps the editor and inputs after a rejected publication and permits retry', async () => {
+    interface Rejection { type: 'error'; error: { type: string; message: string } }
+    let resolveServer!: (result: Rejection) => void;
+    const server = new Promise<Rejection>(resolve => {
+      resolveServer = resolve;
+    });
+    boundary.mutate.mockReturnValueOnce({ client: Promise.resolve(), server });
+    const logError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    try {
+      openEditor();
+      const publish = screen.getByRole('button', { name: 'pages.group.themes.publish' });
+      const name = screen.getByRole('textbox', {
+        name: 'pages.group.themes.name',
+      }) as HTMLInputElement;
+      fireEvent.change(name, { target: { value: 'New name' } });
+      fireEvent.click(publish);
+      expect(boundary.mutate).toHaveBeenCalledOnce();
+      expect(publish.matches(':disabled')).toBe(true);
+      expect(name.matches(':disabled')).toBe(true);
+      await act(async () =>
+        resolveServer({
+          type: 'error',
+          error: { type: 'app', message: 'Rejected' },
+        })
+      );
+      expect(screen.getByRole('alert').textContent).toContain('pages.group.themes.saveFailed');
+      expect(name.value).toBe('New name');
+      expect(publish.matches(':disabled')).toBe(false);
+      await act(async () => fireEvent.click(publish));
+      expect(boundary.mutate).toHaveBeenCalledTimes(2);
+      expect(screen.queryByRole('alert')).toBeNull();
+      expect(screen.getByRole('heading', { name: 'pages.group.themes.title' })).toBeTruthy();
+    } finally {
+      logError.mockRestore();
+    }
   });
 });

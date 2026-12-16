@@ -47,6 +47,12 @@ async function requireEditTheme(
   return requireManageTheme(tx, ctx, themeId);
 }
 
+function requirePublishablePalettes(palettes: Parameters<typeof validateThemeForPublishing>[0]) {
+  if (validateThemeForPublishing(palettes).length > 0) {
+    throw new Error('Theme cannot be published because one or more color pairs fail WCAG AA');
+  }
+}
+
 export const appearanceThemeSharedMutators = {
   createPersonal: defineMutator(createPersonalAppearanceThemeSchema, async ({ tx, ctx, args }) => {
     requireAuthenticated(tx, ctx, { action: 'create', resource: '$users' });
@@ -116,41 +122,47 @@ export const appearanceThemeSharedMutators = {
   updateDraft: defineMutator(updateAppearanceThemeDraftSchema, async ({ tx, ctx, args }) => {
     const theme = await requireEditTheme(tx, ctx, args.theme_id);
     const now = Date.now();
+    if (args.publish) {
+      requirePublishablePalettes({ light: args.light_palette, dark: args.dark_palette });
+    }
+
+    const existing = await tx.run(
+      zql.appearance_theme_revision.where('theme_id', args.theme_id).where('status', 'draft').one()
+    );
+    const revisionId = existing?.id ?? args.revision_id;
+    const publication = args.publish ? { status: 'published', published_at: now } : undefined;
+    const revision = {
+      light_palette: args.light_palette,
+      dark_palette: args.dark_palette,
+      fonts: args.fonts,
+      text_styles: args.text_styles ?? [],
+      updated_at: now,
+      ...publication,
+    };
+    if (existing) {
+      await tx.mutate.appearance_theme_revision.update({
+        id: revisionId,
+        ...revision,
+      });
+    } else {
+      await tx.mutate.appearance_theme_revision.insert({
+        id: revisionId,
+        theme_id: args.theme_id,
+        version: args.version,
+        status: 'draft',
+        created_by_id: ctx.userID,
+        created_at: now,
+        published_at: null,
+        ...revision,
+      });
+    }
     await tx.mutate.appearance_theme.update({
       id: theme.id,
       name: args.name,
       description: args.description ?? null,
       updated_at: now,
+      ...(args.publish && { current_revision_id: revisionId }),
     });
-
-    const existing = await tx.run(
-      zql.appearance_theme_revision.where('theme_id', args.theme_id).where('status', 'draft').one()
-    );
-    if (existing) {
-      await tx.mutate.appearance_theme_revision.update({
-        id: existing.id,
-        light_palette: args.light_palette,
-        dark_palette: args.dark_palette,
-        fonts: args.fonts,
-        text_styles: args.text_styles ?? [],
-        updated_at: now,
-      });
-    } else {
-      await tx.mutate.appearance_theme_revision.insert({
-        id: args.revision_id,
-        theme_id: args.theme_id,
-        version: args.version,
-        status: 'draft',
-        light_palette: args.light_palette,
-        dark_palette: args.dark_palette,
-        fonts: args.fonts,
-        text_styles: args.text_styles ?? [],
-        created_by_id: ctx.userID,
-        created_at: now,
-        updated_at: now,
-        published_at: null,
-      });
-    }
   }),
 
   publish: defineMutator(publishAppearanceThemeSchema, async ({ tx, ctx, args }) => {
@@ -171,10 +183,7 @@ export const appearanceThemeSharedMutators = {
       .array()
       .max(50)
       .parse(revision.text_styles ?? []);
-    const issues = validateThemeForPublishing({ light, dark });
-    if (issues.length > 0) {
-      throw new Error('Theme cannot be published because one or more color pairs fail WCAG AA');
-    }
+    requirePublishablePalettes({ light, dark });
 
     const now = Date.now();
     await tx.mutate.appearance_theme_revision.update({

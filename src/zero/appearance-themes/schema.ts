@@ -42,6 +42,7 @@ export const updateAppearanceThemeDraftSchema = baseThemeInputSchema.extend({
   revision_id: z.string().uuid(),
   theme_id: z.string().uuid(),
   version: z.number().int().positive(),
+  publish: z.boolean().optional(),
 });
 
 export const publishAppearanceThemeSchema = z.object({
