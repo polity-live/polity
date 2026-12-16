@@ -66,7 +66,10 @@ export function useShareButtonController({
   const [isOpen, setIsOpen] = useState(false);
   const [conversationDialogOpen, setConversationDialogOpen] = useState(false);
 
-  const fullUrl = typeof window !== 'undefined' ? window.location.origin + url : url;
+  const fullUrl =
+    typeof window !== 'undefined' && !/^https?:\/\//i.test(url)
+      ? window.location.origin + url
+      : url;
   const encodedUrl = encodeURIComponent(fullUrl);
   const encodedTitle = encodeURIComponent(title);
   const sharePlatforms: SharePlatform[] = [

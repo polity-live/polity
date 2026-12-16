@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { featureThemeClassName } from '@/features/shared/theme';
 import { Link } from '@tanstack/react-router';
 import { MessageSquare, Pencil, Trash2, Users } from 'lucide-react';
@@ -44,6 +45,10 @@ interface StatementDetailProps {
 }
 
 export function StatementDetail({ model }: StatementDetailProps) {
+  const headlineId = useId();
+  const textId = useId();
+  const surveyDurationId = useId();
+
   if (model.status === 'loading') {
     return (
       <PageWrapper>
@@ -306,8 +311,9 @@ export function StatementDetail({ model }: StatementDetailProps) {
           <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-6">
             <div className="mx-auto w-full max-w-3xl space-y-4">
               <div>
-                <FormControlLabel>{labels.formTitle}</FormControlLabel>
+                <FormControlLabel htmlFor={headlineId}>{labels.formTitle}</FormControlLabel>
                 <FormControlInput
+                  id={headlineId}
                   value={editDialog.editTitle}
                   onChange={event => model.onUpdateEditTitle(event.target.value.slice(0, 120))}
                   maxLength={120}
@@ -315,8 +321,9 @@ export function StatementDetail({ model }: StatementDetailProps) {
               </div>
 
               <div>
-                <FormControlLabel>{labels.formText}</FormControlLabel>
+                <FormControlLabel htmlFor={textId}>{labels.formText}</FormControlLabel>
                 <FormControlTextarea
+                  id={textId}
                   value={editDialog.editText}
                   onChange={event => model.onUpdateEditText(event.target.value.slice(0, 280))}
                   rows={4}
@@ -378,8 +385,9 @@ export function StatementDetail({ model }: StatementDetailProps) {
                   </Button>
                 ) : null}
                 <div className="space-y-2">
-                  <FormControlLabel>{labels.duration}</FormControlLabel>
+                  <FormControlLabel htmlFor={surveyDurationId}>{labels.duration}</FormControlLabel>
                   <FormControlInput
+                    id={surveyDurationId}
                     type="number"
                     min={1}
                     max={168}
