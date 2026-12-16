@@ -146,6 +146,8 @@ describe('mutate-with-server-check', () => {
       'features/decision-terminal/hooks/useDecisionVoteDialogController.ts',
       'features/editor/hooks/useEditorOperations.ts',
       'features/editor/hooks/useEditor.ts',
+      // The cancellation dialog closes after cancellation and agenda reassignment commit together.
+      'features/events/hooks/useCancelEvent.ts',
       'features/events/hooks/useEventMutations.ts',
       'features/notifications/hooks/useNotificationActions.ts',
       // Shared project chats wait for server authorization of creation, membership and runs.

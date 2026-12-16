@@ -55,10 +55,15 @@ export function useEventActions() {
   );
 
   const cancelEvent = useCallback(
-    (args: Parameters<typeof mutators.events.cancel>[0]) => {
+    (
+      args: Parameters<typeof mutators.events.cancel>[0],
+      options?: { monitorServerError?: boolean }
+    ) => {
       const result = zero.mutate(mutators.events.cancel(args));
-      toast.success(t('features.events.toasts.cancelled'));
-      onServerError(result, () => toast.error(t('features.events.toasts.cancelFailed')));
+      if (options?.monitorServerError !== false) {
+        toast.success(t('features.events.toasts.cancelled'));
+        onServerError(result, () => toast.error(t('features.events.toasts.cancelFailed')));
+      }
       return result;
     },
     [zero, t]

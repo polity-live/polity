@@ -226,6 +226,9 @@ export const eventDeleteSchema = z.object({ id: z.string() });
 export const eventCancelSchema = z.object({
   id: z.string(),
   cancel_reason: z.string(),
+  reassignment: z
+    .object({ event_id: z.string(), agenda_item_ids: z.array(z.string()).min(1) })
+    .optional(),
 });
 export type Event = z.infer<typeof eventSelectSchema>;
 export type EventFullCreateInput = z.infer<typeof eventFullCreateSchema>;

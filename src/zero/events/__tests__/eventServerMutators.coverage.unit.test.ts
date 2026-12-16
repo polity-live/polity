@@ -45,6 +45,7 @@ const mocks = vi.hoisted(() => {
     reconcileGroupGraph: vi.fn(async () => undefined),
     syncHashtags: vi.fn(async () => undefined),
     completeProcessTask: vi.fn(async () => undefined),
+    transferAgendaItem: vi.fn(async () => undefined),
     creatorRoleId: vi.fn(async () => 'role-id'),
     reorderVoteSteps: vi.fn(async () => undefined),
     loadGroup: vi.fn(async () => ({ id: 'group' })),
@@ -145,6 +146,9 @@ vi.mock('@/features/change-requests/logic/changeRequestVoteOrder', () => ({
 }));
 vi.mock('../../agendas/change-request-vote-ordering', () => ({
   reorderOpenChangeRequestVoteStepsForEvent: mocks.reorderVoteSteps,
+}));
+vi.mock('../../agendas/server-mutators', () => ({
+  agendaServerMutators: { updateAgendaItem: { fn: mocks.transferAgendaItem } },
 }));
 vi.mock('../attendance-mode', () => ({
   ATTENDANCE_MODE_CHANGE_LOCKED_MESSAGE: 'attendance locked',
@@ -1114,6 +1118,44 @@ describe('server event mutator orchestration', () => {
     await mutators.deleteRole.fn({ tx: deleted, ctx, args: { id: 'role' } });
     const missing = queueTx({ role: [null] });
     await mutators.deleteRole.fn({ tx: missing, ctx, args: { id: 'role' } });
+  });
+
+  it('appends selected agenda items to a future event and links the cancellation notice', async () => {
+    const tx = queueTx({
+      event: [
+        { group_id: 'group' },
+        { group_id: 'group', title: 'Replacement', start_date: Date.now() + 60_000 },
+      ],
+      agenda_item: [[{ id: 'item-1' }, { id: 'item-2' }], { order_index: 12 }],
+    });
+    await mutators.cancel.fn({
+      tx,
+      ctx,
+      args: {
+        id: 'source',
+        cancel_reason: 'Room closed',
+        reassignment: { event_id: 'target', agenda_item_ids: ['item-2', 'item-1'] },
+      },
+    });
+
+    expect(mocks.transferAgendaItem).toHaveBeenNthCalledWith(1, {
+      tx,
+      ctx,
+      args: { id: 'item-1', event_id: 'target', order_index: 13 },
+    });
+    expect(mocks.transferAgendaItem).toHaveBeenNthCalledWith(2, {
+      tx,
+      ctx,
+      args: { id: 'item-2', event_id: 'target', order_index: 14 },
+    });
+    expect(mocks.fireNotification).toHaveBeenCalledWith(
+      'notifyEventCancelled',
+      expect.objectContaining({
+        cancellationReason: 'Room closed',
+        reassignmentEventId: 'target',
+        reassignmentEventTitle: 'Replacement',
+      })
+    );
   });
 
   it('enforces meeting capacity and records booking changes', async () => {

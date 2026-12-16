@@ -659,6 +659,8 @@ export const eventSharedMutators = {
   }),
 
   cancel: defineMutator(eventCancelSchema, async ({ tx, ctx, args }) => {
+    if (args.reassignment && tx.location === 'client') return;
+
     const { userID } = ctx;
     await can(tx, ctx, { action: 'delete', resource: 'events', eventId: args.id });
     const now = Date.now();

@@ -51,6 +51,7 @@ import {
 } from '@/features/events/logic/delegateAssemblyEligibility';
 import { normalizeChangeRequestVoteOrder } from '@/features/change-requests/logic/changeRequestVoteOrder';
 import { reorderOpenChangeRequestVoteStepsForEvent } from '../agendas/change-request-vote-ordering';
+import { agendaServerMutators } from '../agendas/server-mutators';
 import {
   ATTENDANCE_MODE_CHANGE_LOCKED_MESSAGE,
   hasOpenElectorateSnapshot,
@@ -1091,6 +1092,49 @@ export const eventServerMutators = {
 
     await mutators.events.cancel.fn({ tx, ctx, args });
 
+    let reassignmentEventTitle: string | undefined;
+    if (args.reassignment) {
+      const { event_id: targetId, agenda_item_ids: selectedIds } = args.reassignment;
+      const target = await tx.run(zql.event.where('id', targetId).one());
+      if (
+        targetId === args.id ||
+        !ev?.group_id ||
+        !target ||
+        target.group_id !== ev.group_id ||
+        target.status === 'cancelled' ||
+        (target.start_date ?? 0) <= Date.now()
+      ) {
+        throw new Error('Invalid event for agenda reassignment');
+      }
+      reassignmentEventTitle = target.title ?? undefined;
+      await can(tx, ctx, { action: 'create', resource: 'agendaItems', eventId: targetId });
+      const ids = [...new Set(selectedIds)];
+      const items = await tx.run(
+        zql.agenda_item
+          .where('event_id', args.id)
+          .where('id', 'IN', ids)
+          .orderBy('order_index', 'asc')
+          .orderBy('id', 'asc')
+      );
+      if (items.length !== ids.length) throw new Error('Selected agenda items are unavailable');
+
+      const lastItem = await tx.run(
+        zql.agenda_item
+          .where('event_id', targetId)
+          .where('order_index', 'IS NOT', null)
+          .orderBy('order_index', 'desc')
+          .one()
+      );
+      const lastIndex = lastItem?.order_index ?? 0;
+      for (const [index, item] of items.entries()) {
+        await agendaServerMutators.updateAgendaItem.fn({
+          tx,
+          ctx,
+          args: { id: item.id, event_id: targetId, order_index: lastIndex + index + 1 },
+        });
+      }
+    }
+
     if (ev?.group_id) {
       await recomputeGroupCounters(tx, ev.group_id);
     }
@@ -1099,7 +1143,9 @@ export const eventServerMutators = {
       senderId: ctx.userID,
       eventId: args.id,
       eventTitle: eTitle,
-      reason: args.cancel_reason,
+      cancellationReason: args.cancel_reason,
+      reassignmentEventId: args.reassignment?.event_id,
+      reassignmentEventTitle,
     });
   }),
 

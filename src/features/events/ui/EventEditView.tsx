@@ -733,6 +733,7 @@ export function EventEditView({
       {canDeleteEvent && (
         <CancelEventDialog
           eventId={eventId}
+          groupId={event?.group_id ?? undefined}
           open={cancelDialogOpen}
           onOpenChange={setCancelDialogOpen}
         />
