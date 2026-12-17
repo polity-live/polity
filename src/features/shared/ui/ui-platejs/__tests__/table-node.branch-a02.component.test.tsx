@@ -61,11 +61,13 @@ vi.mock('@platejs/selection/react', () => ({
   useBlockSelected: () => mocks.blockSelected,
 }));
 vi.mock('@platejs/table', () => ({ setCellBackground: mocks.setCellBackground }));
+vi.mock('../use-table-cell-actions', () => ({
+  useTableCellActions: () => ({ canMerge: mocks.canMerge, canSplit: mocks.canSplit }),
+}));
 vi.mock('@platejs/table/react', () => ({
   TablePlugin: {},
   TableProvider: ({ children }: { children: ReactNode }) => children,
   useTableElement: () => ({ marginLeft: 12, props: { 'data-table-props': 'true' } }),
-  useTableMergeState: () => ({ canMerge: mocks.canMerge, canSplit: mocks.canSplit }),
   useTableBordersDropdownMenuContentState: () => ({
     getOnSelectTableBorder: (side: string) => () => mocks.borderSelect(side),
     hasBottomBorder: true,

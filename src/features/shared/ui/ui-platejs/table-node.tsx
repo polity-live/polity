@@ -13,7 +13,6 @@ import {
   useTableCellElement,
   useTableCellElementResizable,
   useTableElement,
-  useTableMergeState,
 } from '@platejs/table/react';
 import { PopoverAnchor } from '@radix-ui/react-popover';
 import { cva } from 'class-variance-authority';
@@ -71,6 +70,7 @@ import { cn } from '@/features/shared/utils/utils.ts';
 import { blockSelectionVariants } from './block-selection.tsx';
 import { ColorDropdownMenuItems, DEFAULT_COLORS } from './font-color-toolbar-button.tsx';
 import { ResizeHandle } from '@/features/shared/ui/rich-text';
+import { useTableCellActions } from './use-table-cell-actions';
 import {
   BorderAllIcon,
   BorderBottomIcon,
@@ -135,7 +135,7 @@ function TableFloatingToolbar({ children, ...props }: React.ComponentProps<typeo
   );
   const { t } = useTranslation();
 
-  const { canMerge, canSplit } = useTableMergeState();
+  const { canMerge, canSplit } = useTableCellActions();
 
   return (
     <Popover open={canMerge || canSplit || collapsedInside} modal={false}>

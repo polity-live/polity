@@ -36,6 +36,13 @@
         "caseId": "keeps truncated text available and pins stable actions for the correct row"
       }
     ],
+    "src/features/shared/ui/ui-platejs/use-table-cell-actions.ts": [
+      {
+        "file": "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
+        "project": "browser-component",
+        "caseId": "splits a merged cell from the toolbar when the caret is inside it"
+      }
+    ],
     "src/features/todos/types/todo.types.ts": [
       {
         "file": "src/features/timeline/hooks/__tests__/useTodoTimelineCardController.component.test.tsx",

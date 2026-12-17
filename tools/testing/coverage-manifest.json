@@ -87691,6 +87691,35 @@
       ]
     },
     {
+      "path": "src/features/shared/ui/ui-platejs/use-table-cell-actions.ts",
+      "domain": "features:shared",
+      "owner": "polity/features:shared",
+      "kind": "production-code",
+      "verification": "instrument",
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
+          "project": "browser-component",
+          "caseId": "splits a merged cell from the toolbar when the caret is inside it"
+        }
+      ],
+      "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
+        "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
+        "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
+        "src/features/shared/ui/ui-platejs/__tests__/MediaPreviewDialogView.branch-a01.component.test.tsx",
+        "src/features/shared/ui/ui-platejs/__tests__/ResponsiveDiscussionOverlay.component.test.tsx",
+        "src/features/shared/ui/ui-platejs/__tests__/TableSizePicker.browser-component.test.tsx",
+        "src/features/shared/ui/ui-platejs/__tests__/TableSizePicker.component.test.tsx",
+        "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
+        "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
+        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+      ]
+    },
+    {
       "path": "src/features/shared/ui/ui-platejs/useBlockContextMenuController.ts",
       "domain": "features:shared",
       "owner": "polity/features:shared",
