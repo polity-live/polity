@@ -1362,6 +1362,12 @@
     ],
     "src/features/shared/ui/ui-platejs/BlockContextMenuView.tsx#shared.block-context-menu-view.activate.plate-js-block-context-menu-paragraph": [
       {
+        "file": "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
+        "project": "browser-component",
+        "caseId": "converts the paragraphs in a quotation without changing adjacent blocks",
+        "scenarios": ["success", "keyboard"]
+      },
+      {
         "file": "src/features/shared/ui/__tests__/SharedActionAccountability.unit.test.ts",
         "project": "unit",
         "caseId": "accounts shared interaction actions across idle success keyboard and focus",
@@ -4062,9 +4068,6 @@
     },
     "src/features/shared/ui/ui-platejs/BlockContextMenuView.tsx#ContextMenuItem-edde6648c4": {
       "actionId": "shared.block-context-menu-view.activate.plate-js-block-context-menu-outdent"
-    },
-    "src/features/shared/ui/ui-platejs/BlockContextMenuView.tsx#ContextMenuItem-81f9b802c6": {
-      "actionId": "shared.block-context-menu-view.activate.plate-js-block-context-menu-paragraph"
     },
     "src/features/shared/ui/ui-platejs/BlockContextMenuView.tsx#ContextMenuSubTrigger-3b355b09d1": {
       "actionId": "shared.block-context-menu-view.activate.plate-js-block-context-menu-turn-into"

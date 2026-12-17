@@ -82107,6 +82107,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -82117,8 +82118,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -82143,6 +82143,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -82153,8 +82154,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -82179,6 +82179,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -82189,8 +82190,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -82215,6 +82215,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -82225,8 +82226,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -82251,6 +82251,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -82261,8 +82262,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -82287,6 +82287,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -82297,8 +82298,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -82323,6 +82323,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -82333,8 +82334,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -82359,6 +82359,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -82369,8 +82370,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -82395,6 +82395,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -82405,8 +82406,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -82431,6 +82431,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -82441,8 +82442,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -82467,6 +82467,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -82477,8 +82478,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -82503,6 +82503,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -82513,8 +82514,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -82539,6 +82539,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -82549,8 +82550,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -82575,6 +82575,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -82585,8 +82586,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -82611,6 +82611,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -82621,8 +82622,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -82647,6 +82647,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -82657,8 +82658,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -82683,6 +82683,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -82693,8 +82694,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -82719,6 +82719,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -82729,8 +82730,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -82755,6 +82755,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -82765,8 +82766,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -82791,6 +82791,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -82801,8 +82802,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -82827,6 +82827,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -82837,8 +82838,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -82863,6 +82863,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -82873,8 +82874,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -82899,6 +82899,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -82909,8 +82910,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -82935,6 +82935,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -82945,8 +82946,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -82971,6 +82971,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -82981,8 +82982,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -83007,6 +83007,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -83017,8 +83018,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -83043,6 +83043,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -83053,8 +83054,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -83079,6 +83079,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -83089,8 +83090,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -83115,6 +83115,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -83125,8 +83126,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -83151,6 +83151,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -83161,8 +83162,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -83190,6 +83190,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -83200,8 +83201,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -83236,6 +83236,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -83246,8 +83247,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -83272,6 +83272,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -83282,8 +83283,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -83308,6 +83308,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -83318,8 +83319,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -83344,6 +83344,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -83354,8 +83355,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -83380,6 +83380,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -83390,8 +83391,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -83416,6 +83416,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -83426,9 +83427,18 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
+    },
+    {
+      "path": "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
+      "domain": "features:shared",
+      "owner": "polity/features:shared",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
     },
     {
       "path": "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
@@ -83912,6 +83922,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -83922,8 +83933,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -83948,6 +83958,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -83958,8 +83969,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -83984,6 +83994,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -83994,8 +84005,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -84020,6 +84030,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -84030,8 +84041,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -84056,6 +84066,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -84066,8 +84077,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -84092,6 +84102,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -84102,8 +84113,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -84128,6 +84138,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -84138,8 +84149,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -84164,6 +84174,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -84174,8 +84185,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -84200,6 +84210,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -84210,8 +84221,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -84236,6 +84246,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -84246,8 +84257,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -84272,6 +84282,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -84282,8 +84293,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -84308,6 +84318,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -84318,8 +84329,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -84344,6 +84354,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -84354,8 +84365,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -84380,6 +84390,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -84390,8 +84401,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -84416,6 +84426,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -84426,8 +84437,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -84452,6 +84462,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -84462,8 +84473,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -84488,6 +84498,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -84498,8 +84509,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -84524,6 +84534,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -84534,8 +84545,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -84560,6 +84570,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -84570,8 +84581,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -84596,6 +84606,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -84606,8 +84617,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -84632,6 +84642,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -84642,8 +84653,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -84668,6 +84678,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -84678,8 +84689,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -84704,6 +84714,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -84714,8 +84725,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -84740,6 +84750,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -84750,8 +84761,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -84776,6 +84786,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -84786,8 +84797,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -84812,6 +84822,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -84822,8 +84833,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -84848,6 +84858,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -84858,8 +84869,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -84884,6 +84894,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -84894,8 +84905,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -84920,6 +84930,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -84930,8 +84941,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -84966,8 +84976,8 @@
         "src/features/shared/ui/comments/__tests__/CommentItemView.component.test.tsx",
         "src/features/shared/ui/comments/__tests__/CommentThread.component.test.tsx",
         "src/features/shared/ui/comments/__tests__/CommentThreadView.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
+        "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx"
       ]
     },
     {
@@ -84992,6 +85002,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -85002,8 +85013,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -85028,6 +85038,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -85038,8 +85049,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -85064,6 +85074,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -85074,8 +85085,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -85100,6 +85110,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -85110,8 +85121,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -85136,6 +85146,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -85146,8 +85157,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -85208,6 +85218,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -85218,8 +85229,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -85244,6 +85254,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -85254,8 +85265,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -85280,6 +85290,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -85290,8 +85301,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -85316,6 +85326,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -85326,8 +85337,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -85352,6 +85362,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -85362,8 +85373,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -85389,6 +85399,7 @@
       ],
       "suggestedTestRefs": [
         "src/features/shared/hooks/__tests__/useExportToolbarButtonController.component.test.tsx",
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -85398,8 +85409,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableSizePicker.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx"
       ]
     },
     {
@@ -85424,6 +85434,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -85434,8 +85445,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -85462,6 +85472,7 @@
       "suggestedTestRefs": [
         "src/features/shared/hooks/__tests__/useFixedToolbarController.unit.test.ts",
         "src/features/shared/ui/kit-platejs/__tests__/fixed-toolbar-kit-lsf.A01.component.test.tsx",
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -85470,8 +85481,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableSizePicker.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableSizePicker.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx"
       ]
     },
     {
@@ -85496,6 +85506,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -85506,8 +85517,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -85532,6 +85542,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -85542,8 +85553,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -85568,6 +85578,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -85578,8 +85589,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -85605,6 +85615,7 @@
       ],
       "suggestedTestRefs": [
         "src/features/shared/hooks/__tests__/useFontSizeToolbarButtonController.component.test.tsx",
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -85614,8 +85625,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableSizePicker.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx"
       ]
     },
     {
@@ -85640,6 +85650,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -85650,8 +85661,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -85676,6 +85686,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -85686,8 +85697,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -85712,6 +85722,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -85722,8 +85733,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -85748,6 +85758,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -85758,8 +85769,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -85784,6 +85794,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -85794,8 +85805,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -85821,6 +85831,7 @@
       ],
       "suggestedTestRefs": [
         "src/features/shared/hooks/__tests__/useHistoryToolbarButtonController.component.test.tsx",
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -85830,8 +85841,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableSizePicker.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx"
       ]
     },
     {
@@ -85856,6 +85866,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -85866,8 +85877,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -85892,6 +85902,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -85902,8 +85913,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -85929,6 +85939,7 @@
       ],
       "suggestedTestRefs": [
         "src/features/shared/hooks/__tests__/useImportToolbarButtonController.component.test.tsx",
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -85938,8 +85949,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableSizePicker.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx"
       ]
     },
     {
@@ -85964,6 +85974,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -85974,8 +85985,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -86000,6 +86010,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -86010,8 +86021,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -86036,6 +86046,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -86046,8 +86057,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -86072,6 +86082,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -86082,8 +86093,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -86109,6 +86119,7 @@
       ],
       "suggestedTestRefs": [
         "src/features/shared/hooks/__tests__/useLineHeightToolbarButtonController.component.test.tsx",
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -86118,8 +86129,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableSizePicker.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx"
       ]
     },
     {
@@ -86144,6 +86154,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -86154,8 +86165,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -86180,6 +86190,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -86190,8 +86201,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -86216,6 +86226,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -86226,8 +86237,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -86252,6 +86262,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -86262,8 +86273,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -86288,6 +86298,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -86298,8 +86309,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -86324,6 +86334,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -86334,8 +86345,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -86360,6 +86370,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -86370,8 +86381,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -86396,6 +86406,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -86406,8 +86417,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -86432,6 +86442,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -86442,8 +86453,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -86468,6 +86478,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -86478,8 +86489,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -86504,6 +86514,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -86514,8 +86525,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -86540,6 +86550,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -86550,8 +86561,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -86576,6 +86586,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -86586,8 +86597,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -86612,6 +86622,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -86622,8 +86633,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -86648,6 +86658,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -86658,8 +86669,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -86684,6 +86694,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -86694,8 +86705,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -86721,6 +86731,7 @@
       ],
       "suggestedTestRefs": [
         "src/features/shared/hooks/__tests__/useMediaToolbarController.component.test.tsx",
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -86730,8 +86741,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableSizePicker.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx"
       ]
     },
     {
@@ -86757,6 +86767,7 @@
       ],
       "suggestedTestRefs": [
         "src/features/shared/hooks/__tests__/useMediaUploadToastController.component.test.tsx",
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -86766,8 +86777,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableSizePicker.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx"
       ]
     },
     {
@@ -86792,6 +86802,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -86802,8 +86813,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -86828,6 +86838,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -86838,8 +86849,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -86864,6 +86874,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -86874,8 +86885,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -86900,6 +86910,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -86910,8 +86921,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -86938,6 +86948,7 @@
       "suggestedTestRefs": [
         "src/features/shared/hooks/__tests__/useModeToolbarButtonController.component.test.tsx",
         "src/features/shared/ui/status/__tests__/EditingModeToolbarButton.component.test.tsx",
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -86946,8 +86957,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableSizePicker.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableSizePicker.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx"
       ]
     },
     {
@@ -86972,6 +86982,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -86982,8 +86993,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -87008,6 +87018,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -87018,8 +87029,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -87044,6 +87054,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -87054,8 +87065,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -87080,6 +87090,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -87090,8 +87101,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -87179,6 +87189,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -87189,8 +87200,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -87215,6 +87225,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -87225,8 +87236,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -87251,6 +87261,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -87261,8 +87272,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -87287,6 +87297,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -87297,8 +87308,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -87323,6 +87333,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -87333,8 +87344,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -87359,6 +87369,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -87369,8 +87380,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -87395,6 +87405,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -87405,8 +87416,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -87431,6 +87441,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -87441,8 +87452,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -87467,6 +87477,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -87477,8 +87488,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -87503,6 +87513,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -87513,8 +87524,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -87539,6 +87549,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -87549,8 +87560,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -87575,6 +87585,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -87585,8 +87596,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -87611,6 +87621,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -87621,8 +87632,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -87648,6 +87658,7 @@
       ],
       "suggestedTestRefs": [
         "src/features/shared/hooks/__tests__/useTurnIntoToolbarButtonController.component.test.tsx",
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -87657,8 +87668,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableSizePicker.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx"
       ]
     },
     {
@@ -87676,6 +87686,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -87686,8 +87697,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -87705,6 +87715,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -87715,8 +87726,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -87738,9 +87748,15 @@
             "coveredStatements": 13,
             "totalStatements": 13
           }
+        },
+        {
+          "file": "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
+          "project": "browser-component",
+          "caseId": "converts the paragraphs in a quotation without changing adjacent blocks"
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -87751,8 +87767,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -87777,6 +87792,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -87787,8 +87803,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -87813,6 +87828,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -87823,8 +87839,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -87849,6 +87864,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -87859,8 +87875,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -87885,6 +87900,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -87895,8 +87911,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -87921,6 +87936,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -87931,8 +87947,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -87957,6 +87972,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -87967,8 +87983,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -87993,6 +88008,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
@@ -88003,8 +88019,7 @@
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
         "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-toolbar-button.component.test.tsx"
+        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
       ]
     },
     {
@@ -88967,6 +88982,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
         "src/features/shared/ui/ui/__tests__/A01FormAndDialog.component.test.tsx",
         "src/features/shared/ui/ui/__tests__/A01PrimitiveBranches.component.test.tsx",
         "src/features/shared/ui/ui/__tests__/A01PrimitiveMatrix.component.test.tsx",
@@ -88977,8 +88993,7 @@
         "src/features/shared/ui/ui/__tests__/chart.component.test.tsx",
         "src/features/shared/ui/ui/__tests__/create-review-card.component.test.tsx",
         "src/features/shared/ui/ui/__tests__/hashtag-display.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/overlay-portal-boundary.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/pagination.component.test.tsx"
+        "src/features/shared/ui/ui/__tests__/overlay-portal-boundary.component.test.tsx"
       ]
     },
     {

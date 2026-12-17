@@ -58,6 +58,15 @@
       }
     ]
   },
+  "sourceReferenceAdditions": {
+    "src/features/shared/ui/ui-platejs/useBlockContextMenuController.ts": [
+      {
+        "file": "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
+        "project": "browser-component",
+        "caseId": "converts the paragraphs in a quotation without changing adjacent blocks"
+      }
+    ]
+  },
   "actionReferences": {},
   "actionDeclarations": {}
 }
