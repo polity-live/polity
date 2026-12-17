@@ -652,20 +652,6 @@ function useSpotlightTarget(
     resolvedTargetRef.current = null;
     resolvedAnchorRef.current = '';
     find();
-    const timeout = window.setTimeout(
-      () => {
-        const next = resolveTarget();
-        setMissing(
-          !next.element && !anchorCandidates.some(anchor => tutorialTargetIsLoading(anchor))
-        );
-        find();
-      },
-      anchorCandidates.includes('tutorial-network-confirmed')
-        ? CONFIRMED_NETWORK_RETRY_DELAY_MS
-        : anchorCandidates.includes('tutorial-process-path-review')
-          ? PROCESS_PATH_RETRY_DELAY_MS
-          : TARGET_RETRY_DELAY_MS
-    );
     const candidateSelector = anchorCandidates
       .map(anchor => `[data-tutorial-anchor="${CSS.escape(anchor)}"]`)
       .join(',');
@@ -704,7 +690,6 @@ function useSpotlightTarget(
       subtree: true,
     });
     return () => {
-      window.clearTimeout(timeout);
       if (settleTimeoutRef.current !== null) {
         window.clearTimeout(settleTimeoutRef.current);
         settleTimeoutRef.current = null;
@@ -715,11 +700,35 @@ function useSpotlightTarget(
       }
       observer.disconnect();
     };
-  }, [anchorCandidates, enabled, find, isMobile, resolveTarget, retryVersion, routeKey]);
+  }, [anchorCandidates, enabled, find, retryVersion, routeKey]);
+
+  useEffect(() => {
+    if (!enabled || target) return;
+    const timeout = window.setTimeout(
+      () => {
+        const next = resolveTarget();
+        setMissing(
+          !next.element && !anchorCandidates.some(anchor => tutorialTargetIsLoading(anchor))
+        );
+        find();
+      },
+      anchorCandidates.includes('tutorial-network-confirmed')
+        ? CONFIRMED_NETWORK_RETRY_DELAY_MS
+        : anchorCandidates.includes('tutorial-process-path-review')
+          ? PROCESS_PATH_RETRY_DELAY_MS
+          : TARGET_RETRY_DELAY_MS
+    );
+    return () => window.clearTimeout(timeout);
+  }, [anchorCandidates, enabled, find, resolveTarget, retryVersion, routeKey, target]);
 
   useEffect(() => {
     if (!target) return;
     const update = () => {
+      const { width, height } = target.getBoundingClientRect();
+      if (!width || !height) {
+        find();
+        return;
+      }
       centerMobileTutorialTarget(target, targetAnchor, isMobile);
       setDropdownVisible(visibleTutorialDropdownsFor(target, targetAnchor).length > 0);
       const nextRect = tutorialSpotlightRectFor(target, targetAnchor);
@@ -760,7 +769,7 @@ function useSpotlightTarget(
       visualViewport?.removeEventListener('resize', update);
       visualViewport?.removeEventListener('scroll', update);
     };
-  }, [isMobile, target, targetAnchor]);
+  }, [find, isMobile, target, targetAnchor]);
 
   return {
     target,
