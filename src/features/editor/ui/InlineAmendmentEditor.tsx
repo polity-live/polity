@@ -171,6 +171,7 @@ export function InlineAmendmentEditor({
     enabled: resolvedMode === 'suggest_event',
     confirmationMode: resolvedMode === 'suggest_event' ? 'event_suggestion' : 'none',
     documentId: contentEntityId,
+    getDocumentContent: getLatestContent,
     discussions,
     onDiscussionsUpdate: setDiscussions,
     onChangeRequestCreate: handleChangeRequestCreate,

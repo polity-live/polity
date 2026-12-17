@@ -14,6 +14,16 @@ const baseDiscussion: TDiscussion = {
   userId: 'user-1',
 };
 
+const getDocumentContent = () => [
+  {
+    type: 'p',
+    children: ['suggestion-1', 'earlier', 'later'].map(id => ({
+      text: id,
+      [`suggestion_${id}`]: { id, type: 'insert' },
+    })),
+  },
+];
+
 afterEach(() => {
   vi.restoreAllMocks();
 });
@@ -27,6 +37,7 @@ describe('useSuggestionIdAssignment', () => {
     renderHook(() =>
       useSuggestionIdAssignment({
         confirmationMode: 'event_suggestion',
+        getDocumentContent,
         documentId: 'document-1',
         discussions: [baseDiscussion],
         onDiscussionsUpdate,
@@ -70,6 +81,7 @@ describe('useSuggestionIdAssignment', () => {
     renderHook(() =>
       useSuggestionIdAssignment({
         documentId: 'document-1',
+        getDocumentContent,
         discussions: [{ ...baseDiscussion, crId: 'CR-1' }],
         onDiscussionsUpdate,
         onChangeRequestCreate,
@@ -101,6 +113,7 @@ describe('useSuggestionIdAssignment', () => {
     const { result } = renderHook(() =>
       useSuggestionIdAssignment({
         documentId: 'document-1',
+        getDocumentContent,
         discussions: [{ ...baseDiscussion, crId: 'CR-1' }],
         onDiscussionsUpdate,
         onChangeRequestCreate,
@@ -122,6 +135,7 @@ describe('useSuggestionIdAssignment', () => {
       (props: { enabled: boolean; documentId: string; discussions: TDiscussion[] }) =>
         useSuggestionIdAssignment({
           ...props,
+          getDocumentContent,
           onDiscussionsUpdate,
           onChangeRequestCreate,
         }),
@@ -151,6 +165,7 @@ describe('useSuggestionIdAssignment', () => {
     const { result } = renderHook(() =>
       useSuggestionIdAssignment({
         documentId: 'document-1',
+        getDocumentContent,
         discussions: [later, earlier],
         onDiscussionsUpdate,
       })
@@ -173,6 +188,7 @@ describe('useSuggestionIdAssignment', () => {
       ({ discussion }: { discussion: TDiscussion }) =>
         useSuggestionIdAssignment({
           confirmationMode: 'event_suggestion',
+          getDocumentContent,
           documentId: 'document-1',
           discussions: [discussion],
           onDiscussionsUpdate,
@@ -210,5 +226,32 @@ describe('useSuggestionIdAssignment', () => {
     await act(async () => Promise.resolve());
     expect(onDiscussionsUpdate).not.toHaveBeenCalled();
     expect(onChangeRequestCreate).not.toHaveBeenCalled();
+  });
+
+  it('creates a change request only for a discussion linked to a suggestion in the document', async () => {
+    const alreadyNumberedComment = { ...baseDiscussion, id: 'existing-comment', crId: 'CR-7' };
+    const newComment = { ...baseDiscussion, id: 'new-comment' };
+    const onDiscussionsUpdate = vi.fn();
+    const onChangeRequestCreate = vi.fn();
+
+    renderHook(() =>
+      useSuggestionIdAssignment({
+        documentId: 'document-1',
+        getDocumentContent,
+        discussions: [alreadyNumberedComment, newComment, baseDiscussion],
+        onDiscussionsUpdate,
+        onChangeRequestCreate,
+      })
+    );
+
+    await waitFor(() => expect(onChangeRequestCreate).toHaveBeenCalledTimes(1));
+    expect(onChangeRequestCreate).toHaveBeenCalledWith(
+      expect.objectContaining({ discussionId: baseDiscussion.id })
+    );
+    expect(onDiscussionsUpdate).toHaveBeenCalledWith([
+      alreadyNumberedComment,
+      newComment,
+      expect.objectContaining({ id: baseDiscussion.id, crId: expect.any(String) }),
+    ]);
   });
 });

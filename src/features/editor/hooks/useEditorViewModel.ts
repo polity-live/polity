@@ -190,6 +190,7 @@ export function useEditorViewModel({
       (mode === 'suggest_event' || mode === 'event_final_closing_vote')
     ),
     documentId: contentEntityId,
+    getDocumentContent: getLatestContent,
     discussions,
     onDiscussionsUpdate: setDiscussions,
     onChangeRequestCreate: entityType === 'amendment' ? handleChangeRequestCreate : undefined,

@@ -321,9 +321,9 @@ export function PlateEditor({
           }
         }
 
-        // Filter discussions to only keep those with active marks
-        const cleanedDiscussions = currentDiscussions.filter((d: TDiscussion) =>
-          activeDiscussionIds.has(d.id)
+        // A resolved discussion deliberately has no active mark.
+        const cleanedDiscussions = currentDiscussions.filter(
+          (d: TDiscussion) => d.isResolved || activeDiscussionIds.has(d.id)
         );
 
         if (cleanedDiscussions.length !== currentDiscussions.length) {

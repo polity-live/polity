@@ -260,6 +260,7 @@ describe('PlateEditor controller', () => {
       { id: 'suggestion-id' },
       { id: 'block-id' },
       { id: 'orphan' },
+      { id: 'resolved', isResolved: true },
     ];
     mocks.nodes = [
       null,
@@ -279,6 +280,7 @@ describe('PlateEditor controller', () => {
       { id: 'comment-id' },
       { id: 'suggestion-id' },
       { id: 'block-id' },
+      { id: 'resolved', isResolved: true },
     ]);
 
     mocks.currentDiscussions = [{ id: 'comment-id' }, { id: 'suggestion-id' }, { id: 'block-id' }];
