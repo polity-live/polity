@@ -340,6 +340,8 @@ export const commonTranslations = {
     upload: 'Upload',
     uploadImage: 'Upload Image',
     uploadVideo: 'Upload Video',
+    removeImage: 'Remove image',
+    removeVideo: 'Remove video',
     dragVideoHere: 'Drag a video here',
     dropVideoHere: 'Drop your video here',
     uploadVideoTypesOnly: 'Please select a video file.',

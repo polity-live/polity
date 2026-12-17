@@ -4,6 +4,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/features/shared/ui/ui
 
 const TOOLTIP_DATA_ATTRIBUTE = 'data-polity-editor-tooltip';
 const TOOLTIP_DELAY_MS = 250;
+const EDITOR_CLOSE_SELECTOR = 'button[data-testid="FIE-close-button"]';
 const EDITOR_PORTAL_SELECTOR = [
   '#SfxPopper',
   '#SfxPopup',
@@ -54,8 +55,10 @@ function getTooltipElement(target: EventTarget | null) {
 
 export function ImageEditorTooltipBridge({
   hostRef,
+  closeLabel,
 }: {
   hostRef: RefObject<HTMLDivElement | null>;
+  closeLabel?: string;
 }) {
   const [activeTooltip, setActiveTooltip] = useState<ActiveTooltip | null>(null);
   const activeTooltipRef = useRef<ActiveTooltip | null>(null);
@@ -71,6 +74,7 @@ export function ImageEditorTooltipBridge({
     document.documentElement.setAttribute('data-polity-image-editor-open', 'true');
 
     const migratedTitles = new Map<HTMLElement, MigratedTitle>();
+    const labelledCloseButtons = new Set<HTMLElement>();
     let showTimer: number | undefined;
     let pendingTarget: HTMLElement | null = null;
 
@@ -93,10 +97,21 @@ export function ImageEditorTooltipBridge({
       element.removeAttribute('title');
     };
 
+    const labelCloseButton = (element: HTMLElement) => {
+      if (!closeLabel || !host.contains(element)) return;
+      if (!isInteractiveElement(element) || hasExistingAccessibleName(element)) return;
+      element.setAttribute('aria-label', closeLabel);
+      labelledCloseButtons.add(element);
+    };
+
     const migrateTree = (node: Node) => {
       if (!(node instanceof HTMLElement)) return;
       if (node.hasAttribute('title')) migrateTitle(node);
       node.querySelectorAll<HTMLElement>('[title]').forEach(migrateTitle);
+      if (closeLabel) {
+        if (node.matches(EDITOR_CLOSE_SELECTOR)) labelCloseButton(node);
+        node.querySelectorAll<HTMLElement>(EDITOR_CLOSE_SELECTOR).forEach(labelCloseButton);
+      }
     };
 
     const clearShowTimer = () => {
@@ -192,6 +207,10 @@ export function ImageEditorTooltipBridge({
       document.removeEventListener('keydown', handleKeyDown, true);
       document.documentElement.removeAttribute('data-polity-image-editor-open');
 
+      labelledCloseButtons.forEach(element => {
+        if (element.getAttribute('aria-label') === closeLabel)
+          element.removeAttribute('aria-label');
+      });
       migratedTitles.forEach(({ ariaLabelAdded, title }, element) => {
         if (!element.isConnected) return;
         element.removeAttribute(TOOLTIP_DATA_ATTRIBUTE);
@@ -201,7 +220,7 @@ export function ImageEditorTooltipBridge({
         }
       });
     };
-  }, [hostRef]);
+  }, [closeLabel, hostRef]);
 
   useEffect(() => {
     if (!activeTooltip) return;

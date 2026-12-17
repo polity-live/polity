@@ -25,6 +25,7 @@ interface ImageUploadViewProps {
     uploadImage: string;
     orProvideUrl: string;
     editImage: string;
+    removeImage: string;
   };
   onEditorOpenChange: (open: boolean) => void;
   onSaveEditedImage: (file: File) => Promise<boolean>;
@@ -71,6 +72,7 @@ export function ImageUploadView({
               <Button
                 data-action-id="file-upload.image.remove"
                 type="button"
+                aria-label={copy.removeImage}
                 variant="destructive"
                 size="icon"
                 className="absolute top-2 right-2"
