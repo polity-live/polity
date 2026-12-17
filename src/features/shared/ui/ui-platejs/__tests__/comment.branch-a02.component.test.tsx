@@ -474,7 +474,10 @@ describe('CommentCreateForm branch contracts', () => {
   it('focuses on mount, stays disabled without content, and ignores non-submit keyboard input', () => {
     const view = render(<CommentCreateForm focusOnMount autoFocus />);
     expect(state.focus).toHaveBeenCalledOnce();
-    expect(view.container.querySelector('button:disabled')).not.toBeNull();
+    const submit = screen.getByRole<HTMLButtonElement>('button', {
+      name: 'generated.inline.0398_post_comment_54cc0b90',
+    });
+    expect(submit.disabled).toBe(true);
     const input = view.container.querySelector('[data-editor]') as HTMLElement;
     fireEvent.keyDown(input, { key: 'Enter', shiftKey: false });
     fireEvent.keyDown(input, { key: 'Enter', shiftKey: true });

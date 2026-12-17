@@ -593,9 +593,11 @@ export function CommentCreateForm({
             />
 
             <Button
+              data-action-id="shared.comment.execute.button-4"
               size="icon"
               variant="ghost"
               className="absolute right-0.5 bottom-0.5 ml-auto size-6 shrink-0"
+              aria-label={t('generated.inline.0398_post_comment_54cc0b90')}
               disabled={commentContent.trim().length === 0}
               onClick={e => {
                 e.stopPropagation();
