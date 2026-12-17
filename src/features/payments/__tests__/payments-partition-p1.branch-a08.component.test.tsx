@@ -164,12 +164,19 @@ describe('subscription hooks', () => {
     expect(onCustomAmount).not.toHaveBeenCalled();
     act(() => result.current.onAmountChange('x'));
     expect(result.current.customAmount).toBe('');
-    for (const value of ['1', '2', '3', '4']) act(() => result.current.onAmountChange(value));
+    act(() => result.current.onAmountChange('123'));
     expect(result.current.customAmount).toBe('123');
-    act(() => result.current.onAmountChange(''));
-    expect(result.current.customAmount).toBe('12');
+    act(() => result.current.onAmountChange('1234'));
+    expect(result.current.customAmount).toBe('123');
+    act(() => result.current.onAmountChange('29'));
+    expect(result.current.customAmount).toBe('29');
     act(() => result.current.onCustomSubmit());
-    expect(onCustomAmount).toHaveBeenCalledWith(12);
+    expect(onCustomAmount).toHaveBeenCalledWith(29);
+    act(() => result.current.onAmountChange(''));
+    expect(result.current.customAmount).toBe('');
+    act(() => result.current.onAmountChange('00'));
+    act(() => result.current.onCustomSubmit());
+    expect(onCustomAmount).toHaveBeenCalledTimes(1);
   });
 
   it('covers status no-token, empty-user, success and localized failure states', async () => {
@@ -255,13 +262,12 @@ describe('payment tables and plans', () => {
     fireEvent.click(screen.getAllByText('generated.inline.0128_subscribe_d6981f74')[0]);
     fireEvent.click(screen.getAllByText('generated.inline.0128_subscribe_d6981f74')[1]);
     fireEvent.change(screen.getByLabelText('custom-amount'), { target: { value: '129' } });
-    fireEvent.keyDown(screen.getByLabelText('custom-amount'), { key: 'Enter' });
-    fireEvent.keyDown(screen.getByLabelText('custom-amount'), { key: 'Backspace' });
+    fireEvent.change(screen.getByLabelText('custom-amount'), { target: { value: '' } });
     fireEvent.click(screen.getAllByText('generated.inline.0128_subscribe_d6981f74')[2]);
     expect(cancel).toHaveBeenCalled();
     expect(subscribe).toHaveBeenCalledWith('running');
     expect(subscribe).toHaveBeenCalledWith('development');
-    expect(amountChange).toHaveBeenNthCalledWith(1, '9');
+    expect(amountChange).toHaveBeenNthCalledWith(1, '129');
     expect(amountChange).toHaveBeenNthCalledWith(2, '');
     expect(customSubmit).toHaveBeenCalled();
   });
