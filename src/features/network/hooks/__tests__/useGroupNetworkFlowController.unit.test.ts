@@ -453,6 +453,20 @@ function configureFullState() {
 describe('useGroupNetworkFlowController', () => {
   beforeEach(resetState);
 
+  it('applies saved positions that arrive after the initial graph is displayed', () => {
+    state.group = group('ROOT');
+    const { rerender } = renderHook(() => useGroupNetworkFlowController({ groupId: 'ROOT' }));
+    expect(mocks.setNodes.mock.lastCall?.[0][0].position).toEqual({ x: 400, y: 300 });
+
+    const position = { x: 448, y: 335 };
+    const nodePositions = { ROOT: position };
+    state.persisted.savedLayout = { node_positions: nodePositions, edge_bend_points: {} };
+    state.editable.nodePositionsRef.current = nodePositions;
+    rerender();
+
+    expect(mocks.setNodes.mock.lastCall?.[0][0].position).toEqual(position);
+  });
+
   it('switches the current group graph between all, direct, and indirect connections', async () => {
     const traversal = await vi.importActual<
       typeof import('../../logic/networkRelationshipHelpers')

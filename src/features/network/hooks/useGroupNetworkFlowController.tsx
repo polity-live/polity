@@ -1205,14 +1205,13 @@ export function useGroupNetworkFlowController({
     [filteredNodes, highlightedGroupIds, selectedNodes]
   );
 
-  // Generate flow chart when group or showIndirect changes
   useEffect(() => {
     if (isLayoutLoading) {
       return;
     }
 
     generateFlowChart();
-  }, [generateFlowChart, isLayoutLoading]);
+  }, [generateFlowChart, isLayoutLoading, savedLayout]);
 
   const handleSaveLayout = useCallback(() => {
     persistLayout(currentLayout);
