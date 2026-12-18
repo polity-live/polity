@@ -327,13 +327,20 @@ describe('interactive Plate surfaces branch campaign A02', () => {
     expect(mocks.openImagePreview).toHaveBeenCalledWith(imageProps.editor, imageProps.element);
   });
 
-  it('renders closed and open toggle rotations', () => {
+  it('names the toggle button and exposes its expanded state alongside the rotation', () => {
     const view = render(
       <ToggleElementView props={props({})} element={{}} state={{}} buttonProps={{}} open={false} />
     );
+    const toggle = screen.getByRole('button', {
+      name: 'plateJs.toolbar.toggleList',
+      expanded: false,
+    });
     expect(view.container.querySelector('svg')?.getAttribute('class')).toContain('rotate-0');
     view.rerender(
       <ToggleElementView props={props({})} element={{}} state={{}} buttonProps={{}} open />
+    );
+    expect(screen.getByRole('button', { name: 'plateJs.toolbar.toggleList', expanded: true })).toBe(
+      toggle
     );
     expect(view.container.querySelector('svg')?.getAttribute('class')).toContain('rotate-90');
   });

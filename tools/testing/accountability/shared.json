@@ -4699,7 +4699,7 @@
     "src/features/shared/ui/ui-platejs/TocElementView.tsx#Button-1f88989e8f": {
       "actionId": "shared.toc-element-view.activate.on-click"
     },
-    "src/features/shared/ui/ui-platejs/ToggleElementView.tsx#Button-e63598f19d": {
+    "src/features/shared/ui/ui-platejs/ToggleElementView.tsx#Button-45298a9de7": {
       "actionId": "shared.toggle-element-view.activate.button"
     },
     "src/features/shared/ui/ui-platejs/ToggleToolbarButtonView.tsx#ToolbarButton-0ddcc4d3c8": {
