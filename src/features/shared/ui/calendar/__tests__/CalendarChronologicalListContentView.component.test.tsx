@@ -143,6 +143,35 @@ describe('CalendarChronologicalListContentView', () => {
     expect(screen.getByTestId('down')).toBeTruthy();
   });
 
+  it('keeps the today marker mounted beyond the visible calendar range', () => {
+    const groupedEntries = Array.from({ length: 10 }, (_, index) => [
+      `2025-01-${String(index + 1).padStart(2, '0')}`,
+      [{ id: String(index) }],
+    ]);
+    render(
+      <CalendarChronologicalListContentView
+        {...props({ groupedEntries, items: groupedEntries, todayMarkerIndex: 2 })}
+      />
+    );
+
+    expect(
+      mocks.config.rangeExtractor({
+        startIndex: 7,
+        endIndex: 8,
+        overscan: 1,
+        count: groupedEntries.length,
+      })
+    ).toEqual([2, 6, 7, 8, 9]);
+    expect(
+      mocks.config.rangeExtractor({
+        startIndex: 1,
+        endIndex: 3,
+        overscan: 1,
+        count: groupedEntries.length,
+      })
+    ).toEqual([0, 1, 2, 3, 4]);
+  });
+
   it('renders marker tails and both marker visual states', () => {
     mocks.virtualItems = [{ index: 1, start: 300 }];
     const input = props({
