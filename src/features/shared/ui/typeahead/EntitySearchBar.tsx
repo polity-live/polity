@@ -63,14 +63,20 @@ export function EntitySearchBar({
             {filterOptions.map(option => (
               <Badge
                 key={option.value}
+                asChild
                 variant={option.active && !option.gradient ? 'default' : 'outline'}
                 className={cn(
                   'cursor-pointer transition-colors select-none',
                   option.active && option.gradient && option.gradient
                 )}
-                onClick={() => onFilterToggle(option.value)}
               >
-                {option.label}
+                <button
+                  type="button"
+                  aria-pressed={option.active}
+                  onClick={() => onFilterToggle(option.value)}
+                >
+                  {option.label}
+                </button>
               </Badge>
             ))}
           </div>

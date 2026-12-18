@@ -234,7 +234,12 @@ describe('date nodes branch campaign A02', () => {
     ['2026-08-09T12:00:00Z', 'dateElement.today'],
     ['2026-08-08T12:00:00Z', 'dateElement.yesterday'],
     ['2026-08-10T12:00:00Z', 'dateElement.tomorrow'],
-    ['2026-07-01T12:00:00Z', 'July'],
+    [
+      '2026-07-01T12:00:00Z',
+      new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'long', year: 'numeric' }).format(
+        new Date('2026-07-01T12:00:00Z')
+      ),
+    ],
   ] as const;
 
   it.each(values)('formats editable date %s', (date, expected) => {
@@ -255,6 +260,20 @@ describe('date nodes branch campaign A02', () => {
     mocks.readOnly = true;
     view.rerender(<DateElement {...props({ id: 'date', date: '2026-08-09T12:00:00Z' })} />);
     expect(screen.queryByText('choose-date')).toBeNull();
+  });
+
+  it('uses a focusable button only for a date that can be edited', () => {
+    const date = '2026-08-09T12:00:00Z';
+    const view = render(<DateElement {...props({ id: 'date', date })} />);
+
+    const trigger = screen.getByRole('button', { name: 'dateElement.today' });
+    trigger.focus();
+    expect(document.activeElement).toBe(trigger);
+    expect(mocks.calendarProps?.defaultMonth).toEqual(new Date(date));
+
+    mocks.readOnly = true;
+    view.rerender(<DateElement {...props({ id: 'date', date })} />);
+    expect(screen.queryByRole('button', { name: 'dateElement.today' })).toBeNull();
   });
 
   it.each(values)('formats static date %s', (date, expected) => {

@@ -3945,7 +3945,7 @@
     "src/features/shared/ui/status/TopicPills.tsx#BadgeControl-5dab94c955": {
       "actionId": "shared.topic-pills.activate.on-click"
     },
-    "src/features/shared/ui/typeahead/EntitySearchBar.tsx#Badge-27b4d581a8": {
+    "src/features/shared/ui/typeahead/EntitySearchBar.tsx#button-8ad3a2d175": {
       "actionId": "shared.entity-search-bar.activate.on-filter-toggle"
     },
     "src/features/shared/ui/typeahead/EntitySearchBar.tsx#Button-24182f89ed": {
@@ -4180,6 +4180,9 @@
       "actionId": "shared.comment.activate.plate-js-comment-edit"
     },
     "src/features/shared/ui/ui-platejs/date-node.tsx#PopoverTrigger-e558429676": {
+      "actionId": "shared.date-node.activate.popover-trigger"
+    },
+    "src/features/shared/ui/ui-platejs/date-node.tsx#button-153f9e3214": {
       "actionId": "shared.date-node.activate.popover-trigger"
     },
     "src/features/shared/ui/ui-platejs/emoji-toolbar-button.tsx#EmojiButton-2e9cf2ac78": {

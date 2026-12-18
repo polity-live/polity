@@ -6,53 +6,43 @@ import { useTranslation } from 'react-i18next';
 
 import { Calendar } from '@/features/shared/ui/ui/calendar.tsx';
 import { Popover, PopoverContent, PopoverTrigger } from '@/features/shared/ui/ui/popover.tsx';
-import { cn } from '@/features/shared/utils/utils.ts';
 
 export function DateElement(props: PlateElementProps<TDateElement>) {
   const { editor, element } = props;
   const { t } = useTranslation();
   const readOnly = useReadOnly();
 
-  const trigger = (
-    <span
-      className={cn('bg-muted text-muted-foreground w-fit cursor-pointer rounded-sm px-1')}
-      contentEditable={false}
-      draggable
-    >
-      {element.date ? (
-        (() => {
-          const today = new Date();
-          const elementDate = new Date(element.date);
-          const isToday =
-            elementDate.getDate() === today.getDate() &&
-            elementDate.getMonth() === today.getMonth() &&
-            elementDate.getFullYear() === today.getFullYear();
+  const dateClassName = 'bg-muted text-muted-foreground w-fit rounded-sm px-1';
+  const parsedDate = element.date ? new Date(element.date) : undefined;
+  const selectedDate = parsedDate && Number.isFinite(parsedDate.getTime()) ? parsedDate : undefined;
+  let dateLabel: string = t('dateElement.pickDate');
 
-          const isYesterday =
-            new Date(today.setDate(today.getDate() - 1)).toDateString() ===
-            elementDate.toDateString();
-          const isTomorrow =
-            new Date(today.setDate(today.getDate() + 2)).toDateString() ===
-            elementDate.toDateString();
+  if (selectedDate) {
+    const today = new Date();
+    const isToday = selectedDate.toDateString() === today.toDateString();
+    const isYesterday =
+      new Date(today.setDate(today.getDate() - 1)).toDateString() === selectedDate.toDateString();
+    const isTomorrow =
+      new Date(today.setDate(today.getDate() + 2)).toDateString() === selectedDate.toDateString();
 
-          if (isToday) return t('dateElement.today');
-          if (isYesterday) return t('dateElement.yesterday');
-          if (isTomorrow) return t('dateElement.tomorrow');
-
-          return elementDate.toLocaleDateString(undefined, {
-            day: 'numeric',
-            month: 'long',
-            year: 'numeric',
-          });
-        })()
-      ) : (
-        <span>{t('dateElement.pickDate')}</span>
-      )}
-    </span>
-  );
+    if (isToday) dateLabel = t('dateElement.today');
+    else if (isYesterday) dateLabel = t('dateElement.yesterday');
+    else if (isTomorrow) dateLabel = t('dateElement.tomorrow');
+    else {
+      dateLabel = selectedDate.toLocaleDateString(undefined, {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+      });
+    }
+  }
 
   if (readOnly) {
-    return trigger;
+    return (
+      <span className={dateClassName} contentEditable={false} draggable>
+        {dateLabel}
+      </span>
+    );
   }
 
   return (
@@ -65,10 +55,15 @@ export function DateElement(props: PlateElementProps<TDateElement>) {
       }}
     >
       <Popover>
-        <PopoverTrigger asChild>{trigger}</PopoverTrigger>
+        <PopoverTrigger asChild>
+          <button type="button" className={`${dateClassName} cursor-pointer`} draggable>
+            {dateLabel}
+          </button>
+        </PopoverTrigger>
         <PopoverContent className="w-auto p-0">
           <Calendar
-            selected={new Date(element.date as string)}
+            selected={selectedDate}
+            defaultMonth={selectedDate}
             onSelect={date => {
               if (!date) return;
 

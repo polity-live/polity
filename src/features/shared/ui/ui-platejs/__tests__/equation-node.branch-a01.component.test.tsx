@@ -35,7 +35,7 @@ vi.mock('@platejs/selection/react', () => ({
 
 vi.mock('lucide-react', () => ({
   CornerDownLeftIcon: () => <span>return-icon</span>,
-  RadicalIcon: () => <span>radical-icon</span>,
+  RadicalIcon: () => <span aria-hidden="true">radical-icon</span>,
 }));
 
 vi.mock('platejs/react', () => ({
@@ -184,7 +184,20 @@ describe('equation nodes', () => {
     state.readOnly = true;
     render(<EquationElement {...props('x')}>read-only-child</EquationElement>);
 
+    expect(screen.getAllByRole('button')).toEqual([screen.getByRole('button', { name: 'toggle' })]);
     expect(screen.queryByTestId('popover-content')).toBeNull();
     expect(screen.queryByText('plateJs.equation.done')).toBeNull();
+  });
+
+  it('uses native keyboard-focusable triggers for block and inline equations', () => {
+    const view = render(<EquationElement {...props('')} />);
+    const block = screen.getByRole('button', { name: 'plateJs.equation.addTex' });
+    block.focus();
+    expect(document.activeElement).toBe(block);
+
+    view.rerender(<InlineEquationElement {...props('')} />);
+    const inline = screen.getByRole('button', { name: 'plateJs.equation.newEquation' });
+    inline.focus();
+    expect(document.activeElement).toBe(inline);
   });
 });
