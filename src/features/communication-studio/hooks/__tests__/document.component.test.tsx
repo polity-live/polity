@@ -1412,12 +1412,50 @@ it('ignores authority events before loading and after leaving the project', asyn
   });
   expect(hook.result.current.canEdit).toBe(false);
 });
-it('blocks edits when the session subscription changes generation or loses access', async () => {
+it.each(['open editor', 'reload'])(
+  'accepts a restored generation from a saved draft in the %s',
+  async mode => {
+    const key = `studio:v4:${user.id}:${id}:canonical`;
+    let generation = 'current';
+    const request = io.request.getMockImplementation()!;
+    io.request.mockImplementation(async (op, args) =>
+      op === 'load'
+        ? { document: structuredClone(io.server), revision: io.revision, generation, canEdit: true }
+        : request(op, args)
+    );
+    const restored = structuredClone(io.server);
+    const hook = renderHook(() => useStudioDocument(id, user));
+    await waitFor(() => expect(hook.result.current.canEdit).toBe(true));
+    act(() => hook.result.current.meta('title', 'Saved edit'));
+    await act(() => hook.result.current.commit());
+    expect(hook.result.current.canUndo).toBe(true);
+
+    generation = 'restored';
+    io.server = restored;
+    io.revision++;
+    if (mode === 'reload') hook.unmount();
+    const editor = mode === 'reload' ? renderHook(() => useStudioDocument(id, user)) : hook;
+    if (mode === 'open editor') await act(async () => io.authority({ generation }));
+
+    await waitFor(() => expect(editor.result.current.value?.title).toBe('Initial'));
+    expect(editor.result.current.canEdit).toBe(true);
+    expect(editor.result.current.status).toBe('saved');
+    expect(editor.result.current.canUndo).toBe(false);
+    expect(JSON.parse(localStorage.getItem(key)!)).toMatchObject({ generation, revision: 2 });
+    act(() => editor.result.current.meta('title', 'Edit after restoration'));
+    await act(() => editor.result.current.commit());
+    expect(io.server.title).toBe('Edit after restoration');
+    expect(io.mutate.mock.lastCall?.[0]).toMatchObject({ generation });
+  }
+);
+it('blocks edits when a dirty draft loses its generation or access', async () => {
   const hook = renderHook(() => useStudioDocument(id, user));
   await waitFor(() => expect(hook.result.current.canEdit).toBe(true));
+  act(() => hook.result.current.meta('title', 'Unsaved edit'));
   await act(async () => io.authority({ generation: 'new-generation' }));
   expect(hook.result.current.status).toBe('conflict');
   expect(hook.result.current.canEdit).toBe(false);
+  expect(hook.result.current.value?.title).toBe('Unsaved edit');
   await act(async () => io.authorityError(new Error('access revoked')));
   expect(hook.result.current.status).toBe('unavailable');
 });
@@ -1493,7 +1531,7 @@ it('retains a generation conflict raised while the restored document is still lo
     `studio:v4:${user.id}:${id}:canonical`,
     JSON.stringify({
       base: io.server,
-      value: io.server,
+      value: { ...io.server, title: 'Unconfirmed edit' },
       revision: 0,
       generation: 'old',
       canEdit: true,

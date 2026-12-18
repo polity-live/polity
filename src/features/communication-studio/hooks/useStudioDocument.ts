@@ -48,6 +48,9 @@ interface Draft {
   canEdit?: boolean;
   pending?: { operationId: string; changes: StudioChange[] };
 }
+const hasUnconfirmedChanges = (draft: Draft) =>
+  Boolean(draft.pending || diffStudio(draft.base, draft.value).length);
+
 export function useStudioDocument(
   id: string | undefined,
   user: { id: string; name: string },
@@ -195,6 +198,8 @@ export function useStudioDocument(
     setStatus('loading');
     if (!id) return;
     let disposed = false;
+    let loadAttempt = 0;
+    let authorityAttempt = 0;
     let restored: Draft | null = null;
     try {
       const raw = localStorage.getItem(storageKey);
@@ -214,48 +219,61 @@ export function useStudioDocument(
       setCanEdit(!!restored.canEdit);
       setStatus(navigator.onLine ? 'loading' : 'offline');
     }
-    const load = () =>
-      (async () => {
-        if (!workspaceId && !restored) {
+    const blockOldGeneration = () => {
+      blocked.current = true;
+      setCanEdit(false);
+      setStatus('conflict');
+      setError(
+        'This draft belongs to an older generation. Download it before reopening the current document.'
+      );
+    };
+    const load = (initialize = false) => {
+      const attempt = ++loadAttempt;
+      return (async () => {
+        if (initialize && !workspaceId && !restored) {
           const current = await studio.load({ id });
           if (current.canEdit) await studio.synchronizeElements({ projectId: id });
         }
         return loadDocument();
       })()
         .then(result => {
-          if (disposed) return;
-          if (draft.current?.generation && draft.current.generation !== result.generation) {
-            blocked.current = true;
-            setCanEdit(false);
-            setStatus('conflict');
-            setError(
-              'This draft belongs to an older generation. Download it before reopening the current document.'
-            );
-            return;
+          if (disposed || attempt !== loadAttempt) return;
+          const current = draft.current;
+          if (current?.generation && current.generation !== result.generation) {
+            if (hasUnconfirmedChanges(current)) {
+              blockOldGeneration();
+              return;
+            }
+            if (timer.current) clearTimeout(timer.current);
+            draft.current = null;
+            blocked.current = false;
+            history.current = [];
+            future.current = [];
+            setConflicts([]);
+            setError('');
           }
-          draft.current = draft.current ??
-            restored ?? {
-              base: result.document,
-              value: result.document,
-              revision: result.revision,
-              generation: result.generation,
-            };
+          draft.current = draft.current ?? {
+            base: result.document,
+            value: result.document,
+            revision: result.revision,
+            generation: result.generation,
+          };
           draft.current.canEdit = result.canEdit;
           draft.current.generation = result.generation;
           if (workspaceId)
             setWorkspaceRemote({ document: result.document, content_revision: result.revision });
           persist(draft.current);
           setValue(v3DocumentToLegacy(draft.current.value));
-          setCanEdit(result.canEdit);
+          if (!blocked.current || !hasUnconfirmedChanges(draft.current)) setCanEdit(result.canEdit);
           setStatus(
             blocked.current
               ? 'conflict'
-              : diffStudio(draft.current.base, draft.current.value).length
+              : hasUnconfirmedChanges(draft.current)
                 ? 'unsaved'
                 : 'saved'
           );
           void refreshAssets().catch(e => setError(String(e)));
-          if (restored)
+          if (restored && !blocked.current && hasUnconfirmedChanges(draft.current))
             timer.current = setTimeout(
               () =>
                 void commitRef.current().catch(() => {
@@ -265,33 +283,44 @@ export function useStudioDocument(
             );
         })
         .catch(e => {
-          if (!disposed) {
+          if (!disposed && attempt === loadAttempt) {
             setCanEdit(false);
             setError(String(e));
             setStatus(navigator.onLine ? 'unavailable' : 'offline');
           }
         });
-    void load();
+    };
+    void load(true);
     const reconnect = () => void load();
     const stopAuthority = studio.watchSession(
       { projectId: id },
       next => {
-        if (disposed || !draft.current) return;
-        if (draft.current.generation !== next.generation) {
-          blocked.current = true;
-          setCanEdit(false);
-          setStatus('conflict');
+        const current = draft.current;
+        if (disposed || !current) return;
+        const attempt = ++authorityAttempt;
+        if (current.generation !== next.generation) {
+          if (flight.current) {
+            void flight.current
+              .catch(() => undefined)
+              .then(() => {
+                if (!disposed && attempt === authorityAttempt) void load();
+              });
+          } else if (hasUnconfirmedChanges(current)) {
+            blockOldGeneration();
+          } else {
+            void load();
+          }
           return;
         }
         void loadDocument()
           .then(current => {
-            if (!disposed) {
+            if (!disposed && attempt === authorityAttempt) {
               setCanEdit(current.canEdit);
               (draft.current as Draft).canEdit = current.canEdit;
             }
           })
           .catch(() => {
-            if (!disposed) {
+            if (!disposed && attempt === authorityAttempt) {
               setCanEdit(false);
               setStatus('unavailable');
             }
@@ -299,6 +328,8 @@ export function useStudioDocument(
       },
       () => {
         if (!disposed) {
+          authorityAttempt++;
+          loadAttempt++;
           setCanEdit(false);
           setStatus('unavailable');
         }
@@ -320,7 +351,7 @@ export function useStudioDocument(
     };
   }, [id, user.id, workspaceId, clearAssetObjectUrls]);
   useEffect(() => {
-    if (!remote || !draft.current) return;
+    if (!remote || !draft.current || blocked.current) return;
     const d = draft.current;
     if (remote.content_revision <= d.revision || flight.current || d.pending) return;
     const changes = diffStudio(d.base, d.value),
@@ -378,12 +409,12 @@ export function useStudioDocument(
       const confirmation = (async () => {
         const confirmed = await loadDocument();
         if (session.current !== activeSession) throw new Error('Studio changed while confirming');
-        if (d.generation !== confirmed.generation) {
+        // The session check guarantees the loaded draft has not been reset.
+        const latest = draft.current as Draft;
+        if (latest.generation !== confirmed.generation) {
           blocked.current = true;
           throw new Error('Canvas generation changed');
         }
-        // The session check guarantees the loaded draft has not been reset.
-        const latest = draft.current as Draft;
         if (confirmed.revision < latest.revision) return latest.revision;
         const edits = diffStudio(latest.base, latest.value),
           merged = mergeStudioV3(confirmed.document, edits);
