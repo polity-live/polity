@@ -237,4 +237,27 @@ describe('emoji toolbar branch campaign A02', () => {
     expect(screen.getByText('plateJs.emoji.notFound')).toBeTruthy();
     expect(screen.queryByText('Wave')).toBeNull();
   });
+
+  it('moves keyboard focus from search through emoji results and activates the focused choice', () => {
+    const props = buildPickerProps({
+      hasFound: true,
+      isSearching: true,
+      searchResult: [wave, smile],
+      searchValue: 'test',
+    });
+    render(<EmojiPicker {...(props as unknown as ComponentProps<typeof EmojiPicker>)} />);
+
+    const search = screen.getByRole('textbox', { name: 'plateJs.emoji.search' });
+    const first = screen.getByRole('button', { name: '👋' });
+    const second = screen.getByRole('button', { name: '🙂' });
+    search.focus();
+    fireEvent.keyDown(search, { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(first);
+    expect(first.tabIndex).toBe(0);
+    expect(second.tabIndex).toBe(-1);
+    fireEvent.keyDown(first, { key: 'ArrowRight' });
+    expect(document.activeElement).toBe(second);
+    fireEvent.click(document.activeElement!);
+    expect(props.onSelectEmoji).toHaveBeenCalledWith(smile);
+  });
 });
