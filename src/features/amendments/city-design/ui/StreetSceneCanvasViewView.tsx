@@ -390,118 +390,122 @@ export function StreetSceneCanvasViewView({
           ) : null}
         </CityDesignPropertiesWindow>
       </div>
-      {!embeddedPreview && legendSections.length > 0 ? (
-        <Collapsible
-          open={legendOpen}
-          onOpenChange={setLegendOpen}
-          className={cn(
-            'bg-background/95 pointer-events-auto absolute right-6 z-10 w-[min(17rem,calc(100%-3rem))] overflow-hidden rounded-md border text-xs shadow-lg backdrop-blur',
-            // Reserve the height of the workspace chat launcher and its two half-rem gaps.
-            fillContainer
-              ? 'bottom-[calc(3.75rem_+_max(0rem,var(--app-shell-chat-dock-bottom-offset,0rem)_-_var(--app-shell-mobile-bottom-offset,0rem))_+_env(safe-area-inset-bottom,0px))]'
-              : 'bottom-6'
-          )}
-        >
-          <CollapsibleContent className="border-b">
-            <div className="max-h-64 space-y-3 overflow-auto p-3 sm:max-h-80">
-              {legendSections.map(section => (
-                <section key={section.id} className="space-y-1.5">
-                  <h3 className="text-muted-foreground text-[10px] font-semibold tracking-normal uppercase">
-                    {t(section.labelKey)}
-                  </h3>
-                  {section.groups && section.groups.length > 0 ? (
-                    <div className="space-y-2">
-                      {section.groups.map(group => (
-                        <div key={group.id} className="space-y-1">
-                          <h4 className="text-muted-foreground/90 text-[10px] font-medium tracking-normal">
-                            {t(group.labelKey)}
-                          </h4>
-                          {group.entries.map(entry => (
-                            <CityDesignLegendItem key={entry.id} entry={entry} />
-                          ))}
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="space-y-1">
-                      {section.entries.map(entry => (
-                        <CityDesignLegendItem key={entry.id} entry={entry} />
-                      ))}
-                    </div>
-                  )}
-                </section>
-              ))}
-            </div>
-          </CollapsibleContent>
-          <CollapsibleTrigger asChild>
-            <Button
-              data-action-id="amendments.city-canvas.toggle.legend"
-              type="button"
-              variant="ghost"
-              size="sm"
-              className="h-9 w-full justify-between rounded-none px-3 text-xs font-semibold"
-              aria-label={t(
-                `features.amendments.cityDesign.actions.${legendOpen ? 'collapse' : 'expand'}`,
-                {
-                  label: t('features.amendments.cityDesign.canvas.legend'),
-                }
-              )}
-              title={t(
-                `features.amendments.cityDesign.actions.${legendOpen ? 'collapse' : 'expand'}`,
-                {
-                  label: t('features.amendments.cityDesign.canvas.legend'),
-                }
-              )}
-            >
-              <span className="flex min-w-0 items-center gap-2">
-                <Layers className="text-muted-foreground size-3.5 flex-none" />
-                <span className="truncate">
-                  {t('features.amendments.cityDesign.canvas.legend')}
-                </span>
-              </span>
-              <ChevronDown
-                className={cn(
-                  'size-3.5 flex-none transition-transform',
-                  legendOpen ? 'rotate-0' : 'rotate-180'
+      <div
+        className={cn(
+          'pointer-events-none absolute inset-x-6 z-10 flex flex-wrap-reverse items-end gap-2',
+          // Reserve the height of the workspace chat launcher and its two half-rem gaps.
+          fillContainer
+            ? 'bottom-[calc(3.75rem_+_max(0rem,var(--app-shell-chat-dock-bottom-offset,0rem)_-_var(--app-shell-mobile-bottom-offset,0rem))_+_env(safe-area-inset-bottom,0px))]'
+            : 'bottom-6'
+        )}
+      >
+        {!embeddedPreview && legendSections.length > 0 ? (
+          <Collapsible
+            open={legendOpen}
+            onOpenChange={setLegendOpen}
+            className="bg-background/95 pointer-events-auto order-last ml-auto w-[min(17rem,100%)] overflow-hidden rounded-md border text-xs shadow-lg backdrop-blur"
+          >
+            <CollapsibleContent className="border-b">
+              <div className="max-h-64 space-y-3 overflow-auto p-3 sm:max-h-80">
+                {legendSections.map(section => (
+                  <section key={section.id} className="space-y-1.5">
+                    <h3 className="text-muted-foreground text-[10px] font-semibold tracking-normal uppercase">
+                      {t(section.labelKey)}
+                    </h3>
+                    {section.groups && section.groups.length > 0 ? (
+                      <div className="space-y-2">
+                        {section.groups.map(group => (
+                          <div key={group.id} className="space-y-1">
+                            <h4 className="text-muted-foreground/90 text-[10px] font-medium tracking-normal">
+                              {t(group.labelKey)}
+                            </h4>
+                            {group.entries.map(entry => (
+                              <CityDesignLegendItem key={entry.id} entry={entry} />
+                            ))}
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="space-y-1">
+                        {section.entries.map(entry => (
+                          <CityDesignLegendItem key={entry.id} entry={entry} />
+                        ))}
+                      </div>
+                    )}
+                  </section>
+                ))}
+              </div>
+            </CollapsibleContent>
+            <CollapsibleTrigger asChild>
+              <Button
+                data-action-id="amendments.city-canvas.toggle.legend"
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="h-9 w-full justify-between rounded-none px-3 text-xs font-semibold"
+                aria-label={t(
+                  `features.amendments.cityDesign.actions.${legendOpen ? 'collapse' : 'expand'}`,
+                  {
+                    label: t('features.amendments.cityDesign.canvas.legend'),
+                  }
                 )}
-              />
+                title={t(
+                  `features.amendments.cityDesign.actions.${legendOpen ? 'collapse' : 'expand'}`,
+                  {
+                    label: t('features.amendments.cityDesign.canvas.legend'),
+                  }
+                )}
+              >
+                <span className="flex min-w-0 items-center gap-2">
+                  <Layers className="text-muted-foreground size-3.5 flex-none" />
+                  <span className="truncate">
+                    {t('features.amendments.cityDesign.canvas.legend')}
+                  </span>
+                </span>
+                <ChevronDown
+                  className={cn(
+                    'size-3.5 flex-none transition-transform',
+                    legendOpen ? 'rotate-0' : 'rotate-180'
+                  )}
+                />
+              </Button>
+            </CollapsibleTrigger>
+          </Collapsible>
+        ) : null}
+        {placementMode === 'path' ? (
+          <div className="bg-background/95 border-border pointer-events-auto flex max-w-full flex-wrap items-center gap-3 rounded-md border px-3 py-2 text-xs shadow-lg backdrop-blur">
+            <div>
+              <p className="font-semibold">{t('features.amendments.cityDesign.canvas.drawPath')}</p>
+              <p className="text-muted-foreground">
+                {t('features.amendments.cityDesign.canvas.pointsSet', {
+                  count: placementPointCount,
+                })}
+              </p>
+            </div>
+            <Button
+              data-action-id="amendments.city-canvas.finish.path-placement"
+              type="button"
+              size="sm"
+              className="h-8 px-2 text-xs"
+              disabled={readOnly || !canFinishPathPlacement}
+              onClick={onFinishPathPlacement}
+            >
+              {t('common.done')}
             </Button>
-          </CollapsibleTrigger>
-        </Collapsible>
-      ) : null}
-      {placementMode === 'path' ? (
-        <div className="bg-background/95 border-border absolute bottom-6 left-6 flex flex-wrap items-center gap-3 rounded-md border px-3 py-2 text-xs shadow-lg backdrop-blur">
-          <div>
-            <p className="font-semibold">{t('features.amendments.cityDesign.canvas.drawPath')}</p>
-            <p className="text-muted-foreground">
-              {t('features.amendments.cityDesign.canvas.pointsSet', {
-                count: placementPointCount,
-              })}
-            </p>
+            <Button
+              data-action-id="amendments.city-canvas.cancel.path-placement"
+              type="button"
+              size="sm"
+              variant="outline"
+              className="h-8 px-2 text-xs"
+              disabled={readOnly}
+              onClick={onCancelPlacement}
+            >
+              {t('common.actions.cancel')}
+            </Button>
           </div>
-          <Button
-            data-action-id="amendments.city-canvas.finish.path-placement"
-            type="button"
-            size="sm"
-            className="h-8 px-2 text-xs"
-            disabled={readOnly || !canFinishPathPlacement}
-            onClick={onFinishPathPlacement}
-          >
-            {t('common.done')}
-          </Button>
-          <Button
-            data-action-id="amendments.city-canvas.cancel.path-placement"
-            type="button"
-            size="sm"
-            variant="outline"
-            className="h-8 px-2 text-xs"
-            disabled={readOnly}
-            onClick={onCancelPlacement}
-          >
-            {t('common.actions.cancel')}
-          </Button>
-        </div>
-      ) : null}
+        ) : null}
+      </div>
     </div>
   );
 }
