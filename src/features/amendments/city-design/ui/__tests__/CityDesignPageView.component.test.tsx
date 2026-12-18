@@ -54,10 +54,21 @@ vi.mock('@/features/shared/ui/ui/alert-dialog', () => {
 });
 
 vi.mock('../StreetAreaPicker', () => ({
-  StreetAreaPicker: ({ onLoadOsm }: { onLoadOsm: () => void }) => (
-    <button type="button" onClick={onLoadOsm}>
-      Load OSM from picker
-    </button>
+  StreetAreaPicker: ({
+    onLoadOsm,
+    onOpenChange,
+  }: {
+    onLoadOsm: () => void;
+    onOpenChange?: (open: boolean) => void;
+  }) => (
+    <>
+      <button type="button" onClick={() => onOpenChange?.(false)}>
+        Collapse map section
+      </button>
+      <button type="button" onClick={onLoadOsm}>
+        Load OSM from picker
+      </button>
+    </>
   ),
 }));
 
@@ -150,6 +161,16 @@ afterEach(() => {
 });
 
 describe('CityDesignPageView', () => {
+  it('keeps the area picker dialog open when its map section collapses', () => {
+    render(<CityDesignPageView {...createPageProps()} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Open map dialog' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Collapse map section' }));
+
+    expect(screen.getByText('area picker open')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Collapse map section' })).toBeTruthy();
+  });
+
   it('relies on the shared entity frame without another horizontal workspace inset', () => {
     const { container } = render(<CityDesignPageView {...createPageProps()} />);
     const page = container.firstElementChild;
