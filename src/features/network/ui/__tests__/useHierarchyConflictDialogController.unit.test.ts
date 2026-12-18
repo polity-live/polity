@@ -136,7 +136,7 @@ describe('useHierarchyConflictDialogController', () => {
     });
     expect(useGroupConflictPreflightMock).toHaveBeenCalledWith(
       result.current.relationshipPreflightInput,
-      { enabled: true }
+      { enabled: true, refreshKey: true }
     );
     expect(result.current.rightsLabel).toBe('informationRight, amendmentRight, informationRight');
     expect(result.current.hasStructuredConflicts).toBe(true);

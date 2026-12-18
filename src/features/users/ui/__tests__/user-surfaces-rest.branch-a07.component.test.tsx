@@ -397,23 +397,24 @@ describe('remaining user surfaces A07', () => {
 
   it('builds pending subscription changes, avatar updates, and refresh callbacks', async () => {
     mocks.activeSubscription = { cancelAtPeriodEnd: true, currentPeriodEnd: 123, id: 's1' };
-    const view = render(<UserEdit userId="u1" />);
+    const view = render(<UserEdit userId="u1" onCancel={vi.fn()} />);
     expect(mocks.profileProps?.pendingChange).toEqual({ target: 'free', effectiveAt: 123 });
     mocks.avatarSuccess?.('avatar');
     await act(() => mocks.stripeOptions?.onSubscriptionChange());
     view.unmount();
     mocks.activeSubscription = { cancelAtPeriodEnd: false, currentPeriodEnd: null };
-    render(<UserEdit userId="u1" activeTab="ai" onTabChange={vi.fn()} />);
+    render(<UserEdit userId="u1" activeTab="ai" onTabChange={vi.fn()} onCancel={vi.fn()} />);
     expect(mocks.profileProps?.pendingChange).toBeNull();
   });
 
   it('renders edit loading and form states with history/cancel guards', () => {
-    const back = vi.spyOn(window.history, 'back').mockImplementation(() => undefined);
+    const onCancel = vi.fn();
     const cancel = vi.fn();
     const base = {
       userId: 'u1',
       activeTab: null,
       onTabChange: null,
+      onCancel,
       user: {},
       isLoading: true,
       formData: {},
@@ -441,7 +442,7 @@ describe('remaining user surfaces A07', () => {
     view.rerender(<UserEditView {...base} isLoading={false} />);
     fireEvent.click(screen.getByText('cancel-edit'));
     fireEvent.click(screen.getByText('cancel-subscription'));
-    expect(back).toHaveBeenCalled();
+    expect(onCancel).toHaveBeenCalledOnce();
     expect(cancel).not.toHaveBeenCalled();
     view.rerender(<UserEditView {...base} isLoading={false} activeSubscription={{ id: 's1' }} />);
     fireEvent.click(screen.getByText('cancel-subscription'));

@@ -117,7 +117,7 @@ afterEach(cleanup);
 
 describe('profile settings flow', () => {
   it('edits profile data through the actual settings form and navigates after persistence', async () => {
-    renderComponentFlow(<UserEdit userId={user.id} activeTab="basic-info" />);
+    renderComponentFlow(<UserEdit userId={user.id} activeTab="basic-info" onCancel={vi.fn()} />);
     const firstName = await screen.findByLabelText(
       'pages.user.settingsForm.basicInfo.firstNameLabel'
     );
@@ -137,7 +137,7 @@ describe('profile settings flow', () => {
   it('surfaces an avatar upload failure without mutating the profile', async () => {
     profile.storageUpload.mockResolvedValue({ error: new Error('storage unavailable') });
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    renderComponentFlow(<UserEdit userId={user.id} activeTab="basic-info" />);
+    renderComponentFlow(<UserEdit userId={user.id} activeTab="basic-info" onCancel={vi.fn()} />);
     fireEvent.click(await screen.findByRole('button', { name: 'upload-avatar' }));
 
     await waitFor(() =>
@@ -149,7 +149,7 @@ describe('profile settings flow', () => {
   });
 
   it('persists visibility with the other profile fields in one save operation', async () => {
-    renderComponentFlow(<UserEdit userId={user.id} activeTab="basic-info" />);
+    renderComponentFlow(<UserEdit userId={user.id} activeTab="basic-info" onCancel={vi.fn()} />);
     fireEvent.change(await screen.findByLabelText('profile-visibility'), {
       target: { value: 'private' },
     });

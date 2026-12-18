@@ -10,9 +10,10 @@ interface UserEditProps {
   userId: string;
   activeTab?: string;
   onTabChange?: (tab: string) => void;
+  onCancel: () => void;
 }
 import { UserEditView } from './UserEditView';
-export function UserEdit({ userId, activeTab, onTabChange }: UserEditProps) {
+export function UserEdit({ userId, activeTab, onTabChange, onCancel }: UserEditProps) {
   const { user, isLoading } = useUserData(userId);
 
   const { formData, isSubmitting, handleSubmit, updateAboutContent, updateField } =
@@ -59,6 +60,7 @@ export function UserEdit({ userId, activeTab, onTabChange }: UserEditProps) {
       userId={userId}
       activeTab={activeTab}
       onTabChange={onTabChange}
+      onCancel={onCancel}
       user={user}
       isLoading={isLoading}
       formData={formData}

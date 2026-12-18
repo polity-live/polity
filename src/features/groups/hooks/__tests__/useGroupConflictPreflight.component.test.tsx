@@ -65,4 +65,20 @@ describe('useGroupConflictPreflight', () => {
     expect(result.current.isLoading).toBe(false);
     expect(result.current.error).toBeNull();
   });
+
+  it('rechecks the same input after live eligibility changes', async () => {
+    groupConflictPreflightFn
+      .mockResolvedValueOnce({ blocking: true, summary: 'Conflict', conflicts: [] })
+      .mockResolvedValueOnce({ blocking: false, summary: 'Checked', conflicts: [] });
+    const input = { kind: 'membership_activation' as const, group_id: 'group-1' };
+    const { result, rerender } = renderHook(
+      ({ canAccept }) => useGroupConflictPreflight(input, { refreshKey: canAccept }),
+      { initialProps: { canAccept: false } }
+    );
+
+    await waitFor(() => expect(result.current.blocking).toBe(true));
+    rerender({ canAccept: true });
+    await waitFor(() => expect(result.current.blocking).toBe(false));
+    expect(groupConflictPreflightFn).toHaveBeenNthCalledWith(2, { data: input });
+  });
 });

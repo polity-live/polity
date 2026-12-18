@@ -8,6 +8,7 @@ import {
   memo,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -520,30 +521,85 @@ export interface CanvasSize {
   height: number;
 }
 
-export function getBoundedCanvasPopoverPlacement(anchor: CanvasAnchor) {
+function boundPopoverAxis(
+  anchorPercent: number,
+  alignment: number,
+  canvas: number,
+  popover: number
+) {
+  const inset = Math.min(16, Math.max(0, (canvas - popover) / 2));
+  const preferred = (anchorPercent * canvas + alignment * popover) / 100;
+  const position = Math.max(inset, Math.min(canvas - popover - inset, preferred));
+  return (position / canvas) * 100;
+}
+
+export function getBoundedCanvasPopoverPlacement(
+  anchor: CanvasAnchor,
+  bounds?: { canvas: CanvasSize; popover: CanvasSize }
+) {
   const leftPercent = Math.min(96, Math.max(4, anchor.leftPercent));
   const topPercent = Math.min(96, Math.max(4, anchor.topPercent));
-  const translateX = leftPercent < 35 ? '0' : leftPercent > 65 ? '-100%' : '-50%';
-  const translateY = topPercent < 35 ? '0' : topPercent > 65 ? '-100%' : '-50%';
+  const alignmentX = leftPercent < 35 ? 0 : leftPercent > 65 ? -100 : -50;
+  const alignmentY = topPercent < 35 ? 0 : topPercent > 65 ? -100 : -50;
+
+  if (bounds?.canvas.width && bounds.canvas.height) {
+    return {
+      leftPercent: boundPopoverAxis(
+        leftPercent,
+        alignmentX,
+        bounds.canvas.width,
+        bounds.popover.width
+      ),
+      topPercent: boundPopoverAxis(
+        topPercent,
+        alignmentY,
+        bounds.canvas.height,
+        bounds.popover.height
+      ),
+      transform: 'none',
+    };
+  }
 
   return {
     leftPercent,
     topPercent,
-    transform: `translate(${translateX}, ${translateY})`,
+    transform: `translate(${alignmentX ? `${alignmentX}%` : '0'}, ${alignmentY ? `${alignmentY}%` : '0'})`,
   };
 }
 
 function CanvasSelectionPopover({
   anchor,
+  canvasSize,
   children,
 }: {
   anchor: CanvasAnchor;
+  canvasSize: CanvasSize | null;
   children: ReactNode;
 }) {
-  const placement = getBoundedCanvasPopoverPlacement(anchor);
+  const ref = useRef<HTMLDivElement>(null);
+  const [popoverSize, setPopoverSize] = useState<CanvasSize | null>(null);
+
+  useLayoutEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+
+    const measure = () =>
+      setPopoverSize({ width: element.offsetWidth, height: element.offsetHeight });
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  const bounds =
+    canvasSize && popoverSize ? { canvas: canvasSize, popover: popoverSize } : undefined;
+  const placement = getBoundedCanvasPopoverPlacement(anchor, bounds);
 
   return (
     <div
+      ref={ref}
       className="bg-background/95 pointer-events-auto absolute z-30 max-h-[calc(100%-2rem)] w-[min(23rem,calc(100%-2rem))] overflow-auto rounded-md border text-sm shadow-xl backdrop-blur"
       style={{
         left: `${placement.leftPercent}%`,
@@ -2215,6 +2271,7 @@ const StreetSceneCameraOverlay = memo(function StreetSceneCameraOverlay({
 
       {!embeddedPreview && selectedChangeRequest ? (
         <CanvasSelectionPopover
+          canvasSize={canvasSize}
           anchor={
             selectedChangeRequestMarker
               ? {

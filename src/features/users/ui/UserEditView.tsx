@@ -5,6 +5,7 @@ export interface UserEditViewProps {
   userId: any;
   activeTab: any;
   onTabChange: any;
+  onCancel: () => void;
   user: any;
   isLoading: any;
   formData: any;
@@ -32,6 +33,7 @@ export function UserEditView({
   userId,
   activeTab,
   onTabChange,
+  onCancel,
   isLoading,
   formData,
   isSubmitting,
@@ -76,7 +78,7 @@ export function UserEditView({
       isPlanActive={isPlanActive}
       hasCustomPlan={hasCustomPlan()}
       onSubmit={handleSubmit}
-      onCancel={() => window.history.back()}
+      onCancel={onCancel}
       onAvatarUpload={uploadAvatar}
       onAboutContentChange={updateAboutContent}
       onFieldChange={updateField}

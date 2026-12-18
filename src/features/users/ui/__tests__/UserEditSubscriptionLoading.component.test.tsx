@@ -38,13 +38,14 @@ beforeEach(() => {
 afterEach(cleanup);
 
 it('loads billing only when opening subscriptions and refreshes when returning', async () => {
-  const view = render(<UserEdit userId="user" />);
+  const editProps = { userId: 'user', onCancel: vi.fn() };
+  const view = render(<UserEdit {...editProps} />);
   for (const activeTab of ['basic-info', 'preferences', 'passwords', 'notifications', 'ai']) {
-    view.rerender(<UserEdit userId="user" activeTab={activeTab} />);
+    view.rerender(<UserEdit {...editProps} activeTab={activeTab} />);
   }
   expect(status).not.toHaveBeenCalled();
 
-  view.rerender(<UserEdit userId="user" activeTab="subscriptions" />);
+  view.rerender(<UserEdit {...editProps} activeTab="subscriptions" />);
   await screen.findByText('subscription-1');
   expect(status).toHaveBeenCalledTimes(1);
   expect(status).toHaveBeenCalledWith({
@@ -52,8 +53,8 @@ it('loads billing only when opening subscriptions and refreshes when returning',
     headers: { Authorization: 'Bearer session-token' },
   });
 
-  view.rerender(<UserEdit userId="user" activeTab="preferences" />);
+  view.rerender(<UserEdit {...editProps} activeTab="preferences" />);
   expect(status).toHaveBeenCalledTimes(1);
-  view.rerender(<UserEdit userId="user" activeTab="subscriptions" />);
+  view.rerender(<UserEdit {...editProps} activeTab="subscriptions" />);
   await waitFor(() => expect(status).toHaveBeenCalledTimes(2));
 });

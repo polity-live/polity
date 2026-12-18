@@ -169,6 +169,7 @@ export function useStudioProcedure({
         chooseWorkspace();
         setSelectedId(extra.workspaceId as string);
       }
+      if (action === 'phase' && extra.phase === 'suggest_internal') setSelectedId(null);
       if (action === 'withdraw') setSelectedId(null);
       if (action === 'restore') chooseWorkspace();
       if (action === 'adopt') location.assign(`/group/${extra.groupId}/studio/${projectId}`);
