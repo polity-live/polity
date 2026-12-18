@@ -69,6 +69,7 @@ export function HashtagInputView({
               {tag}
               <button
                 type="button"
+                aria-label={translateText('common.accessibility.removeNamed', { name: `#${tag}` })}
                 onClick={() => removeHashtag(tag)}
                 className="hover:bg-muted/40 ml-1 rounded-sm"
               >

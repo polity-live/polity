@@ -10,6 +10,7 @@ const mocks = vi.hoisted(() => ({
   userHashtags: null as
     null | { id: string; hashtag_id: string; hashtag?: { id: string; tag: string } }[],
   allHashtags: null as null | { id: string; tag: string }[],
+  commonIsLoading: false,
 }));
 
 vi.mock('@tanstack/react-router', () => ({ useNavigate: () => mocks.navigate }));
@@ -20,6 +21,7 @@ vi.mock('@/zero/common/useCommonState', () => ({
   useCommonState: () => ({
     userHashtags: mocks.userHashtags,
     allHashtags: mocks.allHashtags,
+    isLoading: mocks.commonIsLoading,
   }),
 }));
 vi.mock('@/features/shared/ui/ui/sonner', () => ({
@@ -45,6 +47,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   mocks.userHashtags = null;
   mocks.allHashtags = null;
+  mocks.commonIsLoading = false;
   mocks.updateCompleteProfile.mockResolvedValue({ success: true });
 });
 
@@ -190,6 +193,35 @@ describe('useUserProfileForm branch campaign A07', () => {
     view.rerender({ profile: user('Remote edit', 'Remote surname') });
     expect(view.result.current.formData.firstName).toBe('Draft');
     expect(view.result.current.formData.lastName).toBe('Remote surname');
+  });
+
+  it('keeps new hashtags when stored hashtags arrive and preserves both when saving', async () => {
+    mocks.commonIsLoading = true;
+    const user = { id: 'user-1', first_name: 'Ada' } as never;
+    const view = renderHook(() =>
+      useUserProfileForm({ userId: 'user-1', user, onSuccess: vi.fn() })
+    );
+    act(() => view.result.current.updateField('hashtags', ['new-tag']));
+
+    mocks.userHashtags = [
+      { id: 'j-civic', hashtag_id: 'tag-1', hashtag: { id: 'tag-1', tag: 'civic' } },
+    ];
+    view.rerender();
+    await act(async () => view.result.current.handleSubmit(submitEvent));
+    expect(mocks.updateCompleteProfile).toHaveBeenLastCalledWith(
+      'user-1',
+      expect.objectContaining({ hashtags: ['civic', 'new-tag'] })
+    );
+
+    mocks.commonIsLoading = false;
+    view.rerender();
+    expect(view.result.current.formData.hashtags).toEqual(['civic', 'new-tag']);
+    act(() => view.result.current.updateField('hashtags', ['new-tag']));
+    await act(async () => view.result.current.handleSubmit(submitEvent));
+    expect(mocks.updateCompleteProfile).toHaveBeenLastCalledWith(
+      'user-1',
+      expect.objectContaining({ hashtags: ['new-tag'] })
+    );
   });
 
   it('resets and hydrates profile fields and hashtags when the user id changes', async () => {

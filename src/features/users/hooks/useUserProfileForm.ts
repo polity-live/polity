@@ -205,7 +205,10 @@ export function useUserProfileForm({
   useEffect(() => {
     if (!commonIsLoading && user?.id === userId && hashtagsInitializedRef.current !== userId) {
       hashtagsInitializedRef.current = userId;
-      setFormData(prev => ({ ...prev, hashtags: existingTags }));
+      setFormData(prev => ({
+        ...prev,
+        hashtags: [...new Set([...existingTags, ...prev.hashtags])],
+      }));
     }
   }, [commonIsLoading, existingTags, user, userId]);
 
@@ -271,7 +274,10 @@ export function useUserProfileForm({
         location_geometry: formData.location_geometry,
         location_bounds: formData.location_bounds,
         visibility: formData.visibility,
-        hashtags: formData.hashtags,
+        hashtags:
+          hashtagsInitializedRef.current === userId
+            ? formData.hashtags
+            : [...new Set([...existingTags, ...formData.hashtags])],
         existingJunctions: userHashtags ?? [],
         allHashtags: allHashtags ?? [],
       });

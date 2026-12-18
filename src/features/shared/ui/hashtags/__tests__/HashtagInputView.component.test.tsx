@@ -24,7 +24,8 @@ vi.mock('@/features/shared/logic/hashtagHelpers', () => ({
   getHashtagGradient: (tag: string) => `gradient-${tag}`,
 }));
 vi.mock('@/features/shared/hooks/use-translation', () => ({
-  translate: (key: string) => key,
+  translate: (key: string, values?: { name: string }) =>
+    key === 'common.accessibility.removeNamed' ? `Remove ${values?.name}` : key,
 }));
 
 import { HashtagInputView, type HashtagInputViewProps } from '../HashtagInputView';
@@ -90,7 +91,7 @@ describe('HashtagInputView', () => {
     const { container } = render(<HashtagInputView {...viewProps} />);
     expect(screen.getByLabelText('Hashtags').className).toBe('pl-9');
     expect(container.querySelector('.gradient-alpha')).toBeTruthy();
-    fireEvent.click(container.querySelector('button[type="button"]')!);
+    fireEvent.click(screen.getByRole('button', { name: 'Remove #alpha' }));
     expect(viewProps.removeHashtag).toHaveBeenCalledWith('alpha');
     expect(container.querySelector('p')?.textContent).toContain('1/3');
     expect(screen.queryByRole('button', { name: 'alpha' })).toBeNull();
