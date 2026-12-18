@@ -240,6 +240,7 @@ export const plateJsTranslations = {
   media: {
     youtube: 'YouTube',
     embed: 'Einbettung',
+    openImagePreview: 'Bildvorschau öffnen',
     toolbar: {
       embedLinkPlaceholder: 'Link zum Einbetten einfügen...',
       editLink: 'Link bearbeiten',

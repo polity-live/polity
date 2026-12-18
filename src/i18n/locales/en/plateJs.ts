@@ -223,6 +223,7 @@ export const plateJsTranslations = {
   media: {
     youtube: 'youtube',
     embed: 'embed',
+    openImagePreview: 'Open image preview',
     caption: {
       placeholder: 'Write a caption...',
     },
