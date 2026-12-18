@@ -4447,17 +4447,11 @@
     "src/features/shared/ui/ui-platejs/link-toolbar.tsx#input-d5ead9e7e8": {
       "actionId": "shared.link-toolbar.select.input"
     },
-    "src/features/shared/ui/ui-platejs/link-toolbar.tsx#Link-76e5bf3025": {
-      "actionId": "shared.link-toolbar.navigate.link"
-    },
     "src/features/shared/ui/ui-platejs/link-toolbar.tsx#LinkOpenButton-50ca815e21": {
       "actionId": "shared.link-toolbar.activate.link-open-button"
     },
     "src/features/shared/ui/ui-platejs/link-toolbar.tsx#button-58ded0c304": {
       "actionId": "shared.link-toolbar.activate.plate-js-toolbar-edit-link"
-    },
-    "src/features/shared/ui/ui-platejs/LinkToolbarButtonView.tsx#Link-76cc52b63f": {
-      "actionId": "shared.link-toolbar-button-view.navigate.link"
     },
     "src/features/shared/ui/ui-platejs/LinkToolbarButtonView.tsx#ToolbarButton-ebc54feb6e": {
       "actionId": "shared.link-toolbar-button-view.activate.toolbar-button"
@@ -4566,9 +4560,6 @@
     },
     "src/features/shared/ui/ui-platejs/MediaToolbarView.tsx#EditButton-7d20497acb": {
       "actionId": "shared.media-toolbar-view.activate.floating-media-primitive-edit-button"
-    },
-    "src/features/shared/ui/ui-platejs/MediaToolbarView.tsx#Link-76e5bf3025": {
-      "actionId": "shared.media-toolbar-view.navigate.link"
     },
     "src/features/shared/ui/ui-platejs/mention-node.tsx#InlineComboboxItem-64051d92df": {
       "actionId": "shared.mention-node.activate.on-select-item"
