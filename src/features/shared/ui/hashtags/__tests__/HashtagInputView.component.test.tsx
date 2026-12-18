@@ -73,6 +73,8 @@ describe('HashtagInputView', () => {
     expect(viewProps.setSelectedIndex).toHaveBeenCalledWith(0);
     fireEvent.focus(input);
     expect(viewProps.setShowSuggestions).toHaveBeenLastCalledWith(true);
+    fireEvent.click(input);
+    expect(viewProps.setShowSuggestions).toHaveBeenCalledTimes(3);
     fireEvent.keyDown(input, { key: 'Enter' });
     expect(viewProps.handleKeyDown).toHaveBeenCalled();
 
@@ -114,6 +116,20 @@ describe('HashtagInputView', () => {
     const down = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
     alpha.dispatchEvent(down);
     expect(down.defaultPrevented).toBe(true);
+    expect(viewProps.addHashtag).not.toHaveBeenCalled();
+    fireEvent.click(alpha, { detail: 1 });
     expect(viewProps.addHashtag).toHaveBeenCalledWith('alpha');
+  });
+
+  it('activates a focused suggestion through its native button and returns focus to the input', () => {
+    const viewProps = props({ showSuggestions: true, filteredSuggestions: ['alpha'] });
+    render(<HashtagInputView {...viewProps} />);
+
+    const option = screen.getByRole('button', { name: 'alpha' });
+    option.focus();
+    fireEvent.click(option, { detail: 0 });
+
+    expect(viewProps.addHashtag).toHaveBeenCalledWith('alpha');
+    expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'Hashtags' }));
   });
 });

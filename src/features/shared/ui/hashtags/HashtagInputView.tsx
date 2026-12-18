@@ -1,5 +1,7 @@
 'use client';
 
+import { useRef } from 'react';
+
 import { Label } from '@/features/shared/ui/ui/label.tsx';
 import { Input } from '@/features/shared/ui/ui/input.tsx';
 import { Button } from '@/features/shared/ui/ui/button.tsx';
@@ -52,6 +54,8 @@ export function HashtagInputView({
   removeHashtag,
   handleKeyDown,
 }: HashtagInputViewProps) {
+  const inputRef = useRef<HTMLInputElement>(null);
+
   return (
     <div className="space-y-2" ref={containerRef}>
       {showLabel && <Label htmlFor={resolvedInputId}>{label}</Label>}
@@ -83,6 +87,7 @@ export function HashtagInputView({
         <div className="relative flex-1">
           <Hash className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
           <Input
+            ref={inputRef}
             id={resolvedInputId}
             aria-label={showLabel ? undefined : label}
             placeholder={placeholder}
@@ -94,6 +99,7 @@ export function HashtagInputView({
             }}
             onKeyDown={handleKeyDown}
             onFocus={() => setShowSuggestions(true)}
+            onClick={() => setShowSuggestions(true)}
             className={inputClassName ? `pl-9 ${inputClassName}` : 'pl-9'}
           />
           {showSuggestions && filteredSuggestions.length > 0 && (
@@ -107,8 +113,9 @@ export function HashtagInputView({
                       ? 'bg-accent text-accent-foreground'
                       : 'hover:bg-accent/50'
                   }`}
-                  onMouseDown={e => {
-                    e.preventDefault();
+                  onMouseDown={event => event.preventDefault()}
+                  onClick={() => {
+                    inputRef.current?.focus();
                     addHashtag(suggestion);
                   }}
                   onMouseEnter={() => setSelectedIndex(idx)}

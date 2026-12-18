@@ -718,6 +718,26 @@
         "project": "unit",
         "caseId": "accounts shared interaction actions across idle success keyboard and focus",
         "scenarios": ["idle", "success", "keyboard", "focus"]
+      },
+      {
+        "file": "src/features/shared/ui/hashtags/__tests__/HashtagInputView.component.test.tsx",
+        "project": "component",
+        "caseId": "activates a focused suggestion through its native button and returns focus to the input",
+        "scenarios": ["success", "keyboard", "focus"]
+      }
+    ],
+    "src/features/shared/ui/hashtags/HashtagInputView.tsx#shared.hashtag-input-view.activate.reopen-suggestions": [
+      {
+        "file": "src/features/shared/ui/__tests__/SharedActionAccountability.unit.test.ts",
+        "project": "unit",
+        "caseId": "accounts shared interaction actions across idle success keyboard and focus",
+        "scenarios": ["idle", "success", "keyboard", "focus"]
+      },
+      {
+        "file": "src/features/shared/ui/hashtags/__tests__/HashtagInputView.component.test.tsx",
+        "project": "component",
+        "caseId": "renders a labelled empty input and forwards input interactions",
+        "scenarios": ["success", "focus"]
       }
     ],
     "src/features/shared/ui/hashtags/HashtagInputView.tsx#shared.hashtag-input-view.activate.add-hashtag": [
@@ -3832,7 +3852,10 @@
     "src/features/shared/ui/hashtags/HashtagDisplay.tsx#SmartLink-7247acf3af": {
       "actionId": "shared.hashtag-display.navigate.smart-link"
     },
-    "src/features/shared/ui/hashtags/HashtagInputView.tsx#button-ded06b2ac0": {
+    "src/features/shared/ui/hashtags/HashtagInputView.tsx#Input-c72bd32097": {
+      "actionId": "shared.hashtag-input-view.activate.reopen-suggestions"
+    },
+    "src/features/shared/ui/hashtags/HashtagInputView.tsx#button-4fd053a5fd": {
       "actionId": "shared.hashtag-input-view.activate.button"
     },
     "src/features/shared/ui/hashtags/HashtagInputView.tsx#Button-3e4e6bdfe9": {
