@@ -134429,6 +134429,16 @@
       "suggestedTestRefs": []
     },
     {
+      "path": "supabase/migrations/20261218003200_statement_survey_vote_counts.sql",
+      "domain": "database",
+      "owner": "polity/database",
+      "kind": "declarative",
+      "verification": "database-contract",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
       "path": "supabase/schemas/00_extensions.sql",
       "domain": "database",
       "owner": "polity/database",

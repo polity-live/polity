@@ -489,7 +489,7 @@ describe('statement shared mutators A10 branch contracts', () => {
   });
 
   it('creates survey votes with client parity and server option/view validation', async () => {
-    const client = createTx('client');
+    const client = createTx('client', [{ id: 'option', vote_count: 2 }]);
     await statementSharedMutators.createSurveyVote.fn({
       tx: client as never,
       ctx,
@@ -498,6 +498,10 @@ describe('statement shared mutators A10 branch contracts', () => {
     expect(client.mutate.statement_survey_vote.insert).toHaveBeenCalledWith(
       expect.objectContaining({ user_id: 'viewer', created_at: 1_000 })
     );
+    expect(client.mutate.statement_survey_option.update).toHaveBeenCalledWith({
+      id: 'option',
+      vote_count: 3,
+    });
 
     const server = createTx('server', [
       { id: 'option', survey_id: 'survey' },
@@ -511,6 +515,7 @@ describe('statement shared mutators A10 branch contracts', () => {
       args: { id: 'server-vote', option_id: 'option' },
     });
     expect(server.mutate.statement_survey_vote.insert).toHaveBeenCalled();
+    expect(server.mutate.statement_survey_option.update).not.toHaveBeenCalled();
 
     await expect(
       statementSharedMutators.createSurveyVote.fn({
@@ -522,11 +527,18 @@ describe('statement shared mutators A10 branch contracts', () => {
   });
 
   it('deletes survey votes and creates, updates, and deletes support votes on client and server', async () => {
-    const surveyClient = createTx('client');
+    const surveyClient = createTx('client', [
+      { id: 'vote', option_id: 'option', user_id: 'viewer' },
+      { id: 'option', vote_count: 3 },
+    ]);
     await statementSharedMutators.deleteSurveyVote.fn({
       tx: surveyClient as never,
       ctx,
       args: { id: 'client-vote' },
+    });
+    expect(surveyClient.mutate.statement_survey_option.update).toHaveBeenCalledWith({
+      id: 'option',
+      vote_count: 2,
     });
     const surveyServer = createTx('server', [{ id: 'vote', user_id: 'viewer' }]);
     await statementSharedMutators.deleteSurveyVote.fn({

@@ -48,7 +48,7 @@ export function StatementSurvey({
           ? t('features.statements.survey.expired')
           : `${t('features.statements.survey.endsIn')} ${timeRemaining}`
       }
-      totalVotesLabel={`${totalVotes} ${t('features.statements.survey.votes')}`}
+      totalVotesLabel={t('features.statements.survey.votes', { count: totalVotes })}
       userVote={userVote}
     />
   );
