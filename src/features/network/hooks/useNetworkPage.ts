@@ -159,6 +159,7 @@ export function useNetworkPage(groupId: string) {
   const { group } = useGroupData(groupId);
   const { approveGroupConnectionRequest, rejectGroupConnectionRequest, deleteGroupConnection } =
     useGroupConnectionActions();
+  const workflowEditor = useWorkflowEditor(groupId);
 
   const {
     networkData,
@@ -171,7 +172,7 @@ export function useNetworkPage(groupId: string) {
     allRelationships,
     groupConnections,
     isLoading,
-  } = useGroupNetwork(groupId);
+  } = useGroupNetwork(groupId, { includeAllConnections: workflowEditor.isEditorOpen });
 
   const { canActivateLink } = useHierarchyLinkConflicts(groupId, allRelationships);
 
@@ -367,7 +368,6 @@ export function useNetworkPage(groupId: string) {
   );
 
   // Workflow editor
-  const workflowEditor = useWorkflowEditor(groupId);
   const workflowActions = useWorkflowActions();
 
   const handleSaveWorkflow = useCallback(

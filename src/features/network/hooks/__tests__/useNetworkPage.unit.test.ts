@@ -179,6 +179,22 @@ beforeEach(() => {
 });
 
 describe('useNetworkPage request actions', () => {
+  it('loads connections between other groups while editing a workflow path', () => {
+    const editor = useWorkflowEditorMock();
+    useWorkflowEditorMock.mockReturnValue({ ...editor, isEditorOpen: true });
+    const { rerender } = renderHook(() => useNetworkPage('group-1'));
+
+    expect(useGroupNetworkMock).toHaveBeenLastCalledWith('group-1', {
+      includeAllConnections: true,
+    });
+    useWorkflowEditorMock.mockReturnValue(editor);
+    rerender();
+
+    expect(useGroupNetworkMock).toHaveBeenLastCalledWith('group-1', {
+      includeAllConnections: false,
+    });
+  });
+
   it('includes the current page group in availableGroups when the global group list omits it', () => {
     useGroupDataMock.mockReturnValue({
       group: {

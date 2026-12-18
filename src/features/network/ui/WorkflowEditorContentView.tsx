@@ -404,6 +404,7 @@ export function WorkflowEditorContentView({
                                 }
                                 onGroupClick={groupId => handleGraphGroupClick(groupId)}
                                 showGroupDialogOnClick={false}
+                                showMiniMap={false}
                                 showWorkflowView={false}
                                 highlightGroupIds={pendingHighlightGroupIds}
                                 highlightEdgePairs={

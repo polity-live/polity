@@ -287,6 +287,7 @@ describe('workflow editor stable actions', () => {
     fireEvent.change(document.querySelector('textarea')!, { target: { value: 'Changed' } });
     expect(populated.setDraftName).toHaveBeenCalledWith('Renamed');
     expect(populated.setDraftDescription).toHaveBeenCalledWith('Changed');
+    expect(state.groupFlowProps.at(-1)).toMatchObject({ showMiniMap: false });
     state.groupFlowProps.at(-1).onGroupClick('group-2');
     expect(populated.handleGraphGroupClick).toHaveBeenCalledWith('group-2');
     for (const typeahead of state.typeaheadProps) {

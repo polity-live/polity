@@ -2,14 +2,14 @@
 
 import {
   useGroupNetworkFlowController,
-  type GroupNetworkFlowProps,
+  type GroupNetworkFlowProps as GroupNetworkFlowControllerProps,
 } from '../hooks/useGroupNetworkFlowController';
 import { GroupNetworkFlowContentView } from './GroupNetworkFlowContentView';
 
-export type { GroupNetworkFlowProps };
+export type GroupNetworkFlowProps = GroupNetworkFlowControllerProps & { showMiniMap?: boolean };
 
-export function GroupNetworkFlow(props: GroupNetworkFlowProps) {
+export function GroupNetworkFlow({ showMiniMap, ...props }: GroupNetworkFlowProps) {
   const viewModel = useGroupNetworkFlowController(props);
 
-  return <GroupNetworkFlowContentView {...viewModel} />;
+  return <GroupNetworkFlowContentView {...viewModel} showMiniMap={showMiniMap} />;
 }
