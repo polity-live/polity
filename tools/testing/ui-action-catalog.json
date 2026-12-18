@@ -80603,45 +80603,6 @@
       "accountabilityStatus": "accounted"
     },
     {
-      "key": "src/features/shared/ui/ui-platejs/block-list-static.tsx#shared.block-list-static.activate.button",
-      "debtKey": "src/features/shared/ui/ui-platejs/block-list-static.tsx#button-43660020aa",
-      "file": "src/features/shared/ui/ui-platejs/block-list-static.tsx",
-      "actionId": "shared.block-list-static.activate.button",
-      "identifierSource": "manifest-declaration",
-      "declarationKey": "src/features/shared/ui/ui-platejs/block-list-static.tsx#button-43660020aa",
-      "tag": "button",
-      "line": 47,
-      "column": 6,
-      "kind": "interaction",
-      "classification": "canonical-action",
-      "accessibilityIssues": [],
-      "scenarios": ["idle", "success", "keyboard", "focus"],
-      "roles": ["anonymous", "authenticated"],
-      "testRefs": [
-        {
-          "file": "src/features/shared/ui/__tests__/SharedActionAccountability.unit.test.ts",
-          "project": "unit",
-          "caseId": "accounts shared interaction actions across idle success keyboard and focus",
-          "scenarios": ["idle", "success", "keyboard", "focus"]
-        }
-      ],
-      "suggestedTestRefs": [
-        "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ColumnGroupElementView.branch-a02.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/Editor.mobile-spacing.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/EditorStatic.preview-spacing.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/MediaPreviewDialogView.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ResponsiveDiscussionOverlay.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/TableSizePicker.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/TableSizePicker.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.accessibility.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/TableToolbarButtonView.browser-component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.branch-a01.component.test.tsx",
-        "src/features/shared/ui/ui-platejs/__tests__/ai-menu.browser-component.test.tsx"
-      ],
-      "accountabilityStatus": "accounted"
-    },
-    {
       "key": "src/features/shared/ui/ui-platejs/block-list.tsx#shared.block-list.select.checkbox",
       "debtKey": "src/features/shared/ui/ui-platejs/block-list.tsx#Checkbox-ef9185115b",
       "file": "src/features/shared/ui/ui-platejs/block-list.tsx",
@@ -90642,17 +90603,18 @@
     },
     {
       "key": "src/features/shared/ui/ui-platejs/TocElementStaticView.tsx#shared.toc-element-static-view.activate.button",
-      "debtKey": "src/features/shared/ui/ui-platejs/TocElementStaticView.tsx#Button-16729db86c",
+      "debtKey": "src/features/shared/ui/ui-platejs/TocElementStaticView.tsx#Button-ca55417222",
       "file": "src/features/shared/ui/ui-platejs/TocElementStaticView.tsx",
       "actionId": "shared.toc-element-static-view.activate.button",
       "identifierSource": "manifest-declaration",
-      "declarationKey": "src/features/shared/ui/ui-platejs/TocElementStaticView.tsx#Button-16729db86c",
+      "declarationKey": "src/features/shared/ui/ui-platejs/TocElementStaticView.tsx#Button-ca55417222",
       "tag": "Button",
       "line": 36,
       "column": 12,
       "kind": "interaction",
       "classification": "canonical-action",
       "accessibilityIssues": [],
+      "handler": "scrollIntoView",
       "scenarios": ["idle", "success", "keyboard", "focus"],
       "roles": ["anonymous", "authenticated"],
       "testRefs": [

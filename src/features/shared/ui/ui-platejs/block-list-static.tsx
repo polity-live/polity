@@ -5,6 +5,7 @@ import type { SlateRenderElementProps } from 'platejs/static';
 import { isOrderedList } from '@platejs/list';
 import { CheckIcon } from 'lucide-react';
 
+import { translate as translateText } from '@/features/shared/hooks/use-translation';
 import { cn } from '@/features/shared/utils/utils.ts';
 
 const config: Record<
@@ -44,18 +45,21 @@ function TodoMarkerStatic(props: SlateRenderElementProps) {
 
   return (
     <div contentEditable={false}>
-      <button
+      <span
         className={cn(
-          'peer border-primary bg-background ring-offset-background focus-visible:ring-ring data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground pointer-events-none absolute top-1 -left-6 size-4 shrink-0 rounded-sm border focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none',
+          'border-primary bg-background data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground pointer-events-none absolute top-1 -left-6 size-4 shrink-0 rounded-sm border',
           props.className
         )}
+        role="checkbox"
+        aria-label={translateText('common.entities.todo')}
+        aria-checked={checked}
+        aria-readonly="true"
         data-state={checked ? 'checked' : 'unchecked'}
-        type="button"
       >
-        <div className={cn('flex items-center justify-center text-current')}>
-          {checked && <CheckIcon className="size-4" />}
-        </div>
-      </button>
+        <span className="flex items-center justify-center text-current">
+          {checked && <CheckIcon aria-hidden="true" className="size-4" />}
+        </span>
+      </span>
     </div>
   );
 }

@@ -29,7 +29,7 @@ export function RichTextPreview({ content, emptyText, className }: RichTextPrevi
   }
 
   return (
-    <div className={cn('w-full text-sm', className)} aria-label={plainText}>
+    <div className={cn('w-full text-sm', className)} aria-label={plainText || undefined}>
       {typeof content === 'string' && !content.trimStart().startsWith('[') ? (
         <div className={editorVariants({ variant: 'none' })}>
           {value.map((block, index) => (

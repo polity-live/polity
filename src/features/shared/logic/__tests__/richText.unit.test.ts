@@ -59,4 +59,16 @@ describe('rich text normalization', () => {
       { type: 'p', children: [{ text: 'Saved' }] },
     ]);
   });
+
+  it('recognizes saved media without requiring text and skips unfilled placeholders', () => {
+    const attachment = { type: 'file', url: '/attachment.txt', children: [{ text: '' }] };
+    const emptyFile = { ...attachment, url: '   ' };
+    const placeholder = { type: 'placeholder', mediaType: 'file', children: [{ text: '' }] };
+
+    expect(hasRichTextContent([attachment])).toBe(true);
+    expect(hasRichTextContent(JSON.stringify([attachment]))).toBe(true);
+    expect(hasRichTextContent([{ type: 'column', children: [attachment] }])).toBe(true);
+    expect(hasRichTextContent([emptyFile, placeholder])).toBe(false);
+    expect(richTextToPlainText([attachment])).toBe('');
+  });
 });

@@ -32,13 +32,21 @@ export function TocElementStaticView({
     <SlateElement {...props} className="mb-1 p-0">
       <div>
         {headingList.length > 0 ? (
-          headingList.map((item: any) => (
+          headingList.map(item => (
             <Button
-              key={item.title}
+              key={item.id ?? item.path.join('.')}
+              type="button"
               variant="ghost"
               className={headingItemVariants({
                 depth: item.depth as 1 | 2 | 3,
               })}
+              onClick={event => {
+                const editor = event.currentTarget.closest('[data-slate-editor="true"]');
+                const target = Array.from(editor?.querySelectorAll('[data-block-id]') ?? []).find(
+                  heading => heading.getAttribute('data-block-id') === item.id
+                );
+                target?.scrollIntoView({ block: 'center' });
+              }}
             >
               {item.title}
             </Button>
