@@ -1,4 +1,5 @@
 import { whereAnyOf } from '../shared/query-conditions';
+import { withTodoLinks } from '../shared/todo-links';
 import { defineQuery, type QueryRowType } from '@rocicorp/zero';
 import { z } from 'zod';
 import {
@@ -949,7 +950,7 @@ export const groupQueries = {
       archive: z.enum(['active', 'archived']).default('active'),
     }),
     ({ args: { groupId, archive }, ctx: { userID } }) =>
-      applyTodoQueryAccess(zql.todo, userID)
+      withTodoLinks(applyTodoQueryAccess(zql.todo, userID), userID)
         .where(({ cmp }) =>
           archive === 'archived' ? cmp('archived_at', '>', 0) : cmp('archived_at', 'IS', null)
         )

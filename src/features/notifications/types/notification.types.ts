@@ -41,6 +41,7 @@ export type NotificationType =
   | 'group_role_vacated' // 1.20: Role vacated
   | 'group_election_created' // 1.21: Election created
   | 'group_election_results' // 1.22: Election results
+  | 'group_candidate_added'
   | 'group_invitation_accepted' // 1.23: Invitation accepted
   | 'group_invitation_declined' // 1.24: Invitation declined
   | 'group_request_withdrawn' // 1.25: Request withdrawn
@@ -59,6 +60,19 @@ export type NotificationType =
   | 'event_agenda_item_created' // 2.9: Agenda item created
   | 'event_agenda_item_deleted' // 2.9: Agenda item deleted
   | 'event_agenda_item_transferred' // 2.9b: Agenda item transferred
+  | 'event_todo_created'
+  | 'todo_unassigned'
+  | 'event_agenda_item_updated'
+  | 'event_agenda_item_assigned'
+  | 'event_agenda_item_unassigned'
+  | 'event_protocol_published'
+  | 'event_accreditation_decision'
+  | 'group_todo_created'
+  | 'amendment_todo_created'
+  | 'group_event_cohost_invite'
+  | 'group_event_cohost_response'
+  | 'group_workflow_approval'
+  | 'conversation_invite'
   | 'event_change_request_created' // 2.9c: Change request created for event-linked amendment
   | 'event_schedule_changed' // 2.10: Schedule changed
   | 'event_candidate_added' // 2.11: Election candidate added
@@ -157,6 +171,7 @@ export type NotificationType =
   // Additional Notifications (8.x)
   | 'document_collaborator_invited' // 8.0: Document collaborator invited
   | 'studio_collaboration_invite' // Personal Studio project invitation
+  | 'studio_collaboration_changed'
   | 'role_assigned' // 8.1: Role assigned
   | 'role_removed' // 8.1: Role removed
   | 'election_results_published' // 8.2: Election results

@@ -5,6 +5,7 @@ export const networkTranslations = {
     manageNetwork: 'Manage Network',
   },
   workflows: {
+    showAllWorkflows: 'Show all workflows',
     acceptedPending: 'Accepted, waiting for others',
     acceptedPendingDescription:
       'Workflow requests this group accepted that still need confirmations from other groups.',

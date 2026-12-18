@@ -7,6 +7,11 @@ import {
 } from '@/features/project-chat/hooks/editor-bridge';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+const useEventPermissions = vi.hoisted(() => vi.fn());
+vi.mock('@/zero/rbac/usePermissions', () => ({
+  usePermissions: (scope: unknown) => useEventPermissions(scope) ?? { canVote: () => false },
+}));
+
 const hookMocks = vi.hoisted(() => ({
   zeroMutate: vi.fn((mutation: unknown) => mutation),
   updateDocumentContent: vi.fn((args: unknown) => ({
@@ -127,9 +132,13 @@ vi.mock('@/features/app-tutorial/events', () => ({
 import { useEditor } from '../useEditor';
 
 beforeEach(() => {
+  useEventPermissions.mockReset();
   hookMocks.waitForClientApply.mockReset().mockResolvedValue(undefined);
   hookMocks.amendmentDocsCollabs = {
     ...hookMocks.amendmentDocsCollabs,
+    current_process_run: null,
+    created_by_id: 'user-1',
+    event_id: null,
     change_requests: [],
     document: {
       id: 'document-1',
@@ -159,6 +168,57 @@ describe('useEditor', () => {
       useEditor({ entityType: 'amendment', entityId: 'amendment-1', userId: 'user-1' })
     );
   }
+
+  it('lets an event voter work on the selected path without using ordinary document writes', async () => {
+    const makeBranch = (id: string, eventId: string) => ({
+      id,
+      status: 'scheduled',
+      editing_mode: 'suggest_event',
+      discussions: [],
+      change_requests: [],
+      document: {
+        ...hookMocks.amendmentDocsCollabs.document,
+        id: `document-${id}`,
+        content_revision: 3,
+      },
+      step_runs: [{ event_id: eventId, status: 'scheduled' }],
+    });
+    const first = makeBranch('first', 'event-1');
+    const second = makeBranch('second', 'event-2');
+    hookMocks.amendmentDocsCollabs = {
+      ...hookMocks.amendmentDocsCollabs,
+      created_by_id: 'another-author',
+      event_id: 'final-event',
+      current_process_run: { id: 'run', active_branch_id: first.id, branches: [first, second] },
+    };
+    useEventPermissions.mockImplementation(({ eventId }) => ({
+      isLoading: false,
+      canVote: () => eventId === 'event-1',
+    }));
+    const { result, rerender } = renderHook(
+      ({ processBranchId }) =>
+        useEditor({
+          entityType: 'amendment',
+          entityId: 'amendment-1',
+          userId: 'user-1',
+          processBranchId,
+        }),
+      { initialProps: { processBranchId: first.id } }
+    );
+    await waitFor(() => expect(result.current.canSuggestInEvent).toBe(true));
+    expect(result.current.isOwnerOrCollaborator).toBe(false);
+    expect(result.current.getContentRevision()).toBe(3);
+
+    const pending = edited('Event draft');
+    act(() => result.current.setContent(pending));
+    expect(result.current.getLatestContent()).toEqual(pending);
+    expect(hookMocks.updateDocumentContent).not.toHaveBeenCalled();
+    expect(hookMocks.updateProcessBranch).not.toHaveBeenCalled();
+
+    rerender({ processBranchId: second.id });
+    await waitFor(() => expect(result.current.canSuggestInEvent).toBe(false));
+    expect(result.current.entity?.metadata?.processBranchId).toBe(second.id);
+  });
 
   it('publishes the persisted revision and the latest text selection before an amendment AI request', async () => {
     hookMocks.amendmentDocsCollabs.document.content_revision = 7;
@@ -532,7 +592,7 @@ describe('useEditor', () => {
       ...hookMocks.amendmentDocsCollabs,
       document: {
         ...hookMocks.amendmentDocsCollabs.document,
-        editing_mode: 'suggest_event',
+        editing_mode: 'suggest_internal',
       },
     };
     const { result, rerender } = renderHook(() =>

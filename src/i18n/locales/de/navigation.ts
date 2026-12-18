@@ -38,6 +38,7 @@ export const navigationTranslations = {
     event: {
       overview: 'Übersicht',
       agenda: 'Tagesordnung',
+      protocol: 'Protokoll',
       stream: 'Stream',
       participants: 'Teilnehmer',
       roles: 'Rollen',

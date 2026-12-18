@@ -13,6 +13,7 @@ import { shouldDispatchNotification } from '@/features/notifications/logic/notif
 import type { NotificationSettings } from '@/features/notifications/types/notification-settings.types';
 import type { NotificationType } from '@/features/notifications/types/notification.types';
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
+import { ENTITY_ACTIVITY_CATEGORY } from '@/zero/notifications/notificationTypes';
 
 // ── Dispatch pattern ─────────────────────────────────────────────────────────
 // Unit tests can inject a capture dispatch. Production calls run on the server
@@ -83,6 +84,7 @@ export type EntityType = 'group' | 'event' | 'amendment' | 'blog' | 'user';
 
 export interface NotificationConfig {
   id?: string;
+  entityActivity?: boolean;
   // Sender information
   senderId: string; // The user performing the action
 
@@ -144,7 +146,7 @@ function mapConfigToInput(
     recipient_event_id: null,
     recipient_amendment_id: null,
     recipient_blog_id: null,
-    category: null,
+    category: config.recipientEntityId && config.entityActivity ? ENTITY_ACTIVITY_CATEGORY : null,
   };
 
   // Map onBehalfOf entity to specific FK columns
@@ -1434,10 +1436,14 @@ async function upsertServerRelationshipNotification(
   config: NotificationConfig,
   options?: { dedupeWindowMs?: number }
 ) {
+  if (_clientDispatch) return createNotification(config);
   if (config.recipientUserId) {
     const settings = await getRecipientNotificationSettings(config.recipientUserId);
     if (!shouldDispatchNotification(config.type, settings)) {
       return null;
+    }
+    if (settings?.deliverySettings?.inAppNotifications === false) {
+      return deliverServerNotification(config, crypto.randomUUID());
     }
   }
 
@@ -1447,7 +1453,7 @@ async function upsertServerRelationshipNotification(
       : null;
 
   if (!recent) {
-    return insertServerNotification(config, crypto.randomUUID());
+    return deliverServerNotification(config, crypto.randomUUID());
   }
 
   const personalizedConfig = await personalizeNotificationConfig(config);
@@ -1500,6 +1506,7 @@ async function notifyRelationshipGroupAudience(
   options?: { dedupeWindowMs?: number }
 ) {
   await upsertServerRelationshipNotification(config, options);
+  if (_clientDispatch) return;
 
   const recipientUserIds = await loadGroupRelationshipManagerRecipientIds(
     config.recipientEntityId,
@@ -1662,7 +1669,9 @@ async function notifyEventParticipantAudience(
   config: NotificationConfig & {
     recipientEntityType: 'event';
     recipientEntityId: string;
-  }
+  },
+  excludeUserIds: readonly string[] = [],
+  explicitRecipientUserIds?: readonly string[]
 ) {
   const eventNotificationId = await createNotification(config);
 
@@ -1670,19 +1679,24 @@ async function notifyEventParticipantAudience(
     return eventNotificationId;
   }
 
-  const recipientUserIds = await loadEventParticipantRecipientIds(config.recipientEntityId);
+  const recipientUserIds =
+    explicitRecipientUserIds ?? (await loadEventParticipantRecipientIds(config.recipientEntityId));
 
   await Promise.all(
-    recipientUserIds.map(recipientUserId =>
-      createNotification({
-        ...config,
-        recipientUserId,
-        recipientEntityType: undefined,
-        recipientEntityId: undefined,
-        onBehalfOfEntityType: config.onBehalfOfEntityType ?? 'event',
-        onBehalfOfEntityId: config.onBehalfOfEntityId ?? config.recipientEntityId,
-      })
-    )
+    recipientUserIds
+      .filter(
+        id => (!config.entityActivity || id !== config.senderId) && !excludeUserIds.includes(id)
+      )
+      .map(recipientUserId =>
+        createNotification({
+          ...config,
+          recipientUserId,
+          recipientEntityType: undefined,
+          recipientEntityId: undefined,
+          onBehalfOfEntityType: config.onBehalfOfEntityType ?? 'event',
+          onBehalfOfEntityId: config.onBehalfOfEntityId ?? config.recipientEntityId,
+        })
+      )
   );
 
   return eventNotificationId;
@@ -2537,6 +2551,7 @@ export async function notifyGroupEventAssigned(params: {
 }) {
   return notifyGroupMemberAudience({
     senderId: params.senderId,
+    entityActivity: true,
     recipientEntityType: 'group',
     recipientEntityId: params.groupId,
     type: 'group_event_assigned',
@@ -3511,10 +3526,13 @@ export async function notifyRelationshipRejected(params: {
   targetGroupId: string;
   targetGroupName: string;
 }) {
-  return createNotification({
+  return notifyRelationshipGroupAudience({
     senderId: params.senderId,
     recipientEntityType: 'group',
     recipientEntityId: params.sourceGroupId,
+    entityActivity: true,
+    onBehalfOfEntityType: 'group',
+    onBehalfOfEntityId: params.sourceGroupId,
     type: 'group_connection_rejected',
     title: translateText('generated.inline.0296_relationship_rejected_d79d00f5'),
     message: translateText(
@@ -3539,6 +3557,7 @@ export async function notifyTodoAssigned(params: {
   recipientUserId: string;
   groupId: string;
   groupName: string;
+  todoId?: string;
   todoTitle: string;
 }) {
   return createNotification({
@@ -3552,7 +3571,7 @@ export async function notifyTodoAssigned(params: {
       'generated.inline.0299_you_have_been_assigned_todotitle_in_groupname_11bf8f9d',
       { todoTitle: params.todoTitle, groupName: params.groupName }
     ),
-    actionUrl: `/group/${params.groupId}/todos`,
+    actionUrl: params.todoId ? `/todos/${params.todoId}` : `/group/${params.groupId}/todos`,
     relatedEntityType: 'group',
     relatedGroupId: params.groupId,
   });
@@ -3566,6 +3585,7 @@ export async function notifyTodoUpdated(params: {
   recipientUserId: string;
   groupId: string;
   groupName: string;
+  todoId?: string;
   todoTitle: string;
 }) {
   return createNotification({
@@ -3579,7 +3599,7 @@ export async function notifyTodoUpdated(params: {
       'generated.inline.0301_the_task_todotitle_in_groupname_has_been_upda_e4cfbf98',
       { todoTitle: params.todoTitle, groupName: params.groupName }
     ),
-    actionUrl: `/group/${params.groupId}/todos`,
+    actionUrl: params.todoId ? `/todos/${params.todoId}` : `/group/${params.groupId}/todos`,
     relatedEntityType: 'group',
     relatedGroupId: params.groupId,
   });
@@ -3821,23 +3841,35 @@ export async function notifyOrganizerDemoted(params: {
 export async function notifyAgendaItemCreated(params: {
   senderId: string;
   eventId: string;
-  eventTitle: string;
+  eventTitle?: string;
   agendaItemTitle: string;
+  agendaItemId?: string;
+  leadUserId?: string | null;
 }) {
-  return notifyEventParticipantAudience({
-    senderId: params.senderId,
-    recipientEntityType: 'event',
-    recipientEntityId: params.eventId,
-    type: 'event_agenda_item_created',
-    title: translateText('generated.inline.0316_agenda_item_added_712c8f7b'),
-    message: translateText(
-      'generated.inline.0317_agendaitemtitle_has_been_added_to_eventtitle_71702300',
-      { agendaItemTitle: params.agendaItemTitle, eventTitle: params.eventTitle }
-    ),
-    actionUrl: `/event/${params.eventId}`,
-    relatedEntityType: 'event',
-    relatedEventId: params.eventId,
-  });
+  return notifyEventParticipantAudience(
+    {
+      senderId: params.senderId,
+      recipientEntityType: 'event',
+      recipientEntityId: params.eventId,
+      type: 'event_agenda_item_created',
+      entityActivity: true,
+      title: translateText('generated.inline.0316_agenda_item_added_712c8f7b'),
+      message: params.eventTitle
+        ? translateText(
+            'generated.inline.0317_agendaitemtitle_has_been_added_to_eventtitle_71702300',
+            { agendaItemTitle: params.agendaItemTitle, eventTitle: params.eventTitle }
+          )
+        : translateText('features.notifications.generated.messages.agendaItemCreated', {
+            agendaItemTitle: params.agendaItemTitle,
+          }),
+      actionUrl: params.agendaItemId
+        ? `/event/${params.eventId}/agenda/${params.agendaItemId}`
+        : `/event/${params.eventId}/agenda`,
+      relatedEntityType: 'event',
+      relatedEventId: params.eventId,
+    },
+    params.leadUserId ? [params.leadUserId] : []
+  );
 }
 
 /**
@@ -3847,6 +3879,7 @@ export async function notifyAgendaItemDeleted(params: {
   senderId: string;
   eventId: string;
   eventTitle: string;
+  agendaItemId?: string;
   agendaItemTitle: string;
 }) {
   return notifyEventParticipantAudience({
@@ -3854,14 +3887,139 @@ export async function notifyAgendaItemDeleted(params: {
     recipientEntityType: 'event',
     recipientEntityId: params.eventId,
     type: 'event_agenda_item_deleted',
+    entityActivity: true,
     title: translateText('generated.inline.0318_agenda_item_removed_4458fcac'),
     message: translateText(
       'generated.inline.0319_agendaitemtitle_has_been_removed_from_eventti_11c4de4d',
       { agendaItemTitle: params.agendaItemTitle, eventTitle: params.eventTitle }
     ),
-    actionUrl: `/event/${params.eventId}`,
+    actionUrl: `/event/${params.eventId}/agenda`,
     relatedEntityType: 'event',
     relatedEventId: params.eventId,
+  });
+}
+
+export async function notifyAgendaItemUpdated(params: {
+  senderId: string;
+  eventId: string;
+  agendaItemId: string;
+  agendaItemTitle: string;
+  assignedLeadUserId?: string | null;
+}) {
+  return notifyEventParticipantAudience(
+    {
+      senderId: params.senderId,
+      recipientEntityType: 'event',
+      recipientEntityId: params.eventId,
+      type: 'event_agenda_item_updated',
+      entityActivity: true,
+      title: translateText('features.notifications.generated.titles.agendaItemUpdated'),
+      message: translateText('features.notifications.generated.messages.agendaItemUpdated', params),
+      actionUrl: `/event/${params.eventId}/agenda/${params.agendaItemId}`,
+      relatedEventId: params.eventId,
+      relatedEntityType: 'event',
+    },
+    params.assignedLeadUserId ? [params.assignedLeadUserId] : []
+  );
+}
+
+export async function notifyAgendaItemAssigned(params: {
+  senderId: string;
+  recipientUserId: string;
+  eventId: string;
+  agendaItemId: string;
+  agendaItemTitle: string;
+}) {
+  return createNotification({
+    senderId: params.senderId,
+    recipientUserId: params.recipientUserId,
+    onBehalfOfEntityType: 'event',
+    onBehalfOfEntityId: params.eventId,
+    type: 'event_agenda_item_assigned',
+    title: translateText('features.notifications.generated.titles.agendaItemAssigned'),
+    message: translateText('features.notifications.generated.messages.agendaItemAssigned', params),
+    actionUrl: `/event/${params.eventId}/agenda/${params.agendaItemId}`,
+    relatedEventId: params.eventId,
+    relatedEntityType: 'event',
+  });
+}
+
+export async function notifyAgendaItemUnassigned(params: {
+  senderId: string;
+  recipientUserId: string;
+  eventId?: string;
+  agendaItemId?: string;
+  agendaItemTitle?: string | null;
+}) {
+  return createNotification({
+    senderId: params.senderId,
+    recipientUserId: params.recipientUserId,
+    onBehalfOfEntityType: params.eventId ? 'event' : undefined,
+    onBehalfOfEntityId: params.eventId,
+    type: 'event_agenda_item_unassigned',
+    title: translateText('features.notifications.generated.titles.agendaItemUnassigned'),
+    message: params.agendaItemTitle
+      ? translateText('features.notifications.generated.messages.agendaItemUnassigned', params)
+      : translateText('features.notifications.generated.messages.agendaItemUnassignedGeneric'),
+    actionUrl: params.eventId
+      ? `/event/${params.eventId}/agenda${params.agendaItemId ? `/${params.agendaItemId}` : ''}`
+      : '/events',
+    relatedEventId: params.eventId,
+    relatedEntityType: params.eventId ? 'event' : undefined,
+  });
+}
+
+export async function notifyEventProtocolPublished(params: {
+  senderId: string;
+  eventId: string;
+  eventTitle: string;
+  recipientUserId?: string;
+}) {
+  return createNotification({
+    senderId: params.senderId,
+    entityActivity: true,
+    ...(params.recipientUserId
+      ? {
+          recipientUserId: params.recipientUserId,
+          onBehalfOfEntityType: 'event' as const,
+          onBehalfOfEntityId: params.eventId,
+        }
+      : { recipientEntityType: 'event' as const, recipientEntityId: params.eventId }),
+    type: 'event_protocol_published',
+    title: translateText('features.notifications.generated.titles.protocolPublished'),
+    message: translateText('features.notifications.generated.messages.protocolPublished', params),
+    actionUrl: `/event/${params.eventId}/protocol`,
+    relatedEventId: params.eventId,
+    relatedEntityType: 'event',
+  });
+}
+
+const ACCREDITATION_MESSAGE_KEYS = {
+  approved: 'features.notifications.generated.messages.accreditationApproved',
+  rejected: 'features.notifications.generated.messages.accreditationRejected',
+  revoked: 'features.notifications.generated.messages.accreditationRevoked',
+} as const;
+
+export async function notifyAccreditationDecision(params: {
+  senderId: string;
+  recipientUserId: string;
+  eventId: string;
+  agendaItemId?: string | null;
+  eventTitle: string;
+  status: keyof typeof ACCREDITATION_MESSAGE_KEYS;
+}) {
+  const { senderId, recipientUserId, eventId, agendaItemId, eventTitle, status } = params;
+  return createNotification({
+    senderId,
+    recipientUserId,
+    onBehalfOfEntityType: 'event',
+    onBehalfOfEntityId: eventId,
+    type: 'event_accreditation_decision',
+    title: translateText('features.notifications.generated.titles.accreditationDecision'),
+    message: translateText(ACCREDITATION_MESSAGE_KEYS[status], { eventTitle }),
+    actionUrl: agendaItemId ? `/event/${eventId}/agenda/${agendaItemId}` : `/event/${eventId}`,
+    relatedEventId: eventId,
+    relatedEntityType: 'event',
   });
 }
 
@@ -3872,41 +4030,50 @@ export async function notifyAgendaItemDeleted(params: {
 export async function notifyAgendaItemTransferred(params: {
   senderId: string;
   sourceEventId: string;
-  sourceEventTitle: string;
+  sourceEventTitle?: string;
   targetEventId: string;
-  targetEventTitle: string;
+  targetEventTitle?: string;
+  agendaItemId?: string;
   agendaItemTitle: string;
+  targetAgendaItemTitle?: string;
 }): Promise<string[]> {
-  // Notify source event participants
-  const id1 = await createNotification({
-    senderId: params.senderId,
-    recipientEntityType: 'event',
-    recipientEntityId: params.sourceEventId,
-    type: 'event_agenda_item_transferred',
-    title: translateText('generated.inline.0320_agenda_item_moved_a7ce17c2'),
-    message: translateText(
-      'generated.inline.0321_agendaitemtitle_has_been_moved_to_targetevent_96ec27c3',
-      { agendaItemTitle: params.agendaItemTitle, targetEventTitle: params.targetEventTitle }
-    ),
-    actionUrl: `/event/${params.targetEventId}/agenda`,
-    relatedEntityType: 'event',
-    relatedEventId: params.targetEventId,
-  });
+  const targetRecipients = _clientDispatch
+    ? []
+    : await loadEventParticipantRecipientIds(params.targetEventId);
+  const id1 = await notifyEventParticipantAudience(
+    {
+      senderId: params.senderId,
+      recipientEntityType: 'event',
+      recipientEntityId: params.sourceEventId,
+      type: 'event_agenda_item_transferred',
+      entityActivity: true,
+      title: translateText('generated.inline.0320_agenda_item_moved_a7ce17c2'),
+      message: translateText(
+        'features.notifications.generated.messages.agendaItemMovedOut',
+        params
+      ),
+      actionUrl: `/event/${params.sourceEventId}/agenda`,
+      relatedEntityType: 'event',
+      relatedEventId: params.sourceEventId,
+    },
+    targetRecipients
+  );
 
-  // Notify target event participants
-  const id2 = await createNotification({
+  const id2 = await notifyEventParticipantAudience({
     senderId: params.senderId,
     recipientEntityType: 'event',
     recipientEntityId: params.targetEventId,
     type: 'event_agenda_item_transferred',
+    entityActivity: true,
     title: translateText('generated.inline.0316_agenda_item_added_712c8f7b'),
-    message: translateText(
-      'generated.inline.0322_agendaitemtitle_has_been_moved_from_sourceeve_fe2e151c',
-      { agendaItemTitle: params.agendaItemTitle, sourceEventTitle: params.sourceEventTitle }
-    ),
-    actionUrl: `/event/${params.targetEventId}/agenda`,
+    message: translateText('features.notifications.generated.messages.agendaItemMovedIn', {
+      agendaItemTitle: params.targetAgendaItemTitle ?? params.agendaItemTitle,
+    }),
+    actionUrl: params.agendaItemId
+      ? `/event/${params.targetEventId}/agenda/${params.agendaItemId}`
+      : `/event/${params.targetEventId}/agenda`,
     relatedEntityType: 'event',
-    relatedEventId: params.sourceEventId,
+    relatedEventId: params.targetEventId,
   });
 
   return [id1, id2];
@@ -3919,21 +4086,30 @@ export async function notifyScheduleChanged(params: {
   senderId: string;
   eventId: string;
   eventTitle: string;
+  agendaSchedule?: boolean;
+  recipientUserIds?: string[];
 }) {
-  return notifyEventParticipantAudience({
-    senderId: params.senderId,
-    recipientEntityType: 'event',
-    recipientEntityId: params.eventId,
-    type: 'event_schedule_changed',
-    title: translateText('generated.inline.0323_schedule_changed_592f7245'),
-    message: translateText(
-      'generated.inline.0324_the_schedule_for_eventtitle_has_been_updated_1751533e',
-      { eventTitle: params.eventTitle }
-    ),
-    actionUrl: `/event/${params.eventId}`,
-    relatedEntityType: 'event',
-    relatedEventId: params.eventId,
-  });
+  return notifyEventParticipantAudience(
+    {
+      senderId: params.senderId,
+      recipientEntityType: 'event',
+      recipientEntityId: params.eventId,
+      type: 'event_schedule_changed',
+      entityActivity: true,
+      title: translateText('generated.inline.0323_schedule_changed_592f7245'),
+      message: translateText(
+        'generated.inline.0324_the_schedule_for_eventtitle_has_been_updated_1751533e',
+        { eventTitle: params.eventTitle }
+      ),
+      actionUrl: params.agendaSchedule
+        ? `/event/${params.eventId}/agenda`
+        : `/event/${params.eventId}`,
+      relatedEntityType: 'event',
+      relatedEventId: params.eventId,
+    },
+    [],
+    params.recipientUserIds
+  );
 }
 
 /**
@@ -3944,21 +4120,50 @@ export async function notifyCandidateAdded(params: {
   eventId: string;
   eventTitle: string;
   candidateName: string;
+  agendaItemId?: string;
+  recipientUserId?: string;
+  excludeUserId?: string;
+  recipientUserIds?: string[];
+  privateBallot?: boolean;
 }) {
-  return notifyEventParticipantAudience({
-    senderId: params.senderId,
-    recipientEntityType: 'event',
-    recipientEntityId: params.eventId,
-    type: 'event_candidate_added',
-    title: translateText('generated.inline.0325_candidate_added_95b4caba'),
-    message: translateText(
-      'generated.inline.0326_candidatename_has_been_added_as_a_candidate_i_73d1d5e0',
-      { candidateName: params.candidateName, eventTitle: params.eventTitle }
-    ),
-    actionUrl: `/event/${params.eventId}`,
-    relatedEntityType: 'event',
-    relatedEventId: params.eventId,
-  });
+  const actionUrl = params.agendaItemId
+    ? `/event/${params.eventId}/agenda/${params.agendaItemId}`
+    : `/event/${params.eventId}`;
+  if (params.recipientUserId) {
+    return createNotification({
+      senderId: params.senderId,
+      recipientUserId: params.recipientUserId,
+      onBehalfOfEntityType: 'event',
+      onBehalfOfEntityId: params.eventId,
+      type: 'event_candidate_added',
+      title: translateText('features.notifications.generated.titles.candidateNominated'),
+      message: translateText('features.notifications.generated.messages.candidateNominated', {
+        eventTitle: params.eventTitle,
+      }),
+      actionUrl,
+      relatedEventId: params.eventId,
+    });
+  }
+  if (params.privateBallot) return;
+  return notifyEventParticipantAudience(
+    {
+      senderId: params.senderId,
+      recipientEntityType: 'event',
+      recipientEntityId: params.eventId,
+      type: 'event_candidate_added',
+      entityActivity: true,
+      title: translateText('generated.inline.0325_candidate_added_95b4caba'),
+      message: translateText(
+        'generated.inline.0326_candidatename_has_been_added_as_a_candidate_i_73d1d5e0',
+        { candidateName: params.candidateName, eventTitle: params.eventTitle }
+      ),
+      actionUrl,
+      relatedEntityType: 'event',
+      relatedEventId: params.eventId,
+    },
+    params.excludeUserId ? [params.excludeUserId] : [],
+    params.recipientUserIds
+  );
 }
 
 /**
@@ -4097,11 +4302,12 @@ export async function notifyDelegatesFinalized(params: {
   eventId: string;
   eventTitle: string;
 }) {
-  return createNotification({
+  return notifyEventParticipantAudience({
     senderId: params.senderId,
     recipientEntityType: 'event',
     recipientEntityId: params.eventId,
     type: 'event_delegates_finalized',
+    entityActivity: true,
     title: translateText('generated.inline.0334_delegates_finalized_938f8195'),
     message: translateText(
       'generated.inline.0335_delegates_have_been_finalized_for_eventtitle_6f6905a5',
@@ -4211,6 +4417,7 @@ export async function notifySpeakerAdded(params: {
   recipientUserId: string;
   eventId: string;
   eventTitle: string;
+  agendaItemId?: string;
 }) {
   return createNotification({
     senderId: params.senderId,
@@ -4223,7 +4430,9 @@ export async function notifySpeakerAdded(params: {
       'generated.inline.0343_you_have_been_added_to_the_speaker_list_for_e_7fc2d58e',
       { eventTitle: params.eventTitle }
     ),
-    actionUrl: `/event/${params.eventId}`,
+    actionUrl: params.agendaItemId
+      ? `/event/${params.eventId}/agenda/${params.agendaItemId}`
+      : `/event/${params.eventId}`,
     relatedEntityType: 'event',
     relatedEventId: params.eventId,
   });
@@ -4237,18 +4446,28 @@ export async function notifySpeakerListJoined(params: {
   senderName: string;
   eventId: string;
   eventTitle: string;
+  agendaItemId?: string;
+  assignedByOther?: boolean;
 }) {
   return createNotification({
     senderId: params.senderId,
     recipientEntityType: 'event',
     recipientEntityId: params.eventId,
+    entityActivity: Boolean(params.assignedByOther),
     type: 'event_speaker_added',
     title: translateText('generated.inline.0344_speaker_joined_3dafa9d3'),
     message: translateText(
-      'generated.inline.0345_sendername_has_joined_the_speaker_list_for_ev_98195520',
-      { senderName: params.senderName, eventTitle: params.eventTitle }
+      params.assignedByOther
+        ? 'features.notifications.generated.messages.speakerAssigned'
+        : 'generated.inline.0345_sendername_has_joined_the_speaker_list_for_ev_98195520',
+      {
+        senderName: params.senderName,
+        eventTitle: params.eventTitle,
+      }
     ),
-    actionUrl: `/event/${params.eventId}`,
+    actionUrl: params.agendaItemId
+      ? `/event/${params.eventId}/agenda/${params.agendaItemId}`
+      : `/event/${params.eventId}`,
     relatedEntityType: 'event',
     relatedEventId: params.eventId,
   });
@@ -4437,32 +4656,113 @@ export async function notifyAmendmentForwarded(params: {
   });
 }
 
-/**
- * Send notification when an election result is determined
- */
-export async function notifyElectionResult(params: {
+interface ElectionResultCopy {
+  electionTitle: string;
+  outcome: 'applied' | 'no_winner' | 'runoff_required';
+  winnerNames: string[];
+}
+
+function electionResultMessage(params: ElectionResultCopy, restricted?: boolean) {
+  return translateText(
+    restricted
+      ? 'features.notifications.generated.messages.electionResultRestricted'
+      : params.outcome === 'runoff_required'
+        ? 'features.notifications.generated.messages.electionRunoffRequired'
+        : params.outcome === 'no_winner'
+          ? 'features.notifications.generated.messages.electionNoWinner'
+          : 'features.notifications.generated.messages.electionWinners',
+    { electionTitle: params.electionTitle, winners: params.winnerNames.join(', ') }
+  );
+}
+
+export async function notifyGroupElectionResult(
+  params: ElectionResultCopy & {
+    senderId: string;
+    groupId: string;
+    privateBallot: boolean;
+    recipientUserId?: string;
+  }
+) {
+  const { senderId, groupId, recipientUserId, privateBallot } = params;
+  return createNotification({
+    senderId,
+    entityActivity: true,
+    ...(recipientUserId
+      ? { recipientUserId, onBehalfOfEntityType: 'group', onBehalfOfEntityId: groupId }
+      : { recipientEntityType: 'group', recipientEntityId: groupId }),
+    type: 'group_election_results',
+    title: translateText('generated.inline.0357_election_result_5743abde'),
+    message: electionResultMessage(params, privateBallot && !recipientUserId),
+    actionUrl: `/group/${groupId}/memberships`,
+    relatedEntityType: 'group',
+    relatedGroupId: groupId,
+  });
+}
+
+export async function notifyGroupCandidateNominated(params: {
   senderId: string;
-  eventId: string;
-  eventTitle: string;
-  roleTitle: string;
-  winnerName: string;
-  winnerId: string;
+  groupId: string;
+  recipientUserId: string;
+  electionTitle: string;
 }) {
   return createNotification({
     senderId: params.senderId,
-    recipientEntityType: 'event',
+    recipientUserId: params.recipientUserId,
+    onBehalfOfEntityType: 'group',
+    onBehalfOfEntityId: params.groupId,
+    type: 'group_candidate_added',
+    title: translateText('features.notifications.generated.titles.candidateNominated'),
+    message: translateText('features.notifications.generated.messages.candidateNominated', {
+      eventTitle: params.electionTitle,
+    }),
+    actionUrl: `/group/${params.groupId}/memberships`,
+    relatedEntityType: 'group',
+    relatedGroupId: params.groupId,
+  });
+}
+
+/** Send notification when an event election result is determined. */
+export async function notifyElectionResult(
+  params: ElectionResultCopy & {
+    senderId: string;
+    eventId: string;
+    agendaItemId: string;
+    privateBallot?: boolean;
+    recipientUserId?: string;
+    recipientUserIds?: string[];
+  }
+) {
+  const restrictCopy = params.privateBallot && !params.recipientUserId;
+  const content = {
+    senderId: params.senderId,
+    recipientEntityType: 'event' as const,
     recipientEntityId: params.eventId,
-    type: 'election_result',
+    type: 'election_result' as const,
     title: translateText('generated.inline.0357_election_result_5743abde'),
-    message: translateText(
-      'generated.inline.0358_winnername_has_been_elected_as_roletitle_7a95dc81',
-      { winnerName: params.winnerName, roleTitle: params.roleTitle }
-    ),
-    actionUrl: `/event/${params.eventId}/roles`,
+    message: electionResultMessage(params, restrictCopy),
+    actionUrl: restrictCopy
+      ? `/event/${params.eventId}/agenda`
+      : `/event/${params.eventId}/agenda/${params.agendaItemId}`,
     relatedEntityType: 'event',
     relatedEventId: params.eventId,
-    relatedUserId: params.winnerId,
-  });
+  };
+  if (params.recipientUserId) {
+    return createNotification({
+      ...content,
+      recipientEntityType: undefined,
+      recipientEntityId: undefined,
+      recipientUserId: params.recipientUserId,
+      onBehalfOfEntityType: 'event',
+      onBehalfOfEntityId: params.eventId,
+    });
+  }
+  return params.privateBallot
+    ? createNotification({ ...content, entityActivity: true })
+    : notifyEventParticipantAudience(
+        { ...content, entityActivity: true },
+        [],
+        params.recipientUserIds
+      );
 }
 
 /**
@@ -4503,9 +4803,11 @@ export async function notifyEventCancelled(params: {
   eventId: string;
   eventTitle: string;
   cancellationReason?: string;
+  reason?: string;
   reassignmentEventId?: string;
   reassignmentEventTitle?: string;
 }) {
+  const reason = params.cancellationReason ?? params.reason;
   const message = params.reassignmentEventId
     ? translateText(
         'generated.inline.0130_eventtitle_has_been_cancelled_agenda_items_ha_c60a9af6',
@@ -4513,17 +4815,20 @@ export async function notifyEventCancelled(params: {
       )
     : translateText('generated.inline.0131_eventtitle_has_been_cancelled_value2029_a58bcd67', {
         eventTitle: params.eventTitle,
-        value2029: params.cancellationReason ? ` Reason: ${params.cancellationReason}` : '',
+        value2029: reason ? ` Reason: ${reason}` : '',
       });
 
-  return createNotification({
+  return notifyEventParticipantAudience({
     senderId: params.senderId,
     recipientEntityType: 'event',
     recipientEntityId: params.eventId,
     type: 'event_cancelled',
+    entityActivity: true,
     title: translateText('generated.inline.0361_event_cancelled_b66d2550'),
     message,
-    actionUrl: params.reassignmentEventId ? `/event/${params.reassignmentEventId}` : undefined,
+    actionUrl: params.reassignmentEventId
+      ? `/event/${params.reassignmentEventId}`
+      : `/event/${params.eventId}`,
     relatedEntityType: 'event',
     relatedEventId: params.eventId,
   });
@@ -5557,16 +5862,83 @@ export async function notifyStandaloneTodoAssigned(params: {
   recipientUserId: string;
   todoId: string;
   todoTitle: string;
+  entityType?: 'event' | 'amendment';
+  entityId?: string;
 }) {
   return createNotification({
     senderId: params.senderId,
     recipientUserId: params.recipientUserId,
+    onBehalfOfEntityType: params.entityType,
+    onBehalfOfEntityId: params.entityId,
     type: 'todo_assigned',
     title: translateText('generated.inline.0298_task_assigned_e55fb748'),
     message: translateText('generated.inline.0420_you_have_been_assigned_todotitle_dbaf4438', {
       todoTitle: params.todoTitle,
     }),
-    actionUrl: `/todos`,
+    actionUrl: `/todos/${params.todoId}`,
+  });
+}
+
+export async function notifyStandaloneTodoUpdated(params: {
+  senderId: string;
+  recipientUserId: string;
+  todoId: string;
+  todoTitle: string;
+}) {
+  return createNotification({
+    senderId: params.senderId,
+    recipientUserId: params.recipientUserId,
+    type: 'todo_updated',
+    title: translateText('generated.inline.0300_task_updated_1da9a8df'),
+    message: translateText('features.notifications.generated.messages.todoUpdated', params),
+    actionUrl: `/todos/${params.todoId}`,
+    relatedEntityType: 'todo',
+  });
+}
+
+export async function notifyTodoUnassigned(params: {
+  senderId: string;
+  recipientUserId: string;
+  todoTitle: string;
+}) {
+  return createNotification({
+    senderId: params.senderId,
+    recipientUserId: params.recipientUserId,
+    type: 'todo_unassigned',
+    title: translateText('features.notifications.generated.titles.todoUnassigned'),
+    message: translateText('features.notifications.generated.messages.todoUnassigned', params),
+    actionUrl: '/todos',
+  });
+}
+
+const TODO_CREATED_TYPES = {
+  event: 'event_todo_created',
+  amendment: 'amendment_todo_created',
+  group: 'group_todo_created',
+} as const;
+
+export async function notifyLinkedTodoCreated(params: {
+  senderId: string;
+  entityType: keyof typeof TODO_CREATED_TYPES;
+  entityId: string;
+  recipientUserId?: string;
+  todoId: string;
+  todoTitle: string;
+}) {
+  const { senderId, entityType, entityId, recipientUserId, todoId, todoTitle } = params;
+  return createNotification({
+    senderId,
+    entityActivity: true,
+    ...(recipientUserId
+      ? { recipientUserId, onBehalfOfEntityType: entityType, onBehalfOfEntityId: entityId }
+      : { recipientEntityType: entityType, recipientEntityId: entityId }),
+    type: TODO_CREATED_TYPES[entityType],
+    title: translateText('features.notifications.generated.titles.linkedTodoCreated'),
+    message: translateText('features.notifications.generated.messages.linkedTodoCreated', {
+      todoTitle,
+    }),
+    actionUrl: `/todos/${todoId}`,
+    relatedEntityType: 'todo',
   });
 }
 
@@ -5597,6 +5969,7 @@ export async function notifyTodoCompleted(params: {
   senderId: string;
   senderName: string;
   recipientUserId: string;
+  todoId?: string;
   todoTitle: string;
 }) {
   return createNotification({
@@ -5608,7 +5981,7 @@ export async function notifyTodoCompleted(params: {
       senderName: params.senderName,
       todoTitle: params.todoTitle,
     }),
-    actionUrl: `/todos`,
+    actionUrl: params.todoId ? `/todos/${params.todoId}` : '/todos',
   });
 }
 
@@ -5745,6 +6118,135 @@ export async function notifyDirectMessage(params: {
     }),
     actionUrl: buildMessagesConversationActionUrl(params.conversationId),
     relatedUserId: params.senderId,
+  });
+}
+
+export async function notifyConversationInvite(params: {
+  senderId: string;
+  senderName: string;
+  recipientUserId: string;
+  conversationId: string;
+}) {
+  return createNotification({
+    senderId: params.senderId,
+    recipientUserId: params.recipientUserId,
+    type: 'conversation_invite',
+    title: translateText('features.notifications.generated.titles.conversationInvite'),
+    message: translateText('features.notifications.generated.messages.conversationInvite', {
+      senderName: params.senderName,
+    }),
+    actionUrl: buildMessagesConversationActionUrl(params.conversationId),
+    relatedUserId: params.senderId,
+  });
+}
+
+export async function notifyStatementMention(params: {
+  senderId: string;
+  senderName: string;
+  recipientUserId: string;
+  statementId: string;
+}) {
+  return createNotification({
+    senderId: params.senderId,
+    recipientUserId: params.recipientUserId,
+    type: 'statement_mention',
+    title: translateText('features.notifications.generated.titles.statementMention'),
+    message: translateText('features.notifications.generated.messages.statementMention', {
+      senderName: params.senderName,
+    }),
+    actionUrl: `/statement/${params.statementId}`,
+    relatedUserId: params.senderId,
+    relatedEntityType: 'statement',
+  });
+}
+
+export async function notifyEventCohostInvitation(params: {
+  senderId: string;
+  groupId: string;
+  recipientUserId?: string;
+  decision?: 'accept' | 'decline' | 'withdraw' | 'end';
+}) {
+  const { senderId, groupId, recipientUserId, decision } = params;
+  return createNotification({
+    senderId,
+    entityActivity: true,
+    ...(recipientUserId
+      ? { recipientUserId, onBehalfOfEntityType: 'group', onBehalfOfEntityId: groupId }
+      : { recipientEntityType: 'group', recipientEntityId: groupId }),
+    type: decision ? 'group_event_cohost_response' : 'group_event_cohost_invite',
+    title: translateText(
+      decision
+        ? 'features.notifications.generated.titles.cohostResponse'
+        : 'features.notifications.generated.titles.cohostInvite'
+    ),
+    message: translateText(
+      decision
+        ? {
+            accept: 'features.notifications.generated.messages.cohostAccepted',
+            decline: 'features.notifications.generated.messages.cohostDeclined',
+            withdraw: 'features.notifications.generated.messages.cohostWithdrawn',
+            end: 'features.notifications.generated.messages.cohostEnded',
+          }[decision]
+        : 'features.notifications.generated.messages.cohostInvite'
+    ),
+    actionUrl: `/group/${groupId}/events`,
+    relatedEntityType: 'group',
+    relatedGroupId: groupId,
+  });
+}
+
+export async function notifyStudioInvitationChange(params: {
+  senderId: string;
+  recipientUserId: string;
+  projectId: string;
+  projectTitle: string;
+  decision: 'accept' | 'decline' | 'remove';
+}) {
+  const { senderId, recipientUserId, projectId, decision } = params;
+  return createNotification({
+    senderId,
+    recipientUserId,
+    type: 'studio_collaboration_changed',
+    title: translateText('features.notifications.generated.titles.studioCollaborationChanged'),
+    message: translateText(
+      {
+        accept: 'features.notifications.generated.messages.studioInvitationAccepted',
+        decline: 'features.notifications.generated.messages.studioInvitationDeclined',
+        remove: 'features.notifications.generated.messages.studioCollaborationRemoved',
+      }[decision],
+      params
+    ),
+    actionUrl: decision === 'remove' ? '/studio' : `/studio/${projectId}`,
+    relatedEntityType: 'studio_project',
+  });
+}
+
+export async function notifyWorkflowApproval(params: {
+  senderId: string;
+  groupId: string;
+  workflowId: string;
+  action: 'request' | 'approve' | 'reject';
+}) {
+  const { senderId, groupId, workflowId, action } = params;
+  return notifyRelationshipGroupAudience({
+    senderId,
+    entityActivity: true,
+    recipientEntityType: 'group',
+    recipientEntityId: groupId,
+    onBehalfOfEntityType: 'group',
+    onBehalfOfEntityId: groupId,
+    type: 'group_workflow_approval',
+    title: translateText('features.notifications.generated.titles.workflowApproval'),
+    message: translateText(
+      {
+        request: 'features.notifications.generated.messages.workflowApprovalRequested',
+        approve: 'features.notifications.generated.messages.workflowApproved',
+        reject: 'features.notifications.generated.messages.workflowRejected',
+      }[action]
+    ),
+    actionUrl: `/group/${groupId}/network?tab=manage-workflows&workflowId=${encodeURIComponent(workflowId)}`,
+    relatedEntityType: 'group',
+    relatedGroupId: groupId,
   });
 }
 
@@ -6366,21 +6868,32 @@ export async function notifyGroupNewAmendment(params: {
   senderId: string;
   groupId: string;
   groupName: string;
-  amendmentId: string;
-  amendmentTitle: string;
+  recipientUserId?: string;
+  amendmentId?: string;
+  amendmentTitle?: string;
 }) {
   return createNotification({
     senderId: params.senderId,
-    recipientEntityType: 'group',
-    recipientEntityId: params.groupId,
+    entityActivity: true,
+    ...(params.recipientUserId
+      ? {
+          recipientUserId: params.recipientUserId,
+          onBehalfOfEntityType: 'group' as const,
+          onBehalfOfEntityId: params.groupId,
+        }
+      : { recipientEntityType: 'group' as const, recipientEntityId: params.groupId }),
     type: 'group_new_amendment',
     title: translateText('generated.inline.0469_new_amendment_8b469d78'),
-    message: translateText(
-      'generated.inline.0470_a_new_amendment_amendmenttitle_has_been_linke_cc88882c',
-      { amendmentTitle: params.amendmentTitle, groupName: params.groupName }
-    ),
-    actionUrl: `/amendment/${params.amendmentId}`,
-    relatedEntityType: 'amendment',
+    message: params.amendmentTitle
+      ? translateText(
+          'generated.inline.0470_a_new_amendment_amendmenttitle_has_been_linke_cc88882c',
+          params
+        )
+      : translateText('features.notifications.generated.messages.groupAmendmentLinked'),
+    actionUrl: params.amendmentId
+      ? `/amendment/${params.amendmentId}`
+      : `/group/${params.groupId}/amendments`,
+    relatedEntityType: params.amendmentId ? 'amendment' : 'group',
     relatedAmendmentId: params.amendmentId,
     relatedGroupId: params.groupId,
   });

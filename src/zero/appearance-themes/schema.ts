@@ -1,3 +1,4 @@
+import { richTextDescriptionSchema, descriptionPlainText } from '../shared/richTextDescription';
 import { z } from 'zod';
 import {
   themeFontsSchema,
@@ -7,7 +8,10 @@ import {
 
 const baseThemeInputSchema = z.object({
   name: z.string().trim().min(1).max(120),
-  description: z.string().trim().max(280).nullable().optional(),
+  description: richTextDescriptionSchema
+    .refine(value => descriptionPlainText(value).trim().length <= 280, 'Maximum 280 characters')
+    .nullable()
+    .optional(),
   light_palette: themePaletteSchema,
   dark_palette: themePaletteSchema,
   fonts: themeFontsSchema,

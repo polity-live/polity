@@ -66,6 +66,7 @@ const NOTIFICATION_ICON_MAP = {
   group_document_removed: FileX,
   document_collaborator_invited: FilePlus,
   studio_collaboration_invite: UserPlus,
+  studio_collaboration_changed: Users,
 
   // Group — Admin
   group_admin_promoted: ShieldCheck,
@@ -76,6 +77,10 @@ const NOTIFICATION_ICON_MAP = {
 
   // Group — Todos
   group_todo_assigned: CheckCircle,
+  group_todo_created: CheckCircle,
+  group_event_cohost_invite: Calendar,
+  group_event_cohost_response: Calendar,
+  group_workflow_approval: Workflow,
   group_todo_updated: Edit,
   group_todo_deleted: Trash2,
   group_process_task_created: Workflow,
@@ -96,6 +101,7 @@ const NOTIFICATION_ICON_MAP = {
   group_role_vacated: Briefcase,
   group_election_created: Vote,
   group_election_results: Vote,
+  group_candidate_added: Vote,
 
   // Event — Participation
   participation_request: UserPlus,
@@ -115,6 +121,13 @@ const NOTIFICATION_ICON_MAP = {
   event_organizer_promoted: ShieldCheck,
   event_organizer_demoted: ShieldX,
   event_agenda_item_created: FileText,
+  event_agenda_item_updated: FileText,
+  event_agenda_item_assigned: UserCheck,
+  event_agenda_item_unassigned: UserMinus,
+  event_protocol_published: FileText,
+  event_accreditation_decision: ShieldCheck,
+  event_todo_created: CheckCircle,
+  amendment_todo_created: CheckCircle,
   event_agenda_item_deleted: FileX,
   event_agenda_item_transferred: Workflow,
   event_change_request_created: FilePlus,
@@ -207,6 +220,7 @@ const NOTIFICATION_ICON_MAP = {
 
   // Todos
   todo_assigned: CheckCircle,
+  todo_unassigned: UserMinus,
   todo_updated: Edit,
   todo_completed: CheckCircle,
   todo_deleted: Trash2,
@@ -217,6 +231,7 @@ const NOTIFICATION_ICON_MAP = {
   // Statements
   statement_response: MessageSquare,
   statement_mention: Bell,
+  conversation_invite: MessageSquare,
 
   // Social
   new_follower: UserPlus,

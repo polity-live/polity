@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { timestampSchema, nullableTimestampSchema, jsonSchema } from '../shared/helpers';
+import { richTextDescriptionSchema } from '../shared/richTextDescription';
 
 // ============================================
 // Thread Schemas
@@ -14,6 +15,7 @@ const baseThreadSchema = z.object({
   todo_id: z.string().nullable(),
   user_id: z.string(),
   content: z.string().nullable(),
+  description_content: richTextDescriptionSchema.nullable().optional(),
   status: z.string(),
   resolved_at: nullableTimestampSchema,
   upvotes: z.number(),

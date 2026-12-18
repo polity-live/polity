@@ -9,6 +9,86 @@ export const NOTIFICATION_COPY_KEYS: Readonly<
     }
   >
 > = {
+  event_accreditation_decision: {
+    titleKeys: ['features.notifications.generated.titles.accreditationDecision'],
+    messageKeys: [
+      'features.notifications.generated.messages.accreditationApproved',
+      'features.notifications.generated.messages.accreditationRejected',
+      'features.notifications.generated.messages.accreditationRevoked',
+    ],
+  },
+  todo_unassigned: {
+    titleKeys: ['features.notifications.generated.titles.todoUnassigned'],
+    messageKeys: ['features.notifications.generated.messages.todoUnassigned'],
+  },
+  event_todo_created: {
+    titleKeys: ['features.notifications.generated.titles.linkedTodoCreated'],
+    messageKeys: ['features.notifications.generated.messages.linkedTodoCreated'],
+  },
+  group_todo_created: {
+    titleKeys: ['features.notifications.generated.titles.linkedTodoCreated'],
+    messageKeys: ['features.notifications.generated.messages.linkedTodoCreated'],
+  },
+  amendment_todo_created: {
+    titleKeys: ['features.notifications.generated.titles.linkedTodoCreated'],
+    messageKeys: ['features.notifications.generated.messages.linkedTodoCreated'],
+  },
+  event_agenda_item_updated: {
+    titleKeys: ['features.notifications.generated.titles.agendaItemUpdated'],
+    messageKeys: ['features.notifications.generated.messages.agendaItemUpdated'],
+  },
+  event_agenda_item_assigned: {
+    titleKeys: ['features.notifications.generated.titles.agendaItemAssigned'],
+    messageKeys: ['features.notifications.generated.messages.agendaItemAssigned'],
+  },
+  event_agenda_item_unassigned: {
+    titleKeys: ['features.notifications.generated.titles.agendaItemUnassigned'],
+    messageKeys: [
+      'features.notifications.generated.messages.agendaItemUnassigned',
+      'features.notifications.generated.messages.agendaItemUnassignedGeneric',
+    ],
+  },
+  group_workflow_approval: {
+    titleKeys: ['features.notifications.generated.titles.workflowApproval'],
+    messageKeys: [
+      'features.notifications.generated.messages.workflowApprovalRequested',
+      'features.notifications.generated.messages.workflowApproved',
+      'features.notifications.generated.messages.workflowRejected',
+    ],
+  },
+  studio_collaboration_changed: {
+    titleKeys: ['features.notifications.generated.titles.studioCollaborationChanged'],
+    messageKeys: [
+      'features.notifications.generated.messages.studioInvitationAccepted',
+      'features.notifications.generated.messages.studioInvitationDeclined',
+      'features.notifications.generated.messages.studioCollaborationRemoved',
+    ],
+  },
+  event_protocol_published: {
+    titleKeys: ['features.notifications.generated.titles.protocolPublished'],
+    messageKeys: ['features.notifications.generated.messages.protocolPublished'],
+  },
+  group_event_cohost_invite: {
+    titleKeys: ['features.notifications.generated.titles.cohostInvite'],
+    messageKeys: ['features.notifications.generated.messages.cohostInvite'],
+  },
+  group_event_cohost_response: {
+    titleKeys: ['features.notifications.generated.titles.cohostResponse'],
+    messageKeys: [
+      'features.notifications.generated.messages.cohostAccepted',
+      'features.notifications.generated.messages.cohostDeclined',
+      'features.notifications.generated.messages.cohostWithdrawn',
+      'features.notifications.generated.messages.cohostEnded',
+    ],
+  },
+  conversation_invite: {
+    titleKeys: ['features.notifications.generated.titles.conversationInvite'],
+    messageKeys: ['features.notifications.generated.messages.conversationInvite'],
+  },
+  statement_mention: {
+    titleKeys: ['features.notifications.generated.titles.statementMention'],
+    messageKeys: ['features.notifications.generated.messages.statementMention'],
+  },
   agenda_item_activated: {
     titleKeys: ['generated.inline.0347_agenda_item_activated_bc71111a'],
     messageKeys: ['generated.inline.0348_agendaitemtitle_is_now_active_at_eventtitle_8da6468c'],
@@ -282,11 +362,33 @@ export const NOTIFICATION_COPY_KEYS: Readonly<
   },
   election_result: {
     titleKeys: ['generated.inline.0357_election_result_5743abde'],
-    messageKeys: ['generated.inline.0358_winnername_has_been_elected_as_roletitle_7a95dc81'],
+    messageKeys: [
+      'generated.inline.0358_winnername_has_been_elected_as_roletitle_7a95dc81',
+      'features.notifications.generated.messages.electionWinners',
+      'features.notifications.generated.messages.electionNoWinner',
+      'features.notifications.generated.messages.electionRunoffRequired',
+      'features.notifications.generated.messages.electionResultRestricted',
+    ],
+  },
+  group_election_results: {
+    titleKeys: ['generated.inline.0357_election_result_5743abde'],
+    messageKeys: [
+      'features.notifications.generated.messages.electionWinners',
+      'features.notifications.generated.messages.electionNoWinner',
+      'features.notifications.generated.messages.electionRunoffRequired',
+      'features.notifications.generated.messages.electionResultRestricted',
+    ],
+  },
+  group_candidate_added: {
+    titleKeys: ['features.notifications.generated.titles.candidateNominated'],
+    messageKeys: ['features.notifications.generated.messages.candidateNominated'],
   },
   event_agenda_item_created: {
     titleKeys: ['generated.inline.0316_agenda_item_added_712c8f7b'],
-    messageKeys: ['generated.inline.0317_agendaitemtitle_has_been_added_to_eventtitle_71702300'],
+    messageKeys: [
+      'generated.inline.0317_agendaitemtitle_has_been_added_to_eventtitle_71702300',
+      'features.notifications.generated.messages.agendaItemCreated',
+    ],
   },
   event_agenda_item_deleted: {
     titleKeys: ['generated.inline.0318_agenda_item_removed_4458fcac'],
@@ -298,6 +400,8 @@ export const NOTIFICATION_COPY_KEYS: Readonly<
       'generated.inline.0316_agenda_item_added_712c8f7b',
     ],
     messageKeys: [
+      'features.notifications.generated.messages.agendaItemMovedOut',
+      'features.notifications.generated.messages.agendaItemMovedIn',
       'generated.inline.0321_agendaitemtitle_has_been_moved_to_targetevent_96ec27c3',
       'generated.inline.0322_agendaitemtitle_has_been_moved_from_sourceeve_fe2e151c',
     ],
@@ -310,8 +414,14 @@ export const NOTIFICATION_COPY_KEYS: Readonly<
     ],
   },
   event_candidate_added: {
-    titleKeys: ['generated.inline.0325_candidate_added_95b4caba'],
-    messageKeys: ['generated.inline.0326_candidatename_has_been_added_as_a_candidate_i_73d1d5e0'],
+    titleKeys: [
+      'generated.inline.0325_candidate_added_95b4caba',
+      'features.notifications.generated.titles.candidateNominated',
+    ],
+    messageKeys: [
+      'generated.inline.0326_candidatename_has_been_added_as_a_candidate_i_73d1d5e0',
+      'features.notifications.generated.messages.candidateNominated',
+    ],
   },
   event_change_request_created: {
     titleKeys: ['generated.inline.0382_change_request_created_93edbe54'],
@@ -403,6 +513,7 @@ export const NOTIFICATION_COPY_KEYS: Readonly<
       'generated.inline.0344_speaker_joined_3dafa9d3',
     ],
     messageKeys: [
+      'features.notifications.generated.messages.speakerAssigned',
       'generated.inline.0343_you_have_been_added_to_the_speaker_list_for_e_7fc2d58e',
       'generated.inline.0345_sendername_has_joined_the_speaker_list_for_ev_98195520',
     ],
@@ -492,7 +603,10 @@ export const NOTIFICATION_COPY_KEYS: Readonly<
   },
   group_new_amendment: {
     titleKeys: ['generated.inline.0469_new_amendment_8b469d78'],
-    messageKeys: ['generated.inline.0470_a_new_amendment_amendmenttitle_has_been_linke_cc88882c'],
+    messageKeys: [
+      'generated.inline.0470_a_new_amendment_amendmenttitle_has_been_linke_cc88882c',
+      'features.notifications.generated.messages.groupAmendmentLinked',
+    ],
   },
   group_new_event: {
     titleKeys: ['generated.inline.0234_new_event_6396b65c'],
@@ -687,15 +801,24 @@ export const NOTIFICATION_COPY_KEYS: Readonly<
   },
   todo_due_soon: {
     titleKeys: ['generated.inline.0424_task_due_soon_dd4ed377'],
-    messageKeys: ['generated.inline.0425_todotitle_is_due_in_duein_1da1e709'],
+    messageKeys: [
+      'generated.inline.0425_todotitle_is_due_in_duein_1da1e709',
+      'features.notifications.generated.messages.todoDueWithinDay',
+    ],
   },
   todo_overdue: {
     titleKeys: ['generated.inline.0426_task_overdue_a20686e7'],
     messageKeys: ['generated.inline.0427_todotitle_is_overdue_000e6737'],
   },
   todo_updated: {
-    titleKeys: ['features.notifications.generated.titles.todoClaimed'],
-    messageKeys: ['features.notifications.generated.messages.todoClaimed'],
+    titleKeys: [
+      'features.notifications.generated.titles.todoClaimed',
+      'generated.inline.0300_task_updated_1da9a8df',
+    ],
+    messageKeys: [
+      'features.notifications.generated.messages.todoClaimed',
+      'features.notifications.generated.messages.todoUpdated',
+    ],
   },
   voting_completed: {
     titleKeys: ['generated.inline.0353_voting_completed_bd48f8ed'],

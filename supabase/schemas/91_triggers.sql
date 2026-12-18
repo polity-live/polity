@@ -10,6 +10,8 @@ CREATE TRIGGER canvas_authority_lock BEFORE INSERT OR DELETE OR UPDATE ON public
 
 CREATE TRIGGER canvas_authority_lock BEFORE INSERT OR DELETE OR UPDATE ON public."group" FOR EACH STATEMENT EXECUTE FUNCTION public.canvas_lock_authority();
 
+CREATE TRIGGER detach_cohosted_events_before_group_delete BEFORE DELETE ON public."group" FOR EACH ROW EXECUTE FUNCTION public.detach_cohosted_events_from_primary_group();
+
 CREATE TRIGGER canvas_authority_lock BEFORE INSERT OR DELETE OR UPDATE ON public.group_membership FOR EACH STATEMENT EXECUTE FUNCTION public.canvas_lock_authority();
 
 CREATE TRIGGER canvas_authority_lock BEFORE INSERT OR DELETE OR UPDATE ON public.group_membership_role FOR EACH STATEMENT EXECUTE FUNCTION public.canvas_lock_authority();

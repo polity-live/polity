@@ -1,11 +1,7 @@
+import { DescriptionEditor } from '@/features/shared/ui/form/DescriptionEditor';
 import { File as FileIcon, Loader2, Upload, X } from 'lucide-react';
 
-import {
-  FileUploadTrigger,
-  FormControlInput,
-  FormControlLabel,
-  FormControlTextarea,
-} from '@/features/shared/ui/form';
+import { FileUploadTrigger, FormControlInput, FormControlLabel } from '@/features/shared/ui/form';
 import { ScrollableDialogContent } from '@/features/shared/ui/dialog';
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
 import { Button } from '@/features/shared/ui/ui/button';
@@ -88,14 +84,14 @@ export function CreateThreadDialogView({
             <FormControlLabel htmlFor="description">
               {translateText('generated.inline.0130_description_optional_f1da5c02')}
             </FormControlLabel>
-            <FormControlTextarea
+            <DescriptionEditor
               id="description"
+              ariaLabel={translateText('generated.inline.0130_description_optional_f1da5c02')}
               placeholder={translateText(
                 'generated.inline.0383_describe_what_this_thread_is_about_133a420c'
               )}
               value={description}
-              onChange={event => onDescriptionChange(event.target.value)}
-              rows={4}
+              onChange={onDescriptionChange}
             />
           </div>
           <div>

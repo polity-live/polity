@@ -260,6 +260,7 @@ export const studioTranslations = {
   project: 'Project',
   collaboration: 'Collaboration',
   tools: 'Tools',
+  bottomTools: 'Studio view and output',
   shapes: 'Shapes',
   rectangle: 'Rectangle',
   diamond: 'Diamond',

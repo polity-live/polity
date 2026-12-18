@@ -44,7 +44,8 @@ vi.mock('../../server-notify', () => ({
   fireNotification: mocks.fireNotificationMock,
 }));
 
-vi.mock('../../rbac/constants', () => ({
+vi.mock('../../rbac/constants', async importOriginal => ({
+  ...(await importOriginal<typeof import('../../rbac/constants')>()),
   DEFAULT_ASSEMBLY_EVENT_GUEST_ROLE: {
     name: 'Guest',
     description: null,
@@ -213,6 +214,9 @@ describe('eventServerMutators group assignment notifications', () => {
       .mockResolvedValueOnce([
         { id: 'election-1', status: 'closed', electorate_snapshotted_at: 123 },
       ])
+      .mockResolvedValueOnce([{ user_id: 'reader' }, { user_id: 'user-1' }, { user_id: 'hidden' }])
+      .mockResolvedValueOnce({ id: 'event-1' })
+      .mockResolvedValueOnce(undefined)
       .mockResolvedValueOnce({
         id: 'event-1',
         attendance_mode: 'online',
@@ -227,6 +231,10 @@ describe('eventServerMutators group assignment notifications', () => {
     });
 
     expect(mocks.updateEventFn).toHaveBeenCalledOnce();
+    expect(mocks.fireNotificationMock).toHaveBeenCalledExactlyOnceWith(
+      'notifyScheduleChanged',
+      expect.objectContaining({ eventId: 'event-1', recipientUserIds: ['reader'] })
+    );
   });
 
   it('notifies group members when an event is assigned to a new group', async () => {
@@ -239,7 +247,6 @@ describe('eventServerMutators group assignment notifications', () => {
       attendance_mode: null,
       location_type: null,
     });
-    mocks.eventTitleMock.mockResolvedValueOnce('Planning Event');
     mocks.groupNameMock.mockResolvedValueOnce('Target group');
 
     await eventServerMutators.update.fn({
@@ -256,8 +263,12 @@ describe('eventServerMutators group assignment notifications', () => {
       groupId: 'group-1',
       groupName: 'Target group',
       eventId: 'event-1',
-      eventTitle: 'Planning Event',
+      eventTitle: 'Old title',
     });
+    expect(mocks.fireNotificationMock).not.toHaveBeenCalledWith(
+      'notifyScheduleChanged',
+      expect.anything()
+    );
   });
 
   it('reorders open change request vote steps when the event vote order setting changes', async () => {

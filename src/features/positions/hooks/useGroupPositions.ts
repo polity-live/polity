@@ -1,3 +1,4 @@
+import { richTextToFormValue } from '@/features/shared/logic/richText';
 /**
  * Hook for managing group roles
  * Handles CRUD operations, holder management, history tracking, and election creation
@@ -400,7 +401,7 @@ export function useGroupRoles(groupId: string) {
   const openEditDialog = (role: (typeof roles)[number]) => {
     setEditingRole(role);
     setTitle(role.title || '');
-    setDescription(role.description || '');
+    setDescription(richTextToFormValue(role.description));
     setTerm(String(role.term || 4));
     setFirstTermStart(formatLocalDateInput(role.first_term_start));
     setEditDialogOpen(true);

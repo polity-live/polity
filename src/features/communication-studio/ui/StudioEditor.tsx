@@ -50,6 +50,7 @@ import {
   MoveHorizontal,
   MoveVertical,
   MousePointer2,
+  Palette,
   Pencil,
   Play,
   Plus,
@@ -74,7 +75,7 @@ import { useTranslation } from '@/features/shared/hooks/use-translation';
 import { InlineCheckbox } from '@/features/shared/ui/form/InlineCheckbox';
 import { ShareButton } from '@/features/shared/ui/action-buttons/ShareButton';
 import { FixedToolbar } from '@/features/shared/ui/ui-platejs/fixed-toolbar';
-import { ToolbarButton, ToolbarGroup } from '@/features/shared/ui/layout';
+import { Toolbar, ToolbarButton, ToolbarGroup } from '@/features/shared/ui/layout';
 import { Button } from '@/features/shared/ui/ui/button';
 import { Progress } from '@/features/shared/ui/ui/progress';
 import { ImageEditorDialog } from '@/features/file-upload/ui/ImageEditorDialog';
@@ -84,7 +85,9 @@ import { StudioInviteDialog } from './StudioInviteDialog';
 import { StudioCloneDialog } from './StudioCloneDialog';
 import { SmartLink } from '@/features/shared/ui/navigation/SmartLink';
 import { StudioVisibilityDialog } from './StudioVisibilityDialog';
+import { StudioEventBack } from './StudioEventBack';
 import { openStudioPanel } from '../logic/panel-events';
+import { eventStudioProjectHref } from '../logic/project-routes';
 import { StudioLayersPanel } from './StudioLayersPanel';
 import { StudioPreviewDialog } from './StudioPreviewDialog';
 import { StudioMenuItem, StudioToolbarMenu } from './StudioToolbarMenu';
@@ -164,6 +167,7 @@ export function StudioEditor({
   c,
   projectId,
   groupId,
+  eventId,
   onCanvasReady,
   governance,
   modeButton,
@@ -178,6 +182,7 @@ export function StudioEditor({
   c: ReturnType<typeof useStudioController>;
   projectId: string;
   groupId: string | null;
+  eventId?: string;
   conversationId?: string;
   onCanvasReady?: (handle: StudioCanvasHandle | null) => void;
   open: (id: string) => void;
@@ -252,6 +257,7 @@ export function StudioEditor({
     return (
       <main className="grid min-h-64 place-items-center p-6" data-testid="studio-editor">
         <div className="space-y-3 text-center">
+          {eventId && <StudioEventBack eventId={eventId} />}
           <p role="status">{tr('canvasEmpty')}</p>
           {emptyClipboardError && <p role="alert">{emptyClipboardError}</p>}
           <div className="flex justify-center gap-2">
@@ -286,6 +292,7 @@ export function StudioEditor({
       value={value}
       projectId={projectId}
       groupId={groupId}
+      eventId={eventId}
       onCanvasReady={onCanvasReady}
       governance={governance}
       modeButton={modeButton}
@@ -307,6 +314,7 @@ function StudioEditorReady({
   value,
   projectId,
   groupId,
+  eventId,
   onCanvasReady,
   governance,
   modeButton,
@@ -325,6 +333,7 @@ function StudioEditorReady({
   value: NonNullable<ReturnType<typeof useStudioController>['value']>;
   projectId: string;
   groupId: string | null;
+  eventId?: string;
   onCanvasReady?: (handle: StudioCanvasHandle | null) => void;
   governance?: ReactNode;
   modeButton?: ReactNode;
@@ -338,6 +347,7 @@ function StudioEditorReady({
   tr: (key: string) => string;
 }) {
   const { t, i18n } = useTranslation();
+  const projectListHref = groupId ? `/group/${groupId}/studio` : '/studio';
   const frameTemplateSelection = useStudioFrameTemplateSelection();
   const [cloneOpen, setCloneOpen] = useState(false);
   const [portraitPreview, setPortraitPreview] = useState(false);
@@ -480,12 +490,7 @@ function StudioEditorReady({
     if (!overTarget) return false;
     c.selectExact(ids);
     void c.saveSelectionToElements(ids).then(saved => {
-      if (saved)
-        openStudioPanel({
-          panelKey: 'elements',
-          origin: 'secondary-navigation',
-          navigationItemId: 'studio-elements',
-        });
+      if (saved && canvasRef.current) openStudioPanel('elements');
     });
     return true;
   };
@@ -1300,27 +1305,32 @@ function StudioEditorReady({
   if (!canvasDocument) return null;
   return (
     <main
-      className="flex h-[calc(100dvh-var(--app-shell-mobile-top-offset,0rem)-var(--app-shell-mobile-bottom-offset,0rem))] flex-col overflow-hidden bg-[var(--surface-sunken)] pt-10 [--studio-status-height:2.5rem] [--studio-toolbar-height:2.5rem]"
+      className="flex h-[calc(100dvh-var(--app-shell-mobile-top-offset,0rem)-max(var(--app-shell-mobile-bottom-offset,0rem),var(--studio-floating-navigation-offset,0rem)))] flex-col overflow-hidden bg-[var(--surface-sunken)]"
       data-testid="studio-editor"
     >
       <FixedToolbar
-        className="h-10 flex-nowrap !justify-start gap-0 rounded-none border-x-0 border-t-0 px-1 py-1 shadow-none [&>*]:shrink-0"
+        positionMode="container"
+        className="h-10 shrink-0 flex-nowrap !justify-start gap-0 rounded-none border-x-0 border-t-0 px-1 py-1 shadow-none [&>*]:shrink-0"
         aria-label={tr('tools')}
       >
         <ToolbarGroup>
-          <ToolbarButton
-            asChild
-            tooltip={tr('projects')}
-            data-action-id="communication-studio.project.list.navigate"
-            data-action-kind="navigation"
-          >
-            <SmartLink
+          {eventId ? (
+            <StudioEventBack eventId={eventId} compact />
+          ) : (
+            <ToolbarButton
+              asChild
+              tooltip={tr('projects')}
               data-action-id="communication-studio.project.list.navigate"
-              href={groupId ? `/group/${groupId}/studio` : '/studio'}
+              data-action-kind="navigation"
             >
-              <ArrowLeft />
-            </SmartLink>
-          </ToolbarButton>
+              <SmartLink
+                data-action-id="communication-studio.project.list.navigate"
+                href={projectListHref}
+              >
+                <ArrowLeft />
+              </SmartLink>
+            </ToolbarButton>
+          )}
           <StudioToolbarMenu panelKey="project" label={tr('project')} icon={<FolderOpen />}>
             {(groupId || c.project?.owner_id === c.identity.id) && (
               <StudioMenuItem
@@ -1649,79 +1659,6 @@ function StudioEditorReady({
               ev.target.value = '';
             }}
           />
-        </ToolbarGroup>
-        <ToolbarGroup>
-          <StudioPanel panelKey="pages" label={tr('layers')} icon={<Layers3 />} compact>
-            {c.v3Value && (
-              <StudioLayersPanel
-                key={projectId}
-                document={c.v3Value}
-                selectedNodeIds={selectedNodeIds}
-                disabled={disabled}
-                tr={tr}
-                onFocus={nodeId => {
-                  // Unavailable focus targets must not interrupt the layer name draft.
-                  void canvasRef.current?.execute({ type: 'focus', nodeId }).catch(() => undefined);
-                }}
-                onRename={(nodeId, name) =>
-                  renameStudioNode({
-                    nodeId,
-                    name,
-                    editable: !disabled,
-                    transact: c.transactV3,
-                  })
-                }
-                onSelect={(node, rootFrameId, additive) => {
-                  const next = layerSelection(
-                    c.v3Value as StudioDocumentV3,
-                    { ...selectionState, nodeIds: c.selected },
-                    node.id,
-                    additive
-                  );
-                  if (rootFrameId) c.setPageId(rootFrameId);
-                  c.selectExact(next.nodeIds);
-                  setSelectionState(next);
-                }}
-                onSetVisibility={(node, visible) =>
-                  c.transactV3(document =>
-                    Object.assign(
-                      document,
-                      applyStudioCommandV3(document, {
-                        type: 'setNodeState',
-                        nodeIds: [node.id],
-                        visible,
-                      })
-                    )
-                  )
-                }
-                onSetLocked={(node, locked) =>
-                  c.transactV3(document =>
-                    Object.assign(
-                      document,
-                      applyStudioCommandV3(document, {
-                        type: 'setNodeState',
-                        nodeIds: [node.id],
-                        locked,
-                      })
-                    )
-                  )
-                }
-                onMove={(nodeId, targetId, position) =>
-                  c.transactV3(document =>
-                    Object.assign(
-                      document,
-                      applyStudioCommandV3(document, {
-                        type: 'moveNode',
-                        nodeId,
-                        targetId,
-                        position,
-                      })
-                    )
-                  )
-                }
-              />
-            )}
-          </StudioPanel>
         </ToolbarGroup>
         <ToolbarGroup>
           <ToolbarButton
@@ -2118,217 +2055,469 @@ function StudioEditorReady({
             }}
           />
         )}
-        <StudioPanel panelKey="theme" label={tr('theme')} toolbarTrigger={false}>
-          <section className="space-y-4 p-2">
-            <label className="block space-y-1 text-sm">
-              <span>{tr('theme')}</span>
-              <select
-                data-action-id="communication-studio.theme.definition.select"
-                className={input}
-                value={c.theme?.themeId}
+      </FixedToolbar>
+      <section className="bg-card flex min-h-0 flex-1 flex-col overflow-hidden">
+        <header
+          className="scrollbar-hide flex h-10 min-h-10 shrink-0 items-center gap-3 overflow-x-auto border-b px-3 py-1"
+          aria-label={tr('projectStatus')}
+        >
+          <input
+            data-action-id="communication-studio.project.title.edit"
+            aria-label={tr('name')}
+            className={input + ' h-8 max-w-sm min-w-40 flex-1 font-semibold'}
+            value={value.title}
+            disabled={disabled}
+            maxLength={200}
+            onChange={ev => c.meta('title', ev.target.value)}
+          />
+          <div className="ml-auto flex shrink-0 items-center gap-2">
+            <ShareButton
+              data-action-id="editor.shell.share.open"
+              url={
+                eventId
+                  ? eventStudioProjectHref(eventId, projectId)
+                  : `${projectListHref}/${projectId}`
+              }
+              title={value.title}
+              size="sm"
+            />
+            {!groupId && c.project?.group_id === null && c.project.owner_id === c.identity.id ? (
+              <StudioInviteDialog projectId={projectId} currentUserId={c.identity.id} />
+            ) : null}
+            <OnlineCollaboratorAvatars
+              collaborators={studioPresence.collaborators}
+              onlinePeerMap={studioPresence.onlinePeerMap}
+              activeCursorUserIds={studioPresence.activeCursorUserIds}
+              currentUserId={c.identity.id}
+              presenceColorByUserId={studioPresence.presenceColorByUserId}
+            />
+            <EditorSaveStatus
+              saveStatus={sharedSaveStatus}
+              hasUnsavedChanges={c.status === 'unsaved'}
+              className="w-auto whitespace-nowrap md:w-auto"
+            />
+          </div>
+          {['error', 'offline', 'unsaved'].includes(c.status) && (
+            <button
+              onClick={() =>
+                void c.retry().catch(() => {
+                  /* Error is visible in save status. */
+                })
+              }
+            >
+              {tr('retry')}
+            </button>
+          )}
+        </header>
+        {(c.failure || c.error) && (
+          <p role="alert" className="text-destructive p-2">
+            {c.failure || c.error}
+          </p>
+        )}
+        {(readOnlyReason || (!c.canEdit && readOnlyReason === undefined)) && (
+          <p role="status">{readOnlyReason ? tr(readOnlyReason) : tr('readOnly')}</p>
+        )}
+        {!!c.conflicts.length && (
+          <section role="alert" className="space-y-2 rounded border p-3">
+            <h2>{tr('conflict')}</h2>
+            {c.conflicts.map((f, i) => (
+              <div key={i}>
+                <p>{f.path.join(' / ')}</p>
+                <pre className="max-h-28 overflow-auto text-xs">
+                  {JSON.stringify(
+                    { [tr('base')]: f.base, [tr('local')]: f.local, [tr('remote')]: f.remote },
+                    null,
+                    2
+                  )}
+                </pre>
+              </div>
+            ))}
+            <button
+              onClick={() =>
+                void c.resolveConflicts(false).catch(() => {
+                  /* Error is visible in save status. */
+                })
+              }
+            >
+              {tr('keepRemote')}
+            </button>
+            <button
+              onClick={() =>
+                void c.resolveConflicts(true).catch(() => {
+                  /* Error is visible in save status. */
+                })
+              }
+            >
+              {tr('keepLocal')}
+            </button>
+          </section>
+        )}
+        <div className="min-h-0 flex-1 [&>.polity-canvas]:h-full [&>.polity-canvas]:min-h-0">
+          <Suspense fallback={<StudioLoadingScreen label={tr('loading')} />}>
+            <KonvaStudioCanvas
+              ref={attachCanvas}
+              key={`${projectId}:content`}
+              document={canvasDocument}
+              changeRequestMarkers={changeRequestMarkers}
+              changeRequestOverlay={canvasOverlay}
+              onChangeRequestSelect={onChangeRequestSelect}
+              activeFrameId={page.id}
+              onCreateNode={createCanvasNode}
+              onDeleteNodes={cutV3Clipboard}
+              onTextChange={changeCanvasText}
+              onClipboard={canvasClipboard}
+              activateFrame={frameId => {
+                c.setPageId(frameId);
+              }}
+              applyCanvasChanges={applyCanvasChanges}
+              onNodeDragMove={(_nodeId, ids, x, y) => {
+                overElementsTarget(ids, x, y);
+              }}
+              onNodeDragEnd={(_nodeId, ids, x, y) => dropCanvasSelectionOnElements(ids, x, y)}
+              onElementSetDrop={(setId, point) => {
+                if (!disabled && c.elementSets.some(set => set.id === setId))
+                  void c.insertElementSet(setId, point);
+              }}
+              assets={[...c.assets, ...(previewAssets ?? [])]}
+              selected={c.selected}
+              selectExact={c.selectExact}
+              editable={!disabled && !previewDocument}
+              peers={c.peers}
+              cursor={(x, y) => c.cursor(page.id, x, y, c.selected)}
+              guides={c.guides}
+              onCanvasStateChange={handleCanvasStateChange}
+              onCropCommit={(nodeId, state) =>
+                c.transactV3(document => {
+                  const node = document.nodes.find(candidate => candidate.id === nodeId);
+                  if (node?.type !== 'media' || node.locked || !state) return;
+                  node.transform = { ...state.frame };
+                  const crop = state.crop;
+                  const fullSource =
+                    Math.abs(crop.x) < 0.01 &&
+                    Math.abs(crop.y) < 0.01 &&
+                    Math.abs(crop.width - crop.naturalWidth) < 0.01 &&
+                    Math.abs(crop.height - crop.naturalHeight) < 0.01;
+                  node.crop = fullSource ? null : { ...crop };
+                  node.fit = state.fit;
+                  node.focus = { ...state.focus };
+                })
+              }
+              cropLabels={{
+                crop: tr('cropMedia'),
+                apply: tr('applyCrop'),
+                cancel: tr('cancelCrop'),
+                reset: tr('resetCrop'),
+                zoom: tr('cropZoom'),
+                loading: tr('cropLoading'),
+                failed: tr('cropFailed'),
+              }}
+              inspector={activeNode ? props : undefined}
+              inspectorLabels={{
+                title: tr('properties'),
+                collapse: tr('collapseProperties'),
+                expand: tr('expandProperties'),
+                move: tr('moveProperties'),
+              }}
+              registerTextEditor={e => {
+                textEditor.current = e;
+              }}
+              contextToolbar={contextToolbar}
+              contextToolbarLabel={tr('elementActions')}
+            />
+          </Suspense>
+        </div>
+      </section>
+      <Toolbar
+        aria-label={tr('bottomTools')}
+        className="scrollbar-hide h-10 shrink-0 flex-nowrap justify-start overflow-x-auto rounded-none border-x-0 border-b-0 px-1 py-1 shadow-none [&>*]:shrink-0"
+      >
+        <ToolbarGroup>
+          <StudioPanel panelKey="pages" label={tr('layers')} icon={<Layers3 />} side="top" compact>
+            {c.v3Value && (
+              <StudioLayersPanel
+                key={projectId}
+                document={c.v3Value}
+                selectedNodeIds={selectedNodeIds}
                 disabled={disabled}
-                onChange={event =>
-                  selectStudioEditorTheme({
-                    themes: c.themes,
-                    themeId: event.currentTarget.value,
-                    current: c.theme,
-                    apply: c.applyTheme,
+                tr={tr}
+                onFocus={nodeId => {
+                  // Unavailable focus targets must not interrupt the layer name draft.
+                  void canvasRef.current?.execute({ type: 'focus', nodeId }).catch(() => undefined);
+                }}
+                onRename={(nodeId, name) =>
+                  renameStudioNode({
+                    nodeId,
+                    name,
+                    editable: !disabled,
+                    transact: c.transactV3,
                   })
                 }
-              >
-                {c.themes.map(theme => (
-                  <option
-                    key={`${theme.themeId}:${theme.revisionId ?? 'builtin'}`}
-                    value={theme.themeId}
-                  >
-                    {theme.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <div className="grid grid-cols-2 gap-2">
-              {(['light', 'dark'] as const).map(mode => (
-                <button
-                  data-action-id="communication-studio.theme.appearance-mode.select"
-                  key={mode}
-                  type="button"
-                  className={button}
-                  aria-pressed={c.theme?.mode === mode}
-                  disabled={disabled}
-                  onClick={() => c.setThemeMode(mode)}
-                >
-                  {tr(mode)}
-                </button>
-              ))}
-            </div>
-            {c.themePalette && (
-              <section>
-                <h3 className="mb-2 text-sm font-semibold">{tr('palette')}</h3>
-                <div className="grid grid-cols-2 gap-2">
-                  {Object.entries(c.themePalette)
-                    .flatMap(([role, color]) =>
-                      role === 'charts'
-                        ? (color as string[]).map(
-                            (chart, index) => [`chart${index + 1}`, chart] as const
-                          )
-                        : [[role, color as string] as const]
+                onSelect={(node, rootFrameId, additive) => {
+                  const next = layerSelection(
+                    c.v3Value as StudioDocumentV3,
+                    { ...selectionState, nodeIds: c.selected },
+                    node.id,
+                    additive
+                  );
+                  if (rootFrameId) c.setPageId(rootFrameId);
+                  c.selectExact(next.nodeIds);
+                  setSelectionState(next);
+                }}
+                onSetVisibility={(node, visible) =>
+                  c.transactV3(document =>
+                    Object.assign(
+                      document,
+                      applyStudioCommandV3(document, {
+                        type: 'setNodeState',
+                        nodeIds: [node.id],
+                        visible,
+                      })
                     )
-                    .map(([role, color]) => (
-                      <div key={role} className="flex items-center gap-2 text-xs">
-                        <span
-                          className="h-6 w-6 rounded border"
-                          style={{ backgroundColor: color }}
-                        />
-                        <span className="truncate">{role}</span>
-                      </div>
-                    ))}
-                </div>
-              </section>
+                  )
+                }
+                onSetLocked={(node, locked) =>
+                  c.transactV3(document =>
+                    Object.assign(
+                      document,
+                      applyStudioCommandV3(document, {
+                        type: 'setNodeState',
+                        nodeIds: [node.id],
+                        locked,
+                      })
+                    )
+                  )
+                }
+                onMove={(nodeId, targetId, position) =>
+                  c.transactV3(document =>
+                    Object.assign(
+                      document,
+                      applyStudioCommandV3(document, {
+                        type: 'moveNode',
+                        nodeId,
+                        targetId,
+                        position,
+                      })
+                    )
+                  )
+                }
+              />
             )}
-            {c.theme && (
-              <section className="space-y-2">
-                <h3 className="text-sm font-semibold">{tr('fonts')}</h3>
-                <p className="text-xs">
-                  {tr('displayFontLabel')} {c.theme.fonts.display}
-                </p>
-                <p className="text-xs">
-                  {tr('sansFontLabel')} {c.theme.fonts.sans}
-                </p>
-                <p className="text-xs">
-                  {tr('monoFontLabel')} {c.theme.fonts.mono}
-                </p>
-                <h3 className="pt-2 text-sm font-semibold">{tr('textStyles')}</h3>
-                {c.theme.textStyles.map(style => (
+          </StudioPanel>
+          <StudioPanel panelKey="theme" label={tr('theme')} icon={<Palette />} side="top">
+            <section className="space-y-4 p-2">
+              <label className="block space-y-1 text-sm">
+                <span>{tr('theme')}</span>
+                <select
+                  data-action-id="communication-studio.theme.definition.select"
+                  className={input}
+                  value={c.theme?.themeId}
+                  disabled={disabled}
+                  onChange={event =>
+                    selectStudioEditorTheme({
+                      themes: c.themes,
+                      themeId: event.currentTarget.value,
+                      current: c.theme,
+                      apply: c.applyTheme,
+                    })
+                  }
+                >
+                  {c.themes.map(theme => (
+                    <option
+                      key={`${theme.themeId}:${theme.revisionId ?? 'builtin'}`}
+                      value={theme.themeId}
+                    >
+                      {theme.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <div className="grid grid-cols-2 gap-2">
+                {(['light', 'dark'] as const).map(mode => (
                   <button
-                    data-action-id="communication-studio.theme.text-style.apply"
-                    key={style.id}
+                    data-action-id="communication-studio.theme.appearance-mode.select"
+                    key={mode}
                     type="button"
-                    className={button + ' flex w-full items-center justify-between text-left'}
-                    disabled={disabled || !c.selected.length}
-                    onClick={() => applyTextStyle(style.id)}
+                    className={button}
+                    aria-pressed={c.theme?.mode === mode}
+                    disabled={disabled}
+                    onClick={() => c.setThemeMode(mode)}
                   >
-                    <span>{style.name}</span>
-                    <span className="text-muted-foreground text-xs">
-                      {style.size}
-                      {tr('pixelUnit')}
-                    </span>
+                    {tr(mode)}
                   </button>
                 ))}
-              </section>
-            )}
-            {groupId && (
-              <SmartLink
-                data-action-id="communication-studio.theme.settings.navigate"
-                className="block text-sm underline"
-                href={`/group/${groupId}/settings?tab=themes`}
-              >
-                {tr('editThemes')}
-              </SmartLink>
-            )}
-            <details className="border-t pt-3">
-              <summary className="cursor-pointer text-sm font-semibold">
-                {tr('manageThemes')}
-              </summary>
-              <div className="mt-3">
-                <GroupThemeSettings groupId={groupId} />
               </div>
-            </details>
-          </section>
-        </StudioPanel>
-        <StudioPanel
-          panelKey="elements"
-          label={tr('elements')}
-          toolbarTrigger={false}
-          keepOpenOnCanvasInteraction
-        >
-          <section data-studio-elements-drop-zone className="space-y-2 p-1">
-            <input
-              data-action-id="communication-studio.elements.library.search"
-              data-action-kind="interaction"
-              className="bg-background h-8 w-full rounded-md border px-2 text-sm"
-              type="search"
-              aria-label={tr('searchElements')}
-              placeholder={tr('searchElements')}
-              value={elementQuery}
-              onChange={event => setElementQuery(event.currentTarget.value)}
-            />
-            <button
-              data-action-id="communication-studio.elements.selection.save"
-              type="button"
-              className="hover:bg-muted w-full rounded-sm border px-2 py-1.5 text-left text-sm disabled:opacity-40"
-              disabled={!canSaveElements(c.selected)}
-              onClick={() => void c.saveSelectionToElements()}
-            >
-              {tr('saveSelectionToElements')}
-            </button>
-            <div className="max-h-[min(32rem,70dvh)] space-y-0.5 overflow-auto">
-              {visibleElementSets.map(set => (
-                <article
-                  key={set.id}
-                  draggable={!disabled}
-                  className="hover:bg-muted/60 flex min-h-8 items-center gap-2 rounded-sm px-2 text-sm"
-                  onDragStart={event => {
-                    event.dataTransfer.effectAllowed = 'copy';
-                    event.dataTransfer.setData('application/x-polity-element-set', set.id);
-                  }}
+              {c.themePalette && (
+                <section>
+                  <h3 className="mb-2 text-sm font-semibold">{tr('palette')}</h3>
+                  <div className="grid grid-cols-2 gap-2">
+                    {Object.entries(c.themePalette)
+                      .flatMap(([role, color]) =>
+                        role === 'charts'
+                          ? (color as string[]).map(
+                              (chart, index) => [`chart${index + 1}`, chart] as const
+                            )
+                          : [[role, color as string] as const]
+                      )
+                      .map(([role, color]) => (
+                        <div key={role} className="flex items-center gap-2 text-xs">
+                          <span
+                            className="h-6 w-6 rounded border"
+                            style={{ backgroundColor: color }}
+                          />
+                          <span className="truncate">{role}</span>
+                        </div>
+                      ))}
+                  </div>
+                </section>
+              )}
+              {c.theme && (
+                <section className="space-y-2">
+                  <h3 className="text-sm font-semibold">{tr('fonts')}</h3>
+                  <p className="text-xs">
+                    {tr('displayFontLabel')} {c.theme.fonts.display}
+                  </p>
+                  <p className="text-xs">
+                    {tr('sansFontLabel')} {c.theme.fonts.sans}
+                  </p>
+                  <p className="text-xs">
+                    {tr('monoFontLabel')} {c.theme.fonts.mono}
+                  </p>
+                  <h3 className="pt-2 text-sm font-semibold">{tr('textStyles')}</h3>
+                  {c.theme.textStyles.map(style => (
+                    <button
+                      data-action-id="communication-studio.theme.text-style.apply"
+                      key={style.id}
+                      type="button"
+                      className={button + ' flex w-full items-center justify-between text-left'}
+                      disabled={disabled || !c.selected.length}
+                      onClick={() => applyTextStyle(style.id)}
+                    >
+                      <span>{style.name}</span>
+                      <span className="text-muted-foreground text-xs">
+                        {style.size}
+                        {tr('pixelUnit')}
+                      </span>
+                    </button>
+                  ))}
+                </section>
+              )}
+              {groupId && (
+                <SmartLink
+                  data-action-id="communication-studio.theme.settings.navigate"
+                  className="block text-sm underline"
+                  href={`/group/${groupId}/settings?tab=themes`}
                 >
-                  <Library className="size-4 shrink-0" />
-                  <span className="min-w-0 flex-1 truncate">{set.name}</span>
-                  <span className="text-muted-foreground text-xs">v{set.version}</span>
-                  <button
-                    data-action-id="communication-studio.elements.set.rename"
-                    type="button"
-                    className="hover:bg-muted focus-visible:ring-ring inline-flex size-7 shrink-0 items-center justify-center rounded-sm focus-visible:ring-2 focus-visible:outline-none disabled:opacity-40"
-                    aria-label={`${tr('rename')}: ${set.name}`}
-                    disabled={disabled}
-                    onClick={() => {
-                      const name = window.prompt(tr('rename'), set.name);
-                      if (name?.trim()) void c.renameElementSet(set.id, name);
-                    }}
-                  >
-                    <Pencil className="size-4" />
-                  </button>
-                  <button
-                    data-action-id="communication-studio.elements.set.archive"
-                    type="button"
-                    className="hover:bg-muted focus-visible:ring-ring inline-flex size-7 shrink-0 items-center justify-center rounded-sm focus-visible:ring-2 focus-visible:outline-none disabled:opacity-40"
-                    aria-label={`${tr('delete')}: ${set.name}`}
-                    disabled={disabled}
-                    onClick={() => void c.archiveElementSet(set.id)}
-                  >
-                    <Trash2 className="size-4" />
-                  </button>
-                </article>
-              ))}
-              {!c.elementSets.length && (
-                <p className="text-muted-foreground px-2 py-4 text-center text-sm">
-                  {tr('noElements')}
-                </p>
+                  {tr('editThemes')}
+                </SmartLink>
               )}
-              {!!c.elementSets.length && !visibleElementSets.length && (
-                <p className="text-muted-foreground px-2 py-4 text-center text-sm">
-                  {tr('noElementsFound')}
-                </p>
-              )}
-            </div>
-            {linkedSelection && (
+              <details className="border-t pt-3">
+                <summary className="cursor-pointer text-sm font-semibold">
+                  {tr('manageThemes')}
+                </summary>
+                <div className="mt-3">
+                  <GroupThemeSettings groupId={groupId} />
+                </div>
+              </details>
+            </section>
+          </StudioPanel>
+          <StudioPanel
+            panelKey="elements"
+            label={tr('elements')}
+            icon={<Library />}
+            side="top"
+            navigationItemId="studio-elements"
+            keepOpenOnCanvasInteraction
+          >
+            <section data-studio-elements-drop-zone className="space-y-2 p-1">
+              <input
+                data-action-id="communication-studio.elements.library.search"
+                data-action-kind="interaction"
+                className="bg-background h-8 w-full rounded-md border px-2 text-sm"
+                type="search"
+                aria-label={tr('searchElements')}
+                placeholder={tr('searchElements')}
+                value={elementQuery}
+                onChange={event => setElementQuery(event.currentTarget.value)}
+              />
               <button
-                data-action-id="communication-studio.elements.instance.publish"
+                data-action-id="communication-studio.elements.selection.save"
                 type="button"
                 className="hover:bg-muted w-full rounded-sm border px-2 py-1.5 text-left text-sm disabled:opacity-40"
-                disabled={disabled || !!c.workspaceId}
-                onClick={() => void c.publishSelectedElementChanges()}
+                disabled={!canSaveElements(c.selected)}
+                onClick={() => void c.saveSelectionToElements()}
               >
-                {tr('publishElementChanges')}
+                {tr('saveSelectionToElements')}
               </button>
-            )}
-          </section>
-        </StudioPanel>
+              <div className="max-h-[min(32rem,70dvh)] space-y-0.5 overflow-auto">
+                {visibleElementSets.map(set => (
+                  <article
+                    key={set.id}
+                    draggable={!disabled}
+                    className="hover:bg-muted/60 flex min-h-8 items-center gap-2 rounded-sm px-2 text-sm"
+                    onDragStart={event => {
+                      event.dataTransfer.effectAllowed = 'copy';
+                      event.dataTransfer.setData('application/x-polity-element-set', set.id);
+                    }}
+                  >
+                    <Library className="size-4 shrink-0" />
+                    <span className="min-w-0 flex-1 truncate">{set.name}</span>
+                    <span className="text-muted-foreground text-xs">v{set.version}</span>
+                    <button
+                      data-action-id="communication-studio.elements.set.rename"
+                      type="button"
+                      className="hover:bg-muted focus-visible:ring-ring inline-flex size-7 shrink-0 items-center justify-center rounded-sm focus-visible:ring-2 focus-visible:outline-none disabled:opacity-40"
+                      aria-label={`${tr('rename')}: ${set.name}`}
+                      disabled={disabled}
+                      onClick={() => {
+                        const name = window.prompt(tr('rename'), set.name);
+                        if (name?.trim()) void c.renameElementSet(set.id, name);
+                      }}
+                    >
+                      <Pencil className="size-4" />
+                    </button>
+                    <button
+                      data-action-id="communication-studio.elements.set.archive"
+                      type="button"
+                      className="hover:bg-muted focus-visible:ring-ring inline-flex size-7 shrink-0 items-center justify-center rounded-sm focus-visible:ring-2 focus-visible:outline-none disabled:opacity-40"
+                      aria-label={`${tr('delete')}: ${set.name}`}
+                      disabled={disabled}
+                      onClick={() => void c.archiveElementSet(set.id)}
+                    >
+                      <Trash2 className="size-4" />
+                    </button>
+                  </article>
+                ))}
+                {!c.elementSets.length && (
+                  <p className="text-muted-foreground px-2 py-4 text-center text-sm">
+                    {tr('noElements')}
+                  </p>
+                )}
+                {!!c.elementSets.length && !visibleElementSets.length && (
+                  <p className="text-muted-foreground px-2 py-4 text-center text-sm">
+                    {tr('noElementsFound')}
+                  </p>
+                )}
+              </div>
+              {linkedSelection && (
+                <button
+                  data-action-id="communication-studio.elements.instance.publish"
+                  type="button"
+                  className="hover:bg-muted w-full rounded-sm border px-2 py-1.5 text-left text-sm disabled:opacity-40"
+                  disabled={disabled || !!c.workspaceId}
+                  onClick={() => void c.publishSelectedElementChanges()}
+                >
+                  {tr('publishElementChanges')}
+                </button>
+              )}
+            </section>
+          </StudioPanel>
+        </ToolbarGroup>
         <ToolbarGroup>
           <StudioToolbarMenu
             label={tr(visiblePreviewFrames.length ? 'preview' : 'noVisibleFrames')}
             tooltip={tr(visiblePreviewFrames.length ? 'preview' : 'noVisibleFrames')}
             icon={<Play />}
+            side="top"
             triggerRef={previewButton}
             disabled={!visiblePreviewFrames.length}
             onCloseAutoFocus={event => {
@@ -2385,7 +2574,13 @@ function StudioEditorReady({
           >
             <Grid3X3 />
           </ToolbarButton>
-          <StudioPanel panelKey="exports" label={tr('exports')} icon={<Download />} compact>
+          <StudioPanel
+            panelKey="exports"
+            label={tr('exports')}
+            icon={<Download />}
+            side="top"
+            compact
+          >
             <section className="space-y-2 p-1">
               <div className="flex items-center gap-2">
                 <select
@@ -2566,174 +2761,7 @@ function StudioEditorReady({
             </section>
           </StudioPanel>
         </ToolbarGroup>
-      </FixedToolbar>
-      <section className="bg-card flex min-h-0 flex-1 flex-col overflow-hidden">
-        <header
-          className="scrollbar-hide flex h-10 min-h-10 shrink-0 items-center gap-3 overflow-x-auto border-b px-3 py-1"
-          aria-label={tr('projectStatus')}
-        >
-          <input
-            data-action-id="communication-studio.project.title.edit"
-            aria-label={tr('name')}
-            className={input + ' h-8 max-w-sm min-w-40 flex-1 font-semibold'}
-            value={value.title}
-            disabled={disabled}
-            maxLength={200}
-            onChange={ev => c.meta('title', ev.target.value)}
-          />
-          <div className="ml-auto flex shrink-0 items-center gap-2">
-            <ShareButton
-              data-action-id="editor.shell.share.open"
-              url={groupId ? `/group/${groupId}/studio/${projectId}` : `/studio/${projectId}`}
-              title={value.title}
-              size="sm"
-            />
-            {!groupId && c.project?.group_id === null && c.project.owner_id === c.identity.id ? (
-              <StudioInviteDialog projectId={projectId} currentUserId={c.identity.id} />
-            ) : null}
-            <OnlineCollaboratorAvatars
-              collaborators={studioPresence.collaborators}
-              onlinePeerMap={studioPresence.onlinePeerMap}
-              activeCursorUserIds={studioPresence.activeCursorUserIds}
-              currentUserId={c.identity.id}
-              presenceColorByUserId={studioPresence.presenceColorByUserId}
-            />
-            <EditorSaveStatus
-              saveStatus={sharedSaveStatus}
-              hasUnsavedChanges={c.status === 'unsaved'}
-              className="w-auto whitespace-nowrap md:w-auto"
-            />
-          </div>
-          {['error', 'offline', 'unsaved'].includes(c.status) && (
-            <button
-              onClick={() =>
-                void c.retry().catch(() => {
-                  /* Error is visible in save status. */
-                })
-              }
-            >
-              {tr('retry')}
-            </button>
-          )}
-        </header>
-        {(c.failure || c.error) && (
-          <p role="alert" className="text-destructive p-2">
-            {c.failure || c.error}
-          </p>
-        )}
-        {(readOnlyReason || (!c.canEdit && readOnlyReason === undefined)) && (
-          <p role="status">{readOnlyReason ? tr(readOnlyReason) : tr('readOnly')}</p>
-        )}
-        {!!c.conflicts.length && (
-          <section role="alert" className="space-y-2 rounded border p-3">
-            <h2>{tr('conflict')}</h2>
-            {c.conflicts.map((f, i) => (
-              <div key={i}>
-                <p>{f.path.join(' / ')}</p>
-                <pre className="max-h-28 overflow-auto text-xs">
-                  {JSON.stringify(
-                    { [tr('base')]: f.base, [tr('local')]: f.local, [tr('remote')]: f.remote },
-                    null,
-                    2
-                  )}
-                </pre>
-              </div>
-            ))}
-            <button
-              onClick={() =>
-                void c.resolveConflicts(false).catch(() => {
-                  /* Error is visible in save status. */
-                })
-              }
-            >
-              {tr('keepRemote')}
-            </button>
-            <button
-              onClick={() =>
-                void c.resolveConflicts(true).catch(() => {
-                  /* Error is visible in save status. */
-                })
-              }
-            >
-              {tr('keepLocal')}
-            </button>
-          </section>
-        )}
-        <div className="min-h-0 flex-1">
-          <Suspense fallback={<StudioLoadingScreen label={tr('loading')} />}>
-            <KonvaStudioCanvas
-              ref={attachCanvas}
-              key={`${projectId}:content`}
-              document={canvasDocument}
-              changeRequestMarkers={changeRequestMarkers}
-              changeRequestOverlay={canvasOverlay}
-              onChangeRequestSelect={onChangeRequestSelect}
-              activeFrameId={page.id}
-              onCreateNode={createCanvasNode}
-              onDeleteNodes={cutV3Clipboard}
-              onTextChange={changeCanvasText}
-              onClipboard={canvasClipboard}
-              activateFrame={frameId => {
-                c.setPageId(frameId);
-              }}
-              applyCanvasChanges={applyCanvasChanges}
-              onNodeDragMove={(_nodeId, ids, x, y) => {
-                overElementsTarget(ids, x, y);
-              }}
-              onNodeDragEnd={(_nodeId, ids, x, y) => dropCanvasSelectionOnElements(ids, x, y)}
-              onElementSetDrop={(setId, point) => {
-                if (!disabled && c.elementSets.some(set => set.id === setId))
-                  void c.insertElementSet(setId, point);
-              }}
-              assets={[...c.assets, ...(previewAssets ?? [])]}
-              selected={c.selected}
-              selectExact={c.selectExact}
-              editable={!disabled && !previewDocument}
-              peers={c.peers}
-              cursor={(x, y) => c.cursor(page.id, x, y, c.selected)}
-              guides={c.guides}
-              onCanvasStateChange={handleCanvasStateChange}
-              onCropCommit={(nodeId, state) =>
-                c.transactV3(document => {
-                  const node = document.nodes.find(candidate => candidate.id === nodeId);
-                  if (node?.type !== 'media' || node.locked || !state) return;
-                  node.transform = { ...state.frame };
-                  const crop = state.crop;
-                  const fullSource =
-                    Math.abs(crop.x) < 0.01 &&
-                    Math.abs(crop.y) < 0.01 &&
-                    Math.abs(crop.width - crop.naturalWidth) < 0.01 &&
-                    Math.abs(crop.height - crop.naturalHeight) < 0.01;
-                  node.crop = fullSource ? null : { ...crop };
-                  node.fit = state.fit;
-                  node.focus = { ...state.focus };
-                })
-              }
-              cropLabels={{
-                crop: tr('cropMedia'),
-                apply: tr('applyCrop'),
-                cancel: tr('cancelCrop'),
-                reset: tr('resetCrop'),
-                zoom: tr('cropZoom'),
-                loading: tr('cropLoading'),
-                failed: tr('cropFailed'),
-              }}
-              inspector={activeNode ? props : undefined}
-              inspectorLabels={{
-                title: tr('properties'),
-                collapse: tr('collapseProperties'),
-                expand: tr('expandProperties'),
-                move: tr('moveProperties'),
-              }}
-              registerTextEditor={e => {
-                textEditor.current = e;
-              }}
-              contextToolbar={contextToolbar}
-              contextToolbarLabel={tr('elementActions')}
-            />
-          </Suspense>
-        </div>
-      </section>
+      </Toolbar>
       {c.v3Value && (
         <StudioPreviewDialog
           document={c.v3Value}

@@ -250,6 +250,10 @@ export const commonTranslations = {
     target_ambiguous: 'No unique matching element was found. Please choose the intended element.',
     target_locked: 'The selected element or frame is locked.',
     context_stale: 'The editor context changed. Please select it again.',
+    event_protocol_stale: 'The minutes have changed. Reload and review the current draft.',
+    event_agenda_changed: 'The agenda has changed. Load and review the current agenda.',
+    event_agenda_delete_blocked:
+      'An agenda item marked for removal has already started, has an entry in the minutes, or has a vote or election that has started.',
     repair_limit: 'The change failed again. Please clarify the intended target.',
     ai_workspace_invalid: 'The selected proposal cannot be used as an AI editing target.',
 

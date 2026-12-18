@@ -1,10 +1,10 @@
 'use client';
 
 import { useId } from 'react';
+import { DescriptionEditor } from '@/features/shared/ui/form/DescriptionEditor';
 import { BadgeControl } from '@/features/shared/ui/status';
 import {
   FormControlInput,
-  FormControlTextarea,
   FormControlLabel,
   FormControlSelect,
   FormControlSwitch,
@@ -468,10 +468,11 @@ export function WorkflowEditorContentView({
                         <FormControlLabel htmlFor={`${fieldId}-description`}>
                           {t('common.description')}
                         </FormControlLabel>
-                        <FormControlTextarea
+                        <DescriptionEditor
                           id={`${fieldId}-description`}
+                          ariaLabel={t('common.description')}
                           value={draftDescription}
-                          onChange={event => setDraftDescription(event.target.value)}
+                          onChange={setDraftDescription}
                           placeholder={t('features.network.workflows.descriptionPlaceholder')}
                           className="min-h-[96px]"
                         />

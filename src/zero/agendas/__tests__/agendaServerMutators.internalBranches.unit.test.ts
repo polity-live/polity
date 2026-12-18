@@ -23,6 +23,11 @@ const mocks = vi.hoisted(() => ({
   addSpeaker: vi.fn(),
   updateAgendaItemChangeRequest: vi.fn(),
   createVoteChoice: vi.fn(),
+  createAmendment: vi.fn(),
+}));
+
+vi.mock('../../amendments/server-mutators', () => ({
+  amendmentServerMutators: { createFull: { fn: mocks.createAmendment } },
 }));
 
 vi.mock('../../rbac/can', () => ({ can: mocks.can }));
@@ -42,6 +47,7 @@ vi.mock('../../ballot-eligibility', () => ({
 }));
 vi.mock('../../server-helpers', () => ({
   eventTitle: mocks.eventTitle,
+  userName: async (id: unknown, userId: string) => userId,
   recomputeEventCounters: mocks.recomputeEventCounters,
   recomputeEventEndDate: mocks.recomputeEventEndDate,
 }));
@@ -108,6 +114,130 @@ beforeEach(() => {
   mocks.orderChangeRequestsForVoting.mockImplementation(
     (_tx, _amendmentId, changeRequests) => changeRequests
   );
+});
+
+describe('saving the event agenda', () => {
+  it('updates the displayed agenda title without writing to its vote', async () => {
+    const item = { id: 'item-1', event_id: 'event-1', title: 'Old name', updated_at: 20 };
+    const tx = txWith([{ id: 'event-1' }, [item], item, item]);
+
+    await agendaServerMutators.saveBatch.fn({
+      tx,
+      ctx,
+      args: {
+        event_id: 'event-1',
+        snapshot: [{ id: 'item-1', updated_at: 20 }],
+        added: [],
+        updated: [{ id: 'item-1', title: 'New name' }],
+        deleted: [],
+      },
+    } as never);
+
+    expect(tx.mutate.agenda_item.update).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ id: 'item-1', title: 'New name' })
+    );
+    expect(tx.mutate.vote.update).not.toHaveBeenCalled();
+  });
+
+  it('rejects a draft based on a stale agenda before applying any changes', async () => {
+    const tx = txWith([{ id: 'event-1' }, [{ id: 'item-1', updated_at: 30 }]]);
+
+    await expect(
+      agendaServerMutators.saveBatch.fn({
+        tx,
+        ctx,
+        args: {
+          event_id: 'event-1',
+          snapshot: [{ id: 'item-1', updated_at: 20 }],
+          added: [],
+          updated: [{ id: 'item-1', title: 'New name' }],
+          deleted: [],
+        },
+      } as never)
+    ).rejects.toMatchObject({ payload: { code: 'event_agenda_changed' } });
+
+    expect(tx.mutate.agenda_item.update).not.toHaveBeenCalled();
+  });
+});
+
+describe('motions on a standard agenda vote', () => {
+  it('creates an editable motion with event visibility before inserting its agenda vote', async () => {
+    const tx = txWith([{ id: 'event-1', visibility: 'private' }, undefined]);
+    await agendaServerMutators.createFull.fn({
+      tx,
+      ctx,
+      args: {
+        agenda_items: [
+          {
+            id: 'item-1',
+            event_id: 'event-1',
+            type: 'vote',
+            title: ' Budget ',
+            amendment_id: 'motion-1',
+          },
+        ],
+        quick_amendment: {
+          id: 'motion-1',
+          document_id: 'document-1',
+          collaborator_id: 'collaborator-1',
+        },
+        votes: [
+          {
+            vote: {
+              id: 'vote-1',
+              agenda_item_id: 'item-1',
+              amendment_id: 'motion-1',
+              status: 'pending',
+              purpose: 'closing',
+            },
+          },
+        ],
+      },
+    } as never);
+
+    expect(mocks.createAmendment).toHaveBeenCalledWith(
+      expect.objectContaining({
+        args: expect.objectContaining({
+          amendment: expect.objectContaining({
+            id: 'motion-1',
+            title: 'Budget',
+            event_id: 'event-1',
+            visibility: 'private',
+          }),
+          document: expect.objectContaining({ id: 'document-1', editing_mode: 'edit' }),
+          document_collaborator: expect.objectContaining({ user_id: ctx.userID }),
+        }),
+      })
+    );
+    expect(mocks.createAmendment.mock.invocationCallOrder[0]).toBeLessThan(
+      mocks.createVote.mock.invocationCallOrder[0]
+    );
+    expect(mocks.createVote).toHaveBeenCalledTimes(1);
+  });
+
+  it('links a motion to an existing pending ballot and leaves its choices intact', async () => {
+    const tx = txWith([
+      { id: 'item-1', event_id: 'event-1', type: 'vote', status: 'pending', amendment_id: null },
+      { id: 'motion-1' },
+      { id: 'event-1' },
+      [{ id: 'vote-1', status: 'pending', purpose: 'closing', amendment_id: null }],
+      [],
+    ]);
+    await agendaServerMutators.linkAmendment.fn({
+      tx,
+      ctx,
+      args: { agenda_item_id: 'item-1', amendment_id: 'motion-1' },
+    } as never);
+
+    expect(mocks.updateAgendaItem).toHaveBeenCalledWith(
+      expect.objectContaining({ args: { id: 'item-1', amendment_id: 'motion-1' } })
+    );
+    expect(tx.mutate.vote.update).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'vote-1', amendment_id: 'motion-1' })
+    );
+    expect(mocks.createVote).not.toHaveBeenCalled();
+    expect(mocks.createVoteChoice).not.toHaveBeenCalled();
+  });
 });
 
 describe('agenda server helper branches', () => {
@@ -923,20 +1053,18 @@ describe('agenda server public mutator edge branches', () => {
       ctx,
       args: { items: [] },
     });
-    const tx = txWith([
-      [
-        { id: 'same', event_id: 'event-1', order_index: 1 },
-        { id: 'changed', event_id: 'event-1', order_index: 2 },
-        { id: 'unlinked', event_id: null, order_index: 0 },
-      ],
-    ]);
+    const ordered = [
+      { id: 'same', event_id: 'event-1', order_index: 1 },
+      { id: 'changed', event_id: 'event-1', order_index: 2 },
+    ];
+    const tx = txWith([[...ordered, { id: 'unlinked', event_id: null, order_index: 0 }], ordered]);
     await agendaServerMutators.reorderAgendaItems.fn({
       tx: tx as never,
       ctx,
       args: {
         items: [
           { id: 'same', order_index: 1 },
-          { id: 'changed', order_index: 3 },
+          { id: 'changed', order_index: 0 },
           { id: 'missing', order_index: 0 },
         ],
       },
@@ -944,7 +1072,7 @@ describe('agenda server public mutator edge branches', () => {
     expect(mocks.recomputeEventEndDate).toHaveBeenCalledWith(tx, 'event-1');
     expect(mocks.fireNotification).toHaveBeenLastCalledWith(
       'notifyScheduleChanged',
-      expect.objectContaining({ eventId: 'event-1' })
+      expect.objectContaining({ eventId: 'event-1', agendaSchedule: true })
     );
   });
 
@@ -962,7 +1090,7 @@ describe('agenda server public mutator edge branches', () => {
     await agendaServerMutators.addSpeaker.fn({
       tx: txWith([{ event_id: 'event-1' }]) as never,
       ctx,
-      args: { id: 'speaker-3', agenda_item_id: 'agenda-1' } as never,
+      args: { id: 'speaker-3', agenda_item_id: 'agenda-1', user_id: ctx.userID } as never,
     });
     expect(mocks.fireNotification).toHaveBeenLastCalledWith(
       'notifySpeakerListJoined',

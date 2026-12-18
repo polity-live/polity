@@ -12,7 +12,6 @@ const mocks = vi.hoisted(() => ({
   updateTodo: vi.fn(),
   archiveTodo: vi.fn(),
   unarchiveTodo: vi.fn(),
-  checkAccess: vi.fn(() => true),
   deadlineToForm: vi.fn((value: unknown) => ({
     dueDate: value ? '2026-08-09' : '',
     dueTime: value ? '12:00' : '',
@@ -37,9 +36,6 @@ vi.mock('@/zero/todos/useTodoActions', () => ({
 }));
 vi.mock('@/providers/auth-provider', () => ({
   useAuth: () => ({ user: mocks.user }),
-}));
-vi.mock('@/features/auth/logic/checkEntityAccess', () => ({
-  checkEntityAccess: mocks.checkAccess,
 }));
 vi.mock('@/features/todos/utils/todoFormatters', () => ({
   todoDeadlineToFormValues: mocks.deadlineToForm,
@@ -91,7 +87,6 @@ beforeEach(() => {
   mocks.updateTodo.mockReset();
   mocks.archiveTodo.mockReset().mockReturnValue(Promise.resolve());
   mocks.unarchiveTodo.mockReset().mockReturnValue(Promise.resolve());
-  mocks.checkAccess.mockReset().mockReturnValue(true);
   mocks.deadlineToForm.mockClear();
   mocks.resolveDeadline.mockReset().mockReturnValue(123);
   mocks.waitForApply.mockClear();
@@ -99,6 +94,29 @@ beforeEach(() => {
 });
 
 describe('useTodoDetailPage', () => {
+  it('changes and clears links while omitting links left untouched', async () => {
+    mocks.state.todo = todo({ event_id: 'event-1', amendment_id: 'amendment-1' });
+    mocks.updateTodo.mockResolvedValue({ success: true });
+    const { result } = renderHook(() => useTodoDetailPage('todo-1'));
+
+    act(() => {
+      result.current.setIsEditing(true);
+      result.current.handleFormUpdate({ links: { event: { id: 'event-2' } } });
+    });
+    await act(async () => result.current.handleSave());
+    const firstUpdate = mocks.updateTodo.mock.calls[0][1];
+    expect(firstUpdate).toHaveProperty('event_id', 'event-2');
+    expect(firstUpdate).not.toHaveProperty('amendment_id');
+
+    act(() => {
+      result.current.setIsEditing(true);
+      result.current.handleFormUpdate({ links: { amendment: null } });
+    });
+    await act(async () => result.current.handleSave());
+    const secondUpdate = mocks.updateTodo.mock.calls[1][1];
+    expect(secondUpdate).toHaveProperty('amendment_id', null);
+    expect(secondUpdate).not.toHaveProperty('event_id');
+  });
   it('exposes safe defaults and no-op actions while the todo is unavailable', async () => {
     const { result } = renderHook(() => useTodoDetailPage('missing'));
 
@@ -112,7 +130,7 @@ describe('useTodoDetailPage', () => {
       dueTime: '',
     });
     expect(result.current.canManageTodos).toBe(false);
-    expect(mocks.checkAccess).toHaveBeenCalledWith(undefined, false, false);
+    expect(result.current.canAccess).toBe(false);
 
     await act(async () => result.current.handleSave());
     act(() => result.current.handleCancel());

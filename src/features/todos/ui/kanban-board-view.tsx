@@ -1,3 +1,4 @@
+import { richTextToPlainText } from '@/features/shared/logic/richText';
 import { useCallback, useMemo, useRef, type DragEventHandler } from 'react';
 
 import { TodoTimelineCard } from '@/features/timeline/ui/cards/TodoTimelineCard';
@@ -228,7 +229,7 @@ export function TodoKanbanCardView({
         todo={{
           id: todo.id,
           title: todo.title ?? '',
-          description: todo.description ?? undefined,
+          description: richTextToPlainText(todo.description) || undefined,
           isCompleted: todo.status === 'completed',
           dueDate: todo.due_date ?? undefined,
           assigneeCount: todo.assignments?.length,
@@ -237,6 +238,7 @@ export function TodoKanbanCardView({
           status: isTodoStatus(todo.status) ? todo.status : undefined,
           creatorId: todo.creator?.id ?? undefined,
           archived: Boolean(todo.archived_at),
+          links: { event: todo.event, amendment: todo.amendment },
         }}
         canManageTodos={canManageTodos}
         onToggle={canManageTodos ? () => onToggleComplete(todo) : undefined}

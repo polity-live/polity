@@ -4006,10 +4006,10 @@
     "src/features/shared/ui/ui-platejs/block-suggestion.tsx#AlertDialogAction-bb99a363e6": {
       "actionId": "shared.block-suggestion.activate.on-finalize-internal-vote"
     },
-    "src/features/shared/ui/ui-platejs/block-suggestion.tsx#Button-34d0e84585": {
+    "src/features/shared/ui/ui-platejs/block-suggestion.tsx#Button-019fd68920": {
       "actionId": "shared.block-suggestion.execute.button"
     },
-    "src/features/shared/ui/ui-platejs/block-suggestion.tsx#Button-5b53a5d7ef": {
+    "src/features/shared/ui/ui-platejs/block-suggestion.tsx#Button-4f6b083000": {
       "actionId": "shared.block-suggestion.execute.button-2"
     },
     "src/features/shared/ui/ui-platejs/block-suggestion.tsx#Button-e8e75ea11f": {
@@ -4177,7 +4177,7 @@
     "src/features/shared/ui/ui-platejs/emoji-toolbar-button.tsx#EmojiButton-2e9cf2ac78": {
       "actionId": "shared.emoji-toolbar-button.select.on-select-emoji"
     },
-    "src/features/shared/ui/ui-platejs/emoji-toolbar-button.tsx#EmojiButton-ff53b48351": {
+    "src/features/shared/ui/ui-platejs/emoji-toolbar-button.tsx#EmojiButton-5f6957612e": {
       "actionId": "shared.emoji-toolbar-button.select.on-select-emoji-2"
     },
     "src/features/shared/ui/ui-platejs/emoji-toolbar-button.tsx#EmojiPicker-2720e1c547": {

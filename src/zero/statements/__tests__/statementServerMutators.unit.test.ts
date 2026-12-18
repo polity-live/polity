@@ -6,6 +6,10 @@ import {
   installDeterministicGlobals,
 } from '../../__tests__/test-utils/zeroHarness';
 import { statementServerMutators } from '../server-mutators';
+import { fireNotification } from '../../server-notify';
+import { withAfterCommit } from '@/server/after-commit';
+
+vi.mock('../../server-notify', () => ({ fireNotification: vi.fn().mockResolvedValue(undefined) }));
 
 const publicCreateArgs = {
   id: 'statement-1',
@@ -17,6 +21,29 @@ const publicCreateArgs = {
 };
 
 describe('statementServerMutators', () => {
+  it('sends one mention after commit and skips profiles that cannot open the statement', async () => {
+    const { tx, queueRunResults } = createTxHarness();
+    queueRunResults([{ id: 'allowed' }, { id: 'denied' }], { id: 'statement-1' }, undefined, {
+      first_name: 'Statement',
+      last_name: 'Author',
+    });
+    vi.mocked(fireNotification).mockClear();
+
+    await withAfterCommit(async () => {
+      await statementServerMutators.create.fn({
+        tx: tx as never,
+        ctx: createCtx({ userID: 'author-1' }),
+        args: { ...publicCreateArgs, text: '@allowed @allowed @denied' },
+      });
+      expect(fireNotification).not.toHaveBeenCalled();
+    });
+
+    expect(fireNotification).toHaveBeenCalledExactlyOnceWith(
+      'notifyStatementMention',
+      expect.objectContaining({ recipientUserId: 'allowed', statementId: 'statement-1' })
+    );
+  });
+
   it.each(['create', 'update'] as const)(
     'rejects %s with inaccessible Studio media before any statement or timeline write',
     async operation => {

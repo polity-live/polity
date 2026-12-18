@@ -1666,16 +1666,18 @@ export const amendmentSharedMutators = {
 
   // Change Request update
   updateChangeRequest: defineMutator(updateChangeRequestSchema, async ({ tx, ctx, args }) => {
+    const { event_suggestion_submission: _submission, ...updates } = args;
+    void _submission;
     const existing = await tx.run(zql.change_request.where('id', args.id).one());
     await tx.mutate.change_request.update({
-      ...args,
+      ...updates,
       updated_at: Date.now(),
     });
     if (existing) {
       const changes = buildActivityChanges(
         existing,
-        args,
-        Object.keys(args).filter(
+        updates,
+        Object.keys(updates).filter(
           key => !['id', 'votes_for', 'votes_against', 'votes_abstain'].includes(key)
         )
       );

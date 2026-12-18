@@ -8,25 +8,23 @@
  */
 import * as helpers from '@/features/notifications/utils/notification-helpers.ts';
 import { AsyncLocalStorage } from 'node:async_hooks';
+import { createHash } from 'node:crypto';
 import { mutationDiagnostic } from '@/server/zero-mutation-diagnostics';
+import { afterCommit } from '@/server/after-commit';
 
 const LOG = '[ServerNotify]';
 
-type Params = Record<string, string | number | null | undefined>;
-
-// Dynamic dispatch: helpers have varying signatures, but fireNotification
-// only passes primitive params from server mutators.
-type HelperFn = (...args: never[]) => Promise<unknown>;
+type NotificationName = Extract<keyof typeof helpers, `notify${string}`>;
+type NotificationParams<Name extends NotificationName> = Parameters<(typeof helpers)[Name]>[0];
+type Deliver = () => Promise<void>;
 const pendingNotificationStorage = new AsyncLocalStorage<Set<Promise<void>>>();
-const deferredNotifications = new AsyncLocalStorage<
-  Map<string, { name: string; params: Params }>
->();
+const deferredNotifications = new AsyncLocalStorage<Map<string, Deliver>>();
 
 /** Publish only after a successful transaction; a rollback drops the entire set. */
 export async function withDeferredNotifications<T>(work: () => Promise<T>): Promise<T> {
-  const pending = new Map<string, { name: string; params: Params }>();
+  const pending = new Map<string, Deliver>();
   const result = await deferredNotifications.run(pending, work);
-  for (const entry of pending.values()) await fireNotification(entry.name, entry.params);
+  for (const [key, deliver] of pending) await afterCommit(key, deliver);
   return result;
 }
 
@@ -55,22 +53,31 @@ export async function withNotificationDeliveryQueue<T>(callback: () => Promise<T
  * Callers may ignore the promise for fire-and-forget delivery. Errors are
  * swallowed so notification failures never affect the mutation.
  */
-export function fireNotification(helperName: string, params: Params): Promise<void> {
+export function fireNotification<Name extends NotificationName>(
+  helperName: Name,
+  params: NoInfer<NotificationParams<Name>>
+): Promise<void> {
+  const hash = createHash('sha256').update(JSON.stringify(params)).digest('hex');
+  const key = `notification:${helperName}:${hash}`;
+  const deliver = () => {
+    const helper = helpers[helperName] as (input: NotificationParams<Name>) => Promise<unknown>;
+    if (typeof helper !== 'function') {
+      console.error(LOG, `Unknown helper: ${helperName}`);
+      return Promise.resolve();
+    }
+    const completion = Promise.resolve()
+      .then(() => helper(params))
+      .then(() => undefined)
+      .catch((err: unknown) => console.error(LOG, `${helperName} failed:`, err));
+    const pending = pendingNotificationStorage.getStore();
+    pending?.add(completion);
+    void completion.finally(() => pending?.delete(completion));
+    return completion;
+  };
   const deferred = deferredNotifications.getStore();
   if (deferred) {
-    deferred.set(JSON.stringify([helperName, params]), { name: helperName, params });
+    deferred.set(key, deliver);
     return Promise.resolve();
   }
-  const fn = (helpers as unknown as Record<string, HelperFn | undefined>)[helperName];
-  if (typeof fn !== 'function') {
-    console.error(LOG, `Unknown helper: ${helperName}`);
-    return Promise.resolve();
-  }
-  const completion = (fn as (p: Params) => Promise<unknown>)(params)
-    .then(() => undefined)
-    .catch((err: unknown) => console.error(LOG, `${helperName} failed:`, err));
-  const pending = pendingNotificationStorage.getStore();
-  pending?.add(completion);
-  void completion.finally(() => pending?.delete(completion));
-  return completion;
+  return afterCommit(key, deliver)?.then(() => undefined) ?? Promise.resolve();
 }

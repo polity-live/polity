@@ -52,7 +52,10 @@ function parseStructuredRichText(value: unknown): Value | null {
   if (typeof value === 'string') {
     try {
       const parsed = JSON.parse(value) as unknown;
-      if (Array.isArray(parsed)) {
+      if (
+        Array.isArray(parsed) &&
+        parsed.every(node => isRecord(node) && typeof node.type === 'string')
+      ) {
         return parsed.map(sanitizeElement);
       }
     } catch {
@@ -140,6 +143,11 @@ function hasRenderableContent(node: Descendant): boolean {
       node.url.trim().length > 0) ||
     (Array.isArray(node.children) && node.children.some(hasRenderableContent))
   );
+}
+
+export function richTextToFormValue(value: unknown): string {
+  if (typeof value === 'string') return value;
+  return Array.isArray(value) ? JSON.stringify(value) : '';
 }
 
 export function toZeroRichTextValue(value: Value): MutableJSONValue {

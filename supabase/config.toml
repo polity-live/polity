@@ -18,6 +18,9 @@ schema_paths = [
   "./schemas/05_1_network.sql",
   "./schemas/05_2_amendment.sql",
   "./schemas/06_agenda.sql",
+  "./schemas/06_1_event_protocol.sql",
+  "./schemas/06_2_protocol_workflow.sql",
+  "./schemas/06_3_protocol_suggestion_draft.sql",
   "./schemas/07_blog.sql",
   "./schemas/08_todo.sql",
   "./schemas/09_message.sql",
@@ -67,6 +70,7 @@ schema_paths = [
   "./schemas/35_security.sql",
   "./schemas/34_scheduled_jobs.sql",
   "./schemas/98_publications.sql",
+  "./schemas/98_event_cohosts_publication.sql",
   "./schemas/99_event_templates.sql",
 ]
 

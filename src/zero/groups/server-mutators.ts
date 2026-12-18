@@ -1254,7 +1254,7 @@ export const groupServerMutators = {
         senderId: ctx.userID,
         groupId: args.group_id,
         groupName: gName,
-        roleName: args.name,
+        roleName: args.name ?? 'Role',
       });
     } else if (args.blog_id) {
       const blogContext = await loadBlogRoleNotificationContext(tx, args.blog_id);
@@ -1262,7 +1262,7 @@ export const groupServerMutators = {
         senderId: ctx.userID,
         blogId: args.blog_id,
         blogTitle: blogContext.blogTitle,
-        roleName: args.name,
+        roleName: args.name ?? 'Role',
         groupId: blogContext.groupId,
         ownerId: blogContext.ownerId,
       });
@@ -1409,7 +1409,7 @@ export const groupServerMutators = {
       senderId: ctx.userID,
       groupId: assignment.groupId,
       groupName: group,
-      roleTitle: assignment.roleTitle,
+      roleTitle: assignment.roleTitle ?? 'Role',
     };
     void afterCommit(`role-holder-assigned:${args.id}`, async () => {
       for (const recipientUserId of assignment.previousHolderIds) {
@@ -1433,7 +1433,7 @@ export const groupServerMutators = {
             recipientUserId: args.user_id,
             groupId: pos.group_id,
             groupName: gName,
-            roleTitle: pos.name,
+            roleTitle: pos.name ?? 'Role',
           });
         }
       }
@@ -1447,7 +1447,12 @@ export const groupServerMutators = {
 
       await mutators.groups.updateRoleHolderHistory.fn({ tx, ctx, args });
 
-      if (args.end_date && !oldHistory?.end_date && oldHistory?.role_id) {
+      if (
+        args.end_date &&
+        !oldHistory?.end_date &&
+        oldHistory?.role_id &&
+        oldHistory.user_id !== ctx.userID
+      ) {
         const pos = await tx.run(zql.role.where('id', oldHistory.role_id).one());
         if (pos?.group_id) {
           const gName = await groupName(tx, pos.group_id);
@@ -1456,7 +1461,7 @@ export const groupServerMutators = {
             recipientUserId: oldHistory.user_id,
             groupId: pos.group_id,
             groupName: gName,
-            roleTitle: pos.name,
+            roleTitle: pos.name ?? 'Role',
           });
         }
       }

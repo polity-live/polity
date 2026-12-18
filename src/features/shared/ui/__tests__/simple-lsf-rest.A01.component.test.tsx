@@ -35,6 +35,9 @@ vi.mock('@/features/shared/ui/form/GeoAddressInputField', () => ({
 vi.mock('@/features/shared/hooks/useSimpleRichTextEditorController', () => ({
   useSimpleRichTextEditorController: (props: unknown) => mocks.simpleController(props),
 }));
+vi.mock('@/features/shared/ui/kit-platejs/editor-kit', () => ({
+  EditorKit: [{ key: 'fixed-toolbar' }, { key: 'floating-toolbar' }, { key: 'paragraph' }],
+}));
 vi.mock('../form/SimpleRichTextEditorView', () => ({
   SimpleRichTextEditorView: (props: any) => <div data-testid="simple-editor">{props.id}</div>,
 }));
@@ -111,6 +114,9 @@ describe('remaining shared simple views', () => {
     expect(screen.getByTestId('simple-editor')).toBeTruthy();
     view.rerender(<SimpleRichTextEditor id="simple" value={[] as never} onChange={vi.fn()} />);
     expect(screen.getByTestId('simple-editor')).toBeTruthy();
+    expect(mocks.simpleController).toHaveBeenLastCalledWith(
+      expect.objectContaining({ plugins: [{ key: 'paragraph' }] })
+    );
   });
 
   it('invokes comment, text-field, and every geo-field callback', () => {

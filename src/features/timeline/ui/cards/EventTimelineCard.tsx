@@ -35,6 +35,7 @@ export interface EventTimelineCardProps {
     groupName?: string;
     /** Group ID for linking to group page */
     groupId?: string;
+    isCoHosted?: boolean;
     /** Stats for elections count */
     electionsCount?: number;
     /** Stats for amendments count */

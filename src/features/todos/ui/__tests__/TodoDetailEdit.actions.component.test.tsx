@@ -8,6 +8,16 @@ import { TodoDetailEdit } from '../TodoDetailEdit';
 
 vi.mock('@/features/shared/hooks/use-translation', () => ({
   translate: (key: string) => key,
+  useTranslation: () => ({ t: (key: string) => key }),
+}));
+
+vi.mock('@/features/shared/ui/form/DescriptionEditor', () => ({
+  DescriptionEditor: ({ id, ariaLabel }: { id: string; ariaLabel: string }) => (
+    <textarea id={id} aria-label={ariaLabel} />
+  ),
+}));
+vi.mock('@/features/shared/hooks/useTypeaheadData', () => ({
+  useTypeaheadData: () => ({ items: [] }),
 }));
 
 vi.mock('@/features/create/ui/inputs/TodoDeadlineInput', () => ({
@@ -19,7 +29,6 @@ vi.mock('@/features/shared/ui/form', async () => {
   const SelectContext = createContext<(value: string) => void>(() => undefined);
   return {
     FormControlLabel: (props: ComponentProps<'label'>) => <label {...props} />,
-    FormControlTextarea: (props: Record<string, unknown>) => <textarea {...props} />,
     FormControlSelect: ({ children, onValueChange, ...props }: any) => (
       <SelectContext.Provider value={onValueChange}>
         <div {...props}>{children}</div>
@@ -48,7 +57,7 @@ afterEach(cleanup);
 describe('TodoDetailEdit action contracts', () => {
   it('updates every status and priority option through stable selection intents', () => {
     const onUpdate = vi.fn();
-    render(
+    const { getByRole } = render(
       <TodoDetailEdit
         formData={{
           title: 'Todo',
@@ -61,6 +70,11 @@ describe('TodoDetailEdit action contracts', () => {
         onUpdate={onUpdate}
       />
     );
+
+    expect(getByRole('textbox', { name: 'features.todos.links.fieldLabel.event' })).toBeTruthy();
+    expect(
+      getByRole('textbox', { name: 'features.todos.links.fieldLabel.amendment' })
+    ).toBeTruthy();
 
     const statusTrigger = screen.getByRole('button', {
       name: 'generated.inline.0688_status_bae7d5be',

@@ -228,6 +228,23 @@ function renderEventWikiContent(overrides: Partial<EventWikiContentViewProps> = 
 }
 
 describe('EventWikiContentView', () => {
+  it('links the primary host and the visible confirmed cohosts', () => {
+    renderEventWikiContent({
+      event: {
+        id: 'event-1',
+        title: 'Shared event',
+        group: { id: 'primary-group', name: 'Primary host' },
+        cohost_groups: [
+          { group: { id: 'cohost-group', name: 'Community cohost' } },
+          { group: undefined },
+        ],
+      },
+    });
+
+    expect(screen.getByRole('link', { name: 'Primary host' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Community cohost' })).toBeTruthy();
+  });
+
   it.each([
     [
       ' meet.example.test/session?code=123 ',

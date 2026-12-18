@@ -9,6 +9,9 @@ import {
   proposeGroupConnectionChangeSchema,
   rejectGroupConnectionRequestSchema,
   updateGroupConnectionSchema,
+  saveWorkflowDefinitionSchema,
+  approveWorkflowApprovalSchema,
+  rejectWorkflowApprovalSchema,
 } from './schema';
 import {
   approveGroupConnectionRequest,
@@ -16,6 +19,11 @@ import {
   proposeGroupConnectionChange,
   rejectGroupConnectionRequest,
 } from './mutator-helpers';
+import {
+  approveWorkflowApproval,
+  rejectWorkflowApproval,
+  saveWorkflowDefinition,
+} from './workflow-mutator-helpers';
 import {
   assertConnectionEndpoints,
   assertHierarchyGraphIsUnambiguous,
@@ -32,6 +40,7 @@ import { reconcileGeneralAssemblyParticipantsForGroups } from '../events/assembl
 import { reconcileGroupGraph } from './group-graph-reconcile';
 import { appendEntityActivity } from '../activity/shared';
 import { fireNotification } from '../server-notify';
+import { afterCommit } from '@/server/after-commit';
 import {
   groupName,
   recomputeGroupCounters,
@@ -511,6 +520,59 @@ async function notifyRelationshipRequestApproved(
 }
 
 export const networkServerMutators = {
+  saveWorkflowDefinition: defineMutator(saveWorkflowDefinitionSchema, async ({ tx, ctx, args }) => {
+    await assertCanManageGroupRelationship(tx, ctx, args.editing_group_id);
+    const stored = await tx.run(zql.group_workflow.where('id', args.id).related('steps').one());
+    if (
+      stored &&
+      stored.start_group_id !== args.editing_group_id &&
+      !stored.steps.some(step => step.group_id === args.editing_group_id)
+    ) {
+      await assertCanManageGroupRelationship(tx, ctx, stored.group_id);
+    }
+    const groupIds = await saveWorkflowDefinition(tx, args);
+    for (const groupId of groupIds) {
+      fireNotification('notifyWorkflowApproval', {
+        senderId: ctx.userID,
+        groupId,
+        workflowId: args.id,
+        action: 'request',
+      });
+    }
+  }),
+
+  approveWorkflowApproval: defineMutator(
+    approveWorkflowApprovalSchema,
+    async ({ tx, ctx, args }) => {
+      const approval = await tx.run(
+        zql.group_workflow_approval.where('id', args.approval_id).one()
+      );
+      await assertCanManageGroupRelationship(tx, ctx, approval?.group_id);
+      const changed = await approveWorkflowApproval(tx, args.approval_id);
+      if (changed) {
+        fireNotification('notifyWorkflowApproval', {
+          senderId: ctx.userID,
+          groupId: changed.requested_by_group_id,
+          workflowId: changed.workflow_id,
+          action: 'approve',
+        });
+      }
+    }
+  ),
+
+  rejectWorkflowApproval: defineMutator(rejectWorkflowApprovalSchema, async ({ tx, ctx, args }) => {
+    const approval = await tx.run(zql.group_workflow_approval.where('id', args.approval_id).one());
+    await assertCanManageGroupRelationship(tx, ctx, approval?.group_id);
+    const changed = await rejectWorkflowApproval(tx, args.approval_id);
+    if (changed) {
+      fireNotification('notifyWorkflowApproval', {
+        senderId: ctx.userID,
+        groupId: changed.requested_by_group_id,
+        workflowId: changed.workflow_id,
+        action: 'reject',
+      });
+    }
+  }),
   createGroupConnection: defineMutator(createGroupConnectionSchema, async ({ tx, ctx, args }) => {
     await assertPayload(tx, {
       ...args,
@@ -723,6 +785,26 @@ export const networkServerMutators = {
         request.group_a_id,
         request.group_b_id,
       ]);
+      if (
+        request.structure_status === 'pending' ||
+        (args.reject_structure && request.structure_status !== 'rejected')
+      ) {
+        const sourceGroupId = request.initiator_group_id;
+        const targetGroupId = getOtherConnectionGroupId(request, sourceGroupId);
+        const [sourceGroupName, targetGroupName] = await Promise.all([
+          groupName(tx, sourceGroupId),
+          groupName(tx, targetGroupId),
+        ]);
+        void afterCommit(`relationship-rejected:${args.id}`, () =>
+          fireNotification('notifyRelationshipRejected', {
+            senderId: ctx.userID,
+            sourceGroupId,
+            sourceGroupName,
+            targetGroupId,
+            targetGroupName,
+          })
+        );
+      }
     }
   ),
 };

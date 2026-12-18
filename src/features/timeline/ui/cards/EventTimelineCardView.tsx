@@ -39,6 +39,7 @@ export interface EventTimelineCardProps {
     groupName?: string;
     /** Group ID for linking to group page */
     groupId?: string;
+    isCoHosted?: boolean;
     /** Stats for elections count */
     electionsCount?: number;
     /** Stats for amendments count */
@@ -181,6 +182,11 @@ export function EventTimelineCardView({
           )
         }
       >
+        {event.isCoHosted && (
+          <BadgeControl variant="outline" className={cn('mt-2', eventTone.badge)}>
+            {t('features.events.cohosts.coHostedBadge')}
+          </BadgeControl>
+        )}
         {/* Prominent Date Badge */}
         <div className="mt-3 flex justify-center">
           <div

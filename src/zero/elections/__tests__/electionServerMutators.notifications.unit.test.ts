@@ -297,6 +297,85 @@ function createOfflineTallyTx({
 }
 
 describe('electionServerMutators.updateElection notifications', () => {
+  it('sends a group office election result to group history and members with access', async () => {
+    const tx = createTx();
+    const role = { id: 'group-role', scope: 'group', group_id: 'group-1' };
+    tx.run
+      .mockResolvedValueOnce({
+        id: 'group-election',
+        role_id: role.id,
+        role,
+        title: 'Board election',
+        status: 'final',
+        visibility: 'private',
+      })
+      .mockResolvedValueOnce({
+        id: 'group-election',
+        role,
+        candidates: [],
+        final_selections: [],
+        offline_tallies: [],
+      })
+      .mockResolvedValueOnce({
+        id: 'group-1',
+        owner_id: 'user-1',
+        memberships: [{ user_id: 'reader' }, { user_id: 'hidden' }],
+      })
+      .mockResolvedValueOnce({ id: 'group-election' })
+      .mockResolvedValueOnce(undefined);
+
+    await electionServerMutators.updateElection.fn({
+      tx: tx as never,
+      ctx: createCtx(),
+      args: { id: 'group-election', status: 'closed' },
+    });
+
+    expect(fireNotificationMock.mock.calls).toEqual([
+      [
+        'notifyGroupElectionResult',
+        expect.objectContaining({
+          groupId: 'group-1',
+          privateBallot: true,
+          outcome: 'no_winner',
+        }),
+      ],
+      ['notifyGroupElectionResult', expect.objectContaining({ recipientUserId: 'reader' })],
+    ]);
+  });
+
+  it('notifies a nominated group candidate with access to the election', async () => {
+    const tx = createTx();
+    tx.run
+      .mockResolvedValueOnce({
+        id: 'group-election',
+        title: 'Board election',
+        role: { group_id: 'group-1' },
+      })
+      .mockResolvedValueOnce({ id: 'group-election' });
+
+    await electionServerMutators.addCandidate.fn({
+      tx: tx as never,
+      ctx: createCtx(),
+      args: {
+        id: 'candidate',
+        user_id: 'nominee',
+        election_id: 'group-election',
+        name: 'Nominee',
+        description: '',
+        status: 'pending',
+        order_index: 0,
+        image_url: null,
+      },
+    });
+
+    expect(fireNotificationMock).toHaveBeenCalledExactlyOnceWith('notifyGroupCandidateNominated', {
+      senderId: 'user-1',
+      groupId: 'group-1',
+      recipientUserId: 'nominee',
+      electionTitle: 'Board election',
+    });
+  });
+
   it.each(['final', 'final'])(
     'notifies event participants when the final vote starts with status %s',
     async status => {
@@ -341,6 +420,7 @@ describe('electionServerMutators.updateElection notifications', () => {
         status: 'final',
         agenda_item_id: 'agenda-1',
         title: 'Election One',
+        visibility: 'public',
       })
       .mockResolvedValueOnce({
         id: 'agenda-1',
@@ -349,7 +429,7 @@ describe('electionServerMutators.updateElection notifications', () => {
       .mockResolvedValueOnce({
         id: 'election-1',
         role: { id: 'role-1', scope: 'group' },
-        candidates: [{ id: 'candidate-1', user_id: 'candidate-user-1' }],
+        candidates: [{ id: 'candidate-1', user_id: 'candidate-user-1', name: 'Elected Person' }],
         final_selections: [{ candidate_id: 'candidate-1' }],
         offline_tallies: [],
       })
@@ -368,20 +448,61 @@ describe('electionServerMutators.updateElection notifications', () => {
       },
     });
 
-    expect(fireNotificationMock).toHaveBeenCalledWith('notifyElectionEnded', {
+    expect(fireNotificationMock).toHaveBeenCalledExactlyOnceWith('notifyElectionResult', {
       senderId: 'user-1',
       eventId: 'event-1',
-      eventTitle: 'Event One',
+      agendaItemId: 'agenda-1',
       electionTitle: 'Election One',
-    });
-    expect(fireNotificationMock).toHaveBeenCalledWith('notifyElectionResult', {
-      senderId: 'user-1',
-      eventId: 'event-1',
-      electionId: 'election-1',
+      outcome: 'applied',
+      privateBallot: false,
+      recipientUserIds: [],
+      winnerNames: ['Elected Person'],
     });
   });
 
-  it('still sends the final vote closed notification when a runoff is required', async () => {
+  it.each([
+    { votes: ['a', 'b'], outcome: 'applied', winnerNames: ['Alice', 'Bob'] },
+    { votes: [], outcome: 'no_winner', winnerNames: [] },
+  ])(
+    'announces a multi-seat result with outcome $outcome',
+    async ({ votes, outcome, winnerNames }) => {
+      const tx = createTx();
+      tx.run
+        .mockResolvedValueOnce({
+          id: 'election-1',
+          status: 'final',
+          agenda_item_id: 'agenda-1',
+          title: 'Election One',
+          visibility: 'public',
+        })
+        .mockResolvedValueOnce({ id: 'agenda-1', event_id: 'event-1' })
+        .mockResolvedValueOnce({
+          id: 'election-1',
+          role: null,
+          candidates: [
+            { id: 'a', name: 'Alice', order_index: 1, status: 'nominated' },
+            { id: 'b', name: 'Bob', order_index: 2, status: 'nominated' },
+          ],
+          final_selections: votes.map(candidate_id => ({ candidate_id })),
+          offline_tallies: [],
+          seat_count: 2,
+        })
+        .mockResolvedValueOnce({ id: 'agenda-1', event_id: 'event-1' });
+
+      await electionServerMutators.updateElection.fn({
+        tx: tx as never,
+        ctx: createCtx(),
+        args: { id: 'election-1', status: 'closed' },
+      });
+
+      expect(fireNotificationMock).toHaveBeenCalledExactlyOnceWith(
+        'notifyElectionResult',
+        expect.objectContaining({ outcome, winnerNames })
+      );
+    }
+  );
+
+  it('announces the runoff instead of reporting elected candidates', async () => {
     const tx = createTx();
     eventTitleMock.mockResolvedValueOnce('Event One');
     tx.run
@@ -390,6 +511,7 @@ describe('electionServerMutators.updateElection notifications', () => {
         status: 'final',
         agenda_item_id: 'agenda-1',
         title: 'Election One',
+        visibility: 'public',
       })
       .mockResolvedValueOnce({
         id: 'agenda-1',
@@ -424,16 +546,16 @@ describe('electionServerMutators.updateElection notifications', () => {
       },
     });
 
-    expect(fireNotificationMock).toHaveBeenCalledWith('notifyElectionEnded', {
+    expect(fireNotificationMock).toHaveBeenCalledExactlyOnceWith('notifyElectionResult', {
       senderId: 'user-1',
       eventId: 'event-1',
-      eventTitle: 'Event One',
+      agendaItemId: 'agenda-1',
       electionTitle: 'Election One',
+      outcome: 'runoff_required',
+      privateBallot: false,
+      recipientUserIds: [],
+      winnerNames: [],
     });
-    expect(fireNotificationMock).not.toHaveBeenCalledWith(
-      'notifyElectionResult',
-      expect.anything()
-    );
     expect(tx.mutate.election.update).toHaveBeenCalledWith(
       expect.objectContaining({
         id: 'election-1',

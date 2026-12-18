@@ -6,7 +6,7 @@ vi.mock('@/zero/queries', async () => {
   const { studioQueryFixture } = await import('@/test/studio-client.fixture');
   return { queries: { studio: studioQueryFixture } };
 });
-import { forwardRef, useImperativeHandle } from 'react';
+import { forwardRef, useImperativeHandle, type ComponentProps } from 'react';
 /* @vitest-environment jsdom */
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
@@ -17,6 +17,7 @@ const io = vi.hoisted(() => ({
   getSession: vi.fn(),
   fetch: vi.fn(),
   focus: vi.fn().mockResolvedValue(undefined),
+  workspace: vi.fn(),
   translate: (key: string) => key,
 }));
 vi.mock('@/providers/auth-provider', () => ({ useAuth: () => ({ user: io.user }) }));
@@ -41,7 +42,15 @@ vi.mock('../KonvaStudioCanvas', () => ({
 vi.mock('@/features/project-chat/ui/ProjectChatPanel', () => ({
   ProjectChatPanel: () => <div>Project chat</div>,
 }));
-vi.mock('../StudioWorkspace', () => ({ StudioWorkspace: () => <div>Editable workspace</div> }));
+vi.mock('../StudioWorkspace', () => ({
+  StudioWorkspace: (props: unknown) => {
+    io.workspace(props);
+    return <div>Editable workspace</div>;
+  },
+}));
+vi.mock('@/features/shared/ui/navigation/SmartLink', () => ({
+  SmartLink: (props: ComponentProps<'a'>) => <a {...props} />,
+}));
 vi.mock('../StudioCloneDialog', () => ({ StudioCloneDialog: () => <div>Clone dialog</div> }));
 
 import { StudioProjectAccess } from '../StudioProjectAccess';
@@ -77,6 +86,43 @@ it('shows a public project to guests as a read-only canvas without cloning', asy
   expect(screen.getByText('Open project')).toBeTruthy();
   expect(screen.queryByRole('button', { name: 'features.studio.cloneProject' })).toBeNull();
   expect(io.fetch).not.toHaveBeenCalled();
+});
+
+it.each([null, 'group'])('keeps the project group %s when editing from an event', async groupId => {
+  const eventId = crypto.randomUUID();
+  io.user = { id: 'manager' };
+  Object.assign(io.snapshot.project, {
+    groupId,
+    event_id: eventId,
+    event: { id: eventId },
+    canEdit: true,
+  });
+  render(<StudioProjectAccess eventId={eventId} projectId={projectId} open={vi.fn()} />);
+  expect(await screen.findByText('Editable workspace')).toBeTruthy();
+  expect(io.workspace).toHaveBeenLastCalledWith(
+    expect.objectContaining({ eventId, groupId, projectId })
+  );
+});
+
+it('provides a return link for a read-only event project and rejects it under another event', async () => {
+  const eventId = crypto.randomUUID();
+  const otherEventId = crypto.randomUUID();
+  io.snapshot.project.event_id = eventId;
+  const open = vi.fn();
+  const { rerender } = render(
+    <StudioProjectAccess eventId={eventId} projectId={projectId} open={open} />
+  );
+  expect(await screen.findByText('Read-only canvas')).toBeTruthy();
+  expect(
+    screen.getByRole('link', { name: 'features.events.backToEvent' }).getAttribute('href')
+  ).toBe(`/event/${eventId}`);
+
+  rerender(<StudioProjectAccess eventId={otherEventId} projectId={projectId} open={open} />);
+  expect((await screen.findByRole('alert')).textContent).toBe('features.studio.projectUnavailable');
+  expect(screen.queryByText('Read-only canvas')).toBeNull();
+  expect(
+    screen.getByRole('link', { name: 'features.events.backToEvent' }).getAttribute('href')
+  ).toBe(`/event/${otherEventId}`);
 });
 
 it('offers cloning to signed-in readers without loading the editor', async () => {

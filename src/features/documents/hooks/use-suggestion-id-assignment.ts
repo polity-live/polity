@@ -16,6 +16,7 @@ import {
 interface UseSuggestionIdAssignmentProps {
   enabled?: boolean;
   confirmationMode?: 'none' | 'event_suggestion';
+  eventAuthorId?: string;
   documentId: string;
   getDocumentContent: () => Value;
   discussions: TDiscussion[];
@@ -38,6 +39,7 @@ interface UseSuggestionIdAssignmentProps {
 export function useSuggestionIdAssignment({
   enabled = true,
   confirmationMode = 'none',
+  eventAuthorId,
   documentId,
   getDocumentContent,
   discussions,
@@ -46,6 +48,7 @@ export function useSuggestionIdAssignment({
 }: UseSuggestionIdAssignmentProps) {
   const processedDiscussions = React.useRef(new Set<string>());
   const processedEntities = React.useRef(new Set<string>());
+  const creatingEntities = React.useRef(new Set<string>());
 
   const assignMissingIds = React.useCallback(async () => {
     if (!enabled) return;
@@ -61,10 +64,15 @@ export function useSuggestionIdAssignment({
     const updatedDiscussions = [...discussions];
     let hasChanges = false;
     const requiresEventConfirmation = confirmationMode === 'event_suggestion';
+    const canAssign = (discussion: TDiscussion) =>
+      !requiresEventConfirmation || !eventAuthorId || discussion.userId === eventAuthorId;
 
     // Pass 1: Assign crId to discussions that don't have one
     const discussionsNeedingIds = suggestionDiscussions.filter(
-      discussion => !discussion.crId && !processedDiscussions.current.has(discussion.id)
+      discussion =>
+        canAssign(discussion) &&
+        !discussion.crId &&
+        !processedDiscussions.current.has(discussion.id)
     );
 
     if (discussionsNeedingIds.length > 0) {
@@ -93,7 +101,7 @@ export function useSuggestionIdAssignment({
 
     if (requiresEventConfirmation) {
       for (const discussion of updatedDiscussions) {
-        if (!suggestionIds.has(discussion.id)) continue;
+        if (!suggestionIds.has(discussion.id) || !canAssign(discussion)) continue;
         const index = updatedDiscussions.findIndex(d => d.id === discussion.id);
         const nextConfirmationStatus = discussion.confirmationStatus ?? 'pending';
 
@@ -115,9 +123,11 @@ export function useSuggestionIdAssignment({
         (discussion): discussion is typeof discussion & { crId: string } => {
           return Boolean(
             suggestionIds.has(discussion.id) &&
+            canAssign(discussion) &&
             discussion.crId &&
             !discussion.changeRequestEntityId &&
-            !processedEntities.current.has(discussion.id)
+            !processedEntities.current.has(discussion.id) &&
+            !creatingEntities.current.has(discussion.id)
           );
         }
       );
@@ -137,6 +147,11 @@ export function useSuggestionIdAssignment({
         }
 
         for (const discussion of discussionsNeedingEntity) {
+          if (
+            creatingEntities.current.has(discussion.id) ||
+            processedEntities.current.has(discussion.id)
+          )
+            continue;
           const crId = discussion.crId;
 
           const changeRequestEntityId = crypto.randomUUID();
@@ -165,18 +180,23 @@ export function useSuggestionIdAssignment({
             documentId,
           });
 
-          const created = await onChangeRequestCreate({
-            crId,
-            discussionId: discussion.id,
-            changeRequestEntityId,
-            status: requiresEventConfirmation ? 'pending_submission' : 'open',
-            votingStatus: requiresEventConfirmation ? 'pending_submission' : 'open',
-            discussions: nextDiscussions,
-          });
+          creatingEntities.current.add(discussion.id);
+          try {
+            const created = await onChangeRequestCreate({
+              crId,
+              discussionId: discussion.id,
+              changeRequestEntityId,
+              status: requiresEventConfirmation ? 'pending_submission' : 'open',
+              votingStatus: requiresEventConfirmation ? 'pending_submission' : 'open',
+              discussions: nextDiscussions,
+            });
 
-          if (created !== false) {
-            updatedDiscussions.splice(0, updatedDiscussions.length, ...nextDiscussions);
-            processedEntities.current.add(discussion.id);
+            if (created !== false) {
+              updatedDiscussions.splice(0, updatedDiscussions.length, ...nextDiscussions);
+              processedEntities.current.add(discussion.id);
+            }
+          } finally {
+            creatingEntities.current.delete(discussion.id);
           }
         }
       }
@@ -195,6 +215,7 @@ export function useSuggestionIdAssignment({
     discussions,
     enabled,
     getDocumentContent,
+    eventAuthorId,
     onDiscussionsUpdate,
     onChangeRequestCreate,
   ]);
@@ -209,6 +230,7 @@ export function useSuggestionIdAssignment({
     return () => {
       processedDiscussions.current.clear();
       processedEntities.current.clear();
+      creatingEntities.current.clear();
     };
   }, [documentId]);
 

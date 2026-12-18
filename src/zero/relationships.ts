@@ -162,6 +162,7 @@ import {
   eventException,
   eventAssemblyScope,
   eventActivity,
+  eventCohostGroup,
 } from './events/table';
 // Amendments
 import {
@@ -1235,6 +1236,11 @@ export const eventRelationships = relationships(event, ({ one, many }) => ({
     destField: ['id'],
   }),
   group: one({ sourceField: ['group_id'], destSchema: group, destField: ['id'] }),
+  cohost_groups: many({
+    sourceField: ['id'],
+    destSchema: eventCohostGroup,
+    destField: ['event_id'],
+  }),
   creator: one({ sourceField: ['creator_id'], destSchema: user, destField: ['id'] }),
   activities: many({ sourceField: ['id'], destSchema: eventActivity, destField: ['event_id'] }),
   participants: many({
@@ -1363,6 +1369,12 @@ export const groupDelegateAllocationRelationships = relationships(
     }),
   })
 );
+
+export const eventCohostGroupRelationships = relationships(eventCohostGroup, ({ one }) => ({
+  event: one({ sourceField: ['event_id'], destSchema: event, destField: ['id'] }),
+  group: one({ sourceField: ['group_id'], destSchema: group, destField: ['id'] }),
+  inviting_group: one({ sourceField: ['inviting_group_id'], destSchema: group, destField: ['id'] }),
+}));
 
 export const eventAssemblyScopeRelationships = relationships(eventAssemblyScope, ({ one }) => ({
   event: one({ sourceField: ['event_id'], destSchema: event, destField: ['id'] }),
@@ -1907,6 +1919,7 @@ export const agendaItemRelationships = relationships(agendaItem, ({ one, many })
   event: one({ sourceField: ['event_id'], destSchema: event, destField: ['id'] }),
   amendment: one({ sourceField: ['amendment_id'], destSchema: amendment, destField: ['id'] }),
   creator: one({ sourceField: ['creator_id'], destSchema: user, destField: ['id'] }),
+  lead_user: one({ sourceField: ['lead_user_id'], destSchema: user, destField: ['id'] }),
   speaker_list: many({
     sourceField: ['id'],
     destSchema: speakerList,
@@ -2084,6 +2097,11 @@ export const electionOfflineTallyRelationships = relationships(electionOfflineTa
 // Todo relationships
 // ============================================
 export const todoRelationships = relationships(todo, ({ one, many }) => ({
+  search_documents: many({
+    sourceField: ['id'],
+    destSchema: searchDocument,
+    destField: ['entity_id'],
+  }),
   tutorial_run: one({
     sourceField: ['tutorial_run_id'],
     destSchema: appTutorialRun,
@@ -2176,6 +2194,7 @@ export const messageRelationships = relationships(message, ({ one }) => ({
 // Search document relationships
 // ============================================
 export const searchDocumentRelationships = relationships(searchDocument, ({ one, many }) => ({
+  todo: one({ sourceField: ['entity_id'], destField: ['id'], destSchema: todo }),
   tutorial_run: one({
     sourceField: ['tutorial_run_id'],
     destSchema: appTutorialRun,
@@ -2856,6 +2875,7 @@ export const allRelationships = [
   eventDelegateRelationships,
   groupDelegateAllocationRelationships,
   eventAssemblyScopeRelationships,
+  eventCohostGroupRelationships,
   delegateElectionAssignmentRelationships,
   participantRelationships,
   // Amendments

@@ -31,6 +31,7 @@ CREATE TABLE public.thread (
     todo_id uuid,
     user_id uuid NOT NULL,
     content text,
+    description_content jsonb,
     status text DEFAULT 'open'::text NOT NULL,
     resolved_at timestamp with time zone,
     upvotes integer DEFAULT 0 NOT NULL,

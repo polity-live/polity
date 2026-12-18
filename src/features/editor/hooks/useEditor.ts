@@ -58,6 +58,9 @@ import {
   summarizeRichTextValue,
 } from '@/features/shared/logic/editorSelectionDebug';
 import { getEditorContentSignature } from '@/features/shared/logic/editorContentSync';
+import { applySuggestionToContent } from '@/features/change-requests/logic/applySuggestionToContent';
+import { getCurrentEventStep } from '@/zero/amendments/process-engine-logic';
+import { usePermissions } from '@/zero/rbac/usePermissions';
 import {
   APP_TUTORIAL_EXPECTED_INPUTS,
   containsAppTutorialExpectedInput,
@@ -66,6 +69,8 @@ import {
 import { reportAppTutorialAction } from '@/features/app-tutorial/events';
 import {
   getBranchEditingModeDisabledReasons,
+  getOrderedBranchSteps,
+  isBranchEditable,
   resolveSelectedBranchId,
 } from '@/features/amendments/logic/amendmentBranchDisplay';
 import {
@@ -222,6 +227,7 @@ export function useEditor(options: UseEditorOptions): EditorState & EditorAction
   const isLocalChange = useRef(false);
   const lastRemoteUpdate = useRef<number>(0);
   const lastDiscussionsSave = useRef<number>(0);
+  const discardedEventDiscussions = useRef(new Set<string>());
   const initializedEntityContextKey = useRef<string | null>(null);
   const pendingModeChange = useRef<{
     branchId: string | null;
@@ -357,6 +363,77 @@ export function useEditor(options: UseEditorOptions): EditorState & EditorAction
     [entityType, selectedProcessBranch]
   );
 
+  const isAmendmentEventPhase =
+    entityType === 'amendment' &&
+    (mode === 'suggest_event' ||
+      mode === 'event_final_closing_vote' ||
+      entity?.editingMode === 'suggest_event' ||
+      entity?.editingMode === 'event_final_closing_vote');
+  const eventId = isAmendmentEventPhase
+    ? (getCurrentEventStep(getOrderedBranchSteps(selectedProcessBranch))?.event_id ??
+      amendmentDocsCollabs?.event_id ??
+      undefined)
+    : undefined;
+  const eventPermissions = usePermissions({ eventId });
+  const canSuggestInEvent = Boolean(
+    !readOnly &&
+    userId &&
+    mode === 'suggest_event' &&
+    entity?.editingMode === 'suggest_event' &&
+    (!options.processBranchId || selectedProcessBranch?.id === options.processBranchId) &&
+    (!selectedProcessBranch ||
+      (selectedProcessBranch.document?.id && isBranchEditable(selectedProcessBranch))) &&
+    eventId &&
+    !eventPermissions.isLoading &&
+    eventPermissions.canVote()
+  );
+  const getContentRevision = useCallback(
+    () =>
+      baseRevision.current.id === contentEntityId &&
+      initializedEntityContextKey.current === entityContextKey
+        ? baseRevision.current.revision
+        : undefined,
+    [contentEntityId, entityContextKey]
+  );
+  const acknowledgeEventSuggestionSave = useCallback(
+    (savedContent: Value, previousRevision: number) => {
+      if (getContentRevision() === undefined) return;
+      const signature = getEditorContentSignature(savedContent);
+      if (baseRevision.current.revision <= previousRevision + 1) {
+        baseRevision.current = { id: contentEntityId, revision: previousRevision + 1, signature };
+      }
+      if (latestEditorContentSignature.current === signature) {
+        isLocalChange.current = false;
+        setHasUnsavedChanges(false);
+        setSaveStatus('saved');
+      }
+    },
+    [contentEntityId, getContentRevision]
+  );
+  const discardLocalEventSuggestion = useCallback(
+    (suggestionId: string, previousRevision?: number) => {
+      if (getContentRevision() === undefined) return;
+      const next = applySuggestionToContent(latestEditorContent.current, suggestionId, 'reject');
+      const canonical = applySuggestionToContent(
+        entity?.content ?? DEFAULT_EDITOR_CONTENT,
+        suggestionId,
+        'reject'
+      );
+      const signature = getEditorContentSignature(next);
+      const hasOtherEdits = signature !== getEditorContentSignature(canonical);
+      latestEditorContent.current = next;
+      latestEditorContentSignature.current = signature;
+      isLocalChange.current = hasOtherEdits;
+      setHasUnsavedChanges(hasOtherEdits);
+      setContentState(next);
+      setDiscussionsState(current => current.filter(discussion => discussion.id !== suggestionId));
+      discardedEventDiscussions.current.add(suggestionId);
+      if (previousRevision !== undefined)
+        acknowledgeEventSuggestionSave(canonical, previousRevision);
+    },
+    [entity?.content, acknowledgeEventSuggestionSave, getContentRevision]
+  );
+
   // Handler for remote content arriving via broadcast (does NOT persist to Zero)
   const handleRemoteContent = useCallback(
     (remoteContent: Value) => {
@@ -391,7 +468,7 @@ export function useEditor(options: UseEditorOptions): EditorState & EditorAction
     userId,
     content,
     onRemoteContent: handleRemoteContent,
-    enabled: !!contentEntityId && !!userId && !readOnly,
+    enabled: !!contentEntityId && !!userId && !readOnly && !isAmendmentEventPhase,
   });
 
   // Initialize entity data
@@ -419,6 +496,7 @@ export function useEditor(options: UseEditorOptions): EditorState & EditorAction
       setSaveStatus('saved');
       setSelectedCrIds(null);
       isLocalChange.current = false;
+      discardedEventDiscussions.current.clear();
       pendingModeChange.current = null;
       isInitialized.current = true;
       initializedEntityContextKey.current = entityContextKey;
@@ -450,7 +528,9 @@ export function useEditor(options: UseEditorOptions): EditorState & EditorAction
   useEffect(() => {
     if (!entity || !isInitialized.current) return;
 
-    const remoteDiscussions = entity.discussions || [];
+    const remoteDiscussions = (entity.discussions || []).filter(
+      discussion => !discardedEventDiscussions.current.has(discussion.id)
+    );
     if (!remoteDiscussions.length && !discussions.length) return;
     const nextDiscussions =
       Date.now() - lastDiscussionsSave.current < 5000
@@ -537,7 +617,10 @@ export function useEditor(options: UseEditorOptions): EditorState & EditorAction
       : documentData;
   if (
     rawDocument &&
-    (baseRevision.current.id !== rawDocument.id || (!hasUnsavedChanges && !isLocalChange.current))
+    (baseRevision.current.id !== rawDocument.id ||
+      (!hasUnsavedChanges &&
+        !isLocalChange.current &&
+        (rawDocument.content_revision ?? 0) >= baseRevision.current.revision))
   ) {
     baseRevision.current = {
       id: rawDocument.id,
@@ -630,6 +713,7 @@ export function useEditor(options: UseEditorOptions): EditorState & EditorAction
       if (pending) await pending;
       const latestContent = latestEditorContent.current;
       if (
+        !isAmendmentEventPhase &&
         hasUnsavedChanges &&
         (!pending || JSON.stringify(latestContent) !== baseRevision.current.signature)
       ) {
@@ -677,7 +761,7 @@ export function useEditor(options: UseEditorOptions): EditorState & EditorAction
   // Content change handler - throttled with trailing edge
   const setContent = useCallback(
     (newContent: Value) => {
-      if (readOnly) {
+      if (readOnly || (isAmendmentEventPhase && !canSuggestInEvent)) {
         return;
       }
 
@@ -689,6 +773,10 @@ export function useEditor(options: UseEditorOptions): EditorState & EditorAction
       isLocalChange.current = true;
       latestEditorContent.current = newContent;
       latestEditorContentSignature.current = getEditorContentSignature(newContent);
+      if (isAmendmentEventPhase) {
+        setHasUnsavedChanges(true);
+        return;
+      }
       const serializedContent = JSON.stringify(newContent);
       if (
         entityType === 'amendment' &&
@@ -736,7 +824,16 @@ export function useEditor(options: UseEditorOptions): EditorState & EditorAction
       );
       contentSaveTimeoutRef.current = timer;
     },
-    [contentEntityId, userId, saveContent, broadcastContent, readOnly, entityType]
+    [
+      contentEntityId,
+      userId,
+      saveContent,
+      broadcastContent,
+      readOnly,
+      entityType,
+      isAmendmentEventPhase,
+      canSuggestInEvent,
+    ]
   );
 
   // Title change handler - debounced
@@ -822,7 +919,7 @@ export function useEditor(options: UseEditorOptions): EditorState & EditorAction
         readOnly,
       });
 
-      if (readOnly) {
+      if (readOnly || (isAmendmentEventPhase && !canSuggestInEvent)) {
         editorSelectionDebugLog('editor-set-discussions:skip-readonly', {
           contentEntityId,
           entityId,
@@ -849,6 +946,7 @@ export function useEditor(options: UseEditorOptions): EditorState & EditorAction
 
       setDiscussionsState(newDiscussions);
       lastDiscussionsSave.current = Date.now();
+      if (isAmendmentEventPhase) return;
 
       editorSelectionDebugLog('editor-set-discussions:state-updated', {
         contentEntityId,
@@ -943,6 +1041,8 @@ export function useEditor(options: UseEditorOptions): EditorState & EditorAction
       discussions,
       readOnly,
       entity?.metadata?.processBranchId,
+      isAmendmentEventPhase,
+      canSuggestInEvent,
     ]
   );
 
@@ -1104,9 +1204,10 @@ export function useEditor(options: UseEditorOptions): EditorState & EditorAction
     if (entity.visibility === 'public') return true;
     if (entity.visibility === 'authenticated' && !!userId) return true;
     if (!userId) return false;
+    if (canSuggestInEvent) return true;
     if (entity.owner?.id === userId) return true;
     return entity.collaborators.some(c => c.user.id === userId);
-  }, [entity, entityType, userId]);
+  }, [entity, entityType, userId, canSuggestInEvent]);
 
   const isOwnerOrCollaborator = useMemo(() => {
     if (!entity || !userId) return false;
@@ -1157,6 +1258,7 @@ export function useEditor(options: UseEditorOptions): EditorState & EditorAction
     isOwnerOrCollaborator,
     canVoteOnChangeRequests,
     canManageChangeRequestVotes,
+    canSuggestInEvent,
 
     // Capabilities
     capabilities,
@@ -1170,5 +1272,8 @@ export function useEditor(options: UseEditorOptions): EditorState & EditorAction
     restoreVersion: handleRestoreVersion,
     getLatestContent,
     saveDocumentContent,
+    getContentRevision,
+    acknowledgeEventSuggestionSave,
+    discardLocalEventSuggestion,
   };
 }

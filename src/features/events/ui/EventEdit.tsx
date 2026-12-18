@@ -8,11 +8,11 @@
 interface EventEditProps {
   eventId: string;
   mode?: 'create' | 'edit';
-  defaultTab?: 'basic-info' | 'time-series' | 'event-type';
-  onTabChange?: (tab: 'basic-info' | 'time-series' | 'event-type') => void;
+  defaultTab?: EventSettingsTab;
+  onTabChange?: (tab: EventSettingsTab) => void;
 }
 
-import { useEventEditController } from './useEventEditController';
+import { useEventEditController, type EventSettingsTab } from './useEventEditController';
 import { EventEditView } from './EventEditView';
 
 export function EventEdit({ eventId, mode = 'edit', defaultTab, onTabChange }: EventEditProps) {

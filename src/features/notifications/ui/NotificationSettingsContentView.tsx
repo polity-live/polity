@@ -115,16 +115,7 @@ export function NotificationSettingsContentView({
             label={t('pages.notifications.settingsPage.delivery.inApp')}
             description={t('pages.notifications.settingsPage.delivery.inAppDescription')}
             checked={settings.deliverySettings.inAppNotifications}
-            onCheckedChange={checked => {
-              updateDeliverySettings({ inAppNotifications: checked });
-              // Request browser notification permission when enabling
-              // (user gesture → Chrome shows the real dialog)
-              if (checked && typeof window !== 'undefined' && 'Notification' in window) {
-                if (Notification.permission === 'default') {
-                  Notification.requestPermission();
-                }
-              }
-            }}
+            onCheckedChange={checked => updateDeliverySettings({ inAppNotifications: checked })}
             disabled={isUpdating}
           />
           <Separator />
@@ -151,6 +142,22 @@ export function NotificationSettingsContentView({
           </CardDescription>
         </CardHeader>
         <CardContent className="divide-y">
+          <SettingItem
+            data-action-id="notifications.settings.toggle.group-new-todos"
+            label={t('pages.notifications.settingsPage.groups.newTodos')}
+            description={t('pages.notifications.settingsPage.groups.newTodosDesc')}
+            checked={settings.groupNotifications.newTodos}
+            onCheckedChange={checked => updateGroupNotifications({ newTodos: checked })}
+            disabled={isUpdating}
+          />
+          <SettingItem
+            data-action-id="notifications.settings.toggle.group-cohost-invitations"
+            label={t('pages.notifications.settingsPage.groups.cohostInvitations')}
+            description={t('pages.notifications.settingsPage.groups.cohostInvitationsDesc')}
+            checked={settings.groupNotifications.cohostInvitations}
+            onCheckedChange={checked => updateGroupNotifications({ cohostInvitations: checked })}
+            disabled={isUpdating}
+          />
           <SettingItem
             data-action-id="notifications.settings.toggle.group-tasks-assigned"
             label={t('pages.notifications.settingsPage.groups.tasksAssigned')}
@@ -275,6 +282,30 @@ export function NotificationSettingsContentView({
           </CardDescription>
         </CardHeader>
         <CardContent className="divide-y">
+          <SettingItem
+            data-action-id="notifications.settings.toggle.event-new-todos"
+            label={t('pages.notifications.settingsPage.events.newTodos')}
+            description={t('pages.notifications.settingsPage.events.newTodosDesc')}
+            checked={settings.eventNotifications.newTodos}
+            onCheckedChange={checked => updateEventNotifications({ newTodos: checked })}
+            disabled={isUpdating}
+          />
+          <SettingItem
+            data-action-id="notifications.settings.toggle.event-agenda-assignments"
+            label={t('pages.notifications.settingsPage.events.agendaAssignments')}
+            description={t('pages.notifications.settingsPage.events.agendaAssignmentsDesc')}
+            checked={settings.eventNotifications.agendaAssignments}
+            onCheckedChange={checked => updateEventNotifications({ agendaAssignments: checked })}
+            disabled={isUpdating}
+          />
+          <SettingItem
+            data-action-id="notifications.settings.toggle.event-published-protocols"
+            label={t('pages.notifications.settingsPage.events.publishedProtocols')}
+            description={t('pages.notifications.settingsPage.events.publishedProtocolsDesc')}
+            checked={settings.eventNotifications.publishedProtocols}
+            onCheckedChange={checked => updateEventNotifications({ publishedProtocols: checked })}
+            disabled={isUpdating}
+          />
           <SettingItem
             data-action-id="notifications.settings.toggle.event-agenda-items"
             label={t('pages.notifications.settingsPage.events.agendaItems')}
@@ -409,6 +440,14 @@ export function NotificationSettingsContentView({
           </CardDescription>
         </CardHeader>
         <CardContent className="divide-y">
+          <SettingItem
+            data-action-id="notifications.settings.toggle.amendment-new-todos"
+            label={t('pages.notifications.settingsPage.amendments.newTodos')}
+            description={t('pages.notifications.settingsPage.amendments.newTodosDesc')}
+            checked={settings.amendmentNotifications.newTodos}
+            onCheckedChange={checked => updateAmendmentNotifications({ newTodos: checked })}
+            disabled={isUpdating}
+          />
           <SettingItem
             data-action-id="notifications.settings.toggle.amendment-change-requests"
             label={t('pages.notifications.settingsPage.amendments.changeRequests')}
@@ -726,6 +765,16 @@ export function NotificationSettingsContentView({
             description={t('pages.notifications.settingsPage.social.directMessagesDesc')}
             checked={settings.socialNotifications.directMessages}
             onCheckedChange={checked => updateSocialNotifications({ directMessages: checked })}
+            disabled={isUpdating}
+          />
+          <SettingItem
+            data-action-id="notifications.settings.toggle.social-conversation-invitations"
+            label={t('pages.notifications.settingsPage.social.conversationInvitations')}
+            description={t('pages.notifications.settingsPage.social.conversationInvitationsDesc')}
+            checked={settings.socialNotifications.conversationInvitations}
+            onCheckedChange={checked =>
+              updateSocialNotifications({ conversationInvitations: checked })
+            }
             disabled={isUpdating}
           />
           <SettingItem

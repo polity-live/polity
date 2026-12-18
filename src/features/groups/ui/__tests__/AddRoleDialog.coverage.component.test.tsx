@@ -4,6 +4,17 @@ import { cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/features/shared/theme', () => ({ featureThemeClassName: (key: string) => key }));
+vi.mock('@/features/shared/ui/form/DescriptionEditor', () => ({
+  DescriptionEditor: ({
+    id,
+    value,
+    onChange,
+  }: {
+    id: string;
+    value: string;
+    onChange: (value: string) => void;
+  }) => <textarea id={id} value={value} onChange={event => onChange(event.target.value)} />,
+}));
 vi.mock('@/features/shared/hooks/use-translation', () => ({
   translate: (key: string, fallback?: string) => fallback ?? key,
 }));

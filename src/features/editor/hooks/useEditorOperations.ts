@@ -123,6 +123,7 @@ export function useEditorOperations(
       votingStatus?: string;
       documentContent: Value;
       discussions: TDiscussion[];
+      expectedContentRevision?: number;
     }) => {
       const status = params.status ?? 'open';
       try {
@@ -157,7 +158,9 @@ export function useEditorOperations(
                 : {}),
             })
           );
-        if (saveDocumentContent) await saveDocumentContent(params.documentContent, create);
+        if (params.expectedContentRevision !== undefined)
+          await create(params.expectedContentRevision);
+        else if (saveDocumentContent) await saveDocumentContent(params.documentContent, create);
         else await create();
         reportAppTutorialAction({
           type: 'action',
@@ -182,19 +185,31 @@ export function useEditorOperations(
       new_text?: string | null;
       original_properties?: Record<string, string | number | boolean | null> | null;
       new_properties?: Record<string, string | number | boolean | null> | null;
+      documentContent?: Value;
+      expectedContentRevision?: number;
     }) => {
       try {
-        await updateChangeRequest({
-          id: params.id,
-          status: 'open',
-          voting_status: 'open',
-          change_type: params.change_type ?? null,
-          original_text: params.original_text ?? null,
-          new_text: params.new_text ?? null,
-          original_properties: params.original_properties ?? null,
-          new_properties: params.new_properties ?? null,
-          changed_character_count: params.changedCharacterCount ?? 0,
-        });
+        await serverConfirmed(
+          updateChangeRequest({
+            id: params.id,
+            status: 'open',
+            voting_status: 'open',
+            change_type: params.change_type ?? null,
+            original_text: params.original_text ?? null,
+            new_text: params.new_text ?? null,
+            original_properties: params.original_properties ?? null,
+            new_properties: params.new_properties ?? null,
+            changed_character_count: params.changedCharacterCount ?? 0,
+            ...(params.documentContent && params.expectedContentRevision !== undefined
+              ? {
+                  event_suggestion_submission: {
+                    document_content: toMutableJSONValue(params.documentContent),
+                    expected_content_revision: params.expectedContentRevision,
+                  },
+                }
+              : {}),
+          })
+        );
         return true;
       } catch (error) {
         console.error('[useEditorOperations] Failed to submit pending change request:', error);
@@ -205,9 +220,16 @@ export function useEditorOperations(
   );
 
   const handlePendingSuggestionDiscarded = useCallback(
-    async (changeRequestId: string) => {
+    async (changeRequestId: string, expectedContentRevision?: number) => {
       try {
-        await deleteChangeRequest({ id: changeRequestId });
+        await serverConfirmed(
+          deleteChangeRequest({
+            id: changeRequestId,
+            ...(expectedContentRevision !== undefined
+              ? { expected_content_revision: expectedContentRevision }
+              : {}),
+          })
+        );
         return true;
       } catch (error) {
         console.error('[useEditorOperations] Failed to delete pending change request:', error);

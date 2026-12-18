@@ -16,6 +16,7 @@ const mocks = vi.hoisted(() => ({
   getUserSelectedChoiceIds: vi.fn(),
   verifyVotingPassword: vi.fn(),
   usePermissions: vi.fn(),
+  evaluatePermission: vi.fn(),
   voteOnChangeRequest: vi.fn(),
   waitForClientApply: vi.fn(),
   trackServerFinalization: vi.fn(),
@@ -56,6 +57,7 @@ vi.mock('@/zero/amendments/useAmendmentState', () => ({
 
 vi.mock('@/zero/rbac', () => ({
   usePermissions: (...args: unknown[]) => mocks.usePermissions(...args),
+  usePermissionEvaluator: () => ({ can: mocks.evaluatePermission }),
 }));
 
 vi.mock('@/zero/voting-password/useVotingPasswordActions', () => ({
@@ -139,6 +141,71 @@ describe('useChangeRequestsPageContainerController permissions', () => {
     expect(result.current.canManageInternalVotes).toBe(true);
     expect(permissions.canManage).toHaveBeenCalledWith('amendments');
     expect(permissions.canUpdate).not.toHaveBeenCalledWith('amendments');
+  });
+
+  it('allows creating suggestions only in writable paths for the participant’s current event', () => {
+    const first = {
+      id: 'first',
+      status: 'scheduled',
+      editing_mode: 'suggest_event',
+      document: { content: [] },
+      step_runs: [
+        { order_index: 0, status: 'approved', event_id: 'old-event', agenda_item_id: 'old-item' },
+        {
+          order_index: 1,
+          status: 'scheduled',
+          event_id: 'first-event',
+          agenda_item_id: 'first-item',
+        },
+      ],
+    };
+    const second = {
+      ...first,
+      id: 'second',
+      step_runs: [
+        {
+          order_index: 0,
+          status: 'scheduled',
+          event_id: 'second-event',
+          agenda_item_id: 'second-item',
+        },
+      ],
+    };
+    const closed = { ...first, id: 'closed', status: 'completed' };
+    const voting = { ...first, id: 'voting', editing_mode: 'event_final_closing_vote' };
+    mocks.useAmendmentState.mockReturnValue({
+      amendmentProcess: { current_process_run: { branches: [first, second, closed, voting] } },
+    });
+    mocks.evaluatePermission.mockImplementation(scope => scope.eventId === 'first-event');
+
+    const { result, rerender } = renderHook(() =>
+      useChangeRequestsPageContainerController({
+        amendmentId: 'amendment-1',
+        userId: 'user-1',
+      })
+    );
+    expect(result.current.eventSuggestionTargets).toEqual([
+      { branchId: 'first', agendaItemId: 'first-item' },
+    ]);
+    expect(mocks.evaluatePermission).toHaveBeenCalledWith(
+      { eventId: 'second-event' },
+      'active_voting',
+      'events'
+    );
+    expect(mocks.evaluatePermission).not.toHaveBeenCalledWith(
+      { eventId: 'old-event' },
+      'active_voting',
+      'events'
+    );
+
+    mocks.evaluatePermission.mockImplementation(scope => scope.eventId === 'second-event');
+    mocks.useAmendmentState.mockReturnValue({
+      amendmentProcess: { current_process_run: { branches: [first, second] } },
+    });
+    rerender();
+    expect(result.current.eventSuggestionTargets).toEqual([
+      { branchId: 'second', agendaItemId: 'second-item' },
+    ]);
   });
 
   it('does not allow update-only amendment rights to manage internal votes', () => {

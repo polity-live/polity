@@ -116,6 +116,7 @@ import { Route as AuthedEventIdNetworkRouteImport } from './routes/_authed/event
 import { Route as AuthedEventIdNotificationsRouteImport } from './routes/_authed/event/$id/notifications'
 import { Route as AuthedEventIdParticipantsRouteImport } from './routes/_authed/event/$id/participants'
 import { Route as AuthedEventIdPresentationRouteImport } from './routes/_authed/event/$id/presentation'
+import { Route as AuthedEventIdProtocolRouteImport } from './routes/_authed/event/$id/protocol'
 import { Route as AuthedEventIdRolesRouteImport } from './routes/_authed/event/$id/roles'
 import { Route as AuthedEventIdSettingsRouteImport } from './routes/_authed/event/$id/settings'
 import { Route as AuthedEventIdStreamRouteImport } from './routes/_authed/event/$id/stream'
@@ -152,6 +153,7 @@ import { Route as ApiStudioMediaIdRouteImport } from './routes/api/studio/media/
 import { Route as ApiStudioPublishedMediaIdRouteImport } from './routes/api/studio/published-media/$id'
 import { Route as AuthedEventIdAgendaIndexRouteImport } from './routes/_authed/event/$id/agenda/index'
 import { Route as AuthedEventIdAgendaAgendaItemIdRouteImport } from './routes/_authed/event/$id/agenda/$agendaItemId'
+import { Route as AuthedEventIdStudioProjectIdRouteImport } from './routes/_authed/event/$id/studio/$projectId'
 import { Route as AuthedGroupIdBlogIndexRouteImport } from './routes/_authed/group/$id/blog/index'
 import { Route as AuthedGroupIdBlogEntryIdRouteImport } from './routes/_authed/group/$id/blog/$entryId'
 import { Route as AuthedGroupIdEditorIndexRouteImport } from './routes/_authed/group/$id/editor/index'
@@ -717,6 +719,11 @@ const AuthedEventIdPresentationRoute =
     path: '/presentation',
     getParentRoute: () => AuthedEventIdRoute,
   } as any)
+const AuthedEventIdProtocolRoute = AuthedEventIdProtocolRouteImport.update({
+  id: '/protocol',
+  path: '/protocol',
+  getParentRoute: () => AuthedEventIdRoute,
+} as any)
 const AuthedEventIdRolesRoute = AuthedEventIdRolesRouteImport.update({
   id: '/roles',
   path: '/roles',
@@ -910,6 +917,12 @@ const AuthedEventIdAgendaAgendaItemIdRoute =
     id: '/$agendaItemId',
     path: '/$agendaItemId',
     getParentRoute: () => AuthedEventIdAgendaRoute,
+  } as any)
+const AuthedEventIdStudioProjectIdRoute =
+  AuthedEventIdStudioProjectIdRouteImport.update({
+    id: '/studio/$projectId',
+    path: '/studio/$projectId',
+    getParentRoute: () => AuthedEventIdRoute,
   } as any)
 const AuthedGroupIdBlogIndexRoute = AuthedGroupIdBlogIndexRouteImport.update({
   id: '/',
@@ -1109,6 +1122,7 @@ export interface FileRoutesByFullPath {
   '/event/$id/notifications': typeof AuthedEventIdNotificationsRoute
   '/event/$id/participants': typeof AuthedEventIdParticipantsRoute
   '/event/$id/presentation': typeof AuthedEventIdPresentationRoute
+  '/event/$id/protocol': typeof AuthedEventIdProtocolRoute
   '/event/$id/roles': typeof AuthedEventIdRolesRoute
   '/event/$id/settings': typeof AuthedEventIdSettingsRoute
   '/event/$id/stream': typeof AuthedEventIdStreamRoute
@@ -1147,6 +1161,7 @@ export interface FileRoutesByFullPath {
   '/group/$id/': typeof AuthedGroupIdIndexRoute
   '/user/$id/': typeof AuthedUserIdIndexRoute
   '/event/$id/agenda/$agendaItemId': typeof AuthedEventIdAgendaAgendaItemIdRoute
+  '/event/$id/studio/$projectId': typeof AuthedEventIdStudioProjectIdRoute
   '/group/$id/blog/$entryId': typeof AuthedGroupIdBlogEntryIdRouteWithChildren
   '/group/$id/editor/$docId': typeof AuthedGroupIdEditorDocIdRoute
   '/group/$id/studio/$projectId': typeof AuthedGroupIdStudioProjectIdRoute
@@ -1260,6 +1275,7 @@ export interface FileRoutesByTo {
   '/event/$id/notifications': typeof AuthedEventIdNotificationsRoute
   '/event/$id/participants': typeof AuthedEventIdParticipantsRoute
   '/event/$id/presentation': typeof AuthedEventIdPresentationRoute
+  '/event/$id/protocol': typeof AuthedEventIdProtocolRoute
   '/event/$id/roles': typeof AuthedEventIdRolesRoute
   '/event/$id/settings': typeof AuthedEventIdSettingsRoute
   '/event/$id/stream': typeof AuthedEventIdStreamRoute
@@ -1295,6 +1311,7 @@ export interface FileRoutesByTo {
   '/group/$id': typeof AuthedGroupIdIndexRoute
   '/user/$id': typeof AuthedUserIdIndexRoute
   '/event/$id/agenda/$agendaItemId': typeof AuthedEventIdAgendaAgendaItemIdRoute
+  '/event/$id/studio/$projectId': typeof AuthedEventIdStudioProjectIdRoute
   '/group/$id/editor/$docId': typeof AuthedGroupIdEditorDocIdRoute
   '/group/$id/studio/$projectId': typeof AuthedGroupIdStudioProjectIdRoute
   '/user/$id/editor/$docId': typeof AuthedUserIdEditorDocIdRoute
@@ -1417,6 +1434,7 @@ export interface FileRoutesById {
   '/_authed/event/$id/notifications': typeof AuthedEventIdNotificationsRoute
   '/_authed/event/$id/participants': typeof AuthedEventIdParticipantsRoute
   '/_authed/event/$id/presentation': typeof AuthedEventIdPresentationRoute
+  '/_authed/event/$id/protocol': typeof AuthedEventIdProtocolRoute
   '/_authed/event/$id/roles': typeof AuthedEventIdRolesRoute
   '/_authed/event/$id/settings': typeof AuthedEventIdSettingsRoute
   '/_authed/event/$id/stream': typeof AuthedEventIdStreamRoute
@@ -1455,6 +1473,7 @@ export interface FileRoutesById {
   '/_authed/group/$id/': typeof AuthedGroupIdIndexRoute
   '/_authed/user/$id/': typeof AuthedUserIdIndexRoute
   '/_authed/event/$id/agenda/$agendaItemId': typeof AuthedEventIdAgendaAgendaItemIdRoute
+  '/_authed/event/$id/studio/$projectId': typeof AuthedEventIdStudioProjectIdRoute
   '/_authed/group/$id/blog/$entryId': typeof AuthedGroupIdBlogEntryIdRouteWithChildren
   '/_authed/group/$id/editor/$docId': typeof AuthedGroupIdEditorDocIdRoute
   '/_authed/group/$id/studio/$projectId': typeof AuthedGroupIdStudioProjectIdRoute
@@ -1579,6 +1598,7 @@ export interface FileRouteTypes {
     | '/event/$id/notifications'
     | '/event/$id/participants'
     | '/event/$id/presentation'
+    | '/event/$id/protocol'
     | '/event/$id/roles'
     | '/event/$id/settings'
     | '/event/$id/stream'
@@ -1617,6 +1637,7 @@ export interface FileRouteTypes {
     | '/group/$id/'
     | '/user/$id/'
     | '/event/$id/agenda/$agendaItemId'
+    | '/event/$id/studio/$projectId'
     | '/group/$id/blog/$entryId'
     | '/group/$id/editor/$docId'
     | '/group/$id/studio/$projectId'
@@ -1730,6 +1751,7 @@ export interface FileRouteTypes {
     | '/event/$id/notifications'
     | '/event/$id/participants'
     | '/event/$id/presentation'
+    | '/event/$id/protocol'
     | '/event/$id/roles'
     | '/event/$id/settings'
     | '/event/$id/stream'
@@ -1765,6 +1787,7 @@ export interface FileRouteTypes {
     | '/group/$id'
     | '/user/$id'
     | '/event/$id/agenda/$agendaItemId'
+    | '/event/$id/studio/$projectId'
     | '/group/$id/editor/$docId'
     | '/group/$id/studio/$projectId'
     | '/user/$id/editor/$docId'
@@ -1886,6 +1909,7 @@ export interface FileRouteTypes {
     | '/_authed/event/$id/notifications'
     | '/_authed/event/$id/participants'
     | '/_authed/event/$id/presentation'
+    | '/_authed/event/$id/protocol'
     | '/_authed/event/$id/roles'
     | '/_authed/event/$id/settings'
     | '/_authed/event/$id/stream'
@@ -1924,6 +1948,7 @@ export interface FileRouteTypes {
     | '/_authed/group/$id/'
     | '/_authed/user/$id/'
     | '/_authed/event/$id/agenda/$agendaItemId'
+    | '/_authed/event/$id/studio/$projectId'
     | '/_authed/group/$id/blog/$entryId'
     | '/_authed/group/$id/editor/$docId'
     | '/_authed/group/$id/studio/$projectId'
@@ -2752,6 +2777,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedEventIdPresentationRouteImport
       parentRoute: typeof AuthedEventIdRoute
     }
+    '/_authed/event/$id/protocol': {
+      id: '/_authed/event/$id/protocol'
+      path: '/protocol'
+      fullPath: '/event/$id/protocol'
+      preLoaderRoute: typeof AuthedEventIdProtocolRouteImport
+      parentRoute: typeof AuthedEventIdRoute
+    }
     '/_authed/event/$id/roles': {
       id: '/_authed/event/$id/roles'
       path: '/roles'
@@ -3004,6 +3036,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedEventIdAgendaAgendaItemIdRouteImport
       parentRoute: typeof AuthedEventIdAgendaRoute
     }
+    '/_authed/event/$id/studio/$projectId': {
+      id: '/_authed/event/$id/studio/$projectId'
+      path: '/studio/$projectId'
+      fullPath: '/event/$id/studio/$projectId'
+      preLoaderRoute: typeof AuthedEventIdStudioProjectIdRouteImport
+      parentRoute: typeof AuthedEventIdRoute
+    }
     '/_authed/group/$id/blog/': {
       id: '/_authed/group/$id/blog/'
       path: '/'
@@ -3207,10 +3246,12 @@ interface AuthedEventIdRouteChildren {
   AuthedEventIdNotificationsRoute: typeof AuthedEventIdNotificationsRoute
   AuthedEventIdParticipantsRoute: typeof AuthedEventIdParticipantsRoute
   AuthedEventIdPresentationRoute: typeof AuthedEventIdPresentationRoute
+  AuthedEventIdProtocolRoute: typeof AuthedEventIdProtocolRoute
   AuthedEventIdRolesRoute: typeof AuthedEventIdRolesRoute
   AuthedEventIdSettingsRoute: typeof AuthedEventIdSettingsRoute
   AuthedEventIdStreamRoute: typeof AuthedEventIdStreamRoute
   AuthedEventIdIndexRoute: typeof AuthedEventIdIndexRoute
+  AuthedEventIdStudioProjectIdRoute: typeof AuthedEventIdStudioProjectIdRoute
 }
 
 const AuthedEventIdRouteChildren: AuthedEventIdRouteChildren = {
@@ -3219,10 +3260,12 @@ const AuthedEventIdRouteChildren: AuthedEventIdRouteChildren = {
   AuthedEventIdNotificationsRoute: AuthedEventIdNotificationsRoute,
   AuthedEventIdParticipantsRoute: AuthedEventIdParticipantsRoute,
   AuthedEventIdPresentationRoute: AuthedEventIdPresentationRoute,
+  AuthedEventIdProtocolRoute: AuthedEventIdProtocolRoute,
   AuthedEventIdRolesRoute: AuthedEventIdRolesRoute,
   AuthedEventIdSettingsRoute: AuthedEventIdSettingsRoute,
   AuthedEventIdStreamRoute: AuthedEventIdStreamRoute,
   AuthedEventIdIndexRoute: AuthedEventIdIndexRoute,
+  AuthedEventIdStudioProjectIdRoute: AuthedEventIdStudioProjectIdRoute,
 }
 
 const AuthedEventIdRouteWithChildren = AuthedEventIdRoute._addFileChildren(

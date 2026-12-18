@@ -1,5 +1,7 @@
 'use client';
 
+import { richTextToPlainText } from '@/features/shared/logic/richText';
+
 import {
   Card,
   CardContent,
@@ -209,7 +211,9 @@ export function ElectionSelectCard({ election }: { election: SelectableElection 
           </Badge>
         </div>
         {election.description && (
-          <CardDescription className="line-clamp-2 text-xs">{election.description}</CardDescription>
+          <CardDescription className="line-clamp-2 text-xs">
+            {richTextToPlainText(election.description)}
+          </CardDescription>
         )}
       </CardHeader>
       {election.status && (
@@ -235,7 +239,9 @@ export function RoleSelectCard({ role }: { role: SelectableRole }) {
           </Badge>
         </div>
         {role.description && (
-          <CardDescription className="line-clamp-2 text-xs">{role.description}</CardDescription>
+          <CardDescription className="line-clamp-2 text-xs">
+            {richTextToPlainText(role.description)}
+          </CardDescription>
         )}
       </CardHeader>
       <CardContent className="pt-0">

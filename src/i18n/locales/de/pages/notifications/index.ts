@@ -42,7 +42,8 @@ export const notificationsPageTranslations = {
     },
     delivery: {
       title: 'Zustellungseinstellungen',
-      description: 'Steuere, wie Benachrichtigungen an dich zugestellt werden',
+      description:
+        'Wähle, wie du persönliche Benachrichtigungen erhältst. Gemeinsame Einträge findest du in den Benachrichtigungen der jeweiligen Gruppe, Veranstaltung oder des Änderungsantrags.',
       push: 'Push-Benachrichtigungen',
       pushDescription: 'Erhalte Browser-Push-Benachrichtigungen, auch wenn die App geschlossen ist',
       inApp: 'In-App-Benachrichtigungen',
@@ -51,6 +52,11 @@ export const notificationsPageTranslations = {
       emailDescription: 'Erhalte Benachrichtigungszusammenfassungen per E-Mail (demnächst)',
     },
     groups: {
+      newTodos: 'Neue Gruppenaufgaben',
+      newTodosDesc: 'Wenn einer deiner Gruppen eine Aufgabe hinzugefügt wird',
+      cohostInvitations: 'Einladungen zur Mitveranstaltung',
+      cohostInvitationsDesc:
+        'Wenn deine Gruppe eine Einladung zur Mitveranstaltung oder eine Antwort darauf erhält',
       title: 'Gruppenbenachrichtigungen',
       description: 'Benachrichtigungen für Gruppen, in denen du Mitglied bist',
       tasksAssigned: 'Aufgaben zugewiesen',
@@ -81,6 +87,13 @@ export const notificationsPageTranslations = {
       membershipInvitationsDesc: 'Wenn du zum Beitritt eingeladen wirst',
     },
     events: {
+      newTodos: 'Neue Veranstaltungsaufgaben',
+      newTodosDesc: 'Wenn einer Veranstaltung, an der du teilnimmst, eine Aufgabe hinzugefügt wird',
+      agendaAssignments: 'Zugewiesene Tagesordnungspunkte',
+      agendaAssignmentsDesc: 'Wenn dir die Leitung eines Tagesordnungspunkts zugewiesen wird',
+      publishedProtocols: 'Veröffentlichte Protokolle',
+      publishedProtocolsDesc:
+        'Wenn das Protokoll einer Veranstaltung veröffentlicht wird, an der du teilnimmst',
       title: 'Veranstaltungsbenachrichtigungen',
       description: 'Benachrichtigungen für Veranstaltungen, an denen du teilnimmst',
       agendaItems: 'Tagesordnungspunkte',
@@ -113,6 +126,9 @@ export const notificationsPageTranslations = {
       meetingBookingsDesc: 'Besprechungsslot-Buchungen',
     },
     amendments: {
+      newTodos: 'Neue Aufgaben zu Änderungsanträgen',
+      newTodosDesc:
+        'Wenn einem Änderungsantrag, an dem du mitarbeitest, eine Aufgabe hinzugefügt wird',
       title: 'Änderungsantragsbenachrichtigungen',
       description: 'Benachrichtigungen für Änderungsanträge, an denen du mitarbeitest',
       changeRequests: 'Änderungsanfragen',
@@ -178,11 +194,13 @@ export const notificationsPageTranslations = {
       comments: 'Kommentare',
       commentsDesc: 'Wenn jemand eine von dir erstellte oder dir zugewiesene Aufgabe kommentiert',
       dueDateReminders: 'Fälligkeitserinnerungen',
-      dueDateRemindersDesc: 'Erinnerungen vor Fälligkeit von Aufgaben',
+      dueDateRemindersDesc: 'Einmal 24 Stunden vor Fälligkeit einer Aufgabe',
       overdueAlerts: 'Überfälligkeitsalarme',
-      overdueAlertsDesc: 'Alarme, wenn Aufgaben überfällig sind',
+      overdueAlertsDesc: 'Einmal, wenn eine offene Aufgabe überfällig wird',
     },
     social: {
+      conversationInvitations: 'Einladungen zu Unterhaltungen',
+      conversationInvitationsDesc: 'Wenn dich jemand zu einer Unterhaltung hinzufügt',
       title: 'Soziale Benachrichtigungen',
       description: 'Benachrichtigungen für soziale Interaktionen',
       newFollowers: 'Neue Follower',

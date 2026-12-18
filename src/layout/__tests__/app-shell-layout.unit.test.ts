@@ -150,7 +150,11 @@ describe('app shell page frame routing', () => {
   });
 
   it('renders opened Studio projects without a page frame', () => {
-    for (const path of ['/studio/project-1', '/group/group-1/studio/project-1']) {
+    for (const path of [
+      '/studio/project-1',
+      '/group/group-1/studio/project-1',
+      '/event/event-1/studio/project-1',
+    ]) {
       expect(getAuthenticatedPageFrame(path)).toBe('bare');
       expect(getUnauthenticatedPageFrame(path)).toBe('bare');
     }

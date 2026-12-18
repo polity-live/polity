@@ -40,7 +40,10 @@ import {
   type TDiscussion,
   discussionPlugin,
 } from '@/features/shared/ui/kit-platejs/discussion-plugin';
-import { useSuggestionCallbacks } from '@/features/shared/ui/kit-platejs/suggestion-callbacks-context.tsx';
+import {
+  SuggestionActionsContext,
+  useSuggestionCallbacks,
+} from '@/features/shared/ui/kit-platejs/suggestion-callbacks-context.tsx';
 import { useModeContext } from '@/features/shared/ui/kit-platejs/mode-context.tsx';
 
 import { Comment, CommentCreateForm } from './comment.tsx';
@@ -154,6 +157,7 @@ export function BlockSuggestionCard({
 }) {
   const { t } = useTranslation();
   const { api, editor } = useEditorPlugin(SuggestionPlugin);
+  const renderActions = React.useContext(SuggestionActionsContext);
   const {
     onSuggestionAccepted,
     onSuggestionDeclined,
@@ -306,12 +310,10 @@ export function BlockSuggestionCard({
   };
 
   const handleCancelPendingEventSuggestion = async () => {
+    if (!onEventSuggestionCancel) return;
     setPendingEventAction('cancel');
     try {
-      await onEventSuggestionCancel?.(suggestion);
-      api.suggestion.withoutSuggestions(() => {
-        rejectSuggestion(editor, suggestion);
-      });
+      await onEventSuggestionCancel(suggestion);
     } catch {
       return;
     } finally {
@@ -556,6 +558,8 @@ export function BlockSuggestionCard({
           />
         ))}
 
+        {renderActions?.(suggestion)}
+
         {isPendingEventSuggestion && (
           <div className={cn('mt-4 rounded-md border p-3 text-sm', getBadgeToneClasses('info'))}>
             <p className="font-medium">
@@ -575,40 +579,44 @@ export function BlockSuggestionCard({
                     'Der Vorschlag ist sichtbar, wurde aber noch nicht eingereicht.'
                   )}
             </p>
-            {isPendingEventSuggestionAuthor && (
-              <div className="mt-3 flex gap-2">
-                <Button
-                  size="sm"
-                  variant="default"
-                  className="flex-1"
-                  disabled={pendingEventAction !== null || !onEventSuggestionConfirm}
-                  onClick={event => {
-                    event.stopPropagation();
-                    void handleConfirmPendingEventSuggestion();
-                  }}
-                >
-                  <CheckIcon className="mr-2 h-4 w-4" />
-                  {pendingEventAction === 'confirm'
-                    ? translateText('common.saving', 'Speichern...')
-                    : translateText('features.amendments.eventSuggestions.confirm', 'Einreichen')}
-                </Button>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  className="flex-1"
-                  disabled={pendingEventAction !== null}
-                  onClick={event => {
-                    event.stopPropagation();
-                    void handleCancelPendingEventSuggestion();
-                  }}
-                >
-                  <XIcon className="mr-2 h-4 w-4" />
-                  {pendingEventAction === 'cancel'
-                    ? translateText('common.discarding', 'Verwerfen...')
-                    : translateText('features.amendments.eventSuggestions.cancel', 'Verwerfen')}
-                </Button>
-              </div>
-            )}
+            {isPendingEventSuggestionAuthor &&
+              onEventSuggestionConfirm &&
+              onEventSuggestionCancel && (
+                <div className="mt-3 flex flex-wrap gap-2" data-suggestion-confirm-actions>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="default"
+                    className="h-auto min-h-8 min-w-0 flex-[1_1_6rem] whitespace-normal"
+                    disabled={pendingEventAction !== null || !onEventSuggestionConfirm}
+                    onClick={event => {
+                      event.stopPropagation();
+                      void handleConfirmPendingEventSuggestion();
+                    }}
+                  >
+                    <CheckIcon className="mr-2 h-4 w-4" />
+                    {pendingEventAction === 'confirm'
+                      ? translateText('common.saving', 'Speichern...')
+                      : translateText('common.actions.confirm', 'Confirm')}
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    className="h-auto min-h-8 min-w-0 flex-[1_1_6rem] whitespace-normal"
+                    disabled={pendingEventAction !== null}
+                    onClick={event => {
+                      event.stopPropagation();
+                      void handleCancelPendingEventSuggestion();
+                    }}
+                  >
+                    <XIcon className="mr-2 h-4 w-4" />
+                    {pendingEventAction === 'cancel'
+                      ? translateText('common.discarding', 'Verwerfen...')
+                      : translateText('common.actions.cancel', 'Cancel')}
+                  </Button>
+                </div>
+              )}
           </div>
         )}
 

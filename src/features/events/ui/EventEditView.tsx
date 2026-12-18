@@ -1,4 +1,5 @@
 import { featureThemeClassName } from '@/features/shared/theme';
+import { useEffect, useState } from 'react';
 import { BadgeControl } from '@/features/shared/ui/status';
 import {
   FormControlLabel,
@@ -54,6 +55,9 @@ import { ValidatedInputField } from '@/features/shared/ui/form/ValidatedInputFie
 import { getEventTypeTranslationKey } from '@/features/events/logic/getEventTypeTranslationKey';
 import { EventTimeSeriesSection } from './EventTimeSeriesSection';
 import { EventAttendanceModeSelector } from './EventAttendanceModeSelector';
+import { EventCohostSettings } from './EventCohostSettings';
+import { supportsEventCohosts } from '@/zero/events/cohosts';
+import { EventAgendaSettings } from './EventAgendaSettings';
 export interface EventEditViewProps {
   eventId: any;
   mode: any;
@@ -104,6 +108,7 @@ export function EventEditView({
   setShowReview,
   formRef,
   canDeleteEvent,
+  can,
   formData,
   setFormData,
   updateDescriptionContent,
@@ -123,6 +128,11 @@ export function EventEditView({
   onFormSubmit,
   confirmCreate,
 }: EventEditViewProps) {
+  const [agendaMounted, setAgendaMounted] = useState(activeTab === 'agenda');
+  useEffect(() => {
+    if (activeTab === 'agenda') setAgendaMounted(true);
+  }, [activeTab]);
+
   // Loading state
   if (isLoading) {
     return <PageSkeleton variant="settings" label={t('features.events.editPage.loading')} />;
@@ -262,6 +272,9 @@ export function EventEditView({
               value: 'event-type',
               label: translateText('generated.inline.0486_eventtyp_662805d4'),
             },
+            ...(!isCreating
+              ? [{ value: 'agenda', label: t('features.events.agendaBatch.title') }]
+              : []),
           ]}
         >
           <TabsContent value="basic-info" className="space-y-6">
@@ -390,6 +403,18 @@ export function EventEditView({
                 />
               </CardContent>
             </Card>
+
+            {!isCreating &&
+              activeTab === 'basic-info' &&
+              event?.group_id &&
+              supportsEventCohosts(event.event_type) && (
+                <EventCohostSettings
+                  key={event.id}
+                  eventId={event.id}
+                  primaryGroupId={event.group_id}
+                  cancelled={event.status === 'cancelled'}
+                />
+              )}
 
             <Card>
               <CardHeader>
@@ -698,35 +723,56 @@ export function EventEditView({
               </CardContent>
             </Card>
           </TabsContent>
+          {!isCreating && event && (
+            <TabsContent value="agenda" forceMount className="data-[state=inactive]:hidden">
+              {(activeTab === 'agenda' || agendaMounted) && (
+                <EventAgendaSettings
+                  key={eventId}
+                  eventId={eventId}
+                  agendaItems={event.agenda_items ?? []}
+                  currentAgendaItemId={event.current_agenda_item_id}
+                  start={event.start_date}
+                  end={event.end_date}
+                  canAdd={event.status !== 'cancelled' && can('create', 'agendaItems')}
+                  canUpdate={event.status !== 'cancelled' && can('update', 'agendaItems')}
+                  canDelete={event.status !== 'cancelled' && can('delete', 'agendaItems')}
+                  canReorder={event.status !== 'cancelled' && can('manage', 'agendaItems')}
+                  canManageVotes={can('manage_votes', 'events')}
+                />
+              )}
+            </TabsContent>
+          )}
         </SettingsTabs>
 
         {/* Action Buttons */}
-        <SettingsActionBar className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <Button
-            data-action-id="events.edit.close"
-            type="button"
-            variant="outline"
-            onClick={() => navigate({ to: isCreating ? '/create' : `/event/${eventId}` })}
-            disabled={isSubmitting}
-          >
-            {t('features.events.cancelLabel')}
-          </Button>
+        {activeTab !== 'agenda' && (
+          <SettingsActionBar className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <Button
+              data-action-id="events.edit.close"
+              type="button"
+              variant="outline"
+              onClick={() => navigate({ to: isCreating ? '/create' : `/event/${eventId}` })}
+              disabled={isSubmitting}
+            >
+              {t('features.events.cancelLabel')}
+            </Button>
 
-          <Button data-action-id="events.edit.save" type="submit" disabled={isSubmitting}>
-            {isSubmitting ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                {isCreating
-                  ? t('pages.create.common.creating')
-                  : t('features.events.editPage.saving')}
-              </>
-            ) : isCreating ? (
-              t('pages.create.next')
-            ) : (
-              t('features.events.editPage.saveChanges')
-            )}
-          </Button>
-        </SettingsActionBar>
+            <Button data-action-id="events.edit.save" type="submit" disabled={isSubmitting}>
+              {isSubmitting ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  {isCreating
+                    ? t('pages.create.common.creating')
+                    : t('features.events.editPage.saving')}
+                </>
+              ) : isCreating ? (
+                t('pages.create.next')
+              ) : (
+                t('features.events.editPage.saveChanges')
+              )}
+            </Button>
+          </SettingsActionBar>
+        )}
       </form>
 
       {/* Cancel Event Dialog */}

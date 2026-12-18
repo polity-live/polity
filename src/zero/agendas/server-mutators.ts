@@ -1,4 +1,19 @@
 import { defineMutator } from '@rocicorp/zero';
+import { afterCommit } from '@/server/after-commit';
+import { throwAppError } from '@/features/shared/errors/app-error';
+import { getAgendaRuntimeStatus } from '@/features/agendas/logic/getAgendaRuntimeStatus';
+import {
+  applyAgendaItemQueryAccess,
+  applyAmendmentQueryAccess,
+  applyEventQueryAccess,
+} from '../rbac/query-access';
+import {
+  appendAgendaBatchSchema,
+  compareAgendaBatchOrder,
+  saveAgendaBatchSchema,
+  type AgendaBatchItem,
+} from './batch-schema';
+import { insertAgendaBatch, saveEventAgendaBatch } from './shared-mutators';
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
 import { mutators } from '../mutators';
 import { zql } from '../schema';
@@ -9,6 +24,7 @@ import {
   assertOfflineElectionTallyWithinCap,
   electionServerMutators,
 } from '../elections/server-mutators';
+import { readEventNotificationAudience } from '../events/notification-audience.server';
 import { groupServerMutators } from '../groups/server-mutators';
 import {
   assertOfflineVoteTallyWithinCap,
@@ -21,6 +37,7 @@ import {
   recomputeEventCounters,
   recomputeEventEndDate,
   requireRecentVotingPasswordVerification,
+  userName,
 } from '../server-helpers';
 import { resolveChangeRequestByVoteResult } from '../change-requests/server-resolution';
 import { discardPendingEventSuggestions } from '../change-requests/event-suggestions';
@@ -49,6 +66,8 @@ import {
   initializeChangeRequestVotingSchema,
   ensureEventSuggestionChangeRequestVotesSchema,
   processCRVoteResultSchema,
+  linkAgendaAmendmentSchema,
+  type AgendaItemFullCreateInput,
 } from './schema';
 import { AGENDA_VOTE_STEP_KIND } from './vote-step-kind';
 import { normalizeChangeRequestVoteOrder } from '@/features/change-requests/logic/changeRequestVoteOrder';
@@ -64,6 +83,31 @@ type AgendaMutatorCtx = Parameters<
   typeof mutators.agendas.updateAgendaItemChangeRequest.fn
 >[0]['ctx'];
 const INTERNAL_VOTE_MATERIALIZATION = Symbol('internal-vote-materialization');
+const AGENDA_DETAILS = ['title', 'duration', 'scheduled_time', 'start_time', 'end_time'] as const;
+
+async function notifyAgendaLead(
+  tx: AgendaMutatorTx,
+  senderId: string,
+  eventId: string,
+  agendaItemId: string,
+  recipientUserId: string | null | undefined
+) {
+  if (!recipientUserId || recipientUserId === senderId) return undefined;
+  const item = await tx.run(
+    applyAgendaItemQueryAccess(zql.agenda_item.where('id', agendaItemId), recipientUserId).one()
+  );
+  if (!item) return undefined;
+  void afterCommit(`agenda-lead:${agendaItemId}:${recipientUserId}`, () =>
+    fireNotification('notifyAgendaItemAssigned', {
+      senderId,
+      recipientUserId,
+      eventId,
+      agendaItemId,
+      agendaItemTitle: item.title ?? 'Agenda item',
+    })
+  );
+  return recipientUserId;
+}
 
 const DEFAULT_CHANGE_REQUEST_CHOICE_SPECS = (['yes', 'no', 'abstain'] as const).map(label => ({
   label,
@@ -314,6 +358,143 @@ const TERMINAL_PROCESS_STEP_STATUSES = new Set([
   'completed',
 ]);
 
+export async function appendEventAgendaBatch(
+  tx: AgendaMutatorTx,
+  ctx: AgendaMutatorCtx,
+  eventId: string,
+  items: AgendaBatchItem[]
+) {
+  const event = await tx.run(zql.event.where('id', eventId).one());
+  if (!event || event.status === 'cancelled') throwAppError('validation_failed');
+  await can(tx, ctx, { action: 'create', resource: 'agendaItems', eventId });
+  const added = await insertAgendaBatch(tx, ctx, eventId, items);
+  if (!added.length) return;
+
+  await recomputeEventCounters(tx, eventId);
+  await recomputeEventEndDate(tx, eventId);
+  for (const item of added) {
+    void afterCommit(`agenda-created:${item.id}`, () =>
+      fireNotification('notifyAgendaItemCreated', {
+        senderId: ctx.userID,
+        eventId,
+        eventTitle: event.title ?? undefined,
+        agendaItemId: item.id,
+        agendaItemTitle: item.title,
+      })
+    );
+  }
+}
+
+async function assertAmendmentReadable(
+  tx: AgendaMutatorTx,
+  ctx: AgendaMutatorCtx,
+  amendmentId: string
+) {
+  const amendment = await tx.run(
+    applyAmendmentQueryAccess(zql.amendment.where('id', amendmentId), ctx.userID).one()
+  );
+  if (!amendment) throwAppError('permission_denied');
+}
+
+async function createQuickAmendment(
+  tx: AgendaMutatorTx,
+  ctx: AgendaMutatorCtx,
+  args: AgendaItemFullCreateInput
+) {
+  const amendment = args.quick_amendment;
+  const item = args.agenda_items[0];
+  const vote = args.votes?.[0]?.vote;
+  const title = item.title?.trim();
+  if (
+    !amendment ||
+    !title ||
+    !item.event_id ||
+    item.type !== 'vote' ||
+    args.agenda_items.length !== 1 ||
+    args.elections?.length ||
+    args.roles?.length ||
+    args.votes?.length !== 1 ||
+    vote?.agenda_item_id !== item.id ||
+    vote.amendment_id !== amendment.id ||
+    item.amendment_id !== amendment.id ||
+    vote.status !== VOTE_PHASE.pending ||
+    vote.purpose !== VOTE_PURPOSE.closing
+  ) {
+    throwAppError('validation_failed');
+  }
+  const eventId = item.event_id;
+  const event = await tx.run(zql.event.where('id', eventId).one());
+  if (!event || event.status === 'cancelled') throwAppError('validation_failed');
+  await can(tx, ctx, { action: 'create', resource: 'agendaItems', eventId });
+  await can(tx, ctx, { action: 'manage_votes', resource: 'events', eventId });
+
+  const existing = await tx.run(zql.agenda_item.where('id', item.id).one());
+  if (
+    existing?.event_id === eventId &&
+    existing.creator_id === ctx.userID &&
+    existing.amendment_id === amendment.id
+  ) {
+    const existingVote = await tx.run(zql.vote.where('id', vote.id).one());
+    if (existingVote?.agenda_item_id === item.id && existingVote.amendment_id === amendment.id)
+      return false;
+  }
+
+  const { amendmentServerMutators } = await import('../amendments/server-mutators');
+  await amendmentServerMutators.createFull.fn({
+    tx,
+    ctx,
+    args: {
+      amendment: {
+        id: amendment.id,
+        title,
+        event_id: eventId,
+        visibility: event.visibility,
+        code: null,
+        reason: null,
+        category: null,
+        preamble: null,
+        group_id: null,
+        clone_source_id: null,
+        document_id: null,
+        tags: null,
+        discussions: null,
+        image_url: null,
+        video_url: null,
+        country: null,
+        region: null,
+        post_code: null,
+        city: null,
+        street: null,
+        house_number: null,
+        latitude: null,
+        longitude: null,
+        x: null,
+        youtube: null,
+        linkedin: null,
+        website: null,
+      },
+      document: {
+        id: amendment.document_id,
+        amendment_id: amendment.id,
+        content: [
+          { type: 'h1', children: [{ text: title }] },
+          { type: 'p', children: [{ text: '' }] },
+        ],
+        editing_mode: 'edit',
+      },
+      document_collaborator: {
+        id: amendment.collaborator_id,
+        document_id: amendment.document_id,
+        user_id: ctx.userID,
+        role_id: null,
+        status: 'active',
+        visibility: 'public',
+      },
+    },
+  });
+  return true;
+}
+
 /** Server-only mutators — override the shared mutators with additional server-side logic (e.g. notifications). */
 export const agendaServerMutators = {
   createAgendaItem: defineMutator(createAgendaItemSchema, async ({ tx, ctx, args }) => {
@@ -323,19 +504,32 @@ export const agendaServerMutators = {
       return;
     }
 
-    await recomputeEventCounters(tx, args.event_id);
-    await recomputeEventEndDate(tx, args.event_id);
+    const eventId = args.event_id;
+    await recomputeEventCounters(tx, eventId);
+    await recomputeEventEndDate(tx, eventId);
 
-    const eTitle = await eventTitle(tx, args.event_id);
-    fireNotification('notifyAgendaItemCreated', {
-      senderId: ctx.userID,
-      eventId: args.event_id,
-      eventTitle: eTitle,
-      agendaItemTitle: args.title ?? 'Agenda Item',
-    });
+    const eTitle = await eventTitle(tx, eventId);
+    const leadUserId = await notifyAgendaLead(tx, ctx.userID, eventId, args.id, args.lead_user_id);
+    void afterCommit(`agenda-created:${args.id}`, () =>
+      fireNotification('notifyAgendaItemCreated', {
+        senderId: ctx.userID,
+        eventId,
+        eventTitle: eTitle,
+        agendaItemId: args.id,
+        leadUserId,
+        agendaItemTitle: args.title ?? 'Agenda Item',
+      })
+    );
   }),
 
   createFull: defineMutator(createAgendaItemFullMutatorSchema, async ({ tx, ctx, args }) => {
+    if (args.quick_amendment && !(await createQuickAmendment(tx, ctx, args))) return;
+
+    for (const item of args.agenda_items) {
+      if (item.type === 'vote' && item.event_id && item.amendment_id && !args.quick_amendment) {
+        await assertAmendmentReadable(tx, ctx, item.amendment_id);
+      }
+    }
     for (const role of args.roles ?? []) {
       await groupServerMutators.createRole.fn({ tx, ctx, args: role });
     }
@@ -357,22 +551,124 @@ export const agendaServerMutators = {
     }
   }),
 
+  appendBatch: defineMutator(appendAgendaBatchSchema, async ({ tx, ctx, args }) => {
+    await appendEventAgendaBatch(tx, ctx, args.event_id, args.items);
+  }),
+
+  saveBatch: defineMutator(saveAgendaBatchSchema, async ({ tx, ctx, args }) => {
+    const saved = await saveEventAgendaBatch(tx, ctx, args);
+    if (!saved) return;
+    const { event, added, deleted, updated, scheduleChanged } = saved;
+    const notification = {
+      senderId: ctx.userID,
+      eventId: event.id,
+      eventTitle: event.title ?? 'Event',
+    };
+
+    if (added.length || deleted.length) await recomputeEventCounters(tx, event.id);
+    if (added.length || deleted.length || scheduleChanged) {
+      await recomputeEventEndDate(tx, event.id);
+    }
+    for (const row of added) {
+      void afterCommit(`agenda-created:${row.id}`, () =>
+        fireNotification('notifyAgendaItemCreated', {
+          ...notification,
+          agendaItemId: row.id,
+          agendaItemTitle: row.title ?? 'Agenda item',
+        })
+      );
+    }
+    for (const row of deleted) {
+      void afterCommit(`agenda-deleted:${row.id}`, () =>
+        fireNotification('notifyAgendaItemDeleted', {
+          ...notification,
+          agendaItemId: row.id,
+          agendaItemTitle: row.title ?? 'Agenda item',
+        })
+      );
+    }
+    for (const row of updated) {
+      void afterCommit(`agenda-updated:${row.id}`, () =>
+        fireNotification('notifyAgendaItemUpdated', {
+          ...notification,
+          agendaItemId: row.id,
+          agendaItemTitle: row.title ?? 'Agenda item',
+        })
+      );
+    }
+    if (scheduleChanged) {
+      fireNotification('notifyScheduleChanged', {
+        ...notification,
+        agendaSchedule: true,
+        recipientUserIds: await readEventNotificationAudience(tx, event.id, ctx.userID),
+      });
+    }
+  }),
+
+  linkAmendment: defineMutator(linkAgendaAmendmentSchema, async ({ tx, ctx, args }) => {
+    const item = await tx.run(zql.agenda_item.where('id', args.agenda_item_id).one());
+    if (item?.type !== 'vote' || !item.event_id) throwAppError('validation_failed');
+    const eventId = item.event_id;
+    await can(tx, ctx, { action: 'update', resource: 'agendaItems', eventId });
+    await can(tx, ctx, { action: 'manage_votes', resource: 'events', eventId });
+    await assertAmendmentReadable(tx, ctx, args.amendment_id);
+
+    const [event, votes, processStep] = await Promise.all([
+      tx.run(zql.event.where('id', eventId).one()),
+      tx.run(zql.vote.where('agenda_item_id', item.id)),
+      tx.run(zql.amendment_process_step_run.where('agenda_item_id', item.id).limit(1)),
+    ]);
+    const vote = votes[0];
+    if (item.amendment_id === args.amendment_id && vote?.amendment_id === args.amendment_id) return;
+    const status = getAgendaRuntimeStatus({
+      ...item,
+      currentAgendaItemId: event?.current_agenda_item_id,
+    });
+    if (
+      !event ||
+      event.status === 'cancelled' ||
+      (status !== 'pending' && status !== 'planned') ||
+      item.amendment_id ||
+      processStep.length ||
+      votes.length !== 1 ||
+      vote.amendment_id ||
+      vote.purpose !== VOTE_PURPOSE.closing ||
+      vote.status !== VOTE_PHASE.pending
+    ) {
+      throwAppError('validation_failed');
+    }
+    await mutators.agendas.updateAgendaItem.fn({
+      tx,
+      ctx,
+      args: { id: item.id, amendment_id: args.amendment_id },
+    });
+    await tx.mutate.vote.update({
+      id: vote.id,
+      amendment_id: args.amendment_id,
+      updated_at: Date.now(),
+    });
+    await recomputeEventCounters(tx, eventId);
+  }),
+
   deleteAgendaItem: defineMutator(deleteAgendaItemSchema, async ({ tx, ctx, args }) => {
     const item = await tx.run(zql.agenda_item.where('id', args.id).one());
 
     await mutators.agendas.deleteAgendaItem.fn({ tx, ctx, args });
 
     if (item?.event_id) {
-      await recomputeEventCounters(tx, item.event_id);
-      await recomputeEventEndDate(tx, item.event_id);
-      const eTitle = await eventTitle(tx, item.event_id);
-      fireNotification('notifyAgendaItemDeleted', {
-        senderId: ctx.userID,
-        eventId: item.event_id,
-        agendaItemId: args.id,
-        agendaItemTitle: item.title,
-        eventTitle: eTitle,
-      });
+      const eventId = item.event_id;
+      await recomputeEventCounters(tx, eventId);
+      await recomputeEventEndDate(tx, eventId);
+      const eTitle = await eventTitle(tx, eventId);
+      void afterCommit(`agenda-deleted:${args.id}`, () =>
+        fireNotification('notifyAgendaItemDeleted', {
+          senderId: ctx.userID,
+          eventId,
+          agendaItemId: args.id,
+          agendaItemTitle: item.title ?? 'Agenda item',
+          eventTitle: eTitle,
+        })
+      );
     }
   }),
 
@@ -397,6 +693,30 @@ export const agendaServerMutators = {
       (args.status === 'active' && oldItem.status !== 'active');
 
     const activatedEventId = args.event_id ?? oldItem.event_id;
+    const leadChanged =
+      args.lead_user_id !== undefined && args.lead_user_id !== oldItem.lead_user_id;
+    const assignedLeadUserId =
+      activatedEventId && leadChanged
+        ? await notifyAgendaLead(tx, ctx.userID, activatedEventId, args.id, args.lead_user_id)
+        : undefined;
+    if (
+      leadChanged &&
+      oldItem.lead_user_id &&
+      oldItem.lead_user_id !== ctx.userID &&
+      oldItem.event_id
+    ) {
+      const previousLead = oldItem.lead_user_id;
+      const event = await tx.run(
+        applyEventQueryAccess(zql.event.where('id', oldItem.event_id), previousLead).one()
+      );
+      await fireNotification('notifyAgendaItemUnassigned', {
+        senderId: ctx.userID,
+        recipientUserId: previousLead,
+        eventId: event?.id,
+        agendaItemId: event && (!args.event_id || args.event_id === event.id) ? args.id : undefined,
+        agendaItemTitle: event ? oldItem.title : undefined,
+      });
+    }
 
     if (isActivatingAgendaItem && activatedEventId) {
       await syncEventAmendmentsToSuggestEvent(tx, ctx, activatedEventId);
@@ -424,24 +744,37 @@ export const agendaServerMutators = {
         eventId: activatedEventId,
         eventTitle: eTitle,
         agendaItemId: args.id,
-        agendaItemTitle: oldItem.title,
-        agendaItemType: oldItem.type,
+        agendaItemTitle: oldItem.title ?? 'Agenda item',
+        agendaItemType: oldItem.type ?? 'discussion',
       });
     }
 
     if (args.event_id && args.event_id !== oldItem.event_id && oldItem.event_id) {
-      const [sourceTitle, targetTitle] = await Promise.all([
-        eventTitle(tx, oldItem.event_id),
-        eventTitle(tx, args.event_id),
-      ]);
-      fireNotification('notifyAgendaItemTransferred', {
-        senderId: ctx.userID,
-        agendaItemId: args.id,
-        agendaItemTitle: oldItem.title,
-        sourceEventTitle: sourceTitle,
-        targetEventId: args.event_id,
-        targetEventTitle: targetTitle,
-      });
+      const sourceEventId = oldItem.event_id;
+      const targetEventId = args.event_id;
+      void afterCommit(`agenda-transferred:${args.id}`, () =>
+        fireNotification('notifyAgendaItemTransferred', {
+          senderId: ctx.userID,
+          agendaItemId: args.id,
+          agendaItemTitle: oldItem.title ?? 'Agenda item',
+          targetAgendaItemTitle: args.title ?? undefined,
+          sourceEventId,
+          targetEventId,
+        })
+      );
+    } else if (
+      activatedEventId &&
+      AGENDA_DETAILS.some(field => args[field] !== undefined && args[field] !== oldItem[field])
+    ) {
+      void afterCommit(`agenda-updated:${args.id}`, () =>
+        fireNotification('notifyAgendaItemUpdated', {
+          senderId: ctx.userID,
+          eventId: activatedEventId,
+          agendaItemId: args.id,
+          agendaItemTitle: args.title ?? oldItem.title ?? 'Agenda item',
+          assignedLeadUserId,
+        })
+      );
     }
   }),
 
@@ -457,25 +790,37 @@ export const agendaServerMutators = {
         args.items.map(item => item.id)
       )
     );
-    const existingById = new Map(existingItems.map(item => [item.id, item]));
-    const changedEventIds = new Set<string>();
-
-    for (const item of args.items) {
-      const existing = existingById.get(item.id);
-      if (existing?.event_id && existing.order_index !== item.order_index) {
-        changedEventIds.add(existing.event_id);
-      }
-    }
-
+    const nextIndexes = new Map(args.items.map(row => [row.id, row.order_index]));
+    const changedEvents = new Set(
+      existingItems.flatMap(row =>
+        row.event_id && row.order_index !== nextIndexes.get(row.id) ? [row.event_id] : []
+      )
+    );
+    const previousOrders = await Promise.all(
+      [...changedEvents].map(async eventId => ({
+        eventId,
+        items: await tx.run(zql.agenda_item.where('event_id', eventId)),
+      }))
+    );
     await mutators.agendas.reorderAgendaItems.fn({ tx, ctx, args });
 
-    for (const eventId of changedEventIds) {
+    for (const { eventId, items } of previousOrders) {
+      const previous = [...items].sort(compareAgendaBatchOrder);
+      const next = items
+        .map(row => ({
+          ...row,
+          order_index: nextIndexes.get(row.id) ?? row.order_index,
+        }))
+        .sort(compareAgendaBatchOrder);
+      if (!next.some((row, index) => row.id !== previous[index].id)) continue;
       await recomputeEventEndDate(tx, eventId);
       const eTitle = await eventTitle(tx, eventId);
       fireNotification('notifyScheduleChanged', {
         senderId: ctx.userID,
         eventId,
         eventTitle: eTitle,
+        agendaSchedule: true,
+        recipientUserIds: await readEventNotificationAudience(tx, eventId, ctx.userID),
       });
     }
   }),
@@ -534,13 +879,32 @@ export const agendaServerMutators = {
     if (args.agenda_item_id) {
       const ai = await tx.run(zql.agenda_item.where('id', args.agenda_item_id).one());
       if (ai?.event_id) {
-        const eTitle = await eventTitle(tx, ai.event_id);
+        const [eTitle, speakerName] = await Promise.all([
+          eventTitle(tx, ai.event_id),
+          userName(tx, args.user_id),
+        ]);
         fireNotification('notifySpeakerListJoined', {
           senderId: ctx.userID,
+          senderName: speakerName,
           eventId: ai.event_id,
           eventTitle: eTitle,
           agendaItemId: args.agenda_item_id,
+          assignedByOther: args.user_id !== ctx.userID,
         });
+        if (
+          args.user_id !== ctx.userID &&
+          (await tx.run(
+            applyAgendaItemQueryAccess(zql.agenda_item.where('id', ai.id), args.user_id).one()
+          ))
+        ) {
+          fireNotification('notifySpeakerAdded', {
+            senderId: ctx.userID,
+            recipientUserId: args.user_id,
+            eventId: ai.event_id,
+            eventTitle: eTitle,
+            agendaItemId: ai.id,
+          });
+        }
       }
     }
   }),

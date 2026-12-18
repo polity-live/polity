@@ -10,6 +10,7 @@ import {
 } from '@/features/shared/ui/ui/popover';
 import { ToolbarButton } from '@/features/shared/ui/layout';
 import { cn } from '@/features/shared/utils/utils';
+import { useScreenStore } from '@/features/shared/global-state/screen.store';
 import {
   parseStudioOpenPanelRequest,
   STUDIO_OPEN_PANEL_EVENT,
@@ -17,8 +18,10 @@ import {
 } from '../logic/panel-events';
 
 type PanelPlacement = 'toolbar' | 'sidebar' | 'mobile';
+const panelActionId = 'communication-studio.panel.open.toolbar';
 
 export function useStudioMobile() {
+  const screenType = useScreenStore(state => state.screenType);
   const [mobile, setMobile] = useState(false);
   useEffect(() => {
     if (typeof matchMedia !== 'function') return;
@@ -28,7 +31,7 @@ export function useStudioMobile() {
     q.addEventListener('change', sync);
     return () => q.removeEventListener('change', sync);
   }, []);
-  return mobile;
+  return screenType === 'automatic' ? mobile : screenType === 'mobile';
 }
 
 function findVisibleNavigationAnchor(navigationItemId?: string) {
@@ -57,6 +60,8 @@ export function StudioPanel({
   large = false,
   compact = false,
   panelKey,
+  side = 'bottom',
+  navigationItemId,
   toolbarTrigger = true,
   keepOpenOnCanvasInteraction = false,
   keepOpenOnDialogInteraction = false,
@@ -69,6 +74,8 @@ export function StudioPanel({
   large?: boolean;
   compact?: boolean;
   panelKey?: string;
+  side?: 'top' | 'bottom';
+  navigationItemId?: string;
   toolbarTrigger?: boolean;
   keepOpenOnCanvasInteraction?: boolean;
   keepOpenOnDialogInteraction?: boolean;
@@ -81,12 +88,17 @@ export function StudioPanel({
     typeof document === 'undefined' ? null : document.createElement('div')
   );
   const trigger = useRef<HTMLElement | null>(null);
+  const toolbarButton = useRef<HTMLButtonElement>(null);
   const navigationAnchor = useRef<HTMLElement | null>(null);
   const restoreNavigationFocus = useRef(true);
 
-  const change = (next: boolean, nextPlacement = placement) => {
+  const change = (
+    next: boolean,
+    nextPlacement = placement,
+    nextTrigger = document.activeElement as HTMLElement | null
+  ) => {
     if (next) {
-      trigger.current = document.activeElement as HTMLElement;
+      trigger.current = nextTrigger;
       setPlacement(nextPlacement);
     }
     setOpen(next);
@@ -118,23 +130,21 @@ export function StudioPanel({
         navigationAnchor.current = anchor;
         restoreNavigationFocus.current = true;
         if (anchor && isRightSidebarAnchor(anchor)) {
-          trigger.current = anchor;
-          change(true, 'sidebar');
+          change(true, 'sidebar', anchor);
           return;
         }
         if (anchor) {
-          trigger.current = anchor;
-          change(true, 'mobile');
+          change(true, 'mobile', anchor);
           return;
         }
       }
 
       navigationAnchor.current = null;
-      change(true, 'toolbar');
+      change(true, 'toolbar', side === 'top' ? (toolbarButton.current ?? undefined) : undefined);
     };
     window.addEventListener(STUDIO_OPEN_PANEL_EVENT, listener);
     return () => window.removeEventListener(STUDIO_OPEN_PANEL_EVENT, listener);
-  }, [open, panelKey, placement]);
+  }, [open, panelKey, placement, side]);
 
   const mount = useCallback(
     (node: HTMLDivElement | null) => {
@@ -167,7 +177,6 @@ export function StudioPanel({
     if (event.target instanceof Element && event.target.closest('[data-studio-layer-name-input]'))
       event.preventDefault();
   };
-  const triggerContent = icon ?? label;
   const preserveShowDialog = (event: Event) => {
     if (
       keepOpenOnDialogInteraction &&
@@ -186,6 +195,21 @@ export function StudioPanel({
   const toolbarOpen = open && placement === 'toolbar' && toolbarTrigger;
   const mobileOpen = open && placement === 'mobile';
   const sidebarOpen = open && placement === 'sidebar';
+  const triggerButton = (
+    <ToolbarButton
+      ref={toolbarButton}
+      tooltip={mobile ? undefined : label}
+      aria-label={label}
+      aria-haspopup={toolbarPopover ? undefined : 'dialog'}
+      data-action-id="communication-studio.panel.open.toolbar"
+      data-navigation-item-id={navigationItemId}
+      isDropdown
+      pressed={pressed || open}
+      onClick={toolbarPopover ? undefined : event => change(true, 'toolbar', event.currentTarget)}
+    >
+      {icon ?? label}
+    </ToolbarButton>
+  );
 
   return (
     <>
@@ -199,16 +223,18 @@ export function StudioPanel({
               else change(false);
             }}
           >
-            <PopoverTrigger asChild>
-              <ToolbarButton tooltip={label} isDropdown pressed={pressed || open}>
-                {triggerContent}
-              </ToolbarButton>
+            <PopoverTrigger asChild data-action-id={panelActionId}>
+              {triggerButton}
             </PopoverTrigger>
             <PopoverContent
               data-canvas-focus-occluder
               aria-label={label}
               onEscapeKeyDown={preserveLayerRenameOnEscape}
-              className="z-[60] max-h-[75vh] w-[min(28rem,90vw)] overflow-auto"
+              className={cn(
+                'z-[60] max-h-[75dvh] overflow-auto',
+                side === 'top' && compact ? 'w-80 max-w-[90vw]' : 'w-[min(28rem,90vw)]'
+              )}
+              side={side}
               align="start"
               onCloseAutoFocus={restoreToolbarFocus}
               onInteractOutside={preserveShowDialog}
@@ -217,15 +243,7 @@ export function StudioPanel({
             </PopoverContent>
           </Popover>
         ) : (
-          <ToolbarButton
-            aria-label={label}
-            tooltip={mobile ? undefined : label}
-            isDropdown
-            pressed={pressed || open}
-            onClick={() => change(true, 'toolbar')}
-          >
-            {triggerContent}
-          </ToolbarButton>
+          triggerButton
         ))}
 
       <Popover

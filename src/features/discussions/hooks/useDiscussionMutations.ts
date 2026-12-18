@@ -1,6 +1,11 @@
 import { useCallback } from 'react';
 import { useDocumentActions } from '@/zero/documents/useDocumentActions';
 import { waitForClientApply } from '@/zero/mutate-with-server-check';
+import {
+  richTextToPlainText,
+  toRichTextValue,
+  toZeroRichTextValue,
+} from '@/features/shared/logic/richText';
 
 /**
  * Orchestration hook for discussion thread & comment mutations.
@@ -18,7 +23,8 @@ export function useDiscussionMutations() {
       _userId: string,
       fileId?: string
     ) => {
-      const content = description ? `${title}\n\n${description}` : title;
+      const plainDescription = richTextToPlainText(description);
+      const content = plainDescription ? `${title}\n\n${plainDescription}` : title;
       const threadId = crypto.randomUUID();
 
       await waitForClientApply(
@@ -31,6 +37,9 @@ export function useDiscussionMutations() {
           todo_id: null,
           user_id: _userId,
           content,
+          description_content: plainDescription
+            ? toZeroRichTextValue(toRichTextValue(description))
+            : null,
           status: 'open',
           resolved_at: null,
           upvotes: 0,

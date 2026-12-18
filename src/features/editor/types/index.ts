@@ -278,6 +278,7 @@ export interface EditorState {
   isOwnerOrCollaborator: boolean;
   canVoteOnChangeRequests: boolean;
   canManageChangeRequestVotes: boolean;
+  canSuggestInEvent: boolean;
 
   // Capabilities
   capabilities: EditorCapabilities;
@@ -298,6 +299,9 @@ export interface EditorActions {
     content: Value,
     writeDocument: (expectedRevision: number) => Promise<void>
   ) => Promise<void>;
+  getContentRevision: () => number | undefined;
+  acknowledgeEventSuggestionSave: (content: Value, previousRevision: number) => void;
+  discardLocalEventSuggestion: (suggestionId: string, previousRevision?: number) => void;
 }
 
 /**

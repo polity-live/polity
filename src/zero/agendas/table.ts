@@ -1,4 +1,5 @@
-import { table, string, number, boolean } from '@rocicorp/zero';
+import type { MutableJSONValue } from '../shared/helpers';
+import { json, table, string, number, boolean } from '@rocicorp/zero';
 
 export const agendaItem = table('agenda_item')
   .columns({
@@ -6,8 +7,9 @@ export const agendaItem = table('agenda_item')
     event_id: string().optional(),
     amendment_id: string().optional(),
     creator_id: string(),
+    lead_user_id: string().optional(),
     title: string().optional(),
-    description: string().optional(),
+    description: json<MutableJSONValue>().optional(),
     type: string().optional(),
     status: string().optional(),
     forwarding_status: string().optional(),

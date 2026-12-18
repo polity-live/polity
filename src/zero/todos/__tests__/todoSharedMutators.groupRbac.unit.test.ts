@@ -53,6 +53,71 @@ beforeEach(() => {
 });
 
 describe('todoSharedMutators group RBAC', () => {
+  it('allows a group manager to set and clear links in one update', async () => {
+    const tx = createTx();
+    const todo = {
+      id: 'todo-1',
+      group_id: 'group-1',
+      event_id: 'event-1',
+      amendment_id: 'amendment-1',
+    };
+    tx.run
+      .mockResolvedValueOnce(todo)
+      .mockResolvedValueOnce(todo)
+      .mockResolvedValueOnce({ id: 'event-2' });
+
+    await todoSharedMutators.update.fn({
+      tx: tx as never,
+      ctx: createCtx(),
+      args: { id: todo.id, event_id: 'event-2', amendment_id: null },
+    });
+
+    expect(canMock).toHaveBeenCalledWith(tx, createCtx(), {
+      action: 'manage',
+      resource: 'groupTodos',
+      groupId: 'group-1',
+    });
+    expect(tx.run).toHaveBeenCalledTimes(3);
+    expect(tx.mutate.todo.update).toHaveBeenCalledWith(
+      expect.objectContaining({ id: todo.id, event_id: 'event-2', amendment_id: null })
+    );
+  });
+
+  it('rejects inaccessible targets before creating a personal todo or updating a group todo', async () => {
+    const tx = createTx();
+    await expect(
+      todoSharedMutators.create.fn({
+        tx: tx as never,
+        ctx: createCtx(),
+        args: {
+          id: 'todo-1',
+          title: 'Todo',
+          description: null,
+          status: 'pending',
+          priority: null,
+          due_date: null,
+          completed_at: null,
+          tags: [],
+          visibility: 'private',
+          group_id: null,
+          event_id: null,
+          amendment_id: 'private-amendment',
+        },
+      })
+    ).rejects.toMatchObject({ resource: 'amendments' });
+    expect(tx.mutate.todo.insert).not.toHaveBeenCalled();
+
+    const todo = { id: 'todo-1', group_id: 'group-1', event_id: null, amendment_id: null };
+    tx.run.mockResolvedValueOnce(todo).mockResolvedValueOnce(todo);
+    await expect(
+      todoSharedMutators.update.fn({
+        tx: tx as never,
+        ctx: createCtx(),
+        args: { id: todo.id, event_id: 'private-event' },
+      })
+    ).rejects.toMatchObject({ resource: 'events' });
+    expect(tx.mutate.todo.update).not.toHaveBeenCalled();
+  });
   it('creates the single discussion thread in the optimistic client transaction', async () => {
     const tx = createTx('client');
 

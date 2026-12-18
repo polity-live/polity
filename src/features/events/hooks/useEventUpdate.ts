@@ -211,6 +211,7 @@ export function useEventUpdate(eventId: string, mode: 'create' | 'edit' = 'edit'
     EventFormData,
     'startDate' | 'startTime' | 'endDate' | 'endTime'
   > | null>(null);
+  const syncedEndDateRef = useRef<number | null | undefined>(undefined);
 
   useEffect(() => {
     if (formEntityIdRef.current === eventId) return;
@@ -219,6 +220,7 @@ export function useEventUpdate(eventId: string, mode: 'create' | 'edit' = 'edit'
     initializedRef.current = null;
     hashtagsInitializedRef.current = null;
     initialTimesRef.current = null;
+    syncedEndDateRef.current = undefined;
     setFormData(createInitialEventFormData());
   }, [eventId]);
 
@@ -239,6 +241,7 @@ export function useEventUpdate(eventId: string, mode: 'create' | 'edit' = 'edit'
   useEffect(() => {
     if (event && event.id === eventId && initializedRef.current !== eventId) {
       initializedRef.current = eventId;
+      syncedEndDateRef.current = event.end_date;
       let recurrencePattern: RecurrencePattern = 'none';
       let recurrenceInterval = 1;
       let recurrenceWeekdays: number[] = [];
@@ -342,6 +345,25 @@ export function useEventUpdate(eventId: string, mode: 'create' | 'edit' = 'edit'
         recurrenceEndDate,
       }));
     }
+  }, [event, eventId]);
+
+  useEffect(() => {
+    if (!event || event.id !== eventId || syncedEndDateRef.current === event.end_date) return;
+    const previousEnd = syncedEndDateRef.current;
+    const nextEnd = event.end_date;
+    syncedEndDateRef.current = nextEnd;
+    setFormData(previous => {
+      if (
+        previous.endDate !== formatLocalDateInput(previousEnd) ||
+        previous.endTime !== formatLocalTimeInput(previousEnd)
+      )
+        return previous;
+      return {
+        ...previous,
+        endDate: formatLocalDateInput(nextEnd),
+        endTime: formatLocalTimeInput(nextEnd),
+      };
+    });
   }, [event, eventId]);
 
   // Update a single field
@@ -514,7 +536,8 @@ export function useEventUpdate(eventId: string, mode: 'create' | 'edit' = 'edit'
           formData.startDate !== initialTimes?.startDate ||
           formData.startTime !== initialTimes?.startTime;
         const endChanged =
-          formData.endDate !== initialTimes?.endDate || formData.endTime !== initialTimes?.endTime;
+          formData.endDate !== formatLocalDateInput(event.end_date) ||
+          formData.endTime !== formatLocalTimeInput(event.end_date);
         const updateData = {
           id: eventId,
           title: formData.title,

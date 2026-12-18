@@ -17,6 +17,8 @@ import {
   snapshotElectionElectorate,
 } from '../ballot-eligibility';
 import { fireNotification } from '../server-notify';
+import { applyElectionQueryAccess } from '../rbac/query-access';
+import { readEventNotificationAudience } from '../events/notification-audience.server';
 import {
   eventTitle,
   isOwnedAppTutorialAgendaItem,
@@ -701,6 +703,44 @@ async function syncConfirmedDelegatesFromSeatRoles(
   });
 }
 
+export function resolveFinalElectionResults(election: {
+  description?: unknown;
+  election_mode?: string | null;
+  seat_count?: number | null;
+  max_votes?: number | null;
+  majority_type?: string | null;
+  candidates: readonly CandidateLike[];
+  final_selections: readonly SelectionLike[];
+  offline_tallies: readonly ElectionOfflineTallyLike[];
+}) {
+  const metadata = parseDelegateElectionMetadata(election.description);
+  const mode = resolveElectionMode({
+    electionMode: election.election_mode,
+    seatCount: election.seat_count,
+    maxVotes: election.max_votes,
+    delegateAssignmentMode: metadata?.mode ?? null,
+  });
+  const seatCount = metadata
+    ? Math.max(1, metadata.seatRoleIds.length)
+    : resolveElectionSeatCount({
+        electionMode: mode,
+        seatCount: election.seat_count,
+        maxVotes: election.max_votes,
+        fallbackSeatCount: 1,
+      });
+  const ballots = {
+    candidates: election.candidates,
+    selections: election.final_selections,
+    offlineTallies: election.offline_tallies,
+  };
+  const resolution =
+    metadata?.mode === 'list' || mode === 'list' || seatCount > 1
+      ? resolveMultiSeatWinners({ ...ballots, seatCount })
+      : resolveSingleWinner({ ...ballots, majorityType: election.majority_type });
+
+  return { metadata, mode, seatCount, resolution };
+}
+
 async function applyElectionAssignments(
   tx: ElectionServerTx,
   args: {
@@ -719,7 +759,7 @@ async function applyElectionAssignments(
       .one()
   );
 
-  if (!election?.role?.id) {
+  if (!election) {
     return {
       outcome: 'skipped',
       winners: [],
@@ -728,41 +768,22 @@ async function applyElectionAssignments(
     };
   }
 
-  const metadata = parseDelegateElectionMetadata(election.description);
-  const resolvedMode = resolveElectionMode({
-    electionMode: election.election_mode,
-    seatCount: election.seat_count,
-    maxVotes: election.max_votes,
-    delegateAssignmentMode: metadata?.mode ?? null,
+  const {
+    metadata,
+    mode: resolvedMode,
+    seatCount: resolvedSeatCount,
+    resolution: winnerResolution,
+  } = resolveFinalElectionResults({
+    ...election,
+    candidates: election.candidates || [],
+    final_selections: election.final_selections || [],
+    offline_tallies: election.offline_tallies || [],
   });
-  const resolvedSeatCount = metadata
-    ? Math.max(1, metadata.seatRoleIds.length)
-    : resolveElectionSeatCount({
-        electionMode: resolvedMode,
-        seatCount: election.seat_count,
-        maxVotes: election.max_votes,
-        fallbackSeatCount: 1,
-      });
-
-  const winnerResolution =
-    metadata?.mode === 'list' || resolvedMode === 'list' || resolvedSeatCount > 1
-      ? resolveMultiSeatWinners({
-          candidates: election.candidates || [],
-          selections: election.final_selections || [],
-          offlineTallies: election.offline_tallies || [],
-          seatCount: resolvedSeatCount,
-        })
-      : resolveSingleWinner({
-          candidates: election.candidates || [],
-          selections: election.final_selections || [],
-          offlineTallies: election.offline_tallies || [],
-          majorityType: election.majority_type,
-        });
 
   logElectionFlowServer('election-close-final-vote', 'winner-resolution-computed', {
     correlationId: args.correlationId ?? null,
     electionId: election.id,
-    roleId: election.role.id,
+    roleId: election.role?.id,
     mode: resolvedMode,
     seatCount: resolvedSeatCount,
     winnerIds: winnerResolution.winners.map(winner => winner.id),
@@ -789,6 +810,15 @@ async function applyElectionAssignments(
       winners: [],
       seatCount: resolvedSeatCount,
       tiedCandidateIds: winnerResolution.tiedCandidateIds,
+    };
+  }
+
+  if (!election.role?.id) {
+    return {
+      outcome: winnerResolution.winners.length ? 'applied' : 'no_winner',
+      winners: winnerResolution.winners,
+      seatCount: resolvedSeatCount,
+      tiedCandidateIds: [],
     };
   }
 
@@ -1049,13 +1079,28 @@ export const electionServerMutators = {
 
     await mutators.elections.addCandidate.fn({ tx, ctx, args });
 
-    const election = await tx.run(zql.election.where('id', args.election_id).one());
-    if (!election?.agenda_item_id) {
-      return;
-    }
-
-    const agendaItem = await tx.run(zql.agenda_item.where('id', election.agenda_item_id).one());
+    const election = await tx.run(zql.election.where('id', args.election_id).related('role').one());
+    if (!election) return;
+    const agendaItem = election.agenda_item_id
+      ? await tx.run(zql.agenda_item.where('id', election.agenda_item_id).one())
+      : undefined;
+    const candidateQuery = applyElectionQueryAccess(
+      zql.election.where('id', election.id),
+      args.user_id
+    ).one();
     if (!agendaItem?.event_id) {
+      if (
+        election.role?.group_id &&
+        args.user_id !== ctx.userID &&
+        (await tx.run(candidateQuery))
+      ) {
+        fireNotification('notifyGroupCandidateNominated', {
+          senderId: ctx.userID,
+          groupId: election.role.group_id,
+          recipientUserId: args.user_id,
+          electionTitle: election.title ?? 'Election',
+        });
+      }
       return;
     }
 
@@ -1064,12 +1109,25 @@ export const electionServerMutators = {
       userName(tx, args.user_id),
     ]);
 
-    fireNotification('notifyCandidateAdded', {
+    const privateBallot =
+      election.visibility !== 'public' && election.visibility !== 'authenticated';
+    const notification = {
       senderId: ctx.userID,
       eventId: agendaItem.event_id,
       eventTitle: eTitle,
       candidateName: args.name ?? fallbackCandidateName,
-    });
+      agendaItemId: agendaItem.id,
+      privateBallot,
+      recipientUserIds: privateBallot
+        ? undefined
+        : await readEventNotificationAudience(tx, agendaItem.event_id, ctx.userID),
+    };
+    if (args.user_id !== ctx.userID && (await tx.run(candidateQuery))) {
+      fireNotification('notifyCandidateAdded', { ...notification, recipientUserId: args.user_id });
+      fireNotification('notifyCandidateAdded', { ...notification, excludeUserId: args.user_id });
+    } else {
+      fireNotification('notifyCandidateAdded', notification);
+    }
   }),
 
   deleteCandidate: defineMutator(deleteElectionCandidateSchema, async ({ tx, ctx, args }) => {
@@ -1082,13 +1140,13 @@ export const electionServerMutators = {
   }),
 
   updateElection: defineMutator(updateElectionSchema, async ({ tx, ctx, args }) => {
-    const oldElection = await tx.run(zql.election.where('id', args.id).one());
+    const oldElection = await tx.run(zql.election.where('id', args.id).related('role').one());
     const isStartingFinalVote =
       oldElection &&
       !isFinalElectionVoteStatus(oldElection.status) &&
       isFinalElectionVoteStatus(args.status);
     const isClosingFinalVote =
-      oldElection && oldElection.status !== 'closed' && args.status === 'closed';
+      oldElection && isFinalElectionVoteStatus(oldElection.status) && args.status === 'closed';
 
     if (isStartingFinalVote && oldElection) {
       await snapshotElectionElectorate(tx, oldElection.id);
@@ -1103,45 +1161,92 @@ export const electionServerMutators = {
       if (agendaItem?.event_id) {
         await recomputeEventCounters(tx, agendaItem.event_id);
 
-        if (isStartingFinalVote || isClosingFinalVote) {
+        if (isStartingFinalVote) {
           const eTitle = await eventTitle(tx, agendaItem.event_id);
           const electionTitle = args.title ?? oldElection.title ?? 'Election';
 
-          if (isStartingFinalVote) {
-            fireNotification('notifyElectionStarted', {
-              senderId: ctx.userID,
-              eventId: agendaItem.event_id,
-              eventTitle: eTitle,
-              electionTitle,
-            });
-          }
-
-          if (isClosingFinalVote) {
-            fireNotification('notifyElectionEnded', {
-              senderId: ctx.userID,
-              eventId: agendaItem.event_id,
-              eventTitle: eTitle,
-              electionTitle,
-            });
-          }
+          fireNotification('notifyElectionStarted', {
+            senderId: ctx.userID,
+            eventId: agendaItem.event_id,
+            eventTitle: eTitle,
+            electionTitle,
+          });
         }
       }
     }
 
-    if (isClosingFinalVote && oldElection?.agenda_item_id) {
+    if (isClosingFinalVote && (oldElection.agenda_item_id || oldElection.role_id)) {
       const assignmentResult = await applyElectionAssignments(tx, {
         electionId: args.id,
         assignedById: ctx.userID,
         correlationId: args.debug_correlation_id ?? null,
       });
 
-      const ai = await tx.run(zql.agenda_item.where('id', oldElection.agenda_item_id).one());
-      if (ai?.event_id && assignmentResult.outcome !== 'runoff_required') {
-        fireNotification('notifyElectionResult', {
+      const ai = oldElection.agenda_item_id
+        ? await tx.run(zql.agenda_item.where('id', oldElection.agenda_item_id).one())
+        : undefined;
+      if (assignmentResult.outcome !== 'skipped' && (ai?.event_id || oldElection.role?.group_id)) {
+        const winnerNames = await Promise.all(
+          assignmentResult.winners.map(
+            async winner =>
+              winner.name || (winner.user_id && (await userName(tx, winner.user_id))) || 'Candidate'
+          )
+        );
+        const visibility = args.visibility ?? oldElection.visibility;
+        const privateBallot = visibility !== 'public' && visibility !== 'authenticated';
+        const notification = {
           senderId: ctx.userID,
-          eventId: ai.event_id,
-          electionId: args.id,
-        });
+          electionTitle: args.title ?? oldElection.title ?? 'Election',
+          outcome: assignmentResult.outcome,
+          winnerNames,
+          privateBallot,
+        };
+        if (ai?.event_id) {
+          const audience = await readEventNotificationAudience(tx, ai.event_id, ctx.userID);
+          const eventNotice = { ...notification, eventId: ai.event_id, agendaItemId: ai.id };
+          fireNotification('notifyElectionResult', {
+            ...eventNotice,
+            recipientUserIds: privateBallot ? undefined : audience,
+          });
+          if (privateBallot) {
+            for (const recipientUserId of audience) {
+              const readable = await tx.run(
+                applyElectionQueryAccess(zql.election.where('id', args.id), recipientUserId).one()
+              );
+              if (readable)
+                fireNotification('notifyElectionResult', { ...eventNotice, recipientUserId });
+            }
+          }
+        } else if (oldElection.role?.group_id) {
+          const groupId = oldElection.role.group_id;
+          const group = await tx.run(
+            zql.group
+              .where('id', groupId)
+              .related('memberships', memberships =>
+                memberships.where('status', 'IN', ['active', 'member', 'admin'])
+              )
+              .one()
+          );
+          if (group) {
+            const groupNotice = { ...notification, groupId };
+            fireNotification('notifyGroupElectionResult', groupNotice);
+            const recipients = new Set([
+              group.owner_id,
+              ...group.memberships.map(member => member.user_id),
+            ]);
+            recipients.delete(ctx.userID);
+            for (const recipientUserId of recipients) {
+              if (!recipientUserId) continue;
+              if (
+                await tx.run(
+                  applyElectionQueryAccess(zql.election.where('id', args.id), recipientUserId).one()
+                )
+              ) {
+                fireNotification('notifyGroupElectionResult', { ...groupNotice, recipientUserId });
+              }
+            }
+          }
+        }
       }
 
       logElectionFlowServer('election-close-final-vote', 'close-election-finished', {

@@ -24,14 +24,6 @@ const mocks = vi.hoisted(() => ({
     original_properties: { old: true },
     new_properties: { next: true },
   })),
-  snapshotFromContent: vi.fn(() => ({
-    change_type: 'insert',
-    original_text: '',
-    new_text: 'new',
-    original_properties: {},
-    new_properties: {},
-  })),
-  countChanged: vi.fn(() => 3),
 }));
 
 vi.mock('../../hooks/useEditor', () => ({ useEditor: () => mocks.editor }));
@@ -41,18 +33,14 @@ vi.mock('@/features/documents/hooks/use-suggestion-id-assignment', () => ({
   useSuggestionIdAssignment: (options: unknown) => mocks.suggestionAssignment(options),
 }));
 vi.mock('@/features/change-requests/utils/suggestion-extraction', () => ({
-  countChangedCharacters: (content: unknown) =>
-    (mocks.countChanged as (value: unknown) => number)(content),
   createChangeRequestDiffSnapshot: (...args: unknown[]) =>
     (mocks.snapshotFromDocument as (...values: unknown[]) => unknown)(...args),
-  createChangeRequestDiffSnapshotFromContent: (content: unknown) =>
-    (mocks.snapshotFromContent as (value: unknown) => unknown)(content),
 }));
 vi.mock('@/features/shared/ui/ui/sonner', () => ({
   toast: { error: mocks.toastError, success: mocks.toastSuccess },
 }));
 vi.mock('@/features/shared/hooks/use-translation', () => ({
-  translate: (_key: string, fallback: string) => fallback,
+  translate: (key: string) => key,
 }));
 vi.mock('../InlineAmendmentEditorView', () => ({
   InlineAmendmentEditorView: (props: Record<string, unknown>) => {
@@ -86,7 +74,19 @@ function resetEditor(overrides: Record<string, unknown> = {}) {
     setDiscussions: vi.fn(async () => undefined),
     setSelectedCrIds: vi.fn(),
     getLatestContent: vi.fn(() => [{ type: 'p', children: [{ text: 'latest' }] }]),
+    getContentRevision: vi.fn(() => 4),
+    acknowledgeEventSuggestionSave: vi.fn(),
+    discardLocalEventSuggestion: vi.fn(),
+    canSuggestInEvent: true,
     ...overrides,
+    ...(Array.isArray(overrides.discussions)
+      ? {
+          discussions: overrides.discussions.map(discussion => ({
+            userId: 'user-1',
+            ...discussion,
+          })),
+        }
+      : {}),
   };
 }
 
@@ -142,7 +142,7 @@ describe('InlineAmendmentEditor branch contract', () => {
       },
     });
     expect(mocks.suggestionAssignment).toHaveBeenCalledWith(
-      expect.objectContaining({ enabled: false, confirmationMode: 'none' })
+      expect.objectContaining({ enabled: false, confirmationMode: 'event_suggestion' })
     );
   });
 
@@ -196,7 +196,7 @@ describe('InlineAmendmentEditor branch contract', () => {
     });
   });
 
-  it('creates a change request snapshot only when entity metadata identifies the amendment', () => {
+  it('creates a change request snapshot only when entity metadata identifies the amendment', async () => {
     renderEditor();
     const callback = mocks.suggestionAssignment.mock.calls.at(-1)?.[0].onChangeRequestCreate;
     expect(
@@ -214,20 +214,22 @@ describe('InlineAmendmentEditor branch contract', () => {
         amendmentId: 'amendment-entity',
         processBranchId: 'branch-entity',
         documentContent: expect.any(Array),
+        status: 'pending_submission',
+        expectedContentRevision: 4,
       })
     );
 
     mocks.editor.entity = baseEntity({ metadata: {} });
     renderEditor();
     const missingCallback = mocks.suggestionAssignment.mock.calls.at(-1)?.[0].onChangeRequestCreate;
-    expect(
+    await expect(
       missingCallback({
         crId: 'CR-2',
         discussionId: 'discussion-2',
         changeRequestEntityId: 'change-2',
         discussions: [],
       })
-    ).toBeUndefined();
+    ).resolves.toBe(false);
   });
 
   it('accepts and declines suggestions and covers every missing prerequisite', async () => {
@@ -259,14 +261,18 @@ describe('InlineAmendmentEditor branch contract', () => {
     await act(async () =>
       mocks.viewProps?.onEventSuggestionConfirm({ keyId: 'suggestion_missing' })
     );
-    expect(mocks.toastError).toHaveBeenCalledWith('Suggestion not found.');
+    expect(mocks.toastError).toHaveBeenCalledWith(
+      'features.amendments.eventSuggestions.confirmMissingDiscussion'
+    );
 
     resetEditor({ discussions: [{ id: 'by-suggestion' }] });
     view.rerender(<InlineAmendmentEditor amendmentId="amendment-route" userId="user-1" />);
     await act(async () =>
       mocks.viewProps?.onEventSuggestionConfirm({ suggestionId: 'by-suggestion' })
     );
-    expect(mocks.toastError).toHaveBeenCalledWith('Suggestion is still being prepared.');
+    expect(mocks.toastError).toHaveBeenCalledWith(
+      'features.amendments.eventSuggestions.confirmMissingCrId'
+    );
 
     resetEditor({ discussions: [{ id: 'by-id' }] });
     view.rerender(<InlineAmendmentEditor amendmentId="amendment-route" userId="user-1" />);
@@ -300,19 +306,27 @@ describe('InlineAmendmentEditor branch contract', () => {
       })
     );
     expect(mocks.ops.handlePendingSuggestionSubmitted).toHaveBeenCalledWith(
-      expect.objectContaining({ id: 'change-existing' })
+      expect.objectContaining({
+        id: 'change-existing',
+        documentContent: mocks.editor.getLatestContent(),
+        expectedContentRevision: 4,
+      })
     );
-    expect(mocks.editor.setDiscussions).toHaveBeenCalledWith([
-      expect.objectContaining({ id: 'existing', confirmationStatus: 'confirmed' }),
-      discussions[1],
-    ]);
-    expect(mocks.toastSuccess).toHaveBeenCalledWith('Change request submitted.');
+    expect(mocks.editor.acknowledgeEventSuggestionSave).toHaveBeenCalledWith(
+      mocks.editor.getLatestContent(),
+      4
+    );
+    expect(mocks.toastSuccess).toHaveBeenCalledWith(
+      'features.amendments.eventSuggestions.confirmed'
+    );
 
     mocks.ops.handleSuggestionCreated.mockResolvedValueOnce(false);
     resetEditor({ discussions: [{ id: 'new', crId: 'CR-new', changeRequestEntityId: null }] });
     view.rerender(<InlineAmendmentEditor amendmentId="amendment-route" userId="user-1" />);
     await act(async () => mocks.viewProps?.onEventSuggestionConfirm({ suggestionId: 'new' }));
-    expect(mocks.toastError).toHaveBeenCalledWith('Failed to submit change request.');
+    expect(mocks.toastError).toHaveBeenCalledWith(
+      'features.amendments.eventSuggestions.confirmFailed'
+    );
 
     mocks.ops.handlePendingSuggestionSubmitted.mockResolvedValueOnce(false);
     resetEditor({
@@ -322,7 +336,10 @@ describe('InlineAmendmentEditor branch contract', () => {
     await act(async () =>
       mocks.viewProps?.onEventSuggestionConfirm({ suggestionId: 'failed-existing' })
     );
-    expect(mocks.toastError).toHaveBeenLastCalledWith('Failed to submit change request.');
+    expect(mocks.toastError).toHaveBeenLastCalledWith(
+      'features.amendments.eventSuggestions.confirmFailed'
+    );
+    expect(mocks.editor.acknowledgeEventSuggestionSave).not.toHaveBeenCalled();
   });
 
   it('guards confirmation mode and missing amendment metadata', async () => {
@@ -344,14 +361,14 @@ describe('InlineAmendmentEditor branch contract', () => {
     view.rerender(<InlineAmendmentEditor amendmentId="amendment-route" userId="user-1" />);
     await expect(
       act(async () => mocks.viewProps?.onEventSuggestionCancel({ suggestionId: 'confirmed' }))
-    ).rejects.toThrow('Submitted change requests cannot be withdrawn.');
+    ).rejects.toThrow('features.amendments.eventSuggestions.cancelConfirmed');
 
     mocks.ops.handlePendingSuggestionDiscarded.mockResolvedValueOnce(false);
     resetEditor({ discussions: [{ id: 'pending', changeRequestEntityId: 'change-pending' }] });
     view.rerender(<InlineAmendmentEditor amendmentId="amendment-route" userId="user-1" />);
     await expect(
       act(async () => mocks.viewProps?.onEventSuggestionCancel({ suggestionId: 'pending' }))
-    ).rejects.toThrow('Failed to discard pending change request.');
+    ).rejects.toThrow('features.amendments.eventSuggestions.cancelFailed');
 
     resetEditor({
       discussions: [{ id: 'discard', changeRequestEntityId: 'change-discard' }, { id: 'keep' }],
@@ -360,12 +377,14 @@ describe('InlineAmendmentEditor branch contract', () => {
     await act(async () =>
       mocks.viewProps?.onEventSuggestionCancel({ keyId: 'suggestion_discard' })
     );
-    expect(mocks.editor.setDiscussions).toHaveBeenCalledWith([{ id: 'keep' }]);
-    expect(mocks.toastSuccess).toHaveBeenCalledWith('Suggestion discarded.');
+    expect(mocks.editor.discardLocalEventSuggestion).toHaveBeenCalledWith('discard', 4);
+    expect(mocks.toastSuccess).toHaveBeenCalledWith(
+      'features.amendments.eventSuggestions.cancelled'
+    );
 
     resetEditor({ discussions: [{ id: 'keep' }] });
     view.rerender(<InlineAmendmentEditor amendmentId="amendment-route" userId="user-1" />);
     await act(async () => mocks.viewProps?.onEventSuggestionCancel({ id: 'missing' }));
-    expect(mocks.editor.setDiscussions).toHaveBeenCalledWith([{ id: 'keep' }]);
+    expect(mocks.editor.discardLocalEventSuggestion).not.toHaveBeenCalled();
   });
 });

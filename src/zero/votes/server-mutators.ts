@@ -550,14 +550,14 @@ function shouldReturnEventVoteToSuggesting(
   );
 }
 
-async function summarizeFinalVoteResult(
+export async function summarizeFinalVoteResult(
   tx: VoteTx,
   vote: {
     id: string;
     majority_type?: string | null;
     offline_electorate_size?: number | null;
   }
-): Promise<{ result: VoteResult; acceptVotes: number; rejectVotes: number }> {
+) {
   const [choices, finalDecisions, voters, offlineTallies] = await Promise.all([
     tx.run(zql.vote_choice.where('vote_id', vote.id)),
     tx.run(zql.final_choice_decision.where('vote_id', vote.id)),
@@ -595,8 +595,13 @@ async function summarizeFinalVoteResult(
     offlineTallies
   );
 
+  const choiceLabels = new Map(choices.map(choice => [choice.id, choice.label ?? null]));
   return {
     result: summary.result,
+    tallies: summary.choiceTallies.map(({ choiceId, count }) => ({
+      label: choiceLabels.get(choiceId) ?? null,
+      count,
+    })),
     acceptVotes: acceptChoice
       ? (
           summary.choiceTallies.find(tally => tally.choiceId === acceptChoice.id) as {

@@ -47,6 +47,14 @@ vi.mock('@/features/create/ui/inputs/TodoDeadlineInput', () => ({
   TodoDeadlineInput: () => null,
 }));
 vi.mock('@/features/shared/ui/comments', () => ({ CommentThread: () => null }));
+vi.mock('@/features/shared/ui/form/DescriptionEditor', () => ({
+  DescriptionEditor: ({ id, ariaLabel }: { id: string; ariaLabel: string }) => (
+    <textarea id={id} aria-label={ariaLabel} />
+  ),
+}));
+vi.mock('@/features/shared/hooks/useTypeaheadData', () => ({
+  useTypeaheadData: () => ({ items: [] }),
+}));
 vi.mock('@/features/shared/hooks/use-translation', () => ({
   translate: (key: string) => key,
   useTranslation: () => ({ language: 'en', t: (key: string) => key }),
@@ -61,7 +69,6 @@ vi.mock('@/features/shared/ui/form', async () => {
   return {
     FormControlInput: (props: any) => <input {...props} />,
     FormControlLabel: (props: ComponentProps<'label'>) => <label {...props} />,
-    FormControlTextarea: (props: any) => <textarea {...props} />,
     VisibilitySelector: () => null,
     FormControlSelect: ({ children, onValueChange, ...props }: any) => (
       <SelectContext.Provider value={onValueChange}>
@@ -175,7 +182,12 @@ describe('TodoDetailDialogView action contracts', () => {
 
   it('edits status, priority, and assignees through stable dialog intents', () => {
     const props = viewProps();
-    render(<TodoDetailDialogView {...props} />);
+    const { getByRole } = render(<TodoDetailDialogView {...props} />);
+
+    expect(getByRole('textbox', { name: 'features.todos.links.fieldLabel.event' })).toBeTruthy();
+    expect(
+      getByRole('textbox', { name: 'features.todos.links.fieldLabel.amendment' })
+    ).toBeTruthy();
 
     for (const status of ['pending', 'in-progress', 'completed', 'cancelled']) {
       fireEvent.click(

@@ -11,7 +11,7 @@ export const todo = table('todo')
   .columns({
     id: string(),
     title: string().optional(),
-    description: string().optional(),
+    description: json<MutableJSONValue>().optional(),
     status: string().optional(),
     priority: string().optional(),
     due_date: number().optional(),

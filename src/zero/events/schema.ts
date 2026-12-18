@@ -8,6 +8,7 @@ import {
   jsonStringStringRecordSchema,
 } from '../shared/helpers';
 import { completeProcessTaskWithEventSchema } from '../amendments/schema';
+import { agendaBatchItemsSchema } from '../agendas/batch-schema';
 import { hasExclusivePrimaryMedia, primaryMediaValidationMessage } from '../shared/primaryMedia';
 
 const nullableEventScheduleTimestampSchema = z.number().nullable();
@@ -146,13 +147,32 @@ export const eventCreateSchema = eventBaseSchema
   });
 export const eventFullCreateSchema = z.object({
   event: eventCreateSchema,
+  agenda_items: agendaBatchItemsSchema.optional(),
   invite_group_id: z.uuid().optional(),
+  invite_group_ids: z.array(z.uuid()).optional(),
+  cohost_group_ids: z.array(z.uuid()).optional(),
   hashtags: z.array(z.string()).optional(),
   process_task_completions: z.array(completeProcessTaskWithEventSchema).optional(),
 });
-export const eventInviteGroupMembersSchema = z.object({
+export const eventInviteGroupMembersSchema = z.union([
+  z.object({ event_id: z.uuid(), group_ids: z.array(z.uuid()).min(1) }),
+  z.object({ event_id: z.uuid(), group_id: z.uuid() }),
+]);
+export const eventInviteCohostGroupSchema = z.object({
   event_id: z.uuid(),
   group_id: z.uuid(),
+});
+export const eventInviteCohostGroupsSchema = z.object({
+  event_id: z.uuid(),
+  group_ids: z.array(z.uuid()).min(1),
+});
+export const eventRemoveCohostGroupSchema = z.object({
+  id: z.uuid(),
+  status: z.enum(['pending', 'accepted']),
+});
+export const eventRespondToCohostInvitationSchema = z.object({
+  id: z.uuid(),
+  decision: z.enum(['accept', 'decline']),
 });
 export const eventUpdateSchema = eventBaseSchema
   .pick({

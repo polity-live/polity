@@ -10,6 +10,9 @@ import {
 import { verifyPassword } from '../voting-password/server-mutators';
 import type { Schema } from '../schema';
 import { throwAppError } from '@/features/shared/errors';
+import { afterCommit } from '@/server/after-commit';
+import { eventTitle } from '../server-helpers';
+import { fireNotification } from '../server-notify';
 
 const ACTIVE_PARTICIPANT_STATUSES = ['active', 'confirmed', 'member', 'admin'];
 
@@ -104,7 +107,10 @@ const requestAccreditation = defineMutator(
   }
 );
 
-function decisionMutator(fromStatus: AccreditationStatus, toStatus: AccreditationStatus) {
+function decisionMutator(
+  fromStatus: AccreditationStatus,
+  toStatus: Exclude<AccreditationStatus, 'pending'>
+) {
   return defineMutator(decideAccreditationSchema, async ({ tx, ctx, args }) => {
     const row = await tx.run(zql.accreditation.where('id', args.accreditation_id).one());
     if (!row) throw new Error('Accreditation not found.');
@@ -126,6 +132,19 @@ function decisionMutator(fromStatus: AccreditationStatus, toStatus: Accreditatio
       confirmed_at: toStatus === 'approved' ? now : null,
     });
     await appendAudit(tx, row, toStatus, ctx.userID, args.reason);
+    if (row.user_id !== ctx.userID) {
+      const title = await eventTitle(tx, row.event_id);
+      void afterCommit(`accreditation:${row.id}:${toStatus}`, () =>
+        fireNotification('notifyAccreditationDecision', {
+          senderId: ctx.userID,
+          recipientUserId: row.user_id,
+          eventId: row.event_id,
+          agendaItemId: row.agenda_item_id,
+          eventTitle: title,
+          status: toStatus,
+        })
+      );
+    }
   });
 }
 

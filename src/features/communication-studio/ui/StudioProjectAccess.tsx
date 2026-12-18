@@ -15,6 +15,7 @@ import { StudioLoadingScreen } from './StudioLoadingScreen';
 import { StudioCloneDialog } from './StudioCloneDialog';
 import type { CreateVisibility } from '@/features/create/logic/createVisibility';
 import { useTranslation } from '@/features/shared/hooks/use-translation';
+import { StudioEventBack } from './StudioEventBack';
 
 const KonvaStudioCanvas = lazy(() => import('./KonvaStudioCanvas'));
 
@@ -34,6 +35,7 @@ interface Snapshot {
 
 export function StudioProjectAccess({
   groupId,
+  eventId,
   projectId,
   conversationId,
   workspaceId,
@@ -41,14 +43,13 @@ export function StudioProjectAccess({
   onFocusHandled,
   open,
 }: {
-  groupId: string | null;
   projectId: string;
   conversationId?: string;
   workspaceId?: string;
   focusNodeId?: string;
   onFocusHandled?: (workspaceId?: string) => void;
   open: (id: string) => void;
-}) {
+} & ({ groupId: string | null; eventId?: never } | { eventId: string; groupId?: never })) {
   const { user } = useAuth();
   const { t } = useTranslation();
   const [project, projectStatus] = useQuery(queries.studio.project({ id: projectId }));
@@ -56,7 +57,8 @@ export function StudioProjectAccess({
   const [assetRows, assetStatus] = useQuery(queries.studio.assets({ projectId }));
   const [internal] = useQuery(user ? queries.studio.sessionProject({ projectId }) : undefined);
   const snapshot = useMemo<Snapshot | null>(() => {
-    if (!project || !canonical || project.group_id !== groupId) return null;
+    if (!project || !canonical) return null;
+    if (eventId ? project.event_id !== eventId : project.group_id !== groupId) return null;
     const canEdit = Boolean(internal && studioCapabilities(internal, user?.id ?? '', 'edit').edit);
     return {
       project: {
@@ -72,7 +74,7 @@ export function StudioProjectAccess({
       document: canonical.document,
       assets: studioAssetUrls(assetRows),
     };
-  }, [project, canonical, internal, assetRows, groupId, user?.id]);
+  }, [project, canonical, internal, assetRows, eventId, groupId, user?.id]);
   const [error, setError] = useState('');
   const [assets, setAssets] = useState<StudioAsset[]>([]);
   const [activeFrameId, setActiveFrameId] = useState('');
@@ -159,10 +161,12 @@ export function StudioProjectAccess({
     };
   }, [snapshot, t]);
 
+  const eventBackLink = eventId && <StudioEventBack eventId={eventId} />;
   if (error)
     return (
-      <main role="alert" className="p-8">
-        {error}
+      <main className="space-y-4 p-8">
+        {eventBackLink}
+        <p role="alert">{error}</p>
       </main>
     );
   if (!snapshot)
@@ -174,7 +178,8 @@ export function StudioProjectAccess({
   if (snapshot.project.canEdit)
     return (
       <StudioWorkspace
-        groupId={groupId}
+        groupId={snapshot.project.groupId}
+        eventId={eventId}
         projectId={projectId}
         conversationId={conversationId}
         workspaceId={workspaceId}
@@ -185,13 +190,15 @@ export function StudioProjectAccess({
     );
   if (workspaceId || !document)
     return (
-      <main role="alert" className="p-8">
-        {t('features.studio.projectUnavailable')}
+      <main className="space-y-4 p-8">
+        {eventBackLink}
+        <p role="alert">{t('features.studio.projectUnavailable')}</p>
       </main>
     );
 
   return (
     <main className="mx-auto flex max-w-7xl flex-col gap-4 p-4 md:p-8">
+      {eventBackLink}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold">{snapshot.project.title}</h1>

@@ -1,5 +1,6 @@
 import { applyGroupDiscoveryQueryAccess } from '../rbac/query-access';
 import { whereAnyOf } from '../shared/query-conditions';
+import { withTodoLinks } from '../shared/todo-links';
 import { defineQuery, type QueryRowType } from '@rocicorp/zero';
 import { z } from 'zod';
 import {
@@ -60,22 +61,33 @@ function applyTimelineEventAccess<T>(q: T, userID: string | undefined | null, no
   const query = q as any;
   const plan = { flip: false };
 
-  return query.where(({ or, cmp, exists }: any) =>
+  return query.where(({ and, or, cmp, exists }: any) =>
     or(
-      isAuthenticatedUserId(userID) ? cmp('actor_id', userID) : cmp('actor_id', '__anon__'),
-      isAuthenticatedUserId(userID) ? cmp('user_id', userID) : cmp('user_id', '__anon__'),
-      exists('user', (user: any) => applyUserQueryAccess(user, userID), plan),
-      exists('group', (group: any) => applyGroupQueryAccess(group, userID, true), plan),
-      exists('amendment', (amendment: any) => applyAmendmentQueryAccess(amendment, userID), plan),
-      exists('event', (event: any) => applyEventQueryAccess(event, userID), plan),
-      exists('blog', (blog: any) => applyBlogQueryAccess(blog, userID, true), plan),
       exists('todo', (todo: any) => applyTodoQueryAccess(todo, userID, true), plan),
-      exists(
-        'statement',
-        (statement: any) => applyStatementQueryAccess(statement, userID, now, true),
-        plan
-      ),
-      exists('election', (election: any) => applyElectionQueryAccess(election, userID), plan)
+      and(
+        cmp('todo_id', 'IS', null),
+        or(cmp('content_type', 'IS', null), cmp('content_type', '!=', 'todo')),
+        or(cmp('entity_type', 'IS', null), cmp('entity_type', '!=', 'todo')),
+        or(
+          isAuthenticatedUserId(userID) ? cmp('actor_id', userID) : cmp('actor_id', '__anon__'),
+          isAuthenticatedUserId(userID) ? cmp('user_id', userID) : cmp('user_id', '__anon__'),
+          exists('user', (user: any) => applyUserQueryAccess(user, userID), plan),
+          exists('group', (group: any) => applyGroupQueryAccess(group, userID, true), plan),
+          exists(
+            'amendment',
+            (amendment: any) => applyAmendmentQueryAccess(amendment, userID),
+            plan
+          ),
+          exists('event', (event: any) => applyEventQueryAccess(event, userID), plan),
+          exists('blog', (blog: any) => applyBlogQueryAccess(blog, userID, true), plan),
+          exists(
+            'statement',
+            (statement: any) => applyStatementQueryAccess(statement, userID, now, true),
+            plan
+          ),
+          exists('election', (election: any) => applyElectionQueryAccess(election, userID), plan)
+        )
+      )
     )
   ) as T;
 }
@@ -323,6 +335,7 @@ export const commonQueries = {
           amendment.related('amendment_hashtags', h => h.related('hashtag'))
         )
         .related('blog', blog => blog.related('blog_hashtags', h => h.related('hashtag')))
+        .related('todo', todo => withTodoLinks(applyTodoQueryAccess(todo, userID, true), userID))
         .related('statement', statement => statement.related('user'))
         .related('election', election =>
           election.related('agenda_item', item => item.related('event'))
@@ -342,6 +355,7 @@ export const commonQueries = {
         .related('event')
         .related('amendment')
         .related('blog')
+        .related('todo', todo => withTodoLinks(applyTodoQueryAccess(todo, userID, true), userID))
         .related('statement')
         .related('election')
         .one()
@@ -491,7 +505,7 @@ export const commonQueries = {
         )
         .related('blog', q => q.related('blog_hashtags', q => q.related('hashtag')))
         .related('todo', q =>
-          q
+          withTodoLinks(applyTodoQueryAccess(q, userID, true), userID)
             .related('group', group => applyGroupDiscoveryQueryAccess(group, userID))
             .related('creator')
         )
@@ -511,6 +525,7 @@ export const commonQueries = {
         .related('actor')
         .related('group', group => applyGroupDiscoveryQueryAccess(group, userID))
         .related('event')
+        .related('todo', q => withTodoLinks(applyTodoQueryAccess(q, userID, true), userID))
         .limit(limit)
   ),
 };

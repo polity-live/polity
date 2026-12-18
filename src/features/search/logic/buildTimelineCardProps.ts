@@ -169,6 +169,7 @@ export function buildTimelineCardProps(item: TimelineCardItem): {
       cardProps = {
         href: item.href,
         todo: {
+          links: item.todoLinks,
           id: item.id,
           title: item.title,
           description: item.description,

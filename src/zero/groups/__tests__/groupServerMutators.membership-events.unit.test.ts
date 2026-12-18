@@ -66,7 +66,8 @@ vi.mock('../../server-helpers', () => serverHelperMocks);
 
 vi.mock('../../server-notify', () => serverNotifyMocks);
 
-vi.mock('../../rbac/constants', () => ({
+vi.mock('../../rbac/constants', async importOriginal => ({
+  ...(await importOriginal<typeof import('../../rbac/constants')>()),
   DEFAULT_GROUP_ROLES: [],
 }));
 

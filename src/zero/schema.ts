@@ -26,6 +26,7 @@ import {
   eventException,
   eventAssemblyScope,
   eventActivity,
+  eventCohostGroup,
 } from './events/table';
 import {
   amendment,
@@ -43,6 +44,8 @@ import {
 } from './amendments/table';
 import { document, documentVersion, documentCollaborator, documentCursor } from './documents/table';
 import { agendaItem, speakerList, agendaItemChangeRequest } from './agendas/table';
+import { eventProtocol, eventProtocolNote, eventProtocolVersion } from './event-protocols/table';
+import { protocolRelationships } from './event-protocols/relationships';
 import { todo, todoActivity, todoAssignment } from './todos/table';
 import { conversation, conversationParticipant, message } from './messages/table';
 import { searchDocument, searchDocumentAcl, searchDocumentTopic } from './search-documents/table';
@@ -195,6 +198,7 @@ const zeroTables = [
   // Events
   event,
   eventActivity,
+  eventCohostGroup,
   eventParticipant,
   eventOfflineParticipant,
   eventParticipantRole,
@@ -223,6 +227,9 @@ const zeroTables = [
   agendaItem,
   speakerList,
   agendaItemChangeRequest,
+  eventProtocol,
+  eventProtocolNote,
+  eventProtocolVersion,
   // Elections
   election,
   electionCandidate,
@@ -369,7 +376,7 @@ const zeroTables = [
 
 export const schema = createSchema({
   tables: zeroTables,
-  relationships: allRelationships,
+  relationships: [...allRelationships, ...protocolRelationships],
 });
 
 export type Schema = typeof schema;

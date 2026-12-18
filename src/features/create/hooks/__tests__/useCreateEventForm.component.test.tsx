@@ -205,8 +205,50 @@ describe('useCreateEventForm', () => {
     expect(result.current.steps.at(-1)?.isValid()).toBe(true);
   });
 
+  it('creates the agenda in its current table order as part of the event submission', async () => {
+    const { result } = renderHook(() => useCreateEventForm());
+    fillTitle(result);
+    fillDateTime(result);
+    const agendaStep = result.current.steps.find(
+      step => step.label === 'features.events.agendaBatch.title'
+    );
+    const editor = findField(agendaStep?.fields ?? [], 'agenda-batch', 'customComponent');
+    const ids = Array.from(
+      { length: 10 },
+      (_, index) => `00000000-0000-4000-8000-${String(index).padStart(12, '0')}`
+    );
+    const rows = [
+      {
+        id: ids[0],
+        ballot_id: ids[1],
+        choice_ids: ids.slice(2, 5),
+        type: 'vote',
+        title: ' Budget ',
+        duration: '45',
+      },
+      {
+        id: ids[5],
+        ballot_id: ids[6],
+        choice_ids: ids.slice(7, 10),
+        type: 'discussion',
+        title: 'Reports',
+        duration: '15',
+      },
+    ];
+    act(() => (editor.props as any).onChange([...rows].reverse()));
+
+    await act(async () => {
+      expect(await result.current.onSubmit()).toMatchObject({ status: 'success' });
+    });
+
+    expect(createFullEvent.mock.calls[0]?.[0].agenda_items).toEqual([
+      { ...rows[1], duration: 15 },
+      { ...rows[0], title: 'Budget', duration: 45 },
+    ]);
+  });
+
   it.each([undefined, 'group-allowed'])(
-    'invites a separate group with event group %s',
+    'invites multiple groups with event group %s',
     async groupId => {
       searchParams = { groupId };
       creatableGroupIds = new Set(['group-allowed']);
@@ -217,10 +259,13 @@ describe('useCreateEventForm', () => {
         step => step.label === 'pages.create.event.settings'
       );
       const picker = findField(settings?.fields ?? [], 'invite-group', 'customComponent');
-      const inviteGroup = { id: 'group-to-invite', name: 'Community' };
-      const onInviteGroupChange = picker.props?.onChange;
-      assert(typeof onInviteGroupChange === 'function');
-      act(() => onInviteGroupChange(inviteGroup));
+      const inviteGroups = [
+        { id: 'group-to-invite', name: 'Community' },
+        { id: 'another-group-to-invite', name: 'Volunteers' },
+      ];
+      const onInviteGroupsChange = picker.props?.onValuesChange;
+      assert(typeof onInviteGroupsChange === 'function');
+      act(() => onInviteGroupsChange(inviteGroups));
 
       const review = findField(
         result.current.steps.at(-1)?.fields ?? [],
@@ -231,7 +276,10 @@ describe('useCreateEventForm', () => {
         expect.arrayContaining([
           expect.objectContaining({
             fields: expect.arrayContaining([
-              { label: 'features.events.participants.groupInvitation.title', value: 'Community' },
+              {
+                label: 'features.events.participants.groupInvitation.title',
+                value: 'Community, Volunteers',
+              },
             ]),
           }),
         ])
@@ -242,23 +290,103 @@ describe('useCreateEventForm', () => {
       });
       expect(createFullEvent.mock.calls[0]?.[0]).toMatchObject({
         event: { group_id: groupId ?? null },
-        invite_group_id: inviteGroup.id,
+        invite_group_ids: inviteGroups.map(group => group.id),
       });
       expect(
-        eventMocks.trackCreateFinalization.mock.calls[0]?.[0].draft.formState.inviteGroup
-      ).toEqual(inviteGroup);
+        eventMocks.trackCreateFinalization.mock.calls[0]?.[0].draft.formState.inviteGroups
+      ).toEqual(inviteGroups);
     }
   );
 
-  it('restores the invitation group and only includes it for an open event', async () => {
+  it('restores and submits separate cohost invitations for an invite-only event', async () => {
+    creatableGroupIds = new Set(['group-allowed']);
+    restoredDraft = {
+      formState: {
+        eventType: 'on_invite',
+        groupId: 'group-allowed',
+        cohostGroupIds: ['cohost-one', 'group-allowed'],
+      },
+    };
+    const { result } = renderHook(() => useCreateEventForm());
+    const settings = result.current.steps.find(
+      step => step.label === 'pages.create.event.settings'
+    );
+    const picker = findField(settings?.fields ?? [], 'cohost-groups', 'customComponent');
+    expect(picker.props?.values).toEqual(['cohost-one']);
+
+    const selectCohosts = picker.props?.onValuesChange;
+    assert(typeof selectCohosts === 'function');
+    act(() => selectCohosts(['cohost-one', 'cohost-two']));
+    fillTitle(result);
+    fillDateTime(result);
+    await act(async () => {
+      await result.current.onSubmit();
+    });
+
+    expect(createFullEvent.mock.calls[0]?.[0]).toMatchObject({
+      event: { event_type: 'on_invite', group_id: 'group-allowed' },
+      cohost_group_ids: ['cohost-one', 'cohost-two'],
+    });
+    expect(createFullEvent.mock.calls[0]?.[0]).not.toHaveProperty('invite_group_ids');
+    expect(
+      eventMocks.trackCreateFinalization.mock.calls[0]?.[0].draft.formState.cohostGroupIds
+    ).toEqual(['cohost-one', 'cohost-two']);
+  });
+
+  it('removes a cohost selection when it becomes the primary group', () => {
+    searchParams = { groupId: 'group-allowed' };
+    creatableGroupIds = new Set(['group-allowed', 'new-primary']);
+    const { result } = renderHook(() => useCreateEventForm());
+    const cohostPicker = () =>
+      findField(
+        result.current.steps.find(step => step.label === 'pages.create.event.settings')?.fields ??
+          [],
+        'cohost-groups',
+        'customComponent'
+      );
+    const groupPicker = () =>
+      findField(
+        result.current.steps.find(step => step.label === 'pages.create.event.associatedGroup')
+          ?.fields ?? [],
+        'group',
+        'typeahead'
+      );
+    const selectCohosts = cohostPicker().props?.onValuesChange;
+    assert(typeof selectCohosts === 'function');
+    const changePrimaryGroup = groupPicker().props.onChange;
+    assert(typeof changePrimaryGroup === 'function');
+    act(() => selectCohosts(['new-primary', 'cohost-one']));
+
+    act(() => changePrimaryGroup({ id: 'new-primary', label: 'New primary', entityType: 'group' }));
+    expect(cohostPicker().props).toMatchObject({
+      primaryGroupId: 'new-primary',
+      values: ['cohost-one'],
+    });
+
+    act(() =>
+      changePrimaryGroup({ id: 'group-allowed', label: 'Original primary', entityType: 'group' })
+    );
+    expect(cohostPicker().props?.values).toEqual(['cohost-one']);
+  });
+
+  it('offers the cohost picker only with event creation permission in the primary group', () => {
+    searchParams = { groupId: 'group-denied' };
+    const { result } = renderHook(() => useCreateEventForm());
+    const settings = result.current.steps.find(
+      step => step.label === 'pages.create.event.settings'
+    );
+    expect(settings?.fields?.some(field => field.key === 'cohost-groups')).toBe(false);
+  });
+
+  it('restores a legacy single-group draft and only includes the selection for an open event', async () => {
     const inviteGroup = { id: 'group-to-invite', name: 'Community' };
     restoredDraft = { formState: { inviteGroup } };
     const { result } = renderHook(() => useCreateEventForm());
     const settings = () =>
       result.current.steps.find(step => step.label === 'pages.create.event.settings');
     expect(
-      findField(settings()?.fields ?? [], 'invite-group', 'customComponent').props?.value
-    ).toEqual(inviteGroup);
+      findField(settings()?.fields ?? [], 'invite-group', 'customComponent').props?.values
+    ).toEqual([inviteGroup]);
 
     const eventTypeField = findField(
       result.current.steps[1].fields ?? [],
@@ -274,7 +402,7 @@ describe('useCreateEventForm', () => {
     await act(async () => {
       await result.current.onSubmit();
     });
-    expect(createFullEvent.mock.calls[0]?.[0]).not.toHaveProperty('invite_group_id');
+    expect(createFullEvent.mock.calls[0]?.[0]).not.toHaveProperty('invite_group_ids');
   });
 
   it('submits the automatically selected end after midnight when the time is entered first', async () => {

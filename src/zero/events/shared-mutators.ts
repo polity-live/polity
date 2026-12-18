@@ -1,9 +1,9 @@
-import { defineMutator } from '@rocicorp/zero';
+import { defineMutator, type Transaction } from '@rocicorp/zero';
 import { z } from 'zod';
 import { normalizeDelegateElectionMode } from '@/features/elections/logic/electionMode';
 import { DEFAULT_CHANGE_REQUEST_VOTE_ORDER } from '@/features/change-requests/logic/changeRequestVoteOrder';
 import { getDefaultOfflineParticipationChannel } from '../offline-roster-helpers';
-import { zql } from '../schema';
+import { zql, type Schema } from '../schema';
 import {
   eventCreateSchema,
   eventUpdateSchema,
@@ -28,7 +28,12 @@ import {
   cancelMeetingBookingSchema,
   eventFullCreateMutatorSchema,
   eventInviteGroupMembersSchema,
+  eventInviteCohostGroupSchema,
+  eventInviteCohostGroupsSchema,
+  eventRemoveCohostGroupSchema,
+  eventRespondToCohostInvitationSchema,
 } from './schema';
+import { supportsEventCohosts } from './cohosts';
 import { appendEntityActivity, buildActivityChanges, severityForChanges } from '../activity/shared';
 
 const EVENT_ACTIVITY_FIELDS = [
@@ -545,6 +550,15 @@ export const eventSharedMutatorInternals = {
 };
 
 /** Shared mutators — run on both client and server. Server mutators may override these. */
+async function removePendingCohostInvitations(tx: Transaction<Schema>, eventId: string) {
+  const pending = await tx.run(
+    zql.event_cohost_group.where('event_id', eventId).where('status', 'pending')
+  );
+  for (const invitation of pending) {
+    await tx.mutate.event_cohost_group.delete({ id: invitation.id });
+  }
+}
+
 export const eventSharedMutators = {
   create: defineMutator(eventCreateSchema, async ({ tx, ctx, args }) => {
     const { userID } = ctx;
@@ -610,10 +624,34 @@ export const eventSharedMutators = {
 
   // The authoritative roster is only resolved and written on the server.
   inviteGroupMembers: defineMutator(eventInviteGroupMembersSchema, async () => undefined),
+  inviteCohostGroup: defineMutator(eventInviteCohostGroupSchema, async () => undefined),
+  inviteCohostGroups: defineMutator(eventInviteCohostGroupsSchema, async () => undefined),
+  respondToCohostInvitation: defineMutator(
+    eventRespondToCohostInvitationSchema,
+    async () => undefined
+  ),
+  removeCohostGroup: defineMutator(eventRemoveCohostGroupSchema, async () => undefined),
 
   update: defineMutator(eventUpdateSchema, async ({ tx, ctx, args }) => {
     await can(tx, ctx, { action: 'update', resource: 'events', eventId: args.id });
     const currentEvent = await tx.run(zql.event.where('id', args.id).one());
+    if (tx.location === 'server' && currentEvent && supportsEventCohosts(currentEvent.event_type)) {
+      const changesPrimaryGroup =
+        args.group_id !== undefined && args.group_id !== currentEvent.group_id;
+      const changesToUnsupportedType =
+        args.event_type !== undefined && !supportsEventCohosts(args.event_type);
+      if (changesPrimaryGroup || changesToUnsupportedType) {
+        const cohosts = await tx.run(zql.event_cohost_group.where('event_id', args.id).limit(1));
+        if (cohosts.length > 0) {
+          throw new Error(
+            'Remove the cohosts and their invitations before changing the primary group or event type.'
+          );
+        }
+      }
+      if (args.status === 'cancelled' && currentEvent.status !== 'cancelled') {
+        await removePendingCohostInvitations(tx, args.id);
+      }
+    }
     const { debug_correlation_id, ...eventArgs } = args;
     void debug_correlation_id;
     const delegateElectionMode = normalizeDelegateElectionMode(
@@ -672,6 +710,7 @@ export const eventSharedMutators = {
       cancelled_by_id: userID,
       updated_at: now,
     });
+    if (tx.location === 'server') await removePendingCohostInvitations(tx, args.id);
     await appendEntityActivity(tx, ctx, {
       table: 'event_activity',
       entityField: 'event_id',

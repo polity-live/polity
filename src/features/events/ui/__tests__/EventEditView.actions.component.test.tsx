@@ -199,6 +199,10 @@ vi.mock('../EventAttendanceModeSelector', () => ({
   ),
 }));
 
+vi.mock('../EventCohostSettings', () => ({
+  EventCohostSettings: () => <section aria-label="Co-hosts" />,
+}));
+
 afterEach(cleanup);
 
 const t = (key: string) => key;
@@ -294,6 +298,24 @@ describe('EventEditView action contracts', () => {
   it('renders the loading state', () => {
     render(<EventEditView {...props({ isLoading: true })} />);
     expect(screen.getByTestId('page-skeleton')).toBeTruthy();
+  });
+
+  it('places co-host settings immediately below Associated Group in basic info', () => {
+    render(
+      <EventEditView
+        {...props({
+          activeTab: 'basic-info',
+          event: { id: 'event-1', event_type: 'open', group_id: 'group-1' },
+        })}
+      />
+    );
+
+    const associatedGroup = screen
+      .getByText('pages.create.event.associatedGroup')
+      .closest('[data-slot="card"]');
+    expect(associatedGroup?.nextElementSibling).toBe(
+      screen.getByRole('region', { name: 'Co-hosts' })
+    );
   });
 
   it('returns from missing events and saves or closes an editable event through stable actions', () => {

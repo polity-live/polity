@@ -413,6 +413,31 @@ function buildProps() {
 }
 
 describe('EventAgendaItemDetailView', () => {
+  it.each([
+    ['discussion', 'leadRoleModerator'],
+    ['speech', 'leadRolePresenter'],
+  ])('shows the assigned person in the header for a %s', (type, role) => {
+    const props = buildProps();
+    const agendaItem = {
+      ...props.agendaItem,
+      type,
+      lead_user: { first_name: 'Ada', last_name: 'Lovelace', avatar: '/ada.png' },
+      creator: { handle: 'creator' },
+    };
+    const { rerender } = render(<EventAgendaItemDetailView {...props} agendaItem={agendaItem} />);
+
+    expect(agendaActiveItemHeaderMock.mock.calls.at(-1)?.[0].person).toEqual({
+      name: 'Ada Lovelace',
+      avatar: '/ada.png',
+      roleKey: `features.events.agenda.${role}`,
+    });
+
+    rerender(
+      <EventAgendaItemDetailView {...props} agendaItem={{ ...agendaItem, lead_user: undefined }} />
+    );
+    expect(agendaActiveItemHeaderMock.mock.calls.at(-1)?.[0].person).toBeUndefined();
+  });
+
   it('shows calculated and actual agenda times without forwarding a voting start', () => {
     const props = buildProps();
     const start = Date.parse('2026-12-19T13:06:00+01:00');

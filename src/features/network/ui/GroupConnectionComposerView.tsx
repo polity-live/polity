@@ -450,7 +450,7 @@ export function GroupConnectionComposerView({
                       selectableRolesByDirection[selectedPresetMembershipDirection] ?? [],
                       'role',
                       (role: any) => role.name || 'Role',
-                      (role: any) => role.description || undefined
+                      (role: any) => richTextToPlainText(role.description) || undefined
                     )}
                     value={presetMembershipRule.roleId}
                     onChange={(item: TypeaheadItem | null) =>
@@ -624,7 +624,7 @@ export function GroupConnectionComposerView({
                           selectableRoles,
                           'role',
                           (role: any) => role.name || 'Role',
-                          (role: any) => role.description || undefined
+                          (role: any) => richTextToPlainText(role.description) || undefined
                         )}
                         value={activeMembershipRule.roleId}
                         onChange={(item: TypeaheadItem | null) =>

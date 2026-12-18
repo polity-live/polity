@@ -1,3 +1,5 @@
+import { richTextToPlainText } from '@/features/shared/logic/richText';
+
 /**
  * Synthesizes a ChangeRequestTimelineRow-compatible object from a closing vote,
  * so it can appear as the closing item in the CR timeline list.
@@ -10,7 +12,7 @@ interface AgendaVoteInput {
   agenda_item_id?: string | null;
   amendment_id?: string | null;
   title?: string | null;
-  description?: string | null;
+  description?: import('@/zero/shared/helpers').MutableJSONValue;
   status?: string | null;
   purpose?: string | null;
   majority_type?: string | null;
@@ -107,7 +109,7 @@ export function buildClosingVoteFromAgendaVote(
       agenda_item_id: vote.agenda_item_id ?? null,
       amendment_id: vote.amendment_id ?? null,
       title: vote.title ?? null,
-      description: vote.description ?? null,
+      description: richTextToPlainText(vote.description) || null,
       status: vote.status ?? null,
       purpose: vote.purpose ?? 'closing',
       majority_type: vote.majority_type ?? null,
@@ -152,7 +154,7 @@ export function buildVariantVoteFromAgendaVote(
       agenda_item_id: vote.agenda_item_id ?? null,
       amendment_id: vote.amendment_id ?? null,
       title: vote.title ?? null,
-      description: vote.description ?? null,
+      description: richTextToPlainText(vote.description) || null,
       status: vote.status ?? null,
       purpose: vote.purpose ?? 'merge_variant',
       majority_type: vote.majority_type ?? null,

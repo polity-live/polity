@@ -85,7 +85,9 @@ export const DayView = ({ selectedDate, events, allEvents, onDateSelect }: DayVi
                           description={event.description}
                           type="discussion" // Events shown as discussion type
                           status="planned"
-                          creatorName={event.organizer?.name}
+                          person={
+                            event.organizer?.name ? { name: event.organizer.name } : undefined
+                          }
                           detailsLink={`/event/${baseEventId}`}
                           detailsLabel={t('features.calendar.viewEvent')}
                         />

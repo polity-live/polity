@@ -1,3 +1,4 @@
+import { richTextToPlainText } from '@/features/shared/logic/richText';
 /**
  * usePermissions Hook
  *
@@ -83,7 +84,7 @@ interface PermissionRoleLinkLike {
   role?: {
     id?: string | null;
     name?: string | null;
-    description?: string | null;
+    description?: import('@/zero/shared/helpers').MutableJSONValue;
     scope?: string | null;
     group_id?: string | null;
     event_id?: string | null;
@@ -121,7 +122,7 @@ function mapRolesFromLinks<T extends PermissionRoleLinkLike>(
       {
         id: link.role.id,
         name: link.role.name ?? '',
-        description: link.role.description ?? undefined,
+        description: richTextToPlainText(link.role.description) || undefined,
         scope: (link.role.scope ?? fallbackScope) as Role['scope'],
         group: link.role.group_id ? { id: link.role.group_id } : undefined,
         event: link.role.event_id ? { id: link.role.event_id } : undefined,
@@ -208,7 +209,7 @@ function useLocalPermissionsData(userId: string | undefined): UsePermissionsData
         ? {
             id: b.role.id,
             name: b.role.name,
-            description: b.role.description,
+            description: richTextToPlainText(b.role.description) || undefined,
             scope: b.role.scope,
             group: b.role.group_id ? { id: b.role.group_id } : undefined,
             event: b.role.event_id ? { id: b.role.event_id } : undefined,

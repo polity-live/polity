@@ -15,8 +15,10 @@ import { useStudioEditorTools } from '../hooks/useStudioEditorTools';
 import { useTranslation } from '@/features/shared/hooks/use-translation';
 import { useStudioController } from '../hooks/useStudioController';
 import { StudioProjectOverview } from './StudioProjectOverview';
+import { StudioEventBack } from './StudioEventBack';
 interface WorkspaceProps {
   groupId?: string | null;
+  eventId?: string;
   projectId?: string;
   conversationId?: string;
   workspaceId?: string;
@@ -105,17 +107,20 @@ function StudioWorkspaceChat({
   const scope = { kind: 'studio' as const, projectId };
   const publication = useProjectEditorSnapshot(scope, 'studio');
   return (
-    <ProjectChatPanel
-      scope={scope}
-      context={publication?.context ?? { surface: 'studio', proposalId: workspaceId ?? null }}
-      conversationId={conversationId}
-      initiallyOpen={initiallyOpen}
-      initialInstruction={sessionStorage.getItem(`studio-brief:${projectId}`) ?? undefined}
-    />
+    <div className="[--project-chat-min-bottom-offset:calc(max(var(--app-shell-mobile-bottom-offset,0rem),var(--studio-floating-navigation-offset,0rem))+2.5rem)]">
+      <ProjectChatPanel
+        scope={scope}
+        context={publication?.context ?? { surface: 'studio', proposalId: workspaceId ?? null }}
+        conversationId={conversationId}
+        initiallyOpen={initiallyOpen}
+        initialInstruction={sessionStorage.getItem(`studio-brief:${projectId}`) ?? undefined}
+      />
+    </div>
   );
 }
 function WorkspaceContent({
   groupId = null,
+  eventId,
   projectId,
   conversationId,
   open,
@@ -239,8 +244,15 @@ function WorkspaceContent({
     );
   if (!c.value)
     return (
-      <main className={failure ? 'p-8' : undefined} role={failure ? 'alert' : undefined}>
-        {failure || <StudioLoadingScreen label={tr('loading')} fullPage />}
+      <main className={failure ? 'space-y-4 p-8' : undefined}>
+        {failure ? (
+          <>
+            {eventId && <StudioEventBack eventId={eventId} />}
+            <p role="alert">{failure}</p>
+          </>
+        ) : (
+          <StudioLoadingScreen label={tr('loading')} fullPage />
+        )}
       </main>
     );
   return (
@@ -248,6 +260,7 @@ function WorkspaceContent({
       c={c}
       projectId={projectId}
       groupId={groupId}
+      eventId={eventId}
       conversationId={conversationId}
       open={open}
       workspaceId={workspaceId}
@@ -262,6 +275,7 @@ function ProcedureStudioEditor({
   c,
   projectId,
   groupId,
+  eventId,
   conversationId,
   open,
   workspaceId,
@@ -272,6 +286,7 @@ function ProcedureStudioEditor({
   c: ReturnType<typeof useStudioController>;
   projectId: string;
   groupId: string | null;
+  eventId?: string;
   conversationId?: string;
   open: (id: string) => void;
   workspaceId?: string;
@@ -289,6 +304,7 @@ function ProcedureStudioEditor({
       c={c}
       projectId={projectId}
       groupId={groupId}
+      eventId={eventId}
       conversationId={conversationId}
       open={open}
       governance={procedure.tools}

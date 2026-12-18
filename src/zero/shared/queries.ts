@@ -1,4 +1,5 @@
 import { whereAnyOf } from '../shared/query-conditions';
+import { withTodoLinks } from './todo-links';
 import { defineQuery } from '@rocicorp/zero';
 import { z } from 'zod';
 import {
@@ -161,7 +162,8 @@ export const searchQueries = {
     }) => {
       let q: any = zql.search_document
         .related('topics')
-        .related('group', group => applyGroupDiscoveryQueryAccess(group, userID));
+        .related('group', group => applyGroupDiscoveryQueryAccess(group, userID))
+        .related('todo', todo => withTodoLinks(applyTodoQueryAccess(todo, userID, true), userID));
       q = applySearchDocumentQueryAccess(q, userID);
       q = applySearchText(q, query);
       q = applySpatialBounds(q, bounds);
@@ -200,6 +202,7 @@ export const searchQueries = {
       let q = zql.search_document
         .related('topics')
         .related('group', group => applyGroupDiscoveryQueryAccess(group, userID))
+        .related('todo', todo => withTodoLinks(applyTodoQueryAccess(todo, userID, true), userID))
         .where('id', id);
       q = applySearchDocumentQueryAccess(q, userID);
       if (ownerUserId) q = q.where('owner_user_id', ownerUserId);

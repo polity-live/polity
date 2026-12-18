@@ -612,12 +612,12 @@ export function buildAiUpdateTools(userId: string, timeZone = 'UTC') {
           [result.todo.status, result.todo.priority, formatDate(result.todo.due_date)]
             .filter(Boolean)
             .join(' · ') || null,
-          truncate(result.todo.description),
+          truncate(richTextToPlainText(result.todo.description)),
           timelineItem({
             id: result.todo.id,
             type: 'todo',
             title: result.todo.title ?? 'Todo',
-            description: result.todo.description,
+            description: richTextToPlainText(result.todo.description),
             createdAt: new Date(result.todo.created_at),
             updatedAt: new Date(result.todo.updated_at),
             dueDate: result.todo.due_date ? new Date(result.todo.due_date) : undefined,
@@ -789,12 +789,12 @@ export function buildAiUpdateTools(userId: string, timeZone = 'UTC') {
           result.agendaItem.id,
           result.agendaItem.title ?? 'Agenda item',
           [result.agendaItem.type, `#${result.agendaItem.order_index ?? 1}`].join(' · '),
-          truncate(result.agendaItem.description),
+          truncate(richTextToPlainText(result.agendaItem.description)),
           timelineItem({
             id: result.agendaItem.id,
             type: 'agenda_item',
             title: result.agendaItem.title ?? 'Agenda item',
-            description: result.agendaItem.description,
+            description: richTextToPlainText(result.agendaItem.description),
             createdAt: new Date(result.agendaItem.created_at),
             updatedAt: new Date(result.agendaItem.updated_at),
             status: result.agendaItem.status,
@@ -855,7 +855,7 @@ export function buildAiUpdateTools(userId: string, timeZone = 'UTC') {
               ? `Candidate for ${result.election.title}`
               : 'Election candidate'),
           result.candidate.status,
-          truncate(result.candidate.description)
+          truncate(richTextToPlainText(result.candidate.description))
         );
         const route = result.agendaItem?.event_id
           ? `/event/${result.agendaItem.event_id}/agenda`

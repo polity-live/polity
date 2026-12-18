@@ -5,6 +5,7 @@ import { translate } from '@/features/shared/hooks/use-translation';
 import type postgres from 'postgres';
 import { studioTransaction, StudioError } from './db';
 import { assertProjectAiSourceSharing } from './ai-sources';
+import { fireNotification } from '@/zero/server-notify';
 
 interface ProjectRow {
   id: string;
@@ -83,9 +84,16 @@ export async function respondStudioInvitation(
   invitationId: string,
   accept: boolean
 ) {
-  return studioTransaction(async sql => {
-    const [invitation] = await sql`
-      select c.id,c.status,c.user_id,c.project_id,p.group_id,p.kind
+  const invitation = await studioTransaction(async sql => {
+    const [invitation] = await sql<
+      (ProjectRow & {
+        status: string;
+        user_id: string;
+        project_id: string;
+        invited_by_id: string;
+      })[]
+    >`
+      select c.id,c.status,c.user_id,c.project_id,c.invited_by_id,p.group_id,p.kind,p.title,p.owner_id
       from studio_project_collaborator c join studio_project p on p.id=c.project_id
       where c.id=${invitationId} for update`;
     if (
@@ -99,15 +107,36 @@ export async function respondStudioInvitation(
     await sql`update studio_project_collaborator
       set status=${accept ? 'active' : 'declined'},updated_at=${Date.now()}
       where id=${invitationId}`;
-    return { status: accept ? 'active' : 'declined' };
+    return invitation;
   });
+  if (invitation.invited_by_id !== actor) {
+    await fireNotification('notifyStudioInvitationChange', {
+      senderId: actor,
+      recipientUserId: invitation.invited_by_id,
+      projectId: invitation.project_id,
+      projectTitle: invitation.title,
+      decision: accept ? 'accept' : 'decline',
+    });
+  }
+  return { status: accept ? 'active' : 'declined' };
 }
 
 export async function removeStudioCollaborator(actor: string, projectId: string, userId: string) {
-  return studioTransaction(async sql => {
-    await ownerProject(sql, actor, projectId);
-    await sql`delete from studio_project_collaborator
-      where project_id=${projectId} and user_id=${userId}`;
-    return { ok: true };
+  const removed = await studioTransaction(async sql => {
+    const project = await ownerProject(sql, actor, projectId);
+    const [record] = await sql`delete from studio_project_collaborator
+      where project_id=${projectId} and user_id=${userId}
+      returning status`;
+    return record?.status === 'active' || record?.status === 'invited' ? project : null;
   });
+  if (removed && actor !== userId) {
+    await fireNotification('notifyStudioInvitationChange', {
+      senderId: actor,
+      recipientUserId: userId,
+      projectId,
+      projectTitle: removed.title,
+      decision: 'remove',
+    });
+  }
+  return { ok: true };
 }

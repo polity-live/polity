@@ -1,3 +1,4 @@
+import { richTextToPlainText } from '@/features/shared/logic/richText';
 import { useMemo } from 'react';
 import { addYears } from 'date-fns';
 import { useAuth } from '@/providers/auth-provider';
@@ -56,7 +57,8 @@ export const useCalendarData = () => {
             location_url: instance.location_url ?? event.location_url ?? null,
             visibility: instance.visibility ?? 'public',
             image_url: instance.image_url,
-            description: instance.description || '',
+            description: richTextToPlainText(instance.description),
+            descriptionContent: instance.description,
             organizer: event.creator
               ? {
                   id: event.creator.id,

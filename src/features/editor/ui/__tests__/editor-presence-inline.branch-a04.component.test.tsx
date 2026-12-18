@@ -204,7 +204,7 @@ describe('InlineAmendmentEditorView remaining branches', () => {
       defaultGroupName: null,
       canViewDatasets: false,
       canManageDatasets: false,
-      canUploadDatasets: true,
+      canUploadDatasets: false,
     });
     expect(screen.queryByTestId('suggestion-toggle')).toBeNull();
   });
@@ -235,7 +235,7 @@ describe('InlineAmendmentEditorView remaining branches', () => {
       defaultGroupName: 'Group',
       canViewDatasets: true,
       canManageDatasets: true,
-      canUploadDatasets: true,
+      canUploadDatasets: false,
     });
   });
 });

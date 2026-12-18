@@ -7,5 +7,5 @@ export const Route = createFileRoute('/_authed/todos/$id')({
 
 function TodoDetailRoute() {
   const { id } = Route.useParams();
-  return <TodoDetailPage todoId={id} />;
+  return <TodoDetailPage key={id} todoId={id} />;
 }

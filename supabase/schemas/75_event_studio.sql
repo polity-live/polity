@@ -311,16 +311,16 @@ CREATE FUNCTION public.studio_refresh_source(kind_name text, sid uuid) RETURNS v
    SELECT jsonb_build_object('title',row_data->>'title','status',row_data->>'status','type',row_data->>'type','order_index',row_data->'order_index','duration',row_data->'duration',
    'start_time',coalesce(extract(epoch FROM (row_data->>'activated_at')::timestamptz)*1000,extract(epoch FROM (row_data->>'start_time')::timestamptz)*1000,extract(epoch FROM e.start_date)*1000+coalesce((SELECT sum(coalesce(duration,30))*60000 FROM agenda_item a WHERE a.event_id=eid AND a.order_index<(row_data->>'order_index')::int AND coalesce(a.status,'') NOT IN ('withdrawn','cancelled')),0)),
    'end_time',coalesce(extract(epoch FROM (row_data->>'completed_at')::timestamptz)*1000,extract(epoch FROM (row_data->>'end_time')::timestamptz)*1000),
-   'timezone',coalesce(e.timezone,'Europe/Berlin'),'result_source_id',selected_result->>'id','result_source_type',CASE WHEN selected_result ? 'election_mode' THEN 'election' WHEN selected_result IS NOT NULL THEN 'vote' ELSE NULL END,'details',coalesce(row_data->>'description',''),
+   'timezone',coalesce(e.timezone,'Europe/Berlin'),'result_source_id',selected_result->>'id','result_source_type',CASE WHEN selected_result ? 'election_mode' THEN 'election' WHEN selected_result IS NOT NULL THEN 'vote' ELSE NULL END,'details',coalesce(public.search_document_json_text(row_data->'description'),''),
    'speakers',coalesce((SELECT jsonb_agg(jsonb_build_object('name',concat_ws(' ',u.first_name,u.last_name),'completed',s.completed,'time',s.time,'start_time',extract(epoch FROM s.start_time)*1000,'end_time',extract(epoch FROM s.end_time)*1000) ORDER BY s.order_index,s.id) FROM speaker_list s JOIN "user" u ON u.id=s.user_id WHERE s.agenda_item_id=sid),'[]')) INTO p FROM event e WHERE e.id=eid;
    p:=jsonb_set(p,'{end_time}',coalesce(nullif(p->'end_time','null'),to_jsonb((p->>'start_time')::numeric+coalesce((row_data->>'duration')::numeric,30)*60000),'null'::jsonb));
   END IF;
  WHEN 'vote' THEN
   vid:=sid; SELECT agenda_item_id INTO aid FROM vote WHERE id=sid; SELECT event_id INTO eid FROM agenda_item WHERE id=aid;
-  p:=jsonb_build_object('results',studio_vote_payload(sid)); SELECT p||jsonb_build_object('title',title,'status',status,'description',description) INTO p FROM vote WHERE id=sid;
+  p:=jsonb_build_object('results',studio_vote_payload(sid)); SELECT p||jsonb_build_object('title',title,'status',status,'description',nullif(public.search_document_json_text(description), '')) INTO p FROM vote WHERE id=sid;
  WHEN 'election' THEN
   elid:=sid; SELECT agenda_item_id INTO aid FROM election WHERE id=sid; SELECT event_id INTO eid FROM agenda_item WHERE id=aid;
-  p:=jsonb_build_object('results',studio_election_payload(sid)); SELECT p||jsonb_build_object('title',title,'status',status,'description',description) INTO p FROM election WHERE id=sid;
+  p:=jsonb_build_object('results',studio_election_payload(sid)); SELECT p||jsonb_build_object('title',title,'status',status,'description',nullif(public.search_document_json_text(description), '')) INTO p FROM election WHERE id=sid;
  WHEN 'amendment' THEN amid:=sid; SELECT jsonb_build_object('title',a.title,'status',d.editing_mode,'description',a.reason) INTO p FROM amendment a LEFT JOIN document d ON d.id=a.document_id WHERE a.id=sid;
  WHEN 'user' THEN uid:=sid; SELECT jsonb_build_object('title',concat_ws(' ',first_name,last_name),'image_url',avatar,'description',handle) INTO p FROM "user" WHERE id=sid;
  WHEN 'group' THEN gid:=sid; SELECT jsonb_build_object('title',name,'description',description,'image_url',image_url) INTO p FROM "group" WHERE id=sid;

@@ -62,6 +62,24 @@ export function useAgendaActions() {
     [t, zero]
   );
 
+  const appendAgendaBatch = useCallback(
+    (args: Parameters<typeof mutators.agendas.appendBatch>[0]) =>
+      zero.mutate(mutators.agendas.appendBatch(args)),
+    [zero]
+  );
+
+  const saveAgendaBatch = useCallback(
+    (args: Parameters<typeof mutators.agendas.saveBatch>[0]) =>
+      zero.mutate(mutators.agendas.saveBatch(args)),
+    [zero]
+  );
+
+  const linkAgendaAmendment = useCallback(
+    (args: Parameters<typeof mutators.agendas.linkAmendment>[0]) =>
+      zero.mutate(mutators.agendas.linkAmendment(args)),
+    [zero]
+  );
+
   const reorderAgendaItems = useCallback(
     (args: Parameters<typeof mutators.agendas.reorderAgendaItems>[0]) => {
       const result = zero.mutate(mutators.agendas.reorderAgendaItems(args));
@@ -194,6 +212,9 @@ export function useAgendaActions() {
     // Agenda items
     createAgendaItem,
     createFullAgendaItem,
+    appendAgendaBatch,
+    saveAgendaBatch,
+    linkAgendaAmendment,
     updateAgendaItem,
     deleteAgendaItem,
     reorderAgendaItems,

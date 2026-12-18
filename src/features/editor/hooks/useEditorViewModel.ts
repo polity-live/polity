@@ -15,6 +15,7 @@ import { generateDistinctUserColorMap } from '../logic/editor-helpers';
 import type { EditorUser, EditorViewProps } from '../types';
 import { useEditor } from './useEditor';
 import { useEditorOperations } from './useEditorOperations';
+import { useAmendmentEventSuggestions } from './useAmendmentEventSuggestions';
 import { useEditorPresence } from './useEditorPresence';
 import { useEditorUsers } from './useEditorUsers';
 
@@ -62,6 +63,7 @@ export function useEditorViewModel({
     isOwnerOrCollaborator,
     canVoteOnChangeRequests,
     canManageChangeRequestVotes,
+    canSuggestInEvent,
     capabilities,
     setTitle,
     setContent,
@@ -72,6 +74,9 @@ export function useEditorViewModel({
     restoreVersion,
     getLatestContent,
     saveDocumentContent,
+    getContentRevision,
+    acknowledgeEventSuggestionSave,
+    discardLocalEventSuggestion,
   } = editorState;
 
   // Build current user object
@@ -147,6 +152,20 @@ export function useEditorViewModel({
   // Get amendment-specific data
   const amendmentId = entity?.metadata?.amendmentId;
   const effectiveProcessBranchId = entity?.metadata?.processBranchId ?? processBranchId ?? null;
+  const { onEventSuggestionConfirm, onEventSuggestionCancel } = useAmendmentEventSuggestions({
+    enabled: entityType === 'amendment' && canSuggestInEvent,
+    userId,
+    amendmentId,
+    processBranchId: effectiveProcessBranchId,
+    documentId: contentEntityId,
+    discussions,
+    setDiscussions,
+    getLatestContent,
+    getContentRevision,
+    acknowledgeEventSuggestionSave,
+    discardLocalEventSuggestion,
+    editorOps,
+  });
 
   // Callback to persist a change_request entity when a suggestion is created
   const handleChangeRequestCreate = useCallback(
@@ -384,6 +403,7 @@ export function useEditorViewModel({
     backLabel,
     backUrl,
     canManageChangeRequestVotes,
+    canSuggestInEvent,
     canVoteOnChangeRequests,
     capabilities,
     compactToolbarSpacing,
@@ -410,6 +430,8 @@ export function useEditorViewModel({
     modeDisabledReasons,
     onSuggestionAccepted,
     onSuggestionDeclined,
+    onEventSuggestionConfirm,
+    onEventSuggestionCancel,
     onFinalizeInternalVote,
     onVoteAbstain,
     onVoteAccept,

@@ -2,6 +2,8 @@ import { type Transaction } from '@rocicorp/zero';
 import type { Schema } from '../schema';
 import { zql } from '../schema';
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
+import { afterCommit } from '@/server/after-commit';
+import { fireNotification } from '../server-notify';
 import { finalizeInternalChangeRequestsForEventPhaseTransition } from '../change-requests/internal-voting';
 import { isAmendmentTargetEventOpen } from '@/features/amendments/logic/amendmentTargetEventEligibility';
 import { type CanonicalVotePurpose, VOTE_PURPOSE, VOTE_PHASE } from '../votes/vote-workflow';
@@ -331,6 +333,22 @@ async function getExistingBranchStartGroupIds(tx: ZeroTransaction, processRunId:
   return startGroupIds;
 }
 
+function notifyScheduledAgendaItem(args: {
+  agendaItemId: string;
+  eventId: string;
+  senderId: string;
+  title: string;
+}) {
+  void afterCommit(`agenda-created:${args.agendaItemId}`, () =>
+    fireNotification('notifyAgendaItemCreated', {
+      senderId: args.senderId,
+      eventId: args.eventId,
+      agendaItemId: args.agendaItemId,
+      agendaItemTitle: args.title,
+    })
+  );
+}
+
 async function createAgendaItemAndVote(
   tx: ZeroTransaction,
   args: {
@@ -405,6 +423,14 @@ async function createAgendaItemAndVote(
   });
 
   await createVoteChoices(tx, args.voteId, args.choiceLabels ?? getDefaultDecisionChoices());
+  if (args.forwardingStatus !== 'previous_decision_outstanding') {
+    notifyScheduledAgendaItem({
+      agendaItemId: args.agendaItemId,
+      eventId: args.eventId,
+      senderId: args.creatorId,
+      title: agendaTitle,
+    });
+  }
 }
 
 async function closeOpenScheduleTasksForStepRun(tx: ZeroTransaction, stepRunId: string) {
@@ -711,6 +737,19 @@ async function syncBranchSchedulingState(tx: ZeroTransaction, branchId: string) 
           forwarding_status: decisionStatus,
           updated_at: Date.now(),
         });
+        if (
+          agendaItem.forwarding_status === 'previous_decision_outstanding' &&
+          decisionStatus === 'forward_confirmed' &&
+          agendaItem.event_id &&
+          agendaItem.creator_id
+        ) {
+          notifyScheduledAgendaItem({
+            agendaItemId: agendaItem.id,
+            eventId: agendaItem.event_id,
+            senderId: agendaItem.creator_id,
+            title: agendaItem.title ?? 'Agenda Item',
+          });
+        }
       }
     }
 

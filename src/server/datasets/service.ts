@@ -46,6 +46,7 @@ interface DatasetRecord {
   provider_resource_id: string | null;
   title: string;
   description: string | null;
+  description_content?: import('@/zero/shared/helpers').MutableJSONValue;
   license: string | null;
   publisher: string | null;
   language: string;
@@ -96,6 +97,7 @@ export interface PersistDatasetSnapshotInput {
   providerResourceId?: string | null;
   title: string;
   description?: string | null;
+  descriptionContent?: import('@/zero/shared/helpers').MutableJSONValue;
   license?: string | null;
   publisher?: string | null;
   language?: string | null;
@@ -179,6 +181,7 @@ async function upsertDataset(input: PersistDatasetSnapshotInput) {
       SET
         title = ${input.title},
         description = ${input.description ?? null},
+        description_content = ${input.descriptionContent == null ? null : sql.json(toPostgresJson(input.descriptionContent))},
         license = ${input.license ?? null},
         publisher = ${input.publisher ?? null},
         language = ${input.language ?? 'en'},
@@ -205,7 +208,7 @@ async function upsertDataset(input: PersistDatasetSnapshotInput) {
   const datasetId = randomUUID();
   const rows = await sql<DatasetRecord[]>`
     INSERT INTO dataset (
-      id, provider, provider_dataset_id, provider_resource_id, title, description,
+      id, provider, provider_dataset_id, provider_resource_id, title, description, description_content,
       license, publisher, language, source_url, structure_summary, dimensions,
       columns, column_profiles, time_coverage, spatial_coverage, topics, metadata, visibility,
       owner_user_id, group_id, status, created_by_id
@@ -213,6 +216,7 @@ async function upsertDataset(input: PersistDatasetSnapshotInput) {
     VALUES (
       ${datasetId}, ${input.provider}, ${input.providerDatasetId ?? null},
       ${input.providerResourceId ?? null}, ${input.title}, ${input.description ?? null},
+      ${input.descriptionContent == null ? null : sql.json(toPostgresJson(input.descriptionContent))},
       ${input.license ?? null}, ${input.publisher ?? null}, ${input.language ?? 'en'},
       ${input.sourceUrl ?? null}, ${structureSummary}, ${sql.json(toPostgresJson(input.dimensions ?? []))},
       ${sql.json(toPostgresJson(columns))}, ${sql.json(toPostgresJson(columnProfiles))}, ${sql.json(toPostgresJson(input.timeCoverage ?? {}))},
@@ -666,6 +670,7 @@ function toDatasetSearchResult(
     providerResourceId: dataset.provider_resource_id,
     title: metadataText(dataset.title) ?? dataset.title,
     description: metadataText(dataset.description),
+    descriptionContent: dataset.description_content ?? undefined,
     publisher: metadataText(dataset.publisher),
     license: metadataText(dataset.license),
     sourceUrl: dataset.source_url,

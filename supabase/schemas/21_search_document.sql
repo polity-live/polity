@@ -781,25 +781,9 @@ BEGIN
     new_parent_id := CASE WHEN TG_OP IN ('INSERT', 'UPDATE') THEN NEW.event_id ELSE NULL END;
     IF old_parent_id IS NOT NULL THEN
       PERFORM public.sync_search_document_acl_with_derivatives('event', old_parent_id);
-      PERFORM public.sync_search_document_acl_with_derivatives(
-        'amendment',
-        a.id
-      ) FROM public.amendment AS a WHERE a.event_id = old_parent_id;
-      PERFORM public.sync_search_document_acl_with_derivatives(
-        'todo',
-        t.id
-      ) FROM public.todo AS t WHERE t.event_id = old_parent_id;
     END IF;
     IF new_parent_id IS NOT NULL AND new_parent_id IS DISTINCT FROM old_parent_id THEN
       PERFORM public.sync_search_document_acl_with_derivatives('event', new_parent_id);
-      PERFORM public.sync_search_document_acl_with_derivatives(
-        'amendment',
-        a.id
-      ) FROM public.amendment AS a WHERE a.event_id = new_parent_id;
-      PERFORM public.sync_search_document_acl_with_derivatives(
-        'todo',
-        t.id
-      ) FROM public.todo AS t WHERE t.event_id = new_parent_id;
     END IF;
 
   ELSIF TG_TABLE_NAME = 'amendment_collaborator' THEN
@@ -807,17 +791,9 @@ BEGIN
     new_parent_id := CASE WHEN TG_OP IN ('INSERT', 'UPDATE') THEN NEW.amendment_id ELSE NULL END;
     IF old_parent_id IS NOT NULL THEN
       PERFORM public.sync_search_document_acl_with_derivatives('amendment', old_parent_id);
-      PERFORM public.sync_search_document_acl_with_derivatives(
-        'todo',
-        t.id
-      ) FROM public.todo AS t WHERE t.amendment_id = old_parent_id;
     END IF;
     IF new_parent_id IS NOT NULL AND new_parent_id IS DISTINCT FROM old_parent_id THEN
       PERFORM public.sync_search_document_acl_with_derivatives('amendment', new_parent_id);
-      PERFORM public.sync_search_document_acl_with_derivatives(
-        'todo',
-        t.id
-      ) FROM public.todo AS t WHERE t.amendment_id = new_parent_id;
     END IF;
 
   ELSIF TG_TABLE_NAME = 'blog_blogger' THEN
@@ -1130,6 +1106,13 @@ CREATE FUNCTION public.search_document_id(entity_type text, entity_id uuid) RETU
   SELECT entity_type || ':' || entity_id::text;
 $$;
 
+CREATE FUNCTION public.plain_description_to_rich_text(value text) RETURNS jsonb
+    LANGUAGE sql IMMUTABLE STRICT SET search_path TO 'pg_catalog'
+    AS $description$
+  SELECT jsonb_build_array(jsonb_build_object('type', 'p', 'children',
+    jsonb_build_array(jsonb_build_object('text', replace(replace(value, E'\r\n', E'\n'), E'\r', E'\n')))));
+$description$;
+
 CREATE FUNCTION public.search_document_json_text(value jsonb) RETURNS text
     LANGUAGE plpgsql IMMUTABLE
     AS $$
@@ -1283,7 +1266,15 @@ BEGIN
   FROM public.search_document
   WHERE id = target_document_id;
 
-  IF target_visibility IS DISTINCT FROM 'private' THEN
+  IF target_visibility IS NULL OR target_visibility IN ('public', 'authenticated') THEN
+    RETURN;
+  END IF;
+
+  IF target_visibility <> 'private'
+    AND target_entity_type <> 'todo'
+    AND NOT (target_entity_type = 'timeline_event' AND EXISTS (
+      SELECT 1 FROM public.timeline_event WHERE id = target_entity_id AND todo_id IS NOT NULL
+    )) THEN
     RETURN;
   END IF;
 
@@ -1350,49 +1341,6 @@ BEGIN
       CROSS JOIN LATERAL public.search_document_group_acl_users(t.group_id) AS access
       WHERE t.id = target_entity_id
         AND t.group_id IS NOT NULL
-      UNION
-      SELECT ep.user_id
-      FROM public.todo AS t
-      JOIN public.event_participant AS ep ON ep.event_id = t.event_id
-      WHERE t.id = target_entity_id
-        AND ep.status IN ('active', 'confirmed', 'member', 'admin')
-      UNION
-      SELECT e.creator_id
-      FROM public.todo AS t
-      JOIN public.event AS e ON e.id = t.event_id
-      WHERE t.id = target_entity_id
-      UNION
-      SELECT access.user_id
-      FROM public.todo AS t
-      JOIN public.event AS e ON e.id = t.event_id
-      CROSS JOIN LATERAL public.search_document_group_acl_users(e.group_id) AS access
-      WHERE t.id = target_entity_id
-        AND e.group_id IS NOT NULL
-      UNION
-      SELECT a.created_by_id
-      FROM public.todo AS t
-      JOIN public.amendment AS a ON a.id = t.amendment_id
-      WHERE t.id = target_entity_id
-      UNION
-      SELECT ac.user_id
-      FROM public.todo AS t
-      JOIN public.amendment_collaborator AS ac ON ac.amendment_id = t.amendment_id
-      WHERE t.id = target_entity_id
-        AND ac.status IN ('active', 'collaborator', 'member', 'admin')
-      UNION
-      SELECT access.user_id
-      FROM public.todo AS t
-      JOIN public.amendment AS a ON a.id = t.amendment_id
-      CROSS JOIN LATERAL public.search_document_group_acl_users(a.group_id) AS access
-      WHERE t.id = target_entity_id
-        AND a.group_id IS NOT NULL
-      UNION
-      SELECT ep.user_id
-      FROM public.todo AS t
-      JOIN public.amendment AS a ON a.id = t.amendment_id
-      JOIN public.event_participant AS ep ON ep.event_id = a.event_id
-      WHERE t.id = target_entity_id
-        AND ep.status IN ('active', 'confirmed', 'member', 'admin')
     ) AS candidates
     ON CONFLICT (document_id, user_id) DO NOTHING;
 
@@ -1511,14 +1459,6 @@ BEGIN
     PERFORM public.sync_search_document_acl_with_derivatives('amendment', a.id)
     FROM public.amendment AS a
     WHERE a.event_id = target_entity_id;
-
-    PERFORM public.sync_search_document_acl_with_derivatives('todo', t.id)
-    FROM public.todo AS t
-    WHERE t.event_id = target_entity_id;
-  ELSIF target_entity_type = 'amendment' THEN
-    PERFORM public.sync_search_document_acl_with_derivatives('todo', t.id)
-    FROM public.todo AS t
-    WHERE t.amendment_id = target_entity_id;
   END IF;
 
   FOR timeline_row IN
@@ -1526,16 +1466,15 @@ BEGIN
     FROM public.timeline_event AS te
     WHERE
       (target_entity_type = 'todo' AND te.todo_id = target_entity_id)
-      OR (target_entity_type = 'statement' AND te.statement_id = target_entity_id)
-      OR (target_entity_type = 'amendment' AND te.amendment_id = target_entity_id)
-      OR (target_entity_type = 'event' AND te.event_id = target_entity_id)
-      OR (target_entity_type = 'blog' AND te.blog_id = target_entity_id)
-      OR (target_entity_type = 'group' AND te.group_id = target_entity_id)
-      OR (target_entity_type = 'election' AND te.election_id = target_entity_id)
-      OR (
-        target_entity_type = 'user'
-        AND (te.user_id = target_entity_id OR te.actor_id = target_entity_id)
-      )
+      OR (te.todo_id IS NULL AND (
+        (target_entity_type = 'statement' AND te.statement_id = target_entity_id)
+        OR (target_entity_type = 'amendment' AND te.amendment_id = target_entity_id)
+        OR (target_entity_type = 'event' AND te.event_id = target_entity_id)
+        OR (target_entity_type = 'blog' AND te.blog_id = target_entity_id)
+        OR (target_entity_type = 'group' AND te.group_id = target_entity_id)
+        OR (target_entity_type = 'election' AND te.election_id = target_entity_id)
+        OR (target_entity_type = 'user' AND (te.user_id = target_entity_id OR te.actor_id = target_entity_id))
+      ))
   LOOP
     UPDATE public.search_document AS timeline_document
     SET visibility = coalesce((
@@ -1606,8 +1545,10 @@ CREATE FUNCTION public.sync_timeline_search_document_privacy() RETURNS trigger
 DECLARE
   source_visibility TEXT;
 BEGIN
-  source_visibility := coalesce(
-    (SELECT t.visibility FROM public.todo AS t WHERE t.id = NEW.todo_id),
+  source_visibility := CASE WHEN NEW.todo_id IS NOT NULL
+    OR NEW.content_type = 'todo' OR NEW.entity_type = 'todo' THEN coalesce(
+      (SELECT t.visibility FROM public.todo AS t WHERE t.id = NEW.todo_id), 'private'
+    ) ELSE coalesce(
     (SELECT s.visibility FROM public.statement AS s WHERE s.id = NEW.statement_id),
     (SELECT a.visibility FROM public.amendment AS a WHERE a.id = NEW.amendment_id),
     (SELECT e.visibility FROM public.event AS e WHERE e.id = NEW.event_id),
@@ -1616,7 +1557,7 @@ BEGIN
     (SELECT e.visibility FROM public.election AS e WHERE e.id = NEW.election_id),
     (SELECT u.visibility FROM public."user" AS u WHERE u.id = coalesce(NEW.user_id, NEW.actor_id)),
     'public'
-  );
+  ) END;
 
   UPDATE public.search_document
   SET visibility = source_visibility
@@ -1901,8 +1842,8 @@ BEGIN
     NEW.id,
     coalesce(nullif(NEW.title, ''), 'Election'),
     NEW.status,
-    NEW.description,
-    concat_ws(' ', NEW.title, NEW.description, NEW.status, NEW.majority_type, NEW.election_mode),
+    nullif(public.search_document_json_text(NEW.description), ''),
+    concat_ws(' ', NEW.title, nullif(public.search_document_json_text(NEW.description), ''), NEW.status, NEW.majority_type, NEW.election_mode),
     coalesce(NEW.visibility, 'public'),
     related_group_id,
     jsonb_build_object(
@@ -2200,7 +2141,10 @@ BEGIN
   END IF;
 
   projected_type := coalesce(NEW.content_type, NEW.entity_type, 'timeline_event');
-  projected_entity_id := coalesce(NEW.entity_id, NEW.id);
+  projected_entity_id := CASE WHEN projected_type = 'todo'
+    THEN coalesce(NEW.todo_id, NEW.entity_id, NEW.id)
+    ELSE coalesce(NEW.entity_id, NEW.id)
+  END;
   score := CASE
     WHEN NEW.stats ? 'score' AND (NEW.stats ->> 'score') ~ '^-?[0-9]+$'
       THEN (NEW.stats ->> 'score')::integer
@@ -2317,8 +2261,8 @@ BEGIN
     NEW.id,
     coalesce(nullif(NEW.title, ''), 'Todo'),
     NEW.status,
-    NEW.description,
-    concat_ws(' ', NEW.title, NEW.description, NEW.status, NEW.priority),
+    nullif(public.search_document_json_text(NEW.description), ''),
+    concat_ws(' ', NEW.title, nullif(public.search_document_json_text(NEW.description), ''), NEW.status, NEW.priority),
     coalesce(NEW.visibility, 'public'),
     NEW.creator_id,
     NEW.group_id,

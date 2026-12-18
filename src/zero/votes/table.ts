@@ -1,4 +1,5 @@
-import { table, string, number } from '@rocicorp/zero';
+import type { MutableJSONValue } from '../shared/helpers';
+import { json, table, string, number } from '@rocicorp/zero';
 
 // ── Vote (amendment votes in agenda context) ──────────────────────────
 
@@ -8,7 +9,7 @@ export const vote = table('vote')
     agenda_item_id: string().optional(),
     amendment_id: string().optional(),
     title: string().optional(),
-    description: string().optional(),
+    description: json<MutableJSONValue>().optional(),
     status: string().optional(),
     purpose: string(),
     majority_type: string().optional(),

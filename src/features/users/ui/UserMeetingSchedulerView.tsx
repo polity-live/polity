@@ -1,6 +1,7 @@
 'use client';
 
-import { FormControlInput, FormControlTextarea, FormControlLabel } from '@/features/shared/ui/form';
+import { DescriptionEditor } from '@/features/shared/ui/form/DescriptionEditor';
+import { FormControlInput, FormControlLabel } from '@/features/shared/ui/form';
 import { ScrollableDialogContent } from '@/features/shared/ui/dialog';
 import {
   Card,
@@ -489,11 +490,11 @@ export function UserMeetingSchedulerView({
                   <FormControlLabel htmlFor="edit-meeting-description">
                     {translateText('generated.inline.0030_description_55f8ebc8')}
                   </FormControlLabel>
-                  <FormControlTextarea
+                  <DescriptionEditor
                     id="edit-meeting-description"
+                    ariaLabel={translateText('generated.inline.0030_description_55f8ebc8')}
                     value={editDescription}
-                    onChange={event => setEditDescription(event.target.value)}
-                    rows={3}
+                    onChange={setEditDescription}
                   />
                 </div>
 

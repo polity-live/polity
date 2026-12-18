@@ -42,7 +42,8 @@ export const notificationsPageTranslations = {
     },
     delivery: {
       title: 'Delivery Settings',
-      description: 'Control how notifications are delivered to you',
+      description:
+        'Choose how you receive personal notifications. Shared activity appears in the notifications for each group, event, or amendment.',
       push: 'Push Notifications',
       pushDescription: 'Receive browser push notifications even when the app is closed',
       inApp: 'In-App Notifications',
@@ -51,6 +52,10 @@ export const notificationsPageTranslations = {
       emailDescription: 'Receive notification digests via email (coming soon)',
     },
     groups: {
+      newTodos: 'New group tasks',
+      newTodosDesc: 'When a task is added to a group you belong to',
+      cohostInvitations: 'Event co-host invitations',
+      cohostInvitationsDesc: 'When a group you manage receives a co-host invitation or a response',
       title: 'Group Notifications',
       description: "Notifications for groups you're a member of",
       tasksAssigned: 'Tasks Assigned',
@@ -81,6 +86,12 @@ export const notificationsPageTranslations = {
       membershipInvitationsDesc: "When you're invited to join",
     },
     events: {
+      newTodos: 'New event tasks',
+      newTodosDesc: 'When a task is added to an event you attend',
+      agendaAssignments: 'Agenda assignments',
+      agendaAssignmentsDesc: 'When you are assigned to lead an agenda item',
+      publishedProtocols: 'Published minutes',
+      publishedProtocolsDesc: 'When minutes are published for an event you attend',
       title: 'Event Notifications',
       description: "Notifications for events you're participating in",
       agendaItems: 'Agenda Items',
@@ -113,6 +124,8 @@ export const notificationsPageTranslations = {
       meetingBookingsDesc: 'Meeting slot bookings',
     },
     amendments: {
+      newTodos: 'New amendment tasks',
+      newTodosDesc: 'When a task is added to an amendment you collaborate on',
       title: 'Amendment Notifications',
       description: "Notifications for amendments you're collaborating on",
       changeRequests: 'Change Requests',
@@ -178,11 +191,13 @@ export const notificationsPageTranslations = {
       comments: 'Comments',
       commentsDesc: 'When someone comments on a task you created or are assigned to',
       dueDateReminders: 'Due Date Reminders',
-      dueDateRemindersDesc: 'Reminders before tasks are due',
+      dueDateRemindersDesc: 'Once, 24 hours before a task is due',
       overdueAlerts: 'Overdue Alerts',
-      overdueAlertsDesc: 'Alerts when tasks are overdue',
+      overdueAlertsDesc: 'Once when an open task becomes overdue',
     },
     social: {
+      conversationInvitations: 'Conversation invitations',
+      conversationInvitationsDesc: 'When someone adds you to a conversation',
       title: 'Social Notifications',
       description: 'Notifications for social interactions',
       newFollowers: 'New Followers',

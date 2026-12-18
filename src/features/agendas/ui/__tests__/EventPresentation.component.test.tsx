@@ -101,6 +101,18 @@ beforeEach(() => {
   };
 });
 
+it('links the presentation controls to the Studio for the same event', () => {
+  const { container, rerender } = render(<EventPresentation eventId={event} regie />);
+  const editorLink = () => container.querySelector('[data-action-id="event.show.editor.open"]');
+  expect(editorLink()?.getAttribute('href')).toBe(
+    `/event/${event}/studio/${mocks.show.project.id}`
+  );
+
+  mocks.show.project = undefined;
+  rerender(<EventPresentation eventId={event} regie />);
+  expect(editorLink()).toBeNull();
+});
+
 it('offers the three event screens and restricts the controller link to managers', async () => {
   const onOpenLiveFocus = vi.fn();
   const r = render(<EventPresentationLauncher eventId={event} onOpenLiveFocus={onOpenLiveFocus} />);
@@ -145,11 +157,11 @@ it('opens the Studio editor in the scope of the event project', () => {
   const editor = () => document.querySelector('[data-action-id="event.show.editor.open"]');
   const { rerender } = render(<EventPresentation eventId={event} regie />);
 
-  expect(editor()?.getAttribute('href')).toBe(`/studio/${id}`);
+  expect(editor()?.getAttribute('href')).toBe(`/event/${event}/studio/${id}`);
 
   mocks.show.project = { id, group_id: groupId };
   rerender(<EventPresentation eventId={event} regie />);
-  expect(editor()?.getAttribute('href')).toBe(`/group/${groupId}/studio/${id}`);
+  expect(editor()?.getAttribute('href')).toBe(`/event/${event}/studio/${id}`);
 
   mocks.show.project = undefined;
   rerender(<EventPresentation eventId={event} regie />);

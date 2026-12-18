@@ -1,3 +1,5 @@
+import { richTextToPlainText } from '@/features/shared/logic/richText';
+import { CreateDescriptionField } from '../ui/inputs/CreateDescriptionField';
 import { useEffect, useState, useMemo } from 'react';
 import { useAuth } from '@/providers/auth-provider';
 import { useElectionActions } from '@/zero/elections/useElectionActions';
@@ -214,14 +216,15 @@ export function useCreateElectionCandidateForm(): CreateFormConfig {
           fields: [
             {
               key: 'statement',
-              kind: 'text',
-              multiline: true,
-              label: t('pages.create.electionCandidate.descriptionLabel'),
-              hint: t('pages.create.electionCandidate.tips.description'),
-              value: statement,
-              onValueChange: setStatement,
-              placeholder: t('pages.create.electionCandidate.descriptionPlaceholder'),
-              rows: 5,
+              kind: 'customComponent',
+              component: CreateDescriptionField,
+              props: {
+                label: t('pages.create.electionCandidate.descriptionLabel'),
+                hint: t('pages.create.electionCandidate.tips.description'),
+                value: statement,
+                onChange: setStatement,
+                placeholder: t('pages.create.electionCandidate.descriptionPlaceholder'),
+              },
             },
             {
               key: 'image',
@@ -252,7 +255,7 @@ export function useCreateElectionCandidateForm(): CreateFormConfig {
                 entityType: 'election',
                 badge: t('pages.create.electionCandidate.reviewBadge'),
                 title: selectedElection?.title || t('pages.create.electionCandidate.reviewTitle'),
-                subtitle: statement || undefined,
+                subtitle: richTextToPlainText(statement) || undefined,
                 media: imageURL
                   ? { imageUrl: imageURL, imageAlt: selectedElectionTitle }
                   : undefined,
@@ -271,7 +274,8 @@ export function useCreateElectionCandidateForm(): CreateFormConfig {
                     fields: [
                       {
                         label: t('pages.create.electionCandidate.descriptionLabel'),
-                        value: statement || t('pages.create.common.notSelected'),
+                        value:
+                          richTextToPlainText(statement) || t('pages.create.common.notSelected'),
                       },
                       ...(imageURL
                         ? [

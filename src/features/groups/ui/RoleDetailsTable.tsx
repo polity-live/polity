@@ -23,7 +23,7 @@ interface RoleRow {
   id: string;
   title?: string | null;
   name?: string | null;
-  description?: string | null;
+  description?: import('@/zero/shared/helpers').MutableJSONValue;
   visibility?: string | null;
   assignment_mode?: string | null;
   assignee_kind?: string | null;

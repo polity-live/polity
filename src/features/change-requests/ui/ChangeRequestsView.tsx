@@ -13,6 +13,14 @@ import { PageSkeleton } from '@/features/shared/ui/feedback';
 import type { ChangeRequestBranchSection } from '../logic/changeRequestsViewModel';
 import type { EditingMode } from '@/zero/amendments/editing-mode-policy';
 import type { CityDesignPreviewSource } from '@/features/amendments/city-design/logic/cityDesignChangeRequests';
+import { CREditorPreview } from './CREditorPreview';
+
+const EMPTY_SUGGESTION_IDS = new Set<string>();
+
+export interface EventSuggestionTarget {
+  branchId: string | null;
+  agendaItemId?: string;
+}
 
 interface ChangeRequestsViewProps {
   virtualize?: boolean;
@@ -37,6 +45,7 @@ interface ChangeRequestsViewProps {
   obsoleteBranchSections?: ChangeRequestBranchSection[];
   branchSelectorBranches?: readonly AmendmentProcessBranchSource[];
   selectedBranchId?: string | null;
+  eventSuggestionTargets?: readonly EventSuggestionTarget[];
   branchDiffCandidates?: VariantDiffCandidate[];
   defaultBranchDiffRightCandidateId?: string | null;
   onBranchChange?: (branchId: string | null) => void;
@@ -70,6 +79,7 @@ export function ChangeRequestsView({
   obsoleteBranchSections = [],
   branchSelectorBranches = [],
   selectedBranchId,
+  eventSuggestionTargets = [],
   branchDiffCandidates = [],
   defaultBranchDiffRightCandidateId,
   onBranchChange,
@@ -84,6 +94,30 @@ export function ChangeRequestsView({
   onCastInternalVote,
   onFinalizeInternalVote,
 }: ChangeRequestsViewProps) {
+  const renderEventSuggestionEditor = (
+    branchId: string | null,
+    content?: Value,
+    title?: string
+  ) => {
+    const target = eventSuggestionTargets.find(item => item.branchId === branchId);
+    if (!target || !userId) return null;
+    return (
+      <div className="space-y-2">
+        {title ? <p className="text-sm font-medium">{title}</p> : null}
+        <CREditorPreview
+          documentContent={content ?? []}
+          suggestionIds={EMPTY_SUGGESTION_IDS}
+          allowInteractiveEditor
+          editingMode="suggest_event"
+          amendmentId={amendmentId}
+          userId={userId}
+          agendaItemId={target.agendaItemId}
+          processBranchId={target.branchId}
+          triggerLabel={translateText('features.amendments.eventSuggestions.proposeChange')}
+        />
+      </div>
+    );
+  };
   const hasUserVoted = (item: ChangeRequestTimelineRow) =>
     Boolean(
       item.change_request && 'user_vote' in item.change_request && item.change_request.user_vote
@@ -245,6 +279,11 @@ export function ChangeRequestsView({
                   data-testid="change-request-branch-section"
                   data-branch-id={section.branchId ?? 'main'}
                 >
+                  {renderEventSuggestionEditor(
+                    section.branchId,
+                    section.documentContent,
+                    selectedBranchSection ? undefined : section.title
+                  )}
                   {section.timelineItems.length > 0 ||
                   obsoleteBranchSections.some(
                     obsoleteSection =>
@@ -281,15 +320,18 @@ export function ChangeRequestsView({
               ))}
             </div>
           ) : (
-            renderChangeRequestList({
-              items: timelineItems,
-              sectionDiffMap: diffMap,
-              sectionDocumentContent: documentContent,
-              sectionDiscussions: discussions,
-              sectionEditingMode: editingMode,
-              sectionObsoleteItems: obsoleteTimelineItems,
-              sectionObsoleteDiffMap: obsoleteDiffMap,
-            })
+            <div className="space-y-3">
+              {renderEventSuggestionEditor(null, documentContent)}
+              {renderChangeRequestList({
+                items: timelineItems,
+                sectionDiffMap: diffMap,
+                sectionDocumentContent: documentContent,
+                sectionDiscussions: discussions,
+                sectionEditingMode: editingMode,
+                sectionObsoleteItems: obsoleteTimelineItems,
+                sectionObsoleteDiffMap: obsoleteDiffMap,
+              })}
+            </div>
           )}
         </div>
       </div>

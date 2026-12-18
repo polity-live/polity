@@ -282,7 +282,11 @@ describe('useCreateElectionCandidateForm', () => {
     } as any);
     const { result } = renderHook(() => useCreateElectionCandidateForm());
     await waitFor(() => expect(result.current.steps[0].isValid()).toBe(false));
-    const statement = findField(result.current.steps[1].fields ?? [], 'statement', 'text');
-    expect(statement.value).toBe('');
+    const statement = findField(
+      result.current.steps[1].fields ?? [],
+      'statement',
+      'customComponent'
+    );
+    expect(statement.props).toMatchObject({ value: '' });
   });
 });

@@ -30,7 +30,11 @@ vi.mock('@tanstack/react-router', () => ({
 
 vi.mock('@/features/shared/hooks/use-translation', () => ({
   useTranslation: () => ({
-    t: (_key: string, fallback?: string) => fallback ?? _key,
+    t: (key: string, fallback?: string | { role: string; name: string }) => {
+      if (key === 'features.events.agenda.leadRoleModerator') return 'Moderation';
+      if (typeof fallback === 'object') return `${fallback.role}: ${fallback.name}`;
+      return fallback ?? key;
+    },
     i18n: {
       get language() {
         return mocks.language;
@@ -45,6 +49,20 @@ afterEach(() => {
 });
 
 describe('AgendaActiveItemHeader', () => {
+  it('shows the role and initials of the assigned person in the header', () => {
+    render(
+      <AgendaActiveItemHeader
+        status="pending"
+        type="discussion"
+        title="Budget"
+        person={{ name: 'Ada Lovelace', roleKey: 'features.events.agenda.leadRoleModerator' }}
+      />
+    );
+
+    expect(screen.getByText('Moderation: Ada Lovelace').closest('header')).toBeTruthy();
+    expect(screen.getByText('AL').getAttribute('data-slot')).toBe('avatar-fallback');
+  });
+
   it('renders amendment identity, description, and group exactly once', () => {
     render(
       <AgendaActiveItemHeader

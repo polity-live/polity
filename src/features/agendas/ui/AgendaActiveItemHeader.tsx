@@ -1,5 +1,6 @@
 'use client';
 
+import { RichTextPreview } from '@/features/shared/ui/rich-text/RichTextPreview';
 import type { ReactNode } from 'react';
 import { Link } from '@tanstack/react-router';
 import { ArrowRight, Clock3, Timer } from 'lucide-react';
@@ -11,7 +12,8 @@ import { BadgeControl } from '@/features/shared/ui/status';
 import { cn } from '@/features/shared/utils/utils';
 import { AgendaStatusBadge, AgendaTypeBadge } from './AgendaBadges';
 import type { AgendaItemStatus } from './AgendaCard';
-import { getAgendaDisplayType } from '../logic/agendaUiHelpers';
+import { getAgendaDisplayType, type AgendaCardPerson } from '../logic/agendaUiHelpers';
+import { AgendaPersonAttribution } from './AgendaPersonAttribution';
 
 type AgendaHeaderDate = Date | number | string | null | undefined;
 
@@ -30,7 +32,8 @@ export interface AgendaActiveItemHeaderProps {
   status: AgendaItemStatus | 'active';
   type: string;
   title: string;
-  description?: string | null;
+  description?: unknown;
+  person?: AgendaCardPerson;
   amendmentId?: string | null;
   group?: { id: string; name?: string | null } | null;
   timing?: AgendaActiveItemTiming;
@@ -103,6 +106,7 @@ export function AgendaActiveItemHeader({
   description,
   group,
   isLive = false,
+  person,
   status,
   timing,
   title,
@@ -164,12 +168,13 @@ export function AgendaActiveItemHeader({
                 title
               )}
             </h1>
-            {description ? (
-              <p className="text-muted-foreground max-w-4xl text-sm whitespace-pre-wrap">
-                {description}
-              </p>
-            ) : null}
+            <RichTextPreview
+              className="text-muted-foreground max-w-4xl whitespace-pre-wrap"
+              content={description}
+            />
           </div>
+
+          {person ? <AgendaPersonAttribution person={person} /> : null}
 
           {group?.id && group.name ? (
             <Link

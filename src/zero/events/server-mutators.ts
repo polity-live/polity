@@ -1,4 +1,5 @@
 import { defineMutator } from '@rocicorp/zero';
+import { z } from 'zod';
 import { afterCommit } from '@/server/after-commit';
 import { mutators } from '../mutators';
 import { zql } from '../schema';
@@ -18,6 +19,7 @@ import {
 } from '../server-helpers';
 import { creatorEventRoleTemplates, creatorRoleId } from '../rbac/creator-bootstrap';
 import { can } from '../rbac/can';
+import { applyEventQueryAccess } from '../rbac/query-access';
 import {
   eventCreateSchema,
   eventParticipantCreateSchema,
@@ -34,6 +36,10 @@ import {
   eventCancelSchema,
   eventFullCreateMutatorSchema,
   eventInviteGroupMembersSchema,
+  eventInviteCohostGroupSchema,
+  eventInviteCohostGroupsSchema,
+  eventRemoveCohostGroupSchema,
+  eventRespondToCohostInvitationSchema,
   createEventRoleSchema,
   deleteEventRoleSchema,
   bookMeetingSchema,
@@ -57,6 +63,61 @@ import {
   hasOpenElectorateSnapshot,
   resolveEventAttendanceMode,
 } from './attendance-mode';
+import {
+  inviteEventCohostGroups,
+  removeEventCohostGroup,
+  respondToEventCohostInvitation,
+} from './server-cohosts';
+import { readEventNotificationAudience } from './notification-audience.server';
+
+const EVENT_SCHEDULE_FIELDS = [
+  'start_date',
+  'end_date',
+  'timezone',
+  'is_recurring',
+  'location_type',
+  'location_name',
+  'country',
+  'region',
+  'post_code',
+  'city',
+  'street',
+  'house_number',
+  'latitude',
+  'longitude',
+  'location_url',
+  'stream_url',
+] as const;
+
+const EVENT_RECURRENCE_FIELDS = [
+  'recurrence_pattern',
+  'recurrence_rule',
+  'recurrence_interval',
+  'recurrence_days',
+  'recurrence_end_date',
+] as const;
+
+function sameMeetingInstance(first?: number | null, second?: number | null) {
+  return (first || null) === (second || null);
+}
+
+function meetingTime(timestamp: number, timezone: string | null | undefined) {
+  const options = {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZoneName: 'shortOffset',
+  } as const;
+  let formatter: Intl.DateTimeFormat;
+  try {
+    formatter = new Intl.DateTimeFormat('sv-SE', { ...options, timeZone: timezone || 'UTC' });
+  } catch {
+    formatter = new Intl.DateTimeFormat('sv-SE', { ...options, timeZone: 'UTC' });
+  }
+  return formatter.format(timestamp);
+}
 
 async function addEventParticipantRoleLink(
   tx: Parameters<typeof mutators.events.create.fn>[0]['tx'],
@@ -339,34 +400,45 @@ function isAssemblyEventType(eventType: string | null | undefined) {
   return eventType === 'general_assembly' || eventType === 'delegate_assembly';
 }
 
-async function inviteGroupMembers({
-  tx,
-  ctx,
-  args,
-}: Parameters<typeof mutators.events.inviteGroupMembers.fn>[0]) {
-  await can(tx, ctx, { action: 'manage_participants', resource: 'events', eventId: args.event_id });
-  await can(tx, ctx, { action: 'manage', resource: 'groupMemberships', groupId: args.group_id });
+async function inviteGroupMembers(
+  tx: Parameters<typeof mutators.events.create.fn>[0]['tx'],
+  ctx: { readonly userID: string },
+  eventId: string,
+  groupIds: readonly string[]
+) {
+  if (groupIds.length === 0) return;
 
-  const [event, group] = await Promise.all([
-    tx.run(zql.event.where('id', args.event_id).one()),
-    tx.run(zql.group.where('id', args.group_id).one()),
+  const targetIds = [...new Set(groupIds)];
+  await can(tx, ctx, { action: 'manage_participants', resource: 'events', eventId });
+  for (const groupId of targetIds) {
+    await can(tx, ctx, { action: 'manage', resource: 'groupMemberships', groupId });
+  }
+
+  const [event, groups] = await Promise.all([
+    tx.run(zql.event.where('id', eventId).one()),
+    tx.run(zql.group.where('id', 'IN', targetIds)),
   ]);
   if (event?.event_type !== 'open' || event.status === 'cancelled') {
     throw new Error('Group invitations require an open event that has not been cancelled.');
   }
-  if (!group) {
+  if (groups.length !== targetIds.length) {
     throw new Error('Group not found.');
   }
 
   // The Zero transaction holds the authority lock across the roster read and inserts.
   const [memberships, participants] = await Promise.all([
-    tx.run(zql.group_membership.where('group_id', group.id)),
+    tx.run(zql.group_membership.where('group_id', 'IN', targetIds).orderBy('group_id', 'asc')),
     tx.run(zql.event_participant.where('event_id', event.id).where('instance_date', 'IS', null)),
   ]);
-  const existingUserIds = new Set(participants.map(participant => participant.user_id));
-  const invitedUserIds = memberships
-    .filter(member => isActiveGroupStatus(member.status) && !existingUserIds.has(member.user_id))
-    .map(member => member.user_id);
+  const seenUserIds = new Set(participants.map(participant => participant.user_id));
+  const invitedUserIds: string[] = [];
+  const invitedCountByGroup = new Map<string, number>();
+  for (const member of memberships) {
+    if (!isActiveGroupStatus(member.status) || seenUserIds.has(member.user_id)) continue;
+    seenUserIds.add(member.user_id);
+    invitedUserIds.push(member.user_id);
+    invitedCountByGroup.set(member.group_id, (invitedCountByGroup.get(member.group_id) ?? 0) + 1);
+  }
   if (invitedUserIds.length === 0) return;
 
   const roleId = await resolveDefaultEventParticipantRoleId(tx, event.id, 'invited');
@@ -392,14 +464,16 @@ async function inviteGroupMembers({
     }
   }
 
-  await appendEntityActivity(tx, ctx, {
-    table: 'event_activity',
-    entityField: 'event_id',
-    entityId: event.id,
-    action: 'participant_added',
-    severity: 'high',
-    context: { operation: 'group_invitations', group_id: group.id, count: invitedUserIds.length },
-  });
+  for (const [groupId, count] of invitedCountByGroup) {
+    await appendEntityActivity(tx, ctx, {
+      table: 'event_activity',
+      entityField: 'event_id',
+      entityId: event.id,
+      action: 'participant_added',
+      severity: 'high',
+      context: { operation: 'group_invitations', group_id: groupId, count },
+    });
+  }
   await recomputeEventCounters(tx, event.id);
   for (const userId of invitedUserIds) {
     void afterCommit(`event-invite:${event.id}:${userId}`, () =>
@@ -641,14 +715,25 @@ export const eventServerMutators = {
   }),
 
   createFull: defineMutator(eventFullCreateMutatorSchema, async ({ tx, ctx, args }) => {
-    await eventServerMutators.create.fn({ tx, ctx, args: args.event });
-    if (args.invite_group_id) {
-      await inviteGroupMembers({
-        tx,
-        ctx,
-        args: { event_id: args.event.id, group_id: args.invite_group_id },
-      });
+    if (args.agenda_items?.length) {
+      const event = await tx.run(zql.event.where('id', args.event.id).one());
+      if (event?.creator_id === ctx.userID) {
+        const items = await tx.run(
+          zql.agenda_item.where('event_id', event.id).where('creator_id', ctx.userID)
+        );
+        const savedIds = new Set(items.map(item => item.id));
+        if (args.agenda_items.every(item => savedIds.has(item.id))) return;
+      }
     }
+    await eventServerMutators.create.fn({ tx, ctx, args: args.event });
+    if (args.cohost_group_ids?.length) {
+      await inviteEventCohostGroups(tx, ctx, args.event.id, args.cohost_group_ids);
+    }
+    const inviteGroupIds = args.invite_group_ids ?? [];
+    await inviteGroupMembers(tx, ctx, args.event.id, [
+      ...inviteGroupIds,
+      ...(args.invite_group_id ? [args.invite_group_id] : []),
+    ]);
     await syncEntityHashtagsForCreate(tx, ctx, 'event', args.event.id, args.hashtags);
 
     for (const completion of args.process_task_completions ?? []) {
@@ -658,9 +743,33 @@ export const eventServerMutators = {
         args: completion,
       });
     }
+    if (args.agenda_items?.length) {
+      const { appendEventAgendaBatch } = await import('../agendas/server-mutators');
+      await appendEventAgendaBatch(tx, ctx, args.event.id, args.agenda_items);
+    }
   }),
 
-  inviteGroupMembers: defineMutator(eventInviteGroupMembersSchema, inviteGroupMembers),
+  inviteGroupMembers: defineMutator(eventInviteGroupMembersSchema, ({ tx, ctx, args }) =>
+    inviteGroupMembers(
+      tx,
+      ctx,
+      args.event_id,
+      'group_ids' in args ? args.group_ids : [args.group_id]
+    )
+  ),
+  inviteCohostGroup: defineMutator(eventInviteCohostGroupSchema, ({ tx, ctx, args }) =>
+    inviteEventCohostGroups(tx, ctx, args.event_id, [args.group_id])
+  ),
+  inviteCohostGroups: defineMutator(eventInviteCohostGroupsSchema, ({ tx, ctx, args }) =>
+    inviteEventCohostGroups(tx, ctx, args.event_id, args.group_ids)
+  ),
+  respondToCohostInvitation: defineMutator(
+    eventRespondToCohostInvitationSchema,
+    ({ tx, ctx, args }) => respondToEventCohostInvitation(tx, ctx, args.id, args.decision)
+  ),
+  removeCohostGroup: defineMutator(eventRemoveCohostGroupSchema, ({ tx, ctx, args }) =>
+    removeEventCohostGroup(tx, ctx, args.id, args.status)
+  ),
 
   createOfflineParticipant: defineMutator(
     eventOfflineParticipantCreateSchema,
@@ -1016,29 +1125,21 @@ export const eventServerMutators = {
       }
     }
 
+    const eTitle = args.title ?? previousEvent?.title ?? 'Event';
     const scheduleChanged =
       previousEvent &&
-      (buildActivityChanges(previousEvent, args, [
-        'start_date',
-        'end_date',
-        'timezone',
-        'is_recurring',
-      ]).length > 0 ||
+      (attendanceModeChanged ||
+        buildActivityChanges(previousEvent, args, EVENT_SCHEDULE_FIELDS).length > 0 ||
         (previousEvent.is_recurring &&
-          buildActivityChanges(previousEvent, args, [
-            'recurrence_rule',
-            'recurrence_pattern',
-            'recurrence_interval',
-            'recurrence_days',
-            'recurrence_end_date',
-          ]).length > 0));
-    const eTitle = await eventTitle(tx, args.id);
+          buildActivityChanges(previousEvent, args, EVENT_RECURRENCE_FIELDS).length > 0));
     if (scheduleChanged) {
+      const recipientUserIds = await readEventNotificationAudience(tx, args.id, ctx.userID);
       void afterCommit(`event-schedule-changed:${args.id}`, () =>
         fireNotification('notifyScheduleChanged', {
           senderId: ctx.userID,
           eventId: args.id,
           eventTitle: eTitle,
+          recipientUserIds,
         })
       );
     }
@@ -1139,14 +1240,32 @@ export const eventServerMutators = {
       await recomputeGroupCounters(tx, ev.group_id);
     }
 
-    fireNotification('notifyEventCancelled', {
-      senderId: ctx.userID,
-      eventId: args.id,
-      eventTitle: eTitle,
-      cancellationReason: args.cancel_reason,
-      reassignmentEventId: args.reassignment?.event_id,
-      reassignmentEventTitle,
-    });
+    if (ev && ev.status !== 'cancelled') {
+      void afterCommit(`event-cancelled:${args.id}`, () =>
+        fireNotification('notifyEventCancelled', {
+          senderId: ctx.userID,
+          eventId: args.id,
+          eventTitle: eTitle,
+          cancellationReason: args.cancel_reason,
+          reassignmentEventId: args.reassignment?.event_id,
+          reassignmentEventTitle,
+        })
+      );
+    }
+  }),
+
+  finalizeDelegates: defineMutator(z.object({ eventId: z.string() }), async ({ tx, ctx, args }) => {
+    const event = await tx.run(zql.event.where('id', args.eventId).one());
+    await mutators.events.finalizeDelegates.fn({ tx, ctx, args });
+    if (event && event.delegate_distribution_status !== 'finalized') {
+      void afterCommit(`delegates-finalized:${event.id}`, () =>
+        fireNotification('notifyDelegatesFinalized', {
+          senderId: ctx.userID,
+          eventId: event.id,
+          eventTitle: event.title ?? 'Event',
+        })
+      );
+    }
   }),
 
   // Event role overrides
@@ -1157,7 +1276,7 @@ export const eventServerMutators = {
       fireNotification('notifyEventRoleCreated', {
         senderId: ctx.userID,
         eventId: args.event_id,
-        roleId: args.id,
+        eventTitle: await eventTitle(tx, args.event_id),
         roleTitle: args.name,
       });
     }
@@ -1172,8 +1291,8 @@ export const eventServerMutators = {
       fireNotification('notifyEventRoleDeleted', {
         senderId: ctx.userID,
         eventId: pos.event_id,
-        roleId: args.id,
-        roleTitle: pos.name,
+        eventTitle: await eventTitle(tx, pos.event_id),
+        roleTitle: pos.name ?? 'Role',
       });
     }
   }),
@@ -1182,20 +1301,22 @@ export const eventServerMutators = {
   bookMeeting: defineMutator(bookMeetingSchema, async ({ tx, ctx, args }) => {
     // Capacity check: count existing bookings for this instance
     const allParticipants = await tx.run(zql.event_participant.where('event_id', args.event_id));
-    const ev = await tx.run(zql.event.where('id', args.event_id).one());
+    const ev = await tx.run(
+      applyEventQueryAccess(zql.event.where('id', args.event_id), ctx.userID).one()
+    );
     if (!ev || !ev.is_bookable) return;
 
     const maxBookings = ev.max_bookings ?? 1;
     // Count non-organizer participants for this specific instance
-    const instanceBookings = allParticipants.filter(p => {
-      // Skip the organizer (creator)
-      if (p.user_id === ev.creator_id) return false;
-      if (args.instance_date === null || args.instance_date === undefined) {
-        return p.instance_date === null || p.instance_date === undefined || p.instance_date === 0;
-      }
-      return p.instance_date === args.instance_date;
-    });
-    if (instanceBookings.length >= maxBookings) return;
+    const instanceBookings = allParticipants.filter(
+      p => p.user_id !== ev.creator_id && sameMeetingInstance(p.instance_date, args.instance_date)
+    );
+    if (
+      ctx.userID === ev.creator_id ||
+      instanceBookings.length >= maxBookings ||
+      instanceBookings.some(p => p.user_id === ctx.userID)
+    )
+      return;
 
     await mutators.events.bookMeeting.fn({ tx, ctx, args });
 
@@ -1205,19 +1326,30 @@ export const eventServerMutators = {
       userId: ctx.userID,
     });
 
-    const [eTitle, uName] = await Promise.all([
-      eventTitle(tx, args.event_id),
-      userName(tx, ctx.userID),
-    ]);
-    fireNotification('notifyMeetingBooked', {
-      senderId: ctx.userID,
-      senderName: uName,
-      eventId: args.event_id,
-      eventTitle: eTitle,
-    });
+    const timestamp = args.instance_date || ev.start_date;
+    if (ev.creator_id && timestamp != null) {
+      fireNotification('notifyMeetingBooked', {
+        senderId: ctx.userID,
+        senderName: await userName(tx, ctx.userID),
+        recipientUserId: ev.creator_id,
+        eventId: args.event_id,
+        eventTitle: ev.title ?? undefined,
+        meetingTime: meetingTime(timestamp, ev.timezone),
+      });
+    }
   }),
 
   cancelMeetingBooking: defineMutator(cancelMeetingBookingSchema, async ({ tx, ctx, args }) => {
+    const ev = await tx.run(zql.event.where('id', args.event_id).one());
+    if (!ev || ev.creator_id === ctx.userID) return;
+    const bookings = await tx.run(
+      zql.event_participant.where('event_id', args.event_id).where('user_id', ctx.userID)
+    );
+    const booking = bookings.find(row =>
+      sameMeetingInstance(row.instance_date, args.instance_date)
+    );
+    if (!booking) return;
+
     await mutators.events.cancelMeetingBooking.fn({ tx, ctx, args });
 
     await recomputeEventCounters(tx, args.event_id);
@@ -1226,15 +1358,16 @@ export const eventServerMutators = {
       userId: ctx.userID,
     });
 
-    const [eTitle, uName] = await Promise.all([
-      eventTitle(tx, args.event_id),
-      userName(tx, ctx.userID),
-    ]);
-    fireNotification('notifyMeetingCancelled', {
-      senderId: ctx.userID,
-      senderName: uName,
-      eventId: args.event_id,
-      eventTitle: eTitle,
-    });
+    const timestamp = booking.instance_date || ev.start_date;
+    if (ev.creator_id && timestamp != null) {
+      fireNotification('notifyMeetingCancelled', {
+        senderId: ctx.userID,
+        senderName: await userName(tx, ctx.userID),
+        recipientUserId: ev.creator_id,
+        eventId: args.event_id,
+        eventTitle: ev.title ?? undefined,
+        meetingTime: meetingTime(timestamp, ev.timezone),
+      });
+    }
   }),
 };

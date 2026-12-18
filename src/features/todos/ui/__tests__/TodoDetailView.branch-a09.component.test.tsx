@@ -7,7 +7,7 @@ import { TodoDetailView } from '../TodoDetailView';
 
 vi.mock('@tanstack/react-router', () => ({
   Link: ({ children, params, to }: any) => (
-    <a href={`${to}:${params.id}`} data-testid="detail-link">
+    <a href={params ? `${to}:${params.id}` : to} data-testid="detail-link">
       {children}
     </a>
   ),
@@ -15,6 +15,7 @@ vi.mock('@tanstack/react-router', () => ({
 
 vi.mock('@/features/shared/hooks/use-translation', () => ({
   translate: (key: string) => key,
+  useTranslation: () => ({ t: (key: string) => key }),
 }));
 
 vi.mock('../../utils/todoFormatters', () => ({
@@ -75,6 +76,25 @@ describe('TodoDetailView branch coverage', () => {
     render(<TodoDetailView todo={fullTodo()} />);
 
     expect(screen.getByText('features.todos.dueDate.title')).toBeTruthy();
+  });
+
+  it('links readable targets and leaves inaccessible targets out of the detail view', () => {
+    render(
+      <TodoDetailView
+        todo={{
+          ...fullTodo(),
+          event: { id: 'event-1', title: 'Linked event' },
+          amendment_id: 'private-amendment',
+          amendment: null,
+        }}
+      />
+    );
+
+    expect(screen.getByRole('link', { name: /Linked event/ }).getAttribute('href')).toBe(
+      '/event/event-1'
+    );
+    expect(screen.queryByRole('link', { name: /amendment/ })).toBeNull();
+    expect(document.body.innerHTML).not.toContain('private-amendment');
   });
 
   it('renders all populated, overdue sections and relation fallbacks', () => {

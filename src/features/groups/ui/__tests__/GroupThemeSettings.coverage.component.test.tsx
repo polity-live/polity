@@ -45,6 +45,17 @@ vi.mock('@/zero/mutate-with-server-check', () => ({
 vi.mock('@/features/shared/hooks/use-translation', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
+vi.mock('@/features/shared/ui/form/DescriptionEditor', () => ({
+  DescriptionEditor: ({
+    id,
+    value,
+    onChange,
+  }: {
+    id: string;
+    value: string;
+    onChange: (value: string) => void;
+  }) => <textarea id={id} value={value} onChange={event => onChange(event.target.value)} />,
+}));
 vi.mock('@/features/shared/ui/ui/button', () => ({
   Button: ({ children, disabled: _disabled, ...props }: any) => (
     <button {...props}>{children}</button>

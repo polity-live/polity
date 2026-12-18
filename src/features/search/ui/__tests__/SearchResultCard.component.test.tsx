@@ -130,6 +130,26 @@ describe('SearchResultCard', () => {
     expect(authorLookup.byId).not.toHaveBeenCalled();
   });
 
+  it('passes readable Todo targets to the card without turning indexed IDs into links', () => {
+    render(
+      <SearchResultCard
+        document={makeSearchDocument({
+          entity_type: 'todo',
+          entity_id: 'todo-1',
+          card_payload: { type: 'todo', metadata: { amendment_id: 'private-amendment' } },
+          todo: { event: { id: 'event-1', title: 'Linked event' }, amendment: null },
+        })}
+      />
+    );
+
+    const { card, props } = readDynamicCardProps();
+    expect(card.getAttribute('data-card-type')).toBe('todo');
+    expect(props).toMatchObject({
+      href: '/todos/todo-1',
+      todo: { links: { event: { id: 'event-1', title: 'Linked event' }, amendment: null } },
+    });
+    expect(card.textContent).not.toContain('private-amendment');
+  });
   it('projects tutorial search cards immediately while preserving equal normal user data', () => {
     const { rerender } = render(
       <SearchResultCard

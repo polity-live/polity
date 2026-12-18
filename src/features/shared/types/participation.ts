@@ -6,7 +6,7 @@ export interface ParticipationActionRightLike {
 export interface ParticipationRoleLike {
   id: string;
   name?: string | null;
-  description?: string | null;
+  description?: import('@/zero/shared/helpers').MutableJSONValue;
   assignee_kind?: string | null;
   assignment_mode?: string | null;
   sort_order?: number | null;

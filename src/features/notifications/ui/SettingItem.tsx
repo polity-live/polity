@@ -44,6 +44,7 @@ export function SettingItem({
       </div>
       <FormControlSwitch
         id={controlId}
+        aria-label={label}
         aria-describedby={descriptionId}
         data-action-id={actionId}
         checked={checked}

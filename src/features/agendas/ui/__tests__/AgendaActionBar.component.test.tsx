@@ -245,6 +245,59 @@ describe('AgendaActionBar', () => {
     expect(onStartItem).toHaveBeenCalledTimes(1);
   });
 
+  it.each(['confirmed', 'rejected'])('shows one navigation spinner until start is %s', outcome => {
+    const toolbar = (
+      currentAgendaItem: typeof baseProps.currentAgendaItem | null,
+      navigationLoading = false
+    ) => (
+      <AgendaActionBar
+        {...baseProps}
+        {...lifecycleProps}
+        canManageAgenda
+        canMoveToNextItem={false}
+        hasPreviousItem={Boolean(currentAgendaItem)}
+        currentAgendaItem={currentAgendaItem}
+        currentItemLabel={currentAgendaItem ? 'TOP-6' : null}
+        navigationLoading={navigationLoading}
+      />
+    );
+    const navigationButton = (action: string) =>
+      screen.getByRole('button', { name: `features.events.navigation.${action}` });
+    const { container, rerender } = render(toolbar(null));
+    expect(container.querySelectorAll('.animate-spin')).toHaveLength(0);
+
+    rerender(toolbar(null, true));
+    expect(container.querySelectorAll('.animate-spin')).toHaveLength(1);
+    expect(screen.getByRole('status').textContent).toBe('common.loading.navigation');
+    expect(navigationButton('start')).toHaveProperty('disabled', true);
+    expect(navigationButton('previous')).toHaveProperty('disabled', true);
+    expect(navigationButton('next')).toHaveProperty('disabled', true);
+
+    if (outcome === 'confirmed') {
+      rerender(toolbar(baseProps.currentAgendaItem, true));
+      const spinners = container.querySelectorAll('.animate-spin');
+      expect(spinners).toHaveLength(1);
+      expect(spinners[0].previousElementSibling?.textContent).toBe('TOP-6');
+      expect(screen.queryByRole('button', { name: 'features.events.navigation.start' })).toBeNull();
+      expect(navigationButton('previous')).toHaveProperty('disabled', true);
+      expect(navigationButton('complete')).toHaveProperty('disabled', true);
+      expect(navigationButton('next')).toHaveProperty('disabled', true);
+
+      rerender(toolbar(baseProps.currentAgendaItem));
+      expect(navigationButton('previous')).toHaveProperty('disabled', false);
+      expect(navigationButton('complete')).toHaveProperty('disabled', false);
+      expect(navigationButton('next')).toHaveProperty('disabled', true);
+    } else {
+      rerender(toolbar(null));
+      expect(navigationButton('start')).toHaveProperty('disabled', false);
+      expect(navigationButton('previous')).toHaveProperty('disabled', true);
+      expect(navigationButton('next')).toHaveProperty('disabled', true);
+    }
+
+    expect(container.querySelectorAll('.animate-spin')).toHaveLength(0);
+    expect(screen.getByRole('status').textContent).toBe('');
+  });
+
   it('renders the Enter Tally button when enabled by the container', () => {
     const onOfflineTallyClick = vi.fn();
     render(

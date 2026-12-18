@@ -1,5 +1,7 @@
 'use client';
 
+import { RichTextPreview } from '@/features/shared/ui/rich-text/RichTextPreview';
+import { richTextToPlainText } from '@/features/shared/logic/richText';
 import { useCollectionPresentation } from '@/features/shared/ui/collections/CollectionScope';
 import { EntityListRow } from '@/features/shared/ui/collections/EntityListRow';
 import { CollectionActionsMenu } from '@/features/shared/ui/collections/CollectionCard';
@@ -17,7 +19,6 @@ import { LinkSurface } from '@/features/shared/ui/navigation/LinkSurface.tsx';
 import { ArrowRight } from 'lucide-react';
 import { useTranslation } from '@/features/shared/hooks/use-translation.ts';
 import { cn } from '@/features/shared/utils/utils.ts';
-import { Avatar, AvatarFallback, AvatarImage } from '@/features/shared/ui/ui/avatar';
 import {
   AgendaStatusBadge,
   AgendaTypeBadge,
@@ -25,6 +26,8 @@ import {
   AgendaElectionModeBadge,
 } from './AgendaBadges';
 import type { ElectionMode } from '@/features/elections/logic/electionMode';
+import type { AgendaCardPerson } from '../logic/agendaUiHelpers';
+import { AgendaPersonAttribution } from './AgendaPersonAttribution';
 
 export type AgendaItemType = 'election' | 'vote' | 'speech' | 'discussion' | 'accreditation';
 export type AgendaItemStatus = 'completed' | 'in-progress' | 'pending' | 'planned';
@@ -32,12 +35,11 @@ export type AgendaItemStatus = 'completed' | 'in-progress' | 'pending' | 'planne
 interface AgendaCardProps {
   id: string;
   title: string;
-  description?: string;
+  description?: unknown;
   subtitle?: string;
   type: AgendaItemType;
   status: AgendaItemStatus;
-  creatorName?: string;
-  creatorAvatar?: string;
+  person?: AgendaCardPerson;
   detailsLink: string;
   detailsLabel?: string;
   footer?: ReactNode;
@@ -67,8 +69,7 @@ export function AgendaCard({
   subtitle,
   type,
   status,
-  creatorName,
-  creatorAvatar,
+  person,
   detailsLink,
   footer,
   className,
@@ -90,7 +91,7 @@ export function AgendaCard({
         type={type === 'vote' || type === 'election' ? type : 'agenda'}
         typeLabel={t(`features.events.agenda.type${type[0].toUpperCase()}${type.slice(1)}`, type)}
         title={title}
-        summary={description ?? subtitle}
+        summary={richTextToPlainText(description) || subtitle}
         href={detailsLink}
         metadata={
           <>
@@ -182,38 +183,25 @@ export function AgendaCard({
         </div>
       </CardHeader>
 
-      {description && (
+      {richTextToPlainText(description) && (
         <CardContent className="px-4 pt-0 sm:px-5">
-          <p className="text-muted-foreground line-clamp-3 text-sm leading-relaxed">
-            {description}
-          </p>
+          <RichTextPreview
+            className="text-muted-foreground line-clamp-3 leading-relaxed"
+            content={description}
+          />
         </CardContent>
       )}
 
-      {(creatorName || footer || footerRight) && (
+      {(person || footer || footerRight) && (
         <CardFooter className="border-border/60 bg-muted/15 px-4 py-3 sm:px-5">
           {footer || (
             <div
               className={cn(
                 'flex w-full items-center gap-3',
-                creatorName ? 'justify-between' : 'justify-end'
+                person ? 'justify-between' : 'justify-end'
               )}
             >
-              {creatorName ? (
-                <div className="text-muted-foreground flex min-w-0 items-center gap-2 text-sm">
-                  <Avatar className="h-6 w-6">
-                    <AvatarImage src={creatorAvatar} />
-                    <AvatarFallback className="text-xs">
-                      {creatorName.charAt(0).toUpperCase()}
-                    </AvatarFallback>
-                  </Avatar>
-                  <span className="truncate">
-                    {t('features.events.agenda.by', {
-                      name: creatorName,
-                    })}
-                  </span>
-                </div>
-              ) : null}
+              {person ? <AgendaPersonAttribution person={person} /> : null}
               {footerRight ? <div className="flex items-center">{footerRight}</div> : null}
             </div>
           )}

@@ -16,6 +16,7 @@ const voteActions = {
   deleteVoteChoice: vi.fn(),
 };
 const waitForClientApply = vi.fn(async (value: unknown) => await value);
+const serverConfirmed = vi.fn(async () => undefined);
 
 vi.mock('@/features/shared/hooks/use-translation', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
@@ -37,6 +38,7 @@ vi.mock('@/zero/shared', () => ({
 }));
 vi.mock('@/zero/mutate-with-server-check', () => ({
   waitForClientApply: (value: unknown) => waitForClientApply(value),
+  serverConfirmed: () => serverConfirmed(),
 }));
 
 beforeEach(() => {
@@ -46,9 +48,56 @@ beforeEach(() => {
   voteActions.updateVote.mockResolvedValue(undefined);
   voteActions.createVoteChoice.mockResolvedValue(undefined);
   voteActions.deleteVoteChoice.mockResolvedValue(undefined);
+  serverConfirmed.mockResolvedValue(undefined);
 });
 
 describe('useEditElectionVoteDialogController', () => {
+  it('preselects the saved moderator, preserves the draft on rejection, and then clears it', async () => {
+    const onOpenChange = vi.fn();
+    const { result, rerender } = renderHook(
+      ({ open, leadUserId, title }) =>
+        useEditElectionVoteDialogController({
+          open,
+          onOpenChange,
+          agendaItemId: 'agenda-1',
+          agendaItemType: 'discussion',
+          agendaItemLeadUserId: leadUserId,
+          agendaItemTitle: title,
+        }),
+      { initialProps: { open: true, leadUserId: 'moderator-1', title: 'Discussion' } }
+    );
+
+    expect(result.current.leadUserId).toBe('moderator-1');
+    act(() => {
+      result.current.setLeadUserId('moderator-2');
+      result.current.setTitle('New discussion title');
+    });
+    serverConfirmed.mockRejectedValueOnce(new Error('Unavailable profile'));
+    await act(() => result.current.handleSave());
+
+    expect(agendaActions.updateAgendaItem).toHaveBeenLastCalledWith(
+      expect.objectContaining({ lead_user_id: 'moderator-2' })
+    );
+    expect(onOpenChange).not.toHaveBeenCalled();
+    rerender({ open: true, leadUserId: 'moderator-2', title: 'New discussion title' });
+    rerender({ open: true, leadUserId: 'moderator-1', title: 'Discussion' });
+    expect(result.current.leadUserId).toBe('moderator-2');
+    expect(result.current.title).toBe('New discussion title');
+
+    await act(() => result.current.handleSave());
+    expect(onOpenChange).toHaveBeenLastCalledWith(false);
+    rerender({ open: false, leadUserId: 'moderator-2', title: 'New discussion title' });
+    rerender({ open: true, leadUserId: 'moderator-2', title: 'New discussion title' });
+    expect(result.current.leadUserId).toBe('moderator-2');
+
+    act(() => result.current.setLeadUserId(null));
+    await act(() => result.current.handleSave());
+    expect(agendaActions.updateAgendaItem).toHaveBeenLastCalledWith(
+      expect.objectContaining({ lead_user_id: null })
+    );
+    expect(serverConfirmed).toHaveBeenCalledTimes(3);
+  });
+
   it('provides defaults while closed and ignores an empty choice label', () => {
     const onOpenChange = vi.fn();
     const { result } = renderHook(() =>

@@ -13,12 +13,20 @@ interface RichTextPreviewProps {
   content?: unknown;
   emptyText?: string;
   className?: string;
+  includeNonTextBlocks?: boolean;
 }
 
-export function RichTextPreview({ content, emptyText, className }: RichTextPreviewProps) {
-  const hasContent = hasRichTextContent(content);
+export function RichTextPreview({
+  content,
+  emptyText,
+  className,
+  includeNonTextBlocks,
+}: RichTextPreviewProps) {
   const plainText = richTextToPlainText(content);
   const value = useMemo(() => toRichTextValue(content), [content]);
+  const hasContent =
+    hasRichTextContent(content) ||
+    (includeNonTextBlocks && value.some(block => block.type !== 'p'));
 
   if (!hasContent) {
     if (!emptyText) {

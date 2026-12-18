@@ -1,8 +1,10 @@
 import { defineMutator } from '@rocicorp/zero';
+import { afterCommit } from '@/server/after-commit';
 import { mutators } from '../mutators';
 import { zql } from '../schema';
 import { fireNotification } from '../server-notify';
 import { groupName, userName } from '../server-helpers';
+import { notifyNewTodoLinks } from './linked-notifications.server';
 import {
   createTodoSchema,
   createTodoFullMutatorSchema,
@@ -12,16 +14,60 @@ import {
   archiveTodoSchema,
   unarchiveTodoSchema,
   createTodoAssignmentSchema,
+  deleteTodoAssignmentSchema,
 } from './schema';
+
+const SHARED_TODO_FIELDS = ['title', 'status', 'priority', 'due_date'] as const;
+
+type TodoMutationTx = Parameters<typeof mutators.todos.update.fn>[0]['tx'];
+
+async function notifyTodoChange(
+  tx: TodoMutationTx,
+  senderId: string,
+  todo: { id: string; group_id?: string | null; creator_id: string },
+  todoTitle: string,
+  completed: boolean
+) {
+  const { id: todoId, group_id: groupId, creator_id: creatorId } = todo;
+  const assignments = await tx.run(zql.todo_assignment.where('todo_id', todoId));
+  const recipients = new Set(assignments.map(assignment => assignment.user_id));
+  recipients.delete(senderId);
+  if (completed) recipients.delete(creatorId);
+
+  const name = groupId && recipients.size ? await groupName(tx, groupId) : undefined;
+  for (const recipientUserId of recipients) {
+    if (!recipientUserId) continue;
+    const notification = { senderId, recipientUserId, todoId, todoTitle };
+    if (groupId && name !== undefined) {
+      fireNotification('notifyTodoUpdated', { ...notification, groupId, groupName: name });
+    } else {
+      fireNotification('notifyStandaloneTodoUpdated', notification);
+    }
+  }
+
+  if (completed && creatorId !== senderId) {
+    const senderName = await userName(tx, senderId);
+    void afterCommit(`todo-completed:${todoId}`, () =>
+      fireNotification('notifyTodoCompleted', {
+        senderId,
+        senderName,
+        recipientUserId: creatorId,
+        todoId,
+        todoTitle,
+      })
+    );
+  }
+}
 
 /** Server-only mutators — override the shared mutators with additional server-side logic (e.g. notifications). */
 export const todoServerMutators = {
   create: defineMutator(createTodoSchema, async ({ tx, ctx, args }) => {
     await mutators.todos.create.fn({ tx, ctx, args });
+    await notifyNewTodoLinks(tx, ctx.userID, args);
   }),
 
   createFull: defineMutator(createTodoFullMutatorSchema, async ({ tx, ctx, args }) => {
-    await todoServerMutators.create.fn({ tx, ctx, args: args.todo });
+    await mutators.todos.create.fn({ tx, ctx, args: args.todo });
 
     if (args.assignment) {
       await todoServerMutators.assign.fn({ tx, ctx, args: args.assignment });
@@ -33,6 +79,13 @@ export const todoServerMutators = {
         created_at: Date.now(),
       });
     }
+
+    await notifyNewTodoLinks(
+      tx,
+      ctx.userID,
+      args.todo,
+      args.assignment?.todo_id === args.todo.id ? args.assignment.user_id : undefined
+    );
   }),
 
   update: defineMutator(updateTodoSchema, async ({ tx, ctx, args }) => {
@@ -45,37 +98,24 @@ export const todoServerMutators = {
     }
 
     const todoTitle = args.title ?? oldTodo.title ?? 'Task';
-    const assignments = await tx.run(zql.todo_assignment.where('todo_id', args.id));
-    const otherAssigneeIds = assignments
-      .map(assignment => assignment.user_id)
-      .filter(assigneeId => assigneeId && assigneeId !== ctx.userID);
+    await notifyNewTodoLinks(tx, ctx.userID, {
+      id: args.id,
+      title: todoTitle,
+      event_id: args.event_id !== oldTodo.event_id ? args.event_id : undefined,
+      amendment_id: args.amendment_id !== oldTodo.amendment_id ? args.amendment_id : undefined,
+    });
+    const changed = SHARED_TODO_FIELDS.some(
+      field => args[field] !== undefined && args[field] !== oldTodo[field]
+    );
+    if (!changed) return;
 
-    if (oldTodo.group_id && otherAssigneeIds.length > 0) {
-      const gName = await groupName(tx, oldTodo.group_id);
-      for (const assigneeId of otherAssigneeIds) {
-        fireNotification('notifyTodoUpdated', {
-          senderId: ctx.userID,
-          recipientUserId: assigneeId,
-          groupId: oldTodo.group_id,
-          groupName: gName,
-          todoTitle,
-        });
-      }
-    }
-
-    if (
-      args.status === 'completed' &&
-      oldTodo.status !== 'completed' &&
-      oldTodo.creator_id !== ctx.userID
-    ) {
-      const senderName = await userName(tx, ctx.userID);
-      fireNotification('notifyTodoCompleted', {
-        senderId: ctx.userID,
-        senderName,
-        recipientUserId: oldTodo.creator_id,
-        todoTitle,
-      });
-    }
+    await notifyTodoChange(
+      tx,
+      ctx.userID,
+      oldTodo,
+      todoTitle,
+      args.status === 'completed' && oldTodo.status !== 'completed'
+    );
   }),
 
   delete: defineMutator(deleteTodoSchema, async ({ tx, ctx, args }) => {
@@ -144,35 +184,62 @@ export const todoServerMutators = {
 
     if (args.user_id === ctx.userID) {
       if (todo.creator_id && todo.creator_id !== ctx.userID) {
-        await fireNotification('notifyTodoClaimed', {
-          senderId: ctx.userID,
-          senderName: await userName(tx, ctx.userID),
-          recipientUserId: todo.creator_id,
-          todoId: todo.id,
-          todoTitle,
-        });
+        const senderName = await userName(tx, ctx.userID);
+        void afterCommit(`todo-claimed:${args.id}`, () =>
+          fireNotification('notifyTodoClaimed', {
+            senderId: ctx.userID,
+            senderName,
+            recipientUserId: todo.creator_id,
+            todoId: todo.id,
+            todoTitle,
+          })
+        );
       }
       return;
     }
 
     if (todo.group_id) {
-      const gName = await groupName(tx, todo.group_id);
-      fireNotification('notifyTodoAssigned', {
-        senderId: ctx.userID,
-        recipientUserId: args.user_id,
-        groupId: todo.group_id,
-        groupName: gName,
-        todoTitle,
-      });
+      const groupId = todo.group_id;
+      const gName = await groupName(tx, groupId);
+      void afterCommit(`todo-assigned:${args.id}`, () =>
+        fireNotification('notifyTodoAssigned', {
+          senderId: ctx.userID,
+          recipientUserId: args.user_id,
+          groupId,
+          groupName: gName,
+          todoId: todo.id,
+          todoTitle,
+        })
+      );
       return;
     }
 
-    fireNotification('notifyStandaloneTodoAssigned', {
-      senderId: ctx.userID,
-      recipientUserId: args.user_id,
-      todoId: todo.id,
-      todoTitle,
-    });
+    void afterCommit(`todo-assigned:${args.id}`, () =>
+      fireNotification('notifyStandaloneTodoAssigned', {
+        senderId: ctx.userID,
+        recipientUserId: args.user_id,
+        todoId: todo.id,
+        todoTitle,
+        entityType: todo.event_id ? 'event' : todo.amendment_id ? 'amendment' : undefined,
+        entityId: todo.event_id ?? todo.amendment_id ?? undefined,
+      })
+    );
+  }),
+
+  unassign: defineMutator(deleteTodoAssignmentSchema, async ({ tx, ctx, args }) => {
+    const assignment = await tx.run(zql.todo_assignment.where('id', args.id).one());
+    await mutators.todos.unassign.fn({ tx, ctx, args });
+    if (!assignment || assignment.user_id === ctx.userID) return;
+
+    const todo = await tx.run(zql.todo.where('id', assignment.todo_id).one());
+    if (!todo) return;
+    void afterCommit(`todo-unassigned:${args.id}`, () =>
+      fireNotification('notifyTodoUnassigned', {
+        senderId: ctx.userID,
+        recipientUserId: assignment.user_id,
+        todoTitle: todo.title ?? 'Task',
+      })
+    );
   }),
 
   toggleComplete: defineMutator(toggleCompleteTodoSchema, async ({ tx, ctx, args }) => {
@@ -184,34 +251,12 @@ export const todoServerMutators = {
       return;
     }
 
-    const assignments = await tx.run(zql.todo_assignment.where('todo_id', args.id));
-    const assigneeIds = assignments
-      .map(assignment => assignment.user_id)
-      .filter(assigneeId => assigneeId && assigneeId !== ctx.userID);
-    const isCompleting = existingTodo.status !== 'completed';
-    const todoTitle = existingTodo.title ?? 'Task';
-
-    if (existingTodo.group_id && assigneeIds.length > 0) {
-      const gName = await groupName(tx, existingTodo.group_id);
-      for (const assigneeId of assigneeIds) {
-        fireNotification('notifyTodoUpdated', {
-          senderId: ctx.userID,
-          recipientUserId: assigneeId,
-          groupId: existingTodo.group_id,
-          groupName: gName,
-          todoTitle,
-        });
-      }
-    }
-
-    if (isCompleting && existingTodo.creator_id !== ctx.userID) {
-      const senderName = await userName(tx, ctx.userID);
-      fireNotification('notifyTodoCompleted', {
-        senderId: ctx.userID,
-        senderName,
-        recipientUserId: existingTodo.creator_id,
-        todoTitle,
-      });
-    }
+    await notifyTodoChange(
+      tx,
+      ctx.userID,
+      existingTodo,
+      existingTodo.title ?? 'Task',
+      existingTodo.status !== 'completed'
+    );
   }),
 };

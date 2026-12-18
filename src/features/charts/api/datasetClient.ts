@@ -237,6 +237,7 @@ export async function uploadDataset(
     groupId: string;
     title?: string;
     description?: string;
+    descriptionContent?: string;
   },
   accessToken?: string | null
 ) {
@@ -245,6 +246,7 @@ export async function uploadDataset(
   formData.set('groupId', request.groupId);
   if (request.title) formData.set('title', request.title);
   if (request.description) formData.set('description', request.description);
+  if (request.descriptionContent) formData.set('descriptionContent', request.descriptionContent);
 
   const headers = new Headers();
   if (accessToken) headers.set('Authorization', `Bearer ${accessToken}`);

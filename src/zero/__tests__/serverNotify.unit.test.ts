@@ -1,10 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { withAfterCommit } from '@/server/after-commit';
 
 const notificationHelperMock = vi.fn();
 
 vi.mock('@/features/notifications/utils/notification-helpers.ts', () => ({
-  missingNotificationHelper: undefined,
-  testNotificationHelper: (...args: unknown[]) => notificationHelperMock(...args),
+  notifyConversationRequest: undefined,
+  notifyConversationAccepted: (...args: unknown[]) => notificationHelperMock(...args),
 }));
 
 import {
@@ -13,25 +14,49 @@ import {
   withDeferredNotifications,
 } from '../server-notify';
 
+const params = {
+  senderId: 'sender',
+  senderName: 'Sender',
+  recipientUserId: 'user',
+  conversationId: 'conversation',
+};
+
 describe('fireNotification', () => {
   it('drops deferred notifications on rollback and publishes after successful completion', async () => {
     notificationHelperMock.mockResolvedValue(undefined);
     await expect(
       withDeferredNotifications(async () => {
-        await fireNotification('testNotificationHelper', { recipientUserId: 'user' });
+        await fireNotification('notifyConversationAccepted', params);
         expect(notificationHelperMock).not.toHaveBeenCalled();
         throw new Error('rollback');
       })
     ).rejects.toThrow('rollback');
     expect(notificationHelperMock).not.toHaveBeenCalled();
     await withDeferredNotifications(async () => {
-      await fireNotification('testNotificationHelper', { recipientUserId: 'user' });
+      await fireNotification('notifyConversationAccepted', params);
       expect(notificationHelperMock).not.toHaveBeenCalled();
     });
     expect(notificationHelperMock).toHaveBeenCalledTimes(1);
   });
   beforeEach(() => {
     notificationHelperMock.mockReset();
+  });
+
+  it('only dispatches once after the transaction commits', async () => {
+    await expect(
+      withAfterCommit(async () => {
+        await fireNotification('notifyConversationAccepted', params);
+        throw new Error('transaction rejected');
+      })
+    ).rejects.toThrow('transaction rejected');
+    expect(notificationHelperMock).not.toHaveBeenCalled();
+
+    await withAfterCommit(async () => {
+      await fireNotification('notifyConversationAccepted', params);
+      await fireNotification('notifyConversationAccepted', params);
+      expect(notificationHelperMock).not.toHaveBeenCalled();
+    });
+    expect(notificationHelperMock).toHaveBeenCalledExactlyOnceWith(params);
   });
 
   it('returns a promise that settles after the helper completes', async () => {
@@ -43,13 +68,12 @@ describe('fireNotification', () => {
     );
 
     let dispatchCompleted = false;
-    const dispatch = fireNotification('testNotificationHelper', { recipientUserId: 'user-2' }).then(
-      () => {
-        dispatchCompleted = true;
-      }
-    );
+    const dispatch = fireNotification('notifyConversationAccepted', params).then(() => {
+      dispatchCompleted = true;
+    });
 
-    expect(notificationHelperMock).toHaveBeenCalledWith({ recipientUserId: 'user-2' });
+    await Promise.resolve();
+    expect(notificationHelperMock).toHaveBeenCalledWith(params);
     expect(dispatchCompleted).toBe(false);
 
     resolveHelper?.();
@@ -63,12 +87,10 @@ describe('fireNotification', () => {
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     notificationHelperMock.mockRejectedValueOnce(error);
 
-    await expect(
-      fireNotification('testNotificationHelper', { recipientUserId: 'user-2' })
-    ).resolves.toBeUndefined();
+    await expect(fireNotification('notifyConversationAccepted', params)).resolves.toBeUndefined();
     expect(consoleError).toHaveBeenCalledWith(
       '[ServerNotify]',
-      'testNotificationHelper failed:',
+      'notifyConversationAccepted failed:',
       error
     );
 
@@ -78,12 +100,10 @@ describe('fireNotification', () => {
   it('logs an unknown helper without dispatching notification work', async () => {
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
-    await expect(
-      fireNotification('missingNotificationHelper', { recipientUserId: 'user-2' })
-    ).resolves.toBeUndefined();
+    await expect(fireNotification('notifyConversationRequest', params)).resolves.toBeUndefined();
     expect(consoleError).toHaveBeenCalledWith(
       '[ServerNotify]',
-      'Unknown helper: missingNotificationHelper'
+      'Unknown helper: notifyConversationRequest'
     );
     expect(notificationHelperMock).not.toHaveBeenCalled();
 
@@ -100,7 +120,7 @@ describe('fireNotification', () => {
 
     let requestCompleted = false;
     const request = withNotificationDeliveryQueue(async () => {
-      void fireNotification('testNotificationHelper', { recipientUserId: 'user-2' });
+      void fireNotification('notifyConversationAccepted', params);
       return 'mutation-result';
     }).then(result => {
       requestCompleted = true;

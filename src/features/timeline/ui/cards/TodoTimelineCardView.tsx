@@ -18,6 +18,7 @@ import { Progress } from '@/features/shared/ui/ui/progress';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/features/shared/ui/ui/tooltip';
 import { cn } from '@/features/shared/utils/utils';
 import type { TodoStatus } from '@/features/todos/types/todo.types';
+import { TodoLinkedTargets } from '@/features/todos/ui/TodoLinkedTargets';
 import type {
   TodoTimelineCardLabels,
   TodoTimelineCardTodo,
@@ -84,7 +85,12 @@ export function TodoTimelineCardView({
       data-action-id="timeline.todo.open"
       data-action-kind="navigation"
       contentType="todo"
-      compactMetadata={statusLabels[currentStatus]}
+      compactMetadata={
+        <>
+          {statusLabels[currentStatus]}
+          <TodoLinkedTargets links={todo.links} />
+        </>
+      }
       className={className}
       href={detailHref}
       onClick={onCardClick}
@@ -153,6 +159,8 @@ export function TodoTimelineCardView({
               {todo.description}
             </p>
           ) : null}
+
+          <TodoLinkedTargets links={todo.links} />
 
           {progress !== undefined ? (
             <div>

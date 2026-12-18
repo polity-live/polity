@@ -137,6 +137,7 @@ export const commonServerMutators = {
         senderId: ctx.userID,
         groupId: args.group_id,
         groupName: gName,
+        linkTitle: args.label?.trim() || args.url || 'Link',
       });
     }
   }),
@@ -152,6 +153,7 @@ export const commonServerMutators = {
         senderId: ctx.userID,
         groupId: linkRow.group_id,
         groupName: gName,
+        linkTitle: linkRow.label?.trim() || linkRow.url || 'Link',
       });
     }
   }),

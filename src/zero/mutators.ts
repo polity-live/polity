@@ -5,6 +5,7 @@ import { defineMutators } from '@rocicorp/zero';
 import { userSharedMutators } from './users/shared-mutators';
 import { groupSharedMutators } from './groups/shared-mutators';
 import { eventSharedMutators } from './events/shared-mutators';
+import { eventProtocolSharedMutators } from './event-protocols/shared-mutators';
 import { amendmentSharedMutators } from './amendments/shared-mutators';
 import { documentSharedMutators } from './documents/shared-mutators';
 import { agendaSharedMutators } from './agendas/shared-mutators';
@@ -30,6 +31,7 @@ export const mutators = defineMutators({
   users: userSharedMutators,
   groups: groupSharedMutators,
   events: eventSharedMutators,
+  eventProtocols: eventProtocolSharedMutators,
   amendments: amendmentSharedMutators,
   documents: documentSharedMutators,
   agendas: agendaSharedMutators,

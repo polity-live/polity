@@ -1,3 +1,4 @@
+import { richTextDescriptionSchema } from '../shared/richTextDescription';
 import { z } from 'zod';
 import {
   ballotVisibilitySchema,
@@ -13,8 +14,9 @@ const baseElectionSchema = z.object({
   id: z.string(),
   agenda_item_id: z.string().nullable(),
   role_id: z.string().nullable(),
+  winner_candidate_id: z.uuid().nullable().optional(),
   title: z.string().nullable(),
-  description: z.string().nullable(),
+  description: richTextDescriptionSchema.nullable(),
   status: z.string().nullable(),
   majority_type: z.string().nullable(),
   closing_type: z.string().nullable(),
@@ -44,6 +46,7 @@ export const createElectionSchema = baseElectionSchema
     ballot_visibility: true,
     electorate_snapshotted_at: true,
     offline_electorate_size: true,
+    winner_candidate_id: true,
   })
   .extend({
     id: z.string(),
@@ -72,6 +75,7 @@ export const updateElectionSchema = baseElectionSchema
     seat_count: true,
     max_votes: true,
     role_id: true,
+    winner_candidate_id: true,
   })
   .partial()
   .extend({
@@ -89,7 +93,7 @@ const baseElectionCandidateSchema = z.object({
   election_id: z.string(),
   user_id: z.string(),
   name: z.string().nullable(),
-  description: z.string().nullable(),
+  description: richTextDescriptionSchema.nullable(),
   image_url: z.string().nullable(),
   status: z.string(),
   order_index: z.number().nullable(),

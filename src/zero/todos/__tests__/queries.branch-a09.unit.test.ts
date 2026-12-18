@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const h = vi.hoisted(() => ({
   apply: vi.fn((query: unknown) => query),
+  applyEvent: vi.fn((query: unknown) => query),
+  applyAmendment: vi.fn((query: unknown) => query),
   calls: [] as [string, ...unknown[]][],
 }));
 
@@ -41,6 +43,8 @@ vi.mock('@rocicorp/zero', () => ({
   defineQuery: (_schema: unknown, fn: (...args: any[]) => unknown) => ({ fn }),
 }));
 vi.mock('../../rbac/query-access', () => ({
+  applyEventQueryAccess: h.applyEvent,
+  applyAmendmentQueryAccess: h.applyAmendment,
   applyGroupDiscoveryQueryAccess: (query: unknown) => query,
   applyGroupManagerQueryAccess: (query: unknown) => query,
   applyTodoQueryAccess: h.apply,
@@ -89,6 +93,8 @@ function page(overrides: Record<string, unknown> = {}) {
 beforeEach(() => {
   h.calls.length = 0;
   h.apply.mockClear();
+  h.applyEvent.mockClear();
+  h.applyAmendment.mockClear();
 });
 
 describe('todo queries', () => {
@@ -97,6 +103,8 @@ describe('todo queries', () => {
     expect(h.calls).toContainEqual(['todo.orderBy', 'created_at', 'desc']);
     expect(h.calls).toContainEqual(['todo.limit', 25]);
     expect(h.calls.some(([name]) => name === 'todo.start')).toBe(false);
+    expect(h.applyEvent).toHaveBeenCalledWith(expect.anything(), 'user');
+    expect(h.applyAmendment).toHaveBeenCalledWith(expect.anything(), 'user');
   });
 
   it('builds a fully filtered archived backward page with a cursor', () => {

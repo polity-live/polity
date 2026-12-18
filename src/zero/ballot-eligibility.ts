@@ -41,7 +41,7 @@ async function loadBallotEvent(tx: BallotTx, agendaItemId: string | null | undef
   return event;
 }
 
-async function eligibleEventUsers(
+export async function eligibleEventUsers(
   tx: BallotTx,
   event: {
     id: string;

@@ -2,6 +2,7 @@ import { defineMutator } from '@rocicorp/zero';
 import { can } from '../rbac/can';
 import { requireAuthenticated, requireOwner } from '../rbac/authorize';
 import { PermissionError } from '../rbac/errors';
+import { applyAmendmentQueryAccess, applyEventQueryAccess } from '../rbac/query-access';
 import { zql } from '../schema';
 import {
   createTodoSchema,
@@ -96,6 +97,28 @@ async function loadTodo(tx: Parameters<typeof can>[0], todoId: string) {
   return todo;
 }
 
+async function authorizeTodoLinks(
+  tx: Parameters<typeof can>[0],
+  ctx: Parameters<typeof can>[1],
+  links: { event_id?: string | null; amendment_id?: string | null }
+) {
+  if (tx.location === 'client') return;
+
+  if (links.event_id) {
+    const event = await tx.run(
+      applyEventQueryAccess(zql.event.where('id', links.event_id), ctx.userID).one()
+    );
+    if (!event) throw new PermissionError('view', 'events');
+  }
+
+  if (links.amendment_id) {
+    const amendment = await tx.run(
+      applyAmendmentQueryAccess(zql.amendment.where('id', links.amendment_id), ctx.userID).one()
+    );
+    if (!amendment) throw new PermissionError('view', 'amendments');
+  }
+}
+
 async function authorizeTodoOwnerOrGroupManage(
   tx: Parameters<typeof can>[0],
   ctx: Parameters<typeof can>[1],
@@ -148,6 +171,8 @@ export const todoSharedMutators = {
       requireAuthenticated(tx, ctx, { action: 'create', resource: 'todos' });
     }
 
+    await authorizeTodoLinks(tx, ctx, args);
+
     const now = Date.now();
     await tx.mutate.todo.insert({
       ...args,
@@ -189,6 +214,10 @@ export const todoSharedMutators = {
 
     const { id, ...fields } = args;
     const existing = await loadTodo(tx, id);
+    await authorizeTodoLinks(tx, ctx, {
+      event_id: fields.event_id === existing.event_id ? undefined : fields.event_id,
+      amendment_id: fields.amendment_id === existing.amendment_id ? undefined : fields.amendment_id,
+    });
     const changes: TodoActivityChange[] = TRACKED_UPDATE_FIELDS.flatMap(field => {
       if (!Object.prototype.hasOwnProperty.call(fields, field)) return [];
       const from = normalizeActivityValue(existing[field]);

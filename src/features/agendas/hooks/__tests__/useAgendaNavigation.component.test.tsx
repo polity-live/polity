@@ -153,6 +153,37 @@ describe('useAgendaNavigation', () => {
     expect(mocks.toastSuccess).toHaveBeenCalled();
   });
 
+  it('keeps navigation busy after the active item appears until the event start is confirmed', async () => {
+    mocks.tutorialIsActive.mockReturnValue(false);
+    let confirmEventStart!: () => void;
+    const eventConfirmation = new Promise<void>(resolve => {
+      confirmEventStart = resolve;
+    });
+    mocks.serverConfirmed.mockResolvedValueOnce(undefined).mockReturnValueOnce(eventConfirmation);
+    const { result, rerender } = renderHook(() => useAgendaNavigation('event-1'));
+
+    let start!: Promise<void>;
+    await act(async () => {
+      start = result.current.startFirstPendingItem();
+    });
+    expect(mocks.serverConfirmed).toHaveBeenLastCalledWith(
+      expect.objectContaining({ kind: 'event' })
+    );
+    expect(result.current.currentAgendaItem).toBeNull();
+    expect(result.current.isLoading).toBe(true);
+
+    mocks.eventState.event = eventWith([agendaItem({ status: 'in-progress' })], 'agenda-1');
+    rerender();
+    expect(result.current.currentAgendaItem?.id).toBe('agenda-1');
+    expect(result.current.isLoading).toBe(true);
+
+    await act(async () => {
+      confirmEventStart();
+      await start;
+    });
+    expect(result.current.isLoading).toBe(false);
+  });
+
   it('returns an empty loading state when the event agenda has not hydrated', () => {
     mocks.eventState.event = null;
     mocks.eventState.isLoading = true;

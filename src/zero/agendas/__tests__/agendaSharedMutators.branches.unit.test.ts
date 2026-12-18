@@ -63,6 +63,67 @@ beforeEach(() => {
 });
 
 describe('agenda shared mutator branch contracts', () => {
+  it('assigns a visible account without event participation and rejects unavailable profiles', async () => {
+    const leadId = 'c0d00000-0000-4000-8000-000000000001';
+    const tx = createTx([{ id: leadId }]);
+    await agendaSharedMutators.createAgendaItem.fn({
+      tx: tx as never,
+      ctx,
+      args: { ...agendaArgs, lead_user_id: leadId },
+    });
+    expect(tx.run).toHaveBeenCalledTimes(1);
+    expect(tx.mutate.agenda_item.insert).toHaveBeenCalledWith(
+      expect.objectContaining({ creator_id: ctx.userID, lead_user_id: leadId })
+    );
+
+    const existing = { id: agendaArgs.id, event_id: agendaArgs.event_id, lead_user_id: null };
+    const hidden = createTx([existing, existing, undefined]);
+    await expect(
+      agendaSharedMutators.updateAgendaItem.fn({
+        tx: hidden as never,
+        ctx,
+        args: { id: existing.id, lead_user_id: leadId },
+      })
+    ).rejects.toThrow('The selected agenda lead is unavailable');
+    expect(hidden.mutate.agenda_item.update).not.toHaveBeenCalled();
+
+    canMock.mockRejectedValueOnce(new PermissionError('update', 'agendaItems'));
+    const denied = createTx([existing]);
+    await expect(
+      agendaSharedMutators.updateAgendaItem.fn({
+        tx: denied as never,
+        ctx,
+        args: { id: existing.id, lead_user_id: leadId },
+      })
+    ).rejects.toBeInstanceOf(PermissionError);
+    expect(denied.run).toHaveBeenCalledTimes(1);
+    expect(denied.mutate.agenda_item.update).not.toHaveBeenCalled();
+  });
+
+  it('retains the assignment on an unrelated edit and clears it on explicit null', async () => {
+    const id = agendaArgs.id;
+    const existing = { id, event_id: agendaArgs.event_id, lead_user_id: 'lead-1' };
+    const retained = createTx([existing, existing]);
+    await agendaSharedMutators.updateAgendaItem.fn({
+      tx: retained as never,
+      ctx,
+      args: { id, title: 'Updated title' },
+    });
+    expect(retained.mutate.agenda_item.update.mock.calls[0]?.[0]).not.toHaveProperty(
+      'lead_user_id'
+    );
+
+    const cleared = createTx([existing, existing]);
+    await agendaSharedMutators.updateAgendaItem.fn({
+      tx: cleared as never,
+      ctx,
+      args: { id, lead_user_id: null },
+    });
+    expect(cleared.mutate.agenda_item.update).toHaveBeenCalledWith(
+      expect.objectContaining({ id, lead_user_id: null })
+    );
+  });
+
   it('records agenda create, update, reorder, and delete activity', async () => {
     const created = createTx([], 'client');
     await agendaSharedMutators.createAgendaItem.fn({

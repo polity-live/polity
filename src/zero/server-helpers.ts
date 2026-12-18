@@ -5,6 +5,7 @@
 import { type Transaction } from '@rocicorp/zero';
 import { zql, type Schema } from './schema';
 import { requireAuthenticated } from './rbac/authorize';
+import { calculateAgendaEndTime } from './agendas/agenda-times';
 import {
   computeDistinctEventParticipantCount,
   computeDistinctGroupMemberCount,
@@ -380,8 +381,6 @@ export async function recomputeGroupCounters(
   });
 }
 
-const DEFAULT_AGENDA_DURATION_MS = 30 * 60_000;
-
 /**
  * Projects the event end time by summing all agenda item durations in order.
  * If the projected end time exceeds the current event.end_date (or no end_date exists),
@@ -390,30 +389,16 @@ const DEFAULT_AGENDA_DURATION_MS = 30 * 60_000;
 export async function recomputeEventEndDate(tx: ZeroTransaction, eventId: string): Promise<void> {
   const [event, agendaItems] = await Promise.all([
     tx.run(zql.event.where('id', eventId).one()),
-    tx.run(zql.agenda_item.where('event_id', eventId).orderBy('order_index', 'asc')),
+    tx.run(
+      zql.agenda_item.where('event_id', eventId).orderBy('order_index', 'asc').orderBy('id', 'asc')
+    ),
   ]);
 
   if (!event || typeof event.start_date !== 'number' || event.start_date <= 0) {
     return;
   }
 
-  let currentStart = event.start_date;
-  for (const item of agendaItems) {
-    const durationMs =
-      typeof item.duration === 'number' && item.duration > 0
-        ? item.duration * 60_000
-        : DEFAULT_AGENDA_DURATION_MS;
-    const scheduledEnd = currentStart + durationMs;
-    const actualEnd =
-      typeof item.completed_at === 'number' && item.completed_at > 0
-        ? item.completed_at
-        : typeof item.end_time === 'number' && item.end_time > 0
-          ? item.end_time
-          : undefined;
-    currentStart = actualEnd ?? scheduledEnd;
-  }
-
-  const projectedEnd = currentStart;
+  const projectedEnd = calculateAgendaEndTime(event.start_date, agendaItems);
   if (projectedEnd > (event.end_date ?? 0)) {
     await tx.mutate.event.update({
       id: eventId,

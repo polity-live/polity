@@ -1,5 +1,6 @@
 import type { SearchDocument as SearchDocumentRow } from '@/zero/schema';
 import type { SearchListContext, SearchStart } from '@/zero/shared/search-query-helpers';
+import type { TodoLinks } from '@/features/todos/types/todo.types';
 
 export interface SearchDocumentCardPayload {
   type?: string;
@@ -36,6 +37,7 @@ export interface SearchDocumentCardPayload {
 export type SearchDocument = SearchDocumentRow & {
   readonly topics?: readonly { readonly topic: string }[];
   readonly group?: { readonly id: string; readonly name?: string | null } | null;
+  readonly todo?: TodoLinks | null;
 };
 
 export type { SearchListContext, SearchStart };
