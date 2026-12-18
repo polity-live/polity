@@ -146,6 +146,11 @@ describe('useAuthCallbackPageController', () => {
   });
 
   it('returns to sign-in when no session appears after the retry', async () => {
+    window.history.replaceState(
+      {},
+      '',
+      '/auth/callback?error=access_denied&error_code=otp_expired'
+    );
     vi.useFakeTimers();
     mocks.getUser.mockResolvedValue({ data: { user: null } });
     renderHook(() => useAuthCallbackPageController());
@@ -155,6 +160,19 @@ describe('useAuthCallbackPageController', () => {
     expect(mocks.toastError).toHaveBeenCalledWith('auth.callback.failed');
     expect(mocks.navigate).toHaveBeenCalledWith({ to: '/auth/sign-in' });
   });
+
+  it.each(['oauth=google', 'chatgpt=login', 'chatgpt=link'])(
+    'reports an aborted external callback separately from an email link (%s)',
+    async provider => {
+      window.history.replaceState({}, '', `/auth/callback?${provider}&error=access_denied`);
+      renderHook(() => useAuthCallbackPageController());
+
+      await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith({ to: '/auth/sign-in' }));
+      expect(mocks.toastError).toHaveBeenCalledExactlyOnceWith('auth.callback.externalFailed');
+      expect(mocks.exchangeCodeForSession).not.toHaveBeenCalled();
+      expect(mocks.getUser).not.toHaveBeenCalled();
+    }
+  );
 
   it('synchronizes a changed language selected before Google OAuth', async () => {
     mocks.consumePendingGoogleLanguage.mockReturnValue('de');

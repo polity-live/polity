@@ -112,6 +112,7 @@ export const authTranslations = {
   callback: {
     loading: 'Anmeldung wird abgeschlossen...',
     failed: 'Der E-Mail-Link konnte nicht bestätigt werden',
+    externalFailed: 'Die externe Anmeldung oder Kontoverknüpfung konnte nicht abgeschlossen werden',
   },
   logout: {
     button: 'Abmelden',

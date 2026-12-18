@@ -110,6 +110,7 @@ export const authTranslations = {
   callback: {
     loading: 'Completing authentication...',
     failed: 'The email link could not be verified',
+    externalFailed: 'The external sign-in or account connection could not be completed',
   },
   logout: {
     button: 'Sign out',

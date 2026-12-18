@@ -51,7 +51,17 @@ export function useAuthCallbackPageController() {
         const outcome = await completion.current;
 
         if (!outcome.ok) {
-          throw new Error(t('auth.callback.failed'));
+          if (isActive) {
+            toast.error(
+              t(
+                outcome.source === 'external'
+                  ? 'auth.callback.externalFailed'
+                  : 'auth.callback.failed'
+              )
+            );
+            navigate({ to: outcome.destination });
+          }
+          return;
         }
 
         if (outcome.isNewUser) {

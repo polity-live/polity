@@ -22,6 +22,13 @@ export interface AuthCallbackGateway {
   updateLanguage: (language: Language) => Promise<{ error: { message: string } | null }>;
 }
 
+interface AuthCallbackFailure {
+  ok: false;
+  destination: '/auth/sign-in';
+  source: 'external' | 'email';
+  reason: 'missing-session' | 'oauth-denied' | 'code-exchange-failed' | 'identity-mismatch';
+}
+
 export type AuthCallbackOutcome =
   | {
       ok: true;
@@ -29,11 +36,7 @@ export type AuthCallbackOutcome =
       isNewUser: boolean;
       languageSynchronized: boolean;
     }
-  | {
-      ok: false;
-      destination: '/auth/sign-in';
-      reason: 'missing-session' | 'oauth-denied' | 'code-exchange-failed' | 'identity-mismatch';
-    };
+  | AuthCallbackFailure;
 
 export async function completeAuthCallback(options: {
   gateway: AuthCallbackGateway;
@@ -51,10 +54,14 @@ export async function completeAuthCallback(options: {
   const destination = getSafeAuthRedirect(query.next);
   const chatGptMode = searchParams.get('chatgpt');
   const strictChatGpt = chatGptMode === 'login' || chatGptMode === 'link';
-  const failed = (
-    reason: 'oauth-denied' | 'code-exchange-failed' | 'identity-mismatch'
-  ): AuthCallbackOutcome => ({ ok: false, destination: '/auth/sign-in', reason });
-  if (strictChatGpt && searchParams.has('error')) return failed('oauth-denied');
+  const isExternalSignIn = strictChatGpt || searchParams.get('oauth') === 'google';
+  const failed = (reason: AuthCallbackFailure['reason']): AuthCallbackFailure => ({
+    ok: false,
+    destination: '/auth/sign-in',
+    source: isExternalSignIn ? 'external' : 'email',
+    reason,
+  });
+  if (isExternalSignIn && searchParams.has('error')) return failed('oauth-denied');
   if (strictChatGpt && !query.code) return failed('code-exchange-failed');
 
   if (query.code) {
@@ -83,7 +90,7 @@ export async function completeAuthCallback(options: {
   }
   const user = result.user;
   if (!user?.id || (strictChatGpt && result.error)) {
-    return { ok: false, destination: '/auth/sign-in', reason: 'missing-session' };
+    return failed('missing-session');
   }
   if (
     strictChatGpt &&
