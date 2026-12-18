@@ -175,6 +175,7 @@ export function NetworkControlPanel({
               variant="outline"
               onClick={filter.onToggle}
               disabled={filter.disabled}
+              aria-pressed={filter.active}
               data-action-id="network.control.filter.toggle"
               className={cn(
                 filter.active

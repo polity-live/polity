@@ -206,6 +206,7 @@ export function RightFilterOptionButton({
       size="sm"
       variant="outline"
       onClick={onClick}
+      aria-pressed={active}
       data-action-id={dataActionId}
       className={cn(
         'text-xs',
