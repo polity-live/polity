@@ -1,5 +1,7 @@
 import { memo, useMemo } from 'react';
+import { useQuery } from '@rocicorp/zero/react';
 import { Search } from 'lucide-react';
+import { queries } from '@/zero/queries';
 import { getHashtagToneClasses } from '@/features/shared/theme';
 import { Skeleton } from '@/features/shared/ui/ui/skeleton';
 import { DynamicTimelineCard } from '@/features/timeline/ui/LazyCardComponents';
@@ -254,8 +256,7 @@ function toContentItem(document: SearchDocument): SearchContentItem | null {
   }
 
   if (type === 'statement') {
-    item.authorName = document.subtitle ?? document.owner_user_id ?? '';
-    item.groupName = groupName;
+    item.authorName = asString(document.subtitle);
   }
 
   if (type === 'user') {
@@ -433,6 +434,23 @@ function InteractiveSearchResultCard({ document }: { document: SearchDocument })
   return <SearchTimelineCard cardType={cardType} cardProps={cardProps} {...projectedCardProps} />;
 }
 
+function IndexedStatementAuthorCard({
+  document,
+  authorId,
+}: {
+  document: SearchDocument;
+  authorId: string;
+}) {
+  const [profile] = useQuery(queries.search.searchDocumentById({ id: `user:${authorId}` }));
+  const authorName = profile?.entity_type === 'user' ? asString(profile.title) : undefined;
+  const documentWithAuthor = useMemo(
+    () => (authorName ? { ...document, subtitle: authorName } : document),
+    [document, authorName]
+  );
+
+  return <InteractiveSearchResultCard document={documentWithAuthor} />;
+}
+
 export const SearchResultCard = memo(function SearchResultCard({
   document,
 }: {
@@ -447,12 +465,19 @@ export const SearchResultCard = memo(function SearchResultCard({
       }),
     [document, language]
   );
+  const { item } = getTimelineCardDefinition(displayDocument);
+  const missingAuthorId =
+    item?.type === 'statement' && !item.authorName && !item.groupName ? item.authorId : undefined;
   return (
     <div
       data-tutorial-anchor={document.tutorial_run_id ? 'tutorial-search-result' : undefined}
       className="h-full rounded-xl"
     >
-      <InteractiveSearchResultCard document={displayDocument} />
+      {missingAuthorId ? (
+        <IndexedStatementAuthorCard document={displayDocument} authorId={missingAuthorId} />
+      ) : (
+        <InteractiveSearchResultCard document={displayDocument} />
+      )}
     </div>
   );
 });

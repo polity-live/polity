@@ -89,7 +89,7 @@ describe('buildTimelineCardProps exhaustive branches', () => {
     ).toMatchObject({
       statement: {
         content: 'Title',
-        authorName: 'author',
+        authorName: '',
         supportCount: 0,
         opposeCount: 0,
         commentCount: 9,

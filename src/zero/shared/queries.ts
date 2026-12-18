@@ -197,7 +197,7 @@ export const searchQueries = {
   searchDocumentById: defineQuery(
     z.object({ id: z.string(), ownerUserId: z.string().optional() }),
     ({ args: { id, ownerUserId }, ctx: { userID } }) => {
-      let q: any = zql.search_document
+      let q = zql.search_document
         .related('topics')
         .related('group', group => applyGroupDiscoveryQueryAccess(group, userID))
         .where('id', id);
