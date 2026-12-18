@@ -990,6 +990,9 @@ export function createNetworkRelationshipEdgeData({
   rightDisplayDirections,
   anchorStrategy,
   useInnerVerticalAnchors,
+  bendPoints,
+  edgeEditingEnabled,
+  onBendPointsChange,
 }: CreateNetworkRelationshipEdgeDataArgs): EditableRightsLabelEdgeData {
   return {
     rights,
@@ -1020,6 +1023,9 @@ export function createNetworkRelationshipEdgeData({
     rightDisplayDirections,
     anchorStrategy,
     useInnerVerticalAnchors,
+    bendPoints,
+    edgeEditingEnabled,
+    onBendPointsChange,
   };
 }
 

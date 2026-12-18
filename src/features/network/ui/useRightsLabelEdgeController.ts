@@ -3,6 +3,7 @@ import type { Edge, EdgeProps, XYPosition } from '@xyflow/react';
 import {
   type KeyboardEvent as ReactKeyboardEvent,
   type MouseEvent as ReactMouseEvent,
+  type PointerEvent as ReactPointerEvent,
   useEffect,
   useMemo,
   useRef,
@@ -17,6 +18,7 @@ type EdgeDragState =
   | {
       kind: 'bend-point';
       bendPointIndex: number;
+      pointerId: number;
       startClientX: number;
       startClientY: number;
       isActive: boolean;
@@ -24,6 +26,7 @@ type EdgeDragState =
   | {
       kind: 'segment';
       segmentIndex: number;
+      pointerId: number;
       startClientX: number;
       startClientY: number;
       insertedBendPointIndex: number | null;
@@ -184,8 +187,8 @@ export function useRightsLabelEdgeController({
       return;
     }
 
-    const handleMouseMove = (event: MouseEvent) => {
-      if (!onBendPointsChange) {
+    const handlePointerMove = (event: PointerEvent) => {
+      if (event.pointerId !== dragState.pointerId || !onBendPointsChange) {
         return;
       }
 
@@ -251,11 +254,13 @@ export function useRightsLabelEdgeController({
       onBendPointsChange(id, nextBendPoints);
     };
 
-    const handleMouseUp = () => {
+    const handlePointerEnd = (event: PointerEvent) => {
+      if (event.pointerId !== dragState.pointerId) return;
       const activeDragState = dragState;
       setDragState(null);
 
       if (
+        event.type === 'pointerup' &&
         activeDragState.kind === 'segment' &&
         activeDragState.insertedBendPointIndex === null &&
         onEdgeClick
@@ -264,12 +269,14 @@ export function useRightsLabelEdgeController({
       }
     };
 
-    window.addEventListener('mousemove', handleMouseMove);
-    window.addEventListener('mouseup', handleMouseUp);
+    window.addEventListener('pointermove', handlePointerMove);
+    window.addEventListener('pointerup', handlePointerEnd);
+    window.addEventListener('pointercancel', handlePointerEnd);
 
     return () => {
-      window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('mouseup', handleMouseUp);
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('pointerup', handlePointerEnd);
+      window.removeEventListener('pointercancel', handlePointerEnd);
     };
   }, [bendPoints, dragState, id, onBendPointsChange, onEdgeClick, reactFlowInstance]);
 
@@ -350,7 +357,7 @@ export function useRightsLabelEdgeController({
 
     if (suppressLabelClickRef.current) {
       suppressLabelClickRef.current = false;
-      return;
+      if (e.detail !== 0) return;
     }
 
     if (onEdgeClick) {
@@ -363,10 +370,11 @@ export function useRightsLabelEdgeController({
   const middleSegmentIndex = Math.floor(edgeSegments.length / 2);
 
   const startSegmentDrag = (
-    event: ReactMouseEvent,
+    event: ReactPointerEvent,
     segmentIndex: number,
     openOnClickWhenLocked = false
   ) => {
+    if (event.button !== 0 || !event.isPrimary) return;
     event.preventDefault();
     event.stopPropagation();
 
@@ -382,6 +390,7 @@ export function useRightsLabelEdgeController({
     setDragState({
       kind: 'segment',
       segmentIndex,
+      pointerId: event.pointerId,
       startClientX: event.clientX,
       startClientY: event.clientY,
       insertedBendPointIndex: null,

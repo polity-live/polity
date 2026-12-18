@@ -1,7 +1,7 @@
 import { featureThemeClassName } from '@/features/shared/theme';
 import { MEMBERSHIP_FLOW_RIGHT } from '@/features/shared/ui/status';
 import { Position } from '@xyflow/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import {
   addUniqueValue,
@@ -913,6 +913,8 @@ describe('networkEdgeHelpers', () => {
   });
 
   it('builds shared relationship edges with the same preview metadata used by the group network', () => {
+    const bendPoints = [{ x: 120, y: 80 }];
+    const onBendPointsChange = vi.fn();
     const edge = buildNetworkRelationshipEdge({
       edgeId: featureThemeClassName('networkNetworkEdgeHelpersThemedGradientSurface'),
       sourceId: 'group-h1',
@@ -932,6 +934,9 @@ describe('networkEdgeHelpers', () => {
       targetName: 'B1',
       previewCurrentGroupId: 'group-b1',
       currentGroupId: 'group-b1',
+      bendPoints,
+      edgeEditingEnabled: true,
+      onBendPointsChange,
     });
 
     const dialogData = buildNetworkRelationshipDialogData(edge, key => key);
@@ -951,6 +956,7 @@ describe('networkEdgeHelpers', () => {
       amendmentRight: 'partner_grants_right_to_current',
     });
     expect(edge.animated).toBe(true);
+    expect(edge.data).toMatchObject({ bendPoints, edgeEditingEnabled: true, onBendPointsChange });
     expect(edge.markerStart).toBeDefined();
     expect(edge.markerEnd).toBeUndefined();
     expect(edge.style?.animationDirection).toBe('reverse');
