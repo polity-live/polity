@@ -33,6 +33,10 @@ const queryState = vi.hoisted(() => ({
   loading: false,
   available: true,
   row: null as Record<string, unknown> | null,
+  touch: false,
+}));
+vi.mock('@/features/shared/hooks/use-is-touch-device', () => ({
+  useIsTouchDevice: () => queryState.touch,
 }));
 vi.mock('@rocicorp/zero/react', () => ({
   useQuery: (query: { projection?: boolean }) =>
@@ -70,6 +74,7 @@ afterEach(() => {
   queryState.loading = false;
   queryState.available = true;
   queryState.row = null;
+  queryState.touch = false;
   previewConsumerRender.mockClear();
 });
 
@@ -114,6 +119,19 @@ async function setup(initialEntry = '/todos?status=pending') {
 }
 
 describe('workspace preview history and focus', () => {
+  it('keeps restored focus on the touch preview button without opening a tooltip', async () => {
+    queryState.touch = true;
+    await setup();
+    const button = screen.getByRole('button', { name: 'common.workspace.preview' });
+    button.focus();
+    fireEvent.click(button);
+    await screen.findByRole('dialog');
+    fireEvent.click(screen.getByRole('button', { name: 'generated.inline.1131_close_bbfa773e' }));
+    await waitFor(() => expect(document.activeElement).toBe(button));
+    expect(button.getAttribute('data-state')).toBeNull();
+    expect(screen.queryByRole('tooltip')).toBeNull();
+  });
+
   it('keeps the action context stable across search and preview navigation while using the current location', async () => {
     const router = await setup();
     const renders = previewConsumerRender.mock.calls.length;

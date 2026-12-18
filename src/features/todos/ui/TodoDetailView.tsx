@@ -55,7 +55,7 @@ export function TodoDetailView({ todo }: TodoDetailViewProps) {
       {/* Due Date */}
       <div>
         <FormControlLabel className="mb-2 block text-sm font-medium">
-          {translateText('generated.inline.1171_due_date_a1b308ec')}
+          {translateText('features.todos.dueDate.title')}
         </FormControlLabel>
         {todo.due_date ? (
           <div className="flex items-center gap-2">

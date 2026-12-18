@@ -11,6 +11,7 @@ import { useNavigate, useRouter, useRouterState } from '@tanstack/react-router';
 import { useQuery } from '@/zero/observed-query';
 import { Eye } from 'lucide-react';
 import { queries } from '@/zero/queries';
+import { useIsTouchDevice } from '@/features/shared/hooks/use-is-touch-device';
 import { useTranslation } from '@/features/shared/hooks/use-translation';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '../ui/dialog';
 import { Button } from '../ui/button';
@@ -301,6 +302,7 @@ export function PreviewButton({ href, className }: { href: string; className?: s
   const preview = useWorkspacePreview();
   const target = previewTargetFromHref(href);
   const { t } = useTranslation();
+  const isTouch = useIsTouchDevice();
   if (!preview || !target) return null;
   return (
     <Button
@@ -312,7 +314,11 @@ export function PreviewButton({ href, className }: { href: string; className?: s
       data-workspace-preview-button
       data-action-id="workspace.preview.open"
       aria-label={t('common.workspace.preview')}
-      title={`${t('common.workspace.preview')} · ${t('common.workspace.previewHint')}`}
+      title={
+        isTouch
+          ? undefined
+          : `${t('common.workspace.preview')} · ${t('common.workspace.previewHint')}`
+      }
       onClick={event => {
         event.preventDefault();
         event.stopPropagation();

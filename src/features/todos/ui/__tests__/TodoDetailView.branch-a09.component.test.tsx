@@ -71,6 +71,12 @@ function fullTodo() {
 describe('TodoDetailView branch coverage', () => {
   afterEach(cleanup);
 
+  it('uses the same due date label as the task dialog', () => {
+    render(<TodoDetailView todo={fullTodo()} />);
+
+    expect(screen.getByText('features.todos.dueDate.title')).toBeTruthy();
+  });
+
   it('renders all populated, overdue sections and relation fallbacks', () => {
     render(<TodoDetailView todo={fullTodo()} />);
 
