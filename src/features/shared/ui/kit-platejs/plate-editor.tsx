@@ -333,9 +333,9 @@ export function PlateEditor({
           }
         }
 
-        // Filter discussions to only keep those with active marks
-        const cleanedDiscussions = currentDiscussions.filter((d: TDiscussion) =>
-          activeDiscussionIds.has(d.id)
+        // A resolved discussion deliberately has no active mark.
+        const cleanedDiscussions = currentDiscussions.filter(
+          (d: TDiscussion) => d.isResolved || activeDiscussionIds.has(d.id)
         );
 
         if (cleanedDiscussions.length !== currentDiscussions.length) {
@@ -374,6 +374,16 @@ export function PlateEditor({
 
   // Update editor value when controlled value changes (without destroying selection)
   const isUpdatingFromProps = React.useRef(false);
+  const contentRef = React.useRef<HTMLDivElement>(null);
+  const restoreContentFocus = React.useRef(false);
+  const [contentVersion, setContentVersion] = React.useState(0);
+
+  React.useLayoutEffect(() => {
+    if (!restoreContentFocus.current) return;
+    restoreContentFocus.current = false;
+    editor.tf.focus();
+  }, [editor, contentVersion]);
+
   React.useEffect(() => {
     // This effect now only fires for genuine external changes (init, remote
     // content, version restore) because local edits no longer update the
@@ -394,6 +404,9 @@ export function PlateEditor({
         }
 
         const preserveSelection = isActiveElementInSlateEditor();
+        const contentWasFocused =
+          contentRef.current != null &&
+          document.activeElement?.closest('[data-slate-editor="true"]') === contentRef.current;
         const selectionBefore = editor.selection;
         editorSelectionDebugLog('plate-value-sync:start', {
           activeElement: getActiveElementDebugInfo(),
@@ -413,6 +426,9 @@ export function PlateEditor({
           value as Value,
           preserveSelection
         );
+        // The previous editable still has Slate path subscriptions for the replaced nodes.
+        restoreContentFocus.current = contentWasFocused;
+        setContentVersion(version => version + 1);
         editorSelectionDebugLog('plate-value-sync:end', {
           activeElement: getActiveElementDebugInfo(),
           contentSignature: summarizeRichTextValue(editor.children),
@@ -503,6 +519,8 @@ export function PlateEditor({
       initialValueRef={initialValueRef}
       editorConfig={editorConfig}
       editor={editor}
+      contentRef={contentRef}
+      contentVersion={contentVersion}
       hasLoadedInitialDiscussions={hasLoadedInitialDiscussions}
       lastSyncedDiscussionsRef={lastSyncedDiscussionsRef}
       isUpdatingFromProps={isUpdatingFromProps}

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
   signUp: vi.fn(),
@@ -47,6 +47,7 @@ const success = { data: {}, error: null };
 
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.stubEnv('VITE_SUPABASE_URL', 'https://supabase.example.invalid');
   vi.useRealTimers();
   vi.spyOn(console, 'error').mockImplementation(() => undefined);
   useAuthStore.setState({ isLoading: false, error: null, pendingEmail: null });
@@ -57,6 +58,10 @@ beforeEach(() => {
   mocks.signInWithOtp.mockResolvedValue({ error: null });
   mocks.verifyOtp.mockResolvedValue({ data: { user: { id: 'user-1' } }, error: null });
   mocks.signOut.mockResolvedValue({ error: null });
+});
+
+afterEach(() => {
+  vi.unstubAllEnvs();
 });
 
 describe('auth store session operations', () => {
@@ -130,7 +135,7 @@ describe('auth store session operations', () => {
     await expect(useAuthStore.getState().signInWithGoogle()).resolves.toBe(true);
     expect(mocks.signInWithOAuth).toHaveBeenCalledWith({
       provider: 'google',
-      options: { redirectTo: 'https://polity.test/auth/callback' },
+      options: { redirectTo: 'https://polity.test/auth/callback?oauth=google' },
     });
   });
 

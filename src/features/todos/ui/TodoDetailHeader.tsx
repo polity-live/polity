@@ -28,21 +28,24 @@ export function TodoDetailHeader({
   canEdit = true,
   archiveAction,
 }: TodoDetailHeaderProps) {
+  const titleLabel = translateText('features.todos.detail.todoTitle');
+
   return (
-    <div className="flex items-start justify-between">
-      <div className="flex-1">
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+      <div className="min-w-0 flex-1">
         {isEditing ? (
           <FormControlInput
             value={formTitle}
             onChange={e => onTitleChange?.(e.target.value)}
             className="text-2xl font-bold"
-            placeholder={translateText('generated.inline.1172_todo_title_c5e8306a')}
+            aria-label={titleLabel}
+            placeholder={titleLabel}
           />
         ) : (
           <h1 className="text-3xl font-bold">{title}</h1>
         )}
       </div>
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2 sm:shrink-0">
         {isEditing ? (
           <>
             <Button

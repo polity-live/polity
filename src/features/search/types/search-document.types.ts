@@ -18,6 +18,7 @@ export interface SearchDocumentCardPayload {
   sourceId?: string | null;
   source_type?: string | null;
   source_id?: string | null;
+  video_url?: string | null;
   starts_at?: number | null;
   ends_at?: number | null;
   due_at?: number | null;

@@ -1,12 +1,21 @@
 import { Link } from '@tanstack/react-router';
 import type { ExternalToast } from '@/features/shared/ui/ui/sonner';
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
+import { NO_VOTING_PASSWORD_ERROR } from '@/features/notifications/utils/voting-password-error-toast';
+import { localizeAppError, parseAppError } from '@/features/shared/errors';
 
-const NO_VOTING_PASSWORD_ERROR = 'No voting password set. Please set your voting PIN first.';
-const INVALID_VOTING_PASSWORD_ERROR = 'Invalid voting password.';
+export { isVotingPasswordError as isOfflineTallyPasswordError } from '@/features/notifications/utils/voting-password-error-toast';
 
-export function isOfflineTallyPasswordError(message: string) {
-  return message === INVALID_VOTING_PASSWORD_ERROR || message === NO_VOTING_PASSWORD_ERROR;
+export function getOfflineTallyErrorFeedback(message: string) {
+  const error = parseAppError(message);
+  return {
+    message: error ? localizeAppError(error) : message,
+    canOpenRoster:
+      error?.code === 'offline_tally_exceeds_limit' ||
+      error?.code === 'offline_tally_candidate_exceeds_limit' ||
+      message.includes('Offline election totals exceed the current cap') ||
+      message.includes('Offline vote totals cannot exceed'),
+  };
 }
 
 function buildNoVotingPasswordDescription(message: string, userId?: string | null) {

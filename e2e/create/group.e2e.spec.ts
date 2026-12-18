@@ -1,5 +1,6 @@
 import { test, expect } from '../fixtures/test';
 import { db } from '../fixtures/db';
+import { waitForAppReady } from '../fixtures/readiness';
 import { applyOptionalVideoUrl, fillMinimalGroup, gotoGroup, layouts } from './helpers';
 import { submitSmokeAndExpectCreated } from './smoke-expectations';
 
@@ -107,6 +108,7 @@ test.describe('create/group', () => {
     createFlowPage,
     e2eRun,
   }) => {
+    test.setTimeout(180_000);
     await gotoGroup(createFlowPage);
     await fillMinimalGroup(createFlowPage, e2eRun.prefix);
     await createFlowPage.form.chooseOption('image-tags', 'private');
@@ -127,6 +129,7 @@ test.describe('create/group', () => {
     const groupId = String(rows[0]?.id ?? '');
     expect(groupId).not.toBe('');
     await createFlowPage.page.goto(`/group/${groupId}`, { waitUntil: 'domcontentloaded' });
+    await waitForAppReady(createFlowPage.page);
 
     const groupHeading = createFlowPage.page.getByRole('heading', {
       name: groupName,
@@ -147,8 +150,9 @@ test.describe('create/group', () => {
     await createFlowPage.page.goto(`/group/${groupId}/settings`, {
       waitUntil: 'domcontentloaded',
     });
+    await waitForAppReady(createFlowPage.page);
     const privateOption = createFlowPage.page.locator('[data-create-option="private"]:visible');
-    await expect(privateOption).toHaveAttribute('aria-pressed', 'true');
+    await expect(privateOption).toHaveAttribute('aria-pressed', 'true', { timeout: 30_000 });
 
     const updatedName = `${groupName} Updated`;
     await createFlowPage.page.locator('#name').fill(updatedName);

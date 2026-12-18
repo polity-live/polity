@@ -15,6 +15,10 @@ const mocks = vi.hoisted(() => ({
 vi.mock('../../SearchCardStateProvider', () => ({
   useSearchCardState: () => mocks.searchCardState,
 }));
+vi.mock('@rocicorp/zero/react', async importOriginal => ({
+  ...(await importOriginal<typeof import('@rocicorp/zero/react')>()),
+  useQuery: () => [undefined],
+}));
 vi.mock('../../logic/buildTimelineCardProps', () => ({
   buildTimelineCardProps: mocks.buildTimelineCardProps,
 }));

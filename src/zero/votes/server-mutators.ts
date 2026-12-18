@@ -1,4 +1,5 @@
 import { defineMutator } from '@rocicorp/zero';
+import { throwAppError } from '@/features/shared/errors';
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
 import {
   computeVoteResultSummary,
@@ -78,13 +79,12 @@ async function assertOnlineVoteAllowed(
   }
 }
 
-async function assertOfflineVoteTallyWithinCap(
+export async function assertOfflineVoteTallyWithinCap(
   tx: Parameters<typeof mutators.votes.createVote.fn>[0]['tx'],
   args: {
     voteId: string;
     phase: 'indicative' | 'final';
-    nextChoiceId: string;
-    nextCount: number;
+    counts: Readonly<Record<string, number>>;
   }
 ) {
   const eventId = await loadVoteEventId(tx, args.voteId);
@@ -97,20 +97,16 @@ async function assertOfflineVoteTallyWithinCap(
     ? vote.length
     : (vote?.offline_electorate_size ?? 0);
   const existingTallies = await tx.run(zql.vote_offline_tally.where('vote_id', args.voteId));
-  const hasMatchingChoice = existingTallies.some(
-    tally => tally.phase === args.phase && tally.choice_id === args.nextChoiceId
+  const counts = new Map(
+    existingTallies
+      .filter(tally => tally.phase === args.phase)
+      .map(tally => [tally.choice_id, tally.count])
   );
-  const totalCount =
-    existingTallies.reduce((sum, tally) => {
-      if (tally.phase !== args.phase) {
-        return sum;
-      }
-
-      return sum + (tally.choice_id === args.nextChoiceId ? args.nextCount : tally.count);
-    }, 0) + (hasMatchingChoice ? 0 : args.nextCount);
+  for (const [choiceId, count] of Object.entries(args.counts)) counts.set(choiceId, count);
+  const totalCount = Array.from(counts.values()).reduce((sum, count) => sum + count, 0);
 
   if (totalCount > confirmedOfflineAttendeeCount) {
-    throw new Error('Offline vote totals cannot exceed the number of confirmed offline attendees.');
+    throwAppError('offline_tally_exceeds_limit', { count: confirmedOfflineAttendeeCount });
   }
 }
 
@@ -473,7 +469,11 @@ async function syncAgendaItemClosedForAgendaVote(
   });
 }
 
-async function maybeCloseVoteWhenAllFinalVotersVoted(tx: VoteTx, ctx: VoteCtx, voteId: string) {
+export async function maybeCloseVoteWhenAllFinalVotersVoted(
+  tx: VoteTx,
+  ctx: VoteCtx,
+  voteId: string
+) {
   const vote = await tx.run(zql.vote.where('id', voteId).one());
   if (!vote || !isFinalVotePhase(vote.status)) {
     return;
@@ -485,17 +485,8 @@ async function maybeCloseVoteWhenAllFinalVotersVoted(tx: VoteTx, ctx: VoteCtx, v
   );
 
   if (eligibleFinalVoterCount > 0 && recordedFinalVoteCount >= eligibleFinalVoterCount) {
-    await voteServerMutators.updateVote.fn({
-      tx,
-      ctx,
-      args: {
-        id: voteId,
-        status: 'closed',
-        closed_reason: 'all_voters',
-        closed_at: Date.now(),
-        closed_by_id: ctx.userID,
-      },
-    });
+    // Automatic closure is part of recording the last eligible ballot.
+    await closeFinalVoteAutomatically(tx, ctx, vote, Date.now(), 'all_voters');
   }
 }
 
@@ -714,7 +705,7 @@ async function markTimelineVoteResult(
   return timelineLink;
 }
 
-async function closeExpiredFinalVote(
+async function closeFinalVoteAutomatically(
   tx: VoteTx,
   ctx: VoteCtx,
   vote: {
@@ -726,7 +717,8 @@ async function closeExpiredFinalVote(
     purpose?: string | null;
     majority_type?: string | null;
   },
-  now: number
+  now: number,
+  reason: 'time_elapsed' | 'all_voters' = 'time_elapsed'
 ) {
   const voteContext = await loadVoteContext(tx, vote);
   const summary = await summarizeFinalVoteResult(tx, vote);
@@ -734,9 +726,9 @@ async function closeExpiredFinalVote(
   await tx.mutate.vote.update({
     id: vote.id,
     status: VOTE_PHASE.closed,
-    closed_reason: 'time_elapsed',
+    closed_reason: reason,
     closed_at: now,
-    closed_by_id: null,
+    closed_by_id: reason === 'all_voters' ? ctx.userID : null,
     updated_at: now,
   });
 
@@ -779,7 +771,11 @@ async function closeExpiredFinalVote(
     if (agendaItem?.event_id) {
       await recomputeEventCounters(tx, agendaItem.event_id);
 
-      if (!voteContext.isChangeRequestVote || voteContext.isFinalChangeRequestVote) {
+      if (
+        !voteContext.isChangeRequestVote ||
+        voteContext.isFinalChangeRequestVote ||
+        (reason === 'all_voters' && vote.purpose === VOTE_PURPOSE.closing)
+      ) {
         const eTitle = await eventTitle(tx, agendaItem.event_id);
         fireNotification('notifyVotingCompleted', {
           senderId: ctx.userID,
@@ -800,7 +796,7 @@ export const voteServerMutatorTestApi = {
   assertNoOpenChangeRequestsBeforeFinalVote,
   assertOfflineVoteTallyWithinCap,
   assertOnlineVoteAllowed,
-  closeExpiredFinalVote,
+  closeFinalVoteAutomatically,
   findProcessBranchIdForAgendaItem,
   findProcessBranchIdsForVote,
   isAcceptChoice,
@@ -1104,7 +1100,7 @@ export const voteServerMutators = {
             continue;
           }
 
-          await closeExpiredFinalVote(tx, ctx, vote, now);
+          await closeFinalVoteAutomatically(tx, ctx, vote, now);
         }
       }
       // Closing a vote recomputes its event counters. An unchanged polling pass
@@ -1160,8 +1156,7 @@ export const voteServerMutators = {
     await assertOfflineVoteTallyWithinCap(tx, {
       voteId: args.vote_id,
       phase: args.phase,
-      nextChoiceId: args.choice_id,
-      nextCount: args.count,
+      counts: { [args.choice_id]: args.count },
     });
     await mutators.votes.upsertOfflineTally.fn({ tx, ctx, args });
     if (args.phase === 'final') {

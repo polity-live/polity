@@ -28,20 +28,19 @@ export function useSubscribeUser(
   const optimisticTargetRef = useRef<boolean | null>(null);
   const createdSubscriptionIdRef = useRef<string | null>(null);
 
-  // Query to get all subscribers for the target user (we'll filter client-side)
-  const [queriedSubscriptionRows] = useQuery(
-    targetUserId && !projectedState
-      ? queries.common.userSubscribers({ user_id: targetUserId })
+  const [queriedSubscriptionRows, subscriptionResult] = useQuery(
+    authUser?.id && targetUserId && !projectedState
+      ? queries.common.viewerSubscriptions({ user_id: targetUserId })
       : undefined
   );
   const subscriptionRows = (projectedState?.subscriptions ??
     queriedSubscriptionRows ??
     []) as readonly SubscriptionRowState[];
-  const subscriptionLoading = projectedState?.isLoading ?? false;
+  const subscriptionLoading = projectedState?.isLoading ?? subscriptionResult?.type === 'unknown';
   const persistedSubscriberCount =
     projectedState?.subscriberCount ??
-    queriedSubscriptionRows?.length ??
     targetUser?.subscriber_count ??
+    queriedSubscriptionRows?.length ??
     0;
 
   // Update subscription state when data changes
@@ -71,7 +70,7 @@ export function useSubscribeUser(
 
   // Subscribe to a user
   const subscribe = async () => {
-    if (projectedState?.isLoading || isLoading) return;
+    if (subscriptionLoading || isLoading) return;
     if (!authUser?.id || !targetUserId || authUser.id === targetUserId) {
       return;
     }
@@ -115,7 +114,7 @@ export function useSubscribeUser(
 
   // Unsubscribe from a user
   const unsubscribe = async () => {
-    if (projectedState?.isLoading || isLoading) return;
+    if (subscriptionLoading || isLoading) return;
     if (!authUser?.id || !targetUserId) {
       return;
     }
@@ -157,7 +156,7 @@ export function useSubscribeUser(
 
   // Toggle subscribe/unsubscribe
   const toggleSubscribe = async () => {
-    if (projectedState?.isLoading || isLoading) return;
+    if (subscriptionLoading || isLoading) return;
     if (isSubscribed) {
       await unsubscribe();
     } else {
@@ -179,7 +178,7 @@ export function useSubscribeUser(
       projectedState && optimisticTargetRef.current === null
         ? persistedSubscriberCount
         : subscriberCount,
-    isLoading: Boolean(projectedState?.isLoading) || isLoading,
+    isLoading: subscriptionLoading || isLoading,
     subscribe,
     unsubscribe,
     toggleSubscribe,

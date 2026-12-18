@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { mutators } from '../mutators';
 import { zql } from '../schema';
 import { fireNotification } from '../server-notify';
+import { afterCommit } from '@/server/after-commit';
 import { eventServerMutators } from '../events/server-mutators';
 import { networkServerMutators } from '../network/server-mutators';
 import {
@@ -47,11 +48,13 @@ import {
   groupGuestRolesSyncSchema,
   roleCreateSchema,
   roleDeleteSchema,
+  assignGroupRoleHolderSchema,
   roleHolderHistoryCreateSchema,
   roleHolderHistoryUpdateSchema,
   actionRightCreateSchema,
   actionRightDeleteSchema,
 } from './schema';
+import { assignGroupRoleHolder } from './shared-mutators';
 import {
   loadGroupWithDerivedNetworkMeta,
   recomputeSiblingMembershipsForGroup,
@@ -1396,6 +1399,24 @@ export const groupServerMutators = {
         ownerId: blogContext.ownerId,
       });
     }
+  }),
+
+  assignRoleHolder: defineMutator(assignGroupRoleHolderSchema, async ({ tx, ctx, args }) => {
+    const assignment = await assignGroupRoleHolder(tx, ctx, args);
+    if (!assignment) return;
+    const group = await groupName(tx, assignment.groupId);
+    const context = {
+      senderId: ctx.userID,
+      groupId: assignment.groupId,
+      groupName: group,
+      roleTitle: assignment.roleTitle ?? 'Role',
+    };
+    void afterCommit(`role-holder-assigned:${args.id}`, async () => {
+      for (const recipientUserId of assignment.previousHolderIds) {
+        await fireNotification('notifyRoleVacated', { ...context, recipientUserId });
+      }
+      await fireNotification('notifyRoleAssigned', { ...context, recipientUserId: args.user_id });
+    });
   }),
 
   createRoleHolderHistory: defineMutator(

@@ -110,6 +110,7 @@ export function TodoTimelineCardView({
               data-action-kind="async-action"
               type="button"
               variant="outline"
+              disabled={isStatusUpdating}
               onClick={event => {
                 event.stopPropagation();
                 onToggle?.();
@@ -226,6 +227,7 @@ export function TodoTimelineCardView({
                 data-action-kind="selection"
                 variant="outline"
                 size="sm"
+                disabled={isStatusUpdating}
                 className="flex items-center gap-1.5"
               >
                 <CheckSquare className="h-3.5 w-3.5" />

@@ -10,8 +10,8 @@ const mocks = vi.hoisted(() => ({
   event: null as any,
   queriedEvent: vi.fn(),
   cancelEvent: vi.fn(),
-  updateAgendaItem: vi.fn(),
   updateRole: vi.fn(),
+  serverConfirmed: vi.fn(async (value: unknown) => await value),
   waitForClientApply: vi.fn(async (value: unknown) => await value),
   success: vi.fn(),
   error: vi.fn(),
@@ -20,9 +20,6 @@ const mocks = vi.hoisted(() => ({
 vi.mock('@/providers/auth-provider', () => ({ useAuth: () => ({ user: mocks.user }) }));
 vi.mock('@/zero/events/useEventActions', () => ({
   useEventActions: () => ({ cancelEvent: mocks.cancelEvent }),
-}));
-vi.mock('@/zero/agendas/useAgendaActions', () => ({
-  useAgendaActions: () => ({ updateAgendaItem: mocks.updateAgendaItem }),
 }));
 vi.mock('@/zero/groups/useGroupActions', () => ({
   useGroupActions: () => ({ updateRole: mocks.updateRole }),
@@ -34,6 +31,7 @@ vi.mock('@/zero/events/useEventState', () => ({
   },
 }));
 vi.mock('@/zero/mutate-with-server-check', () => ({
+  serverConfirmed: mocks.serverConfirmed,
   waitForClientApply: mocks.waitForClientApply,
 }));
 vi.mock('@/features/shared/ui/ui/sonner', () => ({
@@ -46,7 +44,6 @@ beforeEach(() => {
   mocks.user = { id: 'user-1' };
   mocks.event = null;
   mocks.cancelEvent.mockResolvedValue(undefined);
-  mocks.updateAgendaItem.mockResolvedValue(undefined);
   mocks.updateRole.mockResolvedValue(undefined);
   vi.spyOn(console, 'error').mockImplementation(() => undefined);
 });
@@ -128,7 +125,7 @@ describe('useCancelEvent coverage', () => {
     expect(mocks.error).toHaveBeenCalledTimes(2);
   });
 
-  it('cancels and sequentially reassigns selected agenda items', async () => {
+  it('waits for one server mutation to cancel and reassign the selected agenda items', async () => {
     const { result } = renderHook(() => useCancelEvent('event-1'));
 
     await act(() =>
@@ -140,20 +137,15 @@ describe('useCancelEvent coverage', () => {
       })
     );
 
-    expect(mocks.cancelEvent).toHaveBeenCalledWith({
-      id: 'event-1',
-      cancel_reason: 'Rescheduled',
-    });
-    expect(mocks.updateAgendaItem).toHaveBeenNthCalledWith(1, {
-      id: 'item-1',
-      event_id: 'event-2',
-      order_index: 1,
-    });
-    expect(mocks.updateAgendaItem).toHaveBeenNthCalledWith(2, {
-      id: 'item-2',
-      event_id: 'event-2',
-      order_index: 2,
-    });
+    expect(mocks.cancelEvent).toHaveBeenCalledExactlyOnceWith(
+      {
+        id: 'event-1',
+        cancel_reason: 'Rescheduled',
+        reassignment: { event_id: 'event-2', agenda_item_ids: ['item-1', 'item-2'] },
+      },
+      { monitorServerError: false }
+    );
+    expect(mocks.serverConfirmed).toHaveBeenCalledOnce();
     expect(mocks.success).toHaveBeenCalledOnce();
     expect(result.current.isLoading).toBe(false);
   });
@@ -182,7 +174,8 @@ describe('useCancelEvent coverage', () => {
         reassignToEventId: 'event-2',
       })
     );
-    expect(mocks.updateAgendaItem).not.toHaveBeenCalled();
+    expect(mocks.cancelEvent).toHaveBeenCalledTimes(3);
+    for (const [args] of mocks.cancelEvent.mock.calls) expect(args.reassignment).toBeUndefined();
   });
 
   it('reports and rethrows cancellation and revote errors', async () => {

@@ -60,6 +60,12 @@
     ],
     "src/features/shared/ui/action-buttons/ShareButtonView.tsx#shared.share-button-view.activate.handle-copy-url": [
       {
+        "file": "src/features/shared/ui/action-buttons/__tests__/ShareButton.action-id.component.test.tsx",
+        "project": "component",
+        "caseId": "opens sharing from a custom canvas toolbar trigger and preserves its action identity",
+        "scenarios": ["idle", "success", "keyboard", "focus"]
+      },
+      {
         "file": "src/features/shared/ui/__tests__/SharedActionAccountability.unit.test.ts",
         "project": "unit",
         "caseId": "accounts shared interaction actions across idle success keyboard and focus",
@@ -712,6 +718,26 @@
         "project": "unit",
         "caseId": "accounts shared interaction actions across idle success keyboard and focus",
         "scenarios": ["idle", "success", "keyboard", "focus"]
+      },
+      {
+        "file": "src/features/shared/ui/hashtags/__tests__/HashtagInputView.component.test.tsx",
+        "project": "component",
+        "caseId": "activates a focused suggestion through its native button and returns focus to the input",
+        "scenarios": ["success", "keyboard", "focus"]
+      }
+    ],
+    "src/features/shared/ui/hashtags/HashtagInputView.tsx#shared.hashtag-input-view.activate.reopen-suggestions": [
+      {
+        "file": "src/features/shared/ui/__tests__/SharedActionAccountability.unit.test.ts",
+        "project": "unit",
+        "caseId": "accounts shared interaction actions across idle success keyboard and focus",
+        "scenarios": ["idle", "success", "keyboard", "focus"]
+      },
+      {
+        "file": "src/features/shared/ui/hashtags/__tests__/HashtagInputView.component.test.tsx",
+        "project": "component",
+        "caseId": "renders a labelled empty input and forwards input interactions",
+        "scenarios": ["success", "focus"]
       }
     ],
     "src/features/shared/ui/hashtags/HashtagInputView.tsx#shared.hashtag-input-view.activate.add-hashtag": [
@@ -1130,14 +1156,6 @@
         "scenarios": ["idle", "success", "keyboard", "focus"]
       }
     ],
-    "src/features/shared/ui/ui-platejs/block-list-static.tsx#shared.block-list-static.activate.button": [
-      {
-        "file": "src/features/shared/ui/__tests__/SharedActionAccountability.unit.test.ts",
-        "project": "unit",
-        "caseId": "accounts shared interaction actions across idle success keyboard and focus",
-        "scenarios": ["idle", "success", "keyboard", "focus"]
-      }
-    ],
     "src/features/shared/ui/ui-platejs/block-list.tsx#shared.block-list.select.checkbox": [
       {
         "file": "src/features/shared/ui/__tests__/SharedActionAccountability.unit.test.ts",
@@ -1355,6 +1373,12 @@
       }
     ],
     "src/features/shared/ui/ui-platejs/BlockContextMenuView.tsx#shared.block-context-menu-view.activate.plate-js-block-context-menu-paragraph": [
+      {
+        "file": "src/features/shared/ui/ui-platejs/__tests__/BlockContextMenu.browser-component.test.tsx",
+        "project": "browser-component",
+        "caseId": "converts the paragraphs in a quotation without changing adjacent blocks",
+        "scenarios": ["success", "keyboard"]
+      },
       {
         "file": "src/features/shared/ui/__tests__/SharedActionAccountability.unit.test.ts",
         "project": "unit",
@@ -3522,6 +3546,20 @@
         "scenarios": ["authorized", "redirect", "deep-link", "loading", "error"]
       }
     ],
+    "src/features/shared/ui/wiki/InfoTabs.tsx#shared.info-tabs.online.open-link": [
+      {
+        "file": "src/features/shared/ui/wiki/__tests__/InfoTabs.component.test.tsx",
+        "project": "component",
+        "caseId": "shows both external actions only in the Location & Date panel",
+        "scenarios": ["authorized", "redirect", "deep-link"]
+      },
+      {
+        "file": "src/features/shared/ui/wiki/__tests__/InfoTabs.component.test.tsx",
+        "project": "component",
+        "caseId": "omits the section when neither link is available",
+        "scenarios": ["loading", "error"]
+      }
+    ],
     "src/features/shared/ui/wiki/InfoTabs.tsx#shared.info-tabs.select.components-info-tabs-about": [
       {
         "file": "src/features/shared/ui/__tests__/SharedActionAccountability.unit.test.ts",
@@ -3568,9 +3606,6 @@
     },
     "src/features/shared/ui/action-buttons/ShareButtonView.tsx#DropdownMenuItem-b5a17f0cf3-2": {
       "actionId": "shared.share-button-view.activate.handle-share-2"
-    },
-    "src/features/shared/ui/action-buttons/ShareButtonView.tsx#Button-aa909beb38": {
-      "actionId": "shared.share-button-view.activate.handle-copy-url"
     },
     "src/features/shared/ui/action-buttons/ShareButtonView.tsx#Input-77ad5d6a4a": {
       "actionId": "shared.share-button-view.activate.select"
@@ -3791,9 +3826,6 @@
     "src/features/shared/ui/form/SelectField.tsx#Select-69f1d66347": {
       "actionId": "shared.select-field.select.on-value-change"
     },
-    "src/features/shared/ui/form/SettingsLayout.tsx#TabsTrigger-4ec01aace2": {
-      "actionId": "shared.settings-layout.select.tabs-trigger"
-    },
     "src/features/shared/ui/form/SwitchField.tsx#Switch-99ac5d6a85": {
       "actionId": "shared.switch-field.select.on-checked-change"
     },
@@ -3803,16 +3835,19 @@
     "src/features/shared/ui/form/ValidatedInputFieldView.tsx#button-7414e79749": {
       "actionId": "shared.validated-input-field-view.activate.button"
     },
-    "src/features/shared/ui/form/VisibilitySelector.tsx#Button-10705e3bf4": {
-      "actionId": "shared.visibility-selector.activate.button"
-    },
     "src/features/shared/ui/form/VisibilitySelector.tsx#Button-13be9f0494": {
       "actionId": "shared.visibility-selector.activate.on-change"
+    },
+    "src/features/shared/ui/form/VisibilitySelector.tsx#Button-244bbaa3e2": {
+      "actionId": "shared.visibility-selector.activate.button"
     },
     "src/features/shared/ui/hashtags/HashtagDisplay.tsx#SmartLink-7247acf3af": {
       "actionId": "shared.hashtag-display.navigate.smart-link"
     },
-    "src/features/shared/ui/hashtags/HashtagInputView.tsx#button-ded06b2ac0": {
+    "src/features/shared/ui/hashtags/HashtagInputView.tsx#Input-c72bd32097": {
+      "actionId": "shared.hashtag-input-view.activate.reopen-suggestions"
+    },
+    "src/features/shared/ui/hashtags/HashtagInputView.tsx#button-4fd053a5fd": {
       "actionId": "shared.hashtag-input-view.activate.button"
     },
     "src/features/shared/ui/hashtags/HashtagInputView.tsx#Button-3e4e6bdfe9": {
@@ -3902,7 +3937,7 @@
     "src/features/shared/ui/status/TopicPills.tsx#BadgeControl-5dab94c955": {
       "actionId": "shared.topic-pills.activate.on-click"
     },
-    "src/features/shared/ui/typeahead/EntitySearchBar.tsx#Badge-27b4d581a8": {
+    "src/features/shared/ui/typeahead/EntitySearchBar.tsx#button-8ad3a2d175": {
       "actionId": "shared.entity-search-bar.activate.on-filter-toggle"
     },
     "src/features/shared/ui/typeahead/EntitySearchBar.tsx#Button-24182f89ed": {
@@ -3938,9 +3973,6 @@
     "src/features/shared/ui/ui-platejs/AIToolbarButtonView.tsx#ToolbarButton-32eb1a78bf": {
       "actionId": "shared.aitoolbar-button-view.activate.handle-click"
     },
-    "src/features/shared/ui/ui-platejs/AlignToolbarButtonView.tsx#DropdownMenuRadioItem-88e432462c": {
-      "actionId": "shared.align-toolbar-button-view.activate.dropdown-menu-radio-item"
-    },
     "src/features/shared/ui/ui-platejs/AlignToolbarButtonView.tsx#ToolbarButton-3e86ed97bb": {
       "actionId": "shared.align-toolbar-button-view.activate.toolbar-button"
     },
@@ -3968,19 +4000,16 @@
     "src/features/shared/ui/ui-platejs/block-draggable.tsx#Button-0ca15f2919": {
       "actionId": "shared.block-draggable.select.block"
     },
-    "src/features/shared/ui/ui-platejs/block-list-static.tsx#button-43660020aa": {
-      "actionId": "shared.block-list-static.activate.button"
-    },
     "src/features/shared/ui/ui-platejs/block-list.tsx#Checkbox-ef9185115b": {
       "actionId": "shared.block-list.select.checkbox"
     },
     "src/features/shared/ui/ui-platejs/block-suggestion.tsx#AlertDialogAction-bb99a363e6": {
       "actionId": "shared.block-suggestion.activate.on-finalize-internal-vote"
     },
-    "src/features/shared/ui/ui-platejs/block-suggestion.tsx#Button-34d0e84585": {
+    "src/features/shared/ui/ui-platejs/block-suggestion.tsx#Button-019fd68920": {
       "actionId": "shared.block-suggestion.execute.button"
     },
-    "src/features/shared/ui/ui-platejs/block-suggestion.tsx#Button-5b53a5d7ef": {
+    "src/features/shared/ui/ui-platejs/block-suggestion.tsx#Button-4f6b083000": {
       "actionId": "shared.block-suggestion.execute.button-2"
     },
     "src/features/shared/ui/ui-platejs/block-suggestion.tsx#Button-e8e75ea11f": {
@@ -4052,9 +4081,6 @@
     "src/features/shared/ui/ui-platejs/BlockContextMenuView.tsx#ContextMenuItem-edde6648c4": {
       "actionId": "shared.block-context-menu-view.activate.plate-js-block-context-menu-outdent"
     },
-    "src/features/shared/ui/ui-platejs/BlockContextMenuView.tsx#ContextMenuItem-81f9b802c6": {
-      "actionId": "shared.block-context-menu-view.activate.plate-js-block-context-menu-paragraph"
-    },
     "src/features/shared/ui/ui-platejs/BlockContextMenuView.tsx#ContextMenuSubTrigger-3b355b09d1": {
       "actionId": "shared.block-context-menu-view.activate.plate-js-block-context-menu-turn-into"
     },
@@ -4076,13 +4102,13 @@
     "src/features/shared/ui/ui-platejs/chart-toolbar-button.tsx#ToolbarButton-52c738d7ff": {
       "actionId": "shared.chart-toolbar-button.activate.on-click"
     },
-    "src/features/shared/ui/ui-platejs/code-block-node.tsx#Button-0bfc15411f": {
+    "src/features/shared/ui/ui-platejs/code-block-node.tsx#Button-fcc5371fae": {
       "actionId": "shared.code-block-node.activate.button"
     },
     "src/features/shared/ui/ui-platejs/code-block-node.tsx#Button-a5d21496de": {
       "actionId": "shared.code-block-node.activate.button-2"
     },
-    "src/features/shared/ui/ui-platejs/code-block-node.tsx#CopyButton-e7855b6177": {
+    "src/features/shared/ui/ui-platejs/code-block-node.tsx#CopyButton-b95fb0136b": {
       "actionId": "shared.code-block-node.activate.copy-button"
     },
     "src/features/shared/ui/ui-platejs/code-block-node.tsx#Button-73d87a619d": {
@@ -4145,10 +4171,13 @@
     "src/features/shared/ui/ui-platejs/date-node.tsx#PopoverTrigger-e558429676": {
       "actionId": "shared.date-node.activate.popover-trigger"
     },
-    "src/features/shared/ui/ui-platejs/emoji-toolbar-button.tsx#EmojiButton-a09f195e81": {
+    "src/features/shared/ui/ui-platejs/date-node.tsx#button-153f9e3214": {
+      "actionId": "shared.date-node.activate.popover-trigger"
+    },
+    "src/features/shared/ui/ui-platejs/emoji-toolbar-button.tsx#EmojiButton-2e9cf2ac78": {
       "actionId": "shared.emoji-toolbar-button.select.on-select-emoji"
     },
-    "src/features/shared/ui/ui-platejs/emoji-toolbar-button.tsx#EmojiButton-ff53b48351": {
+    "src/features/shared/ui/ui-platejs/emoji-toolbar-button.tsx#EmojiButton-5f6957612e": {
       "actionId": "shared.emoji-toolbar-button.select.on-select-emoji-2"
     },
     "src/features/shared/ui/ui-platejs/emoji-toolbar-button.tsx#EmojiPicker-2720e1c547": {
@@ -4355,9 +4384,6 @@
     "src/features/shared/ui/ui-platejs/font-color-toolbar-button.tsx#ColorPicker-cf9065da7e": {
       "actionId": "shared.font-color-toolbar-button.activate.color-picker"
     },
-    "src/features/shared/ui/ui-platejs/font-color-toolbar-button.tsx#DropdownMenuItem-174b5ba621": {
-      "actionId": "shared.font-color-toolbar-button.select.dropdown-menu-item"
-    },
     "src/features/shared/ui/ui-platejs/font-color-toolbar-button.tsx#input-298d46457d": {
       "actionId": "shared.font-color-toolbar-button.select.input"
     },
@@ -4421,17 +4447,11 @@
     "src/features/shared/ui/ui-platejs/link-toolbar.tsx#input-d5ead9e7e8": {
       "actionId": "shared.link-toolbar.select.input"
     },
-    "src/features/shared/ui/ui-platejs/link-toolbar.tsx#Link-76e5bf3025": {
-      "actionId": "shared.link-toolbar.navigate.link"
-    },
     "src/features/shared/ui/ui-platejs/link-toolbar.tsx#LinkOpenButton-50ca815e21": {
       "actionId": "shared.link-toolbar.activate.link-open-button"
     },
     "src/features/shared/ui/ui-platejs/link-toolbar.tsx#button-58ded0c304": {
       "actionId": "shared.link-toolbar.activate.plate-js-toolbar-edit-link"
-    },
-    "src/features/shared/ui/ui-platejs/LinkToolbarButtonView.tsx#Link-76cc52b63f": {
-      "actionId": "shared.link-toolbar-button-view.navigate.link"
     },
     "src/features/shared/ui/ui-platejs/LinkToolbarButtonView.tsx#ToolbarButton-ebc54feb6e": {
       "actionId": "shared.link-toolbar-button-view.activate.toolbar-button"
@@ -4505,7 +4525,7 @@
     "src/features/shared/ui/ui-platejs/MediaPreviewDialogView.tsx#button-b4269e9fbf": {
       "actionId": "shared.media-preview-dialog-view.activate.button-4"
     },
-    "src/features/shared/ui/ui-platejs/MediaPreviewDialogView.tsx#button-e61d7f5a94": {
+    "src/features/shared/ui/ui-platejs/MediaPreviewDialogView.tsx#button-af9ae2f81a": {
       "actionId": "shared.media-preview-dialog-view.activate.button-5"
     },
     "src/features/shared/ui/ui-platejs/MediaPreviewDialogView.tsx#button-f7d56e3728": {
@@ -4540,9 +4560,6 @@
     },
     "src/features/shared/ui/ui-platejs/MediaToolbarView.tsx#EditButton-7d20497acb": {
       "actionId": "shared.media-toolbar-view.activate.floating-media-primitive-edit-button"
-    },
-    "src/features/shared/ui/ui-platejs/MediaToolbarView.tsx#Link-76e5bf3025": {
-      "actionId": "shared.media-toolbar-view.navigate.link"
     },
     "src/features/shared/ui/ui-platejs/mention-node.tsx#InlineComboboxItem-64051d92df": {
       "actionId": "shared.mention-node.activate.on-select-item"
@@ -4667,13 +4684,13 @@
     "src/features/shared/ui/ui-platejs/TableToolbarButtonView.tsx#ToolbarButton-83016eb961": {
       "actionId": "shared.table-toolbar-button-view.activate.toolbar-button"
     },
-    "src/features/shared/ui/ui-platejs/TocElementStaticView.tsx#Button-16729db86c": {
+    "src/features/shared/ui/ui-platejs/TocElementStaticView.tsx#Button-ca55417222": {
       "actionId": "shared.toc-element-static-view.activate.button"
     },
     "src/features/shared/ui/ui-platejs/TocElementView.tsx#Button-1f88989e8f": {
       "actionId": "shared.toc-element-view.activate.on-click"
     },
-    "src/features/shared/ui/ui-platejs/ToggleElementView.tsx#Button-e63598f19d": {
+    "src/features/shared/ui/ui-platejs/ToggleElementView.tsx#Button-45298a9de7": {
       "actionId": "shared.toggle-element-view.activate.button"
     },
     "src/features/shared/ui/ui-platejs/ToggleToolbarButtonView.tsx#ToolbarButton-0ddcc4d3c8": {
@@ -4817,7 +4834,7 @@
     "src/features/shared/ui/ui/textarea.tsx#textarea-42f6cab12e": {
       "actionId": "shared.textarea.activate.textarea"
     },
-    "src/features/shared/ui/ui/toggle-group.tsx#Item-7e8c0a00e4": {
+    "src/features/shared/ui/ui/toggle-group.tsx#Item-bfbcf99baf": {
       "actionId": "shared.toggle-group.activate.toggle-group-primitive-item"
     },
     "src/features/shared/ui/voting/VoteButtons.tsx#Button-e3ac35bb11": {

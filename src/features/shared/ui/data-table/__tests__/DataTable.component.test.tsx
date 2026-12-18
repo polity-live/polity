@@ -1,10 +1,12 @@
 /* @vitest-environment jsdom */
 
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { DataTable, type ColumnDef } from '../DataTable';
 import { SortableHeader } from '../DataTableParts';
+import { TableText } from '../TableText';
+import { actionsColumn } from '../actionsColumn';
 import { Card } from '../../ui/card';
 
 interface Row {
@@ -25,6 +27,37 @@ afterEach(() => {
 });
 
 describe('DataTable', () => {
+  it('keeps truncated text available and pins stable actions for the correct row', () => {
+    const show = vi.fn();
+    const action = actionsColumn<Row>('Actions', row => (
+      <button onClick={() => show(row.id)}>Details for {row.name}</button>
+    ));
+    const name: ColumnDef<Row> = {
+      accessorKey: 'name',
+      header: 'Name',
+      cell: info => <TableText>{info.row.original.name}</TableText>,
+    };
+    const view = render(
+      <DataTable columns={[name, action]} data={[{ id: '1', name: 'Ada Lovelace' }]} />
+    );
+
+    expect(screen.getByText('Ada Lovelace').getAttribute('title')).toBe('Ada Lovelace');
+    expect(screen.getByRole('columnheader', { name: 'Actions' }).classList.contains('sticky')).toBe(
+      true
+    );
+    const button = screen.getByRole('button', { name: 'Details for Ada Lovelace' });
+    expect(button.closest('td')?.classList.contains('sticky')).toBe(true);
+    button.focus();
+    const updated = actionsColumn<Row>('Actions', row => (
+      <button onClick={() => show(row.name)}>Details for {row.name}</button>
+    ));
+    view.rerender(
+      <DataTable columns={[name, updated]} data={[{ id: '1', name: 'Ada Lovelace' }]} />
+    );
+    expect(document.activeElement).toBe(button);
+    fireEvent.click(button);
+    expect(show).toHaveBeenCalledWith('Ada Lovelace');
+  });
   it('renders rows and row test ids', () => {
     render(
       <DataTable

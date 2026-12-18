@@ -343,7 +343,7 @@ describe('remaining statement hooks A10', () => {
         {
           id: 'a',
           label: 'A',
-          vote_count: 0,
+          vote_count: 1,
           position: 1,
           votes: [{ id: 'v1', option_id: 'a', user_id: 'u1' }],
         },

@@ -56,6 +56,24 @@ describe('ImageEditorTooltipBridge remaining branches', () => {
     expect(document.documentElement.hasAttribute('data-polity-image-editor-open')).toBe(false);
   });
 
+  it('labels the vendor close control after it mounts without changing other controls', async () => {
+    const hostRef = createRef<HTMLDivElement>();
+    render(
+      <>
+        <div ref={hostRef} />
+        <ImageEditorTooltipBridge hostRef={hostRef} closeLabel="Close image editor" />
+      </>
+    );
+    const close = document.createElement('button');
+    close.setAttribute('data-testid', 'FIE-close-button');
+    const namedClose = close.cloneNode() as HTMLButtonElement;
+    namedClose.setAttribute('aria-label', 'Existing label');
+    hostRef.current?.append(close, namedClose);
+    await flushMutations();
+    expect(screen.getByRole('button', { name: 'Close image editor' })).toBe(close);
+    expect(screen.getByRole('button', { name: 'Existing label' })).toBe(namedClose);
+  });
+
   it('migrates every accessible-name variant and ignores invalid tooltip targets', async () => {
     const { unmount } = render(<Harness />);
     const host = screen.getByTestId('host');

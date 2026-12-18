@@ -49,13 +49,14 @@ describe('CityDesignChangeRequestPanel', () => {
     const onVote = vi.fn();
     render(
       <CityDesignChangeRequestPanel
-        changeRequest={changeRequest()}
+        changeRequest={changeRequest({ eligible_voter_count: 7, voted_collaborator_count: 3 })}
         currentUserId="user-1"
         canVote
         onVote={onVote}
       />
     );
 
+    expect(screen.getByText('3/7 collaborators with vote right voted')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /accept/i }));
     fireEvent.click(screen.getByRole('button', { name: /reject/i }));
     fireEvent.click(screen.getByRole('button', { name: /abstain/i }));

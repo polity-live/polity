@@ -276,6 +276,7 @@ describe('AiSettingsTabView action contracts', () => {
           ...props,
           ai: {
             ...ai,
+            isSavingSkill: true,
             visibleSkillFormErrors: {
               name: null,
               slug: null,
@@ -292,5 +293,16 @@ describe('AiSettingsTabView action contracts', () => {
         } as any)}
       />
     );
+    const cancel = document.querySelector<HTMLButtonElement>(
+      '[data-action-id="users.ai.skill-dialog.cancel"]'
+    )!;
+    const save = document.querySelector<HTMLButtonElement>(
+      '[data-action-id="users.ai.skill-dialog.save"]'
+    )!;
+    expect(cancel.disabled).toBe(true);
+    expect(save.disabled).toBe(true);
+    ai.cancelSkillEdit.mockClear();
+    fireEvent.click(document.querySelector('[data-testid="dialog-close"]')!);
+    expect(ai.cancelSkillEdit).not.toHaveBeenCalled();
   });
 });

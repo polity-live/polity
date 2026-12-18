@@ -103,6 +103,8 @@ export function TypeSelector({ value, onChange, label, showTooltip = true }: Typ
             type="button"
             variant={value === option.value ? 'default' : 'outline'}
             onClick={() => onChange(option.value)}
+            aria-pressed={value === option.value}
+            data-action-id="shared.type-selector.activate.on-change"
             data-create-option={option.value}
             className="flex items-center gap-2"
           >

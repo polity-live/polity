@@ -266,7 +266,7 @@ export const useAuthStore = create<AuthState>()(
           supabase.auth.signInWithOAuth({
             provider: 'google',
             options: {
-              redirectTo: getAuthRedirectUrl('/auth/callback'),
+              redirectTo: getAuthRedirectUrl('/auth/callback?oauth=google'),
             },
           })
         );

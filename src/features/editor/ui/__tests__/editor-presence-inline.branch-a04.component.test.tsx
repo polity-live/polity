@@ -152,14 +152,14 @@ describe('OnlineCollaboratorAvatars remaining branches', () => {
     fireEvent.click(presence);
     fireEvent.click(presence);
     fireEvent.focus(presence);
-    fireEvent.mouseLeave(presence);
-    fireEvent.mouseEnter(presence);
-    fireEvent.mouseLeave(presence);
+    fireEvent.pointerOut(presence, { pointerType: 'mouse' });
+    fireEvent.pointerOver(presence, { pointerType: 'mouse' });
+    fireEvent.pointerOut(presence, { pointerType: 'mouse' });
     act(() => vi.advanceTimersByTime(120));
     fireEvent.click(screen.getAllByTestId('popover-open')[0]!);
     fireEvent.click(screen.getAllByTestId('popover-close')[0]!);
 
-    fireEvent.mouseLeave(presence);
+    fireEvent.pointerOut(presence, { pointerType: 'mouse' });
     view.unmount();
   });
 });

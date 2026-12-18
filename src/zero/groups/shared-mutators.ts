@@ -31,6 +31,7 @@ import {
   roleCreateSchema,
   roleUpdateSchema,
   roleDeleteSchema,
+  assignGroupRoleHolderSchema,
   roleHolderHistoryCreateSchema,
   roleHolderHistoryUpdateSchema,
   actionRightCreateSchema,
@@ -285,6 +286,39 @@ async function authorizeExistingRoleHolderHistoryMutation(
   }
 
   await authorizeRoleHolderHistoryMutation(tx, ctx, history.role_id);
+}
+
+export async function assignGroupRoleHolder(
+  tx: Parameters<typeof can>[0],
+  ctx: Parameters<typeof can>[1],
+  args: z.infer<typeof assignGroupRoleHolderSchema>
+) {
+  const role = await loadRole(tx, args.role_id);
+  if (!role) return;
+  if (role.scope !== 'group' || !role.group_id || role.assignment_mode === 'elected') {
+    throw new Error('This group role cannot be filled by direct assignment.');
+  }
+  if (tx.location === 'server') await authorizeScopedRoleMutation(tx, ctx, role);
+
+  const history = await tx.run(zql.role_holder_history.where('role_id', role.id));
+  const current = history.filter(entry => !entry.end_date);
+  const now = Date.now();
+  for (const entry of current) {
+    await tx.mutate.role_holder_history.update({ id: entry.id, end_date: now });
+  }
+  await tx.mutate.role_holder_history.insert({
+    ...args,
+    start_date: now,
+    end_date: null,
+    created_at: now,
+  });
+  return {
+    groupId: role.group_id,
+    roleTitle: role.name,
+    previousHolderIds: [...new Set(current.map(entry => entry.user_id))].filter(
+      userId => userId !== args.user_id
+    ),
+  };
 }
 
 async function assertRolesAssignableToMembers(
@@ -1915,6 +1949,10 @@ export const groupSharedMutators = {
   }),
 
   // Role holder history mutators
+  assignRoleHolder: defineMutator(assignGroupRoleHolderSchema, async ({ tx, ctx, args }) => {
+    await assignGroupRoleHolder(tx, ctx, args);
+  }),
+
   createRoleHolderHistory: defineMutator(
     roleHolderHistoryCreateSchema,
     async ({ tx, ctx, args }) => {

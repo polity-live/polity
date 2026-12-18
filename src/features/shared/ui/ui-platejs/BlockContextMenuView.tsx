@@ -112,7 +112,10 @@ export function BlockContextMenuView({
           <ContextMenuSub>
             <ContextMenuSubTrigger>{t('plateJs.blockContextMenu.turnInto')}</ContextMenuSubTrigger>
             <ContextMenuSubContent className="w-48">
-              <ContextMenuItem onClick={() => handleTurnInto(KEYS.p)}>
+              <ContextMenuItem
+                data-action-id="shared.block-context-menu-view.activate.plate-js-block-context-menu-paragraph"
+                onClick={() => handleTurnInto(KEYS.p)}
+              >
                 {t('plateJs.blockContextMenu.paragraph')}
               </ContextMenuItem>
 

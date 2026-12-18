@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import { cleanup, fireEvent, render } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -10,6 +10,7 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('@/features/shared/hooks/use-translation', () => ({
+  translate: (key: string) => key,
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 vi.mock('@/features/shared/theme', () => ({ featureThemeClassName: (name: string) => name }));
@@ -96,6 +97,19 @@ describe('ImageTimelineCard', () => {
       title: 'Town hall',
       description: 'Berlin',
     });
+  });
+
+  it('previews the image from the keyboard when the card has no preview handler', () => {
+    const { container } = render(
+      <ImageTimelineCard image={{ id: 'image-1', imageUrl: '/image.jpg', caption: 'Town hall' }} />
+    );
+    const media = container.querySelector('[data-timeline-card-media]')!;
+    fireEvent.keyDown(media, { key: 'Enter' });
+
+    const dialog = screen.getByRole('dialog', { name: 'Town hall' });
+    expect(within(dialog).getByRole('img', { name: 'Town hall' }).getAttribute('src')).toBe(
+      '/image.jpg'
+    );
   });
 
   it('prioritizes href and renders unknown source and source-only author fallbacks', () => {

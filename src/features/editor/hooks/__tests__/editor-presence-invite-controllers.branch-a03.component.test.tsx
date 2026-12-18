@@ -74,8 +74,9 @@ beforeEach(() => {
   mocks.users = undefined;
   mocks.usersLoading = false;
   mocks.editor = null;
-  mocks.createEntry.mockResolvedValue(undefined);
-  mocks.addCollaborator.mockResolvedValue(undefined);
+  const confirmed = { server: Promise.resolve({ type: 'success' }) };
+  mocks.createEntry.mockReturnValue(confirmed);
+  mocks.addCollaborator.mockReturnValue(confirmed);
   mocks.updateEditingMode.mockResolvedValue(undefined);
 });
 
@@ -280,7 +281,8 @@ describe('useInviteCollaboratorModel branches A03', () => {
     act(() => result.current.toggleUserSelection('first'));
     await act(() => result.current.handleInvite());
     expect(mocks.createEntry).toHaveBeenCalledWith(
-      expect.objectContaining({ blog_id: 'blog', user_id: 'first', status: 'invited' })
+      expect.objectContaining({ blog_id: 'blog', user_id: 'first', status: 'invited' }),
+      { notificationMode: 'silent' }
     );
     expect(mocks.toastSuccess).toHaveBeenCalledWith('features.editor.inviteDialog.invitedOne');
 
@@ -297,7 +299,7 @@ describe('useInviteCollaboratorModel branches A03', () => {
     expect(result.current.selectedUsers).toEqual([]);
   });
 
-  it('creates document collaborators and reports failures while restoring submitting state', async () => {
+  it('retries only rejected document collaborators without resubmitting confirmed entries', async () => {
     mocks.users = users;
     const { result } = renderHook(() =>
       useInviteCollaboratorModel({
@@ -306,16 +308,36 @@ describe('useInviteCollaboratorModel branches A03', () => {
         currentUserId: 'self',
       })
     );
-    act(() => result.current.toggleUserSelection('first'));
+    act(() => {
+      result.current.setOpen(true);
+      result.current.toggleUserSelection('first');
+      result.current.toggleUserSelection('last');
+    });
+    const confirmed = { server: Promise.resolve({ type: 'success' }) };
+    const rejected = {
+      server: Promise.resolve({
+        type: 'error',
+        error: { type: 'app', message: 'Invitation rejected' },
+      }),
+    };
+    mocks.addCollaborator.mockReturnValueOnce(confirmed).mockReturnValueOnce(rejected);
     await act(() => result.current.handleInvite());
     expect(mocks.addCollaborator).toHaveBeenCalledWith(
-      expect.objectContaining({ document_id: 'doc', user_id: 'first', status: 'collaborator' })
+      expect.objectContaining({ document_id: 'doc', user_id: 'first', status: 'collaborator' }),
+      { notificationMode: 'silent' }
     );
-
-    act(() => result.current.toggleUserSelection('last'));
-    mocks.addCollaborator.mockRejectedValueOnce(new Error('failed'));
-    await act(() => result.current.handleInvite());
+    expect(result.current.selectedUsers).toEqual(['last']);
+    expect(result.current.open).toBe(true);
+    expect(mocks.toastSuccess).not.toHaveBeenCalled();
     expect(mocks.toastError).toHaveBeenCalledWith('features.editor.inviteDialog.inviteFailed');
     expect(result.current.isInviting).toBe(false);
+
+    await act(() => result.current.handleInvite());
+    expect(mocks.addCollaborator.mock.calls.map(([args]) => args.user_id)).toEqual([
+      'first',
+      'last',
+      'last',
+    ]);
+    expect(result.current.open).toBe(false);
   });
 });

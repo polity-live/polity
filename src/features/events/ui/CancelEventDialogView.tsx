@@ -239,7 +239,12 @@ export function CancelEventDialogView({
             data-action-id="events.cancel.confirm"
             variant="destructive"
             onClick={handleCancel}
-            disabled={isLoading || !reason.trim()}
+            disabled={
+              isLoading ||
+              !reason.trim() ||
+              (selectedItems.length > 0 &&
+                !availableEvents.some((event: { id: string }) => event.id === targetEventId))
+            }
           >
             {isLoading ? t('common.loading.general') : t('features.events.cancel.confirm')}
           </Button>

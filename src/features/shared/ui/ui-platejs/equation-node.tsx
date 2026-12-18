@@ -24,6 +24,8 @@ import { cn } from '@/features/shared/utils/utils.ts';
 
 export function EquationElement(props: PlateElementProps<TEquationElement>) {
   const selected = useSelected();
+  const readOnly = useReadOnly();
+  const Trigger = readOnly ? 'div' : 'button';
   const [open, setOpen] = React.useState(selected);
   const katexRef = React.useRef<HTMLDivElement | null>(null);
   const { t } = useTranslation();
@@ -46,30 +48,31 @@ export function EquationElement(props: PlateElementProps<TEquationElement>) {
 
   return (
     <PlateElement className="my-1" {...props}>
-      <Popover open={open} onOpenChange={setOpen} modal={false}>
+      <Popover open={!readOnly && open} onOpenChange={setOpen} modal={false}>
         <PopoverTrigger asChild>
-          <div
+          <Trigger
+            type={readOnly ? undefined : 'button'}
             className={cn(
-              'group hover:bg-primary/10 data-[selected=true]:bg-primary/10 flex cursor-pointer items-center justify-center rounded-sm select-none',
+              'group data-[selected=true]:bg-primary/10 flex w-full items-center justify-center rounded-sm select-none',
+              !readOnly && 'hover:bg-primary/10 cursor-pointer',
               props.element.texExpression.length === 0 ? 'bg-muted p-3 pr-9' : 'px-2 py-1'
             )}
             data-selected={selected}
             contentEditable={false}
-            role="button"
           >
             {props.element.texExpression.length > 0 ? (
               <span ref={katexRef} />
             ) : (
-              <div className="text-muted-foreground flex h-7 w-full items-center gap-2 text-sm whitespace-nowrap">
+              <span className="text-muted-foreground flex h-7 w-full items-center gap-2 text-sm whitespace-nowrap">
                 <RadicalIcon className="text-muted-foreground/80 size-6" />
-                <div>{t('plateJs.equation.addTex')}</div>
-              </div>
+                <span>{t('plateJs.equation.addTex')}</span>
+              </span>
             )}
-          </div>
+          </Trigger>
         </PopoverTrigger>
 
         <EquationPopoverContent
-          open={open}
+          open={!readOnly && open}
           placeholder={t('plateJs.equation.placeholder.complex')}
           isInline={false}
           setOpen={setOpen}
@@ -85,6 +88,8 @@ export function InlineEquationElement(props: PlateElementProps<TEquationElement>
   const element = props.element;
   const katexRef = React.useRef<HTMLDivElement | null>(null);
   const selected = useSelected();
+  const readOnly = useReadOnly();
+  const Trigger = readOnly ? 'div' : 'button';
   const isCollapsed = useEditorSelector(editor => editor.api.isCollapsed(), []);
   const [open, setOpen] = React.useState(selected && isCollapsed);
   const { t } = useTranslation();
@@ -116,9 +121,10 @@ export function InlineEquationElement(props: PlateElementProps<TEquationElement>
       {...props}
       className={cn('mx-1 inline-block rounded-sm select-none [&_.katex-display]:my-0!')}
     >
-      <Popover open={open} onOpenChange={setOpen} modal={false}>
+      <Popover open={!readOnly && open} onOpenChange={setOpen} modal={false}>
         <PopoverTrigger asChild>
-          <div
+          <Trigger
+            type={readOnly ? undefined : 'button'}
             className={cn(
               'after:absolute after:inset-0 after:-top-0.5 after:-left-1 after:z-1 after:h-[calc(100%)+4px] after:w-[calc(100%+8px)] after:rounded-sm after:content-[""]',
               'h-6',
@@ -140,12 +146,12 @@ export function InlineEquationElement(props: PlateElementProps<TEquationElement>
                 {t('plateJs.equation.newEquation')}
               </span>
             )}
-          </div>
+          </Trigger>
         </PopoverTrigger>
 
         <EquationPopoverContent
           className="my-auto"
-          open={open}
+          open={!readOnly && open}
           placeholder={t('plateJs.equation.placeholder.simple')}
           setOpen={setOpen}
           isInline

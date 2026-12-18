@@ -56,6 +56,8 @@ export interface PlateEditorViewProps {
   initialValueRef: any;
   editorConfig: any;
   editor: any;
+  contentRef?: React.Ref<HTMLDivElement>;
+  contentVersion?: number;
   hasLoadedInitialDiscussions: any;
   lastSyncedDiscussionsRef: any;
   isUpdatingFromProps: any;
@@ -89,6 +91,8 @@ export function PlateEditorView({
   remoteCursors,
   datasetContext,
   editor,
+  contentRef,
+  contentVersion,
   handleEditorChange,
 }: PlateEditorViewProps) {
   const handleEditorFocus = React.useCallback(() => {
@@ -166,6 +170,8 @@ export function PlateEditorView({
                 data-swipe-lock
               >
                 <Editor
+                  key={contentVersion}
+                  ref={contentRef}
                   id={id}
                   variant={editorVariant}
                   placeholder={placeholder}

@@ -50,10 +50,17 @@ function pointerEvent(overrides: Record<string, unknown> = {}) {
   return {
     clientX: 10,
     clientY: 20,
+    button: 0,
+    pointerId: 7,
+    isPrimary: true,
     preventDefault: vi.fn(),
     stopPropagation: vi.fn(),
     ...overrides,
   } as never;
+}
+
+function dispatchPointer(type: string, init?: PointerEventInit) {
+  act(() => window.dispatchEvent(new PointerEvent(type, { pointerId: 7, ...init })));
 }
 
 describe('useRightsLabelEdgeController', () => {
@@ -160,59 +167,83 @@ describe('useRightsLabelEdgeController', () => {
       result.current.setDragState({
         kind: 'bend-point',
         bendPointIndex: 0,
+        pointerId: 7,
         startClientX: 10,
         startClientY: 10,
         isActive: false,
       })
     );
-    act(() => window.dispatchEvent(new MouseEvent('mousemove', { clientX: 12, clientY: 11 })));
+    dispatchPointer('pointermove', { clientX: 12, clientY: 11 });
     expect(onBendPointsChange).not.toHaveBeenCalled();
-    act(() => window.dispatchEvent(new MouseEvent('mousemove', { clientX: 20, clientY: 20 })));
+    dispatchPointer('pointermove', { clientX: 20, clientY: 20 });
     expect(onBendPointsChange).toHaveBeenLastCalledWith('edge-1', [
       { x: 120, y: 220 },
       { x: 20, y: 20 },
     ]);
-    act(() => window.dispatchEvent(new MouseEvent('mousemove', { clientX: 21, clientY: 22 })));
-    act(() => window.dispatchEvent(new MouseEvent('mouseup')));
+    dispatchPointer('pointermove', { clientX: 21, clientY: 22 });
+    dispatchPointer('pointerup');
     expect(result.current.dragState).toBeNull();
 
     act(() =>
       result.current.setDragState({
         kind: 'segment',
         segmentIndex: 1,
+        pointerId: 7,
         startClientX: 0,
         startClientY: 0,
         insertedBendPointIndex: null,
       })
     );
-    act(() => window.dispatchEvent(new MouseEvent('mousemove', { clientX: 1, clientY: 1 })));
+    dispatchPointer('pointermove', { clientX: 1, clientY: 1 });
     const callsBeforeInsert = onBendPointsChange.mock.calls.length;
-    act(() => window.dispatchEvent(new MouseEvent('mousemove', { clientX: 10, clientY: 10 })));
+    dispatchPointer('pointermove', { clientX: 10, clientY: 10 });
     expect(onBendPointsChange.mock.calls.length).toBe(callsBeforeInsert + 1);
     expect(onBendPointsChange).toHaveBeenLastCalledWith('edge-1', [
       { x: 10, y: 10 },
       { x: 110, y: 210 },
       { x: 20, y: 20 },
     ]);
-    act(() => window.dispatchEvent(new MouseEvent('mousemove', { clientX: 11, clientY: 12 })));
-    act(() => window.dispatchEvent(new MouseEvent('mouseup')));
+    dispatchPointer('pointermove', { clientX: 11, clientY: 12 });
+    dispatchPointer('pointerup');
 
     rerender({ props: edgeProps({ ...data, onBendPointsChange: undefined }) });
     act(() =>
       result.current.setDragState({
         kind: 'bend-point',
         bendPointIndex: 0,
+        pointerId: 7,
         startClientX: 0,
         startClientY: 0,
         isActive: true,
       })
     );
     const callsWithoutHandler = onBendPointsChange.mock.calls.length;
-    act(() => window.dispatchEvent(new MouseEvent('mousemove', { clientX: 20, clientY: 20 })));
+    dispatchPointer('pointermove', { clientX: 20, clientY: 20 });
     expect(onBendPointsChange).toHaveBeenCalledTimes(callsWithoutHandler);
   });
 
-  it('opens untouched segments on mouseup and suppresses clicks after editing', () => {
+  it('creates a bend from the initiating touch pointer and ends on pointer cancellation', () => {
+    const onBendPointsChange = vi.fn();
+    const { result } = renderHook(() =>
+      useRightsLabelEdgeController(
+        edgeProps({
+          edgeEditingEnabled: true,
+          onBendPointsChange,
+        })
+      )
+    );
+    act(() => result.current.startSegmentDrag(pointerEvent({ pointerType: 'touch' }), 0));
+    act(() => result.current.startSegmentDrag(pointerEvent({ pointerId: 8, isPrimary: false }), 0));
+    dispatchPointer('pointermove', { pointerId: 8, clientX: 35, clientY: 40 });
+    expect(onBendPointsChange).not.toHaveBeenCalled();
+    dispatchPointer('pointermove', { clientX: 35, clientY: 40 });
+    expect(onBendPointsChange).toHaveBeenCalledWith('edge-1', [{ x: 135, y: 240 }]);
+    dispatchPointer('pointercancel');
+    expect(result.current.dragState).toBeNull();
+    expect(onEdgeClick).not.toHaveBeenCalled();
+  });
+
+  it('opens untouched segments on pointer release and suppresses duplicate clicks after editing', () => {
     const { result, rerender } = renderHook(({ props }) => useRightsLabelEdgeController(props), {
       initialProps: { props: edgeProps({ edgeEditingEnabled: true, bendPoints: [] }) },
     });
@@ -220,12 +251,13 @@ describe('useRightsLabelEdgeController', () => {
       result.current.setDragState({
         kind: 'segment',
         segmentIndex: 0,
+        pointerId: 7,
         startClientX: 0,
         startClientY: 0,
         insertedBendPointIndex: null,
       })
     );
-    act(() => window.dispatchEvent(new MouseEvent('mouseup')));
+    dispatchPointer('pointerup');
     expect(onEdgeClick).toHaveBeenCalledWith('edge-1');
 
     result.current.suppressLabelClickRef.current = true;
@@ -243,12 +275,13 @@ describe('useRightsLabelEdgeController', () => {
       result.current.setDragState({
         kind: 'segment',
         segmentIndex: 0,
+        pointerId: 7,
         startClientX: 0,
         startClientY: 0,
         insertedBendPointIndex: null,
       })
     );
-    act(() => window.dispatchEvent(new MouseEvent('mouseup')));
+    dispatchPointer('pointerup');
   });
 
   it('removes and nudges bend points from pointer and keyboard controls', () => {

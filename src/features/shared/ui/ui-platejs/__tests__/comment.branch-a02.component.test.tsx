@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -365,7 +365,7 @@ describe('Comment branch contracts', () => {
     );
   });
 
-  it('opens owner controls from hover/dropdown, resolves first comments, and preserves unrelated discussions', () => {
+  it('offers named owner controls without hover and resolves only the selected discussion', async () => {
     const view = render(
       <Comment
         comment={comment()}
@@ -375,11 +375,10 @@ describe('Comment branch contracts', () => {
         setEditingId={vi.fn()}
       />
     );
-    expect(view.container.querySelector('[data-actions]')).toBeNull();
-    fireEvent.mouseEnter(
-      view.container.querySelector('[data-slot="discussion-comment"]') as HTMLElement
+    expect(screen.getByRole('button', { name: 'common.actions.more' })).toBeDefined();
+    await act(async () =>
+      fireEvent.click(screen.getByRole('button', { name: /common.actions.done/ }))
     );
-    fireEvent.click(screen.getByRole('button', { name: /common.actions.done/ }));
     expect(state.unsetMark).toHaveBeenCalledWith({ id: 'discussion-1' });
     expect(state.setOption).toHaveBeenCalledWith(
       expect.anything(),
@@ -389,12 +388,12 @@ describe('Comment branch contracts', () => {
         expect.objectContaining({ id: 'other-discussion' }),
       ])
     );
+    expect(state.unsetMark.mock.invocationCallOrder[0]).toBeLessThan(
+      state.setOption.mock.invocationCallOrder[0]
+    );
     fireEvent.click(view.container.querySelector('[data-open-menu]') as HTMLElement);
     fireEvent.click(view.container.querySelector('[data-trigger]') as HTMLElement);
     fireEvent.click(view.container.querySelector('[data-close-menu]') as HTMLElement);
-    fireEvent.mouseLeave(
-      view.container.querySelector('[data-slot="discussion-comment"]') as HTMLElement
-    );
     expect(view.container.querySelector('[data-actions]')).not.toBeNull();
   });
 
@@ -475,7 +474,10 @@ describe('CommentCreateForm branch contracts', () => {
   it('focuses on mount, stays disabled without content, and ignores non-submit keyboard input', () => {
     const view = render(<CommentCreateForm focusOnMount autoFocus />);
     expect(state.focus).toHaveBeenCalledOnce();
-    expect(view.container.querySelector('button:disabled')).not.toBeNull();
+    const submit = screen.getByRole<HTMLButtonElement>('button', {
+      name: 'generated.inline.0398_post_comment_54cc0b90',
+    });
+    expect(submit.disabled).toBe(true);
     const input = view.container.querySelector('[data-editor]') as HTMLElement;
     fireEvent.keyDown(input, { key: 'Enter', shiftKey: false });
     fireEvent.keyDown(input, { key: 'Enter', shiftKey: true });

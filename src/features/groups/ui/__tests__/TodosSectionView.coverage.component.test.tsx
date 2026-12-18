@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import { act, cleanup, fireEvent, render } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({ listProps: undefined as any, transformId: false }));
@@ -82,6 +82,17 @@ const base = {
 } as any;
 
 describe('TodosSectionView branches', () => {
+  it('names the task view controls and exposes the selected view', () => {
+    const view = render(<TodosSectionView {...base} />);
+    const kanban = screen.getByRole('button', {
+      name: 'features.todos.view.kanban',
+      pressed: true,
+    });
+    const list = screen.getByRole('button', { name: 'features.todos.view.list', pressed: false });
+    view.rerender(<TodosSectionView {...base} viewMode="list" />);
+    expect(kanban.getAttribute('aria-pressed')).toBe('false');
+    expect(list.getAttribute('aria-pressed')).toBe('true');
+  });
   it('covers every empty message and archive/view/manage toggle', () => {
     const view = render(<TodosSectionView {...base} />);
     fireEvent.click(

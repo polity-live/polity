@@ -968,12 +968,12 @@ export const amendmentSharedMutators = {
       const {
         document_content: _documentContent,
         discussions: _discussions,
-        expected_content_revision: _expectedContentRevision,
+        expected_content_revision: _expectedRevision,
         ...changeRequestArgs
       } = args;
       void _documentContent;
       void _discussions;
-      void _expectedContentRevision;
+      void _expectedRevision;
       await invokeCreateChangeRequest({
         tx,
         ctx,

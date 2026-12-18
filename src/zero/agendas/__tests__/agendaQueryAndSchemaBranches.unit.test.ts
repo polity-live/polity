@@ -118,4 +118,21 @@ describe('agenda query and schema branches', () => {
       })
     );
   });
+
+  it('preserves explicit clears and leaves omitted agenda timestamps alone', async () => {
+    const { updateAgendaItemSchema } = await import('../schema');
+    const fields = {
+      id: 'agenda-1',
+      start_time: null,
+      end_time: null,
+      activated_at: null,
+      completed_at: null,
+    };
+
+    expect(updateAgendaItemSchema.parse(fields)).toEqual(fields);
+    expect(updateAgendaItemSchema.parse({ id: 'agenda-1', start_time: 123 })).toEqual({
+      id: 'agenda-1',
+      start_time: 123,
+    });
+  });
 });

@@ -81,6 +81,39 @@ it('uses one animation loop through a simulated day and cleans up on hidden tabs
   document.dispatchEvent(new Event('visibilitychange'));
   expect(env.callbacks.size).toBe(0);
 });
+it('gives the browser time between expensive intro frames', () => {
+  const env = setup();
+  let time = 0;
+  vi.spyOn(performance, 'now').mockImplementation(() => time);
+  io.render.mockImplementationOnce(() => {
+    time += 120;
+    return true;
+  });
+  const dispose = createIntroPlayer(
+    env.canvas,
+    { mode: 'spatial', intensity: 0.45, assetId: null, epochMs: 0 },
+    env.theme,
+    undefined,
+    () => time,
+    io.redraw
+  );
+
+  env.tick(time);
+  time = 300;
+  env.tick(time);
+  expect(io.render).toHaveBeenCalledTimes(1);
+
+  time = 360;
+  env.tick(time);
+  expect(io.render).toHaveBeenLastCalledWith(360, 0.45);
+  expect(io.render).toHaveBeenCalledTimes(2);
+
+  time = 400;
+  env.tick(time);
+  expect(io.render).toHaveBeenCalledTimes(3);
+  dispose();
+});
+
 it('loops background video silently, seeks shared time on return and releases its source', () => {
   const env = setup();
   let now = 12500;

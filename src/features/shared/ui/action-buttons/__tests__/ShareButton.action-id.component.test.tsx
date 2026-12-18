@@ -46,5 +46,16 @@ describe('ShareButton action identity', () => {
     await user.click(trigger);
     expect(trigger.getAttribute('aria-expanded')).toBe('true');
     expect(screen.getByRole('menu')).toBeTruthy();
+
+    const url = new URL('/amendment/amendment-1/citydesign', window.location.origin).href;
+    expect(screen.getByRole('textbox', { name: 'Copy link' }).getAttribute('value')).toBe(url);
+    await user.keyboard('{End}');
+    const copyLink = screen.getByRole('menuitem', { name: 'Copy link' });
+    expect(copyLink.getAttribute('data-action-id')).toBe(
+      'shared.share-button-view.activate.handle-copy-url'
+    );
+    expect(document.activeElement).toBe(copyLink);
+    await user.keyboard('{Enter}');
+    expect(await navigator.clipboard.readText()).toBe(url);
   });
 });

@@ -122,6 +122,31 @@ describe('TimelineCardBase', () => {
     expect(card.className).toContain('cursor-pointer');
   });
 
+  it('lets links and buttons inside a card handle their own input', () => {
+    const openCard = vi.fn();
+    const remove = vi.fn();
+    render(
+      <TimelineCardBase contentType="meetup" onClick={openCard}>
+        <p>Meeting description</p>
+        <a href="#online">Online room</a>
+        <button type="button" onClick={remove}>
+          <span>Delete</span>
+        </button>
+      </TimelineCardBase>
+    );
+
+    const link = screen.getByRole('link', { name: 'Online room' });
+    const removeButton = screen.getByRole('button', { name: 'Delete' });
+    expect(fireEvent.keyDown(link, { key: 'Enter' })).toBe(true);
+    expect(fireEvent.keyDown(removeButton, { key: ' ' })).toBe(true);
+    fireEvent.click(screen.getByText('Delete'));
+    expect(remove).toHaveBeenCalledOnce();
+    expect(openCard).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByText('Meeting description'));
+    expect(openCard).toHaveBeenCalledOnce();
+  });
+
   it('uses a link surface when href is provided', () => {
     render(
       <TimelineCardBase contentType="blog" href="/blog/blog-1">

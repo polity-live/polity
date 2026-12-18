@@ -94,4 +94,30 @@ describe('useCancelEventDialogController coverage', () => {
     expect(mocks.eventsQuery).toHaveBeenLastCalledWith('group-1', 'event-1');
     expect(result.current).toMatchObject({ reason: '', selectedItems: [], targetEventId: '' });
   });
+
+  it('keeps the selection open when a transfer fails and requires a destination', async () => {
+    const onOpenChange = vi.fn();
+    const { result } = renderHook(() =>
+      useCancelEventDialogController({ eventId: 'event-1', open: true, onOpenChange })
+    );
+    act(() => {
+      result.current.setReason('Room closed');
+      result.current.setSelectedItems(['item-1']);
+    });
+    await act(() => result.current.handleCancel());
+    expect(mocks.cancelEvent).not.toHaveBeenCalled();
+
+    act(() => result.current.setTargetEventId('event-2'));
+    mocks.cancelEvent.mockRejectedValueOnce(new Error('Transfer failed'));
+    await act(() => result.current.handleCancel());
+    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(result.current).toMatchObject({
+      reason: 'Room closed',
+      selectedItems: ['item-1'],
+      targetEventId: 'event-2',
+    });
+
+    await act(() => result.current.handleCancel());
+    expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false);
+  });
 });

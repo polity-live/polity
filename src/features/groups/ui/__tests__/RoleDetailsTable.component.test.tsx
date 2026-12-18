@@ -195,4 +195,28 @@ describe('RoleDetailsTable', () => {
       }
     }
   );
+
+  it('keeps the incumbent menu open when the role data updates', async () => {
+    const user = userEvent.setup();
+    const role = { ...electedRole, assignment_mode: 'assigned' };
+    const updatedRole = { ...role, description: 'Updated by a second manager' };
+    const actions = {
+      onEdit: vi.fn(),
+      onDelete: vi.fn(),
+      onAddMembershipRole: vi.fn(),
+      onAssignHolder: vi.fn(),
+    };
+    const { rerender } = render(<RoleDetailsTable roles={[role]} {...actions} />);
+
+    const assign = screen.getByRole('button', { name: 'Assign' });
+    await user.click(assign);
+    const incumbent = screen.getByRole('menuitem', { name: 'Assign incumbent' });
+    incumbent.focus();
+
+    rerender(<RoleDetailsTable roles={[updatedRole]} {...actions} />);
+    expect(screen.getByRole('button', { name: 'Assign' })).toBe(assign);
+    expect(document.activeElement).toBe(incumbent);
+    await user.keyboard('{Enter}');
+    expect(actions.onAssignHolder).toHaveBeenCalledWith(updatedRole);
+  });
 });

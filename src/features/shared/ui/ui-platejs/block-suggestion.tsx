@@ -291,8 +291,6 @@ export function BlockSuggestionCard({
     (onSuggestionDeclined as NonNullable<typeof onSuggestionDeclined>)(suggestion);
   };
 
-  const [hovering, setHovering] = React.useState(false);
-
   const suggestionText2Array = (text: string) => {
     if (text === BLOCK_SUGGESTION) return [t('plateJs.blockSuggestion.lineBreaks')];
 
@@ -324,12 +322,7 @@ export function BlockSuggestionCard({
   };
 
   return (
-    <div
-      key={`${suggestion.suggestionId}-${idx}`}
-      className="relative"
-      onMouseEnter={() => setHovering(true)}
-      onMouseLeave={() => setHovering(false)}
-    >
+    <div key={`${suggestion.suggestionId}-${idx}`} className="relative">
       <div className="flex flex-col p-4">
         <div className="relative flex items-center">
           {/* Replace to your own backend or refer to potion */}
@@ -341,6 +334,27 @@ export function BlockSuggestionCard({
           <div className="text-muted-foreground/80 text-xs leading-none">
             <DiscussionTimestamp value={suggestion.createdAt} />
           </div>
+          {currentMode === 'suggest_internal' && onSuggestionAccepted && onSuggestionDeclined && (
+            <div className="ml-auto flex shrink-0 gap-2 pl-2">
+              <Button
+                variant="ghost"
+                className="text-muted-foreground size-7 p-1"
+                aria-label={translateText('generated.inline.0121_accept_bb54db51', 'Accept')}
+                onClick={() => accept(suggestion)}
+              >
+                <CheckIcon className="size-4" />
+              </Button>
+
+              <Button
+                variant="ghost"
+                className="text-muted-foreground size-7 p-1"
+                aria-label={translateText('generated.inline.1142_reject_2b03b592', 'Reject')}
+                onClick={() => reject(suggestion)}
+              >
+                <XIcon className="size-4" />
+              </Button>
+            </div>
+          )}
         </div>
 
         {/* Suggestion Title */}
@@ -361,10 +375,22 @@ export function BlockSuggestionCard({
                   }
                 }}
               />
-              <Button size="sm" variant="ghost" className="h-7 w-7 p-0" onClick={handleSaveTitle}>
+              <Button
+                size="sm"
+                variant="ghost"
+                className="h-7 w-7 p-0"
+                aria-label={translateText('common.actions.save', 'Save')}
+                onClick={handleSaveTitle}
+              >
                 <Check className="h-3 w-3" />
               </Button>
-              <Button size="sm" variant="ghost" className="h-7 w-7 p-0" onClick={handleCancelEdit}>
+              <Button
+                size="sm"
+                variant="ghost"
+                className="h-7 w-7 p-0"
+                aria-label={translateText('common.actions.cancel', 'Cancel')}
+                onClick={handleCancelEdit}
+              >
                 <X className="h-3 w-3" />
               </Button>
             </div>
@@ -390,6 +416,7 @@ export function BlockSuggestionCard({
                   size="sm"
                   variant="ghost"
                   className="h-6 w-6 shrink-0 p-0"
+                  aria-label={translateText('features.editor.header.editTitle', 'Edit title')}
                   onClick={() => setEditingTitle(true)}
                 >
                   <Pencil className="h-3 w-3" />
@@ -592,29 +619,6 @@ export function BlockSuggestionCard({
               )}
           </div>
         )}
-
-        {hovering &&
-          currentMode === 'suggest_internal' &&
-          onSuggestionAccepted &&
-          onSuggestionDeclined && (
-            <div className="absolute top-4 right-4 flex gap-2">
-              <Button
-                variant="ghost"
-                className="text-muted-foreground size-6 p-1"
-                onClick={() => accept(suggestion)}
-              >
-                <CheckIcon className="size-4" />
-              </Button>
-
-              <Button
-                variant="ghost"
-                className="text-muted-foreground size-6 p-1"
-                onClick={() => reject(suggestion)}
-              >
-                <XIcon className="size-4" />
-              </Button>
-            </div>
-          )}
 
         {(currentMode === 'vote_internal' || currentMode === 'event_final_closing_vote') && (
           <div className="mt-4 space-y-2">

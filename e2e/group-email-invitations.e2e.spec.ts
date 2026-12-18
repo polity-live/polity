@@ -122,8 +122,9 @@ test('admin invites two new accounts and each explicitly accepts its personal li
     await expect(page.locator('#group-invitation-emails')).toHaveValue('');
     await page.locator('[data-action-id="groups.invitations.dialog.cancel"]').click();
     await page.locator('[data-action-id="groups.invitations.open.members-dialog"]').click();
-    await expect(page.getByText('Ada Lovelace', { exact: true })).toBeVisible();
-    await expect(page.getByText('Grace Hopper', { exact: true })).toBeVisible();
+    const reopenedDialog = page.getByRole('dialog');
+    await expect(reopenedDialog.getByText('Ada Lovelace', { exact: true })).toBeVisible();
+    await expect(reopenedDialog.getByText('Grace Hopper', { exact: true })).toBeVisible();
     expect(
       await db()`SELECT first_name,last_name FROM group_invitations.group_email_invitation WHERE group_id=${seed.groupId}::uuid ORDER BY first_name`
     ).toEqual([

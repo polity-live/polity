@@ -98,8 +98,6 @@ export interface EventAgendaItemDetailViewProps {
   eligibleFinalVoterCount?: number;
   agendaNav: any;
   verifyVotingPassword: any;
-  upsertElectionOfflineTally: any;
-  upsertVoteOfflineTally: any;
   passwordError: any;
   setPasswordError: any;
   isPasswordVerifying: any;
@@ -1004,11 +1002,7 @@ export function EventAgendaItemDetailView({
         agendaItemDuration={agendaItem.duration ?? null}
         election={displayedElection ?? undefined}
         vote={vote ?? undefined}
-        choices={choices.map((c: any) => ({
-          id: c.id,
-          label: c.label,
-          order_index: c.order_index,
-        }))}
+        choices={choices}
       />
 
       <AgendaActiveItemHeader

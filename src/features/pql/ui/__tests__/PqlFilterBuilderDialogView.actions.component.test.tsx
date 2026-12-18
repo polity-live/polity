@@ -1,10 +1,10 @@
 /* @vitest-environment jsdom */
 
-import { cleanup, fireEvent, render } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../PqlQueryEditor', () => ({
-  PqlQueryEditor: () => <textarea aria-label="Query" />,
+  PqlQueryEditor: ({ id }: { id?: string }) => <textarea id={id} />,
 }));
 vi.mock('@/features/shared/hooks/use-translation', () => ({ translate: (key: string) => key }));
 
@@ -33,6 +33,10 @@ describe('PqlFilterBuilderDialogView actions', () => {
       queryPlaceholder: 'PQL',
     };
     const { container, rerender } = render(<PqlFilterBuilderDialogView {...props} />);
+
+    expect(screen.getByLabelText('generated.inline.1090_query_a618b4be')).toBeInstanceOf(
+      HTMLTextAreaElement
+    );
 
     const cancel = document.querySelector<HTMLElement>(
       '[data-action-id="pql.filter-builder.cancel"]'

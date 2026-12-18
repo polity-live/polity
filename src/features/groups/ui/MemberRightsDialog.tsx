@@ -1,7 +1,7 @@
 import { useLanguageStore } from '@/features/shared/global-state/language.store';
 import { localizeRoleCopy } from '@/features/roles/logic/localizeRoleCopy';
 import { featureThemeClassName } from '@/features/shared/theme';
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Dialog, DialogDescription, DialogTitle } from '@/features/shared/ui/ui/dialog';
 import {
@@ -53,6 +53,7 @@ export function MemberRightsDialog<TParticipation extends ParticipationLike>({
   actionRightsCatalog,
 }: MemberRightsDialogProps<TParticipation>) {
   const { t } = useTranslation();
+  const opener = useRef<HTMLElement | null>(null);
   const language = useLanguageStore(state => state.language);
   const roleScope = entityType === 'user' ? 'group' : entityType;
   const resolvedContextLabel =
@@ -147,7 +148,21 @@ export function MemberRightsDialog<TParticipation extends ParticipationLike>({
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <ManagementDialogContent className="sm:max-w-[920px]">
+      <ManagementDialogContent
+        className="sm:max-w-[920px]"
+        onOpenAutoFocus={() => {
+          const active = document.activeElement;
+          opener.current =
+            active instanceof HTMLElement && active !== document.body ? active : null;
+        }}
+        onCloseAutoFocus={event => {
+          const target = opener.current;
+          opener.current = null;
+          if (!target?.isConnected) return;
+          event.preventDefault();
+          target.focus();
+        }}
+      >
         <ManagementDialogHeader>
           <DialogTitle>{memberName}</DialogTitle>
           <DialogDescription>

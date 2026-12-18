@@ -23,11 +23,12 @@ function GroupNetworkPage() {
   const { t } = useTranslation();
   const { id: groupId } = Route.useParams();
   const { tab, workflowId } = Route.useSearch();
-  const np = useNetworkPage(groupId, tab);
+  const navigate = Route.useNavigate();
+  const np = useNetworkPage(groupId);
   const { canManage, canView, isMember } = usePermissions({ groupId });
   const canAccessManageNetwork = isMember() && canView('groupRelationships');
   const canManageNetwork = isMember() && canManage('groupRelationships');
-  const activeTab = canAccessManageNetwork ? np.activeTab : 'current-network';
+  const activeTab = canAccessManageNetwork ? (tab ?? 'current-network') : 'current-network';
   const workflowLists = [
     np.workflowIncomingRequests,
     np.workflowAcceptedPendingRequests,
@@ -43,7 +44,11 @@ function GroupNetworkPage() {
     <div className="space-y-4">
       <NetworkTabs
         activeTab={activeTab}
-        onTabChange={tab => np.setActiveTab(canAccessManageNetwork ? tab : 'current-network')}
+        onTabChange={nextTab => {
+          if (canAccessManageNetwork) {
+            void navigate({ search: previous => ({ ...previous, tab: nextTab }), replace: true });
+          }
+        }}
         showManageNetworkTab={canAccessManageNetwork}
         showManageWorkflowsTab={canAccessManageNetwork}
         currentNetworkContent={

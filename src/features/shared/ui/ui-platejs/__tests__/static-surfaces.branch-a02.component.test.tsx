@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -77,9 +77,14 @@ describe('static Plate surfaces branch campaign A02', () => {
 
     const todo = BlockListStatic(props({ listStyleType: 'todo' }));
     const third = render(todo!(props({ listStyleType: 'todo', checked: false })));
-    expect(screen.getByRole('button').getAttribute('data-state')).toBe('unchecked');
+    const marker = screen.getByRole('checkbox', { checked: false });
+    expect(marker.getAttribute('aria-readonly')).toBe('true');
+    expect(marker.tabIndex).toBe(-1);
+    expect(marker.getAttribute('data-state')).toBe('unchecked');
     third.rerender(todo!(props({ listStyleType: 'todo', checked: true })));
-    expect(screen.getByRole('button').getAttribute('data-state')).toBe('checked');
+    expect(screen.getByRole('checkbox', { checked: true }).getAttribute('data-state')).toBe(
+      'checked'
+    );
     expect(third.container.querySelector('li')?.className).toContain('line-through');
   });
 
@@ -157,18 +162,43 @@ describe('static Plate surfaces branch campaign A02', () => {
     const view = render(
       <TocElementStaticView
         {...props({})}
-        headingList={
-          [
-            { title: 'One', depth: 1 },
-            { title: 'Two', depth: 2 },
-            { title: 'Three', depth: 3 },
-          ] as never
-        }
+        headingList={[
+          { id: 'one', title: 'One', depth: 1, path: [1], type: 'h1' },
+          { id: 'two', title: 'Two', depth: 2, path: [2], type: 'h2' },
+          { id: 'three', title: 'Three', depth: 3, path: [3], type: 'h3' },
+        ]}
         emptyLabel="Nothing"
       />
     );
     expect(screen.getAllByRole('button')).toHaveLength(3);
     view.rerender(<TocElementStaticView {...props({})} headingList={[]} emptyLabel="Nothing" />);
     expect(screen.getByText('Nothing')).toBeTruthy();
+  });
+
+  it('scrolls to the matching heading in the same static editor', () => {
+    render(
+      <>
+        <div data-slate-editor="true">
+          <h2 data-block-id="h">Heading in the other document</h2>
+        </div>
+        <div data-slate-editor="true">
+          <TocElementStaticView
+            {...props({})}
+            headingList={[{ id: 'h', title: 'Destination', depth: 2, path: [1], type: 'h2' }]}
+            emptyLabel="Nothing"
+          />
+          <h2 data-block-id="h">Heading in this document</h2>
+        </div>
+      </>
+    );
+    const heading = screen.getByRole('heading', { name: 'Heading in this document' });
+    const other = screen.getByRole('heading', { name: 'Heading in the other document' });
+    heading.scrollIntoView = vi.fn();
+    other.scrollIntoView = vi.fn();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Destination' }));
+
+    expect(heading.scrollIntoView).toHaveBeenCalledWith({ block: 'center' });
+    expect(other.scrollIntoView).not.toHaveBeenCalled();
   });
 });

@@ -176,6 +176,7 @@ export class TutorialFlowPage {
   }
 
   async installExternalServiceStubs() {
+    await this.installGeoapifySearchStub();
     // The PWA worker fetches GET APIs itself, so intercept the browser context.
     await this.page.context().route('**/api/ai/catalog', async route => {
       await route.fulfill({
@@ -527,7 +528,9 @@ export class TutorialFlowPage {
       textToInsert = await this.page.evaluate(() => window.__e2eClipboardText ?? '');
     }
 
-    const editor = this.target(checkpoint).locator('[contenteditable="true"]:visible');
+    const editor = this.page.locator(
+      '[data-tutorial-anchor="amendment-text-editor"] [contenteditable="true"]:visible'
+    );
     await expect(editor).toHaveCount(1, { timeout: CHECKPOINT_TIMEOUT_MS });
     await expect(editor).toBeVisible({ timeout: CHECKPOINT_TIMEOUT_MS });
     await editor.click();
@@ -592,15 +595,31 @@ export class TutorialFlowPage {
     }
   }
 
-  private async selectCityDesignAddress() {
-    await this.page.route(GEOAPIFY_SERVER_FN_PATTERN, async route => {
-      const requestBody = route.request().postDataJSON() as { t?: unknown };
+  private async installGeoapifySearchStub() {
+    await this.page.context().route(GEOAPIFY_SERVER_FN_PATTERN, async route => {
+      const request = route.request();
+      if (
+        request.method() !== 'POST' ||
+        !request.headers()['content-type']?.startsWith('application/json') ||
+        !request.postData()
+      ) {
+        return route.fallback();
+      }
+      const requestBody = request.postDataJSON() as { t?: unknown };
       const requestPayload = requestBody.t
         ? (fromCrossJSON(requestBody.t as Parameters<typeof fromCrossJSON>[0], {
             plugins: [],
-          }) as { data?: { field?: string } })
+          }) as { data?: { field?: string; query?: string; values?: unknown; context?: unknown } })
         : null;
-      const field = requestPayload?.data?.field;
+      const { field, query, values, context } = requestPayload?.data ?? {};
+      if (
+        !field ||
+        !['country', 'region', 'city', 'post_code', 'street', 'house_number'].includes(field) ||
+        typeof query !== 'string' ||
+        !values ||
+        !context
+      )
+        return route.fallback();
       const includesRegion = field !== 'country';
       const includesCity = includesRegion && field !== 'region';
       const includesPostcode = includesCity && field !== 'city';
@@ -617,8 +636,6 @@ export class TutorialFlowPage {
       };
       const payload = await toCrossJSONAsync({
         result: { results: [searchResult] },
-        error: undefined,
-        context: Object.create(null) as Record<string, never>,
       });
       await route.fulfill({
         status: 200,
@@ -627,42 +644,40 @@ export class TutorialFlowPage {
         body: JSON.stringify(payload),
       });
     });
+  }
 
-    try {
-      const locationSearch = this.page.locator(
-        '[data-tutorial-anchor="city-design-location-search"]'
-      );
-      await expect(locationSearch).toHaveAttribute('data-location-search-ready', 'true', {
-        timeout: CHECKPOINT_TIMEOUT_MS,
+  private async selectCityDesignAddress() {
+    const locationSearch = this.page.locator(
+      '[data-tutorial-anchor="city-design-location-search"]'
+    );
+    await expect(locationSearch).toHaveAttribute('data-location-search-ready', 'true', {
+      timeout: CHECKPOINT_TIMEOUT_MS,
+    });
+    await expect(async () => {
+      const street = this.page.locator('#city-design-location-search-street');
+      await street.fill(TUTORIAL_ADDRESS.street.slice(0, -1));
+      const streetOption = this.page
+        .locator('[role="option"]')
+        .filter({ hasText: TUTORIAL_ADDRESS.street, visible: true });
+      await expect(streetOption).toHaveCount(1, { timeout: 8_000 });
+      await expect(streetOption).toBeVisible({ timeout: 8_000 });
+      await streetOption.click();
+      await expect(street).toHaveValue(TUTORIAL_ADDRESS.street, {
+        timeout: 8_000,
       });
-      await expect(async () => {
-        const street = this.page.locator('#city-design-location-search-street');
-        await street.fill(TUTORIAL_ADDRESS.street.slice(0, -1));
-        const streetOption = this.page
-          .locator('[role="option"]')
-          .filter({ hasText: TUTORIAL_ADDRESS.street, visible: true });
-        await expect(streetOption).toHaveCount(1, { timeout: 8_000 });
-        await expect(streetOption).toBeVisible({ timeout: 8_000 });
-        await streetOption.click();
-        await expect(street).toHaveValue(TUTORIAL_ADDRESS.street, {
-          timeout: 8_000,
-        });
 
-        const houseNumber = this.page.locator('#city-design-location-search-house-number');
-        await houseNumber.fill(TUTORIAL_ADDRESS.housenumber.slice(0, 1));
-        const houseOption = this.page
-          .locator('[role="option"]')
-          .filter({ hasText: TUTORIAL_ADDRESS.housenumber, visible: true });
-        await expect(houseOption).toHaveCount(1, { timeout: 8_000 });
-        await expect(houseOption).toBeVisible({ timeout: 8_000 });
-        await houseOption.click();
-      }).toPass({
-        timeout: CHECKPOINT_TIMEOUT_MS,
-        intervals: [250, 500, 1_000, 2_000],
-      });
-    } finally {
-      await this.page.unroute(GEOAPIFY_SERVER_FN_PATTERN);
-    }
+      const houseNumber = this.page.locator('#city-design-location-search-house-number');
+      await houseNumber.fill(TUTORIAL_ADDRESS.housenumber.slice(0, 1));
+      const houseOption = this.page
+        .locator('[role="option"]')
+        .filter({ hasText: TUTORIAL_ADDRESS.housenumber, visible: true });
+      await expect(houseOption).toHaveCount(1, { timeout: 8_000 });
+      await expect(houseOption).toBeVisible({ timeout: 8_000 });
+      await houseOption.click();
+    }).toPass({
+      timeout: CHECKPOINT_TIMEOUT_MS,
+      intervals: [250, 500, 1_000, 2_000],
+    });
   }
 
   private async addTreeRow() {

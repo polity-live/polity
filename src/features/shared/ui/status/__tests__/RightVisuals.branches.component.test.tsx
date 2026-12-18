@@ -127,7 +127,7 @@ describe('RightVisuals branches', () => {
         Active
       </RightFilterOptionButton>
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Active' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Active', pressed: true }));
     expect(onClick).toHaveBeenCalled();
     view.rerender(
       <RightFilterOptionButton active right="unknownRight" onClick={onClick}>
@@ -140,6 +140,8 @@ describe('RightVisuals branches', () => {
         Inactive
       </RightFilterOptionButton>
     );
-    expect(screen.getByRole('button', { name: 'Inactive' }).className).toContain('border-border');
+    expect(screen.getByRole('button', { name: 'Inactive', pressed: false }).className).toContain(
+      'border-border'
+    );
   });
 });

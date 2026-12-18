@@ -900,14 +900,13 @@ export function useUserNetworkFlowController({
     return filterNodesByEdges(nodes, filteredEdges, [userId]);
   }, [nodes, filteredEdges, userId]);
 
-  // Generate flow chart when data or showIndirect changes
   useEffect(() => {
     if (isLayoutLoading) {
       return;
     }
 
     generateFlowChart();
-  }, [generateFlowChart, isLayoutLoading]);
+  }, [generateFlowChart, isLayoutLoading, savedLayout]);
 
   const handleSaveLayout = useCallback(() => {
     persistLayout(currentLayout);

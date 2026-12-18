@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import { cleanup, fireEvent, render } from '@testing-library/react';
+import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { BUILTIN_THEMES } from '@/features/shared/appearance-theme';
@@ -37,13 +37,15 @@ vi.mock('@/zero/mutators', () => ({
     appearanceThemes: {
       createGroup: (args: unknown) => ({ name: 'createGroup', args }),
       updateDraft: (args: unknown) => ({ name: 'updateDraft', args }),
-      publish: (args: unknown) => ({ name: 'publish', args }),
       delete: (args: unknown) => ({ name: 'delete', args }),
     },
   },
 }));
 
-vi.mock('@/zero/mutate-with-server-check', () => ({ onServerError: vi.fn() }));
+vi.mock('@/zero/mutate-with-server-check', () => ({
+  onServerError: vi.fn(),
+  serverConfirmed: vi.fn().mockResolvedValue(undefined),
+}));
 
 vi.mock('@/features/shared/hooks/use-translation', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
@@ -62,7 +64,7 @@ afterEach(() => {
 });
 
 describe('GroupThemeSettings actions', () => {
-  it('creates and edits a preset through stable theme actions', () => {
+  it('creates and edits a preset through stable theme actions', async () => {
     const { container } = render(<GroupThemeSettings groupId="group-1" />);
     const preset = container.querySelector<HTMLElement>(
       '[data-action-id="groups.themes.preset.create"]'
@@ -75,14 +77,21 @@ describe('GroupThemeSettings actions', () => {
       '[data-action-id="groups.themes.font.select"]'
     )!;
     fireEvent.change(font, { target: { value: font.options[1]?.value } });
-    fireEvent.click(container.querySelector('[data-action-id="groups.themes.draft.save"]')!);
-    expect(mocks.mutate).toHaveBeenCalled();
+    await act(async () => {
+      fireEvent.click(container.querySelector('[data-action-id="groups.themes.draft.save"]')!);
+    });
+    expect(mocks.mutate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: 'updateDraft',
+        args: expect.objectContaining({ publish: false }),
+      })
+    );
 
     fireEvent.click(container.querySelector('[data-action-id="groups.themes.editor.back"]')!);
     expect(container.querySelector('[data-action-id="groups.themes.preset.create"]')).toBeTruthy();
   });
 
-  it('edits and deletes existing themes through stable actions', () => {
+  it('edits and deletes existing themes through stable actions', async () => {
     const preset = BUILTIN_THEMES[0]!;
     mocks.rows = [
       {
@@ -113,7 +122,13 @@ describe('GroupThemeSettings actions', () => {
       '[data-action-id="groups.themes.draft.publish"]'
     )!;
     expect(publish).toBeTruthy();
-    if (!publish.disabled) fireEvent.click(publish);
-    expect(mocks.mutate).toHaveBeenCalledWith(expect.objectContaining({ name: 'publish' }));
+    await act(async () => fireEvent.click(publish));
+    expect(mocks.mutate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: 'updateDraft',
+        args: expect.objectContaining({ publish: true }),
+      })
+    );
+    expect(container.querySelector('[data-action-id="groups.themes.preset.create"]')).toBeTruthy();
   });
 });

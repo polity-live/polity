@@ -4,6 +4,26 @@ import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useLanguageStore } from '@/features/shared/global-state/language.store';
 
+const authorLookup = vi.hoisted(() => ({
+  profile: undefined as { entity_type: string; title: string } | undefined,
+  byId: vi.fn((args: { id: string }) => args),
+}));
+
+vi.mock('@rocicorp/zero/react', async importOriginal => ({
+  ...(await importOriginal<typeof import('@rocicorp/zero/react')>()),
+  useQuery: () => [authorLookup.profile],
+}));
+vi.mock('@/zero/queries', async importOriginal => {
+  const original = await importOriginal<typeof import('@/zero/queries')>();
+  return {
+    ...original,
+    queries: {
+      ...original.queries,
+      search: { ...original.queries.search, searchDocumentById: authorLookup.byId },
+    },
+  };
+});
+
 vi.mock('@tanstack/react-router', () => ({
   Link: ({ to, children, ...props }: { to: string; children: React.ReactNode }) => (
     <a href={to} {...props}>
@@ -37,6 +57,8 @@ afterEach(() => {
 
 beforeEach(() => {
   useLanguageStore.setState({ language: 'en' });
+  authorLookup.profile = undefined;
+  authorLookup.byId.mockClear();
 });
 
 function makeSearchDocument(overrides: Partial<SearchDocument> = {}): SearchDocument {
@@ -81,6 +103,33 @@ function readDynamicCardProps() {
 }
 
 describe('SearchResultCard', () => {
+  it('uses the accessible indexed profile name for a statement without a byline', () => {
+    const document = makeSearchDocument({
+      id: 'statement:statement-1',
+      entity_id: 'statement-1',
+      entity_type: 'statement',
+      owner_user_id: 'author-1',
+      card_payload: { type: 'statement' },
+    });
+    const { rerender } = render(<SearchResultCard document={document} />);
+
+    expect(readDynamicCardProps().props).toMatchObject({ statement: { authorName: '' } });
+    expect(authorLookup.byId).toHaveBeenCalledWith({ id: 'user:author-1' });
+
+    authorLookup.profile = { entity_type: 'user', title: 'Ada Lovelace' };
+    rerender(<SearchResultCard document={{ ...document }} />);
+    expect(readDynamicCardProps().props).toMatchObject({
+      statement: { authorName: 'Ada Lovelace' },
+    });
+
+    authorLookup.byId.mockClear();
+    rerender(<SearchResultCard document={{ ...document, subtitle: 'Published author' }} />);
+    expect(readDynamicCardProps().props).toMatchObject({
+      statement: { authorName: 'Published author' },
+    });
+    expect(authorLookup.byId).not.toHaveBeenCalled();
+  });
+
   it('passes readable Todo targets to the card without turning indexed IDs into links', () => {
     render(
       <SearchResultCard
@@ -154,6 +203,22 @@ describe('SearchResultCard', () => {
     expect(props).toMatchObject({
       href: '/group/group-1',
       group: { name: 'Civic Assembly', description: 'A group for civic work.', memberCount: 12 },
+    });
+  });
+
+  it('passes the URL of an indexed video to its player', () => {
+    render(
+      <SearchResultCard
+        document={makeSearchDocument({
+          entity_type: 'video',
+          image_url: '/poster.jpg',
+          card_payload: { type: 'video', video_url: '/recording.webm' },
+        })}
+      />
+    );
+
+    expect(readDynamicCardProps().props).toMatchObject({
+      video: { thumbnailUrl: '/poster.jpg', videoUrl: '/recording.webm' },
     });
   });
 

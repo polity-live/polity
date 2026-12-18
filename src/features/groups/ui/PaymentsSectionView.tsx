@@ -150,10 +150,10 @@ export function PaymentsSectionView({
   return (
     <Card>
       <CardHeader>
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <CardTitle>{translateText('generated.inline.0696_payments_44357ae5')}</CardTitle>
           {canManagePayments ? (
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <Button asChild size="sm">
                 <Link
                   to="/create/payment"
@@ -306,10 +306,10 @@ export function PaymentsSectionView({
                 {translateText('generated.inline.0706_transactions_1e3281a9')}
               </p>
               <p className="text-muted-foreground text-sm">
-                {filteredItems.length}
-                {translateText('generated.inline.0101_of_de04fa0e')}
-                {payments.length}
-                {translateText('generated.inline.0707_payments_shown_32ea2140')}
+                {t('features.groups.operation.paymentCount', {
+                  visible: filteredItems.length,
+                  total: payments.length,
+                })}
               </p>
             </div>
           </div>

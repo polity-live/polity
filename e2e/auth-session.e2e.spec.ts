@@ -39,3 +39,28 @@ test('signs in, reloads a protected page and signs out @pr @critical @acceptance
   await expect(page).toHaveURL(/\/notifications$/);
   await signOutThroughUserMenu(page);
 });
+
+test.describe('German password controls', () => {
+  test.use({ locale: 'de-DE', storageState: { cookies: [], origins: [] } });
+
+  test('names password visibility actions in the selected language @pr @mobile', async ({
+    page,
+  }) => {
+    await page.goto('/auth/sign-in');
+    await expect(page.getByRole('heading', { name: 'Bei Polity anmelden' })).toBeVisible();
+    const password = page.locator('#password');
+    const show = page.getByRole('button', { name: 'Passwort anzeigen', exact: true });
+    const hide = page.getByRole('button', { name: 'Passwort ausblenden', exact: true });
+
+    await expect(password).toHaveAttribute('type', 'password');
+    await expect(show).toBeVisible();
+    await show.press('Enter');
+    await expect(password).toHaveAttribute('type', 'text');
+    await hide.press('Enter');
+    await expect(password).toHaveAttribute('type', 'password');
+
+    await page.locator('[data-action-id="auth.sign-in.navigate.sign-up"]').click();
+    await expect(page.locator('#confirm-password')).toHaveAttribute('type', 'password');
+    await expect(show).toHaveCount(2);
+  });
+});

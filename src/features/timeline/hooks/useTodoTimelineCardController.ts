@@ -4,7 +4,7 @@ import { differenceInCalendarDays, isPast, isToday } from 'date-fns';
 import { toast } from '@/features/shared/ui/ui/sonner';
 
 import { useTodoMutations } from '@/features/todos/hooks/useTodoMutations';
-import type { TodoStatus } from '@/features/todos/types/todo.types';
+import { isTodoStatus, type TodoStatus } from '@/features/todos/types/todo.types';
 import {
   translate as translateText,
   useTranslation,
@@ -79,9 +79,10 @@ export function useTodoTimelineCardController({
   const { user } = useAuth();
   const [statusOpen, setStatusOpen] = useState(false);
   const [assigning, setAssigning] = useState(false);
+  const [togglingCompletion, setTogglingCompletion] = useState(false);
   const { updateTodo, isLoading } = useTodoMutations();
-  const { assignUser } = useTodoActions();
-  const { assignments: assignmentsRaw } = useTodoState({ todoId: todo.id });
+  const { assignUser, toggleComplete } = useTodoActions();
+  const { todo: liveTodo, assignments: assignmentsRaw } = useTodoState({ todoId: todo.id });
 
   const dueDate = todo.dueDate ? new Date(todo.dueDate) : null;
   const urgency = dueDate ? getUrgencyConfig(dueDate) : null;
@@ -94,7 +95,14 @@ export function useTodoTimelineCardController({
   const isAssignedToMe =
     !!user?.id && assignments.some(assignment => assignment.user?.id === user.id);
   const detailHref = linkToDetail ? `/todos/${todo.id}` : undefined;
-  const currentStatus = todo.status || (todo.isCompleted ? 'completed' : 'pending');
+  const rawStatus = liveTodo?.status ?? todo.status;
+  const normalizedStatus = rawStatus === 'open' ? 'pending' : rawStatus;
+  const fallbackStatus = todo.isCompleted ? 'completed' : 'pending';
+  const currentStatus = isTodoStatus(normalizedStatus) ? normalizedStatus : fallbackStatus;
+  const isArchived = Boolean(
+    liveTodo?.archived_at === undefined ? todo.archived : liveTodo.archived_at
+  );
+  const isStatusUpdating = !liveTodo || isLoading || togglingCompletion;
   const statusLabels: Record<TodoStatus, string> = {
     pending: t('features.todos.status.pending'),
     in_progress: t('features.todos.status.in_progress'),
@@ -103,7 +111,7 @@ export function useTodoTimelineCardController({
   };
 
   const handleStatusUpdate = async (newStatus: TodoStatus) => {
-    if (todo.archived) return;
+    if (isArchived || isStatusUpdating) return;
 
     await updateTodo(
       todo.id,
@@ -119,8 +127,21 @@ export function useTodoTimelineCardController({
     setStatusOpen(false);
   };
 
+  const handleToggleComplete = async () => {
+    if (isArchived || isStatusUpdating) return;
+
+    setTogglingCompletion(true);
+    try {
+      await waitForClientApply(toggleComplete(todo.id));
+    } catch (error) {
+      console.error('Failed to toggle todo completion:', error);
+    } finally {
+      setTogglingCompletion(false);
+    }
+  };
+
   const handleAssignToMe = async () => {
-    if (todo.archived) return;
+    if (isArchived) return;
 
     if (!user?.id) {
       toast.error(t('features.todos.kanban.updateFailed'));
@@ -160,12 +181,14 @@ export function useTodoTimelineCardController({
     assignmentsCount: assignments.length,
     isAssignedToMe,
     currentStatus,
+    isArchived,
     statusLabels,
     statusOpen,
     setStatusOpen,
-    isStatusUpdating: isLoading,
+    isStatusUpdating,
     assigning,
     handleStatusUpdate,
+    handleToggleComplete,
     handleAssignToMe,
     labels: {
       contentType: t('features.timeline.contentTypes.todo'),

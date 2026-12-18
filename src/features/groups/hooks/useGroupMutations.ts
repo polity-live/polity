@@ -162,8 +162,12 @@ export function useGroupMutations(groupId: string) {
   const approveGuestAccess = async (guestAccessId: string) => {
     setIsLoading(true);
     try {
-      await waitForClientApply(acceptGuestInvitation({ id: guestAccessId }));
-      toast.success(translateText('generated.inline.0557_guest_request_approved_4163dbb6'));
+      await waitForClientApply(
+        acceptGuestInvitation(
+          { id: guestAccessId },
+          translateText('generated.inline.0557_guest_request_approved_4163dbb6')
+        )
+      );
       return { success: true };
     } catch (error) {
       console.error('Failed to approve guest access:', error);
@@ -178,7 +182,6 @@ export function useGroupMutations(groupId: string) {
     setIsLoading(true);
     try {
       await waitForClientApply(revokeGuestAccess({ id: guestAccessId }));
-      toast.success(translateText('generated.inline.0559_guest_access_revoked_3c6108ee'));
       return { success: true };
     } catch (error) {
       console.error('Failed to revoke guest access:', error);
@@ -341,7 +344,6 @@ export function useGroupMutations(groupId: string) {
         })
       );
 
-      toast.success(translateText('generated.inline.0567_member_role_updated_4035f1b0'));
       return { success: true };
     } catch (error) {
       console.error('Failed to change member role:', error);
@@ -442,8 +444,6 @@ export function useGroupMutations(groupId: string) {
     setIsLoading(true);
     try {
       await waitForClientApply(deleteRoleAction({ id: roleId }));
-
-      toast.success(translateText('generated.inline.0237_role_deleted_successfully_b714d57c'));
       return { success: true };
     } catch (error) {
       console.error('Failed to delete role:', error);

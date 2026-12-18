@@ -1,7 +1,7 @@
 /* @vitest-environment jsdom */
 
-import { cleanup, fireEvent, render } from '@testing-library/react';
-import type { ReactNode } from 'react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import type { ComponentProps, ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { TodoDetailDialogView } from '../TodoDetailDialogView';
@@ -26,7 +26,9 @@ vi.mock('@/features/shared/ui/ui/popover.tsx', () => ({
   PopoverTrigger: ({ children }: { children: ReactNode }) => <>{children}</>,
 }));
 vi.mock('@/features/shared/ui/ui/command.tsx', () => ({
-  Command: ({ children }: { children: ReactNode }) => <div>{children}</div>,
+  Command: ({ children, shouldFilter }: { children: ReactNode; shouldFilter?: boolean }) => (
+    <div data-command-filter={shouldFilter}>{children}</div>
+  ),
   CommandEmpty: ({ children }: { children: ReactNode }) => <div>{children}</div>,
   CommandGroup: ({ children }: { children: ReactNode }) => <div>{children}</div>,
   CommandInput: (props: any) => <input {...props} onChange={() => undefined} />,
@@ -45,7 +47,11 @@ vi.mock('@/features/create/ui/inputs/TodoDeadlineInput', () => ({
   TodoDeadlineInput: () => null,
 }));
 vi.mock('@/features/shared/ui/comments', () => ({ CommentThread: () => null }));
-vi.mock('@/features/shared/ui/form/DescriptionEditor', () => ({ DescriptionEditor: () => null }));
+vi.mock('@/features/shared/ui/form/DescriptionEditor', () => ({
+  DescriptionEditor: ({ id, ariaLabel }: { id: string; ariaLabel: string }) => (
+    <textarea id={id} aria-label={ariaLabel} />
+  ),
+}));
 vi.mock('@/features/shared/hooks/useTypeaheadData', () => ({
   useTypeaheadData: () => ({ items: [] }),
 }));
@@ -62,7 +68,7 @@ vi.mock('@/features/shared/ui/form', async () => {
   const SelectContext = createContext<(value: string) => void>(() => undefined);
   return {
     FormControlInput: (props: any) => <input {...props} />,
-    FormControlLabel: ({ children }: { children: ReactNode }) => <span>{children}</span>,
+    FormControlLabel: (props: ComponentProps<'label'>) => <label {...props} />,
     VisibilitySelector: () => null,
     FormControlSelect: ({ children, onValueChange, ...props }: any) => (
       <SelectContext.Provider value={onValueChange}>
@@ -164,6 +170,16 @@ function viewProps(overrides: Record<string, unknown> = {}) {
 }
 
 describe('TodoDetailDialogView action contracts', () => {
+  it('lets the dialog search determine which group members appear', () => {
+    const { container } = render(
+      <TodoDetailDialogView {...viewProps({ searchQuery: 'Lovelace' })} />
+    );
+
+    const match = container.querySelector('[data-action-id="todos.detail-dialog.assignee.add"]');
+    expect(match?.textContent).toContain('Ada Lovelace');
+    expect(match?.closest('[data-command-filter="false"]')).toBeTruthy();
+  });
+
   it('edits status, priority, and assignees through stable dialog intents', () => {
     const props = viewProps();
     const { getByRole } = render(<TodoDetailDialogView {...props} />);
@@ -183,9 +199,10 @@ describe('TodoDetailDialogView action contracts', () => {
         document.querySelector(`[data-action-id="todos.detail-dialog.priority.${priority}"]`)!
       );
     }
-    const statusTrigger = document.querySelector(
-      '[data-action-id="todos.detail-dialog.status.select"] button'
-    ) as HTMLButtonElement;
+    const statusTrigger = screen.getByRole('button', { name: 'features.todos.detail.status' });
+    expect(screen.getByRole('button', { name: 'features.todos.detail.priority' })).toBeTruthy();
+    expect(screen.getByRole('textbox', { name: 'features.todos.detail.description' })).toBeTruthy();
+    expect(screen.getByRole('textbox', { name: 'features.todos.detail.todoTitle' })).toBeTruthy();
     statusTrigger.focus();
     fireEvent.keyDown(statusTrigger, { key: 'ArrowDown' });
     expect(document.activeElement).toBe(statusTrigger);

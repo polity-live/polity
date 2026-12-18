@@ -112,7 +112,7 @@ export function LanguageToggleView({
         </Button>
       </PopoverTrigger>
       <PopoverContent
-        className="z-40 w-auto p-1"
+        className="z-60 w-auto p-1"
         side={side}
         sideOffset={sideOffset}
         onOpenAutoFocus={event => event.preventDefault()}

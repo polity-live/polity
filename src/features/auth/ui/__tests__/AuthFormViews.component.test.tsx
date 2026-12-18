@@ -51,12 +51,12 @@ const verifyCopy: ComponentProps<typeof VerifyFormView>['copy'] = {
   title: 'Verify email',
   description: 'Enter the code sent to',
   codeLabel: 'Verification code',
+  digitLabel: position => `Digit ${position}`,
   verifying: 'Verifying code',
   submit: 'Verify',
   back: 'Back',
   resend: 'Resend',
   checkSpam: 'Check spam',
-  devNote: 'Development code',
 };
 
 const signInCopy: ComponentProps<typeof SignInFormView>['copy'] = {
@@ -321,6 +321,10 @@ describe('auth form view contracts', () => {
     );
 
     const inputs = screen.getAllByRole('textbox');
+    expect(screen.getByRole('group', { name: 'Verification code' })).toBeTruthy();
+    inputs.forEach((input, index) => {
+      expect(input).toBe(screen.getByRole('textbox', { name: `Digit ${index + 1}` }));
+    });
     fireEvent.change(inputs[0], { target: { value: '9' } });
     fireEvent.keyDown(inputs[1], { key: 'Backspace' });
     fireEvent.paste(inputs[0], { clipboardData: { getData: () => '654321' } });
@@ -379,6 +383,7 @@ describe('auth form view contracts', () => {
         displayError="Sign in failed"
         isLoading={false}
         isSigningIn={false}
+        isSendingMagicLink={false}
         isRedirecting={false}
         trimmedEmail="ada@example.test"
         emailIsValid
@@ -421,6 +426,7 @@ describe('auth form view contracts', () => {
         displayError="Not authorized"
         isLoading
         isSigningIn
+        isSendingMagicLink={false}
         isRedirecting
         trimmedEmail="ada@example.test"
         emailIsValid
@@ -434,6 +440,29 @@ describe('auth form view contracts', () => {
     expect(screen.getByRole('button', { name: 'Opening Google' }).hasAttribute('disabled')).toBe(
       true
     );
+    expect(screen.getByRole('button', { name: 'Send magic link' }).hasAttribute('disabled')).toBe(
+      true
+    );
+
+    rerender(
+      <SignInFormView
+        copy={signInCopy}
+        email="ada@example.test"
+        password="secret1"
+        magicLinkSent={false}
+        displayError={null}
+        isLoading
+        isSigningIn={false}
+        isSendingMagicLink
+        isRedirecting={false}
+        trimmedEmail="ada@example.test"
+        emailIsValid
+        showEmailError={false}
+        showEmailSuccess={false}
+        {...callbacks}
+      />
+    );
+    expect(screen.getByRole('button', { name: 'Sign in' }).hasAttribute('disabled')).toBe(true);
     expect(
       screen.getByRole('button', { name: 'Sending magic link' }).hasAttribute('disabled')
     ).toBe(true);

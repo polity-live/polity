@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import { cleanup, fireEvent, render } from '@testing-library/react';
+import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
@@ -33,7 +33,6 @@ vi.mock('@/zero/mutators', () => ({
     appearanceThemes: {
       createGroup: (args: any) => ({ name: 'create', args }),
       updateDraft: (args: any) => ({ name: 'draft', args }),
-      publish: (args: any) => ({ name: 'publish', args }),
       delete: (args: any) => ({ name: 'delete', args }),
     },
   },
@@ -41,6 +40,7 @@ vi.mock('@/zero/mutators', () => ({
 vi.mock('@/zero/mutate-with-server-check', () => ({
   onServerError: (_mutation: unknown, onError: (message: string) => void) =>
     onError('server failure'),
+  serverConfirmed: vi.fn().mockResolvedValue(undefined),
 }));
 vi.mock('@/features/shared/hooks/use-translation', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
@@ -135,7 +135,7 @@ describe('GroupThemeSettings edge branches', () => {
     ).toBeTruthy();
   });
 
-  it('blocks invalid/contrasting themes and handles a falsy draft mutation', () => {
+  it('blocks invalid and contrasting themes', () => {
     const view = render(<GroupThemeSettings groupId="g" />);
     fireEvent.click(
       view.container.querySelector('[data-action-id="groups.themes.preset.create"]')!
@@ -154,12 +154,7 @@ describe('GroupThemeSettings edge branches', () => {
     fireEvent.click(
       view.container.querySelector('[data-action-id="groups.themes.draft.publish"]')!
     );
-    mocks.issues = [];
-    mocks.mutate.mockReturnValueOnce(null);
-    view.rerender(<GroupThemeSettings groupId="g-publish" />);
-    fireEvent.click(
-      view.container.querySelector('[data-action-id="groups.themes.draft.publish"]')!
-    );
+    expect(mocks.mutate).toHaveBeenCalledOnce();
   });
 
   it('renders draft and published labels and cancels deletion', () => {
@@ -173,7 +168,7 @@ describe('GroupThemeSettings edge branches', () => {
     expect(mocks.mutate).not.toHaveBeenCalled();
   });
 
-  it('executes name, description, palette, chart, save timer, and server-error callbacks', () => {
+  it('executes name, description, palette, chart, save timer, and server-error callbacks', async () => {
     vi.useFakeTimers();
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const view = render(<GroupThemeSettings groupId="g" />);
@@ -199,11 +194,15 @@ describe('GroupThemeSettings edge branches', () => {
     fireEvent.change(view.container.querySelector('input[id*="-chart-"]')!, {
       target: { value: '#334455' },
     });
-    fireEvent.click(view.container.querySelector('[data-action-id="groups.themes.draft.save"]')!);
-    fireEvent.click(
-      view.container.querySelector('[data-action-id="groups.themes.draft.publish"]')!
-    );
-    vi.advanceTimersByTime(1600);
+    await act(async () => {
+      fireEvent.click(view.container.querySelector('[data-action-id="groups.themes.draft.save"]')!);
+    });
+    act(() => vi.advanceTimersByTime(1600));
+    await act(async () => {
+      fireEvent.click(
+        view.container.querySelector('[data-action-id="groups.themes.draft.publish"]')!
+      );
+    });
     expect(consoleError).toHaveBeenCalled();
     consoleError.mockRestore();
     vi.useRealTimers();

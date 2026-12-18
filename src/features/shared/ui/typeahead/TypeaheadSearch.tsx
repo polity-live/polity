@@ -255,6 +255,9 @@ export function TypeaheadSearchBaseContainer(props: TypeaheadSearchBaseComponent
   }, []);
 
   useEffect(() => {
+    // Closing an in-flow dropdown on mouse down can move a dialog button
+    // before mouse up and prevent that button from receiving the click.
+    const outsideEvent = inDialog ? 'click' : 'mousedown';
     const handleClickOutside = (event: MouseEvent) => {
       const target = event.target as Node;
       const clickedInsideContainer = containerRef.current?.contains(target);
@@ -265,9 +268,9 @@ export function TypeaheadSearchBaseContainer(props: TypeaheadSearchBaseComponent
       }
     };
 
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
+    document.addEventListener(outsideEvent, handleClickOutside);
+    return () => document.removeEventListener(outsideEvent, handleClickOutside);
+  }, [inDialog]);
 
   useLayoutEffect(() => {
     if (!isOpen || !portalTarget) return;

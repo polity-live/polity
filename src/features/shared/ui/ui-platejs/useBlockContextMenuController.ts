@@ -1,7 +1,7 @@
 import * as React from 'react';
 
 import { BlockMenuPlugin, BlockSelectionPlugin } from '@platejs/selection/react';
-import { KEYS } from 'platejs';
+import { ElementApi, KEYS, PathApi } from 'platejs';
 import { useEditorPlugin, usePlateState } from 'platejs/react';
 
 import { useIsTouchDevice } from '@/features/shared/hooks/use-is-touch-device.ts';
@@ -24,12 +24,25 @@ export function useBlockContextMenuController({ children }: { children: React.Re
     (type: string) => {
       editor
         .getApi(BlockSelectionPlugin)
-        .blockSelection.getNodes()
+        .blockSelection.getNodes({ sort: true })
+        .reverse()
         .forEach(([node, path]) => {
           if (node[KEYS.listType]) {
             editor.tf.unsetNodes([KEYS.listType, 'indent'], {
               at: path,
             });
+          }
+
+          if (
+            type === KEYS.p &&
+            node.type === KEYS.blockquote &&
+            node.children.every(child => ElementApi.isElement(child) && editor.api.isBlock(child))
+          ) {
+            editor.tf.unwrapNodes({
+              at: path,
+              match: (_node, candidatePath) => PathApi.equals(path, candidatePath),
+            });
+            return;
           }
 
           editor.tf.toggleBlock(type, { at: path });

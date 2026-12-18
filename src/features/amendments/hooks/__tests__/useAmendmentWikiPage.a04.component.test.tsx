@@ -203,7 +203,7 @@ describe('useAmendmentWikiPage A04 branch accountability', () => {
     expect(result.current.evaluationDueDate).toBe('2026-08-30T00:00:00.000Z');
     await act(async () => result.current.handleVote(-1));
     expect(mocks.updateSupportVote).toHaveBeenCalledWith({ id: 'vote', vote: -1 });
-    await act(async () => result.current.handleVote(1));
+    await act(async () => result.current.handleVote(0));
     expect(mocks.deleteSupportVote).toHaveBeenCalledWith('vote');
 
     mocks.waitForClientApply.mockRejectedValueOnce(new Error('vote failed'));

@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback, useEffect } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import { useGroupNetwork } from './useGroupNetwork';
 import { useGroupData } from '@/features/groups/hooks/useGroupData';
 import { useGroupConnectionActions, useWorkflowActions } from '@/zero/network';
@@ -21,7 +21,6 @@ import type { WorkflowWithStepsRow } from '@/zero/network/queries';
 import type {
   GroupRelationshipFilter,
   GroupedRelationshipRequest,
-  NetworkTab,
   NormalizedGroupRelationship,
 } from '../types/network.types';
 import { localizeAppError, toAppError } from '@/features/shared/errors/app-error';
@@ -154,12 +153,13 @@ function trackSubmissionServerFinalization(
     });
 }
 
-export function useNetworkPage(groupId: string, initialTab?: NetworkTab) {
+export function useNetworkPage(groupId: string) {
   const { t } = useTranslation();
   const { user: authUser } = useAuth();
   const { group } = useGroupData(groupId);
   const { approveGroupConnectionRequest, rejectGroupConnectionRequest, deleteGroupConnection } =
     useGroupConnectionActions();
+  const workflowEditor = useWorkflowEditor(groupId);
 
   const {
     networkData,
@@ -172,18 +172,9 @@ export function useNetworkPage(groupId: string, initialTab?: NetworkTab) {
     allRelationships,
     groupConnections,
     isLoading,
-  } = useGroupNetwork(groupId);
+  } = useGroupNetwork(groupId, { includeAllConnections: workflowEditor.isEditorOpen });
 
   const { canActivateLink } = useHierarchyLinkConflicts(groupId, allRelationships);
-
-  // Tab state
-  const [activeTab, setActiveTab] = useState<NetworkTab>(initialTab ?? 'current-network');
-
-  useEffect(() => {
-    if (initialTab) {
-      setActiveTab(initialTab);
-    }
-  }, [initialTab]);
 
   // Search & filter state for manage tab
   const [searchQuery, setSearchQuery] = useState('');
@@ -377,7 +368,6 @@ export function useNetworkPage(groupId: string, initialTab?: NetworkTab) {
   );
 
   // Workflow editor
-  const workflowEditor = useWorkflowEditor(groupId);
   const workflowActions = useWorkflowActions();
 
   const handleSaveWorkflow = useCallback(
@@ -529,10 +519,6 @@ export function useNetworkPage(groupId: string, initialTab?: NetworkTab) {
     groupId,
     groupName: group?.name || 'Group',
     isLoading,
-
-    // Tab
-    activeTab,
-    setActiveTab,
 
     // Network graph (for current-network tab)
     networkData,

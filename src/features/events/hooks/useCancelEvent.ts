@@ -9,10 +9,9 @@ import { useState, useCallback, useMemo } from 'react';
 import { useAuth } from '@/providers/auth-provider';
 import { toast } from '@/features/shared/ui/ui/sonner';
 import { useEventActions } from '@/zero/events/useEventActions';
-import { useAgendaActions } from '@/zero/agendas/useAgendaActions';
 import { useGroupActions } from '@/zero/groups/useGroupActions';
 import { useEventForCancel } from '@/zero/events/useEventState';
-import { waitForClientApply } from '@/zero/mutate-with-server-check';
+import { serverConfirmed, waitForClientApply } from '@/zero/mutate-with-server-check';
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
 
 interface AgendaItem {
@@ -55,7 +54,6 @@ interface CancelEventParams {
 export function useCancelEvent(eventId: string, enabled = true): UseCancelEventResult {
   const { user } = useAuth();
   const { cancelEvent: doCancelEvent } = useEventActions();
-  const { updateAgendaItem } = useAgendaActions();
   const { updateRole } = useGroupActions();
   const [isLoading, setIsLoading] = useState(false);
 
@@ -92,28 +90,16 @@ export function useCancelEvent(eventId: string, enabled = true): UseCancelEventR
 
       setIsLoading(true);
       try {
-        // Update event status to cancelled
-        await waitForClientApply(
-          doCancelEvent({
-            id: params.eventId,
-            cancel_reason: params.reason,
-          })
+        const reassignment =
+          params.reassignToEventId && params.itemsToReassign?.length
+            ? { event_id: params.reassignToEventId, agenda_item_ids: params.itemsToReassign }
+            : undefined;
+        await serverConfirmed(
+          doCancelEvent(
+            { id: params.eventId, cancel_reason: params.reason, reassignment },
+            { monitorServerError: false }
+          )
         );
-
-        // Reassign agenda items if specified
-        if (params.reassignToEventId && params.itemsToReassign?.length) {
-          // Reassign items sequentially
-          let newSortOrder = 1;
-          for (const itemId of params.itemsToReassign) {
-            await waitForClientApply(
-              updateAgendaItem({
-                id: itemId,
-                event_id: params.reassignToEventId,
-                order_index: newSortOrder++,
-              })
-            );
-          }
-        }
 
         toast.success(translateText('generated.inline.0448_event_cancelled_successfully_aa9fc6b1'));
       } catch (error) {
@@ -124,7 +110,7 @@ export function useCancelEvent(eventId: string, enabled = true): UseCancelEventR
         setIsLoading(false);
       }
     },
-    [user, event]
+    [user, doCancelEvent]
   );
 
   const scheduleRevote = useCallback(

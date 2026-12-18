@@ -7,6 +7,7 @@ import {
   reorderAgendaItemsSchema,
   createSpeakerListSchema,
   deleteSpeakerListSchema,
+  saveOfflineTallySchema,
   createAgendaItemChangeRequestSchema,
   updateAgendaItemChangeRequestSchema,
   deleteAgendaItemChangeRequestSchema,
@@ -602,6 +603,24 @@ export const agendaSharedMutators = {
         severity: 'high',
         context: { count: args.items.length },
       });
+  }),
+
+  saveOfflineTally: defineMutator(saveOfflineTallySchema, async ({ tx, ctx, args }) => {
+    for (const [entryId, count] of Object.entries(args.counts)) {
+      if (args.kind === 'election') {
+        await electionSharedMutators.upsertOfflineTally.fn({
+          tx,
+          ctx,
+          args: { election_id: args.ballot_id, phase: args.phase, candidate_id: entryId, count },
+        });
+      } else {
+        await voteSharedMutators.upsertOfflineTally.fn({
+          tx,
+          ctx,
+          args: { vote_id: args.ballot_id, phase: args.phase, choice_id: entryId, count },
+        });
+      }
+    }
   }),
 
   // Add a speaker to the speaker list

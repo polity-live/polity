@@ -59,7 +59,7 @@ describe('amendmentHelpers', () => {
     });
   });
 
-  it('falls back to user_id and treats every non-negative vote as support', () => {
+  it('falls back to user_id and treats a legacy missing value as support', () => {
     const currentUserVote = { vote: undefined, user_id: 'user-1' };
     expect(
       deriveVoteState(
@@ -71,6 +71,25 @@ describe('amendmentHelpers', () => {
       hasUpvoted: true,
       hasDownvoted: false,
       userVote: currentUserVote,
+    });
+  });
+
+  it('leaves a stored zero vote neutral in the selection and aggregate', () => {
+    const userVote = { vote: 0, user_id: 'user-1' };
+    expect(
+      deriveVoteState(
+        { upvotes: 0, downvotes: 0, support_votes: [userVote, { vote: -1 }] } as never,
+        'user-1'
+      )
+    ).toMatchObject({
+      score: -1,
+      upvotes: 0,
+      downvotes: 1,
+      supporterCount: 0,
+      userVote,
+      currentVoteValue: 0,
+      hasUpvoted: false,
+      hasDownvoted: false,
     });
   });
 

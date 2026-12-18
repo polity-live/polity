@@ -1,5 +1,6 @@
 'use client';
 
+import { useId } from 'react';
 import {
   FormControlLabel,
   FormControlSelect,
@@ -69,6 +70,9 @@ export function NotificationSettingsContentView({
   resetting,
   handleReset,
 }: NotificationSettingsContentViewProps) {
+  const refreshFrequencyId = useId();
+  const refreshFrequencyDescriptionId = `${refreshFrequencyId}-description`;
+
   if (isLoading) {
     return <PageSkeleton variant="settings" label={t('common.loading.pageSkeleton.settings')} />;
   }
@@ -817,10 +821,10 @@ export function NotificationSettingsContentView({
           <Separator />
           <div className="flex items-center justify-between space-x-4 py-3">
             <div className="flex-1 space-y-0.5">
-              <FormControlLabel className="text-sm font-medium">
+              <FormControlLabel htmlFor={refreshFrequencyId} className="text-sm font-medium">
                 {t('pages.notifications.settingsPage.timeline.refreshFrequency')}
               </FormControlLabel>
-              <p className="text-muted-foreground text-xs">
+              <p id={refreshFrequencyDescriptionId} className="text-muted-foreground text-xs">
                 {t('pages.notifications.settingsPage.timeline.refreshFrequencyDesc')}
               </p>
             </div>
@@ -833,6 +837,8 @@ export function NotificationSettingsContentView({
               disabled={isUpdating}
             >
               <FormControlSelectTrigger
+                id={refreshFrequencyId}
+                aria-describedby={refreshFrequencyDescriptionId}
                 data-action-id="notifications.settings.select.refresh-frequency"
                 className="w-40"
               >

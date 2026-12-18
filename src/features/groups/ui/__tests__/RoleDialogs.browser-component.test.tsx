@@ -112,7 +112,7 @@ it.each(sizes)(
   'keeps Assign Incumbent usable at $width × $height',
   async ({ width, height, keyboard }) => {
     await page.viewport(width, height);
-    const onAssign = vi.fn();
+    const onAssign = vi.fn(async () => true);
     render(
       <AssignHolderDialog
         open

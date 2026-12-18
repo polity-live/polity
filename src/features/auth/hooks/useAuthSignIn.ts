@@ -17,6 +17,7 @@ interface SignInResult {
 
 interface UseAuthSignInReturn {
   isSigningIn: boolean;
+  isSendingMagicLink: boolean;
   signIn: (email: string, password: string) => Promise<SignInResult>;
   sendMagicLink: (email: string) => Promise<{ success: boolean; error?: string }>;
   resetPassword: (email: string) => Promise<{ success: boolean; error?: string }>;
@@ -28,7 +29,9 @@ interface UseAuthSignInReturn {
  */
 export function useAuthSignIn(): UseAuthSignInReturn {
   const { t } = useTranslation();
-  const [isSigningIn, setIsSigningIn] = useState(false);
+  const [pendingAction, setPendingAction] = useState<'password' | 'magic-link' | 'reset' | null>(
+    null
+  );
   const {
     signInWithPassword,
     requestMagicCode,
@@ -37,7 +40,7 @@ export function useAuthSignIn(): UseAuthSignInReturn {
 
   const signIn = useCallback(
     async (email: string, password: string): Promise<SignInResult> => {
-      setIsSigningIn(true);
+      setPendingAction('password');
 
       try {
         const success = await signInWithPassword(email, password);
@@ -74,7 +77,7 @@ export function useAuthSignIn(): UseAuthSignInReturn {
         toast.error(errorMessage);
         return { success: false, isNewUser: false, error: errorMessage };
       } finally {
-        setIsSigningIn(false);
+        setPendingAction(null);
       }
     },
     [signInWithPassword, t]
@@ -82,7 +85,7 @@ export function useAuthSignIn(): UseAuthSignInReturn {
 
   const sendMagicLink = useCallback(
     async (email: string): Promise<{ success: boolean; error?: string }> => {
-      setIsSigningIn(true);
+      setPendingAction('magic-link');
       try {
         const success = await requestMagicCode(email);
         if (!success) {
@@ -95,7 +98,7 @@ export function useAuthSignIn(): UseAuthSignInReturn {
         toast.error(errorMessage);
         return { success: false, error: errorMessage };
       } finally {
-        setIsSigningIn(false);
+        setPendingAction(null);
       }
     },
     [requestMagicCode, t]
@@ -103,7 +106,7 @@ export function useAuthSignIn(): UseAuthSignInReturn {
 
   const resetPassword = useCallback(
     async (email: string): Promise<{ success: boolean; error?: string }> => {
-      setIsSigningIn(true);
+      setPendingAction('reset');
       try {
         const success = await storeResetPassword(email);
         if (!success) {
@@ -116,11 +119,17 @@ export function useAuthSignIn(): UseAuthSignInReturn {
         toast.error(errorMessage);
         return { success: false, error: errorMessage };
       } finally {
-        setIsSigningIn(false);
+        setPendingAction(null);
       }
     },
     [storeResetPassword, t]
   );
 
-  return { isSigningIn, signIn, sendMagicLink, resetPassword };
+  return {
+    isSigningIn: pendingAction !== null,
+    isSendingMagicLink: pendingAction === 'magic-link',
+    signIn,
+    sendMagicLink,
+    resetPassword,
+  };
 }

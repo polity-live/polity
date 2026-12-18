@@ -73,6 +73,7 @@ export function useEditorViewModel({
     selectedCrIds,
     restoreVersion,
     getLatestContent,
+    saveDocumentContent,
     getContentRevision,
     acknowledgeEventSuggestionSave,
     discardLocalEventSuggestion,
@@ -146,7 +147,7 @@ export function useEditorViewModel({
   const [activeCursorUserIds, setActiveCursorUserIds] = useState<Set<string>>(new Set());
 
   // Editor operations (suggestion accept/decline/vote via Zero)
-  const editorOps = useEditorOperations(entityType, contentEntityId);
+  const editorOps = useEditorOperations(entityType, contentEntityId, saveDocumentContent);
 
   // Get amendment-specific data
   const amendmentId = entity?.metadata?.amendmentId;
@@ -208,6 +209,7 @@ export function useEditorViewModel({
       (mode === 'suggest_event' || mode === 'event_final_closing_vote')
     ),
     documentId: contentEntityId,
+    getDocumentContent: getLatestContent,
     discussions,
     onDiscussionsUpdate: setDiscussions,
     onChangeRequestCreate: entityType === 'amendment' ? handleChangeRequestCreate : undefined,

@@ -92,7 +92,8 @@ export function RightsLabelEdgeView({
             strokeOpacity={0}
             strokeWidth={20}
             className={getGraphEdgeDragPathClassName(edgeEditingEnabled, isDragging)}
-            onMouseDown={event => startSegmentDrag(event, segmentIndex, true)}
+            style={edgeEditingEnabled ? { touchAction: 'none' } : undefined}
+            onPointerDown={event => startSegmentDrag(event, segmentIndex, true)}
           />
         </g>
       ))}
@@ -103,7 +104,8 @@ export function RightsLabelEdgeView({
             x={middleSegment.labelX}
             y={middleSegment.labelY}
             interaction={edgeEditingEnabled ? 'drag' : 'click'}
-            onMouseDown={event => startSegmentDrag(event, middleSegmentIndex)}
+            className={edgeEditingEnabled ? 'touch-none' : undefined}
+            onPointerDown={event => startSegmentDrag(event, middleSegmentIndex)}
             onClick={handleLabelClick}
             data-action-id="network.edge.relationship.open"
           >
@@ -134,17 +136,20 @@ export function RightsLabelEdgeView({
               <GraphBendPointButton
                 aria-label={moveBendPointLabel}
                 aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown Delete Backspace"
+                className="touch-none"
                 dragging={
                   dragState?.kind === 'bend-point' &&
                   dragState.bendPointIndex === bendPointIndex &&
                   dragState.isActive
                 }
-                onMouseDown={event => {
+                onPointerDown={event => {
+                  if (event.button !== 0 || !event.isPrimary) return;
                   event.preventDefault();
                   event.stopPropagation();
                   setDragState({
                     kind: 'bend-point',
                     bendPointIndex,
+                    pointerId: event.pointerId,
                     startClientX: event.clientX,
                     startClientY: event.clientY,
                     isActive: false,
@@ -159,6 +164,7 @@ export function RightsLabelEdgeView({
               />
               <GraphBendPointDeleteButton
                 aria-label={removeBendPointLabel}
+                className="pointer-coarse:h-8! pointer-coarse:w-8! pointer-coarse:opacity-100!"
                 onMouseDown={event => {
                   event.preventDefault();
                   event.stopPropagation();

@@ -28,7 +28,7 @@ export const ColumnElement = withHOC(
     const readOnly = useReadOnly();
     const isSelectionAreaVisible = usePluginOption(BlockSelectionPlugin, 'isSelectionAreaVisible');
 
-    const { isDragging, previewRef, handleRef } = useDraggable({
+    const { isDragging, nodeRef, previewRef, handleRef } = useDraggable({
       element: props.element,
       orientation: 'horizontal',
       type: 'column',
@@ -37,7 +37,7 @@ export const ColumnElement = withHOC(
     });
 
     return (
-      <div className="group/column relative" style={{ width: width ?? '100%' }}>
+      <div ref={nodeRef} className="group/column relative" style={{ width: width ?? '100%' }}>
         {!readOnly && !isSelectionAreaVisible && (
           <div
             ref={handleRef}

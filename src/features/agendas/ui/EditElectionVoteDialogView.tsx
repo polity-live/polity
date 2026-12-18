@@ -1,5 +1,6 @@
 'use client';
 
+import { useRef } from 'react';
 import { DescriptionEditor } from '@/features/shared/ui/form/DescriptionEditor';
 import {
   FormControlInput,
@@ -36,7 +37,7 @@ export interface EditElectionVoteDialogViewProps {
   agendaItemDuration: any;
   election: any;
   vote: any;
-  choices: any[];
+  choices: readonly unknown[];
   t: any;
   agendaActions: any;
   electionActions: any;
@@ -111,6 +112,7 @@ export function EditElectionVoteDialogView({
   handleRemoveChoice,
   handleSave,
 }: EditElectionVoteDialogViewProps) {
+  const opener = useRef<HTMLElement | null>(null);
   const showsBallotSettings = isElection || isVote;
   const titleKey = isElection
     ? 'features.events.agenda.editElectionSettings'
@@ -123,6 +125,18 @@ export function EditElectionVoteDialogView({
       <AgendaDialogContent
         size="standard"
         className="max-h-[calc(100dvh-2rem)] grid-rows-[auto_minmax(0,1fr)_auto]"
+        onOpenAutoFocus={() => {
+          const active = document.activeElement;
+          opener.current =
+            active instanceof HTMLElement && active !== document.body ? active : null;
+        }}
+        onCloseAutoFocus={event => {
+          const target = opener.current;
+          opener.current = null;
+          if (!target?.isConnected) return;
+          event.preventDefault();
+          target.focus();
+        }}
       >
         <DialogHeader separator>
           <DialogTitle>{t(titleKey)}</DialogTitle>
@@ -187,13 +201,16 @@ export function EditElectionVoteDialogView({
             <>
               {/* Majority type */}
               <div className="space-y-2">
-                <FormControlLabel>{t('features.events.agenda.majorityType')}</FormControlLabel>
+                <FormControlLabel htmlFor="agenda-majority-type">
+                  {t('features.events.agenda.majorityType')}
+                </FormControlLabel>
                 <FormControlSelect
                   data-action-scope="presentation"
                   value={majorityType}
                   onValueChange={setMajorityType}
                 >
                   <FormControlSelectTrigger
+                    id="agenda-majority-type"
                     data-action-id="agendas.edit-vote.majority.open"
                     data-action-kind="interaction"
                   >
@@ -227,8 +244,14 @@ export function EditElectionVoteDialogView({
 
               {/* Closing type */}
               <div className="space-y-2">
-                <FormControlLabel>{t('features.events.agenda.closingType')}</FormControlLabel>
-                <FormControlRadioGroup value={closingType} onValueChange={setClosingType}>
+                <FormControlLabel id="agenda-closing-type-label">
+                  {t('features.events.agenda.closingType')}
+                </FormControlLabel>
+                <FormControlRadioGroup
+                  aria-labelledby="agenda-closing-type-label"
+                  value={closingType}
+                  onValueChange={setClosingType}
+                >
                   <div className="flex items-center space-x-2">
                     <FormControlRadioGroupItem
                       value="moderator"
@@ -257,8 +280,11 @@ export function EditElectionVoteDialogView({
               {/* Duration (only when time-based) */}
               {closingType === 'time' && (
                 <div className="space-y-2">
-                  <FormControlLabel>{t('features.events.agenda.closingDuration')}</FormControlLabel>
+                  <FormControlLabel htmlFor="agenda-closing-duration">
+                    {t('features.events.agenda.closingDuration')}
+                  </FormControlLabel>
                   <FormControlInput
+                    id="agenda-closing-duration"
                     type="number"
                     min={1}
                     max={120}
@@ -284,8 +310,11 @@ export function EditElectionVoteDialogView({
           {/* Max votes (elections only) */}
           {isElection && (
             <div className="space-y-2">
-              <FormControlLabel>{t('features.events.agenda.maxVotes')}</FormControlLabel>
+              <FormControlLabel htmlFor="agenda-election-max-votes">
+                {t('features.events.agenda.maxVotes')}
+              </FormControlLabel>
               <FormControlInput
+                id="agenda-election-max-votes"
                 type="number"
                 min={1}
                 value={maxVotes}
@@ -308,6 +337,9 @@ export function EditElectionVoteDialogView({
                       size="icon"
                       variant="ghost"
                       className="h-6 w-6"
+                      aria-label={t('features.events.agenda.removeChoice', {
+                        label: choice.label ?? '',
+                      })}
                       onClick={() => handleRemoveChoice(choice.id)}
                     >
                       <X className="h-4 w-4" />
@@ -332,6 +364,7 @@ export function EditElectionVoteDialogView({
                     type="button"
                     size="icon"
                     variant="outline"
+                    aria-label={t('features.events.agenda.addChoice')}
                     onClick={handleAddChoice}
                     disabled={!newChoiceLabel.trim()}
                   >

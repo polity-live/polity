@@ -16,6 +16,7 @@ const mocks = vi.hoisted(() => ({
   editorMounted: true,
   resizableWidth: 480,
   draggableOptions: [] as Record<string, any>[],
+  columnDropTarget: { current: null as HTMLDivElement | null },
   setNodes: vi.fn(),
   mentionSelect: vi.fn(),
   calendarProps: undefined as Record<string, any> | undefined,
@@ -33,7 +34,12 @@ const mocks = vi.hoisted(() => ({
 vi.mock('@platejs/dnd', () => ({
   useDraggable: (options: Record<string, any>) => {
     mocks.draggableOptions.push(options);
-    return { isDragging: mocks.dragging, previewRef: vi.fn(), handleRef: vi.fn() };
+    return {
+      isDragging: mocks.dragging,
+      nodeRef: mocks.columnDropTarget,
+      previewRef: vi.fn(),
+      handleRef: vi.fn(),
+    };
   },
   useDropLine: () => ({ dropLine: mocks.dropLine }),
 }));
@@ -198,6 +204,7 @@ afterEach(() => {
 describe('column node branch campaign A02', () => {
   it('covers widths, controls, dragging, drop directions, and group forwarding', () => {
     const view = render(<ColumnElement {...props({ id: 'column', width: 320 })} />);
+    expect(mocks.columnDropTarget.current).toBe(view.container.firstElementChild);
     const options = mocks.draggableOptions.at(-1)!;
     expect(options.canDropNode({ dragEntry: undefined, dropEntry: [{}, [0, 2]] })).toBe(false);
     expect(options.canDropNode({ dragEntry: [{}, [0, 1]], dropEntry: [{}, [0, 2]] })).toBe(true);
@@ -234,7 +241,12 @@ describe('date nodes branch campaign A02', () => {
     ['2026-08-09T12:00:00Z', 'dateElement.today'],
     ['2026-08-08T12:00:00Z', 'dateElement.yesterday'],
     ['2026-08-10T12:00:00Z', 'dateElement.tomorrow'],
-    ['2026-07-01T12:00:00Z', 'July'],
+    [
+      '2026-07-01T12:00:00Z',
+      new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'long', year: 'numeric' }).format(
+        new Date('2026-07-01T12:00:00Z')
+      ),
+    ],
   ] as const;
 
   it.each(values)('formats editable date %s', (date, expected) => {
@@ -255,6 +267,20 @@ describe('date nodes branch campaign A02', () => {
     mocks.readOnly = true;
     view.rerender(<DateElement {...props({ id: 'date', date: '2026-08-09T12:00:00Z' })} />);
     expect(screen.queryByText('choose-date')).toBeNull();
+  });
+
+  it('uses a focusable button only for a date that can be edited', () => {
+    const date = '2026-08-09T12:00:00Z';
+    const view = render(<DateElement {...props({ id: 'date', date })} />);
+
+    const trigger = screen.getByRole('button', { name: 'dateElement.today' });
+    trigger.focus();
+    expect(document.activeElement).toBe(trigger);
+    expect(mocks.calendarProps?.defaultMonth).toEqual(new Date(date));
+
+    mocks.readOnly = true;
+    view.rerender(<DateElement {...props({ id: 'date', date })} />);
+    expect(screen.queryByRole('button', { name: 'dateElement.today' })).toBeNull();
   });
 
   it.each(values)('formats static date %s', (date, expected) => {

@@ -4,6 +4,7 @@ import { usePqlQueryEditorController } from '../hooks/usePqlQueryEditorControlle
 import { PqlQueryEditorView } from './PqlQueryEditorView';
 
 interface PqlQueryEditorProps<TItem, TFieldKey extends string> {
+  id?: string;
   fields: readonly PqlFieldDefinition<TItem, TFieldKey>[];
   value: string;
   onChange: (value: string) => void;
@@ -14,6 +15,7 @@ interface PqlQueryEditorProps<TItem, TFieldKey extends string> {
 }
 
 export function PqlQueryEditor<TItem, TFieldKey extends string>({
+  id,
   fields,
   value,
   onChange,
@@ -24,6 +26,7 @@ export function PqlQueryEditor<TItem, TFieldKey extends string>({
 }: PqlQueryEditorProps<TItem, TFieldKey>) {
   return (
     <PqlQueryEditorView
+      id={id}
       className={className}
       fields={fields}
       issues={issues}

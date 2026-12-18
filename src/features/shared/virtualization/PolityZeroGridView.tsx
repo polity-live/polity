@@ -59,15 +59,6 @@ export function PolityZeroGridView<TRow, TStart, TContext>({
     layoutKey || collection ? `${historyKey}:${layout}` : historyKey
   );
 
-  useEffect(() => {
-    const element = parentRef.current;
-    if (!element) return;
-    const observer = new ResizeObserver(entries => setWidth(entries[0]?.contentRect.width ?? 0));
-    observer.observe(element);
-    setWidth(element.clientWidth);
-    return () => observer.disconnect();
-  }, []);
-
   const lanes = compact ? 1 : getLanes(width);
   const columnWidth = Math.max(0, (width - gap * (lanes - 1)) / lanes);
   const result = usePolityZeroGrid<TRow>({
@@ -88,6 +79,15 @@ export function PolityZeroGridView<TRow, TStart, TContext>({
     onScrollStateChange,
     settleTime: 750,
   });
+
+  useEffect(() => {
+    const element = parentRef.current;
+    if (!element) return;
+    const observer = new ResizeObserver(entries => setWidth(entries[0]?.contentRect.width ?? 0));
+    observer.observe(element);
+    setWidth(element.clientWidth);
+    return () => observer.disconnect();
+  }, [result.rowsEmpty]);
 
   const layoutInitialized = useRef(false);
   useLayoutEffect(() => {

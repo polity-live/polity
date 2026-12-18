@@ -612,6 +612,40 @@ describe('useEditor complete branch contract', () => {
     unsupported.unmount();
   });
 
+  it('updates the displayed title from the entity while preserving a newer local draft', async () => {
+    vi.useFakeTimers();
+    mocks.amendmentEntity = editorEntity({ title: 'Initial title' });
+    const rendered = renderEditor();
+    const receiveTitle = (title: string) => {
+      mocks.amendmentEntity = editorEntity({ title });
+      mocks.amendmentRows = { ...mocks.amendmentRows };
+      rendered.rerender({ entityType: 'amendment', entityId: 'amendment-1', userId: 'user-1' });
+    };
+
+    expect(rendered.result.current.title).toBe('Initial title');
+    receiveTitle('Title from another session');
+    expect(rendered.result.current.title).toBe('Title from another session');
+
+    act(() => rendered.result.current.setTitle('My first edit'));
+    await act(async () => vi.advanceTimersByTime(500));
+    const firstSave = mocks.finalizations.at(-1);
+    act(() => rendered.result.current.setTitle('My newer edit'));
+    receiveTitle('My first edit');
+    act(() => firstSave.callbacks.onSuccess());
+    expect(rendered.result.current.title).toBe('My newer edit');
+
+    await act(async () => vi.advanceTimersByTime(500));
+    receiveTitle('My newer edit');
+    act(() => mocks.finalizations.at(-1).callbacks.onSuccess());
+    receiveTitle('Next title from another session');
+    expect(rendered.result.current.title).toBe('Next title from another session');
+
+    act(() => rendered.result.current.setTitle('Draft after a rejected save'));
+    await act(async () => vi.advanceTimersByTime(500));
+    act(() => mocks.finalizations.at(-1).callbacks.onError(new Error('Rejected title')));
+    expect(rendered.result.current.title).toBe('Draft after a rejected save');
+  });
+
   it('persists discussion variants and handles readonly, same, missing context, server, and thrown errors', async () => {
     const readonly = renderEditor({ readOnly: true });
     await act(async () => readonly.result.current.setDiscussions([{ id: 'ignored' } as any]));

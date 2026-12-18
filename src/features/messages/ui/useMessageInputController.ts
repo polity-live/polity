@@ -1,6 +1,5 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Conversation } from '../types/message.types';
-import { getOtherParticipant, isConversationRequester } from '../logic/messageUtils';
 import { useTranslation } from '@/features/shared/hooks/use-translation';
 import {
   ASSISTANT_ATTACHMENT_TYPE_OPTIONS,
@@ -13,14 +12,9 @@ import { useMessageAttachments } from '../hooks/useMessageAttachments';
 
 interface MessageInputProps {
   conversation: Conversation;
-  currentUserId?: string;
   onSendMessage: (content: string, contextJson: string) => Promise<boolean>;
 }
-export function useMessageInputController({
-  conversation,
-  currentUserId,
-  onSendMessage,
-}: MessageInputProps) {
+export function useMessageInputController({ conversation, onSendMessage }: MessageInputProps) {
   const { t } = useTranslation();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [messageText, setMessageText] = useState('');
@@ -196,21 +190,11 @@ export function useMessageInputController({
     attachments.clearAttachments();
   };
 
-  const otherUser = getOtherParticipant(conversation, currentUserId);
-  const otherParticipantName =
-    [otherUser?.first_name, otherUser?.last_name].filter(Boolean).join(' ') ||
-    t('common.labels.unspecifiedUser');
-  const isPendingDirectConversation =
-    conversation.type === 'direct' && conversation.status === 'pending';
-  const isCurrentUserRequester = isConversationRequester(conversation, currentUserId);
-
-  if (isPendingDirectConversation && !isCurrentUserRequester) {
+  if (conversation.type === 'direct' && conversation.status === 'pending') {
     return null;
   }
   return {
     conversation,
-    currentUserId,
-    onSendMessage,
     t,
     textareaRef,
     attachments,
@@ -233,9 +217,5 @@ export function useMessageInputController({
     handleAttachmentTypeSelect,
     handleAttachmentSelect,
     handleSendMessage,
-    otherUser,
-    otherParticipantName,
-    isPendingDirectConversation,
-    isConversationRequester: isCurrentUserRequester,
   };
 }

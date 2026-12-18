@@ -1,5 +1,6 @@
 'use client';
 
+import { useId } from 'react';
 import { DescriptionEditor } from '@/features/shared/ui/form/DescriptionEditor';
 import { BadgeControl } from '@/features/shared/ui/status';
 import {
@@ -191,6 +192,7 @@ export function WorkflowEditorContentView({
   visualizationTab,
 }: WorkflowEditorContentViewProps) {
   const { t } = useTranslation();
+  const fieldId = useId();
   const actionSubmission = useActionSubmission('workflow');
   const submissionActive = actionSubmission.isActive;
   const workflowPath = [
@@ -242,8 +244,11 @@ export function WorkflowEditorContentView({
             <ManagementDialogBody>
               <div className="space-y-5">
                 <div className="space-y-2">
-                  <FormControlLabel>{t('common.name')}</FormControlLabel>
+                  <FormControlLabel htmlFor={`${fieldId}-name`}>
+                    {t('common.name')}
+                  </FormControlLabel>
                   <FormControlInput
+                    id={`${fieldId}-name`}
                     value={draftName}
                     onChange={event => setDraftName(event.target.value)}
                     placeholder={t('features.network.workflows.namePlaceholder')}
@@ -399,6 +404,7 @@ export function WorkflowEditorContentView({
                                 }
                                 onGroupClick={groupId => handleGraphGroupClick(groupId)}
                                 showGroupDialogOnClick={false}
+                                showMiniMap={false}
                                 showWorkflowView={false}
                                 highlightGroupIds={pendingHighlightGroupIds}
                                 highlightEdgePairs={
@@ -459,8 +465,11 @@ export function WorkflowEditorContentView({
                     </AccordionTrigger>
                     <AccordionContent className="space-y-4 px-4 pb-4">
                       <div className="space-y-2">
-                        <FormControlLabel>{t('common.description')}</FormControlLabel>
+                        <FormControlLabel htmlFor={`${fieldId}-description`}>
+                          {t('common.description')}
+                        </FormControlLabel>
                         <DescriptionEditor
+                          id={`${fieldId}-description`}
                           ariaLabel={t('common.description')}
                           value={draftDescription}
                           onChange={setDraftDescription}

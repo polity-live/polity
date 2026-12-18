@@ -1,6 +1,7 @@
 /* @vitest-environment jsdom */
 
-import { cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, render, screen } from '@testing-library/react';
+import { useLanguageStore } from '@/features/shared/global-state/language.store';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 const presentation = vi.hoisted(() => ({ value: null as null | { view: string } }));
 vi.mock('@/features/shared/ui/collections/CollectionScope', () => ({
@@ -9,6 +10,7 @@ vi.mock('@/features/shared/ui/collections/CollectionScope', () => ({
 afterEach(() => {
   cleanup();
   presentation.value = null;
+  useLanguageStore.setState({ language: 'en' });
 });
 
 vi.mock('@tanstack/react-router', () => ({
@@ -61,5 +63,25 @@ describe('GroupDocumentCard', () => {
     expect(link.getAttribute('data-action-id')).toBe('documents.card.open');
     link.focus();
     expect(document.activeElement).toBe(link);
+  });
+
+  it('updates the date and plural count when switching the card language', () => {
+    const updatedAt = new Date(2026, 0, 15, 12).getTime();
+    render(
+      <GroupDocumentCard
+        document={{
+          id: 'group-notes',
+          created_at: updatedAt,
+          updated_at: updatedAt,
+          collaborators: [{ id: 'one' }, { id: 'two' }],
+        }}
+      />
+    );
+    expect(screen.getByText('Updated: Jan 15, 2026')).toBeTruthy();
+    expect(screen.getByText('2 collaborators')).toBeTruthy();
+
+    act(() => useLanguageStore.setState({ language: 'de' }));
+    expect(screen.getByText('Aktualisiert: 15. Jan. 2026')).toBeTruthy();
+    expect(screen.getByText('2 Mitarbeiter')).toBeTruthy();
   });
 });

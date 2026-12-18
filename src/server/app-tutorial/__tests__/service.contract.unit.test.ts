@@ -291,6 +291,10 @@ describe('app tutorial run lifecycle', () => {
       runId: 'run-1',
       route: '/current',
     });
+    expect(mocks.txHandler.mock.calls[0]).toEqual([
+      expect.stringContaining('pg_advisory_xact_lock'),
+      ['app-tutorial:user-1'],
+    ]);
 
     state.run = run({ current_checkpoint_id: 'secondary-navigation' });
     await expect(getAppTutorialRun('user-1')).resolves.toBeTruthy();

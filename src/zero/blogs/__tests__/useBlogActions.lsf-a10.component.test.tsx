@@ -88,8 +88,18 @@ describe('useBlogActions action facade', () => {
       'entry'
     );
     expect(mocks.trackCreation).toHaveBeenCalledWith(expect.anything(), 'blog', options, 'full');
-    expect(mocks.toastSuccess).toHaveBeenCalledTimes(4);
-    expect(mocks.toastError).toHaveBeenCalledTimes(7);
+    expect(mocks.toastSuccess).toHaveBeenCalledTimes(3);
+    expect(mocks.toastError).toHaveBeenCalledTimes(6);
     expect(console.error).toHaveBeenCalledTimes(3);
+  });
+
+  it('returns the blog deletion result without prematurely showing a toast', () => {
+    const { result } = renderHook(() => useBlogActions());
+
+    expect(result.current.deleteBlog('blog')).toEqual({
+      descriptor: { name: 'delete', args: { id: 'blog' } },
+    });
+    expect(mocks.toastSuccess).not.toHaveBeenCalled();
+    expect(mocks.toastError).not.toHaveBeenCalled();
   });
 });

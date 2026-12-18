@@ -11,11 +11,12 @@ const mocks = vi.hoisted(() => ({
   createRole: vi.fn(),
   updateRole: vi.fn(),
   deleteRole: vi.fn(),
-  createHistory: vi.fn(),
+  assignRoleHolder: vi.fn(),
   updateHistory: vi.fn(),
   createElection: vi.fn(),
   createAgendaItem: vi.fn(),
   waitForClientApply: vi.fn(async (value: unknown) => await value),
+  serverConfirmed: vi.fn(async (value: unknown) => await value),
   toast: { error: vi.fn(), success: vi.fn(), info: vi.fn() },
 }));
 
@@ -28,7 +29,7 @@ vi.mock('@/zero/groups/useGroupActions', () => ({
     createRole: mocks.createRole,
     updateRole: mocks.updateRole,
     deleteRole: mocks.deleteRole,
-    createRoleHolderHistory: mocks.createHistory,
+    assignRoleHolder: mocks.assignRoleHolder,
     updateRoleHolderHistory: mocks.updateHistory,
   }),
 }));
@@ -43,6 +44,7 @@ vi.mock('@/zero/agendas/useAgendaActions', () => ({
 
 vi.mock('@/zero/mutate-with-server-check', () => ({
   waitForClientApply: mocks.waitForClientApply,
+  serverConfirmed: mocks.serverConfirmed,
 }));
 
 vi.mock('@/features/shared/ui/ui/sonner', () => ({ toast: mocks.toast }));
@@ -59,7 +61,7 @@ beforeEach(() => {
     mocks.createRole,
     mocks.updateRole,
     mocks.deleteRole,
-    mocks.createHistory,
+    mocks.assignRoleHolder,
     mocks.updateHistory,
     mocks.createElection,
     mocks.createAgendaItem,
@@ -161,17 +163,13 @@ describe('useGroupRoles', () => {
     expect(
       await act(async () => result.current.actions.assignHolder('role-1', 'user-1', 'elected'))
     ).toEqual({ success: true });
-    expect(mocks.updateHistory).toHaveBeenCalledWith({
-      id: 'history-1',
-      end_date: 1_800_000_000_000,
-    });
-    expect(mocks.createHistory).toHaveBeenCalledWith(
+    expect(mocks.updateHistory).not.toHaveBeenCalled();
+    expect(mocks.serverConfirmed).toHaveBeenCalledOnce();
+    expect(mocks.assignRoleHolder).toHaveBeenCalledWith(
       expect.objectContaining({
-        start_date: 1_800_000_000_000,
         reason: 'elected',
         role_id: 'role-1',
         user_id: 'user-1',
-        end_date: null,
       })
     );
 
@@ -288,7 +286,7 @@ describe('useGroupRoles', () => {
     mocks.roles = [{ id: 'role-1', holder_history: [] }];
     const { result } = renderHook(() => useGroupRoles('group-1'));
 
-    mocks.createHistory.mockRejectedValueOnce(new Error('assignment failed'));
+    mocks.assignRoleHolder.mockRejectedValueOnce(new Error('assignment failed'));
     expect(
       await act(async () => result.current.actions.assignHolder('missing', 'user-1'))
     ).toMatchObject({ success: false, error: expect.any(Error) });

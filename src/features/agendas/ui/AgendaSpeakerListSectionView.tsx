@@ -145,7 +145,7 @@ export function AgendaSpeakerListSectionView({
             data-action-kind="async-action"
             size="icon"
             variant="ghost"
-            aria-label={t('features.events.agenda.completedSpeaker')}
+            aria-label={t('features.events.agenda.markCompleted')}
             onClick={() => onMarkCompleted(speaker.id)}
           >
             <CheckCircle2 className="size-4" />
@@ -257,6 +257,11 @@ export function AgendaSpeakerListSectionView({
                                 count: speaker.order ?? row.order_index,
                               })}
                             </p>
+                            {speaker.completed ? (
+                              <BadgeControl variant="outline">
+                                {t('features.events.agenda.completedSpeaker')}
+                              </BadgeControl>
+                            ) : null}
                           </div>
                         </Link>
                         {canManageSpeakers && speaker.isCurrent && onMarkCompleted ? (
@@ -265,6 +270,7 @@ export function AgendaSpeakerListSectionView({
                             data-action-kind="async-action"
                             size="icon"
                             variant="outline"
+                            aria-label={t('features.events.agenda.markCompleted')}
                             onClick={() => onMarkCompleted(speaker.id)}
                           >
                             <CheckCircle2 className="h-4 w-4" />
@@ -352,6 +358,7 @@ export function AgendaSpeakerListSectionView({
                                     size="icon"
                                     variant="outline"
                                     className="h-8 w-8 shrink-0"
+                                    aria-label={t('features.events.agenda.markCompleted')}
                                     onClick={() => onMarkCompleted(speaker.id)}
                                   >
                                     <CheckCircle2 className="h-4 w-4" />

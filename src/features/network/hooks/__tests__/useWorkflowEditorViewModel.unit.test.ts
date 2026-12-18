@@ -242,6 +242,34 @@ describe('useWorkflowEditorViewModel', () => {
     expect(result.current.graphRootGroupId).toBe('current');
   });
 
+  it('keeps the selected builder and preview tabs while the workflow path changes', () => {
+    const initialProps = createProps({ isOpen: true });
+    const { result, rerender } = renderHook(useWorkflowEditorViewModel, { initialProps });
+
+    act(() => {
+      result.current.setBuilderTab('graph');
+      result.current.setVisualizationTab('list');
+    });
+    const withStart = { ...initialProps, draftStartGroupId: 'start' };
+    rerender(withStart);
+
+    expect(result.current.builderTab).toBe('graph');
+    expect(result.current.graphSelectionMode).toBe('target');
+    expect(result.current.visualizationTab).toBe('list');
+
+    rerender({ ...withStart, draftSteps: [draftStep()] });
+
+    expect(result.current.builderTab).toBe('graph');
+    expect(result.current.visualizationTab).toBe('list');
+    expect(result.current.pendingSourceGroupId).toBe('valid');
+
+    rerender({ ...withStart, isOpen: false });
+    rerender(withStart);
+
+    expect(result.current.builderTab).toBe('type');
+    expect(result.current.visualizationTab).toBe('graph');
+  });
+
   it('coordinates row drag/drop and target edits', () => {
     const onMoveStep = vi.fn();
     const onUpdateStep = vi.fn();

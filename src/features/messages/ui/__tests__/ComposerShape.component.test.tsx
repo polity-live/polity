@@ -33,8 +33,6 @@ describe('message composer control shapes', () => {
     const { container } = render(
       <MessageInputView
         conversation={{ status: 'accepted' }}
-        currentUserId="user-1"
-        onSendMessage={vi.fn()}
         t={t}
         textareaRef={createRef<HTMLTextAreaElement>()}
         attachments={{
@@ -63,10 +61,6 @@ describe('message composer control shapes', () => {
         handleAttachmentTypeSelect={vi.fn()}
         handleAttachmentSelect={vi.fn()}
         handleSendMessage={vi.fn()}
-        otherParticipantName="Kai"
-        otherUser={null}
-        isPendingDirectConversation={false}
-        isConversationRequester={false}
       />
     );
 
@@ -129,6 +123,7 @@ describe('message composer control shapes', () => {
         setSkillAliases={vi.fn()}
         skillPrompt=""
         setSkillPrompt={vi.fn()}
+        isCreatingSkill={false}
         selectedSkillKeySet={new Set()}
         selectedToolKeySet={new Set()}
         searchTools={[]}

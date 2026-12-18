@@ -61,7 +61,7 @@ export function CodeBlockElement(props: PlateElementProps<TCodeBlockElement>) {
             size="icon"
             variant="ghost"
             className="text-muted-foreground size-6 gap-1 text-xs"
-            value={() => NodeApi.string(element)}
+            value={() => element.children.map(line => NodeApi.string(line)).join('\n')}
           />
         </div>
       </div>
@@ -95,6 +95,7 @@ function CodeBlockCombobox() {
           size="sm"
           variant="ghost"
           className="text-muted-foreground h-6 justify-between gap-1 px-2 text-xs select-none"
+          aria-label={t('plateJs.toolbar.codeLanguage')}
           aria-expanded={open}
           role="combobox"
         >

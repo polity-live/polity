@@ -1,4 +1,5 @@
 import { TableText } from '@/features/shared/ui/data-table/TableText';
+import { actionsColumn } from '@/features/shared/ui/data-table/actionsColumn';
 import { useLanguageStore } from '@/features/shared/global-state/language.store';
 import { localizeRoleCopy } from '@/features/roles/logic/localizeRoleCopy';
 import { Link } from '@tanstack/react-router';
@@ -293,64 +294,54 @@ export function MembershipsByRoleTables<
               </span>
             ),
           },
-          {
-            id: 'actions',
-            header: actionsColumnLabel,
-            meta: {
-              pinToEnd: true,
-              headerClassName: 'text-right',
-              cellClassName: 'text-right',
-            },
-            cell: ({ row }) => {
-              const membership = row.original;
-              const effectiveReadOnly = Boolean(
-                (membership as TParticipation & { effectiveReadOnly?: boolean }).effectiveReadOnly
-              );
-              const isElectedRoleAssignment =
-                section.kind === 'role' &&
-                section.role &&
-                (section.role.assignment_mode === 'elected' ||
-                  hasElectedDisplayRole(membership, section.role.id));
-              const disableRemove = Boolean(
-                membership.source === 'derived' || effectiveReadOnly || isElectedRoleAssignment
-              );
+          actionsColumn<TParticipation>(actionsColumnLabel, membership => {
+            const effectiveReadOnly = Boolean(
+              (membership as TParticipation & { effectiveReadOnly?: boolean }).effectiveReadOnly
+            );
+            const isElectedRoleAssignment =
+              section.kind === 'role' &&
+              section.role &&
+              (section.role.assignment_mode === 'elected' ||
+                hasElectedDisplayRole(membership, section.role.id));
+            const disableRemove = Boolean(
+              membership.source === 'derived' || effectiveReadOnly || isElectedRoleAssignment
+            );
 
-              return (
-                <div className="flex justify-end gap-2">
+            return (
+              <div className="flex justify-end gap-2">
+                <TableActionIconButton
+                  data-action-id="groups.members.by-role.view-rights"
+                  label={rightsLabel}
+                  icon={<Eye className="h-4 w-4" />}
+                  onClick={() => onOpenRightsDialog(membership)}
+                />
+                {onSecondaryAction && !effectiveReadOnly ? (
                   <TableActionIconButton
-                    data-action-id="groups.members.by-role.view-rights"
-                    label={rightsLabel}
-                    icon={<Eye className="h-4 w-4" />}
-                    onClick={() => onOpenRightsDialog(membership)}
+                    data-action-id="groups.members.by-role.secondary-action"
+                    label={secondaryActionLabel || secondaryActionDefaultLabel}
+                    tooltip={secondaryActionTooltip}
+                    icon={<ArrowUpDown className="h-4 w-4" />}
+                    variant="outline"
+                    onClick={() => onSecondaryAction(membership)}
                   />
-                  {onSecondaryAction && !effectiveReadOnly ? (
-                    <TableActionIconButton
-                      data-action-id="groups.members.by-role.secondary-action"
-                      label={secondaryActionLabel || secondaryActionDefaultLabel}
-                      tooltip={secondaryActionTooltip}
-                      icon={<ArrowUpDown className="h-4 w-4" />}
-                      variant="outline"
-                      onClick={() => onSecondaryAction(membership)}
-                    />
-                  ) : null}
-                  {section.kind === 'role' && section.role ? (
-                    <TableActionIconButton
-                      data-action-id="groups.members.by-role.remove-role"
-                      label={resolvedRemoveActionLabel}
-                      icon={<Trash2 className="h-4 w-4" />}
-                      variant="ghost"
-                      destructive
-                      disabled={disableRemove}
-                      onClick={() => onRemoveRole(membership, section.role.id)}
-                      tooltip={
-                        disableRemove ? resolvedDerivedRemoveTooltip : resolvedRemoveActionLabel
-                      }
-                    />
-                  ) : null}
-                </div>
-              );
-            },
-          },
+                ) : null}
+                {section.kind === 'role' && section.role ? (
+                  <TableActionIconButton
+                    data-action-id="groups.members.by-role.remove-role"
+                    label={resolvedRemoveActionLabel}
+                    icon={<Trash2 className="h-4 w-4" />}
+                    variant="ghost"
+                    destructive
+                    disabled={disableRemove}
+                    onClick={() => onRemoveRole(membership, section.role.id)}
+                    tooltip={
+                      disableRemove ? resolvedDerivedRemoveTooltip : resolvedRemoveActionLabel
+                    }
+                  />
+                ) : null}
+              </div>
+            );
+          }),
         ];
 
         return (

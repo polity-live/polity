@@ -1,4 +1,5 @@
 import { Fragment, useCallback, useEffect, useMemo, type CSSProperties } from 'react';
+import { defaultRangeExtractor, type Range } from '@tanstack/react-virtual';
 import { Card, CardContent } from '@/features/shared/ui/ui/card';
 import { Button } from '@/features/shared/ui/ui/button';
 import { ScrollArea } from '@/features/shared/ui/ui/scroll-area';
@@ -63,11 +64,22 @@ export function CalendarChronologicalListContentView({
       return current;
     });
   }, [groupedEntries]);
+  // The marker is also the destination of the Today button, so keep its row mounted.
+  const extractRange = useCallback(
+    (range: Range) => {
+      const visibleIndexes = defaultRangeExtractor(range);
+      return visibleIndexes.includes(todayMarkerIndex)
+        ? visibleIndexes
+        : [...visibleIndexes, todayMarkerIndex].sort((left, right) => left - right);
+    },
+    [todayMarkerIndex]
+  );
   const dayVirtualizer = usePolityLocalVirtualizer({
     count: groupedEntries.length + (todayMarkerIndex === groupedEntries.length ? 1 : 0),
     getScrollElement,
     estimateSize: () => 320,
     overscan: 3,
+    rangeExtractor: extractRange,
   });
 
   useEffect(() => {
@@ -78,7 +90,7 @@ export function CalendarChronologicalListContentView({
 
   const renderTodayMarker = useCallback(
     () => (
-      <div ref={todayMarkerRef} className="py-1">
+      <div ref={todayMarkerRef} data-slot="calendar-today-marker" className="py-1">
         <div className="flex items-center gap-3">
           <div className="bg-border h-px flex-1" />
           <span

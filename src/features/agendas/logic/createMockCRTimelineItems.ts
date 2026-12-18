@@ -251,7 +251,12 @@ export type MockCRTimelineItem = ReturnType<typeof createMockCRTimelineItems>[nu
  * Works for both real ChangeRequestTimelineRow and mock items.
  */
 export function getCRFilterStatus(
-  item: { status?: string | null; is_closing_vote?: boolean; _originalStatus?: string },
+  item: {
+    status?: string | null;
+    result_status?: string | null;
+    is_closing_vote?: boolean;
+    _originalStatus?: string;
+  },
   getVoteResultFn?: (item: never) => string
 ): 'open' | 'accepted' | 'rejected' {
   // Mock items carry the original CR status
@@ -261,13 +266,7 @@ export function getCRFilterStatus(
     return 'open';
   }
 
-  // Real timeline items
-  if (item.status === 'completed' && getVoteResultFn) {
-    const result = getVoteResultFn(item as never);
-    if (result === 'passed') return 'accepted';
-    if (result === 'rejected') return 'rejected';
-  }
-
-  if (item.status === 'completed') return 'accepted'; // fallback for completed without result fn
-  return 'open';
+  if (item.status !== 'completed') return 'open';
+  const result = item.result_status ?? getVoteResultFn?.(item as never);
+  return result === 'rejected' ? 'rejected' : 'accepted';
 }

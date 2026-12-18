@@ -3723,6 +3723,7 @@ export const generatedTranslations = {
             deleteDescription:
               'Dadurch wird der benutzerdefinierte Skill „{{name}}“ dauerhaft aus Deinem Konto gelöscht.',
             deleteTitle: 'Skill löschen?',
+            deleteFailed: 'Der Skill konnte nicht gelöscht werden. Bitte versuche es erneut.',
             deleted: 'Fertigkeit gelöscht',
             name: 'Name',
             overridden: 'Überschrieben',

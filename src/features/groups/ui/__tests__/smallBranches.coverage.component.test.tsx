@@ -196,9 +196,11 @@ describe('small group branch surfaces', () => {
 
     mocks.user = { id: 'user' };
     const operation = renderHook(() => useGroupOperationPage('g'));
-    await act(async () =>
+    const rejectedLink = { success: false, error: new Error('Rejected by server') };
+    mocks.addLink.mockResolvedValueOnce(rejectedLink);
+    await expect(
       operation.result.current.handleAddLink({ label: 'Site', url: 'https://example.test' })
-    );
+    ).resolves.toEqual(rejectedLink);
     expect(mocks.addLink).toHaveBeenCalledWith('Site', 'https://example.test', 'user');
     mocks.user = undefined;
     mocks.group = undefined;
@@ -214,9 +216,11 @@ describe('small group branch surfaces', () => {
     await act(async () => result.current.handleDeleteBlog('one'));
     expect(mocks.deleteBlog).not.toHaveBeenCalled();
     confirmMock.mockReturnValue(true);
-    mocks.deleteBlog.mockResolvedValueOnce(undefined);
+    mocks.deleteBlog.mockReturnValueOnce({ server: Promise.resolve({ type: 'success' }) });
     await act(async () => result.current.handleDeleteBlog('two'));
-    mocks.deleteBlog.mockRejectedValueOnce(new Error('fail'));
+    mocks.deleteBlog.mockReturnValueOnce({
+      server: Promise.resolve({ type: 'error', error: { type: 'app', message: 'fail' } }),
+    });
     await act(async () => result.current.handleDeleteBlog('three'));
     expect(result.current.getEditorUrl('blog')).toBe('/group/g/blog/blog/editor');
     confirmMock.mockRestore();

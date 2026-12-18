@@ -30,6 +30,39 @@ const run = (definition: any, args: ResultRow, source: ResultRow[], viewer = ctx
   definition.fn({ args, ctx: viewer }).run(source);
 
 describe('correlated common query result authorization', () => {
+  it('uses the scheduled date for timeline events and the activity date for unscheduled rows', () => {
+    const source = [
+      { id: 'recent-group', actor_id: 'viewer', content_type: 'group', created_at: 105 },
+      { id: 'old-group', actor_id: 'viewer', content_type: 'group', created_at: 71 },
+      {
+        id: 'earlier-event',
+        actor_id: 'viewer',
+        content_type: 'event',
+        created_at: 108,
+        event_id: 'event-1',
+        event: publicEntity('event-1', { start_date: 72 }),
+      },
+      {
+        id: 'unscheduled-event',
+        actor_id: 'viewer',
+        content_type: 'event',
+        created_at: 106,
+        event_id: 'event-2',
+        event: publicEntity('event-2', { start_date: null }),
+      },
+    ];
+    const filters = { contentTypes: ['event', 'group'], dateBounds: { start: 90, end: 110 } };
+    const args = { ...filters, now: 100, entityIds: [], limit: 10, start: null, dir: 'forward' };
+
+    expect(ids(run(commonQueries.timelineFeedPage, args, source))).toEqual([
+      'unscheduled-event',
+      'recent-group',
+    ]);
+    expect(
+      run(commonQueries.timelineFeedById, { ...args, id: 'earlier-event' }, source)
+    ).toBeUndefined();
+  });
+
   it('keeps every subscriber target alternative and newest-first ordering', () => {
     const source: ResultRow[] = ['user', 'group', 'amendment', 'event', 'blog'].map(
       (relation, index) => ({

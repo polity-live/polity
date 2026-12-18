@@ -250,7 +250,7 @@ export function ChangeRequestCardsListView({
   const shouldShowSortToggle =
     shouldShowCRCategoryTabs && crItems.length + obsoleteCrItems.length > 1;
   const displayItems =
-    effectiveActiveTab === 'all' && filteredItems.length === 0 && effectiveSequenceItems.length > 0
+    effectiveActiveTab === 'all' && !searchQuery.trim() && filteredItems.length === 0
       ? effectiveSequenceItems
       : filteredItems;
   const nextSequenceItemId =

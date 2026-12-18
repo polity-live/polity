@@ -23,6 +23,7 @@ interface VideoUploadViewProps {
     orClickToBrowse: string;
     uploading: string;
     uploadVideo: string;
+    removeVideo: string;
     orProvideUrl: string;
     unsupportedVideo: string;
   };
@@ -78,6 +79,7 @@ export function VideoUploadView({
               <Button
                 data-action-id="file-upload.video.remove"
                 type="button"
+                aria-label={copy.removeVideo}
                 variant="destructive"
                 size="icon"
                 className="absolute top-2 right-2"

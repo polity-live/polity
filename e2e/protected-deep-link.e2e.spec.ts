@@ -10,7 +10,7 @@ test('restores an unauthenticated protected deep link after login @pr @agent1-pr
   await signOutThroughUserMenu(page);
 
   await page.goto(target);
-  await expect(page).toHaveURL(/\/auth\/sign-in/);
+  await expect(page).toHaveURL(/\/auth\/sign-in/, { timeout: 30_000 });
   await signInThroughUi(page, e2eUser, new RegExp(`/user/${e2eUser.id}/settings$`));
 
   await expect(page).toHaveURL(

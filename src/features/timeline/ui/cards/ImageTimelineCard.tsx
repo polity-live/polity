@@ -1,9 +1,12 @@
 'use client';
 
+import { useRef, useState } from 'react';
 import { featureThemeClassName } from '@/features/shared/theme';
 import { BadgeControl } from '@/features/shared/ui/status';
+import { ScrollableDialogContent } from '@/features/shared/ui/dialog';
 import { Image as ImageIcon, MapPin, User, Heart, MessageSquare } from 'lucide-react';
 import { useTranslation } from '@/features/shared/hooks/use-translation';
+import { Dialog, DialogHeader, DialogTitle } from '@/features/shared/ui/ui/dialog';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/features/shared/ui/ui/tooltip';
 import { ShareButton } from '@/features/shared/ui/action-buttons/ShareButton.tsx';
 import { TimelineCardBase, TimelineCardContent, TimelineCardActions } from './TimelineCardBase';
@@ -71,6 +74,10 @@ export function ImageTimelineCard({
   className,
 }: ImageTimelineCardProps) {
   const { t } = useTranslation();
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const previewTrigger = useRef<HTMLDivElement>(null);
+  const openPreview = onImageClick ?? (() => setPreviewOpen(true));
+  const imageLabel = image.caption || t('common.entities.image');
   const sourceHref =
     href ??
     (image.sourceType && image.sourceId ? `/${image.sourceType}/${image.sourceId}` : undefined);
@@ -79,23 +86,25 @@ export function ImageTimelineCard({
     <TimelineCardBase contentType="image" className={className} href={sourceHref}>
       {/* Image Container */}
       <div
+        ref={previewTrigger}
         data-action-id="timeline.image.preview.open"
         data-action-kind="interaction"
         role="button"
+        aria-haspopup={onImageClick ? undefined : 'dialog'}
         tabIndex={0}
         className="group relative shrink-0 cursor-pointer"
         data-timeline-card-media
-        onClick={onImageClick}
+        onClick={openPreview}
         onKeyDown={event => {
           if (event.key === 'Enter' || event.key === ' ') {
             event.preventDefault();
-            onImageClick?.();
+            openPreview();
           }
         }}
       >
         <img
           src={image.imageUrl}
-          alt={image.caption || t('common.entities.image')}
+          alt={imageLabel}
           className="w-full object-cover"
           loading="lazy"
           style={{ minHeight: '200px', maxHeight: '400px' }}
@@ -205,6 +214,26 @@ export function ImageTimelineCard({
           />
         </div>
       </TimelineCardActions>
+
+      <Dialog open={previewOpen} onOpenChange={setPreviewOpen}>
+        <ScrollableDialogContent
+          className="max-w-3xl"
+          aria-describedby={undefined}
+          onCloseAutoFocus={event => {
+            event.preventDefault();
+            previewTrigger.current?.focus();
+          }}
+        >
+          <DialogHeader>
+            <DialogTitle>{imageLabel}</DialogTitle>
+          </DialogHeader>
+          <img
+            src={image.imageUrl}
+            alt={imageLabel}
+            className="max-h-[70dvh] w-full object-contain"
+          />
+        </ScrollableDialogContent>
+      </Dialog>
     </TimelineCardBase>
   );
 }

@@ -137,14 +137,14 @@ export function useAmendmentWikiPage(amendmentId: string) {
 
     try {
       if (voteState.userVote) {
-        if (voteState.currentVoteValue === voteValue) {
+        if (voteValue === 0) {
           await waitForClientApply(deleteSupportVote(voteState.userVote.id));
         } else {
           await waitForClientApply(
             updateSupportVote({ id: voteState.userVote.id, vote: voteValue })
           );
         }
-      } else {
+      } else if (voteValue !== 0) {
         await waitForClientApply(
           supportAmendment({
             id: crypto.randomUUID(),

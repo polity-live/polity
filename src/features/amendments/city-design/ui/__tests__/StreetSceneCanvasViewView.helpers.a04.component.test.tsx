@@ -30,6 +30,15 @@ describe('StreetSceneCanvasViewView helper branch accountability', () => {
     });
   });
 
+  it('keeps a nearly full-size selected request inside the canvas', () => {
+    expect(
+      getBoundedCanvasPopoverPlacement(
+        { leftPercent: 70, topPercent: 70 },
+        { canvas: { width: 400, height: 500 }, popover: { width: 368, height: 468 } }
+      )
+    ).toEqual({ leftPercent: 4, topPercent: 3.2, transform: 'none' });
+  });
+
   it('projects valid points and rejects degenerate, vertical, and behind-camera points', () => {
     const canvas = { width: 800, height: 400 };
     const camera = {

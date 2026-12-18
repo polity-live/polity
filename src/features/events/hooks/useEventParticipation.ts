@@ -3,7 +3,11 @@ import { useAuth } from '@/providers/auth-provider';
 import { toast } from '@/features/shared/ui/ui/sonner';
 import { useEventActions } from '@/zero/events/useEventActions';
 import { useEventForParticipation, useEventParticipantsQuery } from '@/zero/events/useEventState';
-import { waitForClientApply } from '@/zero/mutate-with-server-check';
+import {
+  trackServerFinalization,
+  waitForClientApply,
+  type MutationResultLike,
+} from '@/zero/mutate-with-server-check';
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
 import type { ProjectedEventParticipationState } from '@/features/search/types/projected-card-state';
 
@@ -66,6 +70,31 @@ export function useEventParticipation(
   const hasRequested = status === 'requested';
   const isInvited = status === 'invited';
 
+  const applyParticipationChange = async (
+    mutate: () => MutationResultLike,
+    successKey: string,
+    errorKey: string
+  ) => {
+    const reportError = (error: unknown) => {
+      console.error('Event participation mutation failed:', error);
+      toast.error(translateText(errorKey));
+    };
+    setIsLoading(true);
+    try {
+      const result = mutate();
+      await waitForClientApply(result);
+      trackServerFinalization(result, {
+        onSuccess: () => toast.success(translateText(successKey)),
+        onError: reportError,
+        ignoreZeroClosed: true,
+      });
+    } catch (error) {
+      reportError(error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   // Request to participate in the event
   const requestParticipation = async () => {
     if (projectedState?.isLoading) return;
@@ -100,80 +129,48 @@ export function useEventParticipation(
       toast.error(translateText('generated.inline.0468_this_event_is_by_invitation_only_904d226e'));
       return;
     }
-    // For 'open', everyone can request participation
-
-    setIsLoading(true);
-    try {
-      const newParticipationId = crypto.randomUUID();
-
-      await waitForClientApply(
-        joinEvent({
-          id: newParticipationId,
-          status: 'requested',
-          event_id: eventId,
-          group_id: event?.group?.id ?? null,
-          visibility: event?.visibility ?? 'public',
-        })
-      );
-
-      toast.success(
-        translateText('generated.inline.0469_participation_request_sent_successfully_239ea238')
-      );
-    } catch (error) {
-      console.error('Failed to request participation:', error);
-      console.error('Event ID:', eventId);
-      console.error('User ID:', user?.id);
-      toast.error(
-        translateText(
-          'generated.inline.0470_failed_to_request_participation_please_try_ag_3f5ea838'
-        )
-      );
-    } finally {
-      setIsLoading(false);
-    }
+    await applyParticipationChange(
+      () =>
+        joinEvent(
+          {
+            id: crypto.randomUUID(),
+            status: 'requested',
+            event_id: eventId,
+            group_id: event?.group?.id ?? null,
+            visibility: event?.visibility ?? 'public',
+          },
+          { monitorServerError: false }
+        ),
+      'generated.inline.0469_participation_request_sent_successfully_239ea238',
+      'generated.inline.0470_failed_to_request_participation_please_try_ag_3f5ea838'
+    );
   };
 
   // Leave the event
   const leaveEvent = async () => {
     if (projectedState?.isLoading) return;
-    if (!participation?.id) return;
+    const participationId = participation?.id;
+    if (!participationId) return;
 
-    setIsLoading(true);
-    try {
-      await waitForClientApply(doLeaveEvent({ id: participation.id }));
-      toast.success(translateText('generated.inline.0471_successfully_left_the_event_a2c899b8'));
-    } catch (error) {
-      console.error('Failed to leave event:', error);
-      toast.error(
-        translateText('generated.inline.0472_failed_to_leave_event_please_try_again_8ea27458')
-      );
-    } finally {
-      setIsLoading(false);
-    }
+    await applyParticipationChange(
+      () => doLeaveEvent({ id: participationId }, { monitorServerError: false }),
+      'generated.inline.0471_successfully_left_the_event_a2c899b8',
+      'generated.inline.0472_failed_to_leave_event_please_try_again_8ea27458'
+    );
   };
 
   // Accept invitation
   const acceptInvitation = async () => {
     if (projectedState?.isLoading) return;
-    if (!participation?.id || status !== 'invited') return;
+    const participationId = participation?.id;
+    if (!participationId || status !== 'invited') return;
 
-    setIsLoading(true);
-    try {
-      await waitForClientApply(
-        updateParticipant({
-          id: participation.id,
-          status: 'active',
-        })
-      );
-      toast.success(translateText('generated.inline.0473_successfully_joined_the_event_f7687c9c'));
-    } catch (error) {
-      console.error('Failed to accept invitation:', error);
-      toast.error(
-        translateText('generated.inline.0137_failed_to_accept_invitation_please_try_again_9c80b3af')
-      );
-    } finally {
-      setIsLoading(false);
-    }
+    await applyParticipationChange(
+      () =>
+        updateParticipant({ id: participationId, status: 'active' }, { monitorServerError: false }),
+      'generated.inline.0473_successfully_joined_the_event_f7687c9c',
+      'generated.inline.0137_failed_to_accept_invitation_please_try_again_9c80b3af'
+    );
   };
 
   return {

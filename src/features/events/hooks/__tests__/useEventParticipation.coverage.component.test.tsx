@@ -16,7 +16,6 @@ const mocks = vi.hoisted(() => ({
   joinEvent: vi.fn(),
   leaveEvent: vi.fn(),
   updateParticipant: vi.fn(),
-  waitForClientApply: vi.fn(async (value: unknown) => await value),
   success: vi.fn(),
   error: vi.fn(),
 }));
@@ -38,9 +37,6 @@ vi.mock('@/zero/events/useEventState', () => ({
     mocks.participantArgs.push(id);
     return { participants: mocks.participants, isLoading: mocks.participantsLoading };
   },
-}));
-vi.mock('@/zero/mutate-with-server-check', () => ({
-  waitForClientApply: mocks.waitForClientApply,
 }));
 vi.mock('@/features/shared/ui/ui/sonner', () => ({
   toast: { success: mocks.success, error: mocks.error },
@@ -70,7 +66,7 @@ beforeEach(() => {
   mocks.byIdArgs = [];
   mocks.participantArgs = [];
   for (const operation of [mocks.joinEvent, mocks.leaveEvent, mocks.updateParticipant]) {
-    operation.mockResolvedValue(undefined);
+    operation.mockReturnValue({ server: Promise.resolve({ type: 'success' }) });
   }
   vi.spyOn(console, 'error').mockImplementation(() => undefined);
 });
@@ -114,7 +110,10 @@ describe('useEventParticipation coverage', () => {
     expect(result.current.isInvited).toBe(true);
     expect(result.current.isLoading).toBe(false);
     await act(() => result.current.acceptInvitation());
-    expect(mocks.updateParticipant).toHaveBeenCalledWith({ id: 'invite', status: 'active' });
+    expect(mocks.updateParticipant).toHaveBeenCalledWith(
+      { id: 'invite', status: 'active' },
+      { monitorServerError: false }
+    );
   });
 
   it('derives projected and queried statuses, counts, memberships, and delegates', () => {
@@ -250,15 +249,19 @@ describe('useEventParticipation coverage', () => {
     }
     expect(mocks.joinEvent).toHaveBeenCalledTimes(3);
     expect(mocks.joinEvent).toHaveBeenCalledWith(
-      expect.objectContaining({ group_id: 'group-1', visibility: 'private' })
+      expect.objectContaining({ group_id: 'group-1', visibility: 'private' }),
+      { monitorServerError: false }
     );
 
     mocks.event = event({ group: null, visibility: null });
-    mocks.joinEvent.mockRejectedValueOnce(new Error('join failed'));
+    mocks.joinEvent.mockReturnValueOnce({
+      server: Promise.resolve({ type: 'error', error: { message: 'join failed' } }),
+    });
     const failed = renderHook(() => useEventParticipation('event-1'));
     await act(async () => failed.result.current.requestParticipation());
     expect(mocks.joinEvent).toHaveBeenLastCalledWith(
-      expect.objectContaining({ group_id: null, visibility: 'public' })
+      expect.objectContaining({ group_id: null, visibility: 'public' }),
+      { monitorServerError: false }
     );
     expect(mocks.error.mock.calls.at(-1)?.[0]).toContain('failed_to_request');
   });
@@ -274,18 +277,25 @@ describe('useEventParticipation coverage', () => {
     mocks.participants = [{ id: 'mine', user_id: 'user-1', status: 'invited' }];
     const invited = renderHook(() => useEventParticipation('event-1'));
     await act(async () => invited.result.current.acceptInvitation());
-    expect(mocks.updateParticipant).toHaveBeenCalledWith({ id: 'mine', status: 'active' });
+    expect(mocks.updateParticipant).toHaveBeenCalledWith(
+      { id: 'mine', status: 'active' },
+      { monitorServerError: false }
+    );
     await act(async () => invited.result.current.leaveEvent());
-    expect(mocks.leaveEvent).toHaveBeenCalledWith({ id: 'mine' });
+    expect(mocks.leaveEvent).toHaveBeenCalledWith({ id: 'mine' }, { monitorServerError: false });
     invited.unmount();
 
-    mocks.updateParticipant.mockRejectedValueOnce(new Error('accept failed'));
+    mocks.updateParticipant.mockReturnValueOnce({
+      server: Promise.resolve({ type: 'error', error: { message: 'accept failed' } }),
+    });
     const failedAccept = renderHook(() => useEventParticipation('event-1'));
     await act(async () => failedAccept.result.current.acceptInvitation());
     expect(mocks.error.mock.calls.at(-1)?.[0]).toContain('failed_to_accept');
     failedAccept.unmount();
 
-    mocks.leaveEvent.mockRejectedValueOnce(new Error('leave failed'));
+    mocks.leaveEvent.mockReturnValueOnce({
+      server: Promise.resolve({ type: 'error', error: { message: 'leave failed' } }),
+    });
     const failedLeave = renderHook(() => useEventParticipation('event-1'));
     await act(async () => failedLeave.result.current.leaveEvent());
     expect(mocks.error.mock.calls.at(-1)?.[0]).toContain('failed_to_leave');
@@ -294,5 +304,29 @@ describe('useEventParticipation coverage', () => {
     const active = renderHook(() => useEventParticipation('event-1'));
     await act(async () => active.result.current.acceptInvitation());
     expect(active.result.current.status).toBe('active');
+  });
+
+  it('announces a participation request only after the server confirms it', async () => {
+    let confirm!: (result: { type: 'success' }) => void;
+    mocks.joinEvent.mockReturnValueOnce({
+      client: Promise.resolve(),
+      server: new Promise(resolve => {
+        confirm = resolve;
+      }),
+    });
+    const { result } = renderHook(() => useEventParticipation('event-1'));
+    let request!: Promise<void>;
+    await act(async () => {
+      request = result.current.requestParticipation();
+    });
+    expect(mocks.success).not.toHaveBeenCalled();
+    expect(result.current.isLoading).toBe(false);
+
+    await act(async () => {
+      confirm({ type: 'success' });
+      await request;
+    });
+    expect(mocks.success).toHaveBeenCalledOnce();
+    expect(mocks.success.mock.lastCall?.[0]).toContain('participation_request_sent_successfully');
   });
 });

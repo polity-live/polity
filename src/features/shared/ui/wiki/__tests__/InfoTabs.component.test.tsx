@@ -75,6 +75,7 @@ describe('InfoTabs online participation', () => {
     const links = panel.getAllByRole('link');
     expect(links.map(link => link.getAttribute('href'))).toEqual([meetingHref, livestreamHref]);
     for (const link of links) {
+      expect(link.getAttribute('data-action-id')).toBe('shared.info-tabs.online.open-link');
       expect(link.getAttribute('target')).toBe('_blank');
       expect(link.getAttribute('rel')).toBe('noopener noreferrer');
     }

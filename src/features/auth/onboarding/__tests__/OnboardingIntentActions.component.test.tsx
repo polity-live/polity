@@ -77,6 +77,9 @@ describe('onboarding intention actions', () => {
       ...handlers,
     };
     const { container, rerender } = render(<GroupSearchStepView {...base} />);
+    expect(
+      action(container, 'auth.onboarding.group-search.map-card.toggle').getAttribute('aria-pressed')
+    ).toBe('true');
 
     for (const id of [
       'auth.onboarding.group-search.back',
@@ -104,6 +107,9 @@ describe('onboarding intention actions', () => {
         hasSelectedGroups={false}
       />
     );
+    expect(
+      action(container, 'auth.onboarding.group-search.map-card.toggle').getAttribute('aria-pressed')
+    ).toBe('false');
     fireEvent.click(action(container, 'auth.onboarding.group-search.skip'));
     fireEvent.click(action(container, 'auth.onboarding.group-search.continue'));
     expect(handlers.handleSkip).toHaveBeenCalledTimes(2);
@@ -114,9 +120,9 @@ describe('onboarding intention actions', () => {
     const onNext = vi.fn();
     const onClearInterestTags = vi.fn();
     const onToggleInterestTag = vi.fn();
-    const { container } = render(
+    const renderStep = (selectedInterestTags: string[]) => (
       <InterestStep
-        selectedInterestTags={['climate']}
+        selectedInterestTags={selectedInterestTags}
         suggestions={['climate']}
         onSelectedInterestTagsChange={vi.fn()}
         onToggleInterestTag={onToggleInterestTag}
@@ -125,7 +131,11 @@ describe('onboarding intention actions', () => {
         onBack={onBack}
       />
     );
+    const { container, rerender } = render(renderStep(['climate']));
 
+    expect(
+      action(container, 'auth.onboarding.interests.tag.toggle').getAttribute('aria-pressed')
+    ).toBe('true');
     fireEvent.click(action(container, 'auth.onboarding.interests.back'));
     fireEvent.click(action(container, 'auth.onboarding.interests.continue'));
     fireEvent.click(action(container, 'auth.onboarding.interests.clear'));
@@ -134,5 +144,9 @@ describe('onboarding intention actions', () => {
     expect(onNext).toHaveBeenCalledTimes(1);
     expect(onClearInterestTags).toHaveBeenCalledTimes(1);
     expect(onToggleInterestTag).toHaveBeenCalledWith('climate');
+    rerender(renderStep([]));
+    expect(
+      action(container, 'auth.onboarding.interests.tag.toggle').getAttribute('aria-pressed')
+    ).toBe('false');
   });
 });

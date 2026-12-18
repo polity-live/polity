@@ -139,6 +139,7 @@ export function AmendmentTimelineCardView({
   const amendmentHref = href ?? `/amendment/${amendment.id}`;
   const collaborationLoading = Boolean(isCollaborationLoading || collaboration.isLoading);
   const subscriptionLoading = Boolean(isSubscriptionLoading || subscription.isLoading);
+  const isSubscribed = amendment.isSubscribed ?? subscription.isSubscribed;
   const subscriptionLoadingLabel = t('common.checks.subscription');
   const branchStatuses = (
     Array.isArray(amendment.branchStatuses) ? amendment.branchStatuses : []
@@ -443,7 +444,9 @@ export function AmendmentTimelineCardView({
         <Button
           data-action-id="timeline.amendment.subscription.toggle"
           data-action-kind="async-action"
-          variant={(amendment.isSubscribed ?? subscription.isSubscribed) ? 'outline' : 'ghost'}
+          aria-label={t('components.actionBar.subscribe')}
+          aria-pressed={isSubscribed}
+          variant={isSubscribed ? 'outline' : 'ghost'}
           size="sm"
           onClick={e => {
             e.stopPropagation();
@@ -453,12 +456,7 @@ export function AmendmentTimelineCardView({
           loadingLabel={<span className="sr-only">{subscriptionLoadingLabel}</span>}
           className="flex items-center gap-1.5"
         >
-          <Bell
-            className={cn(
-              'h-3.5 w-3.5',
-              (amendment.isSubscribed ?? subscription.isSubscribed) && amendmentTone.text
-            )}
-          />
+          <Bell className={cn('h-3.5 w-3.5', isSubscribed && amendmentTone.text)} />
         </Button>
 
         {/* Share Button */}

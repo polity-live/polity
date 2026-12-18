@@ -517,6 +517,9 @@ export const groupsTranslations = {
     replaceIncumbent: 'Replace',
     assignIncumbent: 'Assign incumbent',
     selectMemberToManageRoles: 'Select a member to manage their roles.',
+    assignRolesTo: 'Select all roles that should apply to',
+    rightsFrom_one: '{{count}} right from {{roles}}',
+    rightsFrom_other: '{{count}} rights from {{roles}}',
     searchMembers: 'Search members…',
     noAssignableMembers: 'No active members whose roles can be edited.',
     editRoleTitle: 'Edit Role',
@@ -534,6 +537,8 @@ export const groupsTranslations = {
     title: 'Amendments',
     noAmendments: 'No amendments found',
     searchPlaceholder: 'Search amendments...',
+    clearStatusFilter: 'Clear status filter',
+    clearHashtagFilter: 'Clear hashtag filter',
     createAmendment: 'Create Amendment',
   },
   common: {
@@ -571,6 +576,7 @@ export const groupsTranslations = {
   operation: {
     title: 'Operation',
     description: 'Group operation settings',
+    paymentCount: '{{visible}} of {{total}} payments shown',
   },
   notifications: {
     title: 'Notifications',

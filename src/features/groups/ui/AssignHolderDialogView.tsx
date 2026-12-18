@@ -45,12 +45,22 @@ export interface AssignHolderDialogViewProps {
   setSelectedUserId: any;
   reason: any;
   setReason: any;
+  submitting?: boolean;
   members: any[];
   currentHolder: any;
   isElectedRole: any;
   filteredMembers: any[];
   selectedMember: any;
   handleSubmit: any;
+}
+
+function memberDisplayName(user: {
+  first_name?: string | null;
+  last_name?: string | null;
+  handle?: string | null;
+  email?: string | null;
+}) {
+  return [user.first_name, user.last_name].filter(Boolean).join(' ') || user.handle || user.email;
 }
 
 export function AssignHolderDialogView({
@@ -65,6 +75,7 @@ export function AssignHolderDialogView({
   setSelectedUserId,
   reason,
   setReason,
+  submitting,
   currentHolder,
   isElectedRole,
   filteredMembers,
@@ -101,6 +112,7 @@ export function AssignHolderDialogView({
             id={formId}
             className="space-y-4"
             data-action-scope="presentation"
+            aria-busy={submitting}
             onSubmit={handleSubmit}
           >
             {isElectedRole && (
@@ -146,7 +158,7 @@ export function AssignHolderDialogView({
                     role="combobox"
                     type="button"
                     aria-expanded={popoverOpen}
-                    disabled={isElectedRole}
+                    disabled={isElectedRole || submitting}
                     className="w-full justify-between"
                   >
                     {selectedMember?.user ? (
@@ -159,7 +171,7 @@ export function AssignHolderDialogView({
                               'U'}
                           </AvatarFallback>
                         </Avatar>
-                        <span>{selectedMember.user.first_name || selectedMember.user.handle}</span>
+                        <span>{memberDisplayName(selectedMember.user)}</span>
                       </div>
                     ) : (
                       <span className="text-muted-foreground">
@@ -184,6 +196,7 @@ export function AssignHolderDialogView({
                         {filteredMembers.map((membership: any) => {
                           const user = membership.user;
                           if (!user) return null;
+                          const displayName = memberDisplayName(user);
                           return (
                             <CommandItem
                               data-action-id="groups.roles.holder.choose-member"
@@ -202,14 +215,10 @@ export function AssignHolderDialogView({
                               />
                               <Avatar className="mr-2 h-8 w-8">
                                 <AvatarImage src={user.avatar ?? undefined} />
-                                <AvatarFallback>
-                                  {user.first_name?.[0] || user.handle?.[0] || 'U'}
-                                </AvatarFallback>
+                                <AvatarFallback>{displayName?.[0] || 'U'}</AvatarFallback>
                               </Avatar>
                               <div className="flex flex-col">
-                                <span className="font-medium">
-                                  {user.first_name || user.handle}
-                                </span>
+                                <span className="font-medium">{displayName}</span>
                                 {user.handle && (
                                   <span className="text-muted-foreground text-xs">
                                     @{user.handle}
@@ -234,7 +243,7 @@ export function AssignHolderDialogView({
                 data-action-scope="presentation"
                 value={reason}
                 onValueChange={value => setReason(value as 'elected' | 'appointed')}
-                disabled={isElectedRole}
+                disabled={isElectedRole || submitting}
               >
                 <FormControlSelectTrigger
                   data-action-id="groups.roles.holder.open-reason"
@@ -268,8 +277,10 @@ export function AssignHolderDialogView({
         <ManagementDialogFooter>
           <Button
             data-action-id="groups.roles.holder.cancel"
+            data-action-kind="interaction"
             type="button"
             variant="outline"
+            disabled={submitting}
             onClick={() => onOpenChange(false)}
           >
             {isElectedRole
@@ -277,7 +288,12 @@ export function AssignHolderDialogView({
               : translateText('generated.inline.0089_cancel_77dfd213')}
           </Button>
           {!isElectedRole && (
-            <Button data-action-id="groups.roles.holder.submit" type="submit" form={formId}>
+            <Button
+              data-action-id="groups.roles.holder.submit"
+              type="submit"
+              form={formId}
+              disabled={submitting}
+            >
               {currentHolder
                 ? translateText('generated.inline.0090_replace_holder_da55b9f7')
                 : translateText('generated.inline.0091_assign_holder_2a88e099')}

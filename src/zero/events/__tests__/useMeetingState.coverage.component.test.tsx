@@ -30,6 +30,7 @@ describe('meeting state', () => {
       [
         { id: 'missing', meeting_type: null },
         { id: 'empty', meeting_type: '' },
+        { id: 'cancelled', meeting_type: 'office-hours', status: 'cancelled' },
         { id: 'meeting', meeting_type: 'office-hours' },
       ],
       { type: 'complete' },

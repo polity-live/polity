@@ -69,3 +69,33 @@ test('starts an event, advances agenda items, and restores runtime state @pr @cr
   await expect(page.locator('[data-action-id="agendas.toolbar.item.complete"]')).toBeVisible();
   await expect(page.getByRole('heading', { name: nextItem!.title, exact: true })).toBeVisible();
 });
+
+test('includes both stored active statuses in the agenda In Progress filter @pr', async ({
+  e2eRun,
+  page,
+  seed,
+}) => {
+  const sql = db();
+  const [legacyItem, pendingItem] = await seedAgendaSequence(sql, e2eRun, seed, [
+    'Previously activated item',
+    'Pending item',
+  ]);
+  await sql`
+    update public.agenda_item set status = 'in-progress' where id = ${seed.agendaItemId}::uuid;
+    update public.agenda_item set status = 'active' where id = ${legacyItem!.id}::uuid;
+  `;
+
+  await page.goto(`/event/${seed.eventId}/agenda`);
+  await waitForAppReady(page);
+  const row = (id: string) => page.locator(`[data-agenda-item-id="${id}"]`);
+  const action = (name: string) =>
+    page.locator(`[data-action-id="agendas.event-agenda.filters.${name}"]`);
+  await expect(row(pendingItem!.id)).toBeVisible();
+  await action('toggle').click();
+  await action('status.open').click();
+  await action('status.in-progress').click();
+
+  await expect(row(seed.agendaItemId)).toBeVisible();
+  await expect(row(legacyItem!.id)).toBeVisible();
+  await expect(row(pendingItem!.id)).toHaveCount(0);
+});

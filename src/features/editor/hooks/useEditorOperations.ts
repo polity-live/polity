@@ -13,7 +13,7 @@ import type { Value } from 'platejs';
 import { useDocumentActions } from '@/zero/documents/useDocumentActions';
 import { useAmendmentActions } from '@/zero/amendments/useAmendmentActions';
 import { useDocumentState } from '@/zero/documents/useDocumentState';
-import type { EditorEntityType, EditorMode, TDiscussion } from '../types';
+import type { EditorActions, EditorEntityType, EditorMode, TDiscussion } from '../types';
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
 import { useLanguageStore } from '@/features/shared/global-state/language.store';
 import { createChangeRequestDiffSnapshot } from '@/features/change-requests/utils/suggestion-extraction';
@@ -58,7 +58,11 @@ function getDefaultVersionTitle(
   }
 }
 
-export function useEditorOperations(entityType: EditorEntityType, entityId: string) {
+export function useEditorOperations(
+  entityType: EditorEntityType,
+  entityId: string,
+  saveDocumentContent?: EditorActions['saveDocumentContent']
+) {
   const { createVersion } = useDocumentActions();
   const {
     createChangeRequest,
@@ -123,36 +127,41 @@ export function useEditorOperations(entityType: EditorEntityType, entityId: stri
     }) => {
       const status = params.status ?? 'open';
       try {
-        await serverConfirmed(
-          createDocumentChangeRequest({
-            id: params.id,
-            amendment_id: params.amendmentId,
-            process_branch_id: params.processBranchId ?? null,
-            discussion_id: params.discussionId ?? null,
-            title: params.crId,
-            description: '',
-            status,
-            source_type: null,
-            source_id: null,
-            source_title: null,
-            change_type: params.change_type ?? null,
-            original_text: params.original_text ?? null,
-            new_text: params.new_text ?? null,
-            original_properties: params.original_properties ?? null,
-            new_properties: params.new_properties ?? null,
-            reason: null,
-            changed_character_count: params.changedCharacterCount ?? 0,
-            voting_status: params.votingStatus ?? status,
-            voting_deadline: null,
-            voting_majority_type: null,
-            quorum_required: null,
-            document_content: toMutableJSONValue(params.documentContent),
-            discussions: toMutableJSONValue(params.discussions),
-            ...(params.expectedContentRevision !== undefined
-              ? { expected_content_revision: params.expectedContentRevision }
-              : {}),
-          })
-        );
+        const create = (expectedRevision?: number) =>
+          serverConfirmed(
+            createDocumentChangeRequest({
+              id: params.id,
+              amendment_id: params.amendmentId,
+              process_branch_id: params.processBranchId ?? null,
+              discussion_id: params.discussionId ?? null,
+              title: params.crId,
+              description: '',
+              status,
+              source_type: null,
+              source_id: null,
+              source_title: null,
+              change_type: params.change_type ?? null,
+              original_text: params.original_text ?? null,
+              new_text: params.new_text ?? null,
+              original_properties: params.original_properties ?? null,
+              new_properties: params.new_properties ?? null,
+              reason: null,
+              changed_character_count: params.changedCharacterCount ?? 0,
+              voting_status: params.votingStatus ?? status,
+              voting_deadline: null,
+              voting_majority_type: null,
+              quorum_required: null,
+              document_content: toMutableJSONValue(params.documentContent),
+              discussions: toMutableJSONValue(params.discussions),
+              ...(expectedRevision !== undefined
+                ? { expected_content_revision: expectedRevision }
+                : {}),
+            })
+          );
+        if (params.expectedContentRevision !== undefined)
+          await create(params.expectedContentRevision);
+        else if (saveDocumentContent) await saveDocumentContent(params.documentContent, create);
+        else await create();
         reportAppTutorialAction({
           type: 'action',
           event: 'change-request.created',
@@ -164,7 +173,7 @@ export function useEditorOperations(entityType: EditorEntityType, entityId: stri
         return false;
       }
     },
-    [createDocumentChangeRequest]
+    [createDocumentChangeRequest, saveDocumentContent]
   );
 
   const handlePendingSuggestionSubmitted = useCallback(

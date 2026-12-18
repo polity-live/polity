@@ -194,6 +194,8 @@ export function UserTimelineCardView({
             <Button
               data-action-id="timeline.user.subscription.toggle"
               data-action-kind="async-action"
+              aria-label={t('components.actionBar.subscribe')}
+              aria-pressed={subscription.isSubscribed}
               variant={subscription.isSubscribed ? 'outline' : 'ghost'}
               size="sm"
               onClick={e => {
@@ -210,6 +212,7 @@ export function UserTimelineCardView({
               <Link
                 data-action-id="timeline.user.message.open"
                 data-action-kind="navigation"
+                aria-label={t('features.timeline.cards.message')}
                 to="/messages"
                 search={{ userId: user.id, name: user.name }}
                 onClick={e => {

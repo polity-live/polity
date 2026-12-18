@@ -10,6 +10,7 @@ import type { GroupConflictPreflightInput } from '@/features/groups/logic/groupC
 
 interface UseGroupConflictPreflightOptions {
   enabled?: boolean;
+  refreshKey?: boolean;
 }
 
 export function useGroupConflictPreflight(
@@ -17,6 +18,7 @@ export function useGroupConflictPreflight(
   options?: UseGroupConflictPreflightOptions
 ) {
   const enabled = options?.enabled ?? true;
+  const refreshKey = options?.refreshKey;
   const [response, setResponse] = useState<GroupConflictResponse>(() =>
     buildGroupConflictResponse([])
   );
@@ -76,7 +78,7 @@ export function useGroupConflictPreflight(
     return () => {
       cancelled = true;
     };
-  }, [enabled, stableInput]);
+  }, [enabled, stableInput, refreshKey]);
 
   return {
     response,

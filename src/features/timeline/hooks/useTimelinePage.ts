@@ -28,11 +28,12 @@ function countCivicFilters(args: {
 }
 
 function scrollRailItemIntoView(itemId: string) {
-  if (typeof document === 'undefined') return;
+  if (typeof document === 'undefined') return false;
 
   const escapedId = itemId.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
   const element = document.querySelector<HTMLElement>(`[data-timeline-item-id="${escapedId}"]`);
   element?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  return Boolean(element);
 }
 
 interface UseTimelinePageOptions {
@@ -47,6 +48,7 @@ export function useTimelinePage({ userId: userIdProp, groupId }: UseTimelinePage
   const [showFilterPanel, setShowFilterPanel] = useState(false);
   const [radiusKm, setRadiusKm] = useState<TimelineRadiusFilter>(DEFAULT_RADIUS);
   const [activeItemId, setActiveItemId] = useState<string | null>(null);
+  const [railPermalinkId, setRailPermalinkId] = useState<string>();
 
   const {
     filters,
@@ -100,11 +102,13 @@ export function useTimelinePage({ userId: userIdProp, groupId }: UseTimelinePage
     setTopics([]);
     setEngagement('all');
     setRadiusKm(DEFAULT_RADIUS);
+    setRailPermalinkId(undefined);
   }, [setContentTypes, setDateRange, setEngagement, setTopics]);
 
   const handleMapItemSelect = useCallback((item: CivicTimelineItem) => {
     setActiveItemId(item.id);
-    scrollRailItemIntoView(item.id);
+    const anchorId = /^timeline-event:(.+)$/.exec(item.id)?.[1];
+    setRailPermalinkId(scrollRailItemIntoView(item.id) ? undefined : anchorId);
   }, []);
 
   const handleRailItemSelect = useCallback((item: CivicTimelineItem) => {
@@ -127,6 +131,7 @@ export function useTimelinePage({ userId: userIdProp, groupId }: UseTimelinePage
     setRadiusKm,
     activeItemId,
     setActiveItemId,
+    railPermalinkId,
     decisionTerminal,
     civicTimeline,
     activeFilterCount,

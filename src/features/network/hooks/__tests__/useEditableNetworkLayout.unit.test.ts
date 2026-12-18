@@ -1,18 +1,12 @@
 /* @vitest-environment jsdom */
 
 import { act, renderHook } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-
-const applyNodeChangesMock = vi.hoisted(() => vi.fn());
-vi.mock('@xyflow/react', () => ({
-  applyNodeChanges: (...args: unknown[]) => applyNodeChangesMock(...args),
-}));
+import { NodeChangeset } from '@xyflow/react';
+import { describe, expect, it, vi } from 'vitest';
 
 import { useEditableNetworkLayout } from '../useEditableNetworkLayout';
 
 describe('useEditableNetworkLayout', () => {
-  beforeEach(() => applyNodeChangesMock.mockReset());
-
   it('tracks node positions, edge bends, saved state, and interaction decoration', () => {
     let currentNodes = [
       { id: 'node-a', position: { x: 1, y: 2 }, data: {} },
@@ -30,11 +24,6 @@ describe('useEditableNetworkLayout', () => {
     const setEdges = vi.fn((action: any) => {
       currentEdges = typeof action === 'function' ? action(currentEdges) : action;
     });
-    applyNodeChangesMock.mockImplementation((_changes, nodes = currentNodes) =>
-      nodes.map((node: any) =>
-        node.id === 'node-a' ? { ...node, position: { x: 10, y: 20 } } : node
-      )
-    );
 
     const { result, rerender } = renderHook(props => useEditableNetworkLayout(props as never), {
       initialProps: {
@@ -57,10 +46,12 @@ describe('useEditableNetworkLayout', () => {
     expect(result.current.hasLayoutChanges).toBe(true);
 
     act(() =>
-      result.current.handleNodesChange([
-        { id: 'node-a', type: 'position', position: { x: 10, y: 20 } },
-        { id: 'node-b', type: 'select', selected: true },
-      ] as never)
+      result.current.handleNodesChange(
+        new NodeChangeset([
+          { id: 'node-a', type: 'position', position: { x: 10, y: 20 } },
+          { id: 'node-b', type: 'select', selected: true },
+        ])
+      )
     );
     expect(result.current.fixedNodeIdsRef.current.has('node-a')).toBe(true);
     expect(result.current.nodePositionsRef.current['node-a']).toEqual({ x: 10, y: 20 });

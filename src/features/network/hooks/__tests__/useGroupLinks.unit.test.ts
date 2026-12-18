@@ -7,6 +7,7 @@ const useFacadeGroupLinksMock = vi.fn();
 const createLinkMock = vi.fn();
 const deleteLinkMock = vi.fn();
 const waitForClientApplyMock = vi.fn();
+const serverConfirmedMock = vi.fn();
 const toastSuccessMock = vi.fn();
 const toastErrorMock = vi.fn();
 
@@ -20,6 +21,7 @@ vi.mock('@/zero/common/useCommonActions', () => ({
 
 vi.mock('@/zero/mutate-with-server-check', () => ({
   waitForClientApply: (...args: unknown[]) => waitForClientApplyMock(...args),
+  serverConfirmed: (...args: unknown[]) => serverConfirmedMock(...args),
 }));
 
 vi.mock('@/features/shared/ui/ui/sonner', () => ({
@@ -41,18 +43,20 @@ describe('useGroupLinks', () => {
     createLinkMock.mockReset();
     deleteLinkMock.mockReset();
     waitForClientApplyMock.mockReset();
+    serverConfirmedMock.mockReset();
     toastSuccessMock.mockReset();
     toastErrorMock.mockReset();
     useFacadeGroupLinksMock.mockReturnValue({ links: [{ id: 'link-1' }], isLoading: false });
     waitForClientApplyMock.mockResolvedValue(undefined);
+    serverConfirmedMock.mockResolvedValue(undefined);
     vi.stubGlobal('crypto', { randomUUID: vi.fn(() => 'new-link') });
   });
 
   it('adds links with optional senders and exposes mutation loading', async () => {
     createLinkMock.mockReturnValue('create-result');
-    let resolveApply!: () => void;
-    waitForClientApplyMock.mockImplementationOnce(
-      () => new Promise<void>(resolve => (resolveApply = resolve))
+    let resolveConfirmation!: () => void;
+    serverConfirmedMock.mockImplementationOnce(
+      () => new Promise<void>(resolve => (resolveConfirmation = resolve))
     );
     const { result } = renderHook(() => useGroupLinks('group-1'));
 
@@ -62,25 +66,30 @@ describe('useGroupLinks', () => {
       await Promise.resolve();
     });
     expect(result.current.isLoading).toBe(true);
+    expect(toastSuccessMock).not.toHaveBeenCalled();
     await act(async () => {
-      resolveApply();
+      resolveConfirmation();
       await addPromise;
     });
-    expect(createLinkMock).toHaveBeenCalledWith({
-      id: 'new-link',
-      label: 'Label',
-      url: 'https://example.com',
-      group_id: 'group-1',
-      user_id: null,
-      event_id: null,
-    });
+    expect(createLinkMock).toHaveBeenCalledWith(
+      {
+        id: 'new-link',
+        label: 'Label',
+        url: 'https://example.com',
+        group_id: 'group-1',
+        user_id: null,
+        event_id: null,
+      },
+      { notificationMode: 'silent' }
+    );
     expect(result.current.isLoading).toBe(false);
     expect(await result.current.addLink('Second', 'https://second.example', 'sender-1')).toEqual({
       success: true,
       linkId: 'new-link',
     });
     expect(createLinkMock).toHaveBeenLastCalledWith(
-      expect.objectContaining({ user_id: 'sender-1' })
+      expect.objectContaining({ user_id: 'sender-1' }),
+      { notificationMode: 'silent' }
     );
     expect(toastSuccessMock).toHaveBeenCalled();
   });
@@ -89,8 +98,9 @@ describe('useGroupLinks', () => {
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     createLinkMock.mockReturnValue('create-result');
     deleteLinkMock.mockReturnValue('delete-result');
+    serverConfirmedMock.mockRejectedValueOnce(new Error('add failed'));
     waitForClientApplyMock
-      .mockRejectedValueOnce(new Error('add failed'))
+      .mockResolvedValueOnce(undefined)
       .mockResolvedValueOnce(undefined)
       .mockRejectedValueOnce(new Error('delete failed'));
     const { result } = renderHook(() => useGroupLinks('group-1'));

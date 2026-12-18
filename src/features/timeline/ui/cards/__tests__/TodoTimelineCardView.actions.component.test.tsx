@@ -193,6 +193,26 @@ describe('TodoTimelineCardView', () => {
     expect(mocks.shareProps?.description).toBe('Description');
   });
 
+  it('disables the completion and status controls while the todo is unavailable', () => {
+    const onToggle = vi.fn();
+    const { container } = render(
+      <TodoTimelineCardView
+        {...(props({
+          canManageTodos: true,
+          showStatusAction: true,
+          isStatusUpdating: true,
+          onToggle,
+        }) as any)}
+      />
+    );
+    const completion = action(container, 'timeline.todo.completion.toggle');
+    const status = action(container, 'timeline.todo.status.menu.open');
+    expect(completion.hasAttribute('disabled')).toBe(true);
+    expect(status.hasAttribute('disabled')).toBe(true);
+    fireEvent.click(completion);
+    expect(onToggle).not.toHaveBeenCalled();
+  });
+
   it('renders completed percent progress without urgency and disables assigned action', () => {
     const { container } = render(
       <TodoTimelineCardView

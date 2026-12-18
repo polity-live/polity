@@ -2,6 +2,8 @@
 // Hook for automatically assigning CR-x IDs to suggestions
 
 import React from 'react';
+import type { Value } from 'platejs';
+import { createChangeRequestDiffSnapshot } from '@/features/change-requests/utils/suggestion-extraction';
 import { getNextSuggestionIdFromDiscussions } from '@/features/shared/utils/suggestion-utils.ts';
 import type { TDiscussion } from '@/features/shared/ui/kit-platejs/discussion-kit.tsx';
 import type { ResolvedSuggestion } from '@/features/shared/ui/ui-platejs/block-suggestion.tsx';
@@ -16,6 +18,7 @@ interface UseSuggestionIdAssignmentProps {
   confirmationMode?: 'none' | 'event_suggestion';
   eventAuthorId?: string;
   documentId: string;
+  getDocumentContent: () => Value;
   discussions: TDiscussion[];
   onDiscussionsUpdate: (discussions: TDiscussion[]) => unknown | Promise<unknown>;
   onChangeRequestCreate?: (params: {
@@ -38,6 +41,7 @@ export function useSuggestionIdAssignment({
   confirmationMode = 'none',
   eventAuthorId,
   documentId,
+  getDocumentContent,
   discussions,
   onDiscussionsUpdate,
   onChangeRequestCreate,
@@ -50,6 +54,13 @@ export function useSuggestionIdAssignment({
     if (!enabled) return;
     if (!documentId || discussions.length === 0) return;
 
+    const documentContent = getDocumentContent();
+    const suggestionDiscussions = discussions.filter(discussion =>
+      Boolean(createChangeRequestDiffSnapshot(discussion.id, documentContent).change_type)
+    );
+    if (suggestionDiscussions.length === 0) return;
+
+    const suggestionIds = new Set(suggestionDiscussions.map(discussion => discussion.id));
     const updatedDiscussions = [...discussions];
     let hasChanges = false;
     const requiresEventConfirmation = confirmationMode === 'event_suggestion';
@@ -57,7 +68,7 @@ export function useSuggestionIdAssignment({
       !requiresEventConfirmation || !eventAuthorId || discussion.userId === eventAuthorId;
 
     // Pass 1: Assign crId to discussions that don't have one
-    const discussionsNeedingIds = discussions.filter(
+    const discussionsNeedingIds = suggestionDiscussions.filter(
       discussion =>
         canAssign(discussion) &&
         !discussion.crId &&
@@ -89,7 +100,8 @@ export function useSuggestionIdAssignment({
     }
 
     if (requiresEventConfirmation) {
-      for (const discussion of updatedDiscussions.filter(canAssign)) {
+      for (const discussion of updatedDiscussions) {
+        if (!suggestionIds.has(discussion.id) || !canAssign(discussion)) continue;
         const index = updatedDiscussions.findIndex(d => d.id === discussion.id);
         const nextConfirmationStatus = discussion.confirmationStatus ?? 'pending';
 
@@ -110,6 +122,7 @@ export function useSuggestionIdAssignment({
       const discussionsNeedingEntity = updatedDiscussions.filter(
         (discussion): discussion is typeof discussion & { crId: string } => {
           return Boolean(
+            suggestionIds.has(discussion.id) &&
             canAssign(discussion) &&
             discussion.crId &&
             !discussion.changeRequestEntityId &&
@@ -201,6 +214,7 @@ export function useSuggestionIdAssignment({
     documentId,
     discussions,
     enabled,
+    getDocumentContent,
     eventAuthorId,
     onDiscussionsUpdate,
     onChangeRequestCreate,

@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import { cleanup, fireEvent, render } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -110,6 +110,15 @@ describe('AmendmentSearchAndFilters actions', () => {
     );
     expect(statusActions).toHaveLength(2);
     expect(hashtagActions).toHaveLength(2);
+    expect(
+      screen.getByRole('button', { name: 'features.groups.common.filters.title' })
+    ).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: 'features.groups.amendments.clearStatusFilter' })
+    ).toBe(statusActions[1]);
+    expect(
+      screen.getByRole('button', { name: 'features.groups.amendments.clearHashtagFilter' })
+    ).toBe(hashtagActions[1]);
     fireEvent.click(statusActions[1]!);
     fireEvent.click(hashtagActions[1]!);
     expect(onClearStatusFilter).toHaveBeenCalledTimes(1);

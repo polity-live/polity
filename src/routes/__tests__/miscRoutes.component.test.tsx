@@ -264,8 +264,6 @@ beforeEach(() => {
   };
   mocks.navigate.mockResolvedValue(undefined);
   mocks.networkPage = {
-    activeTab: 'current-network',
-    setActiveTab: vi.fn(),
     group: undefined,
     groupName: '',
     searchQuery: '',
@@ -477,13 +475,13 @@ describe('network and membership adapters', () => {
       })
     );
     fireEvent.click(screen.getByRole('button', { name: 'network-tabs' }));
-    expect(mocks.networkPage.setActiveTab).toHaveBeenLastCalledWith('current-network');
+    expect(mocks.navigate).not.toHaveBeenCalled();
     cleanup();
 
     mocks.isMember.mockReturnValue(true);
     mocks.canView.mockReturnValue(true);
     mocks.canManage.mockReturnValue(false);
-    mocks.networkPage.activeTab = 'manage-network';
+    mocks.search = { tab: 'manage-network' };
     mocks.networkPage.group = {
       group_type: 'base',
       sibling_membership_mode: 'same_parent',
@@ -498,8 +496,23 @@ describe('network and membership adapters', () => {
     expect(mocks.manageWorkflows).toHaveBeenCalledWith(
       expect.objectContaining({ canManageWorkflows: false })
     );
+  });
+
+  it('uses the URL as the selected network tab and persists tab changes in search', () => {
+    const Component = component(NetworkRoute);
+    mocks.isMember.mockReturnValue(true);
+    mocks.canView.mockReturnValue(true);
+    mocks.search = { tab: 'manage-workflows' };
+
+    render(<Component />);
+    expect(mocks.networkTabs).toHaveBeenLastCalledWith(
+      expect.objectContaining({ activeTab: 'manage-workflows' })
+    );
+
     fireEvent.click(screen.getByRole('button', { name: 'network-tabs' }));
-    expect(mocks.networkPage.setActiveTab).toHaveBeenLastCalledWith('manage-network');
+    const navigation = mocks.navigate.mock.lastCall?.[0];
+    expect(navigation).toMatchObject({ replace: true });
+    expect(navigation.search({ tab: 'manage-workflows' })).toEqual({ tab: 'manage-network' });
   });
 
   it('maps user name, tab defaults, callbacks and blog links for memberships', () => {

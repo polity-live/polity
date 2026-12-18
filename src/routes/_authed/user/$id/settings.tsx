@@ -1,4 +1,4 @@
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, useRouter } from '@tanstack/react-router';
 import { z } from 'zod';
 import { AccessDenied } from '@/features/auth/ui/AccessDenied';
 import { UserEdit } from '@/features/users/ui/UserEdit';
@@ -24,6 +24,7 @@ function UserSettingsPage() {
   const { id } = Route.useParams();
   const { tab } = Route.useSearch();
   const navigate = Route.useNavigate();
+  const { history } = useRouter();
 
   const { user } = useAuth();
 
@@ -35,6 +36,13 @@ function UserSettingsPage() {
     <UserEdit
       userId={id}
       activeTab={tab ?? 'basic-info'}
+      onCancel={() => {
+        if (history.canGoBack()) {
+          history.back();
+          return;
+        }
+        void navigate({ to: '/user/$id', params: { id }, replace: true });
+      }}
       onTabChange={nextTab =>
         navigate({
           search: previous => ({

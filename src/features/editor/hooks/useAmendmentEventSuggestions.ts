@@ -122,6 +122,7 @@ export function useAmendmentEventSuggestions({
     confirmationMode: 'event_suggestion',
     eventAuthorId: userId,
     documentId,
+    getDocumentContent: getLatestContent,
     discussions,
     onDiscussionsUpdate: setDiscussions,
     onChangeRequestCreate: handleChangeRequestCreate,

@@ -69,6 +69,7 @@ describe('auth callback service integration', () => {
     ).resolves.toEqual({
       ok: false,
       destination: '/auth/sign-in',
+      source: 'email',
       reason: 'missing-session',
     });
     expect(gateway.getUser).toHaveBeenCalledTimes(2);

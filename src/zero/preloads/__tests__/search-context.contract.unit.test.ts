@@ -54,6 +54,13 @@ describe('search preload argument normalization', () => {
       })
     ).toEqual(createSearchDocumentPageArgs({ types: 'event,group', topics: 'climate,mobility' }));
   });
+
+  it('preserves no selected types in a bookmarked URL', () => {
+    expect(createSearchDocumentPageArgs({ q: 'budget', types: 'none' })).toMatchObject({
+      query: 'budget',
+      types: null,
+    });
+  });
   it('computes each supported relative date boundary', () => {
     const today = createSearchDocumentPageArgs({ range: 'today' }).createdAfter;
     const week = createSearchDocumentPageArgs({ range: 'week' }).createdAfter;

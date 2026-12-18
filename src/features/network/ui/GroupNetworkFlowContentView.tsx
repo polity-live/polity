@@ -68,6 +68,7 @@ export interface GroupNetworkFlowContentViewProps {
   setPanelCollapsed: any;
   setSelectedWorkflowId: any;
   setViewMode: any;
+  showMiniMap?: boolean;
   showWorkflowView: any;
   sortedGroupWorkflows: any;
   t: any;
@@ -109,6 +110,7 @@ export function GroupNetworkFlowContentView({
   setPanelCollapsed,
   setSelectedWorkflowId,
   setViewMode,
+  showMiniMap,
   showWorkflowView,
   sortedGroupWorkflows,
   t,
@@ -211,6 +213,7 @@ export function GroupNetworkFlowContentView({
       <CivicNetworkFlow
         nodes={renderedNodes}
         edges={renderedEdges}
+        showMiniMap={showMiniMap}
         nodesDraggable={isInteractive}
         nodesFocusable={isInteractive}
         nodesConnectable={isInteractive}

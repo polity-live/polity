@@ -7,6 +7,7 @@ import {
   type TimelineSortOption,
 } from '@/features/timeline/hooks/useTimelineFilters';
 import { type ContentType } from '@/features/timeline/constants/content-type-config';
+import { NO_SEARCH_CONTENT_TYPES } from '@/zero/shared/search-query-helpers';
 
 export type SearchViewMode = 'list' | 'spatial' | 'compact';
 
@@ -28,6 +29,7 @@ export function useSearchURL() {
   const viewParam = searchParams.view || 'list';
 
   const parsedContentTypes = useMemo<ContentType[]>(() => {
+    if (typesParam === NO_SEARCH_CONTENT_TYPES) return [];
     if (!typesParam) return [...ALL_CONTENT_TYPES];
     const parts = typesParam
       .split(',')
@@ -131,7 +133,7 @@ export function useSearchURL() {
       const allTypesSelected = contentTypes.length === ALL_CONTENT_TYPES.length;
       updateURL({
         q: searchQuery,
-        types: allTypesSelected ? '' : contentTypes.join(','),
+        types: allTypesSelected ? '' : contentTypes.join(',') || NO_SEARCH_CONTENT_TYPES,
         range: dateRange !== 'all' ? dateRange : '',
         topics: topics.length > 0 ? topics.join(',') : '',
         engagement: engagement !== 'all' ? engagement : '',

@@ -1,7 +1,9 @@
 import { defineMutator } from '@rocicorp/zero';
+import { rows, sqlTransaction } from '@/server/transaction';
 import { mutators } from '../mutators';
 import { zql } from '../schema';
 import { fireNotification } from '../server-notify';
+import { requireAuthenticated } from '../rbac/authorize';
 import {
   groupName,
   eventTitle,
@@ -16,10 +18,45 @@ import {
 } from '../server-helpers';
 import { createSubscriberSchema, deleteSubscriberSchema } from '../network/schema';
 import { createLinkSchema, deleteLinkSchema } from './schema';
+import { assertCanViewSubscriptionTarget } from './shared-mutators';
 
 /** Server-only mutators — override the shared mutators with additional server-side logic (e.g. notifications). */
 export const commonServerMutators = {
   subscribe: defineMutator(createSubscriberSchema, async ({ tx, ctx, args }) => {
+    requireAuthenticated(tx, ctx, { action: 'create', resource: 'notifications' });
+    const sql = sqlTransaction(tx);
+    const relationship = [
+      ctx.userID,
+      args.user_id,
+      args.group_id,
+      args.amendment_id,
+      args.event_id,
+      args.blog_id,
+    ];
+    // Let a competing request commit before checking the relationship in a new statement.
+    await sql.query(
+      `select pg_advisory_xact_lock(hashtextextended(
+         jsonb_build_array('subscriber', $1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::uuid, $6::uuid)::text,
+         0
+       ))`,
+      relationship
+    );
+    const [existing] = await rows(
+      sql,
+      `select id from public.subscriber
+        where subscriber_id = $1::uuid
+          and user_id is not distinct from $2::uuid
+          and group_id is not distinct from $3::uuid
+          and amendment_id is not distinct from $4::uuid
+          and event_id is not distinct from $5::uuid
+          and blog_id is not distinct from $6::uuid
+        limit 1`,
+      relationship
+    );
+    if (existing) {
+      await assertCanViewSubscriptionTarget(tx, ctx, args);
+      return;
+    }
     await mutators.common.subscribe.fn({ tx, ctx, args });
 
     const senderName = await userName(tx, ctx.userID);

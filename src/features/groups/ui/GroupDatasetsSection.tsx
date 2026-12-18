@@ -48,34 +48,38 @@ export function GroupDatasetsSection({
   const [loading, setLoading] = React.useState(false);
   const [uploading, setUploading] = React.useState(false);
   const [archivingId, setArchivingId] = React.useState<string | null>(null);
-
-  const loadDatasets = React.useCallback(async () => {
-    setLoading(true);
-    try {
-      const results = await searchDatasets({
-        query,
-        providers: DATASET_PROVIDERS,
-        groupId,
-        accessToken: session?.access_token,
-      });
-      setDatasets(results);
-    } catch (error) {
-      toast.error(
-        error instanceof Error
-          ? error.message
-          : translateText('features.groups.datasets.loadFailed', 'Datasets could not be loaded')
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, [groupId, query, session?.access_token]);
+  const [refreshVersion, setRefreshVersion] = React.useState(0);
 
   React.useEffect(() => {
-    const timeout = window.setTimeout(() => {
-      void loadDatasets();
+    const controller = new AbortController();
+    const { signal } = controller;
+    const timeout = window.setTimeout(async () => {
+      setLoading(true);
+      try {
+        const results = await searchDatasets({
+          query,
+          providers: DATASET_PROVIDERS,
+          groupId,
+          accessToken: session?.access_token,
+          signal,
+        });
+        if (!signal.aborted) setDatasets(results);
+      } catch (error) {
+        if (signal.aborted) return;
+        toast.error(
+          error instanceof Error
+            ? error.message
+            : translateText('features.groups.datasets.loadFailed', 'Datasets could not be loaded')
+        );
+      } finally {
+        if (!signal.aborted) setLoading(false);
+      }
     }, 250);
-    return () => window.clearTimeout(timeout);
-  }, [loadDatasets]);
+    return () => {
+      window.clearTimeout(timeout);
+      controller.abort();
+    };
+  }, [groupId, query, refreshVersion, session?.access_token]);
 
   const handleUpload = async (files: FileList) => {
     const file = files[0];
@@ -101,7 +105,7 @@ export function GroupDatasetsSection({
         session?.access_token
       );
       toast.success(translateText('features.groups.datasets.uploaded', 'Dataset uploaded'));
-      await loadDatasets();
+      setRefreshVersion(version => version + 1);
     } catch (error) {
       toast.error(
         error instanceof Error
@@ -117,7 +121,8 @@ export function GroupDatasetsSection({
     setArchivingId(datasetId);
     try {
       await archiveDataset(datasetId, session?.access_token);
-      await loadDatasets();
+      setDatasets(current => current.filter(dataset => dataset.id !== datasetId));
+      setRefreshVersion(version => version + 1);
     } catch (error) {
       toast.error(
         error instanceof Error

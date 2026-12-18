@@ -10,8 +10,7 @@ const mocks = vi.hoisted(() => ({
   initializeChangeRequestVoting: vi.fn(),
   updateAgendaVote: vi.fn(),
   updateSpeaker: vi.fn(),
-  upsertElectionOfflineTally: vi.fn(),
-  upsertVoteOfflineTally: vi.fn(),
+  saveOfflineTally: vi.fn(),
   verifyVotingPassword: vi.fn(),
   navigate: vi.fn(),
   toastError: vi.fn(),
@@ -106,20 +105,14 @@ vi.mock('@/zero/agendas/useAgendaActions', () => ({
     updateSpeaker: mocks.updateSpeaker,
     initializeChangeRequestVoting: mocks.initializeChangeRequestVoting,
     ensureEventSuggestionChangeRequestVotes: mocks.ensureEventSuggestionChangeRequestVotes,
+    saveOfflineTally: mocks.saveOfflineTally,
   }),
 }));
 
 vi.mock('@/zero/votes/useVoteActions', () => ({
   useVoteActions: () => ({
     updateVote: mocks.updateAgendaVote,
-    upsertOfflineTally: mocks.upsertVoteOfflineTally,
     closeExpiredFinalVotesForEvent: mocks.closeExpiredFinalVotesForEvent,
-  }),
-}));
-
-vi.mock('@/zero/elections/useElectionActions', () => ({
-  useElectionActions: () => ({
-    upsertOfflineTally: mocks.upsertElectionOfflineTally,
   }),
 }));
 
@@ -159,7 +152,8 @@ vi.mock('@/features/notifications/utils/gated-toast', () => ({
   gatedToast: { error: mocks.toastError, success: mocks.toastSuccess },
 }));
 
-vi.mock('@/zero/mutate-with-server-check', () => ({
+vi.mock('@/zero/mutate-with-server-check', async importOriginal => ({
+  ...(await importOriginal<typeof import('@/zero/mutate-with-server-check')>()),
   waitForClientApply: async (value: unknown) => value,
 }));
 
@@ -261,8 +255,7 @@ function setDefaultMocks(branchEditingMode = 'suggest_event') {
   mocks.initializeChangeRequestVoting.mockResolvedValue(undefined);
   mocks.updateAgendaVote.mockResolvedValue(undefined);
   mocks.updateSpeaker.mockResolvedValue(undefined);
-  mocks.upsertElectionOfflineTally.mockResolvedValue(undefined);
-  mocks.upsertVoteOfflineTally.mockResolvedValue(undefined);
+  mocks.saveOfflineTally.mockReturnValue({ server: Promise.resolve({ type: 'success' }) });
   mocks.verifyVotingPassword.mockResolvedValue(undefined);
   mocks.extractSuggestionContent.mockReturnValue(null);
   mocks.suggestionContentFromChangeRequestSnapshot.mockReturnValue(null);
@@ -1050,7 +1043,14 @@ describe('EventAgendaItemDetail event-suggestion CR votes', () => {
       )({ password: '1234', counts: { 'candidate-a': 2, 'candidate-c': 1 } })
     );
     expect(mocks.verifyVotingPassword).toHaveBeenCalledWith('1234');
-    expect(mocks.upsertElectionOfflineTally).toHaveBeenCalledTimes(3);
+    expect(mocks.saveOfflineTally).toHaveBeenCalledOnce();
+    expect(mocks.saveOfflineTally).toHaveBeenCalledWith(
+      expect.objectContaining({
+        kind: 'election',
+        phase: 'final',
+        counts: expect.objectContaining({ 'candidate-a': 2, 'candidate-c': 1 }),
+      })
+    );
     expect(mocks.toastSuccess).toHaveBeenCalled();
     expect(viewProp<boolean>('offlineTallyDialogOpen')).toBe(false);
 
@@ -1163,17 +1163,28 @@ describe('EventAgendaItemDetail event-suggestion CR votes', () => {
       (input: { password: string; counts: Record<string, number> }) => Promise<void>
     >('handleSubmitOfflineTally');
     await act(async () => submit({ password: '1234', counts: { yes: 2, no: 0 } }));
-    expect(mocks.upsertVoteOfflineTally).toHaveBeenCalledTimes(2);
+    expect(mocks.saveOfflineTally).toHaveBeenCalledWith({
+      kind: 'vote',
+      ballot_id: 'vote-1',
+      phase: 'final',
+      counts: { yes: 2, no: 0 },
+    });
 
     mocks.verifyVotingPassword.mockRejectedValueOnce(new Error('Invalid voting password.'));
     await act(async () => submit({ password: 'bad', counts: {} }));
     expect(viewProp<string>('offlineTallyPasswordError')).toBe('Invalid voting password.');
     expect(mocks.toastError).not.toHaveBeenCalled();
 
-    mocks.verifyVotingPassword.mockRejectedValueOnce(
-      new Error('Offline vote totals cannot exceed the current cap')
-    );
+    act(() => viewProp<() => void>('handleOpenOfflineTallyDialog')());
+    mocks.saveOfflineTally.mockReturnValueOnce({
+      server: Promise.resolve({
+        type: 'error',
+        error: { type: 'app', message: 'Offline vote totals cannot exceed the current cap' },
+      }),
+    });
     await act(async () => submit({ password: '1234', counts: {} }));
+    expect(viewProp<boolean>('offlineTallyDialogOpen')).toBe(true);
+    expect(mocks.toastSuccess).toHaveBeenCalledTimes(1);
     const toastOptions = mocks.toastError.mock.calls.at(-1)?.[1] as {
       action?: { onClick?: () => void };
     };

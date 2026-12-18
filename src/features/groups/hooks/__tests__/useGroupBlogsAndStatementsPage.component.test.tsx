@@ -27,7 +27,7 @@ describe('useGroupBlogsAndStatementsPage', () => {
     expect(result.current.filter).toBe('blogs');
   });
 
-  it('searches blog title/description and statement text with null-safe fields', () => {
+  it('searches blog and statement titles and bodies with null-safe fields', () => {
     mocks.blogs = [
       { id: 'title', title: 'Alpha', description: null },
       { id: 'description', title: null, description: 'Beta' },
@@ -35,15 +35,18 @@ describe('useGroupBlogsAndStatementsPage', () => {
     ];
     mocks.statements = [
       { id: 'match', text: 'Alpha statement' },
+      { id: 'title-match', title: 'Gamma statement', text: 'Test publication' },
       { id: 'none', text: null },
     ];
     const { result } = renderHook(() => useGroupBlogsAndStatementsPage({ groupId: 'g' }));
     expect(result.current.blogs).toHaveLength(3);
-    expect(result.current.statements).toHaveLength(2);
+    expect(result.current.statements).toHaveLength(3);
     act(() => result.current.setSearchQuery('alpha'));
     expect(result.current.blogs.map((item: any) => item.id)).toEqual(['title']);
     expect(result.current.statements.map((item: any) => item.id)).toEqual(['match']);
     act(() => result.current.setSearchQuery('beta'));
     expect(result.current.blogs.map((item: any) => item.id)).toEqual(['description']);
+    act(() => result.current.setSearchQuery('  GAMMA  '));
+    expect(result.current.statements.map((item: any) => item.id)).toEqual(['title-match']);
   });
 });

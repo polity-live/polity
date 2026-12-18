@@ -2,24 +2,19 @@ import { featureThemeClassName } from '@/features/shared/theme';
 import type { ClipboardEvent, KeyboardEvent } from 'react';
 import { ArrowLeft, RotateCcw, Shield } from 'lucide-react';
 
-import {
-  FormButton,
-  FormCard,
-  FormControlInput,
-  FormControlLabel,
-} from '@/features/shared/ui/form';
+import { FormButton, FormCard, FormControlInput } from '@/features/shared/ui/form';
 import { InlineNotice, Spinner } from '@/features/shared/ui/feedback';
 
 interface VerifyFormCopy {
   title: string;
   description: string;
   codeLabel: string;
+  digitLabel: (position: number) => string;
   verifying: string;
   submit: string;
   back: string;
   resend: string;
   checkSpam: string;
-  devNote: string;
 }
 
 interface VerifyFormViewProps {
@@ -64,8 +59,8 @@ export function VerifyFormView({
       icon={<Shield className={featureThemeClassName('authForgotPasswordFormInfoIcon')} />}
       contentClassName="space-y-6"
     >
-      <div className="space-y-2">
-        <FormControlLabel>{copy.codeLabel}</FormControlLabel>
+      <fieldset className="min-w-0 space-y-2">
+        <legend className="text-sm font-medium">{copy.codeLabel}</legend>
         <div className="flex justify-center gap-2">
           {code.map((digit: any, index: number) => (
             <FormControlInput
@@ -73,6 +68,7 @@ export function VerifyFormView({
               ref={element => setInputRef(index, element)}
               type="text"
               inputMode="numeric"
+              aria-label={copy.digitLabel(index + 1)}
               maxLength={1}
               className="h-12 w-12 text-center text-lg font-semibold"
               value={digit}
@@ -83,7 +79,7 @@ export function VerifyFormView({
             />
           ))}
         </div>
-      </div>
+      </fieldset>
 
       {displayError ? <InlineNotice variant="destructive">{displayError}</InlineNotice> : null}
 
@@ -134,9 +130,6 @@ export function VerifyFormView({
 
       <div className="text-muted-foreground text-center text-sm">
         <p>{copy.checkSpam}</p>
-        <p className="mt-1">
-          {copy.devNote} <code className="bg-muted rounded px-1">123456</code>
-        </p>
       </div>
     </FormCard>
   );

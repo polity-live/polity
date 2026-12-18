@@ -3,6 +3,7 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { Conversation } from '../../types/message.types';
 import { MessagesPageView } from '../MessagesPageView';
 
 const captured = vi.hoisted(() => ({
@@ -119,6 +120,26 @@ describe('MessagesPageView loading structure', () => {
     );
 
     expect(captured.newConversationDialogProps.initialUserId).toBe('target-user-id');
+  });
+
+  it('keeps the conversation list available when a previously selected thread is missing', () => {
+    const { rerender } = render(
+      <MessagesPageView {...baseProps} selectedConversationId="conversation-1" isLoading={false} />
+    );
+
+    expect(captured.conversationListProps.selectedConversationId).toBe('conversation-1');
+    expect(captured.conversationListProps.isThreadOpen).toBe(false);
+
+    rerender(
+      <MessagesPageView
+        {...baseProps}
+        selectedConversationId="conversation-1"
+        selectedConversation={{ id: 'conversation-1' } as Conversation}
+        isLoading={false}
+      />
+    );
+
+    expect(captured.conversationListProps.isThreadOpen).toBe(true);
   });
 
   it('does not mount dialog contents while every dialog is closed', () => {

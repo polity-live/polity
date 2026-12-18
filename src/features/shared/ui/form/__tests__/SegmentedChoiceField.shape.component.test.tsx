@@ -21,6 +21,9 @@ describe('SegmentedChoiceField shape', () => {
       />
     );
 
+    expect(screen.getByRole('button', { name: 'One', pressed: true })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Two', pressed: false })).toBeTruthy();
+
     for (const button of screen.getAllByRole('button')) {
       expect(button.className).toContain('rounded-md');
       expect(button.className).not.toContain('rounded-full');

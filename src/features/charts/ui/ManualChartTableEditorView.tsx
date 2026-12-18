@@ -14,7 +14,7 @@ import {
 import { MAX_MANUAL_CHART_COLUMNS, MAX_MANUAL_CHART_ROWS } from '../types';
 const PAGE_SIZE = 20;
 export interface ManualChartTableEditorViewProps {
-  table: { columns: any[]; rows: Record<string, string>[] };
+  table: { columns: string[]; rows: Record<string, string>[] };
   onChange: any;
   t: any;
   page: any;
@@ -47,10 +47,11 @@ export function ManualChartTableEditorView({
           <TableHeader className="bg-background sticky top-0 z-10">
             <TableRow>
               <TableHead className="w-12 px-2 text-center">#</TableHead>
-              {table.columns.map((column: any) => (
+              {table.columns.map((column, index) => (
                 <TableHead key={column} className="min-w-36 p-2">
                   <div className="flex items-center gap-1">
                     <Input
+                      aria-label={t('plateJs.chart.columnName', { number: index + 1 })}
                       defaultValue={column}
                       className="hover:border-input h-8 border-transparent px-2 font-medium"
                       readOnly={readOnly}
@@ -84,9 +85,10 @@ export function ManualChartTableEditorView({
                   <TableCell className="text-muted-foreground px-2 text-center">
                     {rowIndex + 1}
                   </TableCell>
-                  {table.columns.map((column: any) => (
+                  {table.columns.map(column => (
                     <TableCell key={column} className="p-1">
                       <Input
+                        aria-label={t('plateJs.chart.cellValue', { column, number: rowIndex + 1 })}
                         value={row[column] ?? ''}
                         className="hover:border-input h-9 min-w-32 border-transparent"
                         readOnly={readOnly}
@@ -136,7 +138,7 @@ export function ManualChartTableEditorView({
                   ...table,
                   rows: [
                     ...table.rows,
-                    Object.fromEntries(table.columns.map((column: any) => [column, ''])),
+                    Object.fromEntries(table.columns.map(column => [column, ''])),
                   ],
                 })
               }

@@ -330,22 +330,19 @@ export function useWorkflowEditorViewModel({
   ]);
 
   useEffect(() => {
-    if (!isOpen) {
-      return;
-    }
+    if (!isOpen) return;
 
     setBuilderTab('type');
     setVisualizationTab('graph');
+  }, [editingWorkflow?.id, isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
     setGraphSelectionMode(draftSteps.length === 0 && !draftStartGroupId ? 'start' : 'target');
     setPendingTargetGroupId('');
     setDraggedStepIndex(null);
   }, [draftStartGroupId, draftSteps.length, editingWorkflow?.id, isOpen]);
-
-  useEffect(() => {
-    if (draftSteps.length > 0) {
-      setGraphSelectionMode('target');
-    }
-  }, [draftSteps.length]);
 
   const handleAddPendingStep = useCallback(() => {
     if (!pendingTargetGroupId || !isPendingStepValid) {

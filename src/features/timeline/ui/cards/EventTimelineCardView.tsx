@@ -146,6 +146,7 @@ export function EventTimelineCardView({
   const hashtagTone = getHashtagToneClasses();
   const participationLoading = Boolean(isParticipationLoading || participation.isLoading);
   const subscriptionLoading = Boolean(isSubscriptionLoading || subscription.isLoading);
+  const isSubscribed = event.isSubscribed ?? subscription.isSubscribed;
   const eventPastDisabled = eventTimeStatus === 'past' && !hasParticipationRelationship;
   const subscriptionLoadingLabel = t('common.checks.subscription');
 
@@ -371,7 +372,9 @@ export function EventTimelineCardView({
         <Button
           data-action-id="timeline.event.subscription.toggle"
           data-action-kind="async-action"
-          variant={(event.isSubscribed ?? subscription.isSubscribed) ? 'outline' : 'ghost'}
+          aria-label={t('components.actionBar.subscribe')}
+          aria-pressed={isSubscribed}
+          variant={isSubscribed ? 'outline' : 'ghost'}
           size="sm"
           onClick={e => {
             e.preventDefault();
@@ -381,12 +384,7 @@ export function EventTimelineCardView({
           loadingLabel={<span className="sr-only">{subscriptionLoadingLabel}</span>}
           className="flex items-center gap-1.5"
         >
-          <Bell
-            className={cn(
-              'h-3.5 w-3.5',
-              (event.isSubscribed ?? subscription.isSubscribed) && eventTone.text
-            )}
-          />
+          <Bell className={cn('h-3.5 w-3.5', isSubscribed && eventTone.text)} />
         </Button>
 
         {/* Share Button */}

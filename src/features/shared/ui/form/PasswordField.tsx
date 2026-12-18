@@ -1,5 +1,6 @@
 import type { ComponentProps, ReactNode } from 'react';
 
+import { useTranslation } from '@/features/shared/hooks/use-translation';
 import { Input } from '@/features/shared/ui/ui/input';
 import { usePasswordFieldController } from '@/features/shared/hooks/usePasswordFieldController';
 import { PasswordFieldView } from './PasswordFieldView';
@@ -34,13 +35,15 @@ export function PasswordField({
   errorClassName,
   inputClassName,
   onValueChange,
-  showPasswordLabel = 'Show password',
-  hidePasswordLabel = 'Hide password',
+  showPasswordLabel,
+  hidePasswordLabel,
   className,
   id,
   onChange,
   ...props
 }: PasswordFieldProps) {
+  const { t } = useTranslation();
+
   return (
     <PasswordFieldView
       label={label}
@@ -55,8 +58,8 @@ export function PasswordField({
       errorClassName={errorClassName}
       inputClassName={inputClassName}
       onValueChange={onValueChange}
-      showPasswordLabel={showPasswordLabel}
-      hidePasswordLabel={hidePasswordLabel}
+      showPasswordLabel={showPasswordLabel ?? t('common.accessibility.showPassword')}
+      hidePasswordLabel={hidePasswordLabel ?? t('common.accessibility.hidePassword')}
       className={className}
       id={id}
       onChange={onChange}

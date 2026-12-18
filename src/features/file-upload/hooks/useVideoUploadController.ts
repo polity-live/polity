@@ -104,6 +104,7 @@ export function useVideoUploadController({
       orClickToBrowse: t('common.media.orClickToBrowse'),
       uploading: t('common.actions.uploading'),
       uploadVideo: t('common.actions.uploadVideo'),
+      removeVideo: t('common.actions.removeVideo'),
       orProvideUrl: t('common.labels.orProvideUrl'),
       unsupportedVideo: t('common.media.unsupportedVideo'),
     },

@@ -62,7 +62,14 @@ vi.mock('@/features/shared/ui/data-table', () => ({
     data,
     getRowId,
   }: {
-    columns: { id?: string; cell?: (args: { row: { original: any } }) => ReactNode }[];
+    columns: {
+      id?: string;
+      meta?: unknown;
+      cell?: (args: {
+        row: { original: any };
+        column: { columnDef: { meta?: unknown } };
+      }) => ReactNode;
+    }[];
     data: any[];
     getRowId?: (row: any, index: number) => string;
   }) => (
@@ -71,7 +78,7 @@ vi.mock('@/features/shared/ui/data-table', () => ({
         getRowId?.(original, rowIndex);
         return columns.map((column, columnIndex) => (
           <div key={`${rowIndex}-${column.id ?? columnIndex}`}>
-            {column.cell?.({ row: { original } })}
+            {column.cell?.({ row: { original }, column: { columnDef: column } })}
           </div>
         ));
       })}

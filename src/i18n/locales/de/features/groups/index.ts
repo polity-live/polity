@@ -531,6 +531,9 @@ export const groupsTranslations = {
     replaceIncumbent: 'Ersetzen',
     assignIncumbent: 'Amtsinhaber zuweisen',
     selectMemberToManageRoles: 'Wähle ein Mitglied aus, um seine Rollen zu verwalten.',
+    assignRolesTo: 'Wähle alle Rollen für',
+    rightsFrom_one: '{{count}} Recht aus {{roles}}',
+    rightsFrom_other: '{{count}} Rechte aus {{roles}}',
     searchMembers: 'Mitglieder suchen …',
     noAssignableMembers: 'Es gibt keine aktiven Mitglieder, deren Rollen bearbeitet werden können.',
     editRoleTitle: 'Rolle bearbeiten',
@@ -549,6 +552,8 @@ export const groupsTranslations = {
     title: 'Anträge',
     noAmendments: 'Keine Anträge gefunden',
     searchPlaceholder: 'Anträge suchen...',
+    clearStatusFilter: 'Statusfilter zurücksetzen',
+    clearHashtagFilter: 'Hashtag-Filter zurücksetzen',
     createAmendment: 'Antrag erstellen',
   },
   common: {
@@ -586,6 +591,7 @@ export const groupsTranslations = {
   operation: {
     title: 'Betrieb',
     description: 'Gruppenbetriebs-Einstellungen',
+    paymentCount: '{{visible}} von {{total}} Zahlungen angezeigt',
   },
   notifications: {
     title: 'Benachrichtigungen',

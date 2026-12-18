@@ -1,5 +1,6 @@
 import type { DropdownMenuProps } from '@radix-ui/react-dropdown-menu';
 import { AlignCenterIcon, AlignJustifyIcon, AlignLeftIcon, AlignRightIcon } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 import {
   DropdownMenu,
@@ -14,20 +15,24 @@ const items = [
   {
     icon: AlignLeftIcon,
     value: 'left',
+    labelKey: 'plateJs.blockContextMenu.alignLeft',
   },
   {
     icon: AlignCenterIcon,
     value: 'center',
+    labelKey: 'plateJs.blockContextMenu.alignCenter',
   },
   {
     icon: AlignRightIcon,
     value: 'right',
+    labelKey: 'plateJs.blockContextMenu.alignRight',
   },
   {
     icon: AlignJustifyIcon,
     value: 'justify',
+    labelKey: 'plateJs.blockContextMenu.alignJustify',
   },
-];
+] as const;
 
 interface AlignToolbarButtonViewProps {
   dropdownProps: DropdownMenuProps;
@@ -46,7 +51,8 @@ export function AlignToolbarButtonView({
   value,
   onValueChange,
 }: AlignToolbarButtonViewProps) {
-  const IconValue = items.find((item: any) => item.value === value)?.icon ?? AlignLeftIcon;
+  const { t } = useTranslation();
+  const IconValue = items.find(item => item.value === value)?.icon ?? AlignLeftIcon;
 
   return (
     <DropdownMenu open={open} onOpenChange={onOpenChange} modal={false} {...dropdownProps}>
@@ -58,15 +64,21 @@ export function AlignToolbarButtonView({
 
       <DropdownMenuContent className="min-w-0" align="start">
         <DropdownMenuRadioGroup value={value} onValueChange={onValueChange}>
-          {items.map(({ icon: Icon, value: itemValue }) => (
-            <DropdownMenuRadioItem
-              key={itemValue}
-              className="data-[state=checked]:bg-success data-[state=checked]:text-success-foreground pl-2 *:first:[span]:hidden"
-              value={itemValue}
-            >
-              <Icon />
-            </DropdownMenuRadioItem>
-          ))}
+          {items.map(({ icon: Icon, value: itemValue, labelKey }) => {
+            const optionLabel = t(labelKey);
+            return (
+              <DropdownMenuRadioItem
+                key={itemValue}
+                aria-label={optionLabel}
+                className="data-[state=checked]:bg-success data-[state=checked]:text-success-foreground pl-2 *:first:[span]:hidden"
+                data-action-id="shared.align-toolbar-button-view.activate.dropdown-menu-radio-item"
+                textValue={optionLabel}
+                value={itemValue}
+              >
+                <Icon />
+              </DropdownMenuRadioItem>
+            );
+          })}
         </DropdownMenuRadioGroup>
       </DropdownMenuContent>
     </DropdownMenu>

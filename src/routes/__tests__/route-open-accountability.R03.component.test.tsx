@@ -274,12 +274,18 @@ describe('R03 direct group route behavior', () => {
     expect(screen.getByTestId('blog-detail').dataset.blogId).toBe('blog-entry-deep-link');
   });
 
-  it('R03 group blog index renders its translated route content', () => {
-    renderRoute(GroupBlogIndexRoute);
-    expect(mocks.translate).toHaveBeenCalledWith(
-      'generated.inline.1265_hello_authed_group_id_blog_7f01bdfb'
-    );
-    expect(screen.getByText(/translated:generated\.inline\.1265/)).toBeTruthy();
+  it('R03 group blog index redirects to the group publications route', () => {
+    const beforeLoad = asRoute(GroupBlogIndexRoute).options.beforeLoad;
+    expect(beforeLoad).toBeTypeOf('function');
+    expect(
+      thrownBy(() => beforeLoad?.({ params: { id: 'group-publications-deep-link' } }))
+    ).toEqual({
+      kind: 'redirect',
+      options: {
+        params: { id: 'group-publications-deep-link' },
+        to: '/group/$id/blogs-and-statements',
+      },
+    });
   });
 
   it('R03 group blogs and statements forwards the group deep-link parameter', () => {

@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { expect, it, vi } from 'vitest';
-import { page } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 
 import '@/styles.css';
 import { translate } from '@/features/shared/hooks/use-translation';
@@ -59,6 +59,34 @@ it.each([
   expect(updateAgendaItem).toHaveBeenLastCalledWith(
     expect.objectContaining({ lead_user_id: 'ada' })
   );
+});
+
+it('returns keyboard focus to the opener when the edit dialog closes', async () => {
+  function AgendaEditor() {
+    const [open, setOpen] = useState(false);
+    return (
+      <>
+        <button type="button" onClick={() => setOpen(true)}>
+          Edit agenda item
+        </button>
+        <EditElectionVoteDialog
+          open={open}
+          onOpenChange={setOpen}
+          agendaItemType="discussion"
+          agendaItemTitle="Budget discussion"
+        />
+      </>
+    );
+  }
+
+  render(<AgendaEditor />);
+  const opener = screen.getByRole('button', { name: 'Edit agenda item' });
+  opener.focus();
+  await userEvent.keyboard('{Enter}');
+  const title = screen.getByDisplayValue('Budget discussion');
+  await waitFor(() => expect(document.activeElement).toBe(title));
+  await userEvent.keyboard('{Escape}');
+  await waitFor(() => expect(document.activeElement).toBe(opener));
 });
 
 it.each([

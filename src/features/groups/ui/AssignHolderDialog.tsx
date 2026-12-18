@@ -20,7 +20,7 @@ interface AssignHolderDialogProps {
   onOpenChange: (open: boolean) => void;
   role: RoleWithHistory;
   groupId: string;
-  onAssign: (userId: string, reason: 'elected' | 'appointed') => void;
+  onAssign: (userId: string, reason: 'elected' | 'appointed') => Promise<boolean>;
 }
 import { useAssignHolderDialogController } from './useAssignHolderDialogController';
 import { AssignHolderDialogView } from './AssignHolderDialogView';

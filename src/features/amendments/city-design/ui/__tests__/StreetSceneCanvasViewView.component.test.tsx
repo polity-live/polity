@@ -403,8 +403,8 @@ describe('StreetSceneCanvasViewView', () => {
     const legendRoot = legendButton.parentElement;
 
     expect(legendButton).not.toBeNull();
-    expect(legendRoot?.className).toContain('right-6');
-    expect(legendRoot?.className).toContain('bottom-6');
+    expect(legendRoot?.parentElement?.className).toContain('inset-x-6');
+    expect(legendRoot?.parentElement?.className).toContain('bottom-6');
     expect(legendRoot?.lastElementChild).toBe(legendButton);
     expect(screen.queryByText('Placement options')).toBeNull();
 

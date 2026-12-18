@@ -269,9 +269,10 @@ function isExplicitlyHidden(attributes) {
   return className?.trim() === 'hidden' || /display\s*:\s*none/i.test(style ?? '');
 }
 
-function isActionableOpening(opening) {
+function isActionableOpening(opening, lucideImports) {
   const tag = jsxName(opening.name);
-  const shortTag = tag.split('.').at(-1);
+  const tagParts = tag.split('.');
+  const shortTag = tagParts.at(-1);
   const names = attributeNames(opening.attributes);
   const ownsAction = opening.attributes.some(
     attribute =>
@@ -282,6 +283,14 @@ function isActionableOpening(opening) {
   if (literalAttribute(opening.attributes, 'data-action-scope') === 'presentation') return false;
   if (isHiddenInput(shortTag, opening.attributes)) return false;
   if (isExplicitlyHidden(opening.attributes)) return false;
+  if (
+    lucideImports.has(tagParts[0]) &&
+    !ownsAction &&
+    !names.has('onKeyDown') &&
+    !names.has('data-action-id')
+  ) {
+    return false;
+  }
   if (NON_ACTION_SURFACES.has(shortTag) && !hasAttribute(opening.attributes, 'data-action-id')) {
     return false;
   }
@@ -296,9 +305,9 @@ function isActionableOpening(opening) {
   );
 }
 
-function directActionableChild(element) {
+function directActionableChild(element, isActionable) {
   for (const child of element.children ?? []) {
-    if (child.type === 'JSXElement' && isActionableOpening(child.openingElement)) return child;
+    if (child.type === 'JSXElement' && isActionable(child.openingElement)) return child;
   }
   return undefined;
 }
@@ -382,11 +391,17 @@ export function parseActions(file, source) {
     errorRecovery: true,
     plugins: ['typescript', ...(file.endsWith('.tsx') ? ['jsx'] : []), 'decorators'],
   });
+  const lucideImports = new Set(
+    ast.program.body
+      .filter(node => node.type === 'ImportDeclaration' && node.source.value === 'lucide-react')
+      .flatMap(node => node.specifiers.map(specifier => specifier.local.name))
+  );
+  const isActionable = opening => isActionableOpening(opening, lucideImports);
   const actions = [];
   const legacyDuplicateIds = new Map();
 
   walk(ast, node => {
-    if (node.type !== 'JSXElement' || !isActionableOpening(node.openingElement)) return;
+    if (node.type !== 'JSXElement' || !isActionable(node.openingElement)) return;
     const opening = node.openingElement;
     const tag = jsxName(opening.name);
     const shortTag = tag.split('.').at(-1);
@@ -422,7 +437,7 @@ export function parseActions(file, source) {
     legacyDuplicateIds.set(legacyBaseId, legacySeen + 1);
     const legacyActionId = legacySeen ? `${legacyBaseId}-${legacySeen + 1}` : legacyBaseId;
 
-    const child = directActionableChild(node);
+    const child = directActionableChild(node, isActionable);
     const transparentWrapper =
       (hasAttribute(opening.attributes, 'asChild') && Boolean(child)) ||
       (Boolean(forwardedActionId) && !destination);

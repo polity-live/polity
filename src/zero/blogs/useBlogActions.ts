@@ -19,8 +19,8 @@ interface BlogFullMutationResult {
 
 /**
  * Action hook for blog mutations.
- * Every function wraps a custom mutator + sonner toast.
- * Mutations are optimistic — toasts show instantly, server errors appear in the background.
+ * Mutations update the client optimistically. Blog deletion callers handle
+ * feedback when the server confirms the operation.
  */
 export function useBlogActions() {
   const zero = useZero();
@@ -46,13 +46,8 @@ export function useBlogActions() {
   );
 
   const deleteBlog = useCallback(
-    (id: string) => {
-      const result = zero.mutate(mutators.blogs.delete({ id }));
-      toast.success(t('features.blogs.toasts.deleted'));
-      onServerError(result, () => toast.error(t('features.blogs.toasts.deleteFailed')));
-      return result;
-    },
-    [zero, t]
+    (id: string) => zero.mutate(mutators.blogs.delete({ id })),
+    [zero]
   );
 
   // ── Entries ────────────────────────────────────────────────────────

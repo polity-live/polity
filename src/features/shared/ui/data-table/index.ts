@@ -17,6 +17,7 @@ export {
 } from './DataTableParts';
 export { UserTableCell, type UserTableCellProps } from './UserTableCell';
 export {
+  LocalVirtualDataTable,
   VirtualDataTable,
   type VirtualDataTableProps,
   type VirtualDataTableSource,

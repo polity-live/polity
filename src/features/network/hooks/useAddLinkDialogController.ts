@@ -15,17 +15,17 @@ export function useAddLinkDialogController({
   const [url, setUrl] = useState('');
   const actionSubmission = useActionSubmission('link');
 
+  const finish = () => {
+    setLabel('');
+    setUrl('');
+    actionSubmission.reset();
+    onSuccess?.();
+  };
+
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
     void actionSubmission
-      .runActionWithSubmission(async () => onSubmit({ label, url }), {
-        onSuccess: () => {
-          setLabel('');
-          setUrl('');
-          actionSubmission.reset();
-          onSuccess?.();
-        },
-      })
+      .runActionWithSubmission(async () => onSubmit({ label, url }), { onSuccess: finish })
       .catch(() => undefined);
   };
 
@@ -36,5 +36,6 @@ export function useAddLinkDialogController({
     onLabelChange: setLabel,
     onUrlChange: setUrl,
     onSubmit: handleSubmit,
+    onFinish: finish,
   };
 }

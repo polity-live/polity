@@ -45,8 +45,6 @@ vi.mock('@/features/shared/ui/ui/card', () => ({
 function props(overrides: Partial<MessageInputViewProps> = {}): MessageInputViewProps {
   return {
     conversation: { status: 'active' },
-    currentUserId: 'user',
-    onSendMessage: vi.fn(),
     t: (key: string, values?: any) => (values?.name ? `${key}:${values.name}` : key),
     textareaRef: createRef<HTMLTextAreaElement>(),
     attachments: {
@@ -75,10 +73,6 @@ function props(overrides: Partial<MessageInputViewProps> = {}): MessageInputView
     handleAttachmentTypeSelect: vi.fn(),
     handleAttachmentSelect: vi.fn(),
     handleSendMessage: vi.fn().mockResolvedValue(undefined),
-    otherUser: null,
-    otherParticipantName: 'Other Person',
-    isPendingDirectConversation: false,
-    isConversationRequester: false,
     ...overrides,
   };
 }
@@ -90,26 +84,9 @@ describe('MessageInputView branch coverage', () => {
 
   afterEach(cleanup);
 
-  it('renders requester waiting and rejected terminal states', () => {
-    const waiting = props({
-      isPendingDirectConversation: true,
-      isConversationRequester: true,
-    });
-    const rendered = render(<MessageInputView {...waiting} />);
-    expect(document.body.textContent).toContain(
-      'features.messages.conversation.waitingForAccept:Other Person'
-    );
+  it('renders the rejected terminal state without the composer', () => {
+    render(<MessageInputView {...props({ conversation: { status: 'rejected' } })} />);
     expect(screen.queryByTestId('composer')).toBeNull();
-
-    rendered.rerender(
-      <MessageInputView
-        {...props({
-          conversation: { status: 'rejected' },
-          isPendingDirectConversation: true,
-          isConversationRequester: false,
-        })}
-      />
-    );
     expect(document.body.textContent).toContain('features.messages.conversation.rejected');
   });
 

@@ -3,15 +3,17 @@ import { useQuery } from '@/zero/observed-query';
 import { queries } from '../queries';
 
 /**
- * Reactive state hook for meeting events (events with meeting_type set).
- * Returns meetings created by a specific user, with derived booking state.
+ * Returns a user's meeting offers that have not been cancelled.
  */
 export function useMeetingsByCreator(userId?: string) {
   const [events, result] = useQuery(userId ? queries.events.byCreator({ userId }) : undefined);
 
-  // Client-side filter: only events with a meeting_type
   const meetings = useMemo(
-    () => (events ?? []).filter(e => e.meeting_type != null && e.meeting_type !== ''),
+    () =>
+      (events ?? []).filter(
+        event =>
+          event.meeting_type != null && event.meeting_type !== '' && event.status !== 'cancelled'
+      ),
     [events]
   );
 

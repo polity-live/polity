@@ -23,12 +23,17 @@ export const statementQueries = {
     }),
     ({ args: { groupId, query, now, limit, start, dir }, ctx: { userID } }) => {
       const direction = dir === 'forward' ? 'desc' : 'asc';
-      let q: any = applyStatementAccess(zql.statement.where('group_id', groupId), userID, now)
+      let q = applyStatementAccess(zql.statement.where('group_id', groupId), userID, now)
         .related('user')
-        .related('statement_hashtags', (hashtag: any) => hashtag.related('hashtag'))
-        .related('support_votes', (vote: any) => vote.where('user_id', userID ?? '__anon__'));
+        .related('statement_hashtags', hashtag => hashtag.related('hashtag'))
+        .related('support_votes', vote => vote.where('user_id', userID ?? '__anon__'));
       const normalizedQuery = query.trim();
-      if (normalizedQuery) q = q.where('text', 'ILIKE', `%${normalizedQuery}%`);
+      if (normalizedQuery) {
+        const pattern = `%${normalizedQuery}%`;
+        q = q.where(({ or, cmp }) =>
+          or(cmp('title', 'ILIKE', pattern), cmp('text', 'ILIKE', pattern))
+        );
+      }
       q = q.orderBy('created_at', direction).orderBy('id', direction);
       if (start) q = q.start(start, { inclusive: false });
       return q.limit(limit);

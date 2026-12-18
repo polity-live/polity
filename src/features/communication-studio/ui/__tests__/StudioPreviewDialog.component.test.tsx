@@ -173,7 +173,9 @@ describe('Studio fullscreen preview', () => {
     expect(canvas.getAttribute('data-page-id')).toBe(frames[1].id);
     expect(screen.getByText('2 / 4')).toBeTruthy();
 
-    fireEvent.click(canvas);
+    const advanceSurface = screen.getByRole('button', { name: 'advancePreview' });
+    expect(advanceSurface.contains(canvas)).toBe(false);
+    fireEvent.click(advanceSurface);
     await waitFor(() =>
       expect(screen.getByTestId('preview-canvas').getAttribute('data-page-id')).toBe(frames[3].id)
     );

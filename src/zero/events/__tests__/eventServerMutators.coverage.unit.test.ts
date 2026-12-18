@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { withAfterCommit } from '@/server/after-commit';
 
 const mocks = vi.hoisted(() => {
   function query(table: string, calls: unknown[][] = []): any {
@@ -44,6 +45,7 @@ const mocks = vi.hoisted(() => {
     reconcileGroupGraph: vi.fn(async () => undefined),
     syncHashtags: vi.fn(async () => undefined),
     completeProcessTask: vi.fn(async () => undefined),
+    transferAgendaItem: vi.fn(async () => undefined),
     creatorRoleId: vi.fn(async () => 'role-id'),
     reorderVoteSteps: vi.fn(async () => undefined),
     loadGroup: vi.fn(async () => ({ id: 'group' })),
@@ -145,6 +147,9 @@ vi.mock('@/features/change-requests/logic/changeRequestVoteOrder', () => ({
 }));
 vi.mock('../../agendas/change-request-vote-ordering', () => ({
   reorderOpenChangeRequestVoteStepsForEvent: mocks.reorderVoteSteps,
+}));
+vi.mock('../../agendas/server-mutators', () => ({
+  agendaServerMutators: { updateAgendaItem: { fn: mocks.transferAgendaItem } },
 }));
 vi.mock('../attendance-mode', () => ({
   ATTENDANCE_MODE_CHANGE_LOCKED_MESSAGE: 'attendance locked',
@@ -659,6 +664,27 @@ describe('server event helper contracts', () => {
 });
 
 describe('server event mutator orchestration', () => {
+  it('notifies participants of an updated schedule only after commit', async () => {
+    const tx = queueTx({
+      event: [
+        { id: 'event', title: 'Event title', event_type: 'meeting', end_date: 100 },
+        { id: 'event' },
+      ],
+      event_participant: [[{ user_id: 'actor' }, { user_id: 'participant' }]],
+    });
+    await withAfterCommit(async () => {
+      await mutators.update.fn({ tx, ctx, args: { id: 'event', end_date: 200 } as never });
+      expect(mocks.fireNotification).not.toHaveBeenCalled();
+    });
+
+    expect(mocks.fireNotification).toHaveBeenCalledWith('notifyScheduleChanged', {
+      senderId: 'actor',
+      eventId: 'event',
+      eventTitle: 'Event title',
+      recipientUserIds: ['participant'],
+    });
+  });
+
   it('delegates creator RBAC bootstrap and runs event-specific server effects', async () => {
     const regular = queueTx({
       event_participant: [{ id: 'creator' }],
@@ -1112,6 +1138,44 @@ describe('server event mutator orchestration', () => {
     await mutators.deleteRole.fn({ tx: deleted, ctx, args: { id: 'role' } });
     const missing = queueTx({ role: [null] });
     await mutators.deleteRole.fn({ tx: missing, ctx, args: { id: 'role' } });
+  });
+
+  it('appends selected agenda items to a future event and links the cancellation notice', async () => {
+    const tx = queueTx({
+      event: [
+        { group_id: 'group' },
+        { group_id: 'group', title: 'Replacement', start_date: Date.now() + 60_000 },
+      ],
+      agenda_item: [[{ id: 'item-1' }, { id: 'item-2' }], { order_index: 12 }],
+    });
+    await mutators.cancel.fn({
+      tx,
+      ctx,
+      args: {
+        id: 'source',
+        cancel_reason: 'Room closed',
+        reassignment: { event_id: 'target', agenda_item_ids: ['item-2', 'item-1'] },
+      },
+    });
+
+    expect(mocks.transferAgendaItem).toHaveBeenNthCalledWith(1, {
+      tx,
+      ctx,
+      args: { id: 'item-1', event_id: 'target', order_index: 13 },
+    });
+    expect(mocks.transferAgendaItem).toHaveBeenNthCalledWith(2, {
+      tx,
+      ctx,
+      args: { id: 'item-2', event_id: 'target', order_index: 14 },
+    });
+    expect(mocks.fireNotification).toHaveBeenCalledWith(
+      'notifyEventCancelled',
+      expect.objectContaining({
+        cancellationReason: 'Room closed',
+        reassignmentEventId: 'target',
+        reassignmentEventTitle: 'Replacement',
+      })
+    );
   });
 
   it('enforces meeting capacity and records booking changes', async () => {

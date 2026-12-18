@@ -237,6 +237,17 @@ describe('useOnboarding persistence boundaries', () => {
     });
   });
 
+  it('resumes progress when the wizard started from an incomplete profile without a signup marker', () => {
+    const first = renderHook(() => useOnboarding());
+    act(() => first.result.current.setFirstName('Ada'));
+    act(() => first.result.current.nextStep());
+    first.unmount();
+
+    const resumed = renderHook(() => useOnboarding());
+    expect(resumed.result.current.step).toBe('interests');
+    expect(resumed.result.current.data.firstName).toBe('Ada');
+  });
+
   it('falls back safely for invalid steps, malformed JSON and sparse collection fields', () => {
     sessionStorage.setItem('polity_onboarding', 'true');
     sessionStorage.setItem('polity_onboarding_step', 'not-a-step');
@@ -315,7 +326,7 @@ describe('useOnboarding persistence boundaries', () => {
     mocks.commonState.allHashtags = undefined;
     mocks.commonState.userHashtags = undefined;
     mocks.commonState.onboardingHashtagUsage = undefined;
-    const { result } = renderHook(() => useOnboarding());
+    const { result, rerender } = renderHook(() => useOnboarding());
     act(() => result.current.toggleInterestTag('climate'));
     await act(async () => expect(result.current.saveInterests()).resolves.toBe(true));
     expect(mocks.syncEntityHashtags).toHaveBeenLastCalledWith(
@@ -328,9 +339,8 @@ describe('useOnboarding persistence boundaries', () => {
 
     mocks.commonState.allHashtags = [{ id: 'h-1', tag: 'climate' }];
     mocks.commonState.userHashtags = [{ id: 'uh-1', hashtag_id: 'h-1' }];
-    const populated = renderHook(() => useOnboarding());
-    act(() => populated.result.current.toggleInterestTag('climate'));
-    await act(async () => expect(populated.result.current.saveInterests()).resolves.toBe(true));
+    rerender();
+    await act(async () => expect(result.current.saveInterests()).resolves.toBe(true));
     expect(mocks.syncEntityHashtags).toHaveBeenLastCalledWith(
       'user',
       'user-1',

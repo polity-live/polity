@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import { createPlateEditor, Plate, PlateContent } from 'platejs/react';
 import { TablePlugin } from '@platejs/table/react';
 import { expect, it } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import { TableToolbarButtonView } from '../TableToolbarButtonView';
+import { TableToolbarButton } from '../table-toolbar-button';
 import { Toolbar } from '@/features/shared/ui/layout';
 import '@/styles.css';
 
@@ -85,4 +86,59 @@ it('inserts pointer-selected grid dimensions into the real Plate editor without 
   const table = editor.children.find(node => node.type === 'table')!;
   expect(table.children).toHaveLength(3);
   expect(table.children.every((row: any) => row.children.length === 4)).toBe(true);
+});
+
+it('splits a merged cell from the toolbar when the caret is inside it', async () => {
+  const editor = createPlateEditor({
+    plugins: [TablePlugin],
+    value: [
+      {
+        type: 'table',
+        children: [
+          {
+            type: 'tr',
+            children: [
+              {
+                type: 'td',
+                colSpan: 2,
+                children: [{ type: 'p', children: [{ text: 'Merged text' }] }],
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  });
+  render(
+    <Plate editor={editor}>
+      <Toolbar>
+        <TableToolbarButton />
+      </Toolbar>
+      <PlateContent aria-label="Native Plate editor" />
+    </Plate>
+  );
+  act(() => editor.tf.select({ path: [0, 0, 0, 0, 0], offset: 1 }));
+  screen.getByRole('button', { name: /^(Table|plateJs\.toolbar\.table\.title)$/ }).focus();
+  await userEvent.keyboard('{Enter}');
+  within(await screen.findByRole('menu'))
+    .getByRole('menuitem', {
+      name: /^(Cell|plateJs\.toolbar\.table\.cell\.title)$/,
+    })
+    .focus();
+  await userEvent.keyboard('{ArrowRight}');
+  const split = await screen.findByRole('menuitem', {
+    name: /^(Split cell|plateJs\.toolbar\.table\.cell\.split)$/,
+  });
+  expect(split.hasAttribute('data-disabled')).toBe(false);
+  split.focus();
+  await userEvent.keyboard('{Enter}');
+  await waitFor(() =>
+    expect(editor.children[0]).toMatchObject({
+      children: [
+        {
+          children: [{ children: [{ children: [{ text: 'Merged text' }] }] }, { type: 'td' }],
+        },
+      ],
+    })
+  );
 });

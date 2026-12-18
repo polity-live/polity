@@ -606,6 +606,26 @@ describe('useEventUpdate', () => {
     expect(result.current.isSubmitting).toBe(false);
   });
 
+  it('leaves rescheduled dates alone when an already opened form only edits the title', async () => {
+    mocks.currentEvent = completeEvent({ event_type: 'conference' });
+    const { result, rerender } = renderHook(() => useEventUpdate('event-1'));
+    await waitFor(() => expect(result.current.formData.title).toBe('Assembly'));
+
+    mocks.currentEvent = completeEvent({
+      event_type: 'conference',
+      start_date: Date.UTC(2026, 7, 10, 9, 30),
+      end_date: Date.UTC(2026, 7, 10, 11),
+    });
+    rerender();
+    act(() => result.current.updateField('title', 'Revised assembly'));
+    await act(() => result.current.handleSubmit(submitEvent()));
+
+    const [updates] = mocks.updateEvent.mock.lastCall!;
+    expect(updates.title).toBe('Revised assembly');
+    expect(updates).not.toHaveProperty('start_date');
+    expect(updates).not.toHaveProperty('end_date');
+  });
+
   it('updates sparse offline delegate assemblies across total and ratio allocations', async () => {
     mocks.currentEvent = completeEvent();
     mocks.eventHashtags = null as any;

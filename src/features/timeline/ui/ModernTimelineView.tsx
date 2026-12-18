@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { MapPinned, Sparkles } from 'lucide-react';
 
@@ -44,6 +44,7 @@ export function ModernTimelineView({
   setRadiusKm,
   activeItemId,
   setActiveItemId,
+  railPermalinkId,
   decisionTerminal,
   civicTimeline,
   activeFilterCount,
@@ -54,8 +55,12 @@ export function ModernTimelineView({
   handleRailItemSelect,
 }: ModernTimelineViewProps) {
   const { t } = useTranslation();
+  const filterTrigger = useRef<HTMLButtonElement>(null);
   const [localMapVisible, setLocalMapVisible] = useState(false);
   const showMap = mapVisible ?? localMapVisible;
+  // The paged feed supports types and dates. The civic sections also resolve topics and distance.
+  const useFilteredSections =
+    filters.topics.length > 0 || (radiusKm !== 'all' && !!civicTimeline.userCoordinates);
   const { handlers: timelineModeSwipeHandlers } = useSwipeNavigation({
     canSwipePrev: mode === 'decisions',
     canSwipeNext: mode === 'timeline',
@@ -103,6 +108,7 @@ export function ModernTimelineView({
         sortBy={filters.sortBy}
         onSortChange={handleSortChange}
         onFilterClick={() => setShowFilterPanel(current => !current)}
+        filterTriggerRef={filterTrigger}
         activeFilterCount={activeFilterCount}
         decisionsBadge={decisionTerminal.urgentCount}
         showSort={false}
@@ -148,6 +154,11 @@ export function ModernTimelineView({
         <TimelineFilterPanel
           open={showFilterPanel}
           onClose={() => setShowFilterPanel(false)}
+          onCloseAutoFocus={event => {
+            if (!filterTrigger.current) return;
+            event.preventDefault();
+            filterTrigger.current.focus();
+          }}
           contentTypes={filters.contentTypes}
           contentTypeOptions={CIVIC_TIMELINE_CONTENT_TYPES}
           onContentTypesChange={setContentTypes}
@@ -214,7 +225,15 @@ export function ModernTimelineView({
               isLoading={civicTimeline.isLoading}
               onActiveItemChange={setActiveItemId}
               onItemSelect={handleRailItemSelect}
-              queryContext={virtualizeTimeline ? { contentTypes: filters.contentTypes } : undefined}
+              queryContext={
+                virtualizeTimeline && filters.contentTypes.length > 0 && !useFilteredSections
+                  ? {
+                      contentTypes: filters.contentTypes,
+                      dateRange: filters.dateRange,
+                      permalinkId: railPermalinkId,
+                    }
+                  : undefined
+              }
             />
           </div>
 

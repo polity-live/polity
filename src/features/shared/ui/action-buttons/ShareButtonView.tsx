@@ -1,5 +1,5 @@
 'use client';
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { Button } from '@/features/shared/ui/ui/button.tsx';
 import {
   DropdownMenu,
@@ -66,6 +66,9 @@ export function ShareButtonView({
   handleCopyUrl,
   handleShare,
 }: ShareButtonViewProps) {
+  const linkInputId = useId();
+  const copyLinkLabel = t('common.labels.copyLink');
+
   return (
     <>
       <DropdownMenu open={isOpen} onOpenChange={setIsOpen}>
@@ -128,23 +131,41 @@ export function ShareButtonView({
 
             <DropdownMenuSeparator />
 
-            <div className="text-muted-foreground mt-2 mb-1 text-xs font-medium">
-              {t('common.labels.copyLink')}
-            </div>
+            <label
+              htmlFor={linkInputId}
+              className="text-muted-foreground mt-2 mb-1 block text-xs font-medium"
+            >
+              {copyLinkLabel}
+            </label>
             <div className="flex items-center gap-2">
               <Input
+                id={linkInputId}
                 value={fullUrl}
                 readOnly
                 className="h-8 flex-1 text-xs"
                 onClick={e => (e.target as HTMLInputElement).select()}
               />
-              <Button size="sm" variant="ghost" className="h-8 px-2" onClick={handleCopyUrl}>
-                {copied ? (
-                  <Check className="h-4 w-4 text-green-500" />
-                ) : (
-                  <Copy className="h-4 w-4" />
-                )}
-              </Button>
+              <DropdownMenuItem
+                asChild
+                data-action-scope="presentation"
+                textValue={copyLinkLabel}
+                onSelect={event => event.preventDefault()}
+              >
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="h-8 px-2"
+                  aria-label={copyLinkLabel}
+                  onClick={handleCopyUrl}
+                  data-action-id="shared.share-button-view.activate.handle-copy-url"
+                >
+                  {copied ? (
+                    <Check className="h-4 w-4 text-green-500" />
+                  ) : (
+                    <Copy className="h-4 w-4" />
+                  )}
+                </Button>
+              </DropdownMenuItem>
             </div>
           </div>
         </DropdownMenuContent>

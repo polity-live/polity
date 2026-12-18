@@ -3,6 +3,23 @@ import { describe, expect, it } from 'vitest';
 import { buildOfflineTallyEntity } from '../offlineTallyEntity';
 
 describe('buildOfflineTallyEntity', () => {
+  it('uses the frozen electorate even when attendance changes after voting starts', () => {
+    expect(
+      buildOfflineTallyEntity({
+        phase: 'final',
+        vote: { id: 'vote-1', offline_electorate_size: 0 },
+        participantCount: 2,
+      })
+    ).toMatchObject({ participantCount: 0, maxTotalVotes: 0 });
+    expect(
+      buildOfflineTallyEntity({
+        phase: 'final',
+        election: { id: 'election-1', offline_electorate_size: 2, max_votes: 3 },
+        participantCount: 4,
+      })
+    ).toMatchObject({ participantCount: 2, maxPerEntryVotes: 2, maxTotalVotes: 6 });
+  });
+
   it('builds a vote tally entity for an active sequence vote', () => {
     const entity = buildOfflineTallyEntity({
       phase: 'final',

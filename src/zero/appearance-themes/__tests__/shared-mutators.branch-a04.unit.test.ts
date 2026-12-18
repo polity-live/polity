@@ -137,6 +137,41 @@ describe('appearance theme shared mutator remaining branches', () => {
     );
   });
 
+  it.each([null, '00000000-0000-4000-8000-000000000022'])(
+    'publishes the revision containing the new values when the current draft is %s',
+    async existingId => {
+      const tx = createTx();
+      tx.run
+        .mockResolvedValueOnce(validTheme())
+        .mockResolvedValueOnce(validTheme())
+        .mockResolvedValueOnce(existingId ? { id: existingId } : null);
+      const args = { ...draftArgs(), publish: true };
+      await appearanceThemeSharedMutators.updateDraft.fn({ tx: tx as never, ctx: ctx(), args });
+
+      const id = existingId ?? revisionId;
+      const writeRevision = existingId
+        ? tx.mutate.appearance_theme_revision.update
+        : tx.mutate.appearance_theme_revision.insert;
+      expect(writeRevision).toHaveBeenCalledWith(
+        expect.objectContaining({
+          id,
+          status: 'published',
+          published_at: expect.any(Number),
+          light_palette: args.light_palette,
+          dark_palette: args.dark_palette,
+          fonts: args.fonts,
+        })
+      );
+      expect(tx.mutate.appearance_theme.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          id: themeId,
+          current_revision_id: id,
+          name: args.name,
+        })
+      );
+    }
+  );
+
   it('deletes an authorized group theme', async () => {
     const tx = createTx();
     tx.run.mockResolvedValue(validTheme());

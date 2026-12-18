@@ -80,7 +80,7 @@ export function StudioPreviewDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={false}
-        className="fixed inset-0 top-0 left-0 h-dvh max-h-dvh w-screen max-w-none translate-x-0 translate-y-0 gap-0 rounded-none border-0 bg-black p-0 text-white shadow-none sm:max-w-none"
+        className="fixed inset-0 top-0 left-0 h-dvh max-h-dvh w-screen max-w-none translate-x-0 translate-y-0 grid-cols-[minmax(0,1fr)] gap-0 overflow-hidden rounded-none border-0 bg-black p-0 text-white shadow-none sm:max-w-none"
         aria-describedby="studio-preview-description"
         onCloseAutoFocus={event => {
           if (!returnFocusRef?.current) return;
@@ -123,18 +123,9 @@ export function StudioPreviewDialog({
             </DialogClose>
           </header>
 
-          <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden">
-            <button
-              type="button"
-              data-action-id="communication-studio.preview.advance"
-              data-action-kind="interaction"
-              aria-label={tr('advancePreview')}
-              disabled={!hasNext}
-              data-testid="preview-advance-surface"
-              className={`flex h-full w-full items-center justify-center ${hasNext ? 'cursor-pointer' : ''}`}
-              onClick={() => move(1)}
-            >
-              {frame ? (
+          <div className="relative min-h-0 flex-1 overflow-hidden">
+            {frame ? (
+              <div className="pointer-events-none absolute inset-0">
                 <Suspense fallback={<StudioLoadingScreen label={tr('loading')} />}>
                   <KonvaStudioCanvas
                     key={frame.id}
@@ -148,12 +139,25 @@ export function StudioPreviewDialog({
                     guides={false}
                   />
                 </Suspense>
-              ) : (
-                <p className="text-sm text-white/70" role="status">
-                  {tr('noVisibleFrames')}
-                </p>
-              )}
-            </button>
+              </div>
+            ) : (
+              <p
+                className="absolute inset-0 flex items-center justify-center text-sm text-white/70"
+                role="status"
+              >
+                {tr('noVisibleFrames')}
+              </p>
+            )}
+            <button
+              type="button"
+              data-action-id="communication-studio.preview.advance"
+              data-action-kind="interaction"
+              aria-label={tr('advancePreview')}
+              disabled={!hasNext}
+              data-testid="preview-advance-surface"
+              className="absolute inset-0 size-full cursor-pointer touch-manipulation focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none focus-visible:ring-inset disabled:cursor-default"
+              onClick={() => move(1)}
+            />
 
             <div className="absolute bottom-4 left-1/2 z-10 flex -translate-x-1/2 items-center gap-3">
               <button

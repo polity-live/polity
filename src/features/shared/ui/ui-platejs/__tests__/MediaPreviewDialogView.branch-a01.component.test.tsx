@@ -12,9 +12,11 @@ const state = vi.hoisted(() => ({
 vi.mock('@platejs/media/react', () => ({
   PreviewImage: ({ className }: { className: string }) =>
     state.showImage ? (
-      <div data-plate-preview className={className}>
-        <img alt="preview" {...(state.imageUrl ? { src: state.imageUrl } : {})} />
-      </div>
+      <img
+        alt="preview"
+        className={className}
+        {...(state.imageUrl ? { src: state.imageUrl } : {})}
+      />
     ) : null,
   useScaleInput: () => ({ props: state.scaleProps, ref: vi.fn() }),
 }));

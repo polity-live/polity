@@ -19,6 +19,20 @@ afterEach(() => {
 });
 
 describe('useAgendaSpeakerListSectionController branches', () => {
+  it('ignores legacy epoch placeholders in a speaker turn', () => {
+    const { result } = renderHook(() =>
+      useAgendaSpeakerListSectionController({
+        speakers: [{ id: 'legacy', order: 1, time: 3, completed: false, startTime: 0 }],
+        isUserInSpeakerList: false,
+        canManageSpeakers: false,
+        isAddingSpeaker: false,
+        agendaStartTime: 9_000,
+      })
+    );
+
+    expect(result.current.speakerQueue[0]?.msUntilEnd).toBe(179_000);
+  });
+
   it('sorts the queue, applies timing defaults, and advances its clock', () => {
     const speakers = [
       {
@@ -50,7 +64,7 @@ describe('useAgendaSpeakerListSectionController branches', () => {
         canManageSpeakers: true,
         isAddingSpeaker: false,
         userId: 'me',
-        agendaStartTime: 0,
+        agendaStartTime: 9_000,
       })
     );
 
@@ -60,7 +74,7 @@ describe('useAgendaSpeakerListSectionController branches', () => {
       'future',
     ]);
     expect(result.current.currentSpeaker?.id).toBe('current');
-    expect(result.current.queueStartTime).toBe(0);
+    expect(result.current.queueStartTime).toBe(9_000);
     expect(result.current.speakerQueue[2]?.durationMinutes).toBe(3);
     expect(result.current.userSpeaker?.id).toBe('current');
     expect(result.current.showMembershipState).toBe(true);

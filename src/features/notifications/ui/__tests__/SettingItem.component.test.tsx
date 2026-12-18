@@ -26,7 +26,10 @@ describe('SettingItem', () => {
       />
     );
 
-    const control = screen.getByRole('switch');
+    const control = screen.getByRole('switch', {
+      name: /^Example preference/,
+      description: 'Example description',
+    });
     expect(control.getAttribute('data-action-id')).toBe('notifications.settings.toggle.example');
     control.focus();
     expect(document.activeElement).toBe(control);

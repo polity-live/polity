@@ -143,7 +143,7 @@ describe('meeting page hooks', () => {
     expect(mocks.cancelMeetingBooking).toHaveBeenCalledWith('meeting-1');
     expect(mocks.navigate.mock.calls).toEqual([
       [{ to: '/calendar' }],
-      [{ to: '/event/meeting-1' }],
+      [{ to: '/event/$id/settings', params: { id: 'meeting-1' } }],
     ]);
   });
 

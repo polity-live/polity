@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import { cleanup, fireEvent, render } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { TodoDetailHeader } from '../TodoDetailHeader';
@@ -42,6 +42,7 @@ describe('TodoDetailHeader action contracts', () => {
         onCancel={onCancel}
       />
     );
+    expect(screen.getByRole('textbox', { name: 'features.todos.detail.todoTitle' })).toBeTruthy();
     const save = document.querySelector(
       '[data-action-id="todos.detail-header.save"]'
     ) as HTMLButtonElement;

@@ -177,13 +177,9 @@ export const electionQueries = {
         .related('electors', q =>
           applyElectionElectorOrManagerQueryAccess(q, userID).related('user')
         )
+        // Indicative participation has a user ID before the final electorate exists.
         .related('indicative_participations', q =>
-          q
-            .whereExists(
-              'elector',
-              elector => applyElectionElectorOrManagerQueryAccess(elector, userID),
-              { flip: false }
-            )
+          applyElectionElectorOrManagerQueryAccess(q, userID)
             .related('elector')
             .related('selections', q2 => q2.related('candidate'))
         )
@@ -237,12 +233,7 @@ export const electionQueries = {
       )
       .related('electors', q => applyElectionElectorOrManagerQueryAccess(q, userID).related('user'))
       .related('indicative_participations', q =>
-        q
-          .whereExists(
-            'elector',
-            elector => applyElectionElectorOrManagerQueryAccess(elector, userID),
-            { flip: false }
-          )
+        applyElectionElectorOrManagerQueryAccess(q, userID)
           .related('elector')
           .related('selections', q2 => q2.related('candidate'))
       )

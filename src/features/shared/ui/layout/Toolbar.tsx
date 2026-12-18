@@ -428,6 +428,9 @@ function ToolbarTooltipWrapperView<T extends React.ElementType>({
 }: ToolbarTooltipWrapperViewProps<T>) {
   const { disabled, loading } = componentProps as { disabled?: boolean; loading?: boolean };
   const ariaProps = componentProps as Record<string, unknown>;
+  const menuOpen =
+    ariaProps['aria-haspopup'] === 'menu' &&
+    (ariaProps['aria-expanded'] === true || ariaProps['aria-expanded'] === 'true');
   const accessibleName =
     typeof ariaProps['aria-label'] === 'string'
       ? ariaProps['aria-label']
@@ -463,9 +466,11 @@ function ToolbarTooltipWrapperView<T extends React.ElementType>({
           {trigger}
         </TooltipTrigger>
 
-        <TooltipContent variant={tooltipVariant} {...tooltipContentProps}>
-          {tooltip}
-        </TooltipContent>
+        {!menuOpen && (
+          <TooltipContent variant={tooltipVariant} {...tooltipContentProps}>
+            {tooltip}
+          </TooltipContent>
+        )}
       </Tooltip>
     );
   }
