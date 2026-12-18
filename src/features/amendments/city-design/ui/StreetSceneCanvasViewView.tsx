@@ -395,7 +395,11 @@ export function StreetSceneCanvasViewView({
           open={legendOpen}
           onOpenChange={setLegendOpen}
           className={cn(
-            'bg-background/95 pointer-events-auto absolute right-6 bottom-6 z-10 w-[min(17rem,calc(100%-3rem))] overflow-hidden rounded-md border text-xs shadow-lg backdrop-blur'
+            'bg-background/95 pointer-events-auto absolute right-6 z-10 w-[min(17rem,calc(100%-3rem))] overflow-hidden rounded-md border text-xs shadow-lg backdrop-blur',
+            // Reserve the height of the workspace chat launcher and its two half-rem gaps.
+            fillContainer
+              ? 'bottom-[calc(3.75rem_+_max(0rem,var(--app-shell-chat-dock-bottom-offset,0rem)_-_var(--app-shell-mobile-bottom-offset,0rem))_+_env(safe-area-inset-bottom,0px))]'
+              : 'bottom-6'
           )}
         >
           <CollapsibleContent className="border-b">
