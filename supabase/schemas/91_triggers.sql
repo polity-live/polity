@@ -136,6 +136,10 @@ CREATE TRIGGER sync_statement_survey_vote_count
   AFTER INSERT OR UPDATE OF option_id OR DELETE ON public.statement_survey_vote
   FOR EACH ROW EXECUTE FUNCTION public.sync_statement_survey_vote_count();
 
+CREATE TRIGGER sync_user_subscriber_count
+  AFTER INSERT OR UPDATE OF user_id OR DELETE ON public.subscriber
+  FOR EACH ROW EXECUTE FUNCTION public.sync_user_subscriber_count();
+
 CREATE TRIGGER trg_search_document_statement AFTER INSERT OR DELETE OR UPDATE ON public.statement FOR EACH ROW EXECUTE FUNCTION public.upsert_statement_search_document();
 
 CREATE TRIGGER trg_search_document_statement_hashtag AFTER INSERT OR DELETE OR UPDATE ON public.statement_hashtag FOR EACH ROW EXECUTE FUNCTION public.refresh_statement_search_document_topics_from_hashtag();

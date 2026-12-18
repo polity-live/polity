@@ -45,7 +45,7 @@ vi.mock('@/zero/queries', () => ({
   queries: {
     users: { byId: ({ id }: { id: string }) => ({ kind: 'user', id }) },
     common: {
-      userSubscribers: ({ user_id }: { user_id: string }) => ({
+      viewerSubscriptions: ({ user_id }: { user_id: string }) => ({
         kind: 'subscribers',
         user_id,
       }),
@@ -77,13 +77,10 @@ describe('useSubscribeUser', () => {
   });
 
   it('derives queried and nested subscriber state and count fallbacks', () => {
-    state.rows = [
-      { id: 'other', subscriber_id: 'other-user' },
-      { id: 'mine', subscriber_user: { id: 'viewer' } },
-    ];
+    state.rows = [{ id: 'mine', subscriber_user: { id: 'viewer' } }];
     const { result, rerender } = renderHook(() => useSubscribeUser('target'));
     expect(result.current.isSubscribed).toBe(true);
-    expect(result.current.subscriberCount).toBe(2);
+    expect(result.current.subscriberCount).toBe(7);
     expect(result.current.canSubscribe).toBe(true);
 
     state.authUser = null;

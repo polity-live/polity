@@ -111,8 +111,12 @@ function applyTimelineFeedFilters(
 }
 
 export const commonQueries = {
-  viewerSubscriptions: defineQuery(z.object({}), ({ ctx: { userID } }) =>
-    requireQueryUser(zql.subscriber, userID, 'subscriber_id')
+  viewerSubscriptions: defineQuery(
+    z.object({ user_id: z.string().optional() }),
+    ({ args, ctx: { userID } }) => {
+      const subscriptions = requireQueryUser(zql.subscriber, userID, 'subscriber_id');
+      return args.user_id ? subscriptions.where('user_id', args.user_id) : subscriptions;
+    }
   ),
 
   // Subscribers for an entity
