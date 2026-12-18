@@ -25,9 +25,8 @@ export function useGroupOperationPage(groupId: string) {
 
   const groupName = group?.name ?? '';
 
-  const handleAddLink = async (data: { label: string; url: string }) => {
-    await addLink(data.label, data.url, user?.id);
-  };
+  const handleAddLink = (data: { label: string; url: string }) =>
+    addLink(data.label, data.url, user?.id);
 
   return {
     userId: user?.id,

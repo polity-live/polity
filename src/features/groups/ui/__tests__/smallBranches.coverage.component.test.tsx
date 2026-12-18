@@ -196,9 +196,11 @@ describe('small group branch surfaces', () => {
 
     mocks.user = { id: 'user' };
     const operation = renderHook(() => useGroupOperationPage('g'));
-    await act(async () =>
+    const rejectedLink = { success: false, error: new Error('Rejected by server') };
+    mocks.addLink.mockResolvedValueOnce(rejectedLink);
+    await expect(
       operation.result.current.handleAddLink({ label: 'Site', url: 'https://example.test' })
-    );
+    ).resolves.toEqual(rejectedLink);
     expect(mocks.addLink).toHaveBeenCalledWith('Site', 'https://example.test', 'user');
     mocks.user = undefined;
     mocks.group = undefined;
