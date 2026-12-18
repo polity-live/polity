@@ -218,7 +218,8 @@ export function StudioPanel({
           </Popover>
         ) : (
           <ToolbarButton
-            tooltip={label}
+            aria-label={label}
+            tooltip={mobile ? undefined : label}
             isDropdown
             pressed={pressed || open}
             onClick={() => change(true, 'toolbar')}

@@ -199,12 +199,15 @@ it('uses a wide sidebar for large panels without turning it into a modal dialog'
 it('opens a mobile toolbar sheet and switches back to a desktop popover on viewport changes', async () => {
   await page.viewport(414, 896);
   mount();
-  await userEvent.click(screen.getByRole('button', { name: 'Layers' }));
+  const trigger = screen.getByRole('button', { name: 'Layers' });
+  await userEvent.click(trigger);
   await opened();
   expect(screen.getByRole('dialog', { name: 'Layers' })).toHaveClass('bottom-0');
   await userEvent.click(screen.getByRole('button', { name: 'Panel action' }));
   await userEvent.keyboard('{Escape}');
   await closed();
+  expect(trigger).toHaveFocus();
+  expect(trigger).not.toHaveAttribute('data-slot', 'tooltip-trigger');
   await page.viewport(1280, 800);
   await userEvent.click(screen.getByRole('button', { name: 'Layers' }));
   await opened();
