@@ -180,6 +180,7 @@ export const plateJsTranslations = {
     exportAsMarkdown: 'Export as Markdown',
     exportAsWord: 'Export as Word',
     searchLanguage: 'Search language...',
+    codeLanguage: 'Code language',
     noLanguageFound: 'No language found.',
     pasteLink: 'Paste link',
     textToDisplay: 'Text to display',

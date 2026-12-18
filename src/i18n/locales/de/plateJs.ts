@@ -197,6 +197,7 @@ export const plateJsTranslations = {
     exportAsMarkdown: 'Als Markdown exportieren',
     exportAsWord: 'Als Word exportieren',
     searchLanguage: 'Sprache suchen...',
+    codeLanguage: 'Programmiersprache',
     noLanguageFound: 'Keine Sprache gefunden.',
     pasteLink: 'Link einfügen',
     textToDisplay: 'Anzuzeigender Text',
