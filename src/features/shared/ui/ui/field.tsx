@@ -3,7 +3,7 @@ import * as React from 'react';
 import { cn } from '@/features/shared/utils/utils.ts';
 
 function Field({ className, ...props }: React.ComponentProps<'div'>) {
-  return <div data-slot="field" className={cn('grid gap-2', className)} {...props} />;
+  return <div data-slot="field" className={cn('grid grid-cols-1 gap-2', className)} {...props} />;
 }
 
 function FieldSet({ className, ...props }: React.ComponentProps<'fieldset'>) {

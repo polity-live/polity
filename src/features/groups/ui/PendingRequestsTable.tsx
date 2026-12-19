@@ -5,7 +5,7 @@ import { TableText } from '@/features/shared/ui/data-table/TableText';
  * Displays pending membership requests for group admins to approve or reject.
  */
 
-import { useMemo } from 'react';
+import { createContext, useContext, useMemo } from 'react';
 import { Link } from '@tanstack/react-router';
 import { Avatar, AvatarFallback, AvatarImage } from '@/features/shared/ui/ui/avatar';
 import { type ColumnDef, type VirtualDataTableSource } from '@/features/shared/ui/data-table';
@@ -17,13 +17,21 @@ import { RoleTag } from './RoleTag';
 import type { GroupConflictMembershipPreflight } from '../logic/groupConflictPreflight';
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
 
-interface PendingRequestsTableProps<TParticipation extends ParticipationLike> {
-  requests: TParticipation[];
+interface PendingRequestActions {
   onApprove: (membershipId: string, userId: string) => void;
   onReject: (membershipId: string, userId: string) => void;
   getApprovePreflightInput?: (
-    membership: TParticipation
+    membership: ParticipationLike
   ) => GroupConflictMembershipPreflight | null | undefined;
+  primaryActionLabel: string;
+  secondaryActionLabel: string;
+}
+
+interface PendingRequestsTableProps<TParticipation extends ParticipationLike> extends Omit<
+  PendingRequestActions,
+  'primaryActionLabel' | 'secondaryActionLabel'
+> {
+  requests: TParticipation[];
   title?: string;
   description?: string;
   roleColumnLabel?: string;
@@ -37,6 +45,16 @@ interface PendingRequestsTableProps<TParticipation extends ParticipationLike> {
 
 import { PendingRequestActionCell } from './PendingRequestActionCell';
 import { PendingRequestsTableView } from './PendingRequestsTableView';
+
+// Updating callbacks must not remount the table cells and close an open conflict dialog.
+const PendingRequestActionsContext = createContext<PendingRequestActions | null>(null);
+
+function RequestActionsCell({ membership }: { membership: ParticipationLike }) {
+  const actions = useContext(PendingRequestActionsContext);
+  if (!actions) throw new Error('Pending request actions require a request table.');
+  return <PendingRequestActionCell membership={membership} {...actions} />;
+}
+
 export function PendingRequestsTable<TParticipation extends ParticipationLike>({
   requests,
   onApprove,
@@ -58,32 +76,34 @@ export function PendingRequestsTable<TParticipation extends ParticipationLike>({
     'features.groups.memberships.composition.directWithoutPath',
     'Direct / no path'
   );
-  const renderBaseGroupTag = (membership: TParticipation) => {
-    const label = getMembershipProvenanceDisplayLabel(membership, 'baseGroup', {
-      directWithoutPathLabel,
-    });
+  const baseGroupColumns = useMemo<ColumnDef<TParticipation>[]>(() => {
+    if (!showBaseGroupColumn) return [];
 
-    if (!membership.baseGroup?.id) {
-      return <span className="text-muted-foreground">{label}</span>;
-    }
+    return [
+      {
+        id: 'baseGroup',
+        header: () => translateText('components.tableColumns.baseGroup', 'Base group'),
+        cell: ({ row }) => {
+          const membership = row.original;
+          const label = getMembershipProvenanceDisplayLabel(membership, 'baseGroup', {
+            directWithoutPathLabel,
+          });
 
-    return (
-      <EntityBadge asChild tone="info" className="hover:opacity-90">
-        <Link to="/group/$id" params={{ id: membership.baseGroup.id }}>
-          <TableText>{label}</TableText>
-        </Link>
-      </EntityBadge>
-    );
-  };
-  const baseGroupColumns: ColumnDef<TParticipation>[] = showBaseGroupColumn
-    ? [
-        {
-          id: 'baseGroup',
-          header: () => translateText('components.tableColumns.baseGroup', 'Base group'),
-          cell: ({ row }) => renderBaseGroupTag(row.original),
+          if (!membership.baseGroup?.id) {
+            return <span className="text-muted-foreground">{label}</span>;
+          }
+
+          return (
+            <EntityBadge asChild tone="info" className="hover:opacity-90">
+              <Link to="/group/$id" params={{ id: membership.baseGroup.id }}>
+                <TableText>{label}</TableText>
+              </Link>
+            </EntityBadge>
+          );
         },
-      ]
-    : [];
+      },
+    ];
+  }, [directWithoutPathLabel, showBaseGroupColumn]);
   const columns = useMemo<ColumnDef<TParticipation>[]>(
     () => [
       {
@@ -174,45 +194,36 @@ export function PendingRequestsTable<TParticipation extends ParticipationLike>({
           </span>
         ),
         meta: { pinToEnd: true },
-        cell: ({ row }) => (
-          <PendingRequestActionCell
-            membership={row.original}
-            onApprove={onApprove}
-            onReject={onReject}
-            getApprovePreflightInput={getApprovePreflightInput}
-            primaryActionLabel={primaryActionLabel}
-            secondaryActionLabel={secondaryActionLabel}
-          />
-        ),
+        cell: ({ row }) => <RequestActionsCell membership={row.original} />,
       },
     ],
-    [
-      dateColumnLabel,
-      baseGroupColumns,
-      fallbackRoleLabel,
-      getApprovePreflightInput,
-      onApprove,
-      onReject,
-      primaryActionLabel,
-      roleColumnLabel,
-      secondaryActionLabel,
-    ]
+    [dateColumnLabel, baseGroupColumns, fallbackRoleLabel, roleColumnLabel]
   );
   return (
-    <PendingRequestsTableView
-      requests={requests}
-      onApprove={onApprove}
-      onReject={onReject}
-      getApprovePreflightInput={getApprovePreflightInput}
-      title={title}
-      description={description}
-      roleColumnLabel={roleColumnLabel}
-      dateColumnLabel={dateColumnLabel}
-      fallbackRoleLabel={fallbackRoleLabel}
-      primaryActionLabel={primaryActionLabel}
-      secondaryActionLabel={secondaryActionLabel}
-      columns={columns}
-      virtualSource={virtualSource}
-    />
+    <PendingRequestActionsContext.Provider
+      value={{
+        onApprove,
+        onReject,
+        getApprovePreflightInput,
+        primaryActionLabel,
+        secondaryActionLabel,
+      }}
+    >
+      <PendingRequestsTableView
+        requests={requests}
+        onApprove={onApprove}
+        onReject={onReject}
+        getApprovePreflightInput={getApprovePreflightInput}
+        title={title}
+        description={description}
+        roleColumnLabel={roleColumnLabel}
+        dateColumnLabel={dateColumnLabel}
+        fallbackRoleLabel={fallbackRoleLabel}
+        primaryActionLabel={primaryActionLabel}
+        secondaryActionLabel={secondaryActionLabel}
+        columns={columns}
+        virtualSource={virtualSource}
+      />
+    </PendingRequestActionsContext.Provider>
   );
 }

@@ -233,6 +233,11 @@ describe('ManageNetworkTab', () => {
         document.querySelector('[data-action-id="network.relationship.active.delete.open"]')
       )
     );
+
+    refresh({ groupName: 'Latest Current Group' });
+    expect(document.activeElement).toBe(
+      document.querySelector('[data-action-id="network.relationship.active.delete.open"]')
+    );
   });
 
   it('can close the confirmation if its target disappears during a live update', async () => {

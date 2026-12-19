@@ -154,7 +154,7 @@ export function CreateSubmissionOverlay({
           transition={{ duration: reducedMotion ? 0 : 0.18 }}
         >
           <motion.div
-            className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col items-center justify-center gap-4 px-4 py-6 sm:py-8"
+            className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col items-center justify-center gap-4 px-4 py-6 [overflow-wrap:anywhere] sm:py-8"
             initial={reducedMotion ? false : { opacity: 0, y: 12, scale: 0.985 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={reducedMotion ? undefined : { opacity: 0, y: 8, scale: 0.99 }}

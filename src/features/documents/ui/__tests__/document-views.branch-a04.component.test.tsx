@@ -4,7 +4,8 @@ import React from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@/features/shared/hooks/use-translation', () => ({
+vi.mock('@/features/shared/hooks/use-translation', async importOriginal => ({
+  ...(await importOriginal<typeof import('@/features/shared/hooks/use-translation')>()),
   translate: (key: string, values?: { groupName?: string }) => values?.groupName ?? key,
 }));
 vi.mock('@/features/shared/theme', async importOriginal => {
@@ -110,12 +111,12 @@ describe('document view remaining branches', () => {
       />
     );
     expect(screen.getByRole('link').getAttribute('href')).toBe('/doc');
-    expect(document.body.textContent).not.toContain('collaborators');
+    expect(screen.getByText('1 collaborator')).toBeTruthy();
 
     rerender(
       <GroupDocumentCard document={{ ...base, collaborators: [{ id: 'one' }, { id: 'two' }] }} />
     );
-    expect(document.body.textContent).toContain('s');
+    expect(screen.getByText('2 collaborators')).toBeTruthy();
   });
 
   it('renders empty, singular, plural, image, and unnamed presence states', () => {

@@ -1,7 +1,7 @@
 import { richTextDescriptionSchema } from '../shared/richTextDescription';
 import { z } from 'zod';
 import type { StandardSchemaV1 } from '@standard-schema/spec';
-import { timestampSchema, nullableTimestampSchema } from '../shared/helpers';
+import { timestampSchema } from '../shared/helpers';
 import { createElectionSchema } from '../elections/schema';
 import { roleCreateSchema } from '../groups/schema';
 import { createVoteChoiceSchema, createVoteSchema } from '../votes/schema';
@@ -23,10 +23,10 @@ const baseAgendaItemSchema = z.object({
   order_index: z.number().nullable(),
   duration: z.number().nullable(),
   scheduled_time: z.string().nullable(),
-  start_time: nullableTimestampSchema,
-  end_time: nullableTimestampSchema,
-  activated_at: nullableTimestampSchema,
-  completed_at: nullableTimestampSchema,
+  start_time: timestampSchema.nullable(),
+  end_time: timestampSchema.nullable(),
+  activated_at: timestampSchema.nullable(),
+  completed_at: timestampSchema.nullable(),
   majority_type: z.string().nullable(),
   time_limit: z.number().nullable(),
   voting_phase: z.enum(['internal', 'indicative', 'final', 'closed']).nullable(),
@@ -97,8 +97,8 @@ const baseSpeakerListSchema = z.object({
   order_index: z.number().nullable(),
   time: z.number().nullable(),
   completed: z.boolean(),
-  start_time: nullableTimestampSchema,
-  end_time: nullableTimestampSchema,
+  start_time: z.number().nullable(),
+  end_time: z.number().nullable(),
   created_at: timestampSchema,
 });
 
@@ -107,6 +107,15 @@ export const createSpeakerListSchema = baseSpeakerListSchema
   .omit({ id: true, created_at: true })
   .extend({ id: z.string() });
 export const deleteSpeakerListSchema = z.object({ id: z.string() });
+
+export const saveOfflineTallySchema = z.object({
+  kind: z.enum(['vote', 'election']),
+  ballot_id: z.string(),
+  phase: z.enum(['indicative', 'final']),
+  counts: z
+    .record(z.string(), z.number().int().nonnegative())
+    .refine(counts => Object.keys(counts).length > 0),
+});
 
 // ============================================
 // Agenda Item Change Request (junction)

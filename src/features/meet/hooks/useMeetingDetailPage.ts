@@ -79,6 +79,6 @@ export function useMeetingDetailPage(meetingId: string) {
     onBook: () => bookMeeting(event.id),
     onCancelBooking: () => cancelMeetingBooking(event.id),
     onNavigateCalendar: () => navigate({ to: '/calendar' }),
-    onNavigateEdit: () => navigate({ to: `/event/${event.id}` }),
+    onNavigateEdit: () => navigate({ to: '/event/$id/settings', params: { id: event.id } }),
   };
 }

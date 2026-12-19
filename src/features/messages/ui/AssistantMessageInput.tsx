@@ -73,6 +73,7 @@ export function AssistantMessageInput({
   const [skillSlug, setSkillSlug] = useState('');
   const [skillAliases, setSkillAliases] = useState('');
   const [skillPrompt, setSkillPrompt] = useState('');
+  const [isCreatingSkill, setIsCreatingSkill] = useState(false);
 
   const selectedSkillKeySet = useMemo(
     () => new Set(assistantChat.selectedSkillSlugs),
@@ -433,7 +434,8 @@ export function AssistantMessageInput({
     setSkillPrompt('');
   };
 
-  const handleCreateSkill = () => {
+  const handleCreateSkill = async () => {
+    if (isCreatingSkill) return;
     const trimmedName = skillName.trim();
     const trimmedPrompt = skillPrompt.trim();
     const normalizedSlug = (skillSlug.trim() || slugifySkillName(trimmedName)).trim();
@@ -449,16 +451,23 @@ export function AssistantMessageInput({
       return;
     }
 
-    const createdSlug = assistantChat.createSkill({
-      name: trimmedName,
-      slug: normalizedSlug,
-      aliases: skillAliases,
-      systemPrompt: trimmedPrompt,
-    });
+    setIsCreatingSkill(true);
+    try {
+      const createdSlug = await assistantChat.createSkill({
+        name: trimmedName,
+        slug: normalizedSlug,
+        aliases: skillAliases,
+        systemPrompt: trimmedPrompt,
+      });
 
-    assistantChat.setSkillSelection(createdSlug, true);
-    setCreateSkillOpen(false);
-    resetSkillForm();
+      assistantChat.setSkillSelection(createdSlug, true);
+      setCreateSkillOpen(false);
+      resetSkillForm();
+    } catch {
+      // The mutation's finalization toast reports the failure. Keep the draft available.
+    } finally {
+      setIsCreatingSkill(false);
+    }
   };
 
   const handleSubmit = async () => {
@@ -516,6 +525,7 @@ export function AssistantMessageInput({
       setSkillAliases={setSkillAliases}
       skillPrompt={skillPrompt}
       setSkillPrompt={setSkillPrompt}
+      isCreatingSkill={isCreatingSkill}
       selectedSkillKeySet={selectedSkillKeySet}
       selectedToolKeySet={selectedToolKeySet}
       searchTools={searchTools}

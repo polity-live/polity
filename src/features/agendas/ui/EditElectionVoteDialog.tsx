@@ -42,7 +42,7 @@ interface EditElectionVoteDialogProps {
   /** Set for vote agenda items */
   vote?: VoteSettings | null;
   /** Current choices (for votes only) */
-  choices?: VoteChoice[];
+  choices?: readonly VoteChoice[];
 }
 import { useEditElectionVoteDialogController } from './useEditElectionVoteDialogController';
 import { EditElectionVoteDialogView } from './EditElectionVoteDialogView';

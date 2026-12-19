@@ -64,6 +64,26 @@ describe('VisibilitySelector', () => {
     ]);
   });
 
+  it('opens and closes visibility help on touch without changing the selected value', () => {
+    const onChange = vi.fn();
+    render(<VisibilitySelector value="public" onChange={onChange} />);
+
+    const description = 'Only collaborators or members can see this content';
+    const help = screen.getByRole('button', { name: description });
+    const touch = () => {
+      const event = new MouseEvent('pointerup', { bubbles: true });
+      Object.defineProperty(event, 'pointerType', { value: 'touch' });
+      fireEvent(help, event);
+    };
+
+    touch();
+    expect(screen.getByText(description)).toBeTruthy();
+    expect(help.getAttribute('aria-expanded')).toBe('true');
+    expect(onChange).not.toHaveBeenCalled();
+    touch();
+    expect(screen.queryByText(description)).toBeNull();
+  });
+
   it('renders the longer German labels', () => {
     useLanguageStore.setState({ language: 'de' });
 

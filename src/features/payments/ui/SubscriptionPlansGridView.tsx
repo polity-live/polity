@@ -276,13 +276,7 @@ export function SubscriptionPlansGridView({
                       inputMode="numeric"
                       maxLength={3}
                       value={customAmount}
-                      onChange={e => onAmountChange(e.target.value.slice(-1))}
-                      onKeyDown={e => {
-                        if (e.key === 'Backspace') {
-                          e.preventDefault();
-                          onAmountChange('');
-                        }
-                      }}
+                      onChange={e => onAmountChange(e.currentTarget.value)}
                       placeholder="0"
                       className="h-10 w-20"
                     />
@@ -306,7 +300,7 @@ export function SubscriptionPlansGridView({
               size="sm"
               className="w-full"
               onClick={onCustomSubmit}
-              disabled={isLoading || customAmountValue === '0' || hasCustomPlan}
+              disabled={isLoading || Number(customAmountValue) <= 0 || hasCustomPlan}
             >
               {isLoading ? (
                 <>

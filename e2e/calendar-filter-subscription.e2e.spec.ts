@@ -1,6 +1,7 @@
 import { expect, test } from './fixtures/test';
 import { db } from './fixtures/db';
 import { gotoReady } from './fixtures/domains/groups';
+import { waitForAppReady } from './fixtures/readiness';
 
 test('filters calendars and preserves the event subscription across reload @nightly @mobile', async ({
   page,
@@ -35,5 +36,6 @@ test('filters calendars and preserves the event subscription across reload @nigh
     })
     .toBe(1);
   await page.reload({ waitUntil: 'domcontentloaded' });
+  await waitForAppReady(page);
   await expect(page.getByRole('button', { name: 'Unsubscribe', exact: true })).toBeVisible();
 });

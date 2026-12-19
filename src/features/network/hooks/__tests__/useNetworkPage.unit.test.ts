@@ -60,7 +60,6 @@ vi.mock('@/features/shared/ui/ui/sonner', () => ({
 }));
 
 import { useNetworkPage } from '../useNetworkPage';
-import type { NetworkTab } from '../../types/network.types';
 
 function createRelationship(overrides: Record<string, unknown> = {}) {
   return {
@@ -180,20 +179,20 @@ beforeEach(() => {
 });
 
 describe('useNetworkPage request actions', () => {
-  it('uses and updates a requested network tab from route state', () => {
-    const initialProps: { tab?: NetworkTab } = { tab: 'manage-network' };
-    const { result, rerender } = renderHook(
-      ({ tab }: { tab?: NetworkTab }) => useNetworkPage('group-1', tab),
-      { initialProps }
-    );
+  it('loads connections between other groups while editing a workflow path', () => {
+    const editor = useWorkflowEditorMock();
+    useWorkflowEditorMock.mockReturnValue({ ...editor, isEditorOpen: true });
+    const { rerender } = renderHook(() => useNetworkPage('group-1'));
 
-    expect(result.current.activeTab).toBe('manage-network');
-
-    act(() => {
-      rerender({ tab: 'manage-workflows' });
+    expect(useGroupNetworkMock).toHaveBeenLastCalledWith('group-1', {
+      includeAllConnections: true,
     });
+    useWorkflowEditorMock.mockReturnValue(editor);
+    rerender();
 
-    expect(result.current.activeTab).toBe('manage-workflows');
+    expect(useGroupNetworkMock).toHaveBeenLastCalledWith('group-1', {
+      includeAllConnections: false,
+    });
   });
 
   it('includes the current page group in availableGroups when the global group list omits it', () => {

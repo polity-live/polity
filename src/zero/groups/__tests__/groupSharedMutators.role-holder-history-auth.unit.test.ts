@@ -51,6 +51,28 @@ describe('groupSharedMutators role holder history authorization', () => {
     canMock.mockReset();
   });
 
+  it('rejects incumbent assignment without role management rights before touching the existing holder', async () => {
+    const tx = createTx('server');
+    const error = new PermissionError('manage', 'groupAccessRoles', 'group:group-1');
+    tx.run.mockResolvedValueOnce({
+      id: 'role-1',
+      scope: 'group',
+      group_id: 'group-1',
+      assignment_mode: 'assigned',
+    });
+    canMock.mockRejectedValue(error);
+
+    await expect(
+      groupSharedMutators.assignRoleHolder.fn({
+        tx: tx as never,
+        ctx: createCtx(),
+        args: { id: 'history-2', role_id: 'role-1', user_id: 'user-2', reason: 'appointed' },
+      })
+    ).rejects.toBe(error);
+    expect(tx.mutate.role_holder_history.update).not.toHaveBeenCalled();
+    expect(tx.mutate.role_holder_history.insert).not.toHaveBeenCalled();
+  });
+
   it('rejects role holder history creation without role management rights', async () => {
     const tx = createTx('server');
     const error = new PermissionError('manage', 'groupAccessRoles', 'group:group-1');

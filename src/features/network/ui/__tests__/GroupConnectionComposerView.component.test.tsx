@@ -210,13 +210,12 @@ describe('GroupConnectionComposerView', () => {
       document.querySelector('[data-action-id="network.connection-composer.mode.advanced"]')!,
       { button: 0, ctrlKey: false }
     );
-    fireEvent.mouseDown(
-      document.querySelector('[data-action-id="network.connection-composer.mode.preset"]')!,
-      { button: 0, ctrlKey: false }
-    );
+    expect(onActiveTabChange).toHaveBeenCalledWith('advanced');
+
     fireEvent.click(document.querySelector('#preset-child')!);
-    expect(onActiveTabChange.mock.calls).toEqual([['advanced']]);
-    expect(onValueChange).toHaveBeenCalled();
+    expect(onValueChange).toHaveBeenCalledWith(
+      expect.objectContaining({ preset: 'child', relationshipType: 'parent' })
+    );
 
     cleanup();
     const setActiveMembershipDirection = vi.fn();
@@ -240,6 +239,19 @@ describe('GroupConnectionComposerView', () => {
     const selector = container.querySelector('[data-tutorial-anchor="network-group-search"]');
     expect(selector).toBeTruthy();
     expect(selector?.querySelector('[data-testid="typeahead"]')).toBeTruthy();
+  });
+
+  it('lets the user reapply a preset after changing the relationship type in advanced mode', () => {
+    const onValueChange = vi.fn();
+    const value = { ...createValue(), relationshipType: 'sibling' };
+    const { container } = renderComposerView({ value, onValueChange });
+    const preset = container.querySelector('#preset-parent')!;
+
+    expect(preset.getAttribute('aria-checked')).toBe('false');
+    fireEvent.click(preset);
+    expect(onValueChange).toHaveBeenCalledWith(
+      expect.objectContaining({ preset: 'parent', relationshipType: 'child' })
+    );
   });
 
   it('exposes selected rights and their direction using stable tutorial values', () => {
@@ -432,6 +444,7 @@ describe('GroupConnectionComposerView', () => {
   it('uses the current-group role label as the preset role placeholder when this group sends members', () => {
     const value = {
       ...createValue(),
+      relationshipType: 'sibling',
       membershipDirection: 'current_members_to_partner',
       membershipRule: { membershipMode: 'role_members', roleId: '', sourceGroupIds: [] },
       preset: 'role_members_to_partner',
@@ -456,6 +469,7 @@ describe('GroupConnectionComposerView', () => {
   it('uses the selected-group role label as the preset role placeholder when this group receives members', () => {
     const value = {
       ...createValue(),
+      relationshipType: 'sibling',
       membershipRule: { membershipMode: 'role_members', roleId: '', sourceGroupIds: [] },
       preset: 'elected',
     } as const;

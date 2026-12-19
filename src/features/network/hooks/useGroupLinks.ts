@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { useGroupLinks as useFacadeGroupLinks } from '@/zero/groups/useGroupState';
 import { toast } from '@/features/shared/ui/ui/sonner';
 import { useCommonActions } from '@/zero/common/useCommonActions';
-import { waitForClientApply } from '@/zero/mutate-with-server-check';
+import { serverConfirmed, waitForClientApply } from '@/zero/mutate-with-server-check';
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
 
 export function useGroupLinks(groupId: string) {
@@ -18,16 +18,18 @@ export function useGroupLinks(groupId: string) {
     setIsLoading(true);
     try {
       const linkId = crypto.randomUUID();
-      await waitForClientApply(
-        createLinkAction({
+      const mutation = createLinkAction(
+        {
           id: linkId,
           label,
           url,
           group_id: groupId,
           user_id: senderId || null,
           event_id: null,
-        })
+        },
+        { notificationMode: 'silent' }
       );
+      await Promise.all([waitForClientApply(mutation), serverConfirmed(mutation)]);
 
       toast.success(translateText('generated.inline.0757_link_added_successfully_d2837d5b'));
       return { success: true, linkId };

@@ -98,6 +98,7 @@ export function PqlFilterBuilderDialogView<TItem, TFieldKey extends string>({
               {translateText('generated.inline.1090_query_a618b4be')}
             </FormControlLabel>
             <PqlQueryEditor
+              id="pql-filter-query"
               fields={fields}
               value={query}
               onChange={onQueryChange}

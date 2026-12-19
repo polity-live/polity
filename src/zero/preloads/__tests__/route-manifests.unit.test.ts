@@ -188,7 +188,7 @@ describe('prioritized preload route manifests', () => {
     expect(keys(user.entries)).toContain('queries.common.userHashtags');
     expect(keys(user.entries)).not.toContain('queries.users.wikiProfile');
     expect(keys(user.entries)).toContain('queries.payments.subscriptionStatusByUser');
-    expect(keys(user.entries)).toContain('queries.common.userSubscribers');
+    expect(keys(user.entries)).toContain('queries.common.viewerSubscriptions');
     expect(keys(blog.entries)).toContain('queries.blogs.byId');
     expect(keys(blog.entries)).toContain('queries.rbac.viewerBloggerRelations');
     expect(keys(blog.entries)).toContain('queries.blogs.byIdWithBloggers');

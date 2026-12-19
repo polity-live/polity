@@ -5,7 +5,7 @@
       {
         "file": "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
         "project": "component",
-        "caseId": "keeps the selection for retry and only closes after a successful response"
+        "caseId": "sends multiple groups together and keeps the selection for retry"
       },
       {
         "file": "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
@@ -40,7 +40,7 @@
       {
         "file": "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
         "project": "component",
-        "caseId": "keeps the selection for retry and only closes after a successful response",
+        "caseId": "sends multiple groups together and keeps the selection for retry",
         "scenarios": ["disabled"]
       }
     ],
@@ -54,7 +54,7 @@
       {
         "file": "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
         "project": "component",
-        "caseId": "keeps the selection for retry and only closes after a successful response",
+        "caseId": "sends multiple groups together and keeps the selection for retry",
         "scenarios": ["disabled"]
       }
     ],
@@ -62,7 +62,7 @@
       {
         "file": "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
         "project": "component",
-        "caseId": "keeps the selection for retry and only closes after a successful response",
+        "caseId": "sends multiple groups together and keeps the selection for retry",
         "scenarios": ["idle", "loading", "success", "error", "disabled"]
       },
       {

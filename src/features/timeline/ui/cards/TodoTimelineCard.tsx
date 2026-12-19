@@ -31,13 +31,17 @@ export function TodoTimelineCard({
 
   return (
     <TodoTimelineCardView
-      todo={todo}
+      todo={{
+        ...todo,
+        archived: controller.isArchived,
+        isCompleted: controller.currentStatus === 'completed',
+      }}
       className={className}
       canManageTodos={canManageTodos}
       showStatusAction={showStatusAction}
       detailHref={href ?? controller.detailHref}
       onCardClick={onCardClick}
-      onToggle={onToggle}
+      onToggle={onToggle ?? controller.handleToggleComplete}
       urgency={controller.urgency}
       progress={controller.progress}
       assignmentsCount={controller.assignmentsCount}

@@ -199,12 +199,15 @@ it('uses a wide sidebar for large panels without turning it into a modal dialog'
 it('opens a mobile toolbar sheet and switches back to a desktop popover on viewport changes', async () => {
   await page.viewport(414, 896);
   mount();
-  await userEvent.click(screen.getByRole('button', { name: 'Layers' }));
+  const trigger = screen.getByRole('button', { name: 'Layers' });
+  await userEvent.click(trigger);
   await opened();
   expect(screen.getByRole('dialog', { name: 'Layers' })).toHaveClass('bottom-0');
   await userEvent.click(screen.getByRole('button', { name: 'Panel action' }));
   await userEvent.keyboard('{Escape}');
   await closed();
+  expect(trigger).toHaveFocus();
+  expect(trigger).not.toHaveAttribute('data-slot', 'tooltip-trigger');
   await page.viewport(1280, 800);
   await userEvent.click(screen.getByRole('button', { name: 'Layers' }));
   await opened();
@@ -252,4 +255,39 @@ it('keeps keyboard focus on an incoming toolbar action when its popover closes',
   await waitFor(() => expect(screen.queryByRole('button', { name: 'Panel action' })).toBeNull());
   expect(incoming).toHaveFocus();
   view.unmount();
+});
+
+it('keeps focus in the next toolbar panel after switching from a focused panel', async () => {
+  render(
+    <Toolbar>
+      <style>{`
+        [data-slot="popover-content"][aria-label="Layers"][data-state="closed"] {
+          animation: studio-test-panel-exit 750ms;
+        }
+        @keyframes studio-test-panel-exit { from { opacity: 1; } to { opacity: 0; } }
+      `}</style>
+      <StudioPanel label="Layers" panelKey="layers">
+        <button>Choose layer</button>
+      </StudioPanel>
+      <StudioPanel label="Downloads" panelKey="exports">
+        <input aria-label="Search export frames" />
+      </StudioPanel>
+    </Toolbar>
+  );
+
+  screen.getByRole('button', { name: 'Layers' }).focus();
+  await userEvent.keyboard('{Enter}');
+  await userEvent.click(await screen.findByRole('button', { name: 'Choose layer' }));
+
+  screen.getByRole('button', { name: 'Downloads' }).focus();
+  await userEvent.keyboard('{Enter}');
+  const search = await screen.findByRole('textbox', { name: 'Search export frames' });
+  await userEvent.fill(search, 'Selected frame');
+
+  await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Layers' })).toBeNull(), {
+    timeout: 2000,
+  });
+  expect(search).toHaveFocus();
+  expect(search).toHaveValue('Selected frame');
+  expect(search).toBeVisible();
 });

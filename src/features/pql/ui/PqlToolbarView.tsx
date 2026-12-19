@@ -409,6 +409,7 @@ export function PqlToolbarView<TItem, TFieldKey extends string>({
                           <Button
                             type="button"
                             data-action-id="pql.toolbar.custom-filter.edit"
+                            aria-label={t('common.actions.edit')}
                             variant="outline"
                             size="icon"
                             onClick={() => {
@@ -421,6 +422,7 @@ export function PqlToolbarView<TItem, TFieldKey extends string>({
                           <Button
                             type="button"
                             data-action-id="pql.toolbar.custom-filter.delete"
+                            aria-label={t('common.actions.delete')}
                             variant="ghost"
                             size="icon"
                             onClick={() => onCustomFilterDelete(filter.id)}

@@ -89,6 +89,7 @@ export interface GroupMembershipsContentViewProps {
   memberRightsOpen: any;
   memberRoles: any;
   memberSearchQuery: any;
+  membershipsAreLoading?: boolean;
   membershipsByRoleMembers: any;
   membershipSort: any;
   navigate: any;
@@ -201,6 +202,7 @@ export function GroupMembershipsContentView({
   memberRightsOpen,
   memberRoles,
   memberSearchQuery,
+  membershipsAreLoading,
   membershipsByRoleMembers,
   membershipSort,
   navigate,
@@ -340,7 +342,6 @@ export function GroupMembershipsContentView({
     return {
       requested: makeSource(['requested'], 'requested'),
       invited: makeSource(['invited'], 'invited'),
-      active: makeSource(['active', 'member', 'admin', 'confirmed', 'owner'], 'active'),
       byRole: (roleId: string) =>
         makeSource(['active', 'member', 'admin', 'confirmed', 'owner'], `role-${roleId}`, [roleId]),
     };
@@ -562,7 +563,8 @@ export function GroupMembershipsContentView({
             />
             <ActiveMembersTable
               members={filteredActiveMembers}
-              virtualSource={membershipVirtualSources.active}
+              scrollRestorationId={`group-${groupId}-active-members`}
+              isLoading={membershipsAreLoading}
               sort={membershipSort}
               onSortChange={handleMembershipSortChange}
               onOpenRightsDialog={handleOpenMemberRights}
@@ -917,10 +919,15 @@ export function GroupMembershipsContentView({
           onOpenChange={groupRoleHook.dialogs.assignHolder.setOpen}
           role={groupRoleHook.selectedRole}
           groupId={groupId}
-          onAssign={(userId, reason) => {
+          onAssign={async (userId, reason) => {
             const selectedRole = groupRoleHook.selectedRole;
-            if (!selectedRole) return Promise.resolve();
-            return groupRoleHook.actions.assignHolder(selectedRole.id, userId, reason);
+            if (!selectedRole) return false;
+            const result = await groupRoleHook.actions.assignHolder(
+              selectedRole.id,
+              userId,
+              reason
+            );
+            return result.success;
           }}
         />
       ) : null}

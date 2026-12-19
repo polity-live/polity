@@ -39,6 +39,7 @@ interface SignInFormViewProps {
   displayError: string | null;
   isLoading: boolean;
   isSigningIn: boolean;
+  isSendingMagicLink: boolean;
   isRedirecting: boolean;
   trimmedEmail: string;
   emailIsValid: boolean;
@@ -62,6 +63,7 @@ export function SignInFormView({
   displayError,
   isLoading,
   isSigningIn,
+  isSendingMagicLink,
   isRedirecting,
   trimmedEmail,
   emailIsValid,
@@ -179,7 +181,7 @@ export function SignInFormView({
         disabled={isLoading || !trimmedEmail || !emailIsValid}
       >
         <Mail className="mr-2 h-4 w-4" />
-        {isSigningIn ? copy.magicLinkSending : copy.sendCode}
+        {isSendingMagicLink ? copy.magicLinkSending : copy.sendCode}
       </FormButton>
 
       <div className="text-muted-foreground mt-6 text-center text-sm">

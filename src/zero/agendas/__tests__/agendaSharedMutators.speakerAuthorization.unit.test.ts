@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PermissionError } from '../../rbac/errors';
 import { encodeAppError } from '@/features/shared/errors/app-error';
+import { createSpeakerListSchema } from '../schema';
 
 const canMock = vi.fn();
 
@@ -60,6 +61,21 @@ beforeEach(() => {
 });
 
 describe('agendaSharedMutators.addSpeaker authorization', () => {
+  it('preserves an unstarted speaker turn in the mutation payload', async () => {
+    const tx = createTx('client');
+    const args = createSpeakerListSchema.parse({
+      ...createSpeakerArgs(),
+      start_time: null,
+      end_time: null,
+    });
+
+    await agendaSharedMutators.addSpeaker.fn({ tx: tx as never, ctx: createCtx(), args });
+
+    expect(tx.mutate.speaker_list.insert).toHaveBeenCalledWith(
+      expect.objectContaining({ completed: false, start_time: null, end_time: null })
+    );
+  });
+
   it('allows users with speak rights to add themselves', async () => {
     const tx = createTx('server');
     const ctx = createCtx();

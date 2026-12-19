@@ -112,7 +112,8 @@ export const statementsTranslations = {
     mostCommented: 'Meiste Kommentare',
   },
   survey: {
-    votes: 'Stimmen',
+    votes: '{{count}} Stimmen',
+    votes_one: '{{count}} Stimme',
     expired: 'Abgelaufen',
     endsIn: 'Endet in',
     retract: 'Stimme zurückziehen',

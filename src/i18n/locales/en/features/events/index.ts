@@ -226,6 +226,11 @@ export const eventsTranslations = {
     eventEnd: 'Event end',
   },
   agenda: {
+    accreditation: {
+      approveRequest: 'Approve accreditation',
+      rejectRequest: 'Reject accreditation',
+      revokeApproval: 'Revoke accreditation',
+    },
     title: 'Agenda',
     backToAgenda: 'Back to agenda',
     speakerList: 'Speaker list',
@@ -243,6 +248,9 @@ export const eventsTranslations = {
     noItemsDescription: 'No agenda items have been created for this event yet.',
     createFirstItem: 'Create first agenda item',
     addItem: 'Add Agenda Item',
+    reorderItem: 'Reorder agenda item',
+    moveItemUp: 'Move up',
+    moveItemDown: 'Move down',
     statistics: 'Agenda Statistics',
     elections: 'Elections',
     election: 'Election',
@@ -300,6 +308,8 @@ export const eventsTranslations = {
     editAgendaItemTitle: 'Edit agenda item',
     editAgendaItemDescription: 'Update the title, description, and duration.',
     editItemDescriptionPlaceholder: 'Add context for this agenda item...',
+    addChoice: 'Add choice',
+    removeChoice: 'Remove choice {{label}}',
     // Speaker section
     currentSpeaker: 'Current Speaker',
     waitingQueue: 'Waiting Queue',

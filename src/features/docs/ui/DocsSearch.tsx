@@ -6,6 +6,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 import { BookOpen, CornerDownLeft, Search, X } from 'lucide-react';
@@ -27,7 +28,7 @@ import { searchDocs } from '../logic/docsSearch';
 import type { DocsSearchMatch } from '../types/docs.types';
 
 interface DocsSearchContextValue {
-  openSearch: (query?: string) => void;
+  openSearch: (query?: string, source?: Element | null) => void;
 }
 
 const DocsSearchContext = createContext<DocsSearchContextValue | null>(null);
@@ -40,6 +41,7 @@ function routeParts(route: string): { hash?: string; path: string } {
 export function DocsSearchProvider({ children }: { children: ReactNode }) {
   const { t, language } = useTranslation();
   const navigate = useNavigate();
+  const opener = useRef<HTMLElement | null>(null);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const matches = useMemo(
@@ -47,7 +49,8 @@ export function DocsSearchProvider({ children }: { children: ReactNode }) {
     [language, query]
   );
 
-  const openSearch = useCallback((initialQuery = '') => {
+  const openSearch = useCallback((initialQuery = '', source = document.activeElement) => {
+    opener.current = source instanceof HTMLElement && source !== document.body ? source : null;
     setQuery(initialQuery);
     setOpen(true);
   }, []);
@@ -70,11 +73,13 @@ export function DocsSearchProvider({ children }: { children: ReactNode }) {
 
   const selectMatch = (match: DocsSearchMatch) => {
     const { path, hash } = routeParts(match.route);
+    opener.current = null;
     setOpen(false);
     void navigate({ to: path as never, ...(hash ? { hash } : {}) } as never);
   };
 
   const openAllResults = () => {
+    opener.current = null;
     setOpen(false);
     void navigate({ to: '/docs/search', search: { q: query.trim() } } as never);
   };
@@ -85,6 +90,13 @@ export function DocsSearchProvider({ children }: { children: ReactNode }) {
       <CommandDialog
         open={open}
         onOpenChange={setOpen}
+        onCloseAutoFocus={event => {
+          const target = opener.current;
+          opener.current = null;
+          if (!target?.isConnected) return;
+          event.preventDefault();
+          target.focus();
+        }}
         title={t('pages.docs.hub.searchTitle')}
         description={t('pages.docs.hub.searchDescription')}
         className="max-w-2xl"
@@ -174,7 +186,7 @@ export function DocsSearchTrigger({
     <button
       type="button"
       data-action-id={actionId}
-      onClick={() => openSearch()}
+      onClick={event => openSearch('', event.currentTarget)}
       className={cn(
         'bg-card text-muted-foreground hover:border-ring hover:text-foreground focus-visible:ring-ring flex w-full items-center gap-3 rounded-lg border text-left shadow-sm transition focus-visible:ring-2 focus-visible:outline-none',
         prominent ? 'min-h-16 px-5 text-base shadow-md' : 'h-10 px-3 text-sm',

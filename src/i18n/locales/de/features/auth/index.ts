@@ -15,13 +15,13 @@ export const authTranslations = {
     title: 'Bestätigungscode eingeben',
     description: 'Wir haben einen 6-stelligen Code gesendet an',
     codeLabel: 'Bestätigungscode',
+    digitLabel: 'Ziffer {{position}}',
     submit: 'Verifizieren und anmelden',
     verifying: 'Verifiziere...',
     back: 'Zurück',
     resend: 'Erneut senden',
     footer: {
       checkSpam: 'Keine E-Mail erhalten? Überprüfen Sie Ihren Spam-Ordner.',
-      devNote: 'Entwicklungsmodus: Code verwenden',
     },
   },
   codeSent: {
@@ -44,10 +44,10 @@ export const authTranslations = {
     submitting: 'Wird angemeldet...',
     googleButton: 'Mit Google fortfahren',
     googleLoading: 'Weiterleitung zu Google...',
-    magicLinkAlt: 'Oder mit Magic Link anmelden',
+    magicLinkAlt: 'Oder mit Magic Code anmelden',
     sendCode: 'Magic Code senden',
-    magicLinkSending: 'Magic Link wird gesendet...',
-    magicLinkSent: 'Magic Link gesendet! Prüfe deine E-Mails.',
+    magicLinkSending: 'Magic Code wird gesendet...',
+    magicLinkSent: 'Magic Code gesendet! Prüfe deine E-Mails.',
     noAccount: 'Noch kein Konto?',
     signUpLink: 'Registrieren',
     invalidCredentials: 'Ungültige E-Mail oder Passwort',
@@ -112,6 +112,7 @@ export const authTranslations = {
   callback: {
     loading: 'Anmeldung wird abgeschlossen...',
     failed: 'Der E-Mail-Link konnte nicht bestätigt werden',
+    externalFailed: 'Die externe Anmeldung oder Kontoverknüpfung konnte nicht abgeschlossen werden',
   },
   logout: {
     button: 'Abmelden',

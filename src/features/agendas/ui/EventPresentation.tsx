@@ -264,6 +264,7 @@ export function EventPresentation({
   const [volumeDraft, setVolumeDraft] = useState<number | null>(null);
   const [selectingOutput, setSelectingOutput] = useState(false);
   const show = useEventPresentation(eventId, portrait);
+  const project = show.project;
   const selectedOutput = show.devices.find(d => d.id === show.state?.audio_device_id);
   const outputConnected = Boolean(selectedOutput && selectedOutput.last_seen > show.now - 15000);
   const buttons = usePresentationButtons(root, controls && show.canManage);
@@ -701,11 +702,11 @@ export function EventPresentation({
                 {translateText('features.studio.eventLive.viewer')}
               </a>
             </Button>
-            {show.project && (
+            {project && (
               <Button asChild variant="outline" data-action-scope="presentation">
                 <a
                   data-action-id="event.show.editor.open"
-                  href={eventStudioProjectHref(eventId, show.project.id)}
+                  href={eventStudioProjectHref(eventId, project.id)}
                 >
                   {translateText('features.studio.eventLive.editor')}
                 </a>

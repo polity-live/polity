@@ -1,7 +1,7 @@
 import type { AiChatAttachment } from '@/lib/ai/schemas';
 
 export const MESSAGE_ATTACHMENT_ACCEPT =
-  'image/*,.pdf,.doc,.docx,.txt,.rtf,.odt,.md,.csv,.xls,.xlsx,.ppt,.pptx';
+  'image/png,image/jpeg,image/gif,image/webp,image/svg+xml,.pdf,.doc,.docx,.txt,.rtf,.odt,.md,.csv,.xls,.xlsx,.ppt,.pptx';
 
 export interface UploadAttachmentDescriptor {
   key: string;

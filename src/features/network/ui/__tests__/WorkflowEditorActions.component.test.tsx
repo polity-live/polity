@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -59,7 +59,7 @@ vi.mock('@/features/shared/ui/form', async () => {
   const SelectContext = React.createContext<(value: string) => void>(() => undefined);
   return {
     FormControlInput: (props: React.ComponentProps<'input'>) => <input {...props} />,
-    FormControlLabel: ({ children }: { children: ReactNode }) => <label>{children}</label>,
+    FormControlLabel: (props: React.ComponentProps<'label'>) => <label {...props} />,
     FormControlTextarea: (props: React.ComponentProps<'textarea'>) => <textarea {...props} />,
     FormControlSelect: ({
       children,
@@ -243,6 +243,12 @@ function workflowProps(overrides: Record<string, unknown> = {}) {
 }
 
 describe('workflow editor stable actions', () => {
+  it('associates the name and description with their visible labels', () => {
+    render(<WorkflowEditorContentView {...workflowProps()} />);
+    expect(screen.getByRole('textbox', { name: 'common.name' })).toBeTruthy();
+    expect(screen.getByRole('textbox', { name: 'common.description' })).toBeTruthy();
+  });
+
   it('covers empty, nullable, drag, typeahead, dialog, validation, and submission states', async () => {
     const empty = workflowProps();
     const { rerender } = render(<WorkflowEditorContentView {...empty} />);
@@ -281,6 +287,7 @@ describe('workflow editor stable actions', () => {
     fireEvent.change(document.querySelector('textarea')!, { target: { value: 'Changed' } });
     expect(populated.setDraftName).toHaveBeenCalledWith('Renamed');
     expect(populated.setDraftDescription).toHaveBeenCalledWith('Changed');
+    expect(state.groupFlowProps.at(-1)).toMatchObject({ showMiniMap: false });
     state.groupFlowProps.at(-1).onGroupClick('group-2');
     expect(populated.handleGraphGroupClick).toHaveBeenCalledWith('group-2');
     for (const typeahead of state.typeaheadProps) {

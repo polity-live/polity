@@ -27,6 +27,7 @@ interface AddLinkDialogViewProps {
   onLabelChange: (label: string) => void;
   onUrlChange: (url: string) => void;
   onSubmit: FormEventHandler<HTMLFormElement>;
+  onFinish: () => void;
 }
 
 export function AddLinkDialogView({
@@ -38,6 +39,7 @@ export function AddLinkDialogView({
   onLabelChange,
   onUrlChange,
   onSubmit,
+  onFinish,
 }: AddLinkDialogViewProps) {
   const submissionActive = actionSubmission.isActive;
 
@@ -118,7 +120,7 @@ export function AddLinkDialogView({
           }}
           target={{
             label: translateText('common.done', 'Fertig'),
-            onClick: actionSubmission.reset,
+            onClick: onFinish,
           }}
           onBack={actionSubmission.reset}
           onRetry={() => void actionSubmission.retry()}

@@ -18,6 +18,7 @@ vi.mock('@/features/shared/hooks/use-translation', () => ({
         'common.actions.orClickToBrowse': 'or choose a file',
         'common.actions.uploading': 'Uploading',
         'common.actions.uploadImage': 'Upload image',
+        'common.actions.removeImage': 'Remove image',
         'common.labels.orProvideUrl': 'or provide a URL',
         'common.actions.edit': 'Edit',
         'common.actions.uploadImageTypesOnly': 'Images only',
@@ -65,9 +66,7 @@ describe('ImageUpload dropzone', () => {
     const edit = container.querySelector<HTMLElement>(
       '[data-action-id="file-upload.image.edit.open"]'
     )!;
-    const remove = container.querySelector<HTMLElement>(
-      '[data-action-id="file-upload.image.remove"]'
-    )!;
+    const remove = screen.getByRole('button', { name: 'Remove image' });
     edit.focus();
     fireEvent.keyDown(edit, { key: 'Enter' });
     fireEvent.click(edit);

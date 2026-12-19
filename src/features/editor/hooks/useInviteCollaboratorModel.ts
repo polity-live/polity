@@ -5,6 +5,7 @@ import { toast } from '@/features/shared/ui/ui/sonner';
 
 import { useBlogActions } from '@/zero/blogs/useBlogActions';
 import { useDocumentActions } from '@/zero/documents/useDocumentActions';
+import { serverConfirmed, waitForClientApply } from '@/zero/mutate-with-server-check';
 import { useUserState } from '@/zero/users/useUserState';
 import { useTranslation } from '@/features/shared/hooks/use-translation';
 
@@ -54,39 +55,45 @@ export function useInviteCollaboratorModel({
   });
 
   const toggleUserSelection = (userId: string) => {
+    if (isInviting) return;
     setSelectedUsers(prev =>
       prev.includes(userId) ? prev.filter(id => id !== userId) : [...prev, userId]
     );
   };
 
   const handleInvite = async () => {
-    if (selectedUsers.length === 0) return;
+    if (isInviting || selectedUsers.length === 0) return;
 
     setIsInviting(true);
+    const failedUserIds: string[] = [];
+    const options = { notificationMode: 'silent' } as const;
     try {
-      // Create collaborator/blogger entries
       for (const userId of selectedUsers) {
-        if (entityType === 'blog') {
-          const bloggerId = crypto.randomUUID();
-          await createEntry({
-            id: bloggerId,
-            blog_id: entityId,
+        try {
+          const entry = {
+            id: crypto.randomUUID(),
             user_id: userId,
             role_id: null,
-            status: 'invited',
             visibility: '',
-          });
-        } else {
-          const collaboratorId = crypto.randomUUID();
-          await addCollaborator({
-            id: collaboratorId,
-            document_id: entityId,
-            user_id: userId,
-            role_id: null,
-            status: 'collaborator',
-            visibility: '',
-          });
+          };
+          const result =
+            entityType === 'blog'
+              ? createEntry({ ...entry, blog_id: entityId, status: 'invited' }, options)
+              : addCollaborator(
+                  { ...entry, document_id: entityId, status: 'collaborator' },
+                  options
+                );
+          await Promise.all([waitForClientApply(result), serverConfirmed(result)]);
+        } catch (error) {
+          failedUserIds.push(userId);
+          console.error('Failed to invite collaborator:', error);
         }
+      }
+
+      setSelectedUsers(failedUserIds);
+      if (failedUserIds.length > 0) {
+        toast.error(t('features.editor.inviteDialog.inviteFailed'));
+        return;
       }
 
       const message =
@@ -99,13 +106,8 @@ export function useInviteCollaboratorModel({
 
       toast.success(message);
 
-      // Reset state
-      setSelectedUsers([]);
       setSearchQuery('');
       setOpen(false);
-    } catch (error) {
-      console.error('Failed to invite collaborators:', error);
-      toast.error(t('features.editor.inviteDialog.inviteFailed'));
     } finally {
       setIsInviting(false);
     }

@@ -515,6 +515,9 @@ export const roleHolderHistoryUpdateSchema = z.object({
   end_date: z.number().optional(),
   reason: z.string().optional(),
 });
+export const assignGroupRoleHolderSchema = roleHolderHistoryCreateSchema
+  .pick({ id: true, role_id: true, user_id: true })
+  .extend({ reason: z.enum(['appointed', 'elected']) });
 export type RoleHolderHistory = z.infer<typeof roleHolderHistorySelectSchema>;
 
 // ── action_right ──────────────────────────────────────────────────────

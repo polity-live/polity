@@ -151,8 +151,7 @@ describe('election server internal branch contracts', () => {
     const args = {
       electionId: 'election-1',
       phase: 'final' as const,
-      nextCandidateId: 'candidate-1',
-      nextCount: 2,
+      counts: { 'candidate-1': 2 },
     };
     await expect(
       api.assertOfflineElectionTallyWithinCap(
@@ -170,7 +169,7 @@ describe('election server internal branch contracts', () => {
         ]) as never,
         args
       )
-    ).rejects.toThrow(/at most 1/i);
+    ).rejects.toThrow(/offline_tally_candidate_exceeds_limit.*"count":1/);
 
     await api.assertOfflineElectionTallyWithinCap(
       txWith([
@@ -192,7 +191,7 @@ describe('election server internal branch contracts', () => {
         { event_id: 'event-1' },
         [],
       ]) as never,
-      { ...args, nextCount: 0 }
+      { ...args, counts: { 'candidate-1': 0 } }
     );
 
     await expect(
@@ -208,7 +207,7 @@ describe('election server internal branch contracts', () => {
         ]) as never,
         args
       )
-    ).rejects.toThrow(/exceed the current cap of 4/i);
+    ).rejects.toThrow(/offline_tally_exceeds_limit.*"count":4/);
 
     await expect(
       api.assertOfflineElectionTallyWithinCap(
@@ -218,9 +217,9 @@ describe('election server internal branch contracts', () => {
           { event_id: 'event-1' },
           [{ phase: 'final', candidate_id: 'candidate-2', count: 1 }],
         ]) as never,
-        { ...args, nextCount: 1 }
+        { ...args, counts: { 'candidate-1': 1 } }
       )
-    ).rejects.toThrow(/current cap of 1/i);
+    ).rejects.toThrow(/offline_tally_exceeds_limit.*"count":1/);
   });
 
   it('adds participant-role links idempotently and preserves assignment provenance', async () => {

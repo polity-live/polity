@@ -87,6 +87,39 @@ afterEach(() => {
 });
 
 describe('AgendaSpeakerListSectionView action loading', () => {
+  it('names the action on the current speaker and identifies a completed speaker in cards', () => {
+    const current = {
+      id: 'current',
+      order: 1,
+      isCurrent: true,
+      user: { id: 'one', name: 'Speaker One' },
+    };
+    const completed = {
+      id: 'completed',
+      order: 2,
+      completed: true,
+      user: { id: 'two', name: 'Speaker Two' },
+    };
+    const apply = vi.fn();
+    render(
+      <AgendaSpeakerListSectionView
+        {...baseProps({
+          agendaItemId: 'virtual-speakers',
+          speakers: [current, completed],
+          speakerQueue: [current, completed],
+          canManageSpeakers: true,
+          onMarkCompleted: apply,
+        })}
+      />
+    );
+    const props = mocks.zeroList.mock.lastCall?.[0] as any;
+    render(props.renderRow({ id: current.id }));
+    render(props.renderRow({ id: completed.id }));
+    fireEvent.click(screen.getByRole('button', { name: 'features.events.agenda.markCompleted' }));
+    expect(apply).toHaveBeenCalledWith(current.id);
+    expect(screen.getByText('features.events.agenda.completedSpeaker')).toBeTruthy();
+  });
+
   it('renders compact virtual speakers with original positions and sparse identity and time data', () => {
     const speaker = {
       id: 'completed',

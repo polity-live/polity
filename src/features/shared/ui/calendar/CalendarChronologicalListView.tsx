@@ -103,7 +103,7 @@ export function CalendarChronologicalListView<TItem>({
       '[data-radix-scroll-area-viewport]'
     ) as HTMLDivElement | null;
 
-    if (!viewport || !todayMarkerRef.current) {
+    if (!viewport) {
       return;
     }
 

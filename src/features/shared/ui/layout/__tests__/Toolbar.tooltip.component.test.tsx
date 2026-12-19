@@ -144,6 +144,34 @@ describe('Toolbar tooltip', () => {
     expect(screen.queryByRole('radio')).toBeNull();
   });
 
+  it('suppresses an active toolbar hint while its dropdown menu is expanded', async () => {
+    const toolbar = (open: boolean) => (
+      <Toolbar>
+        <DropdownMenu open={open} modal={false}>
+          <DropdownMenuTrigger asChild>
+            <ToolbarButton tooltip="Layers" tooltipProps={{ open: true }} isDropdown>
+              <svg aria-hidden="true" />
+            </ToolbarButton>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent>Layer options</DropdownMenuContent>
+        </DropdownMenu>
+      </Toolbar>
+    );
+    const view = render(toolbar(false));
+    const trigger = screen.getByRole('button', { name: 'Layers' });
+    expect(await screen.findByRole('tooltip')).toBeTruthy();
+
+    view.rerender(toolbar(true));
+    expect(screen.getByRole('button', { name: 'Layers' })).toBe(trigger);
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+    expect(screen.getByRole('menu')).toBeTruthy();
+    expect(screen.queryByRole('tooltip')).toBeNull();
+
+    view.rerender(toolbar(false));
+    expect(screen.getByRole('button', { name: 'Layers' })).toBe(trigger);
+    expect(await screen.findByRole('tooltip')).toBeTruthy();
+  });
+
   it('renders split actions as named sibling buttons instead of nested commands', () => {
     render(
       <ToolbarSplitButton pressed>

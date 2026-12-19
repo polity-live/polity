@@ -61,11 +61,13 @@ vi.mock('@platejs/selection/react', () => ({
   useBlockSelected: () => mocks.blockSelected,
 }));
 vi.mock('@platejs/table', () => ({ setCellBackground: mocks.setCellBackground }));
+vi.mock('../use-table-cell-actions', () => ({
+  useTableCellActions: () => ({ canMerge: mocks.canMerge, canSplit: mocks.canSplit }),
+}));
 vi.mock('@platejs/table/react', () => ({
   TablePlugin: {},
   TableProvider: ({ children }: { children: ReactNode }) => children,
   useTableElement: () => ({ marginLeft: 12, props: { 'data-table-props': 'true' } }),
-  useTableMergeState: () => ({ canMerge: mocks.canMerge, canSplit: mocks.canSplit }),
   useTableBordersDropdownMenuContentState: () => ({
     getOnSelectTableBorder: (side: string) => () => mocks.borderSelect(side),
     hasBottomBorder: true,
@@ -299,7 +301,7 @@ describe('table node branch campaign A02', () => {
 
   it('covers row dragging, selection, controls, drop directions, and callbacks', () => {
     const view = render(<TableRowElement {...props({ id: 'row', type: 'tr' })} />);
-    fireEvent.click(screen.getByRole('button'));
+    fireEvent.click(screen.getByRole('button', { name: 'plateJs.toolbar.table.row.select' }));
     expect(mocks.select).toHaveBeenCalled();
     const options = mocks.draggableOptions.at(-1)!;
     expect(options.canDropNode({ dragEntry: undefined, dropEntry: [{}, [0, 2]] })).toBe(false);

@@ -137,7 +137,7 @@ describe('TodosPageView branch coverage', () => {
       language: 'de',
     });
     expect(mocks.kanbanProps.todos[0].localized).toBe(true);
-    expect(mocks.kanbanProps.virtualQuery).toEqual({ query: '' });
+    expect(mocks.kanbanProps.virtualQuery).toEqual({ query: '', status: 'pending' });
   });
 
   it('disables kanban virtualization for tutorial, custom, and quick-filter states', () => {

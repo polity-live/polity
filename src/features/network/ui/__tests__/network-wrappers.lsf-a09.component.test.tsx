@@ -51,6 +51,7 @@ vi.mock('../../hooks/useAddLinkDialogController', () => ({
       onLabelChange: vi.fn(),
       onUrlChange: vi.fn(),
       onSubmit: vi.fn(),
+      onFinish: vi.fn(),
     };
   },
 }));
@@ -185,8 +186,9 @@ it('renders all network wrapper/controller boundaries', () => {
   expect(mocks.views.workflow.workflow.name).toBe('Flow');
 });
 
-it('executes the add-link retry adapter', () => {
+it('retries a rejected link and finishes a successful submission from the overlay', () => {
   const retry = vi.fn();
+  const finish = vi.fn();
   render(
     <AddLinkDialogView
       actionSubmission={
@@ -206,8 +208,11 @@ it('executes the add-link retry adapter', () => {
       onLabelChange={vi.fn()}
       onUrlChange={vi.fn()}
       onSubmit={vi.fn()}
+      onFinish={finish}
     />
   );
   mocks.overlayProps.onRetry();
   expect(retry).toHaveBeenCalled();
+  mocks.overlayProps.target.onClick();
+  expect(finish).toHaveBeenCalled();
 });

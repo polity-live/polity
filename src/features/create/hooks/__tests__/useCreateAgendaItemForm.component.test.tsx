@@ -510,6 +510,30 @@ describe('useCreateAgendaItemForm', () => {
     }
   });
 
+  it('clears or replaces a preselected event without restoring the route default', async () => {
+    searchParams = { eventId: 'event-member', type: 'discussion' };
+    const { result } = renderHook(() => useCreateAgendaItemForm());
+    const eventField = () => findAnyField(result.current, 'event', 'typeahead').props as any;
+
+    act(() => {
+      findAnyField(result.current, 'title', 'text').onValueChange('Discussion');
+      eventField().onChange(null);
+    });
+    expect(eventField().value).toBeUndefined();
+    expect(result.current.steps[0].getInvalidReason?.()).toBe(
+      'pages.create.agendaItem.validation.eventRequired'
+    );
+    await act(async () => {
+      await result.current.onSubmit?.();
+    });
+    expect(mutateMock).not.toHaveBeenCalled();
+
+    act(() => {
+      eventField().onChange({ id: 'event-participant' });
+    });
+    expect(eventField().value).toBe('event-participant');
+  });
+
   it.each([
     { name: 'without a moderator', selectedLead: null },
     { name: 'with a moderator', selectedLead: leadUserId },
@@ -520,7 +544,6 @@ describe('useCreateAgendaItemForm', () => {
 
     act(() => {
       findAnyField(result.current, 'title', 'text').onValueChange('Discussion');
-      (findAnyField(result.current, 'event', 'typeahead').props as any).onChange(null);
       if (selectedLead) {
         (findAnyField(result.current, 'lead-user', 'customComponent').props as any).onChange(
           selectedLead

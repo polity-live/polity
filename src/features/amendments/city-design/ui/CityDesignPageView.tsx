@@ -342,8 +342,6 @@ export function CityDesignPageView({
         readOnly={!canEditMapContext}
         selectionAddress={selectionAddress}
         addressLabel={selectionAddressLabel}
-        open
-        onOpenChange={setAreaPickerOpen}
         variant="panel"
         tutorialActive={Boolean(amendment?.tutorial_run_id)}
         onMapSelectionChange={onSelectedMapSelectionChange}

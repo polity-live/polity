@@ -58,8 +58,8 @@ export function AsButtonNavigationView({
             onClose={onCollapse}
             data-action-id="navigation.overlay.close"
           />
-          <div className="relative flex h-full items-center justify-center">
-            <div className="flex w-full max-w-3xl flex-col items-center px-6">
+          <div className="pointer-events-none relative flex h-full items-center justify-center">
+            <div className="flex w-full max-w-3xl flex-col items-center px-6 *:pointer-events-auto">
               <NavItemList
                 navigationItems={navigationItems}
                 isMobile={isMobile}

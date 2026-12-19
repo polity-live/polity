@@ -128,7 +128,7 @@ describe('useAgendaNavigation', () => {
     rerender({ value: projection });
     expect(result.current.canNavigate).toBe(false);
   });
-  it('reports a successful event start even while tutorial metadata is absent', async () => {
+  it('reports the tutorial event start after server confirmation even without tutorial metadata', async () => {
     const { result } = renderHook(() => useAgendaNavigation('event-1'));
 
     await act(async () => {
@@ -142,14 +142,14 @@ describe('useAgendaNavigation', () => {
     });
     expect(mocks.serverConfirmed).not.toHaveBeenCalled();
     expect(mocks.trackServerFinalization).toHaveBeenCalledTimes(2);
-    for (const [, options] of mocks.trackServerFinalization.mock.calls) {
-      (options as { onError: (error: Error) => void }).onError(new Error('server rejected'));
-    }
-    expect(mocks.toastError).toHaveBeenCalledTimes(2);
+    expect(mocks.reportTutorialAction).not.toHaveBeenCalled();
+    const [, options] = mocks.trackServerFinalization.mock.lastCall!;
+    (options as { onSuccess: () => void }).onSuccess();
     expect(mocks.reportTutorialAction).toHaveBeenCalledWith({
       type: 'mutation',
       event: 'event.started',
     });
+    expect(mocks.toastError).not.toHaveBeenCalled();
     expect(mocks.toastSuccess).toHaveBeenCalled();
   });
 
@@ -310,8 +310,8 @@ describe('useAgendaNavigation', () => {
   });
 
   it.each([
-    ['pending', null, 'pending'],
-    ['completed timestamp', 30, 'completed'],
+    ['pending', null, { status: 'pending', activated_at: null, start_time: null }],
+    ['completed timestamp', 30, { status: 'completed' }],
   ])('deactivates the current %s item before activation', async (_label, completedAt, expected) => {
     mocks.tutorialIsActive.mockReturnValue(false);
     mocks.eventState.event = eventWith(
@@ -327,7 +327,7 @@ describe('useAgendaNavigation', () => {
 
     expect(mocks.updateAgendaItem).toHaveBeenNthCalledWith(1, {
       id: 'current',
-      status: expected,
+      ...expected,
     });
     expect(mocks.serverConfirmed).toHaveBeenCalledTimes(3);
     expect(mocks.trackServerFinalization).not.toHaveBeenCalled();
@@ -400,6 +400,35 @@ describe('useAgendaNavigation', () => {
     await act(() => second.result.current.moveToPreviousItem());
     expect(mocks.updateAgendaItem).toHaveBeenCalledWith(
       expect.objectContaining({ id: 'previous', status: 'in-progress' })
+    );
+  });
+
+  it('clears stale timestamps when returning to a completed item', async () => {
+    mocks.eventState.event = eventWith(
+      [
+        agendaItem({ id: 'previous', status: 'completed', completed_at: 20, end_time: 20 }),
+        agendaItem({ status: 'active', order_index: 2, activated_at: 30, start_time: 30 }),
+      ],
+      'agenda-1'
+    );
+    const { result } = renderHook(() => useAgendaNavigation('event-1'));
+
+    await act(() => result.current.moveToPreviousItem());
+
+    expect(mocks.updateAgendaItem).toHaveBeenNthCalledWith(1, {
+      id: 'agenda-1',
+      status: 'pending',
+      activated_at: null,
+      start_time: null,
+    });
+    expect(mocks.updateAgendaItem).toHaveBeenNthCalledWith(
+      2,
+      expect.objectContaining({
+        id: 'previous',
+        status: 'in-progress',
+        completed_at: null,
+        end_time: null,
+      })
     );
   });
 

@@ -217,6 +217,22 @@ describe('Studio node property patches', () => {
       });
     }
   );
+  it('keeps the node color in sync with a custom color applied to the whole layer', () => {
+    const node = createStudioTemplateDocumentV5('single', 'Properties', defaultBrand).nodes.find(
+      node => node.type === 'richText'
+    )!;
+    node.style.fill = '#ffffff';
+    node.style.fillBinding = 'primary';
+    node.content[0].children = [
+      { id: crypto.randomUUID(), text: 'Example', colorBinding: 'primary' },
+    ];
+
+    formatStudioRichText(node, 'fill', '#335577');
+
+    expect(node.style).toMatchObject({ fill: '#335577', fillBinding: null });
+    expect(node.content[0].children).toMatchObject([{ color: '#335577', colorBinding: undefined }]);
+  });
+
   it.each(['bullet', 'number', null])('sets or removes paragraph list formatting %s', value => {
     const node = createStudioTemplateDocumentV5('single', 'Properties', defaultBrand).nodes.find(
       node => node.type === 'richText'

@@ -138,17 +138,20 @@ export function OnlineCollaboratorAvatars({
                 data-action-id="editor.presence.collaborator.open"
                 aria-label={displayName}
                 className="focus-visible:ring-ring focus-visible:ring-offset-background relative rounded-md focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
-                onClick={() =>
-                  setOpenUserId(currentOpenUserId =>
-                    currentOpenUserId === user.id ? null : user.id
-                  )
-                }
-                onFocus={() => setOpenUserId(user.id)}
-                onMouseEnter={() => {
+                onFocus={event => {
+                  if (event.currentTarget.matches(':focus-visible')) {
+                    clearCloseTimeout();
+                    setOpenUserId(user.id);
+                  }
+                }}
+                onPointerEnter={event => {
+                  if (event.pointerType !== 'mouse') return;
                   clearCloseTimeout();
                   setOpenUserId(user.id);
                 }}
-                onMouseLeave={scheduleClose}
+                onPointerLeave={event => {
+                  if (event.pointerType === 'mouse') scheduleClose();
+                }}
               >
                 <Avatar
                   className="border-background h-8 w-8 rounded-md border-2 shadow-sm"
@@ -175,8 +178,12 @@ export function OnlineCollaboratorAvatars({
             <PopoverContent
               align="end"
               className="w-64 p-3"
-              onMouseEnter={clearCloseTimeout}
-              onMouseLeave={scheduleClose}
+              onPointerEnter={event => {
+                if (event.pointerType === 'mouse') clearCloseTimeout();
+              }}
+              onPointerLeave={event => {
+                if (event.pointerType === 'mouse') scheduleClose();
+              }}
             >
               <div className="flex items-start gap-3">
                 <Avatar

@@ -180,6 +180,7 @@ export const plateJsTranslations = {
     exportAsMarkdown: 'Export as Markdown',
     exportAsWord: 'Export as Word',
     searchLanguage: 'Search language...',
+    codeLanguage: 'Code language',
     noLanguageFound: 'No language found.',
     pasteLink: 'Paste link',
     textToDisplay: 'Text to display',
@@ -195,6 +196,7 @@ export const plateJsTranslations = {
       },
       row: {
         title: 'Row',
+        select: 'Select table row',
         insertBefore: 'Insert row before',
         insertAfter: 'Insert row after',
         delete: 'Delete row',
@@ -221,6 +223,7 @@ export const plateJsTranslations = {
   media: {
     youtube: 'youtube',
     embed: 'embed',
+    openImagePreview: 'Open image preview',
     caption: {
       placeholder: 'Write a caption...',
     },
@@ -492,6 +495,8 @@ export const plateJsTranslations = {
     uploadCsv: 'Upload CSV',
     row: 'Row',
     column: 'Column',
+    columnName: 'Column {{number}} name',
+    cellValue: '{{column}}, row {{number}}',
     removeColumn: 'Remove column',
     removeRow: 'Remove row',
     category: 'Category / X',
@@ -641,5 +646,6 @@ export const plateJsTranslations = {
     alignLeft: 'Left',
     alignCenter: 'Center',
     alignRight: 'Right',
+    alignJustify: 'Justify',
   },
 } as const;

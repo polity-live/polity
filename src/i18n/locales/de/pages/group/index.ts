@@ -39,6 +39,7 @@ export const groupPageTranslations = {
     invalidValues: 'Bitte verwende für alle Farben sechsstellige Hex-Werte.',
     saveDraft: 'Entwurf speichern',
     saved: 'Gespeichert',
+    saveFailed: 'Das Theme konnte nicht gespeichert werden. Versuche es erneut.',
     publish: 'Veröffentlichen',
     published: 'Veröffentlicht',
     draft: 'Entwurf',

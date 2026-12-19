@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
   authUser: null as null | { id: string },
   blogEdit: vi.fn(),
   can: vi.fn(),
+  canGoBack: vi.fn(),
   changeRequests: vi.fn(),
   collaboratorsController: {
     canManageCollaborators: false,
@@ -20,6 +21,7 @@ const mocks = vi.hoisted(() => ({
   eventEdit: vi.fn(),
   eventParticipants: vi.fn(),
   filterType: 'all',
+  historyBack: vi.fn(),
   groupEdit: vi.fn(),
   isMember: vi.fn(),
   navigate: vi.fn(),
@@ -40,6 +42,7 @@ vi.mock('@tanstack/react-router', () => ({
     useSearch: () => mocks.search,
   }),
   useNavigate: () => mocks.navigate,
+  useRouter: () => ({ history: { canGoBack: mocks.canGoBack, back: mocks.historyBack } }),
 }));
 vi.mock('@/features/auth/ui/AccessDenied', () => ({
   AccessDenied: () => <div>access-denied</div>,
@@ -260,6 +263,27 @@ describe('entity settings routes', () => {
     expect(mocks.userEdit).toHaveBeenLastCalledWith(
       expect.objectContaining({ activeTab: 'notifications' })
     );
+  });
+
+  it('cancels directly opened user settings to the profile and preserves in-app back navigation', () => {
+    const Component = component(UserSettingsRoute);
+    mocks.authUser = { id: 'entity-1' };
+    mocks.canGoBack.mockReturnValue(false);
+    render(<Component />);
+
+    const { onCancel } = mocks.userEdit.mock.lastCall![0];
+    onCancel();
+    expect(mocks.navigate).toHaveBeenCalledWith({
+      to: '/user/$id',
+      params: { id: 'entity-1' },
+      replace: true,
+    });
+    expect(mocks.historyBack).not.toHaveBeenCalled();
+
+    mocks.canGoBack.mockReturnValue(true);
+    onCancel();
+    expect(mocks.historyBack).toHaveBeenCalledOnce();
+    expect(mocks.navigate).toHaveBeenCalledTimes(1);
   });
 
   it('handles event settings loading, denial and tab updates', () => {

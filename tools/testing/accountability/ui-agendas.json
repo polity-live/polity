@@ -79,7 +79,7 @@
       {
         "file": "src/features/agendas/ui/__tests__/AgendaActiveItemHeader.component.test.tsx",
         "project": "component",
-        "caseId": "deduplicates voting times that match agenda start and end",
+        "caseId": "renders amendment identity, description, and group exactly once",
         "scenarios": ["authorized", "redirect", "deep-link", "loading", "error"],
         "evidence": {
           "kind": "instrumented-full-suite",
@@ -93,7 +93,7 @@
       {
         "file": "src/features/agendas/ui/__tests__/AgendaActiveItemHeader.component.test.tsx",
         "project": "component",
-        "caseId": "deduplicates voting times that match agenda start and end",
+        "caseId": "renders amendment identity, description, and group exactly once",
         "scenarios": ["authorized", "redirect", "deep-link", "loading", "error"],
         "evidence": {
           "kind": "instrumented-full-suite",
@@ -133,9 +133,9 @@
     ],
     "src/features/agendas/ui/EventAgendaItemDetailView.tsx#agendas.event-agenda-item-detail.event-id-agenda": [
       {
-        "file": "src/features/agendas/ui/__tests__/AgendaActiveItemHeader.component.test.tsx",
+        "file": "src/features/agendas/ui/__tests__/EventAgendaItemDetailView.component.test.tsx",
         "project": "component",
-        "caseId": "deduplicates voting times that match agenda start and end",
+        "caseId": "renders loading and missing-record boundaries",
         "scenarios": ["authorized", "redirect", "deep-link", "loading", "error"],
         "evidence": {
           "kind": "instrumented-full-suite",
@@ -143,6 +143,22 @@
           "source": "src/features/agendas/ui/EventAgendaItemDetailView.tsx",
           "sourceMetrics": "100% lines/statements/functions/branches"
         }
+      }
+    ],
+    "src/features/agendas/ui/EventAgendaView.tsx#agendas.event-agenda.item.move-down": [
+      {
+        "file": "e2e/agenda-reorder-persistence.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "reorders an agenda item with keyboard or touch and saves its new position @pr @mobile",
+        "scenarios": ["idle", "success", "disabled", "keyboard", "focus"]
+      }
+    ],
+    "src/features/agendas/ui/EventAgendaView.tsx#agendas.event-agenda.item.move-up": [
+      {
+        "file": "e2e/agenda-reorder-persistence.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "reorders an agenda item with keyboard or touch and saves its new position @pr @mobile",
+        "scenarios": ["idle", "success", "disabled", "keyboard", "focus"]
       }
     ],
     "src/features/agendas/ui/NamedBallotResultsDialog.tsx#agendas.named-ballot-results-dialog.user-id": [

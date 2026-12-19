@@ -444,8 +444,19 @@ const InfoTabsContent: React.FC<InfoTabsProps> = ({
                   <h3 className="text-sm font-medium">{t('components.infoTabs.joinOnline')}</h3>
                   <div className="grid gap-2 md:flex md:flex-wrap">
                     {onlineActions.map(({ href, label, Icon }) => (
-                      <Button key={label} asChild variant="outline" className="justify-start">
-                        <a href={href} target="_blank" rel="noopener noreferrer">
+                      <Button
+                        key={label}
+                        asChild
+                        variant="outline"
+                        className="justify-start"
+                        data-action-id="shared.info-tabs.online.open-link"
+                      >
+                        <a
+                          data-action-id="shared.info-tabs.online.open-link"
+                          href={href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
                           <Icon aria-hidden="true" />
                           {t(label)}
                           <ExternalLink

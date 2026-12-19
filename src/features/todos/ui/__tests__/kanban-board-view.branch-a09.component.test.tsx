@@ -216,4 +216,23 @@ describe('kanban board view remaining branches A09', () => {
       ttl: 'none',
     });
   });
+
+  it('only loads virtual rows for the selected status while keeping other drop targets', () => {
+    state.listItems = [{ index: 0, key: 'matching', row: todo('matching') }];
+    render(
+      <KanbanBoardView
+        {...props(
+          [
+            { id: 'pending', title: 'Pending', todos: [todo('matching')] },
+            { id: 'completed', title: 'Completed', todos: [] },
+          ],
+          { virtualQuery: { query: '', status: 'pending' } }
+        )}
+      />
+    );
+
+    expect(screen.getAllByRole('button', { name: 'Open matching' })).toHaveLength(1);
+    expect(screen.getByRole('region', { name: 'Completed' })).toBeTruthy();
+    expect(state.listOptions.listContextParams).toEqual({ query: '', status: 'pending' });
+  });
 });

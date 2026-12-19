@@ -81,6 +81,7 @@ test.describe('virtualized routes', () => {
     const failures = collectVirtualizerFailures(page);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/search');
+    await waitForAppReady(page);
 
     await expect(page).not.toHaveURL(/\/unauthorized(?:\?|$)/);
     await expect(page.getByTestId('search-results-scroll')).toBeVisible();

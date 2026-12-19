@@ -103,11 +103,15 @@ export function formatStudioRichText(
     return;
   }
   const mark = key === 'fill' ? 'color' : key;
+  if (key === 'fill' && typeof value === 'string') {
+    patchStudioNode(node, { fill: value });
+  }
   node.content = node.content.map(block => ({
     ...block,
     children: mapLeaves(block.children, leaf => ({
       ...leaf,
       [mark]: value,
+      ...(key === 'fill' ? { colorBinding: undefined } : null),
       textStyleId: undefined,
     })),
   }));

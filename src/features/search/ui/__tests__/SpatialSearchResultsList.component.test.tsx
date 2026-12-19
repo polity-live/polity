@@ -9,7 +9,9 @@ import { SpatialSearchResultsList } from '../SpatialSearchResultsList';
 
 vi.mock('../SearchResultCard', () => ({
   SearchResultCard: ({ document }: { document: SearchDocument }) => (
-    <div data-testid="search-result-card">{document.title}</div>
+    <div data-testid="search-result-card">
+      <a href={`/group/${document.entity_id}`}>{document.title}</a>
+    </div>
   ),
 }));
 
@@ -44,6 +46,7 @@ function makeDocument(id: string, title: string): SearchDocument {
     updated_at: Date.now(),
     engagement_score: 0,
     trending_score: 0,
+    comment_count: 0,
     tutorial_run_id: null,
     topics: [],
     group: null,
@@ -175,6 +178,27 @@ describe('SpatialSearchResultsList', () => {
     expect(skeleton.getAttribute('data-search-document-id')).toBeNull();
     fireEvent.keyDown(skeleton, { key: 'Enter' });
     fireEvent.click(skeleton);
+    expect(onDocumentSelect).not.toHaveBeenCalled();
+  });
+
+  it('lets links inside results handle their own keyboard activation', () => {
+    const onDocumentSelect = vi.fn();
+    render(
+      <SpatialSearchResultsList
+        parentRef={createRef<HTMLDivElement>()}
+        cells={[{ key: 'cell-2', index: 2, document: makeDocument('group:2', 'Nested link') }]}
+        spaceBefore={0}
+        spaceAfter={0}
+        rowsEmpty={false}
+        isComplete={true}
+        emptyLabel="No results"
+        onDocumentSelect={onDocumentSelect}
+      />
+    );
+
+    const link = screen.getByRole('link', { name: 'Nested link' });
+    link.focus();
+    expect(fireEvent.keyDown(link, { key: 'Enter' })).toBe(true);
     expect(onDocumentSelect).not.toHaveBeenCalled();
   });
 });

@@ -1,6 +1,7 @@
 import { PreviewImage, useScaleInput } from '@platejs/media/react';
 import { cva } from 'class-variance-authority';
 import { ArrowLeft, ArrowRight, Download, Minus, Plus, X } from 'lucide-react';
+import { useRef } from 'react';
 
 import { cn } from '@/features/shared/utils/utils.ts';
 
@@ -57,6 +58,8 @@ export function MediaPreviewDialogView({
   zoomInProps,
   zoomOutDisabled,
 }: MediaPreviewDialogViewProps) {
+  const imageContainer = useRef<HTMLDivElement>(null);
+
   return (
     <div
       className={cn('fixed top-0 left-0 z-50 h-screen w-screen select-none', !isOpen && 'hidden')}
@@ -66,7 +69,7 @@ export function MediaPreviewDialogView({
       <div className="absolute inset-0 size-full bg-black opacity-30"></div>
       <div className="absolute inset-0 size-full bg-black opacity-30"></div>
       <div className="absolute inset-0 flex items-center justify-center">
-        <div className="relative flex max-h-screen w-full items-center">
+        <div ref={imageContainer} className="relative flex max-h-screen w-full items-center">
           <PreviewImage
             className={cn(
               'mx-auto block max-h-[calc(100vh-4rem)] w-auto object-contain transition-transform'
@@ -139,9 +142,7 @@ export function MediaPreviewDialogView({
               className={cn(buttonVariants())}
               type="button"
               onClick={() => {
-                const img = document.querySelector(
-                  '[data-plate-preview] img, .plate-PreviewImage img'
-                ) as HTMLImageElement;
+                const img = imageContainer.current?.querySelector('img');
                 const url = img?.src || img?.currentSrc;
                 if (!url) return;
                 const a = document.createElement('a');

@@ -1,6 +1,6 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import type { ReactNode, Ref } from 'react';
 
 import { BadgeControl } from '@/features/shared/ui/status';
 import { SlidersHorizontal, ArrowUpDown, Settings } from 'lucide-react';
@@ -28,6 +28,7 @@ export interface TimelineHeaderProps {
   onSortChange: (sort: TimelineSortOption) => void;
   /** Callback to open filter panel */
   onFilterClick?: () => void;
+  filterTriggerRef?: Ref<HTMLButtonElement>;
   /** Number of active filters */
   activeFilterCount?: number;
   /** Badge count for Following tab (unread count) */
@@ -73,6 +74,7 @@ export function TimelineHeader({
   sortBy,
   onSortChange,
   onFilterClick,
+  filterTriggerRef,
   activeFilterCount = 0,
   followingBadge,
   decisionsBadge,
@@ -135,6 +137,7 @@ export function TimelineHeader({
           {/* Filter button - hidden in Decisions mode */}
           {!isDecisionsMode && onFilterClick && (
             <Button
+              ref={filterTriggerRef}
               data-action-id="timeline.header.filters.open"
               data-action-kind="interaction"
               variant="outline"

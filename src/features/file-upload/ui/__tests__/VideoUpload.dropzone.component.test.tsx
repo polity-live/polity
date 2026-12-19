@@ -28,6 +28,7 @@ vi.mock('@/features/shared/hooks/use-translation', () => ({
         'common.media.orClickToBrowse': 'or choose a file',
         'common.actions.uploading': 'Uploading',
         'common.actions.uploadVideo': 'Upload video',
+        'common.actions.removeVideo': 'Remove video',
         'common.labels.orProvideUrl': 'or provide a URL',
         'common.media.unsupportedVideo': 'Unsupported video',
         'common.actions.uploadVideoTypesOnly': 'Videos only',
@@ -88,9 +89,7 @@ describe('VideoUpload dropzone', () => {
       target: { value: 'https://example.test/next.webm' },
     });
     expect(onVideoChange).toHaveBeenCalledWith('https://example.test/next.webm');
-    const remove = document.querySelector<HTMLElement>(
-      '[data-action-id="file-upload.video.remove"]'
-    )!;
+    const remove = screen.getByRole('button', { name: 'Remove video' });
     remove.focus();
     fireEvent.keyDown(remove, { key: 'Enter' });
     fireEvent.click(remove);

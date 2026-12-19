@@ -64,7 +64,7 @@ const searchBoundsSchema = z
 
 const searchDocumentPageArgsSchema = z.object({
   query: z.string().default(''),
-  types: z.array(z.string()).default([]),
+  types: z.array(z.string()).nullable().default([]),
   topics: z.array(z.string()).default([]),
   createdAfter: z.number().nullable().default(null),
   engagement: searchEngagementSchema.default('all'),
@@ -94,7 +94,7 @@ function applySearchText(q: any, query: string) {
 function applyEngagementFilter(q: any, engagement: SearchEngagementFilter) {
   if (engagement === 'popular') return q.where('engagement_score', '>=', 5);
   if (engagement === 'rising') return q.where('trending_score', '>=', 1);
-  if (engagement === 'discussed') return q.where('engagement_score', '>=', 1);
+  if (engagement === 'discussed') return q.where('comment_count', '>=', 1);
   return q;
 }
 
@@ -169,8 +169,10 @@ export const searchQueries = {
       q = applySpatialBounds(q, bounds);
       if (ownerUserId) q = q.where('owner_user_id', ownerUserId);
 
-      const normalizedTypes = types.map(type => type.trim()).filter(Boolean);
-      if (normalizedTypes.length > 0) {
+      const normalizedTypes = types?.map(type => type.trim()).filter(Boolean);
+      if (types === null) {
+        q = whereAnyOf(q, 'entity_type', []);
+      } else if (normalizedTypes?.length) {
         q = whereAnyOf(q, 'entity_type', normalizedTypes);
       }
 
@@ -197,7 +199,7 @@ export const searchQueries = {
   searchDocumentById: defineQuery(
     z.object({ id: z.string(), ownerUserId: z.string().optional() }),
     ({ args: { id, ownerUserId }, ctx: { userID } }) => {
-      let q: any = zql.search_document
+      let q = zql.search_document
         .related('topics')
         .related('group', group => applyGroupDiscoveryQueryAccess(group, userID))
         .related('todo', todo => withTodoLinks(applyTodoQueryAccess(todo, userID, true), userID))

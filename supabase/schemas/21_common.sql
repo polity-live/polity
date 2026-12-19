@@ -201,3 +201,34 @@ CREATE POLICY service_role_all ON public.statement_hashtag TO service_role USING
 CREATE POLICY service_role_all ON public.timeline_event TO service_role USING (true);
 
 CREATE POLICY service_role_all ON public.user_hashtag TO service_role USING (true);
+
+CREATE FUNCTION public.sync_user_subscriber_count() RETURNS trigger
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO ''
+    AS $$
+DECLARE
+  previous_user uuid;
+  next_user uuid;
+BEGIN
+  IF TG_OP <> 'INSERT' THEN
+    previous_user := OLD.user_id;
+  END IF;
+  IF TG_OP <> 'DELETE' THEN
+    next_user := NEW.user_id;
+  END IF;
+  IF previous_user IS NOT DISTINCT FROM next_user THEN
+    RETURN NULL;
+  END IF;
+
+  PERFORM id FROM public."user"
+  WHERE id IN (previous_user, next_user)
+  ORDER BY id
+  FOR NO KEY UPDATE;
+
+  UPDATE public."user"
+  SET subscriber_count = subscriber_count + CASE WHEN id = next_user THEN 1 ELSE -1 END
+  WHERE id IN (previous_user, next_user);
+
+  RETURN NULL;
+END;
+$$;

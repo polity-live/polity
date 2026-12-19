@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useGroupActiveMembers } from '@/zero/groups/useGroupState';
 import { toast } from '@/features/shared/ui/ui/sonner';
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
@@ -25,7 +25,7 @@ interface AssignHolderDialogProps {
   onOpenChange: (open: boolean) => void;
   role: RoleWithHistory;
   groupId: string;
-  onAssign: (userId: string, reason: 'elected' | 'appointed') => void;
+  onAssign: (userId: string, reason: 'elected' | 'appointed') => Promise<boolean>;
 }
 export function useAssignHolderDialogController({
   open,
@@ -38,6 +38,8 @@ export function useAssignHolderDialogController({
   const [popoverOpen, setPopoverOpen] = useState(false);
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
   const [reason, setReason] = useState<'elected' | 'appointed'>('appointed');
+  const [submitting, setSubmitting] = useState(false);
+  const pending = useRef(false);
 
   const { members } = useGroupActiveMembers(groupId);
   const currentHolder = role?.holder_history?.find(h => !h.end_date)?.user;
@@ -47,9 +49,10 @@ export function useAssignHolderDialogController({
   const filteredMembers = members.filter(membership => {
     const user = membership.user;
     if (!user?.id || user.id === currentHolder?.id) return false;
-    const query = searchQuery.toLowerCase();
+    const query = searchQuery.trim().toLowerCase();
+    const fullName = [user.first_name, user.last_name].filter(Boolean).join(' ') || undefined;
     return (
-      user.first_name?.toLowerCase().includes(query) ||
+      fullName?.toLowerCase().includes(query) ||
       user.handle?.toLowerCase().includes(query) ||
       user.email?.toLowerCase().includes(query)
     );
@@ -59,8 +62,9 @@ export function useAssignHolderDialogController({
     m => m.user?.id === selectedUserId && selectedUserId !== currentHolder?.id
   );
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (pending.current) return;
 
     if (isElectedRole) {
       toast.error(
@@ -76,15 +80,24 @@ export function useAssignHolderDialogController({
       return;
     }
 
-    onAssign(selectedUserId, reason);
-    onOpenChange(false);
-    setSelectedUserId(null);
-    setSearchQuery('');
-    setReason('appointed');
+    pending.current = true;
+    setSubmitting(true);
+    try {
+      if (!(await onAssign(selectedUserId, reason))) return;
+      onOpenChange(false);
+      setSelectedUserId(null);
+      setSearchQuery('');
+      setReason('appointed');
+    } finally {
+      pending.current = false;
+      setSubmitting(false);
+    }
   };
   return {
     open,
-    onOpenChange,
+    onOpenChange: (next: boolean) => {
+      if (!pending.current) onOpenChange(next);
+    },
     role,
     groupId,
     onAssign,
@@ -96,6 +109,7 @@ export function useAssignHolderDialogController({
     setSelectedUserId,
     reason,
     setReason,
+    submitting,
     members,
     currentHolder,
     isElectedRole,

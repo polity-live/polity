@@ -37,6 +37,7 @@ describe('useShareButtonController', () => {
 
   it('copies, resets, and directly or manually shares platforms', async () => {
     const view = renderHook(() => useShareButtonController({ title: 'Title', url: '/item' }));
+    expect(view.result.current.fullUrl).toBe(`${window.location.origin}/item`);
     expect(view.result.current.directSharePlatforms).toHaveLength(4);
     expect(view.result.current.manualSharePlatforms).toHaveLength(4);
     await act(async () => view.result.current.handleCopyUrl());
@@ -52,6 +53,18 @@ describe('useShareButtonController', () => {
     act(() => view.result.current.handleShare(view.result.current.manualSharePlatforms[0]));
     expect(mocks.toast.info).toHaveBeenCalled();
     expect(view.result.current.isOpen).toBe(false);
+  });
+
+  it('uses the existing origin of an absolute share URL', async () => {
+    const url = `${window.location.origin}/statement/item?tab=overview#text`;
+    const view = renderHook(() => useShareButtonController({ title: 'Title', url }));
+
+    expect(view.result.current.fullUrl).toBe(url);
+    await act(async () => view.result.current.handleCopyUrl());
+    expect(navigator.clipboard.writeText).toHaveBeenCalledWith(url);
+    expect(view.result.current.directSharePlatforms[0]).toMatchObject({
+      href: expect.stringContaining(encodeURIComponent(url)),
+    });
   });
 
   it('reports clipboard failure and preserves explicit presentation props', async () => {

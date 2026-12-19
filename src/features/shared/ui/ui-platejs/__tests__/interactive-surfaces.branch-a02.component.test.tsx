@@ -1,6 +1,7 @@
 /* @vitest-environment jsdom */
 
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -12,6 +13,7 @@ const mocks = vi.hoisted(() => ({
   dragging: false,
   suggestionText: undefined as string | undefined,
   insertEmoji: vi.fn(),
+  openImagePreview: vi.fn(),
   checkboxProps: { 'aria-label': 'todo-checkbox' },
   emojiPickerProps: undefined as unknown,
 }));
@@ -27,6 +29,7 @@ vi.mock('@platejs/dnd', () => ({
 vi.mock('@platejs/media/react', () => ({
   Image: (props: any) => <img {...props} alt={props.alt ?? 'image'} />,
   ImagePlugin: {},
+  openImagePreview: mocks.openImagePreview,
   useMediaState: () => ({
     align: undefined,
     focused: mocks.focused,
@@ -310,13 +313,34 @@ describe('interactive Plate surfaces branch campaign A02', () => {
     fireEvent.focus(screen.getByRole('textbox', { name: 'caption' }));
   });
 
-  it('renders closed and open toggle rotations', () => {
+  it('opens the pressed image through a named preview button', async () => {
+    const user = userEvent.setup();
+    const imageProps = props({ id: 'preview-image', url: 'https://example.test/preview.png' });
+    render(<ImageElement {...imageProps} />);
+
+    const button = screen.getByRole('button', { name: 'plateJs.media.openImagePreview' });
+    expect(mocks.openImagePreview).not.toHaveBeenCalled();
+    await user.tab();
+    expect(document.activeElement).toBe(button);
+    await user.keyboard('{Enter}');
+
+    expect(mocks.openImagePreview).toHaveBeenCalledWith(imageProps.editor, imageProps.element);
+  });
+
+  it('names the toggle button and exposes its expanded state alongside the rotation', () => {
     const view = render(
       <ToggleElementView props={props({})} element={{}} state={{}} buttonProps={{}} open={false} />
     );
+    const toggle = screen.getByRole('button', {
+      name: 'plateJs.toolbar.toggleList',
+      expanded: false,
+    });
     expect(view.container.querySelector('svg')?.getAttribute('class')).toContain('rotate-0');
     view.rerender(
       <ToggleElementView props={props({})} element={{}} state={{}} buttonProps={{}} open />
+    );
+    expect(screen.getByRole('button', { name: 'plateJs.toolbar.toggleList', expanded: true })).toBe(
+      toggle
     );
     expect(view.container.querySelector('svg')?.getAttribute('class')).toContain('rotate-90');
   });

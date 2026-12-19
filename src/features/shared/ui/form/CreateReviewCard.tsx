@@ -406,7 +406,7 @@ export function CreateReviewCard({
               <Icon className={cn('h-5 w-5', theme.accentColor)} />
             </div>
 
-            <div className="min-w-0 flex-1">
+            <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
               <CardTitle className="text-foreground text-xl leading-tight font-semibold sm:text-2xl">
                 {title}
               </CardTitle>

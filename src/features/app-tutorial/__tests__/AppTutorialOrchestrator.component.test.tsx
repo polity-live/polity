@@ -1711,6 +1711,30 @@ describe('AppTutorialOrchestrator', () => {
     expect(mocks.restartTutorial).toHaveBeenCalledTimes(1);
   });
 
+  it('offers recovery when an already highlighted target is subsequently removed', async () => {
+    vi.useFakeTimers();
+    function Tutorial({ showTarget }: { showTarget: boolean }) {
+      return (
+        <>
+          {showTarget && <div data-tutorial-anchor="tutorial-network-pending">Pending request</div>}
+          <AppTutorialOrchestrator />
+        </>
+      );
+    }
+    const view = render(<Tutorial showTarget />);
+    await act(async () => Promise.resolve());
+    await act(async () => vi.advanceTimersByTimeAsync(8_500));
+    expect(screen.getByTestId('app-tutorial-spotlight')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
+
+    view.rerender(<Tutorial showTarget={false} />);
+    await act(async () => Promise.resolve());
+    await act(async () => vi.advanceTimersByTimeAsync(8_000));
+
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Leave tutorial' })).toBeTruthy();
+  });
+
   it('allows leaving while a confirmed network target is still loading', async () => {
     mocks.loadTutorialRun.mockResolvedValueOnce({
       run: {

@@ -22,7 +22,7 @@ export function DecisionDashboardGrid({
   onConfigChange,
   onVoteDecision,
 }: DecisionDashboardGridProps) {
-  const { layouts, handleBreakpointChange, persistActiveLayout } =
+  const { layouts, handleBreakpointChange, persistActiveLayout, moveWidget } =
     useDecisionDashboardGridController({
       config,
       onConfigChange,
@@ -37,6 +37,7 @@ export function DecisionDashboardGrid({
       searchQuery={searchQuery}
       onBreakpointChange={handleBreakpointChange}
       onLayoutPersist={persistActiveLayout}
+      onMoveWidget={moveWidget}
       onVoteDecision={onVoteDecision}
     />
   );

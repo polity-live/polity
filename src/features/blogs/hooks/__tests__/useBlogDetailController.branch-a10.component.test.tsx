@@ -61,6 +61,7 @@ vi.mock('@/zero/mutators', () => ({
   mutators: { documents: { createThread: mocks.createThread } },
 }));
 vi.mock('@/zero/mutate-with-server-check', () => ({
+  serverConfirmed: (value: unknown) => mocks.waitForClientApply(value),
   waitForClientApply: (value: unknown) => mocks.waitForClientApply(value),
 }));
 vi.mock('@/features/shared/ui/ui/sonner', () => ({ toast: mocks.toast }));

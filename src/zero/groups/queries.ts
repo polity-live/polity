@@ -41,7 +41,7 @@ function applyCreatedCursor<T>(
   return (start ? query.start(start, { inclusive: false }) : query) as T;
 }
 
-const WIKI_ACTIVE_GROUP_MEMBERSHIP_STATUSES = ['active', 'member', 'admin'];
+const ACTIVE_GROUP_MEMBERSHIP_STATUSES = ['active', 'member', 'admin'];
 
 function applyGroupAccess<T>(q: T, userID: string | undefined): T {
   return applyGroupQueryAccess(q, userID);
@@ -79,7 +79,7 @@ export const groupQueries = {
                         whereAnyOf(
                           membership.where('user_id', userID),
                           'status',
-                          WIKI_ACTIVE_GROUP_MEMBERSHIP_STATUSES
+                          ACTIVE_GROUP_MEMBERSHIP_STATUSES
                         ),
                       { flip: false }
                     )
@@ -309,7 +309,7 @@ export const groupQueries = {
     whereAnyOf(
       zql.group_membership.where('user_id', userID),
       'status',
-      WIKI_ACTIVE_GROUP_MEMBERSHIP_STATUSES
+      ACTIVE_GROUP_MEMBERSHIP_STATUSES
     )
       .whereExists('group', group => applyGroupDiscoveryAccess(group, userID))
       .related('group', group => applyGroupDiscoveryAccess(group, userID))
@@ -588,7 +588,7 @@ export const groupQueries = {
           .related('created_by')
       )
       .related('memberships', q =>
-        whereAnyOf(q, 'status', WIKI_ACTIVE_GROUP_MEMBERSHIP_STATUSES)
+        whereAnyOf(q, 'status', ACTIVE_GROUP_MEMBERSHIP_STATUSES)
           .related('user')
           .related('source_group', group => applyGroupDiscoveryQueryAccess(group, userID))
           .related('part_group', group => applyGroupDiscoveryQueryAccess(group, userID))
@@ -1007,14 +1007,19 @@ export const groupQueries = {
       .orderBy('id', 'asc')
   ),
 
-  /** Active (status='active') memberships for a group with user data (for dialogs) */
+  /** Active memberships for a group with user data (for dialogs). */
   activeMembersByGroup: defineQuery(
     z.object({ groupId: z.string() }),
     ({ args: { groupId }, ctx: { userID } }) =>
-      applyGroupMembershipSelfOrManagerQueryAccess(zql.group_membership, userID)
-        .where('group_id', groupId)
+      whereAnyOf(
+        applyGroupMembershipSelfOrManagerQueryAccess(zql.group_membership, userID).where(
+          'group_id',
+          groupId
+        ),
+        'status',
+        ACTIVE_GROUP_MEMBERSHIP_STATUSES
+      )
         .whereExists('group', group => applyGroupAccess(group, userID))
-        .where('status', 'active')
         .related('user')
   ),
 

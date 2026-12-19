@@ -45,7 +45,7 @@ async function assertCanMutateStatement(
   requireOwner(tx, ctx, statement?.user_id, { action, resource: 'statements' });
 }
 
-async function assertCanViewSubscriptionTarget(
+export async function assertCanViewSubscriptionTarget(
   tx: Parameters<typeof can>[0],
   ctx: Parameters<typeof can>[1],
   args: {

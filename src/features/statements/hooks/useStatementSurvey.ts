@@ -32,16 +32,16 @@ export function useStatementSurvey({ survey, userId }: UseStatementSurveyOptions
     [survey?.options]
   );
 
-  // Compute vote counts from actual vote records (not denormalized vote_count)
+  // The nested ballots include only the viewer's vote. The option carries the aggregate.
   const totalVotes = useMemo(
-    () => options.reduce((sum, o) => sum + (o.votes?.length ?? 0), 0),
+    () => options.reduce((sum, option) => sum + option.vote_count, 0),
     [options]
   );
 
   const percentages = useMemo(
     () =>
       options.map(o => {
-        const voteCount = o.votes?.length ?? 0;
+        const voteCount = o.vote_count;
         return {
           optionId: o.id,
           label: o.label,

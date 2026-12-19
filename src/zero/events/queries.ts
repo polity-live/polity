@@ -867,12 +867,7 @@ export const eventQueries = {
               applyElectionElectorOrManagerQueryAccess(e, userID).related('user')
             )
             .related('indicative_participations', p =>
-              p
-                .whereExists(
-                  'elector',
-                  elector => applyElectionElectorOrManagerQueryAccess(elector, userID),
-                  { flip: false }
-                )
+              applyElectionElectorOrManagerQueryAccess(p, userID)
                 .related('elector')
                 .related('selections', s => s.related('candidate'))
             )
@@ -918,10 +913,7 @@ export const eventQueries = {
             )
             .related('voters', v => applyVoteVoterOrManagerQueryAccess(v, userID).related('user'))
             .related('indicative_participations', p =>
-              p
-                .whereExists('voter', voter => applyVoteVoterOrManagerQueryAccess(voter, userID), {
-                  flip: false,
-                })
+              applyVoteVoterOrManagerQueryAccess(p, userID)
                 .related('voter')
                 .related('decisions', d => d.related('choice'))
             )

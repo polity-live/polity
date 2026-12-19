@@ -16,7 +16,6 @@ import {
 import { agendaItemTextMatchesSearch } from '../logic/agendaItemTextSearch';
 import { useAgendaItemForwardingContext } from '@/zero/amendments';
 import { useVotingPasswordActions } from '@/zero/voting-password/useVotingPasswordActions';
-import { useElectionActions } from '@/zero/elections/useElectionActions';
 import { normalizeElectionRow } from '@/zero/elections/useElectionState';
 import { useVoteActions } from '@/zero/votes/useVoteActions';
 import { useAgendaActionBar } from '../hooks/useAgendaActionBar';
@@ -79,8 +78,16 @@ import { CREditorPreview } from '@/features/change-requests/ui/CREditorPreview';
 import { computeEligibleFinalVoterCount } from '@/features/votes/logic/computeEligibleVoters';
 import { useAgendaArrowNavigation } from '../hooks/useAgendaArrowNavigation';
 import { resolveClosingVoteForAgendaItem } from '../logic/resolveClosingVoteForAgendaItem';
-import { buildOfflineTallyErrorToast, isOfflineTallyPasswordError } from './offlineTallyErrorToast';
-import { trackServerFinalization, waitForClientApply } from '@/zero/mutate-with-server-check';
+import {
+  buildOfflineTallyErrorToast,
+  getOfflineTallyErrorFeedback,
+  isOfflineTallyPasswordError,
+} from './offlineTallyErrorToast';
+import {
+  serverConfirmed,
+  trackServerFinalization,
+  waitForClientApply,
+} from '@/zero/mutate-with-server-check';
 import type { VoteSubmissionContext } from '@/features/shared/ui/voting';
 import { buildAmendmentForwardingPreview } from '@/features/amendments/logic/amendmentForwardingPreview';
 import {
@@ -117,6 +124,7 @@ export function EventAgenda({ eventId }: EventAgendaProps) {
     reorderAgendaItems,
     appendAgendaBatch,
     initializeChangeRequestVoting,
+    saveOfflineTally,
   } = useAgendaActions();
   const agendaNav = useAgendaNavigation(eventId, {
     event,
@@ -144,12 +152,7 @@ export function EventAgenda({ eventId }: EventAgendaProps) {
   const [removingSpeaker, setRemovingSpeaker] = useState(false);
   const [, setMarkingSpeakerComplete] = useState<string | null>(null);
   const { verifyVotingPassword } = useVotingPasswordActions();
-  const { upsertOfflineTally: upsertElectionOfflineTally } = useElectionActions();
-  const {
-    updateVote: updateAgendaVote,
-    upsertOfflineTally: upsertVoteOfflineTally,
-    closeExpiredFinalVotesForEvent,
-  } = useVoteActions();
+  const { updateVote: updateAgendaVote, closeExpiredFinalVotesForEvent } = useVoteActions();
   const [passwordError, setPasswordError] = useState<string | null>(null);
   const attendanceMode = resolveAttendanceMode(event);
   const disableVoteButton = attendanceMode === 'offline';
@@ -285,20 +288,13 @@ export function EventAgenda({ eventId }: EventAgendaProps) {
     [canManageAgenda]
   );
 
-  const handleAgendaDrop = useCallback(
-    (dropAgendaItemId: string, position: 'above' | 'below' = 'below') => {
-      if (!draggedAgendaItemId || draggedAgendaItemId === dropAgendaItemId) {
-        resetAgendaDragState();
-        return;
-      }
+  const moveAgendaItem = useCallback(
+    (sourceId: string, targetId: string, position: 'above' | 'below') => {
+      if (!canManageAgenda || sourceId === targetId) return;
 
-      const sourceIndex = orderedAgendaItems.findIndex(item => item.id === draggedAgendaItemId);
-      const targetIndex = orderedAgendaItems.findIndex(item => item.id === dropAgendaItemId);
-
-      if (sourceIndex < 0 || targetIndex < 0) {
-        resetAgendaDragState();
-        return;
-      }
+      const sourceIndex = orderedAgendaItems.findIndex(item => item.id === sourceId);
+      const targetIndex = orderedAgendaItems.findIndex(item => item.id === targetId);
+      if (sourceIndex < 0 || targetIndex < 0) return;
 
       const reorderedAgendaItems = [...orderedAgendaItems];
       const [movedItem] = reorderedAgendaItems.splice(sourceIndex, 1);
@@ -320,10 +316,16 @@ export function EventAgenda({ eventId }: EventAgendaProps) {
       };
 
       reorderAgendaItems(reorderPayload);
+    },
+    [canManageAgenda, orderedAgendaItems, reorderAgendaItems]
+  );
 
+  const handleAgendaDrop = useCallback(
+    (dropAgendaItemId: string, position: 'above' | 'below' = 'below') => {
+      if (draggedAgendaItemId) moveAgendaItem(draggedAgendaItemId, dropAgendaItemId, position);
       resetAgendaDragState();
     },
-    [draggedAgendaItemId, orderedAgendaItems, reorderAgendaItems, resetAgendaDragState]
+    [draggedAgendaItemId, moveAgendaItem, resetAgendaDragState]
   );
 
   const handleAgendaDragEnd = useCallback(() => {
@@ -1401,52 +1403,16 @@ export function EventAgenda({ eventId }: EventAgendaProps) {
       try {
         await verifyVotingPassword(password);
 
-        const correlationId = `${toolbarOfflineTallyEntity.kind}-offline-tally:${crypto.randomUUID()}`;
-        const existingCountByChoiceId = new Map(
-          toolbarOfflineTallyEntity.tallies.map(tally => [tally.id, tally.count])
-        );
-        const updates = toolbarOfflineTallyEntity.choices
-          .map(choice => {
-            const previousCount = existingCountByChoiceId.get(choice.id) ?? 0;
-            const nextCount = counts[choice.id] ?? 0;
-            return {
-              choiceId: choice.id,
-              count: nextCount,
-              delta: nextCount - previousCount,
-            };
+        await serverConfirmed(
+          saveOfflineTally({
+            kind: toolbarOfflineTallyEntity.kind,
+            ballot_id: toolbarOfflineTallyEntity.itemId,
+            phase: toolbarOfflineTallyPhase,
+            counts: Object.fromEntries(
+              toolbarOfflineTallyEntity.choices.map(({ id }) => [id, counts[id] ?? 0])
+            ),
           })
-          .sort((left, right) => {
-            const deltaDiff = left.delta - right.delta;
-            if (deltaDiff !== 0) {
-              return deltaDiff;
-            }
-
-            return left.choiceId.localeCompare(right.choiceId);
-          });
-
-        for (const update of updates) {
-          if (toolbarOfflineTallyEntity.kind === 'election') {
-            await waitForClientApply(
-              upsertElectionOfflineTally({
-                election_id: toolbarOfflineTallyEntity.itemId,
-                phase: toolbarOfflineTallyPhase,
-                candidate_id: update.choiceId,
-                count: update.count,
-                debug_correlation_id: correlationId,
-              })
-            );
-          } else {
-            await waitForClientApply(
-              upsertVoteOfflineTally({
-                vote_id: toolbarOfflineTallyEntity.itemId,
-                phase: toolbarOfflineTallyPhase,
-                choice_id: update.choiceId,
-                count: update.count,
-                debug_correlation_id: correlationId,
-              })
-            );
-          }
-        }
+        );
 
         toast.success(getOfflineTallySuccessMessage(toolbarOfflineTallyPhase));
         handleOfflineTallyDialogOpenChange(false);
@@ -1455,33 +1421,30 @@ export function EventAgenda({ eventId }: EventAgendaProps) {
           error instanceof Error
             ? error.message
             : translateText('generated.inline.0007_failed_to_save_offline_tally_82b59509');
-        const isPasswordError = isOfflineTallyPasswordError(message);
-
-        if (isPasswordError) {
+        if (isOfflineTallyPasswordError(message)) {
           setOfflineTallyPasswordError(message);
-        } else {
-          setOfflineTallySubmitError(message);
+          return;
         }
 
-        if (!isPasswordError) {
-          toast.error(
-            translateText('generated.inline.0049_failed_to_save_offline_tally_82b59509'),
-            buildOfflineTallyErrorToast({
-              message,
-              userId: user?.id,
-              action: message.includes('Offline election totals exceed the current cap')
-                ? {
-                    label: translateText('generated.inline.0004_open_participants_22616da9'),
-                    onClick: () =>
-                      navigate({
-                        to: '/event/$id/participants',
-                        params: { id: eventId },
-                      }),
-                  }
-                : undefined,
-            })
-          );
-        }
+        const feedback = getOfflineTallyErrorFeedback(message);
+        setOfflineTallySubmitError(feedback.message);
+        toast.error(
+          translateText('generated.inline.0049_failed_to_save_offline_tally_82b59509'),
+          buildOfflineTallyErrorToast({
+            message: feedback.message,
+            userId: user?.id,
+            action: feedback.canOpenRoster
+              ? {
+                  label: translateText('generated.inline.0004_open_participants_22616da9'),
+                  onClick: () =>
+                    navigate({
+                      to: '/event/$id/participants',
+                      params: { id: eventId },
+                    }),
+                }
+              : undefined,
+          })
+        );
       } finally {
         setIsOfflineTallySubmitting(false);
       }
@@ -1492,8 +1455,7 @@ export function EventAgenda({ eventId }: EventAgendaProps) {
       navigate,
       toolbarOfflineTallyEntity,
       toolbarOfflineTallyPhase,
-      upsertElectionOfflineTally,
-      upsertVoteOfflineTally,
+      saveOfflineTally,
       user?.id,
       verifyVotingPassword,
     ]
@@ -1624,7 +1586,10 @@ export function EventAgenda({ eventId }: EventAgendaProps) {
       typeFilter === 'all' ||
       item.type === typeFilter ||
       (typeFilter === 'vote' && item.type === 'amendment');
-    const matchesStatus = statusFilter === 'all' || item.status === statusFilter;
+    const matchesStatus =
+      statusFilter === 'all' ||
+      item.status === statusFilter ||
+      (statusFilter === 'in-progress' && item.status === 'active');
 
     return matchesSearch && matchesType && matchesStatus;
   });
@@ -1699,8 +1664,6 @@ export function EventAgenda({ eventId }: EventAgendaProps) {
       setRemovingSpeaker={setRemovingSpeaker}
       setMarkingSpeakerComplete={setMarkingSpeakerComplete}
       verifyVotingPassword={verifyVotingPassword}
-      upsertElectionOfflineTally={upsertElectionOfflineTally}
-      upsertVoteOfflineTally={upsertVoteOfflineTally}
       passwordError={passwordError}
       setPasswordError={setPasswordError}
       attendanceMode={attendanceMode}
@@ -1737,6 +1700,7 @@ export function EventAgenda({ eventId }: EventAgendaProps) {
       handleAgendaDragStart={handleAgendaDragStart}
       handleAgendaDrop={handleAgendaDrop}
       handleAgendaDragEnd={handleAgendaDragEnd}
+      moveAgendaItem={moveAgendaItem}
       isEventStarted={isEventStarted}
       eventStartTimestamp={eventStartTimestamp}
       activeAgendaItem={activeAgendaItem}

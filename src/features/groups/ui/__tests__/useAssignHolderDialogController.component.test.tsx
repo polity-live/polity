@@ -16,13 +16,13 @@ beforeEach(() => {
   vi.clearAllMocks();
   mocks.members = [
     { user: null },
-    { user: { id: 'first', first_name: 'Ada', handle: null, email: null } },
+    { user: { id: 'first', first_name: 'Ada', last_name: 'Lovelace', handle: null, email: null } },
     { user: { id: 'handle', first_name: null, handle: 'beta', email: null } },
     { user: { id: 'email', first_name: null, handle: null, email: 'mail@test' } },
   ];
 });
 const setup = (role: any = { id: 'r', assignment_mode: 'appointed', holder_history: [] }) => {
-  const onAssign = vi.fn();
+  const onAssign = vi.fn(async () => true);
   const onOpenChange = vi.fn();
   return {
     onAssign,
@@ -39,6 +39,10 @@ describe('useAssignHolderDialogController', () => {
     expect(hook.result.current.filteredMembers).toHaveLength(3);
     act(() => hook.result.current.setSearchQuery('ada'));
     expect(hook.result.current.filteredMembers).toHaveLength(1);
+    act(() => hook.result.current.setSearchQuery('  ada lovelace  '));
+    expect(hook.result.current.filteredMembers.map(membership => membership.user?.id)).toEqual([
+      'first',
+    ]);
     act(() => hook.result.current.setSearchQuery('beta'));
     expect(hook.result.current.filteredMembers).toHaveLength(1);
     act(() => hook.result.current.setSearchQuery('mail'));
@@ -49,7 +53,7 @@ describe('useAssignHolderDialogController', () => {
     expect(hook.result.current.selectedMember?.user?.id).toBe('first');
   });
 
-  it('blocks elected and unselected submissions, then assigns and resets valid selections', () => {
+  it('blocks elected and unselected submissions, then assigns and resets valid selections', async () => {
     const elected = setup({
       id: 'r',
       assignment_mode: 'elected',
@@ -58,23 +62,23 @@ describe('useAssignHolderDialogController', () => {
         { end_date: 1, user: { id: 'old' } },
       ],
     });
-    act(() => elected.result.current.handleSubmit({ preventDefault: vi.fn() } as any));
+    await act(() => elected.result.current.handleSubmit({ preventDefault: vi.fn() } as any));
     expect(mocks.error).toHaveBeenCalled();
     expect(elected.result.current.currentHolder?.id).toBe('holder');
     const appointed = setup();
-    act(() => appointed.result.current.handleSubmit({ preventDefault: vi.fn() } as any));
+    await act(() => appointed.result.current.handleSubmit({ preventDefault: vi.fn() } as any));
     act(() => {
       appointed.result.current.setSelectedUserId('first');
       appointed.result.current.setReason('elected');
       appointed.result.current.setSearchQuery('x');
     });
-    act(() => appointed.result.current.handleSubmit({ preventDefault: vi.fn() } as any));
+    await act(() => appointed.result.current.handleSubmit({ preventDefault: vi.fn() } as any));
     expect(appointed.onAssign).toHaveBeenCalledWith('first', 'elected');
     expect(appointed.onOpenChange).toHaveBeenCalledWith(false);
     expect(appointed.result.current.selectedUserId).toBeNull();
   });
 
-  it('only accepts a different active member when replacing the incumbent', () => {
+  it('only accepts a different active member when replacing the incumbent', async () => {
     const hook = setup({
       id: 'r',
       assignment_mode: 'assigned',
@@ -86,11 +90,22 @@ describe('useAssignHolderDialogController', () => {
     ]);
     const submit = () => hook.result.current.handleSubmit({ preventDefault: vi.fn() } as any);
     act(() => hook.result.current.setSelectedUserId('first'));
-    act(submit);
+    await act(submit);
     expect(hook.onAssign).not.toHaveBeenCalled();
 
     act(() => hook.result.current.setSelectedUserId('handle'));
-    act(submit);
+    await act(submit);
     expect(hook.onAssign).toHaveBeenCalledExactlyOnceWith('handle', 'appointed');
+  });
+
+  it('keeps the selected member and dialog open after the assignment is rejected', async () => {
+    const hook = setup();
+    hook.onAssign.mockResolvedValueOnce(false);
+    act(() => hook.result.current.setSelectedUserId('first'));
+
+    await act(() => hook.result.current.handleSubmit({ preventDefault: vi.fn() } as any));
+    expect(hook.onOpenChange).not.toHaveBeenCalled();
+    expect(hook.result.current.selectedUserId).toBe('first');
+    expect(hook.result.current.submitting).toBe(false);
   });
 });

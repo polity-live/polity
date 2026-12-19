@@ -82,8 +82,10 @@ describe('typeahead entity color', () => {
       />
     );
 
-    const filter = screen.getByText('Info');
+    const filter = screen.getByRole('button', { name: 'Info', pressed: true });
+    filter.focus();
 
+    expect(document.activeElement).toBe(filter);
     expect(filter.className).toContain('text-[var(--badge-info-fg)]');
     expect(filter.className).not.toContain('text-white');
   });

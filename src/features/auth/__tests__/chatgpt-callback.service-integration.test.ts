@@ -66,6 +66,7 @@ describe('ChatGPT callback service integration', () => {
     ).resolves.toEqual({
       ok: false,
       destination: '/auth/sign-in',
+      source: 'external',
       reason: 'code-exchange-failed',
     });
     expect(gateway.getUser).not.toHaveBeenCalled();

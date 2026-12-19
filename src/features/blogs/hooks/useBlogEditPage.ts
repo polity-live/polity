@@ -186,6 +186,7 @@ export function useBlogEditPage(
                   title: formData.title,
                 }),
                 contentType: 'video',
+                media: { videoURL: formData.videoURL, videoThumbnailURL: formData.imageURL },
               },
             });
           }

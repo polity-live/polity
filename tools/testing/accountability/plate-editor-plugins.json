@@ -22,5 +22,15 @@
         "caseId": "builds update, replace, insert, and remove results and carries complete discussion metadata"
       }
     ]
+  },
+  "actionReferences": {
+    "src/features/shared/ui/ui-platejs/media-image-node.tsx#shared.plate-image.preview.open": [
+      {
+        "file": "src/features/shared/ui/ui-platejs/__tests__/interactive-surfaces.branch-a02.component.test.tsx",
+        "project": "component",
+        "caseId": "opens the pressed image through a named preview button",
+        "scenarios": ["idle", "success", "keyboard", "focus"]
+      }
+    ]
   }
 }

@@ -160,14 +160,11 @@ export function StudioPanel({
   }, [placement]);
   const restoreToolbarFocus = (event: Event) => {
     event.preventDefault();
-    // A newly opened toolbar menu owns focus when switching away from this panel.
-    if (document.activeElement?.closest('[data-slot="dropdown-menu-content"]')) return;
-    // Switching between toolbar panels must leave focus with the incoming trigger.
-    if (
-      document.activeElement !== trigger.current &&
-      document.activeElement?.closest('[role="toolbar"]')
-    )
-      return;
+    const focused = document.activeElement;
+    // Keep focus in the menu or panel opened while this panel was closing.
+    if (focused?.closest('[data-slot="dropdown-menu-content"]')) return;
+    if (focused?.closest('[data-canvas-focus-occluder]') && !container?.contains(focused)) return;
+    if (focused !== trigger.current && focused?.closest('[role="toolbar"]')) return;
     trigger.current?.focus();
   };
   const restoreSidebarFocus = (event: Event) => {
@@ -201,7 +198,7 @@ export function StudioPanel({
   const triggerButton = (
     <ToolbarButton
       ref={toolbarButton}
-      tooltip={label}
+      tooltip={mobile ? undefined : label}
       aria-label={label}
       aria-haspopup={toolbarPopover ? undefined : 'dialog'}
       data-action-id="communication-studio.panel.open.toolbar"

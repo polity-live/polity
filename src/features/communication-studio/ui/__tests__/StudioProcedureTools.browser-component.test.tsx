@@ -832,3 +832,23 @@ it.each(['success', 'error', 'unauthorized'])(
     }
   }
 );
+
+it('clears the previous proposal details before showing a new proposal form on mobile', async () => {
+  await page.viewport(393, 820);
+  io.session.proposals = [
+    proposal({ title: 'Previous AI suggestion', state: 'closed', decision: 'rejected' }),
+  ];
+  render(<Harness />);
+
+  await page.getByRole('button', { name: /Previous AI suggestion/ }).click();
+  const details = page.getByRole('region', { name: 'Change request', exact: true });
+  await expect.element(details).toBeVisible();
+  await page.getByRole('button', { name: 'Collaborative Editing', exact: true }).click();
+  await page.getByRole('menuitemradio', { name: /Internal Suggestions/ }).click();
+  finish({});
+
+  await expect
+    .element(page.getByRole('button', { name: 'Start proposal', exact: true }))
+    .toBeVisible();
+  await expect.element(details).not.toBeInTheDocument();
+});

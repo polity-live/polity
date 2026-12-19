@@ -115,12 +115,47 @@ export function EmojiPicker({
 }: Omit<UseEmojiPickerType, 'icons'> & {
   icons?: EmojiIconList<React.ReactElement>;
 }) {
+  const navigateChoices = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    const target = event.target;
+    if (!(target instanceof HTMLElement)) return;
+
+    const category = target.closest<HTMLElement>('[data-emoji-category]')?.dataset.emojiCategory;
+    if (event.key === 'ArrowDown' && (target instanceof HTMLInputElement || category)) {
+      const activeGroup = isSearching ? 'search' : (category ?? focusedCategory);
+      const firstChoice = event.currentTarget.querySelector<HTMLButtonElement>(
+        `[data-id="${activeGroup}"] [data-emoji-choice]`
+      );
+      if (firstChoice) {
+        event.preventDefault();
+        firstChoice.focus();
+      }
+      return;
+    }
+
+    if (!target.matches('[data-emoji-choice]')) return;
+    const steps: Record<string, number> = {
+      ArrowLeft: -1,
+      ArrowRight: 1,
+      ArrowUp: -settings.perLine.value,
+      ArrowDown: settings.perLine.value,
+    };
+    const step = steps[event.key];
+    if (step === undefined) return;
+    const choices = Array.from(
+      target.closest('[data-id]')?.querySelectorAll<HTMLButtonElement>('[data-emoji-choice]') ?? []
+    );
+    const position = choices.findIndex(choice => choice === target);
+    event.preventDefault();
+    choices[position + step]?.focus();
+  };
+
   return (
     <div
       className={cn(
         'bg-popover text-popover-foreground flex flex-col rounded-xl',
         'h-[23rem] w-80 border shadow-md'
       )}
+      onKeyDown={navigateChoices}
     >
       <EmojiPickerNavigation
         onClick={handleCategoryClick}
@@ -146,6 +181,7 @@ export function EmojiPicker({
         searchResult={searchResult}
         settings={settings}
         visibleCategories={visibleCategories}
+        focusedCategory={focusedCategory}
       />
       <EmojiPickerPreview emoji={emoji} hasFound={hasFound} isSearching={isSearching} />
     </div>
@@ -155,23 +191,26 @@ export function EmojiPicker({
 const EmojiButton = React.memo(function EmojiButton({
   emoji,
   index,
+  tabStop,
   onMouseOver,
   onSelect,
 }: {
   emoji: Emoji;
   index: number;
+  tabStop: boolean;
   onMouseOver: (emoji?: Emoji) => void;
   onSelect: (emoji: Emoji) => void;
 }) {
   return (
     <button
-      className="group relative flex size-9 cursor-pointer items-center justify-center border-none bg-transparent text-2xl leading-none"
+      className="focus-visible:ring-ring group relative flex size-9 cursor-pointer items-center justify-center rounded-md border-none bg-transparent text-2xl leading-none focus-visible:ring-2 focus-visible:ring-inset"
       onClick={() => onSelect(emoji)}
       onMouseEnter={() => onMouseOver(emoji)}
       onMouseLeave={() => onMouseOver()}
       aria-label={emoji.skins[0].native}
       data-index={index}
-      tabIndex={-1}
+      data-emoji-choice
+      tabIndex={tabStop ? 0 : -1}
       type="button"
     >
       <div
@@ -195,10 +234,12 @@ const EmojiButton = React.memo(function EmojiButton({
 const RowOfButtons = React.memo(function RowOfButtons({
   emojiLibrary,
   row,
+  tabStop,
   onMouseOver,
   onSelectEmoji,
 }: {
   row: GridRow;
+  tabStop: boolean;
 } & Pick<UseEmojiPickerType, 'emojiLibrary' | 'onMouseOver' | 'onSelectEmoji'>) {
   return (
     <div key={row.id} className="flex" data-index={row.id}>
@@ -209,6 +250,7 @@ const RowOfButtons = React.memo(function RowOfButtons({
           onSelect={onSelectEmoji}
           emoji={emojiLibrary.getEmoji(emojiId)}
           index={index}
+          tabStop={tabStop && index === 0}
         />
       ))}
     </div>
@@ -223,6 +265,7 @@ function EmojiPickerContent({
   searchResult,
   settings = EmojiSettings,
   visibleCategories,
+  focusedCategory,
   onMouseOver,
   onSelectEmoji,
 }: Pick<
@@ -236,6 +279,7 @@ function EmojiPickerContent({
   | 'searchResult'
   | 'settings'
   | 'visibleCategories'
+  | 'focusedCategory'
 >) {
   const { t } = useTranslation();
   const getRowWidth = settings.perLine.value * settings.buttonSize.value;
@@ -274,13 +318,14 @@ function EmojiPickerContent({
               {isCategoryVisible(categoryId) &&
                 section
                   .getRows()
-                  .map((row: GridRow) => (
+                  .map((row: GridRow, index: number) => (
                     <RowOfButtons
                       key={row.id}
                       onMouseOver={onMouseOver}
                       onSelectEmoji={onSelectEmoji}
                       emojiLibrary={emojiLibrary}
                       row={row}
+                      tabStop={categoryId === focusedCategory && index === 0}
                     />
                   ))}
             </div>
@@ -290,6 +335,7 @@ function EmojiPickerContent({
   }, [
     emojiLibrary,
     getRowWidth,
+    focusedCategory,
     i18n.categories,
     isCategoryVisible,
     onSelectEmoji,
@@ -311,6 +357,7 @@ function EmojiPickerContent({
               onSelect={onSelectEmoji}
               emoji={emojiLibrary.getEmoji(emoji.id)}
               index={index}
+              tabStop={index === 0}
             />
           ))}
         </div>
@@ -487,6 +534,7 @@ function EmojiPickerNavigation({
                       onClick(id);
                     }}
                     aria-label={t(`plateJs.emoji.categories.${id}`)}
+                    data-emoji-category={id}
                     type="button"
                   >
                     <span className="inline-flex size-5 items-center justify-center">

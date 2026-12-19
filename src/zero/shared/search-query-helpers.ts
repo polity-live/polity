@@ -1,6 +1,7 @@
 export type SearchSortOption = 'recent' | 'engagement' | 'trending';
 export type SearchDirection = 'forward' | 'backward';
 export type SearchEngagementFilter = 'all' | 'popular' | 'rising' | 'discussed';
+export const NO_SEARCH_CONTENT_TYPES = 'none';
 
 export interface SearchBounds {
   north: number;
@@ -18,7 +19,8 @@ export interface SearchStart {
 
 export interface SearchListContext {
   query: string;
-  types: string[];
+  // An empty array queries all types. Null represents an explicitly empty selection.
+  types: string[] | null;
   topics: string[];
   createdAfter: number | null;
   engagement: SearchEngagementFilter;

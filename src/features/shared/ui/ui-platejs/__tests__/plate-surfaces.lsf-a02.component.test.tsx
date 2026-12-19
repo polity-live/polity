@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
   focus: vi.fn(),
   setDraft: vi.fn(),
   setOption: vi.fn(),
+  trackedTableSelection: null as boolean | null,
   table: {
     insert: vi.fn(),
     merge: vi.fn(),
@@ -60,7 +61,8 @@ vi.mock('platejs/react', () => ({
   useEditorPlugin: () => ({ api: editor.api, editor, setOption: mocks.setOption, tf: tableTf }),
   usePluginOption: (_plugin: unknown, option: string) =>
     option === 'isDragging' ? false : option === 'isSuggested' ? true : 'comment',
-  useEditorSelector: (selector: (value: typeof editor) => unknown) => selector(editor),
+  useEditorSelector: (selector: (value: typeof editor) => unknown) =>
+    mocks.trackedTableSelection ?? selector(editor),
   useEditorRef: () => editor,
   useElement: () => ({ id: 'element' }),
   useReadOnly: () => false,
@@ -372,6 +374,20 @@ describe('A02 Plate LSF surfaces', () => {
     }
     expect(mocks.table.insert).toHaveBeenCalledWith({ colCount: 1, rowCount: 1 }, { select: true });
     expect(mocks.focus).toHaveBeenCalledTimes(10);
+  });
+
+  it('enables table commands when the editor selection has moved ahead of its tracked value', () => {
+    mocks.trackedTableSelection = false;
+    try {
+      render(<TableToolbarButton open />);
+
+      const deleteTable = screen.getByRole('button', { name: 'plateJs.toolbar.table.delete' });
+      expect(deleteTable.hasAttribute('disabled')).toBe(false);
+      fireEvent.click(deleteTable);
+      expect(mocks.table.remove).toHaveBeenCalledOnce();
+    } finally {
+      mocks.trackedTableSelection = null;
+    }
   });
 
   it('renders more and turn-into menu callbacks', () => {

@@ -13,7 +13,6 @@ import {
   useTableCellElement,
   useTableCellElementResizable,
   useTableElement,
-  useTableMergeState,
 } from '@platejs/table/react';
 import { PopoverAnchor } from '@radix-ui/react-popover';
 import { cva } from 'class-variance-authority';
@@ -71,6 +70,7 @@ import { cn } from '@/features/shared/utils/utils.ts';
 import { blockSelectionVariants } from './block-selection.tsx';
 import { ColorDropdownMenuItems, DEFAULT_COLORS } from './font-color-toolbar-button.tsx';
 import { ResizeHandle } from '@/features/shared/ui/rich-text';
+import { useTableCellActions } from './use-table-cell-actions';
 import {
   BorderAllIcon,
   BorderBottomIcon,
@@ -135,7 +135,7 @@ function TableFloatingToolbar({ children, ...props }: React.ComponentProps<typeo
   );
   const { t } = useTranslation();
 
-  const { canMerge, canSplit } = useTableMergeState();
+  const { canMerge, canSplit } = useTableCellActions();
 
   return (
     <Popover open={canMerge || canSplit || collapsedInside} modal={false}>
@@ -435,17 +435,21 @@ export function TableRowElement(props: PlateElementProps<TTableRowElement>) {
 }
 
 function RowDragHandle({ dragRef }: { dragRef: React.Ref<HTMLButtonElement> }) {
+  const { t } = useTranslation();
   const editor = useEditorRef();
   const element = useElement();
 
   return (
     <Button
       ref={dragRef}
+      type="button"
       variant="outline"
+      aria-label={t('plateJs.toolbar.table.row.select')}
+      data-action-id="shared.table-node.activate.select"
       className={cn(
-        'absolute top-1/2 left-0 z-51 h-6 w-4 -translate-y-1/2 p-0 focus-visible:ring-0 focus-visible:ring-offset-0',
+        'absolute top-1/2 left-0 z-51 h-6 w-4 -translate-y-1/2 p-0',
         'cursor-grab active:cursor-grabbing',
-        'opacity-0 transition-opacity duration-100 group-hover/row:opacity-100 group-has-data-[resizing="true"]/row:opacity-0'
+        'opacity-0 transition-opacity duration-100 group-hover/row:opacity-100 group-has-data-[resizing="true"]/row:opacity-0 focus-visible:opacity-100'
       )}
       onClick={() => {
         editor.tf.select(element);

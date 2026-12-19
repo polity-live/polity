@@ -171,6 +171,11 @@ export const groupMembershipsContentInternals = {
   toProvenanceGroupReference,
 };
 
+const legacyActiveGroupMembershipStatuses = ['confirmed', 'owner'];
+const membershipSearchOptions = {
+  activeStatuses: ['active', 'admin', 'member', ...legacyActiveGroupMembershipStatuses],
+};
+
 export function GroupMembershipsContentContainer({
   groupId,
   canManageMembers,
@@ -243,8 +248,12 @@ export function GroupMembershipsContentContainer({
     onTabChange?.(tab);
   };
 
-  const { activeMemberships, invitedMemberships, requestedMemberships } =
-    useGroupMemberships(groupId);
+  const {
+    activeMemberships,
+    invitedMemberships,
+    requestedMemberships,
+    isLoading: membershipsAreLoading,
+  } = useGroupMemberships(groupId, legacyActiveGroupMembershipStatuses);
   const groupRoleHook = useGroupRoles(groupId);
   const compositionGroupIds = useMemo(() => {
     if (!compositionGroup) {
@@ -345,7 +354,8 @@ export function GroupMembershipsContentContainer({
   const { activeMembers, pendingRequests, pendingInvitations } = useMembershipSearch(
     searchableMemberships,
     memberSearchQuery,
-    membershipSort
+    membershipSort,
+    membershipSearchOptions
   );
 
   const [inviteOpen, setInviteOpen] = useState(false);
@@ -944,6 +954,7 @@ export function GroupMembershipsContentContainer({
       memberRightsOpen={memberRightsOpen}
       memberRoles={memberRoles}
       memberSearchQuery={memberSearchQuery}
+      membershipsAreLoading={membershipsAreLoading}
       membershipsByRoleMembers={membershipsByRoleMembers}
       membershipSort={membershipSort}
       navigate={navigate}

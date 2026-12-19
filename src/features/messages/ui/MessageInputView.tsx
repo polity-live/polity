@@ -7,8 +7,6 @@ import { MESSAGE_ATTACHMENT_ACCEPT } from '../logic/uploadAttachmentCard';
 import { ChatComposer, chatComposerTextareaClassName } from './ChatComposer';
 export interface MessageInputViewProps {
   conversation?: any;
-  currentUserId?: any;
-  onSendMessage?: any;
   t: any;
   textareaRef: any;
   attachments: any;
@@ -31,10 +29,6 @@ export interface MessageInputViewProps {
   handleAttachmentTypeSelect: any;
   handleAttachmentSelect: any;
   handleSendMessage: any;
-  otherUser: any;
-  otherParticipantName: any;
-  isPendingDirectConversation: any;
-  isConversationRequester: any;
 }
 
 export function MessageInputView({
@@ -54,20 +48,7 @@ export function MessageInputView({
   handleAttachmentTypeSelect,
   handleAttachmentSelect,
   handleSendMessage,
-  otherParticipantName,
-  isPendingDirectConversation,
-  isConversationRequester,
 }: MessageInputViewProps) {
-  if (isPendingDirectConversation && isConversationRequester) {
-    return (
-      <CardContent separator className="flex-shrink-0 p-4" data-swipe-lock>
-        <div className="text-muted-foreground text-center text-sm">
-          {t('features.messages.conversation.waitingForAccept', { name: otherParticipantName })}
-        </div>
-      </CardContent>
-    );
-  }
-
   if (conversation.status === 'rejected') {
     return (
       <CardContent separator className="flex-shrink-0 p-4" data-swipe-lock>

@@ -6,6 +6,7 @@ import { GripHorizontal } from 'lucide-react';
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
 import { Button } from '@/features/shared/ui/ui/button';
 import { cn } from '@/features/shared/utils/utils';
+import type { DecisionWidgetMoveKey } from '../hooks/useDecisionDashboardGridController';
 
 interface DecisionWidgetFrameProps {
   title: string;
@@ -13,6 +14,7 @@ interface DecisionWidgetFrameProps {
   children: ReactNode;
   actions?: ReactNode;
   className?: string;
+  onMove?: (key: DecisionWidgetMoveKey) => void;
 }
 
 export function DecisionWidgetFrame({
@@ -21,6 +23,7 @@ export function DecisionWidgetFrame({
   children,
   actions,
   className,
+  onMove,
 }: DecisionWidgetFrameProps) {
   return (
     <section
@@ -36,6 +39,20 @@ export function DecisionWidgetFrame({
           variant="outline"
           size="icon"
           aria-label={translateText('generated.inline.0352_move_widget_bfba359d')}
+          aria-keyshortcuts={onMove ? 'ArrowUp ArrowDown ArrowLeft ArrowRight' : undefined}
+          onKeyDown={event => {
+            if (!onMove || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+            const { key } = event;
+            if (
+              key === 'ArrowUp' ||
+              key === 'ArrowDown' ||
+              key === 'ArrowLeft' ||
+              key === 'ArrowRight'
+            ) {
+              event.preventDefault();
+              onMove(key);
+            }
+          }}
           tooltip={translateText('generated.inline.0352_move_widget_bfba359d')}
           className="decision-widget-drag-handle text-muted-foreground hover:text-foreground h-7 w-7 shrink-0 cursor-grab touch-none active:cursor-grabbing"
           data-testid="decision-widget-drag-handle"

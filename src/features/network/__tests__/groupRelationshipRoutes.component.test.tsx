@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -19,6 +19,7 @@ const GroupRelationshipsPage =
 
 const useNetworkPageMock = vi.fn();
 const usePermissionsMock = vi.fn();
+const navigateMock = vi.fn();
 
 vi.mock('@tanstack/react-router', async importOriginal => ({
   ...(await importOriginal<typeof import('@tanstack/react-router')>()),
@@ -40,6 +41,7 @@ vi.mock('@/zero/rbac/usePermissions', () => ({
 vi.mock('@/features/network/ui/NetworkTabs', () => ({
   NetworkTabs: ({
     activeTab,
+    onTabChange,
     showManageNetworkTab,
     showManageWorkflowsTab,
     currentNetworkContent,
@@ -47,6 +49,7 @@ vi.mock('@/features/network/ui/NetworkTabs', () => ({
     manageWorkflowsContent,
   }: {
     activeTab: string;
+    onTabChange: (tab: 'manage-workflows') => void;
     showManageNetworkTab: boolean;
     showManageWorkflowsTab: boolean;
     currentNetworkContent: ReactNode;
@@ -59,6 +62,9 @@ vi.mock('@/features/network/ui/NetworkTabs', () => ({
       data-show-manage={String(showManageNetworkTab)}
       data-show-manage-workflows={String(showManageWorkflowsTab)}
     >
+      <button type="button" onClick={() => onTabChange('manage-workflows')}>
+        Manage workflows
+      </button>
       <div data-testid="current-network-content">{currentNetworkContent}</div>
       <div data-testid="manage-network-content">{manageNetworkContent}</div>
       <div data-testid="manage-workflows-content">{manageWorkflowsContent}</div>
@@ -180,10 +186,11 @@ afterEach(() => {
 
 beforeEach(() => {
   vi.spyOn(NetworkRoute, 'useSearch').mockReturnValue({ tab: undefined } as never);
+  vi.spyOn(NetworkRoute, 'useNavigate').mockReturnValue(navigateMock as never);
 });
 
 describe('group relationship routes', () => {
-  it('passes the network tab search parameter into the network page state', () => {
+  it('takes the active network tab from the URL and updates it on navigation', () => {
     vi.spyOn(NetworkRoute, 'useParams').mockReturnValue({ id: 'group-1' } as never);
     vi.spyOn(NetworkRoute, 'useSearch').mockReturnValue({ tab: 'manage-network' } as never);
     useNetworkPageMock.mockReturnValue(createBaseNetworkPageState());
@@ -197,11 +204,22 @@ describe('group relationship routes', () => {
 
     render(<GroupNetworkPage />);
 
-    expect(useNetworkPageMock).toHaveBeenCalledWith('group-1', 'manage-network');
+    expect(useNetworkPageMock).toHaveBeenCalledWith('group-1');
+    expect(screen.getByTestId('network-tabs').getAttribute('data-active-tab')).toBe(
+      'manage-network'
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Manage workflows' }));
+    expect(navigateMock).toHaveBeenCalledWith({ search: expect.any(Function), replace: true });
+    expect(navigateMock.mock.lastCall?.[0].search({ workflowId: 'workflow-1' })).toEqual({
+      workflowId: 'workflow-1',
+      tab: 'manage-workflows',
+    });
   });
 
   it('shows the manage-network tab for users with view but without manage rights', () => {
     vi.spyOn(NetworkRoute, 'useParams').mockReturnValue({ id: 'group-1' } as never);
+    vi.spyOn(NetworkRoute, 'useSearch').mockReturnValue({ tab: 'manage-network' } as never);
     useNetworkPageMock.mockReturnValue(createBaseNetworkPageState());
     usePermissionsMock.mockReturnValue(
       createPermissions({

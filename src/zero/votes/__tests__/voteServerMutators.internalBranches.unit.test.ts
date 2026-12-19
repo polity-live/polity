@@ -196,8 +196,7 @@ describe('vote server eligibility and tally helpers', () => {
     const args = {
       voteId: 'vote-1',
       phase: 'final' as const,
-      nextChoiceId: 'choice-1',
-      nextCount: 1,
+      counts: { 'choice-1': 1 },
     };
     await expect(
       api.assertOfflineVoteTallyWithinCap(txWith([null]) as never, args)
@@ -220,7 +219,7 @@ describe('vote server eligibility and tally helpers', () => {
         { offline_electorate_size: 2 },
         [{ phase: 'final', choice_id: 'choice-1', count: 2 }],
       ]) as never,
-      { ...args, nextCount: 2 }
+      { ...args, counts: { 'choice-1': 2 } }
     );
 
     await expect(
@@ -233,7 +232,7 @@ describe('vote server eligibility and tally helpers', () => {
         ]) as never,
         args
       )
-    ).rejects.toThrow(/cannot exceed/i);
+    ).rejects.toThrow(/offline_tally_exceeds_limit.*"count":0/);
   });
 });
 
@@ -604,39 +603,41 @@ describe('vote server result and lifecycle helpers', () => {
   });
 
   it('auto-closes only when a final vote has a complete nonempty electorate', async () => {
-    const updateSpy = vi.spyOn(voteServerMutators.updateVote, 'fn').mockResolvedValue(undefined);
-    await api.maybeCloseVoteWhenAllFinalVotersVoted(
-      txWith([null]) as never,
-      ctx as never,
-      'vote-1'
-    );
-    await api.maybeCloseVoteWhenAllFinalVotersVoted(
-      txWith([{ id: 'vote-1', status: 'indicative' }]) as never,
-      ctx as never,
-      'vote-1'
-    );
-    await api.maybeCloseVoteWhenAllFinalVotersVoted(
-      txWith([{ id: 'vote-1', status: 'final', agenda_item_id: null }]) as never,
-      ctx as never,
-      'vote-1'
-    );
-    expect(updateSpy).not.toHaveBeenCalled();
+    for (const vote of [
+      null,
+      { id: 'vote-1', status: 'indicative' },
+      { id: 'vote-1', status: 'final', agenda_item_id: null },
+    ]) {
+      const tx = txWith([vote]);
+      await api.maybeCloseVoteWhenAllFinalVotersVoted(tx as never, ctx, 'vote-1');
+      expect(tx.mutate.vote.update).not.toHaveBeenCalled();
+    }
 
-    await api.maybeCloseVoteWhenAllFinalVotersVoted(
-      txWith([
-        { id: 'vote-1', status: 'final', agenda_item_id: 'agenda-1', offline_electorate_size: 1 },
-        { event_id: 'event-1' },
-        [],
-        [],
-        [{ phase: 'final', count: 1 }],
-      ]) as never,
-      ctx as never,
-      'vote-1'
+    const tx = txWith([
+      { id: 'vote-1', status: 'final', agenda_item_id: 'agenda-1', offline_electorate_size: 1 },
+      { event_id: 'event-1' },
+      [],
+      [],
+      [{ phase: 'final', count: 1 }],
+      null,
+      [],
+      [],
+      [],
+      [],
+      null,
+      null,
+    ]);
+    await api.maybeCloseVoteWhenAllFinalVotersVoted(tx as never, ctx, 'vote-1');
+    expect(tx.mutate.vote.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        status: 'closed',
+        closed_reason: 'all_voters',
+        closed_by_id: ctx.userID,
+      })
     );
-    expect(updateSpy).toHaveBeenCalledWith(
-      expect.objectContaining({ args: expect.objectContaining({ closed_reason: 'all_voters' }) })
+    expect(tx.mutate.agenda_item.update).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'agenda-1', voting_phase: 'closed' })
     );
-    updateSpy.mockRestore();
   });
 
   it('synchronizes unique mutable process branches and skips terminal or unchanged branches', async () => {
@@ -778,7 +779,7 @@ describe('vote server result and lifecycle helpers', () => {
 
   it('closes sparse, process-linked, and non-notifying expired votes', async () => {
     const sparse = txWith([[], [], [], [], null]);
-    await api.closeExpiredFinalVote(
+    await api.closeFinalVoteAutomatically(
       sparse as never,
       ctx as never,
       { id: 'vote-1', agenda_item_id: null },
@@ -788,7 +789,7 @@ describe('vote server result and lifecycle helpers', () => {
       expect.objectContaining({ closed_reason: 'time_elapsed' })
     );
 
-    await api.closeExpiredFinalVote(
+    await api.closeFinalVoteAutomatically(
       txWith([null, [], [], [], [], null, null]) as never,
       ctx as never,
       { id: 'vote-unlinked-event', agenda_item_id: 'agenda-missing' },
@@ -814,7 +815,7 @@ describe('vote server result and lifecycle helpers', () => {
       [],
       { event_id: 'event-1', title: null },
     ]);
-    await api.closeExpiredFinalVote(
+    await api.closeFinalVoteAutomatically(
       processVote as never,
       ctx as never,
       {
@@ -844,7 +845,7 @@ describe('vote server result and lifecycle helpers', () => {
       { id: 'link-1', change_request_id: null },
       { event_id: 'event-1' },
     ]);
-    await api.closeExpiredFinalVote(
+    await api.closeFinalVoteAutomatically(
       crVote as never,
       ctx as never,
       { id: 'vote-2', agenda_item_id: 'agenda-1', purpose: 'change_request' },

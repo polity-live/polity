@@ -4,8 +4,9 @@ import type { TImageElement } from 'platejs';
 import type { PlateElementProps } from 'platejs/react';
 
 import { useDraggable } from '@platejs/dnd';
-import { Image, ImagePlugin, useMediaState } from '@platejs/media/react';
+import { Image, ImagePlugin, openImagePreview, useMediaState } from '@platejs/media/react';
 import { ResizableProvider, useResizableValue } from '@platejs/resizable';
+import { Maximize } from 'lucide-react';
 import { PlateElement, withHOC } from 'platejs/react';
 
 import { cn } from '@/features/shared/utils/utils.ts';
@@ -31,6 +32,7 @@ export const ImageElement = withHOC(
           <figure className="group relative m-0" contentEditable={false}>
             <Resizable
               align={align}
+              className="relative"
               options={{
                 align,
                 readOnly,
@@ -56,6 +58,15 @@ export const ImageElement = withHOC(
                 })}
                 options={{ direction: 'right' }}
               />
+              <button
+                type="button"
+                className="absolute top-2 right-2 grid size-11 place-items-center rounded-md bg-black/70 text-white opacity-0 group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
+                aria-label={translateText('plateJs.media.openImagePreview')}
+                data-action-id="shared.plate-image.preview.open"
+                onClick={() => openImagePreview(props.editor, props.element)}
+              >
+                <Maximize className="size-4" aria-hidden="true" />
+              </button>
             </Resizable>
 
             <Caption style={{ width }} align={align}>

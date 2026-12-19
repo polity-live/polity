@@ -26,7 +26,6 @@ export const authPageTranslations = {
     resend: 'Resend',
     footer: {
       checkSpam: "Didn't receive an email? Check your spam folder.",
-      devNote: 'Development mode: Use code',
     },
   },
   codeSent: {

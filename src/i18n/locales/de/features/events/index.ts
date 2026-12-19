@@ -235,6 +235,11 @@ export const eventsTranslations = {
     eventEnd: 'Event-Ende',
   },
   agenda: {
+    accreditation: {
+      approveRequest: 'Akkreditierung bestätigen',
+      rejectRequest: 'Akkreditierung ablehnen',
+      revokeApproval: 'Akkreditierung widerrufen',
+    },
     title: 'Tagesordnung',
     backToAgenda: 'Zurück zur Tagesordnung',
     speakerList: 'Redeliste',
@@ -252,6 +257,9 @@ export const eventsTranslations = {
     noItemsDescription: 'Für diese Veranstaltung wurden noch keine Tagesordnungspunkte erstellt.',
     createFirstItem: 'Ersten Tagesordnungspunkt erstellen',
     addItem: 'Tagesordnungspunkt hinzufügen',
+    reorderItem: 'Tagesordnungspunkt verschieben',
+    moveItemUp: 'Nach oben',
+    moveItemDown: 'Nach unten',
     statistics: 'Agenda Statistiken',
     elections: 'Wahlen',
     election: 'Wahl',
@@ -309,6 +317,8 @@ export const eventsTranslations = {
     editAgendaItemTitle: 'Tagesordnungspunkt bearbeiten',
     editAgendaItemDescription: 'Titel, Beschreibung und Dauer ändern.',
     editItemDescriptionPlaceholder: 'Kontext für diesen Tagesordnungspunkt hinzufügen...',
+    addChoice: 'Antwortoption hinzufügen',
+    removeChoice: 'Antwortoption {{label}} entfernen',
     // Speaker section
     currentSpeaker: 'Aktueller Redner',
     waitingQueue: 'Warteschlange',

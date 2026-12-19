@@ -20,6 +20,7 @@ interface ElectionOfflineTallyLike {
 
 interface ElectionLike {
   id: string;
+  offline_electorate_size?: number | null;
   title?: string | null;
   candidates?: readonly CandidateLike[] | null;
   offline_tallies?: readonly ElectionOfflineTallyLike[] | null;
@@ -39,6 +40,7 @@ interface VoteOfflineTallyLike {
 
 interface VoteLike {
   id: string;
+  offline_electorate_size?: number | null;
   title?: string | null;
   choices?: readonly VoteChoiceLike[] | null;
   offline_tallies?: readonly VoteOfflineTallyLike[] | null;
@@ -88,7 +90,7 @@ export function buildOfflineTallyEntity({
   electionCandidates,
   vote,
   voteChoices,
-  participantCount,
+  participantCount: currentParticipantCount,
 }: {
   phase: OfflineTallyPhase | null;
   agendaTitle?: string | null;
@@ -103,6 +105,7 @@ export function buildOfflineTallyEntity({
   }
 
   if (election) {
+    const participantCount = election.offline_electorate_size ?? currentParticipantCount;
     const maxVotes = Math.max(1, election.max_votes ?? 1);
 
     return {
@@ -132,6 +135,7 @@ export function buildOfflineTallyEntity({
   }
 
   if (vote) {
+    const participantCount = vote.offline_electorate_size ?? currentParticipantCount;
     return {
       kind: 'vote',
       itemId: vote.id,

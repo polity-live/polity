@@ -700,9 +700,9 @@ export function createUserPreloadTasks(userId: string, isOwnUser: boolean): Prel
       queries.payments.subscriptionStatusByUser({ userId })
     ),
     createPreloadEntry(
-      'queries.common.userSubscribers',
+      'queries.common.viewerSubscriptions',
       { user_id: userId },
-      queries.common.userSubscribers({ user_id: userId })
+      queries.common.viewerSubscriptions({ user_id: userId })
     ),
   ];
   const tasks = [

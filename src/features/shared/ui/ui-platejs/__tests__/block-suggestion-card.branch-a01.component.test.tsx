@@ -112,12 +112,14 @@ vi.mock('@/features/shared/ui/ui/button.tsx', () => ({
     children,
     onClick,
     disabled,
+    'aria-label': label,
   }: {
     children: ReactNode;
     onClick?: (event: React.MouseEvent<HTMLButtonElement>) => void;
     disabled?: boolean;
+    'aria-label'?: string;
   }) => (
-    <button type="button" data-disabled={disabled ?? false} onClick={onClick}>
+    <button type="button" aria-label={label} data-disabled={disabled ?? false} onClick={onClick}>
       {children}
     </button>
   ),
@@ -327,10 +329,10 @@ describe('BlockSuggestionCard content and editing', () => {
     const view = render(
       <BlockSuggestionCard idx={0} isLast suggestion={suggestion({ title: 'Initial' })} />
     );
-    fireEvent.click(
-      view.container.querySelector('[data-icon="pencil"]')?.closest('button') as HTMLElement
-    );
+    fireEvent.click(screen.getByRole('button', { name: 'Edit title' }));
     const input = view.container.querySelector('input') as HTMLInputElement;
+    expect(screen.getByRole('button', { name: 'Save' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Cancel' })).toBeTruthy();
     fireEvent.change(input, { target: { value: 'Changed' } });
     fireEvent.keyDown(input, { key: 'ArrowDown' });
     fireEvent.keyDown(input, { key: 'Enter' });
@@ -410,21 +412,15 @@ describe('BlockSuggestionCard content and editing', () => {
 });
 
 describe('BlockSuggestionCard action matrices', () => {
-  it('accepts and rejects internal suggestions only while hovering in suggestion mode', () => {
+  it('exposes labeled accept and reject controls without hovering in suggestion mode', () => {
     state.mode = 'suggest_internal';
-    const view = render(<BlockSuggestionCard idx={0} isLast suggestion={suggestion()} />);
-    const root = view.container.firstElementChild as HTMLElement;
-    fireEvent.mouseEnter(root);
-    const actionButtons = Array.from(view.container.querySelectorAll('button')).filter(button =>
-      button.querySelector('[data-icon="check"], [data-icon="x-icon"]')
-    );
-    fireEvent.click(actionButtons[0]);
-    fireEvent.click(actionButtons[1]);
+    render(<BlockSuggestionCard idx={0} isLast suggestion={suggestion()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Accept' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Reject' }));
     expect(state.acceptSuggestion).toHaveBeenCalled();
     expect(state.rejectSuggestion).toHaveBeenCalled();
     expect(state.callbacks.onSuggestionAccepted).toHaveBeenCalled();
     expect(state.callbacks.onSuggestionDeclined).toHaveBeenCalled();
-    fireEvent.mouseLeave(root);
   });
 
   it('shows pending event descriptions for author/other and handles confirm/cancel success, absence, and rejection', async () => {

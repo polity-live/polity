@@ -18,6 +18,7 @@ export interface ConversationListViewProps {
   filterButtons: any;
   isMobileScreen?: boolean;
   isLoading?: boolean;
+  isThreadOpen?: boolean;
   onConversationFilterChange: any;
   onDeleteConversationClick: any;
   onNewAiConversationClick: any;
@@ -43,6 +44,7 @@ export function ConversationListView({
   filterButtons,
   isMobileScreen = false,
   isLoading = false,
+  isThreadOpen,
   onConversationFilterChange,
   onDeleteConversationClick,
   onNewAiConversationClick,
@@ -59,7 +61,7 @@ export function ConversationListView({
   t,
 }: ConversationListViewProps) {
   const showSkeletons = isLoading && virtualItems.length === 0;
-  const isConcealedMobileList = isMobileScreen && Boolean(selectedConversationId);
+  const isConcealedMobileList = isMobileScreen && (isThreadOpen ?? Boolean(selectedConversationId));
 
   return (
     <Card

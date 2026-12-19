@@ -110,6 +110,7 @@ export function useHierarchyConflictDialogController({
 
   const relationshipPreflight = useGroupConflictPreflight(relationshipPreflightInput, {
     enabled: open && relationshipPreflightInput != null,
+    refreshKey: canAccept,
   });
 
   const rightsLabel = useMemo(

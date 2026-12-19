@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const mocks = vi.hoisted(() => ({
   rows: new Map<string, readonly Record<string, unknown>[]>(),
   activeQueries: new Set<string>(),
+  subscriptionResult: 'complete' as 'cached' | 'complete',
 }));
 
 vi.mock('@/providers/auth-provider', () => ({
@@ -28,7 +29,10 @@ vi.mock('@/zero/queries', () => ({
 vi.mock('@rocicorp/zero/react', () => ({
   useQuery: (query: string) => {
     if (query) mocks.activeQueries.add(query);
-    return [mocks.rows.get(query) ?? [], { type: 'complete' }];
+    return [
+      mocks.rows.get(query) ?? [],
+      { type: query === 'subscriptions' ? mocks.subscriptionResult : 'complete' },
+    ];
   },
 }));
 
@@ -43,6 +47,7 @@ afterEach(() => {
   cleanup();
   mocks.rows.clear();
   mocks.activeQueries.clear();
+  mocks.subscriptionResult = 'complete';
   vi.unstubAllGlobals();
 });
 
@@ -69,6 +74,38 @@ describe('SearchCardStateProvider', () => {
       return 1;
     });
     vi.stubGlobal('cancelIdleCallback', vi.fn());
+  });
+
+  it('keeps the subscription control pending until the cached result is refreshed', () => {
+    let state: ReturnType<typeof useSearchCardState> = null;
+    function CaptureState() {
+      state = useSearchCardState();
+      return null;
+    }
+    const projection = () => requireCardState(state).getSubscriptionState('group', 'group-1', 1);
+    const page = (
+      <SearchCardStateProvider contentTypes={['group']}>
+        <CaptureState />
+      </SearchCardStateProvider>
+    );
+
+    mocks.subscriptionResult = 'cached';
+    const view = render(page);
+    expect(projection()).toMatchObject({ isLoading: true, subscriptions: [] });
+
+    mocks.rows.set('subscriptions', [
+      { id: 'existing', subscriber_id: 'viewer-1', group_id: 'group-1' },
+    ]);
+    mocks.subscriptionResult = 'complete';
+    view.rerender(
+      <SearchCardStateProvider contentTypes={['group']}>
+        <CaptureState />
+      </SearchCardStateProvider>
+    );
+    expect(projection()).toMatchObject({
+      isLoading: false,
+      subscriptions: [{ id: 'existing', subscriber_id: 'viewer-1' }],
+    });
   });
 
   it('loads the selected card domains and activates newly selected domains on filter changes', () => {

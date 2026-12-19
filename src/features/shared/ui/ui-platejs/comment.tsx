@@ -151,25 +151,20 @@ export function Comment(props: {
   };
 
   const onResolveComment = () => {
-    void resolveDiscussion(comment.discussionId);
     tf.comment.unsetMark({ id: comment.discussionId });
+    // Let Slate publish the changed text before the discussion closes around it.
+    queueMicrotask(() => void resolveDiscussion(comment.discussionId));
   };
 
   const isFirst = index === 0;
   const isLast = index === discussionLength - 1;
   const isEditing = editingId && editingId === comment.id;
 
-  const [hovering, setHovering] = React.useState(false);
   const [dropdownOpen, setDropdownOpen] = React.useState(false);
   const [isCollapsed, setIsCollapsed] = React.useState(false);
 
   return (
-    <div
-      data-slot="discussion-comment"
-      className="py-1"
-      onMouseEnter={() => setHovering(true)}
-      onMouseLeave={() => setHovering(false)}
-    >
+    <div data-slot="discussion-comment" className="py-1">
       <div className="relative flex min-w-0 items-center">
         <DiscussionCollapseToggle
           collapsed={isCollapsed}
@@ -242,7 +237,7 @@ export function Comment(props: {
               )}
             </EditorContainer>
           </Plate>
-          {(onReply || (isMyComment && (hovering || dropdownOpen))) && !isEditing ? (
+          {(onReply || isMyComment) && !isEditing ? (
             <DiscussionActionBar className="mt-0.5">
               {onReply ? (
                 <Button
@@ -256,7 +251,7 @@ export function Comment(props: {
                   {translateText('generated.inline.0377_reply_6c2bb735')}
                 </Button>
               ) : null}
-              {isMyComment && (hovering || dropdownOpen) ? (
+              {isMyComment ? (
                 <>
                   {index === 0 ? (
                     <Button
@@ -370,10 +365,12 @@ function CommentMoreDropdown(props: {
     <DropdownMenu open={dropdownOpen} onOpenChange={setDropdownOpen} modal={false}>
       <DropdownMenuTrigger asChild onClick={e => e.stopPropagation()}>
         <Button
+          data-action-id="shared.comment.activate.button-3"
           variant="ghost"
           size="sm"
           presentation="mutedTiny"
           className={cn('text-muted-foreground size-7 p-0')}
+          aria-label={t('common.actions.more')}
         >
           <MoreHorizontalIcon className="size-4" />
         </Button>
@@ -596,9 +593,11 @@ export function CommentCreateForm({
             />
 
             <Button
+              data-action-id="shared.comment.execute.button-4"
               size="icon"
               variant="ghost"
               className="absolute right-0.5 bottom-0.5 ml-auto size-6 shrink-0"
+              aria-label={t('generated.inline.0398_post_comment_54cc0b90')}
               disabled={commentContent.trim().length === 0}
               onClick={e => {
                 e.stopPropagation();

@@ -204,7 +204,9 @@ export function useEditor(options: UseEditorOptions): EditorState & EditorAction
   });
 
   // State
-  const [title, setTitleState] = useState('');
+  const [titleDraft, setTitleDraft] = useState<{ contextKey: string | null; value: string } | null>(
+    null
+  );
   const [content, setContentState] = useState<Value>(DEFAULT_EDITOR_CONTENT);
   const [discussions, setDiscussionsState] = useState<TDiscussion[]>([]);
   const [mode, setModeState] = useState<EditorMode>('edit');
@@ -327,6 +329,10 @@ export function useEditor(options: UseEditorOptions): EditorState & EditorAction
     if (!entity) return null;
     return `${entity.id}:${entity.metadata?.processBranchId ?? 'main'}`;
   }, [entity]);
+  const title =
+    titleDraft && titleDraft.contextKey === entityContextKey
+      ? titleDraft.value
+      : (entity?.title ?? '');
 
   const effectiveProcessBranchId = useMemo(() => {
     if (entityType !== 'amendment') return null;
@@ -480,7 +486,7 @@ export function useEditor(options: UseEditorOptions): EditorState & EditorAction
         entityId,
         entityType,
       });
-      setTitleState(entity.title || '');
+      setTitleDraft(null);
       setContentState(initialContent);
       latestEditorContent.current = initialContent;
       latestEditorContentSignature.current = getEditorContentSignature(initialContent);
@@ -625,38 +631,48 @@ export function useEditor(options: UseEditorOptions): EditorState & EditorAction
 
   // Serialize saves and wait for server acceptance before sending editor context.
   const saveContent = useCallback(
-    async (newContent: Value, propagate = false) => {
+    async (
+      newContent: Value,
+      propagate = false,
+      writeDocument?: (expectedRevision: number) => Promise<void>
+    ) => {
       setSaveStatus('saving');
       const preceding = pendingContentSave.current;
       const operation = (async () => {
         if (preceding) await preceding;
         const signature = JSON.stringify(newContent);
         const base = { ...baseRevision.current };
-        const result =
-          entityType === 'blog'
-            ? zero.mutate(
-                mutators.blogs.update({
-                  id: contentEntityId,
-                  content: toMutableJSONValue(newContent),
-                })
-              )
-            : zero.mutate(
-                mutators.documents.updateContent({
-                  id: contentEntityId,
-                  expected_content_revision: base.revision,
-                  content: toMutableJSONValue(newContent),
-                  ...(entityType === 'amendment' && mode === 'edit'
-                    ? { reconcile_orphaned_change_requests: true }
-                    : {}),
-                })
-              );
-        await serverConfirmed(result);
-        if (baseRevision.current.id === base.id)
+        if (writeDocument) {
+          await writeDocument(base.revision);
+        } else {
+          const result =
+            entityType === 'blog'
+              ? zero.mutate(
+                  mutators.blogs.update({
+                    id: contentEntityId,
+                    content: toMutableJSONValue(newContent),
+                  })
+                )
+              : zero.mutate(
+                  mutators.documents.updateContent({
+                    id: contentEntityId,
+                    expected_content_revision: base.revision,
+                    content: toMutableJSONValue(newContent),
+                    ...(entityType === 'amendment' && mode === 'edit'
+                      ? { reconcile_orphaned_change_requests: true }
+                      : {}),
+                  })
+                );
+          await serverConfirmed(result);
+        }
+        // Every accepted document content mutation advances the server revision.
+        if (entityType !== 'blog' && baseRevision.current.id === base.id) {
           baseRevision.current = {
             id: base.id,
-            revision: base.revision + (signature !== base.signature ? 1 : 0),
+            revision: base.revision + 1,
             signature,
           };
+        }
         lastSaveTime.current = Date.now();
         lastRemoteUpdate.current = Date.now();
         if (JSON.stringify(latestEditorContent.current) === signature) {
@@ -679,6 +695,12 @@ export function useEditor(options: UseEditorOptions): EditorState & EditorAction
     [entityType, contentEntityId, mode, zero]
   );
 
+  const saveDocumentContent = useCallback(
+    (content: Value, writeDocument: (expectedRevision: number) => Promise<void>) =>
+      saveContent(content, true, writeDocument),
+    [saveContent]
+  );
+
   const chatSelection = useProjectTextSelectionSnapshot(contentEntityId);
   useProjectEditorBridge(
     entityType === 'amendment' ? { kind: 'amendment', amendmentId: entityId } : null,
@@ -687,9 +709,16 @@ export function useEditor(options: UseEditorOptions): EditorState & EditorAction
         clearTimeout(contentSaveTimeoutRef.current);
         contentSaveTimeoutRef.current = null;
       }
-      if (pendingContentSave.current) await pendingContentSave.current;
-      if (hasUnsavedChanges && !isAmendmentEventPhase)
-        await saveContent(latestEditorContent.current, true);
+      const pending = pendingContentSave.current;
+      if (pending) await pending;
+      const latestContent = latestEditorContent.current;
+      if (
+        !isAmendmentEventPhase &&
+        hasUnsavedChanges &&
+        (!pending || JSON.stringify(latestContent) !== baseRevision.current.signature)
+      ) {
+        await saveContent(latestContent, true);
+      }
       // Both awaited save paths propagate server rejection. The rendered saveStatus can
       // still describe a previous failure after this retry has already been accepted.
       return {
@@ -774,18 +803,26 @@ export function useEditor(options: UseEditorOptions): EditorState & EditorAction
       // Clear pending trailing save
       if (contentSaveTimeoutRef.current) {
         clearTimeout(contentSaveTimeoutRef.current);
+        contentSaveTimeoutRef.current = null;
       }
 
-      const now = Date.now();
-      if (now - lastSaveTime.current >= 1000) {
-        // Leading edge: save immediately
-        saveContent(newContent);
-      } else {
-        // Trailing edge: schedule save after throttle window
-        contentSaveTimeoutRef.current = setTimeout(() => {
-          saveContent(newContent);
-        }, 1000);
+      const saveInProgress = pendingContentSave.current;
+      if (!saveInProgress && Date.now() - lastSaveTime.current >= 1000) {
+        void saveContent(newContent);
+        return;
       }
+
+      // Edits can replace this timer while it waits for server confirmation.
+      const timer = setTimeout(
+        async () => {
+          await pendingContentSave.current?.catch(() => undefined);
+          if (contentSaveTimeoutRef.current !== timer) return;
+          contentSaveTimeoutRef.current = null;
+          await saveContent(newContent);
+        },
+        saveInProgress ? 0 : 1000
+      );
+      contentSaveTimeoutRef.current = timer;
     },
     [
       contentEntityId,
@@ -806,7 +843,8 @@ export function useEditor(options: UseEditorOptions): EditorState & EditorAction
         return;
       }
 
-      setTitleState(newTitle);
+      const draft = { contextKey: entityContextKey, value: newTitle };
+      setTitleDraft(draft);
 
       if (titleSaveTimeoutRef.current) {
         clearTimeout(titleSaveTimeoutRef.current);
@@ -840,6 +878,7 @@ export function useEditor(options: UseEditorOptions): EditorState & EditorAction
           }
           if (result) {
             trackServerFinalization(result, {
+              onSuccess: () => setTitleDraft(current => (current === draft ? null : current)),
               onError: error => {
                 console.error('Title save failed on server:', error);
                 toast.error(translateText('generated.inline.0415_failed_to_save_title_8dd73295'));
@@ -855,7 +894,16 @@ export function useEditor(options: UseEditorOptions): EditorState & EditorAction
         }
       }, 500);
     },
-    [entityType, entityId, contentEntityId, userId, zero, documentData?.amendment_id, readOnly]
+    [
+      entityType,
+      entityId,
+      contentEntityId,
+      userId,
+      zero,
+      documentData?.amendment_id,
+      readOnly,
+      entityContextKey,
+    ]
   );
 
   // Discussions change handler
@@ -1223,6 +1271,7 @@ export function useEditor(options: UseEditorOptions): EditorState & EditorAction
     setSelectedCrIds,
     restoreVersion: handleRestoreVersion,
     getLatestContent,
+    saveDocumentContent,
     getContentRevision,
     acknowledgeEventSuggestionSave,
     discardLocalEventSuggestion,

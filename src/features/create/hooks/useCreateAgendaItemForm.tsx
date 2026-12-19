@@ -230,17 +230,18 @@ export function useCreateAgendaItemForm(): CreateFormConfig {
     [eventAgendaItems]
   );
 
+  // Prefill from the route without overwriting subsequent form edits.
   useEffect(() => {
-    if (eventIdParam && eventIdParam !== eventId) {
+    if (eventIdParam) {
       setEventId(eventIdParam);
     }
-  }, [eventIdParam, eventId]);
+  }, [eventIdParam]);
 
   useEffect(() => {
-    if (!assignmentId && typeParam && typeParam !== type) {
+    if (!assignmentId && typeParam) {
       setType(typeParam);
     }
-  }, [assignmentId, type, typeParam]);
+  }, [assignmentId, typeParam]);
 
   useEffect(() => {
     if (assignmentId && type !== 'election') {

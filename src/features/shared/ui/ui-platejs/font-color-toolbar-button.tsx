@@ -312,6 +312,8 @@ function ColorDropdownMenuItem({
 } & DropdownMenuItemProps) {
   const content = (
     <DropdownMenuItem
+      data-action-id="shared.font-color-toolbar-button.select.dropdown-menu-item"
+      aria-label={name ?? value}
       className={cn(
         buttonVariants({
           size: 'icon',

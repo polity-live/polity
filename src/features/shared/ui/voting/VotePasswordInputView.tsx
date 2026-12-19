@@ -1,6 +1,7 @@
 import type { ClipboardEvent, KeyboardEvent, RefObject } from 'react';
 
 import { Link } from '@tanstack/react-router';
+import { localizeAppError, parseAppError } from '@/features/shared/errors';
 import { useTranslation } from '@/features/shared/hooks/use-translation';
 import { FormControlInput } from '@/features/shared/ui/form';
 import { cn } from '@/features/shared/utils/utils';
@@ -33,8 +34,11 @@ export function VotePasswordInputView({
   className,
 }: VotePasswordInputViewProps) {
   const { t } = useTranslation();
+  const parsedError = parseAppError(error);
+  const visibleError = parsedError ? localizeAppError(parsedError) : error;
   const showNoVotingPasswordLink =
-    error === NO_VOTING_PASSWORD_ERROR && Boolean(noVotingPasswordSettingsHref);
+    (parsedError?.code === 'voting_password_missing' || error === NO_VOTING_PASSWORD_ERROR) &&
+    Boolean(noVotingPasswordSettingsHref);
 
   return (
     <div data-action-id={actionId} className={cn('space-y-3', className)}>
@@ -60,9 +64,9 @@ export function VotePasswordInputView({
           />
         ))}
       </div>
-      {error ? (
-        <p className="text-destructive text-center text-sm">
-          {error}
+      {visibleError ? (
+        <p role="alert" className="text-destructive text-center text-sm">
+          {visibleError}
           {showNoVotingPasswordLink ? (
             <>
               {' '}

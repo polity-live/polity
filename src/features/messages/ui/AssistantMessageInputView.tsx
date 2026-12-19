@@ -17,7 +17,7 @@ import {
   FileUploadTrigger,
 } from '@/features/shared/ui/form';
 import { ScrollableDialogContent } from '@/features/shared/ui/dialog';
-import { type ComponentType } from 'react';
+import { useId, type ComponentType } from 'react';
 import {
   AtSign,
   Bot,
@@ -147,6 +147,7 @@ export interface AssistantMessageInputViewProps {
   skillAliases: any;
   setSkillAliases: any;
   skillPrompt: any;
+  isCreatingSkill: boolean;
   setSkillPrompt: any;
   selectedSkillKeySet: any;
   selectedToolKeySet: any;
@@ -203,6 +204,7 @@ export function AssistantMessageInputView({
   skillAliases,
   setSkillAliases,
   skillPrompt,
+  isCreatingSkill,
   setSkillPrompt,
   selectedSkillKeySet,
   selectedToolKeySet,
@@ -230,6 +232,7 @@ export function AssistantMessageInputView({
   handleSubmit,
 }: AssistantMessageInputViewProps) {
   useLanguageStore(state => state.language);
+  const skillFormId = useId();
   return (
     <>
       <ChatComposer
@@ -997,18 +1000,24 @@ export function AssistantMessageInputView({
             </DialogDescription>
           </DialogHeader>
 
-          <div className="space-y-3">
+          <fieldset className="space-y-3" disabled={isCreatingSkill}>
             <div className="space-y-2">
-              <FormControlLabel>{t('pages.user.ai.skills.name')}</FormControlLabel>
+              <FormControlLabel htmlFor={`${skillFormId}-name`}>
+                {t('pages.user.ai.skills.name')}
+              </FormControlLabel>
               <FormControlInput
+                id={`${skillFormId}-name`}
                 value={skillName}
                 onChange={event => setSkillName(event.target.value)}
               />
             </div>
 
             <div className="space-y-2">
-              <FormControlLabel>{t('pages.user.ai.skills.slug')}</FormControlLabel>
+              <FormControlLabel htmlFor={`${skillFormId}-slug`}>
+                {t('pages.user.ai.skills.slug')}
+              </FormControlLabel>
               <FormControlInput
+                id={`${skillFormId}-slug`}
                 value={skillSlug}
                 onChange={event => setSkillSlug(event.target.value)}
                 placeholder={slugifySkillName(skillName) || 'campaign-planner'}
@@ -1016,24 +1025,26 @@ export function AssistantMessageInputView({
             </div>
 
             <div className="space-y-2">
-              <FormControlLabel>{t('pages.user.ai.skills.aliases')}</FormControlLabel>
               <HashtagInput
+                label={t('pages.user.ai.skills.aliases')}
                 value={parseAliases(skillAliases)}
                 onChange={aliases => setSkillAliases(aliases.join(','))}
-                showLabel={false}
                 placeholder={t('pages.user.ai.skills.aliasesPlaceholder')}
               />
             </div>
 
             <div className="space-y-2">
-              <FormControlLabel>{t('pages.user.ai.skills.systemPrompt')}</FormControlLabel>
+              <FormControlLabel htmlFor={`${skillFormId}-prompt`}>
+                {t('pages.user.ai.skills.systemPrompt')}
+              </FormControlLabel>
               <FormControlTextarea
+                id={`${skillFormId}-prompt`}
                 value={skillPrompt}
                 onChange={event => setSkillPrompt(event.target.value)}
                 className="min-h-[160px]"
               />
             </div>
-          </div>
+          </fieldset>
 
           <DialogFooter>
             <Button
@@ -1046,6 +1057,7 @@ export function AssistantMessageInputView({
             </Button>
             <Button
               type="button"
+              disabled={isCreatingSkill}
               onClick={handleCreateSkill}
               data-action-id="messages.assistant.skill-dialog.create"
             >

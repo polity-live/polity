@@ -28,6 +28,7 @@ import {
   CardTitle,
 } from '@/features/shared/ui/ui/card';
 import { Button } from '@/features/shared/ui/ui/button';
+import { Popover, PopoverContent, PopoverTrigger } from '@/features/shared/ui/ui/popover';
 import { Collapsible, CollapsibleTrigger } from '@/features/shared/ui/ui/collapsible';
 import {
   Calendar,
@@ -140,8 +141,6 @@ export interface EventAgendaViewProps {
   setRemovingSpeaker: any;
   setMarkingSpeakerComplete: any;
   verifyVotingPassword: any;
-  upsertElectionOfflineTally: any;
-  upsertVoteOfflineTally: any;
   passwordError: any;
   setPasswordError: any;
   attendanceMode: any;
@@ -178,6 +177,7 @@ export interface EventAgendaViewProps {
   handleAgendaDragStart: any;
   handleAgendaDrop: any;
   handleAgendaDragEnd: any;
+  moveAgendaItem: (sourceId: string, targetId: string, position: 'above' | 'below') => void;
   isEventStarted: any;
   eventStartTimestamp: any;
   activeAgendaItem: any;
@@ -272,6 +272,8 @@ export interface EventAgendaViewProps {
   formatTime: any;
 }
 
+const EMPTY_VOTE_CHOICES = [] as const;
+
 export function EventAgendaView({
   virtualizeChangeRequests = false,
   eventId,
@@ -331,6 +333,7 @@ export function EventAgendaView({
   handleAgendaDragStart,
   handleAgendaDrop,
   handleAgendaDragEnd,
+  moveAgendaItem,
   isEventStarted,
   eventStartTimestamp,
   liveAgendaItemId,
@@ -499,10 +502,13 @@ export function EventAgendaView({
     ? isToolbarAgendaItemActive && (canManageVoteSequence || canManageVotes || canManageAgenda)
     : isToolbarAgendaItemActive && canManageAgenda;
   const liveFocusCompleteItemDisabled =
-    !toolbarAgendaItem || Boolean(agendaNav.isCurrentItemCompleted) || Boolean(agendaNav.isLoading);
+    !toolbarAgendaItem ||
+    !agendaNav.currentAgendaItem ||
+    Boolean(agendaNav.isCurrentItemCompleted) ||
+    Boolean(agendaNav.isLoading);
+  const liveFocusCanStartItem = agendaNav.hasStartableItem;
   const liveFocusNextItemDisabled =
-    !agendaNav.hasNextItem ||
-    !agendaNav.canMoveToNextItem ||
+    (!liveFocusCanStartItem && !agendaNav.canMoveToNextItem) ||
     Boolean(agendaNav.isLoading) ||
     !toolbarAgendaItem;
   const streamAgendaDisplayTimes = streamAgendaItem
@@ -685,6 +691,19 @@ export function EventAgendaView({
     return null;
   };
 
+  const [agendaReorderItemId, setAgendaReorderItemId] = useState<string | null>(null);
+
+  const agendaRuntimeStatus = (item: EventAgendaItemRow) =>
+    getAgendaRuntimeStatus({
+      id: item.id,
+      status: item.status,
+      start_time: item.start_time,
+      end_time: item.end_time,
+      activated_at: item.activated_at,
+      completed_at: item.completed_at,
+      currentAgendaItemId: liveAgendaItemId,
+    });
+
   const renderAgendaItemsList = (items: EventAgendaItemRow[]) => (
     <div className="space-y-4">
       {items.map((item, index) => {
@@ -702,15 +721,7 @@ export function EventAgendaView({
                 language: language === 'en' ? 'en' : 'de',
               })
             : item.description;
-        const runtimeStatus = getAgendaRuntimeStatus({
-          id: item.id,
-          status: item.status,
-          start_time: item.start_time,
-          end_time: item.end_time,
-          activated_at: item.activated_at,
-          completed_at: item.completed_at,
-          currentAgendaItemId: liveAgendaItemId,
-        });
+        const runtimeStatus = agendaRuntimeStatus(item);
         const isLiveItem = liveAgendaItemId === item.id;
         const isActive = runtimeStatus === 'in-progress';
         const isSpotlightItem = spotlightAgendaItemId === item.id;
@@ -832,7 +843,12 @@ export function EventAgendaView({
                           : 'border-primary/60'
                         : undefined
                     )}
-                    dragHandle={renderAgendaDragHandle(item.id, runtimeStatus)}
+                    dragHandle={renderAgendaDragHandle(
+                      item.id,
+                      runtimeStatus,
+                      items[index - 1],
+                      items[index + 1]
+                    )}
                     amendment={item.amendment ?? undefined}
                     election={
                       item.election?.[0]
@@ -858,31 +874,81 @@ export function EventAgendaView({
     </div>
   );
 
-  const renderAgendaDragHandle = (itemId: string, runtimeStatus: string) => {
+  const renderAgendaDragHandle = (
+    itemId: string,
+    runtimeStatus: string,
+    previousItem?: EventAgendaItemRow,
+    nextItem?: EventAgendaItemRow
+  ) => {
     if (!isAgendaItemDraggable(runtimeStatus)) {
       return null;
     }
 
+    const canMoveUp = previousItem && isAgendaItemDraggable(agendaRuntimeStatus(previousItem));
+    const canMoveDown = nextItem && isAgendaItemDraggable(agendaRuntimeStatus(nextItem));
+
     return (
-      <Button
-        data-action-id="agendas.event-agenda.item.drag"
-        type="button"
-        variant="ghost"
-        size="icon"
-        className="h-8 w-8 cursor-grab active:cursor-grabbing"
-        draggable
-        aria-label={t('features.events.agenda.dragToReorder')}
-        title={t('features.events.agenda.dragToReorder')}
-        onMouseDown={event => event.stopPropagation()}
-        onClick={event => {
-          event.preventDefault();
-          event.stopPropagation();
-        }}
-        onDragStart={event => handleAgendaDragStart(event, itemId)}
-        onDragEnd={handleAgendaDragEnd}
+      <Popover
+        open={agendaReorderItemId === itemId}
+        onOpenChange={open => setAgendaReorderItemId(open ? itemId : null)}
       >
-        <GripVertical className="h-4 w-4" />
-      </Button>
+        <PopoverTrigger asChild data-action-id="agendas.event-agenda.item.drag">
+          <Button
+            data-action-id="agendas.event-agenda.item.drag"
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="h-8 w-8 cursor-grab active:cursor-grabbing"
+            draggable
+            aria-label={t('features.events.agenda.reorderItem')}
+            title={t('features.events.agenda.reorderItem')}
+            onMouseDown={event => event.stopPropagation()}
+            onClick={event => event.stopPropagation()}
+            onDragStart={event => {
+              setAgendaReorderItemId(null);
+              handleAgendaDragStart(event, itemId);
+            }}
+            onDragEnd={handleAgendaDragEnd}
+          >
+            <GripVertical className="h-4 w-4" />
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent
+          aria-label={t('features.events.agenda.reorderItem')}
+          align="end"
+          className="flex w-auto flex-col items-stretch p-1"
+          onClick={event => event.stopPropagation()}
+        >
+          <Button
+            data-action-id="agendas.event-agenda.item.move-up"
+            data-action-kind="interaction"
+            variant="ghost"
+            disabled={!canMoveUp}
+            onClick={() => {
+              if (!previousItem) return;
+              moveAgendaItem(itemId, previousItem.id, 'above');
+              setAgendaReorderItemId(null);
+            }}
+          >
+            <ChevronUp aria-hidden="true" />
+            {t('features.events.agenda.moveItemUp')}
+          </Button>
+          <Button
+            data-action-id="agendas.event-agenda.item.move-down"
+            data-action-kind="interaction"
+            variant="ghost"
+            disabled={!canMoveDown}
+            onClick={() => {
+              if (!nextItem) return;
+              moveAgendaItem(itemId, nextItem.id, 'below');
+              setAgendaReorderItemId(null);
+            }}
+          >
+            <ChevronDown aria-hidden="true" />
+            {t('features.events.agenda.moveItemDown')}
+          </Button>
+        </PopoverContent>
+      </Popover>
     );
   };
 
@@ -1120,7 +1186,9 @@ export function EventAgendaView({
             closeFinalVoteLabel={closeVoteTooltip}
             onCompleteItem={canCompleteAgendaItem ? agendaNav.completeCurrentItem : undefined}
             completeItemDisabled={!canCompleteAgendaItem || liveFocusCompleteItemDisabled}
-            onNextItem={agendaNav.moveToNextItem}
+            onNextItem={
+              liveFocusCanStartItem ? agendaNav.startFirstPendingItem : agendaNav.moveToNextItem
+            }
             nextItemDisabled={liveFocusNextItemDisabled}
             votingPhase={liveFocusVotingPhase}
             isVotingActionAvailable={liveFocusIsVotingActionAvailable}
@@ -1731,11 +1799,7 @@ export function EventAgendaView({
               agendaItemDuration={streamAgendaItem.duration ?? null}
               election={displayedStreamElection ?? undefined}
               vote={streamVote ?? undefined}
-              choices={(streamVote?.choices ?? []).map((choice: any) => ({
-                id: choice.id,
-                label: choice.label,
-                order_index: choice.order_index,
-              }))}
+              choices={streamVote?.choices ?? EMPTY_VOTE_CHOICES}
             />
           </DeferredAgendaDialog>
         ) : null}

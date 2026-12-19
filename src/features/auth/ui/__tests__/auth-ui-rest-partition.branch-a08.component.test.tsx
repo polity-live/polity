@@ -26,7 +26,14 @@ import {
 } from '../../onboarding/interestSuggestions';
 import { usePricingPageContainerController } from '@/features/payments/ui/usePricingPageContainerController';
 
-const copy = <T,>() => new Proxy({}, { get: (_target, key) => String(key) }) as T;
+const copy = <T,>() =>
+  new Proxy(
+    {},
+    {
+      get: (_target, key) =>
+        key === 'digitLabel' ? (position: number) => `Digit ${position}` : String(key),
+    }
+  ) as T;
 const noop = vi.fn();
 
 afterEach(cleanup);
@@ -60,6 +67,7 @@ describe('remaining auth form branches', () => {
         displayError={null}
         isLoading={false}
         isSigningIn={false}
+        isSendingMagicLink={false}
         isRedirecting={false}
         trimmedEmail="invalid"
         emailIsValid={false}

@@ -1,11 +1,16 @@
 /* @vitest-environment jsdom */
 
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { useLanguageStore } from '@/features/shared/global-state/language.store';
+import { StatementSurvey } from '../StatementSurvey';
 import { StatementSurveyView } from '../StatementSurveyView';
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  useLanguageStore.getState().setLanguage('en');
+});
 
 const options = [
   { optionId: 'option-1', label: 'Approve', percent: 60 },
@@ -13,6 +18,35 @@ const options = [
 ];
 
 describe('StatementSurveyView action contracts', () => {
+  it('uses the singular and plural survey counts in English and German', () => {
+    const survey = (voteCount: number) => ({
+      id: 'survey',
+      question: 'Decision',
+      ends_at: Date.now() + 60_000,
+      options: [
+        {
+          id: 'option',
+          label: 'Approve',
+          vote_count: voteCount,
+          position: 0,
+          votes: Array.from({ length: voteCount }, (_, index) => ({
+            id: `vote-${index}`,
+            option_id: 'option',
+            user_id: `voter-${index}`,
+          })),
+        },
+      ],
+    });
+    const view = render(<StatementSurvey survey={survey(1)} />);
+    expect(screen.getByText('1 vote')).toBeTruthy();
+    act(() => useLanguageStore.getState().setLanguage('de'));
+    expect(screen.getByText('1 Stimme')).toBeTruthy();
+    view.rerender(<StatementSurvey survey={survey(2)} />);
+    expect(screen.getByText('2 Stimmen')).toBeTruthy();
+    act(() => useLanguageStore.getState().setLanguage('en'));
+    expect(screen.getByText('2 votes')).toBeTruthy();
+  });
+
   it('votes, changes, and retracts a survey vote through keyboard-accessible actions', () => {
     const onVote = vi.fn();
     const onRetract = vi.fn();

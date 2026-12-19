@@ -10,6 +10,8 @@ export const timelineTranslations = {
   emptyTimelineHint: 'Dein Zeitstrahl ist leer. Beginne Inhalten zu folgen, um Updates zu sehen.',
   discoverContent: 'Inhalte entdecken',
   noUpdates: 'Keine Updates anzuzeigen',
+  videoUploadedTitle: 'Video hochgeladen',
+  videoUploadedDescription: 'Zu {{title}} wurde ein Video hinzugefügt.',
   fallbacks: {
     timelineUpdate: 'Zeitstrahl-Update',
     unnamedGroup: 'Unbenannte Gruppe',

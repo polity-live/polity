@@ -49,7 +49,7 @@ import { resolveDefaultEventParticipantRoleId } from './shared-mutators';
 import { reconcileGeneralAssemblyParticipantsForEvent } from './assembly-reconcile';
 import { reconcileDelegateAllocationsForEvent } from './delegate-allocation-reconcile';
 import { reconcileGroupGraph } from '../network/group-graph-reconcile';
-import { appendEntityActivity } from '../activity/shared';
+import { appendEntityActivity, buildActivityChanges } from '../activity/shared';
 import { loadGroupWithDerivedNetworkMeta } from '../groups/membership-helpers';
 import {
   canCreateDelegateAssemblyForGroup,
@@ -57,6 +57,7 @@ import {
 } from '@/features/events/logic/delegateAssemblyEligibility';
 import { normalizeChangeRequestVoteOrder } from '@/features/change-requests/logic/changeRequestVoteOrder';
 import { reorderOpenChangeRequestVoteStepsForEvent } from '../agendas/change-request-vote-ordering';
+import { agendaServerMutators } from '../agendas/server-mutators';
 import {
   ATTENDANCE_MODE_CHANGE_LOCKED_MESSAGE,
   hasOpenElectorateSnapshot,
@@ -74,11 +75,6 @@ const EVENT_SCHEDULE_FIELDS = [
   'end_date',
   'timezone',
   'is_recurring',
-  'recurrence_pattern',
-  'recurrence_rule',
-  'recurrence_interval',
-  'recurrence_days',
-  'recurrence_end_date',
   'location_type',
   'location_name',
   'country',
@@ -91,6 +87,14 @@ const EVENT_SCHEDULE_FIELDS = [
   'longitude',
   'location_url',
   'stream_url',
+] as const;
+
+const EVENT_RECURRENCE_FIELDS = [
+  'recurrence_pattern',
+  'recurrence_rule',
+  'recurrence_interval',
+  'recurrence_days',
+  'recurrence_end_date',
 ] as const;
 
 function sameMeetingInstance(first?: number | null, second?: number | null) {
@@ -1122,21 +1126,22 @@ export const eventServerMutators = {
     }
 
     const eTitle = args.title ?? previousEvent?.title ?? 'Event';
-    if (
+    const scheduleChanged =
       previousEvent &&
       (attendanceModeChanged ||
-        EVENT_SCHEDULE_FIELDS.some(
-          field =>
-            args[field] !== undefined &&
-            JSON.stringify(args[field]) !== JSON.stringify(previousEvent[field])
-        ))
-    ) {
-      fireNotification('notifyScheduleChanged', {
-        senderId: ctx.userID,
-        eventId: args.id,
-        eventTitle: eTitle,
-        recipientUserIds: await readEventNotificationAudience(tx, args.id, ctx.userID),
-      });
+        buildActivityChanges(previousEvent, args, EVENT_SCHEDULE_FIELDS).length > 0 ||
+        (previousEvent.is_recurring &&
+          buildActivityChanges(previousEvent, args, EVENT_RECURRENCE_FIELDS).length > 0));
+    if (scheduleChanged) {
+      const recipientUserIds = await readEventNotificationAudience(tx, args.id, ctx.userID);
+      void afterCommit(`event-schedule-changed:${args.id}`, () =>
+        fireNotification('notifyScheduleChanged', {
+          senderId: ctx.userID,
+          eventId: args.id,
+          eventTitle: eTitle,
+          recipientUserIds,
+        })
+      );
     }
 
     if (assignedGroupId) {
@@ -1188,6 +1193,49 @@ export const eventServerMutators = {
 
     await mutators.events.cancel.fn({ tx, ctx, args });
 
+    let reassignmentEventTitle: string | undefined;
+    if (args.reassignment) {
+      const { event_id: targetId, agenda_item_ids: selectedIds } = args.reassignment;
+      const target = await tx.run(zql.event.where('id', targetId).one());
+      if (
+        targetId === args.id ||
+        !ev?.group_id ||
+        !target ||
+        target.group_id !== ev.group_id ||
+        target.status === 'cancelled' ||
+        (target.start_date ?? 0) <= Date.now()
+      ) {
+        throw new Error('Invalid event for agenda reassignment');
+      }
+      reassignmentEventTitle = target.title ?? undefined;
+      await can(tx, ctx, { action: 'create', resource: 'agendaItems', eventId: targetId });
+      const ids = [...new Set(selectedIds)];
+      const items = await tx.run(
+        zql.agenda_item
+          .where('event_id', args.id)
+          .where('id', 'IN', ids)
+          .orderBy('order_index', 'asc')
+          .orderBy('id', 'asc')
+      );
+      if (items.length !== ids.length) throw new Error('Selected agenda items are unavailable');
+
+      const lastItem = await tx.run(
+        zql.agenda_item
+          .where('event_id', targetId)
+          .where('order_index', 'IS NOT', null)
+          .orderBy('order_index', 'desc')
+          .one()
+      );
+      const lastIndex = lastItem?.order_index ?? 0;
+      for (const [index, item] of items.entries()) {
+        await agendaServerMutators.updateAgendaItem.fn({
+          tx,
+          ctx,
+          args: { id: item.id, event_id: targetId, order_index: lastIndex + index + 1 },
+        });
+      }
+    }
+
     if (ev?.group_id) {
       await recomputeGroupCounters(tx, ev.group_id);
     }
@@ -1198,7 +1246,9 @@ export const eventServerMutators = {
           senderId: ctx.userID,
           eventId: args.id,
           eventTitle: eTitle,
-          reason: args.cancel_reason,
+          cancellationReason: args.cancel_reason,
+          reassignmentEventId: args.reassignment?.event_id,
+          reassignmentEventTitle,
         })
       );
     }

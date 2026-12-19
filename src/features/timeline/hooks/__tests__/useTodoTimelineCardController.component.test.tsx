@@ -7,6 +7,7 @@ import { useTodoTimelineCardController } from '../useTodoTimelineCardController'
 
 const mocks = vi.hoisted(() => ({
   assignUser: vi.fn(),
+  toggleComplete: vi.fn(),
   toastError: vi.fn(),
   toastSuccess: vi.fn(),
   updateTodo: vi.fn(),
@@ -15,6 +16,7 @@ const mocks = vi.hoisted(() => ({
 
 let authUser: { id?: string; email?: string | null } | null;
 let assignments: any;
+let liveTodo: { status?: string; archived_at?: number } | undefined;
 let mutationLoading = false;
 
 vi.mock('@/features/shared/hooks/use-translation', () => ({
@@ -26,10 +28,10 @@ vi.mock('@/features/todos/hooks/useTodoMutations', () => ({
   useTodoMutations: () => ({ updateTodo: mocks.updateTodo, isLoading: mutationLoading }),
 }));
 vi.mock('@/zero/todos/useTodoActions', () => ({
-  useTodoActions: () => ({ assignUser: mocks.assignUser }),
+  useTodoActions: () => ({ assignUser: mocks.assignUser, toggleComplete: mocks.toggleComplete }),
 }));
 vi.mock('@/zero/todos/useTodoState', () => ({
-  useTodoState: () => ({ assignments }),
+  useTodoState: () => ({ assignments, todo: liveTodo }),
 }));
 vi.mock('@/zero/mutate-with-server-check', () => ({
   waitForClientApply: mocks.waitForClientApply,
@@ -43,9 +45,11 @@ beforeEach(() => {
   vi.setSystemTime(new Date(2026, 7, 9, 12));
   authUser = { id: 'user-1', email: 'person@example.test' };
   assignments = [];
+  liveTodo = {};
   mutationLoading = false;
   for (const mock of Object.values(mocks)) mock.mockReset();
   mocks.assignUser.mockReturnValue({ client: Promise.resolve() });
+  mocks.toggleComplete.mockReturnValue({ client: Promise.resolve() });
   mocks.waitForClientApply.mockResolvedValue(undefined);
   mocks.updateTodo.mockResolvedValue(undefined);
   vi.stubGlobal('crypto', { randomUUID: () => 'assignment-1' });
@@ -154,6 +158,27 @@ describe('useTodoTimelineCardController', () => {
     );
     await act(async () => archived.result.current.handleStatusUpdate('completed'));
     expect(mocks.updateTodo).toHaveBeenCalledTimes(2);
+  });
+
+  it('waits for the direct todo before changing status and uses its reactive value', async () => {
+    liveTodo = undefined;
+    const hook = renderHook(() =>
+      useTodoTimelineCardController({ todo: todo({ status: 'pending' }), linkToDetail: true })
+    );
+    expect(hook.result.current.isStatusUpdating).toBe(true);
+    await act(async () => hook.result.current.handleStatusUpdate('in_progress'));
+    expect(mocks.updateTodo).not.toHaveBeenCalled();
+
+    liveTodo = { status: 'in_progress' };
+    hook.rerender();
+    expect(hook.result.current.currentStatus).toBe('in_progress');
+    expect(hook.result.current.isStatusUpdating).toBe(false);
+    await act(async () => hook.result.current.handleToggleComplete());
+    expect(mocks.toggleComplete).toHaveBeenCalledWith('todo-1');
+
+    liveTodo = { status: 'open' };
+    hook.rerender();
+    expect(hook.result.current.currentStatus).toBe('pending');
   });
 
   it('handles assignment guards, success, and normalized failure cleanup', async () => {

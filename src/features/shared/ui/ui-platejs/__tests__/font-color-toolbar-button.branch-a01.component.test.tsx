@@ -85,18 +85,21 @@ vi.mock('@/features/shared/ui/ui/dropdown-menu.tsx', () => ({
     onClick,
     onSelect,
     style,
+    'aria-label': label,
   }: {
     children?: ReactNode;
     className?: string;
     onClick?: () => void;
     onSelect?: (event: { preventDefault: () => void }) => void;
     style?: CSSProperties;
+    'aria-label'?: string;
   }) => (
     <button
       type="button"
       className={className}
       data-color={style?.backgroundColor}
       style={style}
+      aria-label={label}
       onClick={() => {
         onSelect?.({ preventDefault: vi.fn() });
         onClick?.();
@@ -216,7 +219,7 @@ describe('font color toolbar', () => {
 
   it('renders named, unnamed, bright, selected, and custom child swatches', () => {
     const updateColor = vi.fn();
-    const { container } = render(
+    render(
       <ColorDropdownMenuItems
         color="#ffffff"
         colors={[
@@ -229,8 +232,8 @@ describe('font color toolbar', () => {
       </ColorDropdownMenuItems>
     );
 
-    fireEvent.click(container.querySelector('[data-color="#ffffff"]') as Element);
-    fireEvent.click(container.querySelector('[data-color="#111111"]') as Element);
+    fireEvent.click(screen.getByRole('button', { name: 'named' }));
+    fireEvent.click(screen.getByRole('button', { name: '#111111' }));
     expect(updateColor.mock.calls).toEqual([['#ffffff'], ['#111111']]);
     expect(screen.getByText('named')).not.toBeNull();
     expect(screen.getByText('custom-child')).not.toBeNull();

@@ -3,6 +3,7 @@ import { useTranslation } from '@/features/shared/hooks/use-translation';
 import { usePermissions } from '@/zero/rbac';
 import { useBlogActions } from '@/zero/blogs/useBlogActions';
 import { toast } from '@/features/shared/ui/ui/sonner';
+import { serverConfirmed } from '@/zero/mutate-with-server-check';
 
 interface GroupBlogsAndStatementsPageProps {
   groupId: string;
@@ -11,7 +12,7 @@ export function useGroupBlogsAndStatementsPageController({
   groupId,
 }: GroupBlogsAndStatementsPageProps) {
   const { t } = useTranslation();
-  const { blogs, statements, filter, setFilter, searchQuery, setSearchQuery } =
+  const { blogs, statements, isLoading, filter, setFilter, searchQuery, setSearchQuery } =
     useGroupBlogsAndStatementsPage({ groupId });
 
   const { canCreate, canManage } = usePermissions({ groupId });
@@ -25,7 +26,7 @@ export function useGroupBlogsAndStatementsPageController({
   const handleDeleteBlog = async (blogId: string) => {
     if (!confirm(t('features.blogs.detail.confirmDelete'))) return;
     try {
-      await deleteBlog(blogId);
+      await serverConfirmed(deleteBlog(blogId));
       toast.success(t('features.blogs.detail.blogDeleted'));
     } catch {
       toast.error(t('features.blogs.detail.blogDeleteFailed'));
@@ -38,6 +39,7 @@ export function useGroupBlogsAndStatementsPageController({
     t,
     blogs,
     statements,
+    isLoading,
     filter,
     setFilter,
     searchQuery,

@@ -1,4 +1,9 @@
 export const documentsTranslations = {
+  card: {
+    updated: 'Aktualisiert: {{date}}',
+    collaborators_one: '{{count}} Mitarbeiter',
+    collaborators_other: '{{count}} Mitarbeiter',
+  },
   // Toast-Nachrichten für Action-Hooks
   toasts: {
     created: 'Dokument erstellt',

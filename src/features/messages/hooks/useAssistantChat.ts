@@ -21,6 +21,7 @@ import {
 import { useAuth } from '@/providers/auth-provider';
 import { useAiActions } from '@/zero/ai/useAiActions';
 import { useAiState } from '@/zero/ai/useAiState';
+import { serverConfirmed, waitForClientApply } from '@/zero/mutate-with-server-check';
 import type { Conversation } from '../types/message.types';
 import { slugifySkillName } from '../logic/assistantComposer';
 import {
@@ -431,14 +432,15 @@ export function useAssistantChat(
   );
 
   const createSkill = useCallback(
-    (input: CreateAssistantSkillInput): string => {
+    async (input: CreateAssistantSkillInput): Promise<string> => {
       const slug = input.slug?.trim() || slugifySkillName(input.name);
-      aiActions.createSkill({
+      const result = aiActions.createSkill({
         slug,
         name: input.name.trim(),
         aliases: input.aliases?.trim(),
         system_prompt: input.systemPrompt.trim(),
       });
+      await Promise.all([waitForClientApply(result), serverConfirmed(result)]);
       return slug;
     },
     [aiActions]

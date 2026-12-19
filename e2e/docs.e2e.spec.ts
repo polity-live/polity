@@ -29,19 +29,51 @@ test.describe('public documentation', () => {
     await expect(page.locator(`section#${sectionId}`)).toBeVisible();
   });
 
-  test('renders the article navigation and redirects legacy links @nightly', async ({ page }) => {
+  test('returns focus to the search opener on dismissal @nightly @mobile', async ({ page }) => {
+    await page.goto('/docs/guides/groups');
+
+    const trigger = page.locator('[data-action-id="docs.shell.search.open"]');
+    const search = page.getByRole('combobox', { name: searchLabel });
+    await trigger.press('Enter');
+    await expect(search).toBeFocused();
+    await search.press('Escape');
+    await expect(search).toBeHidden();
+    await expect(trigger).toBeFocused();
+
+    await trigger.click();
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: /^(Close|Schließen)$/ })
+      .click();
+    await expect(search).toBeHidden();
+    await expect(trigger).toBeFocused();
+
+    const home = page.locator('[data-action-id="docs.shell.home.open"]').filter({ visible: true });
+    await home.focus();
+    await home.press('/');
+    await expect(search).toBeFocused();
+    await search.press('Escape');
+    await expect(search).toBeHidden();
+    await expect(home).toBeFocused();
+  });
+
+  test('renders the article navigation and redirects legacy links @nightly @mobile', async ({
+    page,
+    isMobile,
+  }) => {
     await page.goto('/docs/groups');
 
     await expect(page).toHaveURL(/\/docs\/guides\/groups$/);
     await expect(page.getByRole('heading', { level: 1, name: /Groups|Gruppen/ })).toBeVisible();
-    await expect(
-      page.getByRole('navigation', { name: /On this page|Auf dieser Seite/ })
-    ).toBeVisible();
-    await expect(
-      page
-        .getByRole('navigation', { name: /On this page|Auf dieser Seite/ })
-        .getByRole('link', { name: /Typical workflow|Typischer Ablauf/ })
-    ).toBeVisible();
+    if (isMobile) {
+      await page.getByText(/Show page overview|Seitenübersicht anzeigen/).click();
+    }
+
+    const contents = page.getByRole('navigation', { name: /On this page|Auf dieser Seite/ });
+    await expect(contents).toBeVisible();
+    await contents.getByRole('link', { name: /Typical workflow|Typischer Ablauf/ }).click();
+    await expect(page).toHaveURL(/\/docs\/guides\/groups#workflow$/);
+    await expect(page.locator('section#workflow')).toBeInViewport();
   });
 
   test('uses a drawer and collapsible page overview on mobile @nightly @mobile', async ({

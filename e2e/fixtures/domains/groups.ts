@@ -58,7 +58,7 @@ export async function seedActiveMembership(
   const roleId = deterministicE2EUuid(`${prefix}:group-view-role:${groupId}`);
   const actionRightId = deterministicE2EUuid(`${prefix}:group-view-right:${groupId}`);
   const roleLinkId = deterministicE2EUuid(`${prefix}:group-membership-role:${groupId}:${userId}`);
-  await db()`
+  const [membership] = await db()<{ id: string }[]>`
     insert into public.group_membership (
       id, group_id, user_id, status, visibility, source, origin_kind,
       is_auto_managed, created_at
@@ -71,6 +71,7 @@ export async function seedActiveMembership(
         source = excluded.source,
         origin_kind = excluded.origin_kind,
         is_auto_managed = false
+    returning id
   `;
   await db()`
     insert into public.role (id, name, scope, group_id, created_at)
@@ -92,10 +93,10 @@ export async function seedActiveMembership(
   `;
   await db()`
     insert into public.group_membership_role (id, group_membership_id, role_id, created_at)
-    values (${roleLinkId}::uuid, ${id}::uuid, ${roleId}::uuid, now())
+    values (${roleLinkId}::uuid, ${membership.id}::uuid, ${roleId}::uuid, now())
     on conflict (group_membership_id, role_id) do nothing
   `;
-  return id;
+  return membership.id;
 }
 
 export async function gotoReady(page: Page, path: string) {

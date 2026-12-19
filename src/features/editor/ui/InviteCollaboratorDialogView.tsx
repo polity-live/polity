@@ -123,7 +123,7 @@ export function InviteCollaboratorDialogView({
           )}
 
           {/* User search */}
-          <Command className="rounded-lg border">
+          <Command className="rounded-lg border" shouldFilter={false}>
             <CommandInput
               placeholder={t('features.editor.inviteDialog.searchPlaceholder')}
               value={searchQuery}

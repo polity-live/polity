@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { Button } from '@/features/shared/ui/ui/button.tsx';
 import {
   HoverCard,
@@ -33,6 +34,7 @@ export function VisibilitySelector({
   showTooltip = true,
 }: VisibilitySelectorProps) {
   const { t } = useTranslation();
+  const [openHelp, setOpenHelp] = useState<Visibility | null>(null);
   const visibilityOptions: VisibilityOption[] = [
     {
       value: 'public',
@@ -79,21 +81,52 @@ export function VisibilitySelector({
               <span className="min-w-0 truncate">{option.label}</span>
             </Button>
             {showTooltip && (
-              <HoverCard openDelay={150}>
+              <HoverCard
+                openDelay={150}
+                open={openHelp === option.value}
+                onOpenChange={open => {
+                  setOpenHelp(current =>
+                    open ? option.value : current === option.value ? null : current
+                  );
+                }}
+              >
                 <HoverCardTrigger asChild>
                   <Button
                     type="button"
                     variant="ghost"
                     size="icon"
                     aria-label={option.description}
+                    aria-expanded={openHelp === option.value}
+                    data-visibility-help={option.value}
                     className="text-muted-foreground hover:text-foreground absolute top-1/2 right-1 h-7 w-7 -translate-y-1/2 rounded-md"
-                    onClick={event => event.preventDefault()}
+                    onClick={event => {
+                      event.preventDefault();
+                      if (event.detail === 0) {
+                        setOpenHelp(current => (current === option.value ? null : option.value));
+                      }
+                    }}
                     onMouseDown={event => event.preventDefault()}
+                    onPointerUp={event => {
+                      if (event.pointerType === 'touch') {
+                        setOpenHelp(current => (current === option.value ? null : option.value));
+                      }
+                    }}
                   >
                     <CircleHelp className="h-4 w-4" />
                   </Button>
                 </HoverCardTrigger>
-                <HoverCardContent side="top" className="w-56 p-3 text-sm">
+                <HoverCardContent
+                  side="top"
+                  className="w-56 p-3 text-sm"
+                  onPointerDownOutside={event => {
+                    if (
+                      event.target instanceof Element &&
+                      event.target.closest(`[data-visibility-help="${option.value}"]`)
+                    ) {
+                      event.preventDefault();
+                    }
+                  }}
+                >
                   <p>{option.description}</p>
                 </HoverCardContent>
               </HoverCard>

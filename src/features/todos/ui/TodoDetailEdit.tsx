@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { DescriptionEditor } from '@/features/shared/ui/form/DescriptionEditor';
 import { featureThemeClassName } from '@/features/shared/theme';
 import {
@@ -27,12 +28,16 @@ export function TodoDetailEdit({
   onUpdate,
   isTutorialTodo = false,
 }: TodoDetailEditProps) {
+  const statusId = useId();
+  const priorityId = useId();
+  const descriptionId = useId();
+
   return (
     <div className="space-y-6">
       {/* Status and Priority */}
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <FormControlLabel className="mb-2 block text-sm font-medium">
+          <FormControlLabel htmlFor={statusId} className="mb-2 block text-sm font-medium">
             {translateText('generated.inline.0688_status_bae7d5be')}
           </FormControlLabel>
           <div data-tutorial-anchor={isTutorialTodo ? 'todo-status-in-progress' : undefined}>
@@ -41,7 +46,10 @@ export function TodoDetailEdit({
               onValueChange={(v: TodoStatus) => onUpdate({ status: v })}
               data-action-id="todos.detail-edit.status.select"
             >
-              <FormControlSelectTrigger data-action-id="todos.detail-edit.status.select">
+              <FormControlSelectTrigger
+                id={statusId}
+                data-action-id="todos.detail-edit.status.select"
+              >
                 <FormControlSelectValue />
               </FormControlSelectTrigger>
               <FormControlSelectContent>
@@ -87,7 +95,7 @@ export function TodoDetailEdit({
         </div>
 
         <div>
-          <FormControlLabel className="mb-2 block text-sm font-medium">
+          <FormControlLabel htmlFor={priorityId} className="mb-2 block text-sm font-medium">
             {translateText('generated.inline.0637_priority_886cbff9')}
           </FormControlLabel>
           <FormControlSelect
@@ -95,7 +103,10 @@ export function TodoDetailEdit({
             onValueChange={(v: TodoPriority) => onUpdate({ priority: v })}
             data-action-id="todos.detail-edit.priority.select"
           >
-            <FormControlSelectTrigger data-action-id="todos.detail-edit.priority.select">
+            <FormControlSelectTrigger
+              id={priorityId}
+              data-action-id="todos.detail-edit.priority.select"
+            >
               <FormControlSelectValue />
             </FormControlSelectTrigger>
             <FormControlSelectContent>
@@ -140,10 +151,11 @@ export function TodoDetailEdit({
 
       {/* Description */}
       <div>
-        <FormControlLabel className="mb-2 block text-sm font-medium">
+        <FormControlLabel htmlFor={descriptionId} className="mb-2 block text-sm font-medium">
           {translateText('generated.inline.0030_description_55f8ebc8')}
         </FormControlLabel>
         <DescriptionEditor
+          id={descriptionId}
           ariaLabel={translateText('generated.inline.0030_description_55f8ebc8')}
           value={formData.description}
           onChange={value => onUpdate({ description: value })}

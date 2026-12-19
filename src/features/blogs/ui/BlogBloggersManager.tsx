@@ -269,7 +269,6 @@ export function BlogBloggersManager({ blogId }: BlogBloggersManagerProps) {
   const handleDeleteRole = async (roleId: string) => {
     try {
       await waitForClientApply(groupActions.deleteRole({ id: roleId }));
-      toast.success(translateText('generated.inline.0237_role_deleted_successfully_b714d57c'));
     } catch (error) {
       console.error('Failed to delete role:', error);
       toast.error(

@@ -98,6 +98,7 @@ it('seeks metadata only without a thumbnail and handles URL/remove events', () =
       orClickToBrowse: 'browse',
       uploading: 'uploading',
       uploadVideo: 'upload',
+      removeVideo: 'remove video',
       orProvideUrl: 'url',
       unsupportedVideo: 'unsupported',
     },

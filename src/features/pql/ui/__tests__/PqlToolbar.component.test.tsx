@@ -241,6 +241,9 @@ describe('PqlToolbar', () => {
       />
     );
 
+    expect(screen.getByRole('button', { name: /^Edit$/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^Delete$/ })).toBeTruthy();
+
     const ids = [
       'pql.toolbar.active-badge.clear',
       'pql.toolbar.field-filters.toggle',

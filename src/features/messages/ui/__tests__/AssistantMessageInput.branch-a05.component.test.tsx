@@ -23,6 +23,7 @@ interface CapturedViewProps {
   setSkillSlug: (value: string) => void;
   setSkillAliases: (value: string) => void;
   setSkillPrompt: (value: string) => void;
+  isCreatingSkill: boolean;
   selectedSkillKeySet: Set<string>;
   selectedToolKeySet: Set<string>;
   selectedAttachmentKeys: Set<string>;
@@ -46,7 +47,7 @@ interface CapturedViewProps {
   handleSkillSelect: (slug: string) => void;
   handleToolSelect: (name: string) => void;
   resetSkillForm: () => void;
-  handleCreateSkill: () => void;
+  handleCreateSkill: () => Promise<void>;
   handleSubmit: () => Promise<void>;
 }
 
@@ -183,7 +184,7 @@ function createAssistantChat(overrides: Record<string, unknown> = {}) {
     addAttachment: vi.fn(),
     toggleSelectedSkillSlug: vi.fn(),
     setToolSelection: vi.fn(),
-    createSkill: vi.fn(() => 'created-skill'),
+    createSkill: vi.fn().mockResolvedValue('created-skill'),
     setSkillSelection: vi.fn(),
     sendAssistantMessage: vi.fn().mockResolvedValue(true),
     ...overrides,
@@ -444,11 +445,11 @@ describe('AssistantMessageInput A05 branch contracts', () => {
     act(() => currentProps().moveCaret(3));
   });
 
-  it('validates, creates and resets skills with explicit and generated slugs', () => {
+  it('validates skills, keeps a rejected draft and selects it after a successful retry', async () => {
     const chat = createAssistantChat();
     render(<AssistantMessageInput assistantChat={chat as never} />);
 
-    act(() => currentProps().handleCreateSkill());
+    await act(() => currentProps().handleCreateSkill());
     expect(sideEffects.toastError).toHaveBeenCalledWith('pages.user.ai.skills.validation');
 
     act(() => {
@@ -456,7 +457,7 @@ describe('AssistantMessageInput A05 branch contracts', () => {
       currentProps().setSkillSlug('create-event');
       currentProps().setSkillPrompt(' Prompt ');
     });
-    act(() => currentProps().handleCreateSkill());
+    await act(() => currentProps().handleCreateSkill());
     expect(sideEffects.toastError).toHaveBeenCalledWith('pages.user.ai.skills.slugExists');
 
     act(() => {
@@ -465,7 +466,27 @@ describe('AssistantMessageInput A05 branch contracts', () => {
       currentProps().setSkillAliases('one, two');
       currentProps().setSkillPrompt(' System prompt ');
     });
-    act(() => currentProps().handleCreateSkill());
+    let rejectCreation!: (error: Error) => void;
+    const pending = new Promise<string>((_, reject) => {
+      rejectCreation = reject;
+    });
+    chat.createSkill.mockReturnValueOnce(pending);
+    let firstAttempt!: Promise<void>;
+    act(() => {
+      firstAttempt = currentProps().handleCreateSkill();
+    });
+    expect(currentProps().isCreatingSkill).toBe(true);
+    await act(() => currentProps().handleCreateSkill());
+    expect(chat.createSkill).toHaveBeenCalledTimes(1);
+    await act(async () => {
+      rejectCreation(new Error('Forbidden'));
+      await firstAttempt;
+    });
+    expect(currentProps().isCreatingSkill).toBe(false);
+    expect(chat.setSkillSelection).not.toHaveBeenCalled();
+
+    await act(() => currentProps().handleCreateSkill());
+    expect(chat.createSkill).toHaveBeenCalledTimes(2);
     expect(composer.slugifySkillName).toHaveBeenCalledWith('New Skill');
     expect(chat.createSkill).toHaveBeenCalledWith({
       name: 'New Skill',

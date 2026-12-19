@@ -152,19 +152,16 @@ describe('statement hook utilities', () => {
         {
           id: 'option-2',
           label: 'No',
-          vote_count: 99,
+          vote_count: 1,
           position: 1,
-          votes: [{ id: 'vote-2', option_id: 'option-2', user_id: 'user-2' }],
+          votes: [],
         },
         {
           id: 'option-1',
           label: 'Yes',
-          vote_count: 0,
+          vote_count: 2,
           position: 0,
-          votes: [
-            { id: 'vote-1', option_id: 'option-1', user_id: 'user-1' },
-            { id: 'vote-3', option_id: 'option-1', user_id: 'user-3' },
-          ],
+          votes: [{ id: 'vote-1', option_id: 'option-1', user_id: 'user-1' }],
         },
       ],
     };

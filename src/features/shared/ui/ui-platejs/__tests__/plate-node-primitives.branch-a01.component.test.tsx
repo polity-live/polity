@@ -287,7 +287,28 @@ describe('AI, cursor, editor and static primitives', () => {
 });
 
 describe('code, progress and toc interactions', () => {
+  it('gives the code language selector an accessible name', () => {
+    render(<CodeBlockElement {...({ editor: state.editor, element: state.element } as any)} />);
+
+    expect(screen.getByRole('combobox', { name: 'plateJs.toolbar.codeLanguage' })).toBeTruthy();
+  });
+
+  it('copies separate code lines with their original line breaks and indentation', () => {
+    state.element = {
+      lang: 'typescript',
+      children: [{ text: 'function example() {' }, { text: '  return 42;' }, { text: '}' }],
+    };
+    const view = render(
+      <CodeBlockElement {...({ editor: state.editor, element: state.element } as any)} />
+    );
+
+    fireEvent.click(view.container.querySelector('.sr-only')?.parentElement as Element);
+
+    expect(state.clipboard).toHaveBeenCalledWith('function example() {\n  return 42;\n}');
+  });
+
   it('covers code formatting, language search/select/fallback and copy completion', () => {
+    state.element = { lang: 'typescript', children: [{ text: 'code' }] };
     const props = {
       editor: state.editor,
       element: state.element,

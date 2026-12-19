@@ -16,13 +16,15 @@ import { createClient } from '@/lib/supabase/client';
  * Bidirectional sync between persisted DB preferences and Zustand stores.
  * Must be called inside ZeroProvider (authenticated shell only).
  *
- * 1. On initial load: DB → Zustand (restores preferences)
+ * 1. On query updates: DB → Zustand (including the refresh after a cached result)
  * 2. On store changes: Zustand → DB (persists preferences)
  */
 export function usePreferenceSync() {
   const zero = useZero();
   const { preference, isLoading } = usePreferenceState();
   const hasSynced = useRef(false);
+  const previousPreference = useRef<typeof preference>(undefined);
+  const pendingWrites = useRef(new Map<string, Promise<unknown>>());
   const preferenceRef = useRef(preference);
   preferenceRef.current = preference;
 
@@ -51,9 +53,9 @@ export function usePreferenceSync() {
       if (isLoadingRef.current) return;
 
       const pref = preferenceRef.current;
-      if (!pref) {
-        const result = zero.mutate(
-          mutators.preferences.create({
+      const mutation = pref
+        ? mutators.preferences.update({ id: pref.id, ...fields })
+        : mutators.preferences.create({
             id: crypto.randomUUID(),
             create_form_style: 'carousel',
             theme: 'system',
@@ -62,18 +64,21 @@ export function usePreferenceSync() {
             navigation_view: 'asButtonList',
             group_network_layouts: {},
             ...fields,
-          })
-        );
-        onServerError(result, msg => console.error('Preference create failed:', msg));
-      } else {
-        const result = zero.mutate(
-          mutators.preferences.update({
-            id: pref.id,
-            ...fields,
-          })
-        );
-        onServerError(result, msg => console.error('Preference update failed:', msg));
-      }
+          });
+      const result = zero.mutate(mutation);
+      const writtenFields = Object.keys(fields);
+      const writes = pendingWrites.current;
+      for (const field of writtenFields) writes.set(field, result.server);
+
+      const clearCompletedWrite = () => {
+        for (const field of writtenFields) {
+          if (writes.get(field) === result.server) writes.delete(field);
+        }
+      };
+      void result.server.then(clearCompletedWrite, clearCompletedWrite);
+      onServerError(result, msg =>
+        console.error(pref ? 'Preference update failed:' : 'Preference create failed:', msg)
+      );
     },
     [zero]
   );
@@ -87,44 +92,82 @@ export function usePreferenceSync() {
     }
   }, []);
 
-  // DB → Zustand (existing user) or Zustand → DB (new user) on first load
   useEffect(() => {
-    if (isLoading || hasSynced.current || !preference) return;
+    const initializing = !hasSynced.current;
+    const previous = previousPreference.current;
+    const current = isLoading ? undefined : preference;
+    if (current) previousPreference.current = current;
 
-    hasSynced.current = true;
+    if (initializing) {
+      if (!current) return;
+      hasSynced.current = true;
+      setDisplayCurrency(current.display_currency ?? 'EUR');
 
-    // New user: trigger-created defaults have updated_at === created_at.
-    // Push current Zustand values (browser-derived) to DB instead of overwriting them.
-    const isNewUser = preference.created_at === preference.updated_at;
-    setDisplayCurrency(preference.display_currency ?? 'EUR');
-
-    if (isNewUser) {
-      // Zustand → DB: persist browser-derived values
-      prevTheme.current = theme;
-      prevLanguage.current = language;
-      prevNavigationView.current = navigationView;
-      persistField({ theme, language, navigation_view: navigationView });
-      return;
+      // Trigger-created defaults leave the browser in charge of the first preference values.
+      if (current.created_at === current.updated_at) {
+        prevTheme.current = theme;
+        prevLanguage.current = language;
+        prevNavigationView.current = navigationView;
+        persistField({ theme, language, navigation_view: navigationView });
+        return;
+      }
     }
 
-    // Existing user: DB → Zustand (restore saved preferences)
-    if (preference.theme) {
-      const dbTheme = preference.theme as ThemeType;
-      prevTheme.current = dbTheme;
-      setTheme(dbTheme);
+    function syncField<Value extends string>(
+      field: string,
+      value: Value,
+      lastValue: { current: Value },
+      serverValue: Value | undefined,
+      previousServerValue: Value | undefined,
+      apply: (next: Value) => void
+    ): boolean {
+      if (!initializing && value !== lastValue.current) {
+        lastValue.current = value;
+        persistField({ [field]: value });
+        return true;
+      }
+
+      // Cached query data can be followed by a newer snapshot after reload. While a local
+      // change is being saved, its older query snapshots must not replace the current input.
+      if (
+        serverValue &&
+        (initializing || serverValue !== previousServerValue) &&
+        !pendingWrites.current.has(field)
+      ) {
+        lastValue.current = serverValue;
+        apply(serverValue);
+      }
+      return false;
     }
 
-    if (preference.language) {
-      const dbLang = preference.language as Language;
-      prevLanguage.current = dbLang;
-      setLanguage(dbLang);
+    syncField(
+      'theme',
+      theme,
+      prevTheme,
+      current?.theme as ThemeType,
+      previous?.theme as ThemeType,
+      setTheme
+    );
+    if (
+      syncField(
+        'language',
+        language,
+        prevLanguage,
+        current?.language as Language,
+        previous?.language as Language,
+        setLanguage
+      )
+    ) {
+      void persistAuthLanguage(language);
     }
-
-    if (preference.navigation_view) {
-      const dbNav = preference.navigation_view as NavigationView;
-      prevNavigationView.current = dbNav;
-      setNavigationView(dbNav);
-    }
+    syncField(
+      'navigation_view',
+      navigationView,
+      prevNavigationView,
+      current?.navigation_view as NavigationView,
+      previous?.navigation_view as NavigationView,
+      setNavigationView
+    );
   }, [
     preference,
     isLoading,
@@ -136,30 +179,6 @@ export function usePreferenceSync() {
     language,
     navigationView,
     persistField,
+    persistAuthLanguage,
   ]);
-
-  // Zustand → DB: persist theme changes
-  useEffect(() => {
-    if (!hasSynced.current) return;
-    if (theme === prevTheme.current) return;
-    prevTheme.current = theme;
-    persistField({ theme });
-  }, [theme, persistField]);
-
-  // Zustand → DB: persist language changes
-  useEffect(() => {
-    if (!hasSynced.current) return;
-    if (language === prevLanguage.current) return;
-    prevLanguage.current = language;
-    persistField({ language });
-    void persistAuthLanguage(language);
-  }, [language, persistField, persistAuthLanguage]);
-
-  // Zustand → DB: persist navigation view changes
-  useEffect(() => {
-    if (!hasSynced.current) return;
-    if (navigationView === prevNavigationView.current) return;
-    prevNavigationView.current = navigationView;
-    persistField({ navigation_view: navigationView });
-  }, [navigationView, persistField]);
 }

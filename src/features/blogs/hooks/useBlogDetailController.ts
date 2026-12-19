@@ -18,7 +18,7 @@ import { mutators } from '@/zero/mutators';
 import { usePermissions } from '@/zero/rbac/usePermissions';
 import { useBlogActions } from '@/zero/blogs/useBlogActions';
 import { useBlogState } from '@/zero/blogs/useBlogState';
-import { waitForClientApply } from '@/zero/mutate-with-server-check';
+import { serverConfirmed, waitForClientApply } from '@/zero/mutate-with-server-check';
 import { useSubscribeBlog } from './useSubscribeBlog';
 import { useBlogPermissions } from './useBlogPermissions';
 
@@ -233,7 +233,7 @@ export function useBlogDetailController({ blogId }: UseBlogDetailControllerOptio
 
   const handleDeleteBlog = async () => {
     try {
-      await waitForClientApply(blogActions.deleteBlog(blogId));
+      await serverConfirmed(blogActions.deleteBlog(blogId));
       toast.success(t('features.blogs.detail.blogDeleted'));
       const groupId = blog?.group_id;
       if (groupId) {

@@ -366,7 +366,7 @@ export function BlogDetailView({
         />
 
         <Card className="mb-6">
-          <CardHeader className="flex flex-row items-center justify-between">
+          <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <CardTitle>{t('features.blogs.detail.blogContent')}</CardTitle>
               <CardDescription>
@@ -375,7 +375,7 @@ export function BlogDetailView({
                   : t('features.blogs.detail.noContentYet')}
               </CardDescription>
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               {canEdit ? (
                 <Button
                   data-action-scope="presentation"

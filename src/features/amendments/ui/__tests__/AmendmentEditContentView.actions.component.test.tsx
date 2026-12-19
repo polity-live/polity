@@ -1,7 +1,7 @@
 /* @vitest-environment jsdom */
 
-import { cleanup, fireEvent, render } from '@testing-library/react';
-import type { ComponentProps, ReactNode } from 'react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { useState, type ComponentProps, type ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -70,7 +70,25 @@ vi.mock('@/features/shared/ui/status', () => ({
   EditingModeMenuItems: () => <button type="button">workflow mode</button>,
 }));
 
-vi.mock('@/features/file-upload/ui/MediaUpload', () => ({ MediaUpload: () => <div /> }));
+vi.mock('@/features/file-upload/ui/MediaUpload', () => ({
+  MediaUpload: ({
+    onVideoChange,
+    onImageChange,
+  }: {
+    onVideoChange: (value: string) => void;
+    onImageChange: (value: string) => void;
+  }) => (
+    <button
+      type="button"
+      onClick={() => {
+        onVideoChange('/recording.webm');
+        onImageChange('');
+      }}
+    >
+      Replace the image with a video
+    </button>
+  ),
+}));
 vi.mock('@/features/shared/ui/hashtags', () => ({ HashtagEditor: () => <div /> }));
 vi.mock('@/features/create/ui/inputs/VisibilityInput', () => ({ VisibilityInput: () => <div /> }));
 vi.mock('@/features/shared/ui/form/GeoAddressPicker', () => ({ GeoAddressPicker: () => <div /> }));
@@ -160,6 +178,25 @@ function createProps(overrides: Partial<AmendmentEditContentViewProps> = {}) {
     ...overrides,
   } satisfies AmendmentEditContentViewProps;
 }
+
+it('retains the selected video while clearing the previous image', () => {
+  const props = createProps({ activeTab: 'general' });
+  function Settings() {
+    const [formData, setFormData] = useState({ ...props.formData, imageURL: '/poster.jpg' });
+    return (
+      <>
+        <AmendmentEditContentView {...props} formData={formData} setFormData={setFormData} />
+        <output aria-label="Current media">
+          {[formData.imageURL, formData.videoURL].filter(Boolean).join(' ')}
+        </output>
+      </>
+    );
+  }
+
+  render(<Settings />);
+  fireEvent.click(screen.getByRole('button', { name: 'Replace the image with a video' }));
+  expect(screen.getByRole('status', { name: 'Current media' }).textContent).toBe('/recording.webm');
+});
 
 afterEach(() => {
   cleanup();

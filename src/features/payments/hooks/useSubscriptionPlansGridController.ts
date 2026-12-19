@@ -8,14 +8,7 @@ export function useSubscriptionPlansGridController(onCustomAmount: (euros: numbe
   };
 
   const handleAmountChange = (value: string) => {
-    if (value && !/^\d$/.test(value)) return;
-
-    if (value === '') {
-      setCustomAmount(current => current.slice(0, -1));
-      return;
-    }
-
-    setCustomAmount(current => (current.length < 3 ? current + value : current));
+    if (/^\d{0,3}$/.test(value)) setCustomAmount(value);
   };
 
   const handleCustomSubmit = () => {

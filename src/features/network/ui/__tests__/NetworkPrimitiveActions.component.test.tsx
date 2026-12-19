@@ -286,17 +286,15 @@ describe('network primitive stable actions', () => {
         manageWorkflowsContent={<div>workflows</div>}
       />
     );
-    fireEvent.mouseDown(
+    fireEvent.keyDown(
       document.querySelector('[data-action-id="network.tab.relationships.select"]')!,
-      { button: 0, ctrlKey: false }
+      { key: 'Enter' }
     );
-    fireEvent.mouseDown(
-      document.querySelector('[data-action-id="network.tab.workflows.select"]')!,
-      { button: 0, ctrlKey: false }
-    );
-    fireEvent.mouseDown(document.querySelector('[data-action-id="network.tab.current.select"]')!, {
-      button: 0,
-      ctrlKey: false,
+    fireEvent.keyDown(document.querySelector('[data-action-id="network.tab.workflows.select"]')!, {
+      key: 'Enter',
+    });
+    fireEvent.keyDown(document.querySelector('[data-action-id="network.tab.current.select"]')!, {
+      key: 'Enter',
     });
     expect(onTabChange.mock.calls).toEqual([['manage-network'], ['manage-workflows']]);
 
@@ -430,6 +428,14 @@ describe('network primitive stable actions', () => {
     );
     fireEvent.click(document.querySelector('[data-action-id="network.control.panel.toggle"]')!);
     const filters = document.querySelectorAll('[data-action-id="network.control.filter.toggle"]');
+    expect(Array.from(filters, filter => filter.getAttribute('aria-pressed'))).toEqual([
+      'false',
+      'true',
+      'true',
+      'false',
+      'true',
+      'false',
+    ]);
     fireEvent.click(filters[0]);
     fireEvent.click(filters[1]);
     fireEvent.click(filters[2]);

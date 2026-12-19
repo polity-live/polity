@@ -178,10 +178,16 @@ export function useAgendaNavigation(
 
         // Deactivate current item if exists
         if (currentAgendaItem) {
-          const deactivateResult = updateAgendaItem({
-            id: currentAgendaItem.id,
-            status: currentAgendaItem.completedAt ? 'completed' : 'pending',
-          });
+          const deactivateResult = updateAgendaItem(
+            isCurrentItemCompleted
+              ? { id: currentAgendaItem.id, status: 'completed' }
+              : {
+                  id: currentAgendaItem.id,
+                  status: 'pending',
+                  activated_at: null,
+                  start_time: null,
+                }
+          );
           await waitForClientApply(deactivateResult);
           if (tutorialIsActive) monitorTutorialMutation(deactivateResult);
           else await serverConfirmed(deactivateResult);
@@ -193,6 +199,9 @@ export function useAgendaNavigation(
           status: 'in-progress',
           start_time: Date.now(),
           activated_at: Date.now(),
+          ...(item.status === 'completed' || item.completedAt
+            ? { completed_at: null, end_time: null }
+            : {}),
         });
         await waitForClientApply(activateResult);
         if (tutorialIsActive) monitorTutorialMutation(activateResult);
@@ -204,18 +213,17 @@ export function useAgendaNavigation(
           status: 'active',
         });
         await waitForClientApply(eventResult);
+        const reportEventStarted = () =>
+          reportAppTutorialAction({ type: 'mutation', event: 'event.started' });
         if (tutorialIsActive) {
           trackServerFinalization(eventResult, {
+            onSuccess: reportEventStarted,
             onError: error => toast.error(localizeAppError(error)),
           });
         } else {
           await serverConfirmed(eventResult);
+          reportEventStarted();
         }
-
-        reportAppTutorialAction({
-          type: 'mutation',
-          event: 'event.started',
-        });
 
         toast.success(translateText('features.agendas.toasts.activated', { title: item.title }));
       } catch (error) {
@@ -226,7 +234,7 @@ export function useAgendaNavigation(
         setIsLoading(false);
       }
     },
-    [user, canManageAgenda, eventId, currentAgendaItem, agendaItems]
+    [user, canManageAgenda, eventId, currentAgendaItem, isCurrentItemCompleted, agendaItems]
   );
 
   const startFirstPendingItem = useCallback(async () => {

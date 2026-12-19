@@ -75,6 +75,37 @@ describe('semantic UI action inventory', () => {
     expect(actions).toEqual([]);
   });
 
+  it('distinguishes decorative Lucide links from actual navigation and click targets', () => {
+    const actions = parseActions(
+      'src/features/shared/ui/LinkEditor.tsx',
+      `import { Link } from 'lucide-react';
+       import { Link as RouterLink } from '@tanstack/react-router';
+       export function View() {
+         return <>
+           <Button aria-label="Insert link"><Link className="size-4" /></Button>
+           <Link aria-label="Copy link" onClick={copy} />
+           <RouterLink to="/settings">Settings</RouterLink>
+         </>;
+       }`
+    );
+
+    expect(
+      actions.map(({ tag, classification, actionId }) => ({ tag, classification, actionId }))
+    ).toEqual([
+      {
+        tag: 'Button',
+        classification: 'canonical-action',
+        actionId: 'shared.link-editor.insert-link',
+      },
+      { tag: 'Link', classification: 'canonical-action', actionId: 'shared.link-editor.copy-link' },
+      {
+        tag: 'RouterLink',
+        classification: 'canonical-action',
+        actionId: 'shared.link-editor.settings',
+      },
+    ]);
+  });
+
   it('ignores composite composer calls unless the consumer declares a distinct stable intent', () => {
     const concreteActions = parseActions(
       'src/features/messages/ui/MessageInputView.tsx',

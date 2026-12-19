@@ -27,15 +27,24 @@ const ToggleGroup = React.forwardRef<
 
 ToggleGroup.displayName = ToggleGroupPrimitive.Root.displayName;
 
+const TitledToggleGroupItem = React.forwardRef<
+  React.ElementRef<typeof ToggleGroupPrimitive.Item>,
+  React.ComponentPropsWithoutRef<typeof ToggleGroupPrimitive.Item> & { 'data-state'?: string }
+>(({ 'data-state': tooltipState, ...props }, ref) => (
+  <ToggleGroupPrimitive.Item ref={ref} data-tooltip-state={tooltipState} {...props} />
+));
+TitledToggleGroupItem.displayName = 'TitledToggleGroupItem';
+
 const ToggleGroupItem = React.forwardRef<
   React.ElementRef<typeof ToggleGroupPrimitive.Item>,
   React.ComponentPropsWithoutRef<typeof ToggleGroupPrimitive.Item> &
     VariantProps<typeof toggleVariants>
 >(({ className, children, variant, size, title, disabled, ...props }, ref) => {
   const context = React.useContext(ToggleGroupContext);
+  const Item = title && !disabled ? TitledToggleGroupItem : ToggleGroupPrimitive.Item;
 
   const item = (
-    <ToggleGroupPrimitive.Item
+    <Item
       ref={ref}
       disabled={disabled}
       className={cn(
@@ -48,7 +57,7 @@ const ToggleGroupItem = React.forwardRef<
       {...props}
     >
       {children}
-    </ToggleGroupPrimitive.Item>
+    </Item>
   );
 
   if (!title) return item;

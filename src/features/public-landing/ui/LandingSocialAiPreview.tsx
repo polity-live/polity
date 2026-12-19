@@ -188,7 +188,7 @@ export function LandingSocialAiPreview() {
       addUploadedFiles: async () => undefined,
       isUploadingAttachments: false,
       uploadingAttachmentName: null,
-      createSkill: ({ slug, name }: { slug?: string; name: string }) => slug || name,
+      createSkill: async ({ slug, name }: { slug?: string; name: string }) => slug || name,
       sendAssistantMessage: async () => true,
       streamingText: '',
       streamError: null,

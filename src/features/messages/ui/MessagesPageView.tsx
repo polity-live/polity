@@ -105,6 +105,7 @@ export function MessagesPageView({
           conversations={filteredConversations}
           conversationOnlineStatus={conversationOnlineStatus}
           selectedConversationId={selectedConversationId}
+          isThreadOpen={Boolean(selectedConversation)}
           onSelectConversation={onSelectConversation}
           searchQuery={searchQuery}
           onSearchChange={onSearchChange}

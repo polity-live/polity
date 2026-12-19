@@ -509,14 +509,13 @@ export function useEventNetworkFlowController({ eventId }: EventNetworkFlowProps
     return filterNodesByEdges(nodes, filteredEdges, alwaysIncludeIds);
   }, [nodes, filteredEdges, alwaysIncludeIds]);
 
-  // Generate flow chart when event or showIndirect changes
   useEffect(() => {
     if (isLayoutLoading) {
       return;
     }
 
     generateFlowChart();
-  }, [generateFlowChart, isLayoutLoading]);
+  }, [generateFlowChart, isLayoutLoading, savedLayout]);
 
   const handleSaveLayout = useCallback(() => {
     persistLayout(currentLayout);

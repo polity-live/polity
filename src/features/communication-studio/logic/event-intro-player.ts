@@ -3,6 +3,8 @@ import type { StudioThemeSnapshot } from './theme';
 import { createSpatialIntro, paintIntroWash } from './event-intro-renderer';
 import { introElapsed } from './event-intro';
 
+const INTRO_FRAME_INTERVAL_MS = 1000 / 30;
+
 /** One bounded animation loop; no React updates or document writes per video frame. */
 export function createIntroPlayer(
   canvas: HTMLCanvasElement,
@@ -22,7 +24,7 @@ export function createIntroPlayer(
   let video: HTMLVideoElement | undefined;
   let raf = 0,
     disposed = false,
-    lastDraw = -Infinity,
+    nextDrawAt = -Infinity,
     lastSync = -Infinity,
     failed = false;
   const still = () => motion.matches || intro.snapshotAt !== undefined;
@@ -50,6 +52,17 @@ export function createIntroPlayer(
     paintIntroWash(ctx, canvas.width, canvas.height, theme, intro.scene);
     redraw();
   };
+  const drawFrame = (frameTime?: number) => {
+    const started = performance.now();
+    draw();
+    const finished = performance.now();
+    const duration = finished - started;
+    // Slow renderers need time for input and live synchronization between frames.
+    nextDrawAt =
+      duration > INTRO_FRAME_INTERVAL_MS
+        ? finished + duration * 2
+        : (frameTime ?? -Infinity) + INTRO_FRAME_INTERVAL_MS;
+  };
   const seekVideo = () => {
     if (!video || !Number.isFinite(video.duration) || video.duration <= 0) return;
     const elapsed = motion.matches ? 0 : introElapsed(intro, now()) / 1000;
@@ -57,8 +70,7 @@ export function createIntroPlayer(
   };
   const tick = (time: number) => {
     if (disposed || document.hidden || still()) return;
-    if (time - lastDraw >= 1000 / 30) {
-      lastDraw = time;
+    if (time >= nextDrawAt) {
       if (
         video &&
         time - lastSync >= 2000 &&
@@ -71,7 +83,7 @@ export function createIntroPlayer(
         const distance = Math.abs(video.currentTime - target);
         if (Math.min(distance, video.duration - distance) > 0.35) seekVideo();
       }
-      draw();
+      drawFrame(time);
     }
     raf = requestAnimationFrame(tick);
   };
@@ -93,7 +105,7 @@ export function createIntroPlayer(
           draw();
         });
     else video?.pause();
-    draw();
+    drawFrame();
     if (!still()) raf = requestAnimationFrame(tick);
   };
   if (intro.mode === 'spatial') {

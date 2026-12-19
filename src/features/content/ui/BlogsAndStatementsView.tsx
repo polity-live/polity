@@ -36,6 +36,7 @@ interface BlogItem {
 interface StatementItem {
   id: string;
   created_at: number;
+  title?: string | null;
   text?: string | null;
   user?: {
     first_name?: string | null;
@@ -56,6 +57,7 @@ interface BlogsAndStatementsViewProps {
   groupId: string;
   blogs: BlogItem[];
   statements: StatementItem[];
+  isLoading?: boolean;
   filter: ContentFilter;
   setFilter: (filter: ContentFilter) => void;
   searchQuery: string;
@@ -78,6 +80,7 @@ function VirtualBlogGrid({
   BlogsAndStatementsViewProps,
   'groupId' | 'searchQuery' | 'canManage' | 'getEditorUrl' | 'onDeleteBlog'
 > & { compact: boolean }) {
+  const { t } = useTranslation();
   const context = useMemo(() => ({ groupId, query: searchQuery.trim() }), [groupId, searchQuery]);
   return (
     <PolityZeroGridView<BlogItem, { created_at: number; id: string }, typeof context>
@@ -120,23 +123,26 @@ function VirtualBlogGrid({
           />
           {canManage ? (
             <div className="absolute top-2 right-2 flex gap-1">
-              <Link
-                to={getEditorUrl(blog.id)}
+              <Button
+                asChild
+                variant="ghost"
+                size="icon"
+                className="bg-background/80 h-7 w-7"
                 data-action-id="content.blogs-and-statements.blog.edit"
               >
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="bg-background/80 h-7 w-7"
+                <Link
+                  to={getEditorUrl(blog.id)}
+                  aria-label={t('features.blogs.edit')}
                   data-action-id="content.blogs-and-statements.blog.edit"
                 >
                   <Edit className="h-3.5 w-3.5" />
-                </Button>
-              </Link>
+                </Link>
+              </Button>
               <Button
                 variant="ghost"
                 size="icon"
                 className="bg-background/80 text-destructive h-7 w-7"
+                aria-label={t('features.blogs.delete')}
                 onClick={() => onDeleteBlog(blog.id, blog.title ?? '')}
                 data-action-id="content.blogs-and-statements.blog.delete"
               >
@@ -189,6 +195,7 @@ function VirtualStatementGrid({
         <StatementTimelineCard
           statement={{
             id: statement.id,
+            title: statement.title ?? undefined,
             content: statement.text ?? '',
             authorName: statement.user
               ? [statement.user.first_name, statement.user.last_name].filter(Boolean).join(' ') ||
@@ -219,6 +226,7 @@ function BlogsAndStatementsViewContent({
   groupId,
   blogs,
   statements,
+  isLoading,
   filter,
   setFilter,
   searchQuery,
@@ -230,6 +238,8 @@ function BlogsAndStatementsViewContent({
   onDeleteBlog,
 }: BlogsAndStatementsViewProps) {
   const { t } = useTranslation();
+  const showBlogs = filter !== 'statements' && blogs.length > 0;
+  const showStatements = filter !== 'blogs' && statements.length > 0;
 
   const filters: { value: ContentFilter; label: string }[] = [
     { value: 'all', label: translateText('generated.inline.0045_all_6a720856') },
@@ -273,39 +283,40 @@ function BlogsAndStatementsViewContent({
         {canCreateBlog || canCreateStatement ? (
           <div className="flex shrink-0 gap-2">
             {canCreateBlog ? (
-              <Link
-                to="/create/blog-entry"
-                search={{ groupId }}
-                data-action-id="content.blogs-and-statements.blog.create"
-              >
-                <Button size="sm" data-action-id="content.blogs-and-statements.blog.create">
+              <Button asChild size="sm" data-action-id="content.blogs-and-statements.blog.create">
+                <Link
+                  to="/create/blog-entry"
+                  search={{ groupId }}
+                  data-action-id="content.blogs-and-statements.blog.create"
+                >
                   <Plus className="mr-1 h-4 w-4" />
                   {translateText('generated.inline.0297_blog_0b9d2b23')}
-                </Button>
-              </Link>
+                </Link>
+              </Button>
             ) : null}
             {canCreateStatement ? (
-              <Link
-                to="/create/statement"
-                search={{ groupId }}
+              <Button
+                asChild
+                size="sm"
+                variant="outline"
                 data-action-id="content.blogs-and-statements.statement.create"
               >
-                <Button
-                  size="sm"
-                  variant="outline"
+                <Link
+                  to="/create/statement"
+                  search={{ groupId }}
                   data-action-id="content.blogs-and-statements.statement.create"
                 >
                   <Plus className="mr-1 h-4 w-4" />
                   {translateText('generated.inline.0298_statement_a72ca256')}
-                </Button>
-              </Link>
+                </Link>
+              </Button>
             ) : null}
           </div>
         ) : null}
       </div>
 
       {/* Blog section */}
-      {filter !== 'statements' && blogs.length > 0 && (
+      {showBlogs && (
         <div className="space-y-3">
           {filter === 'all' && (
             <h2 className="flex items-center gap-2 text-lg font-semibold">
@@ -325,7 +336,7 @@ function BlogsAndStatementsViewContent({
       )}
 
       {/* Statement section */}
-      {filter !== 'blogs' && statements.length > 0 && (
+      {showStatements && (
         <div className="space-y-3">
           {filter === 'all' && (
             <h2 className="flex items-center gap-2 text-lg font-semibold">
@@ -341,16 +352,13 @@ function BlogsAndStatementsViewContent({
       )}
 
       {/* Empty state */}
-      {filter !== 'statements' &&
-        blogs.length === 0 &&
-        filter !== 'blogs' &&
-        statements.length === 0 && (
-          <div className="py-12 text-center">
-            <p className="text-muted-foreground">
-              {translateText('generated.inline.0301_no_content_yet_f4efebd0')}
-            </p>
-          </div>
-        )}
+      {!isLoading && !showBlogs && !showStatements && (
+        <p role="status" className="text-muted-foreground py-12 text-center">
+          {searchQuery.trim()
+            ? t('pages.search.noResults')
+            : translateText('generated.inline.0301_no_content_yet_f4efebd0')}
+        </p>
+      )}
     </div>
   );
 }

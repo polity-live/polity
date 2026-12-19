@@ -444,6 +444,27 @@ describe('MembershipsByRoleTables', () => {
     expectIconOnlyButton('Remove');
   });
 
+  it('keeps pending request controls mounted when their callbacks change', () => {
+    const approve = vi.fn();
+    const updatedApprove = vi.fn();
+    const reject = vi.fn();
+    const { rerender } = render(
+      <PendingRequestsTable requests={[member]} onApprove={approve} onReject={reject} />
+    );
+    const control = screen.getByRole('button', { name: 'Accept' });
+    control.focus();
+
+    rerender(
+      <PendingRequestsTable requests={[member]} onApprove={updatedApprove} onReject={reject} />
+    );
+
+    expect(screen.getByRole('button', { name: 'Accept' })).toBe(control);
+    expect(document.activeElement).toBe(control);
+    fireEvent.click(control);
+    expect(updatedApprove).toHaveBeenCalledWith(member.id, member.user.id);
+    expect(approve).not.toHaveBeenCalled();
+  });
+
   it('renders pending invitation headers outside the table card surface', () => {
     const onWithdraw = vi.fn();
     const { container } = render(

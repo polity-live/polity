@@ -10,10 +10,12 @@ import { useManualChartTableEditorController } from '../useManualChartTableEdito
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
-    t: (key: string) =>
+    t: (key: string, values: { column?: string; number?: number } = {}) =>
       ({
         'plateJs.chart.row': 'Row',
         'plateJs.chart.column': 'Column',
+        'plateJs.chart.columnName': `Column ${values.number} name`,
+        'plateJs.chart.cellValue': `${values.column}, row ${values.number}`,
         'plateJs.chart.removeRow': 'Remove row',
         'plateJs.chart.removeColumn': 'Remove column',
         'generated.inline.0293_rows_df849afe': ' rows · ',
@@ -89,10 +91,22 @@ describe('ManualChartTableEditor', () => {
     expect(next.getAttribute('data-action-id')).toBe('charts.manual-table.next-page');
     expect((previous as HTMLButtonElement).disabled).toBe(true);
     expect((next as HTMLButtonElement).disabled).toBe(false);
+    expect(screen.getByRole('textbox', { name: 'Column 1 name' })).toHaveProperty(
+      'value',
+      'Category'
+    );
+    expect(screen.getByRole('textbox', { name: 'Category, row 1' })).toHaveProperty(
+      'value',
+      'Row 1'
+    );
 
     fireEvent.click(next);
     expect((previous as HTMLButtonElement).disabled).toBe(false);
     expect((next as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByRole('textbox', { name: 'Category, row 21' })).toHaveProperty(
+      'value',
+      'Row 21'
+    );
   });
 
   it('guards every mutation in read-only mode', () => {

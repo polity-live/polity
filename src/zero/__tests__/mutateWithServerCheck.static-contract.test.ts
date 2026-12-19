@@ -127,6 +127,9 @@ describe('mutate-with-server-check', () => {
       // The agenda phase must follow the accepted election or vote transition.
       'features/agendas/hooks/useAgendaActionBar.ts',
       'features/agendas/hooks/useAgendaNavigation.ts',
+      // Offline summaries report success only once the entire tally is committed.
+      'features/agendas/ui/EventAgenda.tsx',
+      'features/agendas/ui/EventAgendaItemDetail.tsx',
       // Quick-added agenda batches wait for server authorization before they report success.
       'features/agendas/hooks/useAgendaQuickAdd.ts',
       // Agenda links and lead edits report success only after server authorization.
@@ -134,6 +137,11 @@ describe('mutate-with-server-check', () => {
       'features/agendas/ui/useEditElectionVoteDialogController.ts',
       'features/amendments/city-design/hooks/useCityDesignPageController.ts',
       'features/amendments/ui/useAmendmentProcessFlowController.ts',
+      // Blog deletion is complete only after the server authorizes and persists it.
+      'features/blogs/hooks/useBlogDetailController.ts',
+      'features/groups/ui/useGroupBlogsAndStatementsPageController.ts',
+      // The theme editor only reports success and closes after an accepted save.
+      'features/groups/ui/GroupThemeSettings.tsx',
       // Project editors flush and confirm persisted revisions before an AI run starts.
       'features/communication-studio/hooks/useStudioController.ts',
       // Studio document saves need the accepted mutation before fetching its receipt.
@@ -143,6 +151,8 @@ describe('mutate-with-server-check', () => {
       'features/decision-terminal/hooks/useDecisionVoteDialogController.ts',
       'features/editor/hooks/useEditorOperations.ts',
       'features/editor/hooks/useEditor.ts',
+      // The cancellation dialog closes after cancellation and agenda reassignment commit together.
+      'features/events/hooks/useCancelEvent.ts',
       'features/events/hooks/useEventMutations.ts',
       // Event agenda batches and protocol edits wait for server acceptance.
       'features/events/ui/EventAgendaSettings.tsx',
@@ -153,6 +163,8 @@ describe('mutate-with-server-check', () => {
       // Shared project chats wait for server authorization of creation, membership and runs.
       'features/project-chat/ui/ProjectChatPanel.tsx',
       'features/project-chat/ui/ProjectConversation.tsx',
+      // The assignment dialog stays open until the atomic incumbent change is accepted.
+      'features/roles/hooks/useGroupRoles.ts',
       // Tutorial advancement verifies the Kanban status in the database.
       'features/todos/hooks/useKanbanBoardController.ts',
       'features/todos/hooks/useTodoMutations.ts',

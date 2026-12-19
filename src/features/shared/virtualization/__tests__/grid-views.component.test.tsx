@@ -245,6 +245,50 @@ describe('responsive grid views', () => {
     expect((mocks.zeroOptions.getScrollElement as () => Element | null)()).toBeNull();
   });
 
+  it('measures a zero grid after an empty result gains rows', () => {
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(640);
+    mocks.zeroResult.rowAt.mockReturnValue({ id: 'result' });
+    mocks.zeroResult.virtualizer.getVirtualItems.mockReturnValue([
+      { key: 'result', index: 0, lane: 0, start: 0 },
+    ]);
+    const grid = () => (
+      <PolityZeroGridView
+        context={{ scope: 'live' }}
+        historyKey="live-grid"
+        estimateSize={100}
+        getLanes={width => (width >= 600 ? 2 : 1)}
+        getRowKey={(row: { id: string }) => row.id}
+        toStartRow={(row: { id: string }) => row}
+        getPageQuery={() => null}
+        getSingleQuery={() => null}
+        renderRow={row => <span>{row.id}</span>}
+        renderSkeleton={() => null}
+        renderEmpty={() => <span>No content</span>}
+      />
+    );
+    const rendered = render(grid());
+    expect(screen.getByText('No content')).toBeTruthy();
+    expect(observe).not.toHaveBeenCalled();
+
+    mocks.zeroResult.rowsEmpty = false;
+    rendered.rerender(grid());
+    expect(observe).toHaveBeenCalledWith(rendered.container.firstElementChild);
+    expect(mocks.zeroOptions.lanes).toBe(2);
+    expect(rendered.container.querySelector<HTMLElement>('[data-index="0"]')?.style.width).toBe(
+      '312px'
+    );
+
+    mocks.zeroResult.rowsEmpty = true;
+    rendered.rerender(grid());
+    expect(disconnect).toHaveBeenCalledOnce();
+    expect(screen.getByText('No content')).toBeTruthy();
+
+    mocks.zeroResult.rowsEmpty = false;
+    rendered.rerender(grid());
+    expect(observe).toHaveBeenCalledTimes(2);
+    expect(mocks.zeroOptions.lanes).toBe(2);
+  });
+
   it('renders zero rows, skeletons, lanes, and observer fallbacks', () => {
     vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(600);
     mocks.zeroResult = {

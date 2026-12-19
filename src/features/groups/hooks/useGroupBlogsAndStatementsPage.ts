@@ -9,32 +9,37 @@ interface UseGroupBlogsAndStatementsPageOptions {
 }
 
 export function useGroupBlogsAndStatementsPage({ groupId }: UseGroupBlogsAndStatementsPageOptions) {
-  const { blogsByGroup } = useBlogState({ groupId });
-  const { statementsByGroup } = useStatementState({ groupId });
+  const { blogsByGroup, isLoading: isLoadingBlogs } = useBlogState({ groupId });
+  const { statementsByGroup, isLoading: isLoadingStatements } = useStatementState({ groupId });
 
   const [filter, setFilter] = useState<ContentFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const searchTerm = searchQuery.trim().toLowerCase();
 
   const blogs = useMemo(() => {
     const items = blogsByGroup ?? [];
-    if (!searchQuery) return items;
-    const q = searchQuery.toLowerCase();
+    if (!searchTerm) return items;
     return items.filter(
       b =>
-        (b.title ?? '').toLowerCase().includes(q) || (b.description ?? '').toLowerCase().includes(q)
+        (b.title ?? '').toLowerCase().includes(searchTerm) ||
+        (b.description ?? '').toLowerCase().includes(searchTerm)
     );
-  }, [blogsByGroup, searchQuery]);
+  }, [blogsByGroup, searchTerm]);
 
   const statements = useMemo(() => {
     const items = statementsByGroup ?? [];
-    if (!searchQuery) return items;
-    const q = searchQuery.toLowerCase();
-    return items.filter(s => (s.text ?? '').toLowerCase().includes(q));
-  }, [statementsByGroup, searchQuery]);
+    if (!searchTerm) return items;
+    return items.filter(
+      s =>
+        (s.title ?? '').toLowerCase().includes(searchTerm) ||
+        (s.text ?? '').toLowerCase().includes(searchTerm)
+    );
+  }, [statementsByGroup, searchTerm]);
 
   return {
     blogs,
     statements,
+    isLoading: isLoadingBlogs || isLoadingStatements,
     filter,
     setFilter,
     searchQuery,

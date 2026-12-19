@@ -8,6 +8,8 @@ export const EMPTY_RICH_TEXT_VALUE: Value = [
   },
 ];
 
+const mediaNodeTypes = new Set(['img', 'video', 'audio', 'file', 'media_embed']);
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }
@@ -125,7 +127,22 @@ export function richTextToPlainText(value: unknown): string {
 }
 
 export function hasRichTextContent(value: unknown): boolean {
-  return richTextToPlainText(value).length > 0;
+  const structuredValue = parseStructuredRichText(value);
+  if (!structuredValue) return typeof value === 'string' && value.trim().length > 0;
+
+  return structuredValue.some(hasRenderableContent);
+}
+
+function hasRenderableContent(node: Descendant): boolean {
+  if (typeof node.text === 'string') return node.text.trim().length > 0;
+
+  return (
+    (typeof node.type === 'string' &&
+      mediaNodeTypes.has(node.type) &&
+      typeof node.url === 'string' &&
+      node.url.trim().length > 0) ||
+    (Array.isArray(node.children) && node.children.some(hasRenderableContent))
+  );
 }
 
 export function richTextToFormValue(value: unknown): string {

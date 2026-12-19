@@ -11,6 +11,7 @@ export const plateJsTranslations = {
     alignLeft: 'Links',
     alignCenter: 'Zentriert',
     alignRight: 'Rechts',
+    alignJustify: 'Blocksatz',
     askAI: 'KI fragen',
     delete: 'Löschen',
     duplicate: 'Duplizieren',
@@ -196,6 +197,7 @@ export const plateJsTranslations = {
     exportAsMarkdown: 'Als Markdown exportieren',
     exportAsWord: 'Als Word exportieren',
     searchLanguage: 'Sprache suchen...',
+    codeLanguage: 'Programmiersprache',
     noLanguageFound: 'Keine Sprache gefunden.',
     pasteLink: 'Link einfügen',
     textToDisplay: 'Anzuzeigender Text',
@@ -211,6 +213,7 @@ export const plateJsTranslations = {
       },
       row: {
         title: 'Zeile',
+        select: 'Tabellenzeile auswählen',
         insertBefore: 'Zeile darüber einfügen',
         insertAfter: 'Zeile darunter einfügen',
         delete: 'Zeile löschen',
@@ -237,6 +240,7 @@ export const plateJsTranslations = {
   media: {
     youtube: 'YouTube',
     embed: 'Einbettung',
+    openImagePreview: 'Bildvorschau öffnen',
     toolbar: {
       embedLinkPlaceholder: 'Link zum Einbetten einfügen...',
       editLink: 'Link bearbeiten',
@@ -517,6 +521,8 @@ export const plateJsTranslations = {
     uploadCsv: 'CSV hochladen',
     row: 'Zeile',
     column: 'Spalte',
+    columnName: 'Name der Spalte {{number}}',
+    cellValue: '{{column}}, Zeile {{number}}',
     removeColumn: 'Spalte entfernen',
     removeRow: 'Zeile entfernen',
     category: 'Kategorie / X',

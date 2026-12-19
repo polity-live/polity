@@ -149,7 +149,7 @@ export function buildTimelineCardProps(item: TimelineCardItem): {
           id: item.id,
           title: item.title,
           content: item.description || item.title,
-          authorName: item.authorName || item.authorId || '',
+          authorName: item.authorName || '',
           authorAvatar: item.authorAvatar,
           imageUrl: item.imageUrl,
           videoUrl: item.videoUrl,

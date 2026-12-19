@@ -73,12 +73,12 @@ describe('useVerifyFormController', () => {
       title: 'auth.verify.title',
       description: 'auth.verify.description',
       codeLabel: 'auth.verify.codeLabel',
+      digitLabel: expect.any(Function),
       verifying: 'auth.verify.verifying',
       submit: 'auth.verify.submit',
       back: 'auth.verify.back',
       resend: 'auth.verify.resend',
       checkSpam: 'auth.verify.footer.checkSpam',
-      devNote: 'auth.verify.footer.devNote',
     });
   });
 
@@ -185,6 +185,17 @@ describe('useVerifyFormController', () => {
     await waitFor(() =>
       expect(result.current.displayError).toBe('features.auth.errors.verificationFailed')
     );
+  });
+
+  it('clears the previous verification error when requesting a replacement code', async () => {
+    mocks.verify.mockResolvedValueOnce({ success: false, isNewUser: false, error: 'expired' });
+    const { result } = renderHook(() => useVerifyFormController());
+    act(() => result.current.onCodePaste(pasteEvent('123456')));
+    await waitFor(() => expect(result.current.displayError).toBe('expired'));
+
+    await act(async () => result.current.onResendCode());
+    expect(result.current.displayError).toBeNull();
+    expect(result.current.code).toEqual(['', '', '', '', '', '']);
   });
 
   it('exposes verification and resend loading state', async () => {

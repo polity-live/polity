@@ -307,6 +307,7 @@ describe('agenda peripheral action contracts', () => {
     expect(screen.getAllByText('Board').length).toBeGreaterThan(0);
     const groupLink = container.querySelector('a')!;
     expect(groupLink.getAttribute('href')).toBe('/group/group-1');
+    expect(groupLink.closest('button')).toBeNull();
     fireEvent.click(groupLink);
     expect(onOpenChange).not.toHaveBeenCalled();
   });

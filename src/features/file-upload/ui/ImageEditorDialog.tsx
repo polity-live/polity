@@ -271,7 +271,10 @@ export function ImageEditorDialog({
                 }}
               />
             </StyleSheetManager>
-            <ImageEditorTooltipBridge hostRef={editorHostRef} />
+            <ImageEditorTooltipBridge
+              hostRef={editorHostRef}
+              closeLabel={t('common.actions.close')}
+            />
           </div>
         </Suspense>
       </DialogContent>

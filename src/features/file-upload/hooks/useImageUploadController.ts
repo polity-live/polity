@@ -185,6 +185,7 @@ export function useImageUploadController({
       uploadImage: t('common.actions.uploadImage'),
       orProvideUrl: t('common.labels.orProvideUrl'),
       editImage: t('common.actions.edit', 'Edit'),
+      removeImage: t('common.actions.removeImage'),
     },
     onEditorOpenChange: setIsEditorOpen,
     onSaveEditedImage: handleSaveEditedImage,

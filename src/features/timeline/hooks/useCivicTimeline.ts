@@ -545,14 +545,12 @@ export function mapSearchDocument(
   };
 }
 
-export function passesDateFilter(item: CivicTimelineItem, dateRange: TimelineFilters['dateRange']) {
-  if (dateRange === 'all') return true;
-
-  const now = new Date();
-  const timestamp = getCivicTimelineTimestamp(item).getTime();
-
+export function getTimelineDateBounds(dateRange: TimelineFilters['dateRange'], now: Date) {
+  if (dateRange === 'all') return undefined;
   if (dateRange === 'today') {
-    return new Date(timestamp).toDateString() === now.toDateString();
+    const start = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    const nextDay = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime();
+    return { start, end: nextDay - 1 };
   }
 
   const maxAge =
@@ -562,7 +560,14 @@ export function passesDateFilter(item: CivicTimelineItem, dateRange: TimelineFil
         ? 30 * 86_400_000
         : 365 * 86_400_000;
 
-  return Math.abs(now.getTime() - timestamp) <= maxAge;
+  return { start: now.getTime() - maxAge, end: now.getTime() + maxAge };
+}
+
+export function passesDateFilter(item: CivicTimelineItem, dateRange: TimelineFilters['dateRange']) {
+  const bounds = getTimelineDateBounds(dateRange, new Date());
+  if (!bounds) return true;
+  const timestamp = getCivicTimelineTimestamp(item).getTime();
+  return timestamp >= bounds.start && timestamp <= bounds.end;
 }
 
 export function getEngagementValue(item: CivicTimelineItem) {
@@ -653,23 +658,33 @@ export function useCivicTimeline({
 
   const userCoordinates = useMemo(() => deriveCivicCoordinates(dbUser), [dbUser]);
   const interestTags = useMemo(() => extractHashtagTags(userHashtags), [userHashtags]);
+  const preferTimelineEvents =
+    filters.topics.length > 0 || (radiusKm !== 'all' && !!userCoordinates);
 
   const primaryItems = useMemo(() => {
-    const items: CivicTimelineItem[] = [];
-
-    items.push(...subscribedTimeline.items.flatMap(item => mapSubscribedItem(item) ?? []));
-    items.push(...subscriptionTimeline.events.flatMap(event => mapTimelineEvent(event) ?? []));
+    const subscribed = subscribedTimeline.items.flatMap(item => mapSubscribedItem(item) ?? []);
+    const updates = subscriptionTimeline.events.flatMap(event => mapTimelineEvent(event) ?? []);
+    const items = preferTimelineEvents ? [...updates, ...subscribed] : [...subscribed, ...updates];
     items.push(...agendaItems.flatMap(item => mapAgendaItemToCivicTimelineItem(item) ?? []));
     items.push(...decisions.map(mapDecisionItem));
+    return items;
+  }, [
+    agendaItems,
+    decisions,
+    preferTimelineEvents,
+    subscribedTimeline.items,
+    subscriptionTimeline.events,
+  ]);
 
+  const filteredPrimaryItems = useMemo(() => {
     const seen = new Set<string>();
-    return items.filter(item => {
+    return applyFilters(primaryItems, filters, radiusKm, userCoordinates).filter(item => {
       const key = `${item.type}:${item.entityId}`;
       if (seen.has(key)) return false;
       seen.add(key);
       return true;
     });
-  }, [agendaItems, decisions, subscribedTimeline.items, subscriptionTimeline.events]);
+  }, [filters, primaryItems, radiusKm, userCoordinates]);
 
   const discoverItems = useMemo(
     () =>
@@ -677,11 +692,6 @@ export function useCivicTimeline({
         document => mapSearchDocument(document, userCoordinates, interestTags) ?? []
       ),
     [discoverRows, interestTags, userCoordinates]
-  );
-
-  const filteredPrimaryItems = useMemo(
-    () => applyFilters(primaryItems, filters, radiusKm, userCoordinates),
-    [filters, primaryItems, radiusKm, userCoordinates]
   );
 
   const filteredDiscoverItems = useMemo(

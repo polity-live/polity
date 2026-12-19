@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
@@ -52,11 +52,13 @@ afterEach(() => {
 });
 
 describe('TutorialLauncherPage actions', () => {
-  it('deduplicates concurrent starts and launches only once per mounted page', async () => {
+  it('deduplicates starts until the launcher finishes navigating', async () => {
     let resolveStart!: (value: { run: { route: string } }) => void;
+    let resolveNavigation!: () => void;
     mocks.startTutorial.mockReturnValue(
       new Promise<{ run: { route: string } }>(resolve => (resolveStart = resolve))
     );
+    mocks.navigate.mockReturnValue(new Promise<void>(resolve => (resolveNavigation = resolve)));
 
     const view = render(
       <>
@@ -76,7 +78,13 @@ describe('TutorialLauncherPage actions', () => {
     expect(mocks.startTutorial).toHaveBeenCalledTimes(1);
 
     resolveStart({ run: { route: '/tutorial/shared' } });
-    await waitFor(() => expect(mocks.navigate).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(mocks.navigate).toHaveBeenCalledTimes(1));
+
+    render(<TutorialLauncherPage />);
+    expect(mocks.startTutorial).toHaveBeenCalledTimes(1);
+
+    await act(async () => resolveNavigation());
+    expect(mocks.navigate).toHaveBeenCalledTimes(1);
   });
 
   it('retries a failed launch through a stable async action', async () => {

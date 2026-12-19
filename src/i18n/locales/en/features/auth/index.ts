@@ -15,13 +15,13 @@ export const authTranslations = {
     title: 'Enter verification code',
     description: 'We sent a 6-digit code to',
     codeLabel: 'Verification code',
+    digitLabel: 'Digit {{position}}',
     submit: 'Verify and sign in',
     verifying: 'Verifying...',
     back: 'Back',
     resend: 'Resend',
     footer: {
       checkSpam: "Didn't receive an email? Check your spam folder.",
-      devNote: 'Development mode: Use code',
     },
   },
   codeSent: {
@@ -43,10 +43,10 @@ export const authTranslations = {
     submitting: 'Signing in...',
     googleButton: 'Continue with Google',
     googleLoading: 'Redirecting to Google...',
-    magicLinkAlt: 'Or sign in with a magic link',
+    magicLinkAlt: 'Or sign in with a magic code',
     sendCode: 'Send magic code',
-    magicLinkSending: 'Sending magic link...',
-    magicLinkSent: 'Magic link sent! Check your email.',
+    magicLinkSending: 'Sending magic code...',
+    magicLinkSent: 'Magic code sent! Check your email.',
     noAccount: "Don't have an account?",
     signUpLink: 'Sign up',
     invalidCredentials: 'Invalid email or password',
@@ -110,6 +110,7 @@ export const authTranslations = {
   callback: {
     loading: 'Completing authentication...',
     failed: 'The email link could not be verified',
+    externalFailed: 'The external sign-in or account connection could not be completed',
   },
   logout: {
     button: 'Sign out',

@@ -15,12 +15,9 @@ export function useImportToolbarButtonController() {
 
   const getFileNodes = (text: string, type: ImportType) => {
     if (type === 'html') {
-      const editorNode = getEditorDOMFromHtmlString(text);
-      const nodes = editor.api.html.deserialize({
-        element: editorNode,
+      return editor.api.html.deserialize({
+        element: getEditorDOMFromHtmlString(text) ?? text,
       });
-
-      return nodes;
     }
 
     return editor.getApi(MarkdownPlugin).markdown.deserialize(text);

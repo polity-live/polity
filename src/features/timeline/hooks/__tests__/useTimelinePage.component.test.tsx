@@ -128,9 +128,13 @@ describe('useTimelinePage', () => {
 
     act(() => result.current.handleMapItemSelect(item));
     expect(result.current.activeItemId).toBe(item.id);
+    expect(result.current.railPermalinkId).toBeUndefined();
     expect(element.scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth', block: 'center' });
+    act(() => result.current.handleMapItemSelect({ id: 'timeline-event:offscreen' } as any));
+    expect(result.current.railPermalinkId).toBe('offscreen');
     act(() => result.current.handleRailItemSelect({ id: 'rail' } as any));
     expect(result.current.activeItemId).toBe('rail');
+    expect(result.current.railPermalinkId).toBe('offscreen');
 
     const browserDocument = document;
     vi.stubGlobal('document', undefined);

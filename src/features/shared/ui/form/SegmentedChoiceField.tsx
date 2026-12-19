@@ -66,6 +66,7 @@ export function SegmentedChoiceField<TValue extends string = string>({
                 variant={selected ? 'default' : 'outline'}
                 size={size === 'icon' ? 'icon' : 'default'}
                 disabled={option.disabled}
+                aria-pressed={selected}
                 data-create-option={option.value}
                 className={cn(
                   'gap-2',

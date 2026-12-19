@@ -58,18 +58,24 @@ export function useCancelEventDialogController({
   };
 
   const handleCancel = async () => {
-    if (!reason.trim()) {
+    if (
+      !reason.trim() ||
+      (selectedItems.length > 0 && !availableEvents.some(event => event.id === targetEventId))
+    ) {
       return;
     }
 
-    await cancelEvent({
-      eventId,
-      reason: reason.trim(),
-      reassignToEventId: targetEventId || undefined,
-      itemsToReassign: selectedItems.length > 0 ? selectedItems : undefined,
-    });
-
-    onOpenChange(false);
+    try {
+      await cancelEvent({
+        eventId,
+        reason: reason.trim(),
+        reassignToEventId: targetEventId || undefined,
+        itemsToReassign: selectedItems.length > 0 ? selectedItems : undefined,
+      });
+      onOpenChange(false);
+    } catch {
+      // The cancellation hook reports server failures. Keep the form open for another attempt.
+    }
   };
   return {
     eventId,

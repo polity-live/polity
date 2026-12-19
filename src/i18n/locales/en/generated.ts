@@ -3624,6 +3624,7 @@ export const generatedTranslations = {
             deleteDescription:
               'This will permanently delete the custom skill "{{name}}" from your account.',
             deleteTitle: 'Delete skill?',
+            deleteFailed: 'Failed to delete skill. Please try again.',
             deleted: 'Skill deleted',
             name: 'Name',
             overridden: 'Overridden',

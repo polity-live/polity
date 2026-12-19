@@ -26,6 +26,7 @@ interface ConversationListProps {
   conversations: Conversation[];
   conversationOnlineStatus: Readonly<Record<string, boolean>>;
   selectedConversationId: string | null;
+  isThreadOpen?: boolean;
   onSelectConversation: (id: string) => void;
   searchQuery: string;
   onSearchChange: (query: string) => void;
@@ -44,6 +45,7 @@ export function ConversationList({
   conversations,
   conversationOnlineStatus,
   selectedConversationId,
+  isThreadOpen,
   onSelectConversation,
   searchQuery,
   onSearchChange,
@@ -95,11 +97,12 @@ export function ConversationList({
     getSingleQuery,
     getRowKey: conversation => conversation.id,
     toStartRow: toConversationStart,
-    // A complete small directory already fits in the first query window. Avoid
-    // two cursor queries and a single-item lookup that are immediately discarded.
+    // Search results start at the first page. The selected conversation can
+    // match older content that isn't in the local conversation previews.
     permalinkID:
       isMobileScreen ||
       isLoading ||
+      listContextParams.query !== '' ||
       (allConversationsLoaded &&
         conversations.some(conversation => conversation.id === selectedConversationId))
         ? undefined
@@ -115,6 +118,7 @@ export function ConversationList({
       filterButtons={filterButtons}
       isMobileScreen={isMobileScreen}
       isLoading={isLoading}
+      isThreadOpen={isThreadOpen}
       onConversationFilterChange={onConversationFilterChange}
       onDeleteConversationClick={onDeleteConversationClick}
       onNewAiConversationClick={onNewAiConversationClick}

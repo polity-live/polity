@@ -210,7 +210,7 @@ export interface GroupConnectionComposerViewProps {
   selectedGroupName: any;
   directionOptions: any;
   selectedRights: any;
-  selectedPreset: any;
+  selectedPreset: (typeof GROUP_CONNECTION_PRESET_OPTIONS)[number];
   selectedPresetMembershipDirection: any;
   presetMembershipRule: any;
   presetDisabled: any;
@@ -291,6 +291,9 @@ export function GroupConnectionComposerView({
   setActiveMembershipDirection,
   updateRightDirection,
 }: GroupConnectionComposerViewProps) {
+  const activePreset =
+    value.relationshipType === selectedPreset.relationshipType ? selectedPreset.value : '';
+
   return (
     <div className="space-y-4">
       <Tabs
@@ -355,7 +358,7 @@ export function GroupConnectionComposerView({
                   {translateText('generated.inline.0780_variante_f51a07e2')}
                 </FormControlLabel>
                 <FormControlRadioGroup
-                  value={value.preset}
+                  value={activePreset}
                   onValueChange={nextValue => {
                     if (presetDisabled(nextValue as GroupConnectionPreset)) {
                       return;
@@ -369,7 +372,7 @@ export function GroupConnectionComposerView({
                     {PRESET_OPTIONS.map((option: any) => {
                       const disabled = presetDisabled(option.value);
                       const disabledReason = getPresetDisabledReason?.(option.value);
-                      const isSelected = selectedPreset.value === option.value;
+                      const isSelected = activePreset === option.value;
                       return (
                         <FormControlLabel
                           key={option.value}
@@ -435,8 +438,7 @@ export function GroupConnectionComposerView({
                 </FormControlRadioGroup>
               </div>
 
-              {selectedPreset.value === 'elected' ||
-              selectedPreset.value === 'role_members_to_partner' ? (
+              {activePreset === 'elected' || activePreset === 'role_members_to_partner' ? (
                 <div className="grid gap-2">
                   <FormControlLabel>
                     <RequiredRoleSelectorLabel

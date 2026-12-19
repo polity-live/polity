@@ -130,10 +130,6 @@ describe('message composer action contracts', () => {
         handleAttachmentTypeSelect={handleAttachmentTypeSelect}
         handleAttachmentSelect={handleAttachmentSelect}
         handleSendMessage={handleSendMessage}
-        otherUser={null}
-        otherParticipantName="Ada"
-        isPendingDirectConversation={false}
-        isConversationRequester={false}
       />
     );
 
@@ -234,6 +230,7 @@ describe('message composer action contracts', () => {
         setSkillAliases={vi.fn()}
         skillPrompt="Plan carefully"
         setSkillPrompt={vi.fn()}
+        isCreatingSkill={false}
         selectedSkillKeySet={new Set(['research'])}
         selectedToolKeySet={new Set()}
         searchTools={[{ name: 'search', label: 'Search', description: 'Find', kind: 'search' }]}

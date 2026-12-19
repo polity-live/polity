@@ -1,6 +1,7 @@
 import { expect, test } from './fixtures/test';
 import { db } from './fixtures/db';
 import { eventActors, resetEventParticipant } from './fixtures/domains/events';
+import { governanceEntityId } from './fixtures/domains/governance';
 import { gotoReady, openGroupActorPage } from './fixtures/domains/groups';
 
 test('participant opens a private event while invited, accepts, and remains listed @pr', async ({
@@ -61,4 +62,66 @@ test('participant opens a private event while invited, accepts, and remains list
   } finally {
     await actorPage.close();
   }
+});
+
+test('keeps long participant role filters within the viewport @pr @mobile', async ({
+  isMobile,
+  page,
+  seed,
+}) => {
+  await gotoReady(page, `/event/${seed.eventId}/participants`);
+  const filters = page.locator('[data-slot="participation-role-filter"]');
+  const role = filters.getByRole('button', { name: seed.eventRoleName, exact: true });
+  await expect(role).toBeVisible({ timeout: 30_000 });
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+      )
+    )
+    .toBeLessThanOrEqual(1);
+
+  if (isMobile) await role.tap();
+  else await role.press('Space');
+  await expect(role).toHaveAttribute('aria-pressed', 'true');
+  const allRoles = filters.getByRole('button', { name: 'All roles' });
+  await allRoles.click();
+  await expect(role).toHaveAttribute('aria-pressed', 'false');
+  await expect(allRoles).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('cancels the offline link dialog while the user suggestions are open @pr @mobile', async ({
+  e2eRun,
+  isMobile,
+  page,
+  seed,
+}) => {
+  const sql = db();
+  const offlineId = governanceEntityId(e2eRun, 'cancel-offline-link');
+  const name = `QA-Roster-${e2eRun.prefix}`;
+  await sql`
+    update public.event set attendance_mode = 'hybrid' where id = ${seed.eventId}::uuid;
+    insert into public.event_offline_participant (
+      id, event_id, source_type, first_name, last_name, attendance_status,
+      participation_channel, created_at, updated_at
+    ) values (
+      ${offlineId}::uuid, ${seed.eventId}::uuid, 'event_extra', 'Offline', ${name},
+      'listed', 'offline', now(), now()
+    );
+  `;
+
+  await gotoReady(page, `/event/${seed.eventId}/participants`);
+  const rosterEntry = page.getByRole('row').filter({ hasText: name });
+  await rosterEntry.locator('[data-action-id="offline-roster.row.connection.open"]').click();
+  const dialog = page.getByRole('dialog', { name: 'Connect active user' });
+  await expect(dialog.locator('[data-typeahead-dropdown]')).toBeVisible();
+  const cancel = dialog.getByRole('button', { name: 'Cancel' });
+  if (isMobile) await cancel.tap();
+  else await cancel.click();
+  await expect(dialog).toBeHidden();
+  await expect(rosterEntry).toBeVisible();
+  const [entry] = await sql`
+    select connected_user_id from public.event_offline_participant where id = ${offlineId}::uuid
+  `;
+  expect(entry?.connected_user_id).toBeNull();
 });

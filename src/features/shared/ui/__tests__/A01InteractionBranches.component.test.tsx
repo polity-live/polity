@@ -23,9 +23,40 @@ vi.mock('@/features/shared/ui/ui/dropdown-menu', () => ({
 import { ShareButtonView } from '@/features/shared/ui/action-buttons/ShareButtonView';
 import { WeekViewDayHeaderButton } from '@/features/shared/ui/calendar/WeekViewControls';
 import { CommentInputView } from '@/features/shared/ui/comments/CommentInputView';
+import { ToggleGroup, ToggleGroupItem } from '@/features/shared/ui/ui/toggle-group';
 import { VoteResultsDisplay } from '@/features/shared/ui/voting/VoteResultsDisplay';
 
 describe('A01 interaction branches', () => {
+  it('keeps selection state on titled toggle items while their tooltips open and close', async () => {
+    render(
+      <ToggleGroup type="single" defaultValue="position">
+        <ToggleGroupItem value="position" title="Text position">
+          Position
+        </ToggleGroupItem>
+        <ToggleGroupItem value="count" title="Changed characters">
+          Count
+        </ToggleGroupItem>
+        <ToggleGroupItem value="number" title="CR number" disabled>
+          Number
+        </ToggleGroupItem>
+      </ToggleGroup>
+    );
+    const position = screen.getByRole('radio', { name: 'Position' });
+    const count = screen.getByRole('radio', { name: 'Count' });
+    const number = screen.getByRole('radio', { name: 'Number' });
+    expect(position.getAttribute('data-state')).toBe('on');
+    expect(count.getAttribute('data-state')).toBe('off');
+    expect(number.getAttribute('data-state')).toBe('off');
+
+    fireEvent.focus(count);
+    expect((await screen.findByRole('tooltip')).textContent).toBe('Changed characters');
+    expect(count.getAttribute('data-state')).toBe('off');
+    fireEvent.click(count);
+    expect(count.getAttribute('aria-checked')).toBe('true');
+    expect(count.getAttribute('data-state')).toBe('on');
+    expect(position.getAttribute('data-state')).toBe('off');
+  });
+
   it('renders today and ordinary week headers when they are not selected', () => {
     const date = new Date(2026, 0, 2);
     const { rerender } = render(

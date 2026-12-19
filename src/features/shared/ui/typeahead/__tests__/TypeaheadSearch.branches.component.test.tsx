@@ -326,6 +326,21 @@ describe('TypeaheadSearch branches', () => {
     expect(mocks.viewProps.isOpen).toBe(false);
   });
 
+  it('keeps in-flow results in place until the outside click completes', () => {
+    const { getByRole } = render(
+      <div data-slot="dialog-content">
+        <TypeaheadSearchBaseContainer {...single()} />
+        <button type="button">Cancel</button>
+      </div>
+    );
+    const cancel = getByRole('button', { name: 'Cancel' });
+    act(() => mocks.viewProps.setIsOpen(true));
+    fireEvent.mouseDown(cancel);
+    expect(mocks.viewProps.isOpen).toBe(true);
+    fireEvent.click(cancel);
+    expect(mocks.viewProps.isOpen).toBe(false);
+  });
+
   it('positions portals against the body and keeps results in flow inside dialogs', () => {
     const rect = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect');
     rect.mockReturnValue({

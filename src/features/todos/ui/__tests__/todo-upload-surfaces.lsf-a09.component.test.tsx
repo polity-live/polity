@@ -89,6 +89,7 @@ it('executes image URL editing', () => {
         uploadImage: 'Upload',
         orProvideUrl: 'URL',
         editImage: 'Edit',
+        removeImage: 'Remove image',
       }}
       onEditorOpenChange={vi.fn()}
       onSaveEditedImage={vi.fn()}

@@ -100,6 +100,7 @@ export function DateTimeRangeInput({
             <Calendar
               mode="single"
               selected={selectedStartDate}
+              defaultMonth={selectedStartDate}
               onSelect={value => onChange('startDate', formatLocalDateInput(value))}
               className="rounded-lg border"
               disabled={date => isOutsideSchedulingWindow(date)}
@@ -139,6 +140,7 @@ export function DateTimeRangeInput({
               <Calendar
                 mode="single"
                 selected={selectedEndDate}
+                defaultMonth={selectedEndDate}
                 onSelect={value => onChange('endDate', formatLocalDateInput(value))}
                 className="rounded-lg border"
                 disabled={date =>

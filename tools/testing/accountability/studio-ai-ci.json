@@ -11249,7 +11249,7 @@
       {
         "file": "src/features/editor/hooks/__tests__/useEditor.component.test.tsx",
         "project": "component",
-        "caseId": "serializes overlapping confirmed saves and advances the revision only after each acceptance"
+        "caseId": "saves only the latest queued edit after the preceding server confirmation"
       },
       {
         "file": "src/features/editor/hooks/__tests__/useEditor.component.test.tsx",

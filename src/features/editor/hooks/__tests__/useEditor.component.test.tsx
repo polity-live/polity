@@ -232,7 +232,7 @@ describe('useEditor', () => {
     expect(hookMocks.updateDocumentContent).not.toHaveBeenCalled();
   });
 
-  it('serializes overlapping confirmed saves and advances the revision only after each acceptance', async () => {
+  it('saves only the latest queued edit after the preceding server confirmation', async () => {
     let completeFirst!: () => void;
     const first = new Promise<void>(resolve => {
       completeFirst = resolve;
@@ -241,22 +241,80 @@ describe('useEditor', () => {
     const hook = renderEditableAmendment();
     await waitFor(() => expect(hook.result.current.mode).toBe('edit'));
     act(() => hook.result.current.setContent(edited('First edit')));
-    act(() => hook.result.current.setContent(edited('Second edit')));
+    act(() => hook.result.current.setContent(edited('Intermediate edit')));
+    act(() => hook.result.current.setContent(edited('Latest edit')));
     expect(hookMocks.updateDocumentContent).toHaveBeenCalledTimes(1);
     await act(async () => {
       completeFirst();
       await first;
     });
     await waitFor(() => expect(hook.result.current.saveStatus).toBe('saved'));
-    expect(
-      hookMocks.updateDocumentContent.mock.calls.map(
-        ([args]) => (args as { expected_content_revision: number }).expected_content_revision
-      )
-    ).toEqual([0, 1]);
+    expect(hookMocks.updateDocumentContent.mock.calls.map(([args]) => args)).toEqual([
+      expect.objectContaining({ expected_content_revision: 0, content: edited('First edit') }),
+      expect.objectContaining({ expected_content_revision: 1, content: edited('Latest edit') }),
+    ]);
     await expect(
       flushProjectEditor(bridgeScope, { surface: 'amendment_text' })
     ).resolves.toMatchObject({ contentRevision: 2 });
     expect(hook.result.current.hasUnsavedChanges).toBe(false);
+  });
+
+  it('uses the next server revision after saving content identical to the current document', async () => {
+    let serverRevision = 0;
+    hookMocks.waitForClientApply.mockImplementation(async result => {
+      const { args } = result as { args: { expected_content_revision: number } };
+      expect(args.expected_content_revision).toBe(serverRevision);
+      serverRevision += 1;
+    });
+    const hook = renderEditableAmendment();
+    await waitFor(() => expect(hook.result.current.mode).toBe('edit'));
+
+    act(() => hook.result.current.setContent(edited('Text')));
+    await waitFor(() => expect(hook.result.current.hasUnsavedChanges).toBe(false));
+    act(() => hook.result.current.setContent(edited('Next edit')));
+    await act(async () => {
+      await expect(
+        flushProjectEditor(bridgeScope, { surface: 'amendment_text' })
+      ).resolves.toMatchObject({ contentRevision: 2 });
+    });
+    expect(serverRevision).toBe(2);
+  });
+
+  it('queues the change request document write with regular saves', async () => {
+    let confirmFirst!: () => void;
+    const first = new Promise<void>(resolve => {
+      confirmFirst = resolve;
+    });
+    hookMocks.waitForClientApply.mockImplementationOnce(() => first);
+    const hook = renderEditableAmendment();
+    await waitFor(() => expect(hook.result.current.mode).toBe('edit'));
+    const writeChangeRequest = vi
+      .fn<(revision: number) => Promise<void>>()
+      .mockResolvedValue(undefined);
+
+    act(() => hook.result.current.setContent(edited('First draft')));
+    let saved!: Promise<void>;
+    act(() => {
+      const suggestion = edited('Draft with suggestion');
+      hook.result.current.setContent(suggestion);
+      saved = hook.result.current.saveDocumentContent(suggestion, writeChangeRequest);
+    });
+    expect(writeChangeRequest).not.toHaveBeenCalled();
+    await act(async () => {
+      confirmFirst();
+      await saved;
+    });
+    expect(writeChangeRequest).toHaveBeenCalledExactlyOnceWith(1);
+
+    act(() => hook.result.current.setContent(edited('Latest draft')));
+    await act(async () => {
+      await expect(
+        flushProjectEditor(bridgeScope, { surface: 'amendment_text' })
+      ).resolves.toMatchObject({ contentRevision: 3 });
+    });
+    expect(hookMocks.updateDocumentContent).toHaveBeenLastCalledWith(
+      expect.objectContaining({ expected_content_revision: 2, content: edited('Latest draft') })
+    );
   });
 
   it('flushes a throttled trailing edit immediately and cancels its delayed duplicate save', async () => {
@@ -302,6 +360,7 @@ describe('useEditor', () => {
       expect(await flush).toMatchObject({ contentRevision: 1 });
     });
     expect(released).toBe(true);
+    expect(hookMocks.updateDocumentContent).toHaveBeenCalledTimes(1);
   });
 
   it('keeps the new document revision when an older document save completes after a context switch', async () => {

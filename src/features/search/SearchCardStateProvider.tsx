@@ -308,7 +308,7 @@ export function SearchCardStateProvider({
   }, [delegations]);
 
   const subscriptionLoading =
-    Boolean(userId) && (!enabled || queryStage < 1 || subscriptionsResult.type === 'unknown');
+    Boolean(userId) && (!enabled || queryStage < 1 || subscriptionsResult.type !== 'complete');
   const membershipLoading =
     Boolean(userId) &&
     (!enabled ||

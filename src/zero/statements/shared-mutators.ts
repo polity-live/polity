@@ -41,6 +41,21 @@ async function loadStatementForSurveyOption(tx: Parameters<typeof can>[0], optio
   return loadStatementForSurvey(tx, option.survey_id);
 }
 
+// PostgreSQL updates the committed count. Apply the same change to the optimistic client snapshot.
+async function adjustLocalSurveyVoteCount(
+  tx: Parameters<typeof can>[0],
+  optionId: string,
+  delta: number
+) {
+  const option = await tx.run(zql.statement_survey_option.where('id', optionId).one());
+  if (option) {
+    await tx.mutate.statement_survey_option.update({
+      id: optionId,
+      vote_count: Math.max(0, option.vote_count + delta),
+    });
+  }
+}
+
 export async function assertCanViewStatement(
   tx: Parameters<typeof can>[0],
   ctx: Parameters<typeof can>[1],
@@ -330,11 +345,12 @@ export const statementSharedMutators = {
       user_id: userID,
       created_at: now,
     });
+    if (tx.location === 'client') await adjustLocalSurveyVoteCount(tx, args.option_id, 1);
   }),
 
   deleteSurveyVote: defineMutator(deleteStatementSurveyVoteSchema, async ({ tx, ctx, args }) => {
+    const vote = await tx.run(zql.statement_survey_vote.where('id', args.id).one());
     if (tx.location !== 'client') {
-      const vote = await tx.run(zql.statement_survey_vote.where('id', args.id).one());
       requireOwner(tx, ctx, vote?.user_id, {
         action: 'delete',
         resource: 'statementSurveyVotes',
@@ -342,6 +358,7 @@ export const statementSharedMutators = {
     }
 
     await tx.mutate.statement_survey_vote.delete({ id: args.id });
+    if (tx.location === 'client' && vote) await adjustLocalSurveyVoteCount(tx, vote.option_id, -1);
   }),
 
   // Support vote mutators
