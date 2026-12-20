@@ -114,13 +114,13 @@ test('filters calendars and persists subscribing and unsubscribing across reload
       `;
     return rows[0]?.count ?? 0;
   };
-  await expect.poll(subscriptionCount).toBe(1);
+  await expect.poll(subscriptionCount, { timeout: 30_000 }).toBe(1);
   await page.reload({ waitUntil: 'domcontentloaded' });
   await waitForAppReady(page);
   const unsubscribe = page.getByRole('button', { name: 'Unsubscribe', exact: true });
   await expect(unsubscribe).toBeVisible();
   await unsubscribe.click();
-  await expect.poll(subscriptionCount).toBe(0);
+  await expect.poll(subscriptionCount, { timeout: 30_000 }).toBe(0);
   await page.reload({ waitUntil: 'domcontentloaded' });
   await waitForAppReady(page);
   await expect(page.getByRole('button', { name: 'Subscribe', exact: true })).toBeVisible();

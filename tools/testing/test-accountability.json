@@ -6507,7 +6507,7 @@
       {
         "file": "src/features/change-requests/ui/__tests__/useChangeRequestsPageContainerController.component.test.tsx",
         "project": "component",
-        "caseId": "bases internal vote management on amendment manage permission",
+        "caseId": "lets the creator manage and vote on internal change requests from the amendment row",
         "evidence": {
           "kind": "instrumented-full-suite",
           "relation": "direct",
@@ -34841,7 +34841,7 @@
       {
         "file": "src/features/users/ui/__tests__/user-surfaces-rest.branch-a07.component.test.tsx",
         "project": "component",
-        "caseId": "builds pending subscription changes, avatar updates, and refresh callbacks",
+        "caseId": "builds pending subscription changes, avatar selection, and refresh callbacks",
         "evidence": {
           "kind": "instrumented-full-suite",
           "relation": "direct",
@@ -35009,7 +35009,7 @@
       {
         "file": "src/features/users/ui/__tests__/user-surfaces-rest.branch-a07.component.test.tsx",
         "project": "component",
-        "caseId": "builds pending subscription changes, avatar updates, and refresh callbacks",
+        "caseId": "builds pending subscription changes, avatar selection, and refresh callbacks",
         "evidence": {
           "kind": "instrumented-full-suite",
           "relation": "direct",
@@ -35107,7 +35107,7 @@
       {
         "file": "src/features/users/ui/__tests__/user-surfaces-rest.branch-a07.component.test.tsx",
         "project": "component",
-        "caseId": "builds pending subscription changes, avatar updates, and refresh callbacks",
+        "caseId": "builds pending subscription changes, avatar selection, and refresh callbacks",
         "evidence": {
           "kind": "instrumented-full-suite",
           "relation": "direct",
