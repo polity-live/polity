@@ -417,14 +417,21 @@ test('recovers private drafts and keeps two suggestions inline in the same parag
   await start.click();
   await expect(page.getByRole('button', { name: 'Close vote' })).toBeVisible();
 
-  await editor
-    .locator('[data-slate-string]')
-    .filter({ hasText: /^Original p/ })
-    .click();
-  await editor.press('Home');
+  const originalStart = editor.locator('[data-slate-string]').filter({ hasText: /^Original p/ });
+  await originalStart.click();
+  await originalStart.evaluate(element => {
+    const start = element.firstChild;
+    if (!start) throw new Error('Missing start of minutes paragraph');
+    element.ownerDocument.getSelection()?.collapse(start, 0);
+  });
   await expect
-    .poll(() => editor.evaluate(element => element.ownerDocument.getSelection()?.focusOffset))
-    .toBe(0);
+    .poll(() =>
+      originalStart.evaluate(element => {
+        const selection = element.ownerDocument.getSelection();
+        return selection?.focusNode === element.firstChild && selection.focusOffset === 0;
+      })
+    )
+    .toBe(true);
   await pasteSuggestion(editor, secondText);
   await expect(editor).toContainText(secondText.trim());
   const newProposal = editor.locator(
@@ -457,14 +464,17 @@ test('recovers private drafts and keeps two suggestions inline in the same parag
   await expect(firstCard).toBeVisible();
   await expect(secondCard).toBeVisible();
   await expect(triggers).toHaveCount(1);
-  const paragraph = editor
-    .locator('[data-slate-node="element"]:not(:has([data-slate-node="element"]))')
-    .filter({ hasText: original });
   const paragraphText = () =>
-    paragraph
-      .locator('[data-slate-string]')
-      .evaluateAll(nodes => nodes.map(node => node.textContent).join(''));
-  await expect.poll(paragraphText).toBe(secondText + original + firstText);
+    editor
+      .locator('[data-slate-node="element"]')
+      .evaluateAll(blocks =>
+        blocks.map(block =>
+          Array.from(block.querySelectorAll('[data-slate-string]'), leaf => leaf.textContent).join(
+            ''
+          )
+        )
+      );
+  await expect.poll(paragraphText).toContain(secondText + original + firstText);
   await page.getByRole('button', { name: 'All Suggestions' }).click();
   await page.getByRole('option', { name: /CR-2/ }).click();
   await expect(firstCard).toHaveCount(0);
@@ -478,7 +488,7 @@ test('recovers private drafts and keeps two suggestions inline in the same parag
   await page.getByRole('button', { name: 'Close vote' }).click();
   await expect(firstCard).toHaveCount(0);
   await expect(secondCard).toBeVisible();
-  await expect.poll(paragraphText).toBe(secondText + original + firstText);
+  await expect.poll(paragraphText).toContain(secondText + original + firstText);
   await expect.poll(async () => (await submitted()).map(row => row.native_id)).toEqual([secondId]);
   await page.getByRole('link', { name: new RegExp(adjacentTitle) }).click();
   const adjacent = page.getByTestId('agenda-protocol');

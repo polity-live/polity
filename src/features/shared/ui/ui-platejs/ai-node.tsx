@@ -32,10 +32,10 @@ export function AILeaf(props: PlateTextProps) {
   );
 }
 
-export function AIAnchorElement(props: PlateElementProps) {
+export function AIAnchorElement({ children, ...props }: PlateElementProps) {
   return (
     <PlateElement {...props}>
-      <div className="h-[0.1px]" />
+      <div className="h-[0.1px] overflow-hidden">{children}</div>
     </PlateElement>
   );
 }

@@ -357,6 +357,8 @@ export class Fixtures {
       return record;
     };
     const root = plan({ ...ast, start: undefined }, {}, 'root');
+    // The message rollup trigger can rewrite the preview used by conversation search.
+    if (root.table === 'conversation' && !('name' in root.values)) root.values.name = 'benchmark';
     // Pagination cursors refer to a real allowed row, including its sort keys.
     if (ast.start)
       for (const [key] of ast.orderBy ?? []) {
@@ -602,6 +604,15 @@ export class Fixtures {
         if (inserted.length) this.inserted.push(ready);
         else {
           let existing = await this.selectRecord(ready);
+          if (!existing.length && ready.table === 'event_participant') {
+            // The series and occurrence indexes share these fields and partition on instance_date.
+            existing = await this.sql`
+              select * from public.event_participant
+              where event_id = ${String(ready.values.event_id)}
+                and user_id = ${String(ready.values.user_id)}
+                and instance_date is not distinct from ${values.instance_date == null ? null : String(values.instance_date)}::timestamptz
+            `;
+          }
           if (!existing.length) {
             for (const keys of this.uniqueKeys.get(ready.table) ?? []) {
               if (keys.some(key => ready.values[key] == null)) continue;

@@ -231,12 +231,16 @@ function statementCase(
       const expectedOption =
         (needOption && !(success && action === 'deleteSurveyOption')) ||
         (success && action === 'createSurveyOption')
-          ? { id: option, survey_id: survey, label: 'Fixture option', position: 0, vote_count: 0 }
+          ? { id: option, survey_id: survey, label: 'Fixture option', position: 0 }
           : null;
       const expectedVote =
         (action === 'deleteSurveyVote' && rejected) || (success && action === 'createSurveyVote')
           ? { id: vote, option_id: option, user_id: ctx.ownerID }
           : null;
+      const expectedOptionWithCount = expectedOption && {
+        ...expectedOption,
+        vote_count: expectedVote ? 1 : 0,
+      };
       const expectedSupport =
         (needSupport && !(success && action === 'deleteSupportVote')) ||
         (success && action === 'createSupportVote')
@@ -290,7 +294,7 @@ function statementCase(
           if (!hasFields(found, expectedSurvey)) return false;
           if (action.includes('Option') || action.includes('SurveyVote')) {
             const opt = (found?.options as Row[] | undefined)?.find(v => v.id === option);
-            if (!hasFields(opt, expectedOption)) return false;
+            if (!hasFields(opt, expectedOptionWithCount)) return false;
             if (action.includes('SurveyVote'))
               return hasFields(
                 (opt?.votes as Row[] | undefined)?.find(v => v.id === vote),
@@ -311,7 +315,7 @@ function statementCase(
         async verify() {
           await fixture.expect('statement', sid, expectedStatement);
           await fixture.expect('statement_survey', survey, expectedSurvey);
-          await fixture.expect('statement_survey_option', option, expectedOption);
+          await fixture.expect('statement_survey_option', option, expectedOptionWithCount);
           await fixture.expect('statement_survey_vote', vote, expectedVote);
           await fixture.expect('statement_support_vote', support, expectedSupport);
           const timeline = await ctx.sql`select id from timeline_event where statement_id = ${sid}`;
