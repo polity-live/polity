@@ -149,12 +149,22 @@ export function useGroupActions() {
   );
 
   const leaveGroup = useCallback(
-    (args: Parameters<typeof mutators.groups.leaveGroup>[0], options?: { silent?: boolean }) => {
+    (
+      args: Parameters<typeof mutators.groups.leaveGroup>[0],
+      options?: { silent?: boolean; action?: 'declineInvitation' | 'withdrawRequest' }
+    ) => {
       const result = zero.mutate(mutators.groups.leaveGroup(args));
       if (!options?.silent) {
+        const messages = {
+          leave: { success: 'left', error: 'leaveFailed' },
+          declineInvitation: { success: 'invitationDeclined', error: 'declineInvitationFailed' },
+          withdrawRequest: { success: 'requestWithdrawn', error: 'withdrawRequestFailed' },
+        } as const;
+        const feedback = messages[options?.action ?? 'leave'];
         trackServerFinalization(result, {
-          onSuccess: () => toast.success(t('features.groups.toasts.left')),
-          onError: error => handleMutationError(error, t('features.groups.toasts.leaveFailed'), t),
+          onSuccess: () => toast.success(t(`features.groups.toasts.${feedback.success}`)),
+          onError: error =>
+            handleMutationError(error, t(`features.groups.toasts.${feedback.error}`), t),
         });
       }
       return result;

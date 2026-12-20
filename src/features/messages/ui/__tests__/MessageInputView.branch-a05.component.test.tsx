@@ -109,9 +109,12 @@ describe('MessageInputView branch coverage', () => {
     expect(document.body.textContent).toContain('Document');
     expect(document.body.textContent).toContain('Group');
     expect(document.body.textContent).toContain('upload.pdf');
-    const removeButtons = screen.getAllByLabelText('features.messages.compose.removeAttachment');
-    fireEvent.click(removeButtons[0]);
-    fireEvent.click(removeButtons[1]);
+    fireEvent.click(
+      screen.getByRole('button', { name: 'features.messages.compose.removeAttachment:Document' })
+    );
+    fireEvent.click(
+      screen.getByRole('button', { name: 'features.messages.compose.removeAttachment:Group' })
+    );
     expect(attachments.removeAttachment).toHaveBeenCalledWith('document', 'doc');
     expect(attachments.removeAttachment).toHaveBeenCalledWith('group', 'group');
 

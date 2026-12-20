@@ -381,6 +381,91 @@ describe('useAiSettingsTab', () => {
     act(() => result.current.cancelSkillEdit());
   });
 
+  it('reports a reserved built-in slug on the field when editing a custom skill', async () => {
+    mocks.skills = [
+      {
+        id: 'my-skill',
+        slug: 'my-skill',
+        name: 'My skill',
+        aliases: '',
+        system_prompt: 'Summarize meeting notes.',
+      },
+    ];
+    const { result } = renderHook(() => useAiSettingsTab());
+
+    act(() => result.current.startEditSkill('my-skill'));
+    act(() => {
+      result.current.touchSkillField('slug');
+      result.current.updateSkillForm('slug', result.current.builtInSkills[0].slug);
+    });
+    expect(result.current.visibleSkillFormErrors.slug).toBe('pages.user.ai.skills.slugExists');
+    expect(result.current.isSkillFormValid).toBe(false);
+    await act(() => result.current.saveSkill());
+    expect(mocks.updateSkill).not.toHaveBeenCalled();
+    expect(result.current.isSkillDialogOpen).toBe(true);
+  });
+
+  it('waits for the pending credential mutation before starting another', async () => {
+    mocks.session = { access_token: 'fixture-token' };
+    let finishSave!: (value: Response) => void;
+    const pending = new Promise<Response>(resolve => {
+      finishSave = resolve;
+    });
+    const fetchMock = vi.mocked(fetch);
+    fetchMock.mockResolvedValue(response({ json: { credentials: [], models: [] } }));
+    const { result } = renderHook(() => useAiSettingsTab());
+    await waitFor(() => expect(result.current.isCatalogLoading).toBe(false));
+    act(() => result.current.updateProviderInput('openai', 'fixture-value'));
+
+    fetchMock.mockReturnValueOnce(pending);
+    let saving: Promise<void> | undefined;
+    act(() => {
+      saving = result.current.saveCredential('openai');
+    });
+    await act(() => result.current.deleteCredential('openai'));
+    await act(() => result.current.saveCredential('openai'));
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(result.current.savingProvider).toBe('openai');
+    expect(result.current.deletingProvider).toBeNull();
+
+    await act(async () => {
+      finishSave(response({ json: { credentials: [], models: [] } }));
+      await saving;
+    });
+    await act(() => result.current.deleteCredential('openai'));
+    expect(fetchMock).toHaveBeenLastCalledWith(
+      '/api/ai/credentials',
+      expect.objectContaining({
+        method: 'DELETE',
+      })
+    );
+  });
+
+  it('does not replace a saved credential with an older catalog response', async () => {
+    mocks.session = { access_token: 'fixture-token' };
+    let finishCatalog!: (value: Response) => void;
+    const pending = new Promise<Response>(resolve => {
+      finishCatalog = resolve;
+    });
+    const fetchMock = vi.mocked(fetch);
+    fetchMock.mockReturnValueOnce(pending).mockResolvedValueOnce(
+      response({
+        json: { credentials: [{ provider: 'openai', has_key: true, key_hint: '••••test' }] },
+      })
+    );
+    const { result } = renderHook(() => useAiSettingsTab());
+    act(() => result.current.updateProviderInput('openai', 'fixture-value'));
+
+    await act(() => result.current.saveCredential('openai'));
+    expect(fetchMock.mock.calls[0]?.[1]?.signal?.aborted).toBe(true);
+    expect(result.current.isCatalogLoading).toBe(false);
+    await act(async () => finishCatalog(response({ json: { credentials: [] } })));
+    expect(result.current.credentialsByProvider.openai).toMatchObject({
+      has_key: true,
+      key_hint: '••••test',
+    });
+  });
+
   it('retains the skill draft after a rejected mutation and closes after a confirmed retry', async () => {
     const { result } = renderHook(() => useAiSettingsTab());
     interface RejectedSkillSave {

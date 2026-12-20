@@ -13,6 +13,9 @@ export const userPageTranslations = {
     credentials: {
       delete: 'Zugangsdaten löschen',
     },
+    skills: {
+      toggleNamed: '{{name}} aktivieren oder deaktivieren',
+    },
   },
   settings: 'Einstellungen',
   settingsDescription: 'Verwalte dein Profil, Einstellungen und Abonnement',

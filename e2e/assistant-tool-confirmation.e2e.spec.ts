@@ -3,6 +3,8 @@ import { installCommunicationBoundaryFakes } from './fixtures/domains/communicat
 import { db } from './fixtures/db';
 import { waitForAppReady } from './fixtures/readiness';
 
+test.use({ serviceWorkers: 'block' });
+
 test('receives tool events from the local AI stream fixture @nightly', async ({ page }) => {
   const ledger = await installCommunicationBoundaryFakes(page);
   await page.goto('/messages?openAriaKai=true');
@@ -28,13 +30,16 @@ test('receives tool events from the local AI stream fixture @nightly', async ({ 
 });
 
 test('sends an assistant prompt, retries a failed stream and renders the answer @nightly @mobile', async ({
+  isMobile,
   page,
   seed,
 }) => {
   test.setTimeout(240_000);
+  if (isMobile) await page.setViewportSize({ width: 320, height: 740 });
   const prompt = 'Summarize the agenda for this test.';
   const answer = 'The test agenda covers a single election.';
-  const requests: { content?: string; originMessageId?: string }[] = [];
+  const reviewModel = { provider: 'openrouter', id: 'qa/reviewer', source: 'app' };
+  const requests: { content?: string; originMessageId?: string; model?: typeof reviewModel }[] = [];
 
   await page.route('**/api/ai/catalog', route =>
     route.fulfill({
@@ -50,15 +55,23 @@ test('sends an assistant prompt, retries a failed stream and renders the answer 
             supports_tools: true,
             context_window: 8192,
           },
+          {
+            ...reviewModel,
+            label: 'Local QA reviewer',
+            free: true,
+            supports_reasoning_effort: false,
+            supports_tools: true,
+            context_window: 4096,
+          },
         ],
       },
     })
   );
   await page.route('**/api/ai/chat', async route => {
-    const { content, originMessageId } = route
+    const { content, model, originMessageId } = route
       .request()
       .postDataJSON() as (typeof requests)[number];
-    requests.push({ content, originMessageId });
+    requests.push({ content, model, originMessageId });
     if (requests.length === 1) {
       await route.fulfill({ status: 503, json: {} });
       return;
@@ -77,11 +90,27 @@ test('sends an assistant prompt, retries a failed stream and renders the answer 
 
   await page.goto('/messages?openAriaKai=true', { waitUntil: 'domcontentloaded' });
   await waitForAppReady(page);
+  const modelSelect = page
+    .getByRole('combobox')
+    .and(page.locator('[data-action-id="messages.assistant.model.select"]'));
+  await expect(modelSelect).toContainText('Free Models Router', { timeout: 40_000 });
+  if (isMobile) await modelSelect.tap();
+  else await modelSelect.press('Enter');
+  const reviewer = page.getByRole('option', { name: /Local QA reviewer/ });
+  await expect(reviewer).toBeVisible();
+  if (isMobile) await reviewer.tap();
+  else {
+    await page.keyboard.press('End');
+    await page.keyboard.press('Enter');
+  }
+  await expect(modelSelect).toContainText('Local QA reviewer');
   await page.locator('[data-action-id="messages.assistant.prompt.change"]').fill(prompt);
   await page.locator('[data-action-id="messages.assistant.send"]').click({ timeout: 45_000 });
   const retry = page.locator('[data-action-id="messages.assistant.retry"]');
   await expect(retry).toBeVisible({ timeout: 45_000 });
-  expect(requests).toEqual([{ content: prompt, originMessageId: expect.any(String) }]);
+  expect(requests).toEqual([
+    { content: prompt, model: reviewModel, originMessageId: expect.any(String) },
+  ]);
 
   await retry.click();
   await expect(page.getByText(answer, { exact: true })).toBeVisible({ timeout: 45_000 });

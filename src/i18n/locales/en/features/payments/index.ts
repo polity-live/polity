@@ -34,6 +34,7 @@ export const paymentsTranslations = {
     freeFrom: 'Free from {{date}}',
     changeScheduled: 'Change scheduled',
     period: '/month',
+    customAmount: 'Monthly amount in EUR',
     exchangeRateNotice:
       'Checkout is charged in EUR. Converted values are estimates using Frankfurter rates.',
     cancellationScheduled:

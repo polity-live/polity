@@ -4369,9 +4369,6 @@
     "src/features/shared/ui/ui-platejs/FloatingToolbarButtonsView.tsx#MoreToolbarButton-5a49311ac6": {
       "actionId": "shared.floating-toolbar-buttons-view.activate.more-toolbar-button"
     },
-    "src/features/shared/ui/ui-platejs/FloatingToolbarButtonsView.tsx#AIToolbarButton-86c181fd1f": {
-      "actionId": "shared.floating-toolbar-buttons-view.activate.plate-js-toolbar-ask-ai"
-    },
     "src/features/shared/ui/ui-platejs/FloatingToolbarButtonsView.tsx#SuggestionToolbarButton-233697da1d": {
       "actionId": "shared.floating-toolbar-buttons-view.activate.suggestion-toolbar-button"
     },

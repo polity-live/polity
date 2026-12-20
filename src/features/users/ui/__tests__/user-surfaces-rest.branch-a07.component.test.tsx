@@ -426,7 +426,7 @@ describe('remaining user surfaces A07', () => {
       activeSubscription: null,
       pendingChange: null,
       hasStripeCustomer: false,
-      subscriptionRefreshKey: 0,
+      subscriptionStatus: { data: null, isLoading: false, error: null },
       isPlanActive: vi.fn(),
       hasCustomPlan: vi.fn(() => false),
       getActivePlanAmount: vi.fn(() => 0),

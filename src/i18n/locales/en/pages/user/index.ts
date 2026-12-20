@@ -13,6 +13,9 @@ export const userPageTranslations = {
     credentials: {
       delete: 'Delete credential',
     },
+    skills: {
+      toggleNamed: 'Toggle {{name}}',
+    },
   },
   settings: 'Settings',
   settingsDescription: 'Manage your profile, preferences, and subscription',

@@ -142,7 +142,9 @@ export function useUserMemberships(userId?: string, userName?: string) {
    */
   const declineGroupInvitation = async (membershipId: string) => {
     try {
-      await waitForClientApply(groupActions.leaveGroup({ id: membershipId }));
+      await waitForClientApply(
+        groupActions.leaveGroup({ id: membershipId }, { action: 'declineInvitation' })
+      );
 
       return { success: true };
     } catch (error) {
@@ -156,7 +158,9 @@ export function useUserMemberships(userId?: string, userName?: string) {
    */
   const withdrawGroupRequest = async (membershipId: string) => {
     try {
-      await waitForClientApply(groupActions.leaveGroup({ id: membershipId }));
+      await waitForClientApply(
+        groupActions.leaveGroup({ id: membershipId }, { action: 'withdrawRequest' })
+      );
 
       return { success: true };
     } catch (error) {

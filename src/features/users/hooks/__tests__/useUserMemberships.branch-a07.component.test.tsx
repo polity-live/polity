@@ -100,6 +100,17 @@ describe('useUserMemberships branch contract', () => {
     for (const [name, id] of actions) {
       await expect((result.current[name] as any)(id)).resolves.toEqual({ success: true });
     }
+    expect(mocks.groupActions.leaveGroup).toHaveBeenNthCalledWith(1, { id: 'membership' });
+    expect(mocks.groupActions.leaveGroup).toHaveBeenNthCalledWith(
+      2,
+      { id: 'membership' },
+      { action: 'declineInvitation' }
+    );
+    expect(mocks.groupActions.leaveGroup).toHaveBeenNthCalledWith(
+      3,
+      { id: 'membership' },
+      { action: 'withdrawRequest' }
+    );
     expect(mocks.serverConfirmed).toHaveBeenCalledTimes(2);
   });
 

@@ -1,7 +1,23 @@
-import type { Locator } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { db } from './fixtures/db';
 import { gotoReady, openGroupActorPage } from './fixtures/domains/groups';
 import { expect, test } from './fixtures/test';
+
+async function inviteMember(
+  page: Page,
+  userId: string,
+  activate: (item: Locator) => Promise<void>
+) {
+  await activate(page.locator('[data-action-id="groups.invitations.open.members-dialog"]'));
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('textbox', { name: /^Search/i }).fill(`e2e-${userId.slice(0, 8)}`);
+  const result = dialog.locator(`[data-typeahead-entity-id="${userId}"]:visible`);
+  await expect(result).toHaveCount(1, { timeout: 30_000 });
+  await activate(result);
+  const submit = dialog.locator('[data-action-id="groups.invitations.dialog.submit"]');
+  await expect(submit).toBeEnabled();
+  await activate(submit);
+}
 
 test('rejects a request and withdraws a group invitation with the correct feedback @nightly @mobile', async ({
   browser,
@@ -69,17 +85,7 @@ test('rejects a request and withdraws a group invitation with the correct feedba
     await gotoReady(other.page, group);
     await expect(membershipAction).toHaveAccessibleName('Request to Join', { timeout: 35_000 });
 
-    const inviteOpen = page.locator('[data-action-id="groups.invitations.open.members-dialog"]');
-    await activate(inviteOpen);
-    const dialog = page.getByRole('dialog');
-    await dialog.getByRole('textbox', { name: /^Search/i }).fill(handle);
-    const result = dialog.locator(`[data-typeahead-entity-id="${applicant.id}"]:visible`);
-    await expect(result).toHaveCount(1, { timeout: 30_000 });
-    if (isMobile) await result.tap();
-    else await result.click();
-    const inviteSubmit = dialog.locator('[data-action-id="groups.invitations.dialog.submit"]');
-    await expect(inviteSubmit).toBeEnabled();
-    await activate(inviteSubmit);
+    await inviteMember(page, applicant.id, activate);
     await expect.poll(membershipStatus, { timeout: 35_000 }).toBe('invited');
     await expect.poll(latestNotification, { timeout: 30_000 }).toMatchObject({
       type: 'membership_invite',
@@ -103,6 +109,101 @@ test('rejects a request and withdraws a group invitation with the correct feedba
     await expect(accept).toHaveCount(0);
     await gotoReady(page, adminMemberships);
     await expect(withdraw).toHaveCount(0);
+  } finally {
+    await other.close();
+  }
+});
+
+test('withdraws a join request, declines a group invitation and accepts a renewed invitation @nightly @mobile', async ({
+  browser,
+  e2eRun,
+  isMobile,
+  page,
+  seed,
+}) => {
+  test.setTimeout(300_000);
+  const viewport = { width: 320, height: 740 };
+  if (isMobile) await page.setViewportSize(viewport);
+  const activate = (item: Locator) => (isMobile ? item.tap() : item.click());
+  const applicant = e2eRun.actor('membership-invitation-recipient');
+  const other = await openGroupActorPage(
+    browser,
+    applicant,
+    isMobile ? { hasTouch: true, isMobile: true, viewport } : undefined
+  );
+  const group = `/group/${seed.groupId}`;
+  const memberships = `/user/${applicant.id}/memberships?tab=groups`;
+  const row = other.page.getByRole('row').filter({ hasText: seed.groupName });
+  const accept = row.locator('[data-action-id="users.invitation.accept"]');
+  const decline = row.locator('[data-action-id="users.invitation.decline"]');
+  const withdraw = row.locator('[data-action-id="users.membership.withdraw.open"]');
+  const feedback = other.page.locator('[data-sonner-toast]');
+  const sql = db();
+  const membershipStatus = async () => {
+    const [membership] = await sql`select status from public.group_membership
+      where group_id=${seed.groupId} and user_id=${applicant.id}`;
+    return membership?.status ?? null;
+  };
+  const notificationTypes = async () => {
+    const notifications = await sql`select type from public.notification
+      where recipient_group_id=${seed.groupId} and related_user_id=${applicant.id}`;
+    return notifications.map(notification => notification.type);
+  };
+
+  try {
+    await sql`update public.role set assignment_mode='assigned', default_invite_role=true
+      where id=${seed.roleId}`;
+    await gotoReady(other.page, group);
+    const request = other.page.locator('[data-action-id="groups.wiki.manage.membership"]');
+    await expect(request).toHaveAccessibleName('Request to Join', { timeout: 35_000 });
+    await activate(request);
+    await expect.poll(membershipStatus, { timeout: 35_000 }).toBe('requested');
+
+    await gotoReady(other.page, memberships);
+    await expect(withdraw).toBeVisible({ timeout: 35_000 });
+    await activate(withdraw);
+    const confirmWithdraw = other.page.getByRole('alertdialog').getByRole('button', {
+      name: 'Withdraw request',
+      exact: true,
+    });
+    await activate(confirmWithdraw);
+    await expect(feedback.filter({ hasText: 'Membership request withdrawn' })).toBeVisible({
+      timeout: 35_000,
+    });
+    await expect(feedback.filter({ hasText: 'Left group' })).toHaveCount(0);
+    await expect.poll(membershipStatus, { timeout: 35_000 }).toBeNull();
+    await expect.poll(notificationTypes, { timeout: 35_000 }).toContain('group_request_withdrawn');
+    await expect(withdraw).toHaveCount(0);
+
+    await gotoReady(page, `${group}/memberships`);
+    await inviteMember(page, applicant.id, activate);
+    await expect.poll(membershipStatus, { timeout: 35_000 }).toBe('invited');
+    await expect(decline).toBeVisible({ timeout: 35_000 });
+    await activate(decline);
+    await expect(feedback.filter({ hasText: 'Group invitation declined' })).toBeVisible({
+      timeout: 35_000,
+    });
+    await expect(feedback.filter({ hasText: 'Left group' })).toHaveCount(0);
+    await expect.poll(membershipStatus, { timeout: 35_000 }).toBeNull();
+    await expect
+      .poll(notificationTypes, { timeout: 35_000 })
+      .toContain('group_invitation_declined');
+    await gotoReady(other.page, memberships);
+    await expect(accept).toHaveCount(0);
+
+    await inviteMember(page, applicant.id, activate);
+    await expect.poll(membershipStatus, { timeout: 35_000 }).toBe('invited');
+    await expect(accept).toBeEnabled({ timeout: 35_000 });
+    await activate(accept);
+    await expect.poll(membershipStatus, { timeout: 35_000 }).toBe('active');
+    await expect
+      .poll(notificationTypes, { timeout: 35_000 })
+      .toContain('group_invitation_accepted');
+    await gotoReady(other.page, memberships);
+    await expect(row.locator('[data-action-id="users.membership.leave.open"]')).toBeVisible({
+      timeout: 35_000,
+    });
+    await expect(accept).toHaveCount(0);
   } finally {
     await other.close();
   }

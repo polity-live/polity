@@ -51,6 +51,7 @@ it('loads billing only when opening subscriptions and refreshes when returning',
   expect(status).toHaveBeenCalledWith({
     data: { userId: 'user' },
     headers: { Authorization: 'Bearer session-token' },
+    signal: expect.any(AbortSignal),
   });
 
   view.rerender(<UserEdit {...editProps} activeTab="preferences" />);

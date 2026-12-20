@@ -165,7 +165,7 @@
       {
         "file": "src/features/blogs/hooks/__tests__/useBlogDetailController.component.test.tsx",
         "project": "component",
-        "caseId": "creates, removes, or switches support votes and recalculates counters"
+        "caseId": "sends the selected choice, including withdrawal, as a single mutation"
       },
       {
         "file": "src/features/blogs/hooks/__tests__/useBlogDetailController.component.test.tsx",
@@ -287,7 +287,7 @@
       {
         "file": "src/features/statements/hooks/__tests__/useStatementDetail.component.test.tsx",
         "project": "component",
-        "caseId": "replaces surveys, trims valid options, and supports vote change, retract, and removal"
+        "caseId": "supports changing and retracting a survey vote"
       },
       {
         "file": "src/features/statements/hooks/__tests__/useStatementDetail.component.test.tsx",
@@ -25897,14 +25897,7 @@
       {
         "file": "src/routes/__tests__/editorRoutes.component.test.tsx",
         "project": "component",
-        "caseId": "requires either direct edit or group-management permission for group blogs",
-        "evidence": {
-          "kind": "instrumented-full-suite",
-          "relation": "direct",
-          "report": "coverage/coverage-final.json",
-          "coveredStatements": 13,
-          "totalStatements": 13
-        }
+        "caseId": "handles loading, denial, defaults and tab navigation"
       }
     ],
     "src/routes/_authed/group/$id/blog/$entryId/editor.tsx": [
@@ -28301,6 +28294,13 @@
         }
       }
     ],
+    "src/zero/amendments/support-votes.ts": [
+      {
+        "file": "e2e/amendment-support-share.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "withdrawing the latest vote removes older ballots for the same amendment @nightly @mobile"
+      }
+    ],
     "src/zero/amendments/table.ts": [
       {
         "file": "src/zero/amendments/__tests__/amendmentQueries.authorization.unit.test.ts",
@@ -28495,6 +28495,13 @@
           "coveredStatements": 2,
           "totalStatements": 75
         }
+      }
+    ],
+    "src/zero/blogs/support-votes.ts": [
+      {
+        "file": "src/zero/blogs/__tests__/blogSharedMutators.branch-a10.unit.test.ts",
+        "project": "unit",
+        "caseId": "optimistically retracts every actor ballot and reduces the score once"
       }
     ],
     "src/zero/blogs/table.ts": [
@@ -30894,6 +30901,13 @@
           "coveredStatements": 233,
           "totalStatements": 233
         }
+      }
+    ],
+    "src/zero/votes/support-votes.ts": [
+      {
+        "file": "src/zero/blogs/__tests__/blogSharedMutators.branch-a10.unit.test.ts",
+        "project": "unit",
+        "caseId": "updates the latest ballot for the actor and drops superseded ballots"
       }
     ],
     "src/zero/votes/table.ts": [

@@ -239,6 +239,7 @@ export function ModernTimelineView({
                   ? {
                       contentTypes: filters.contentTypes,
                       dateRange: filters.dateRange,
+                      followedEntityIds: civicTimeline.followedEntityIds,
                       permalinkId: railPermalinkId,
                     }
                   : undefined

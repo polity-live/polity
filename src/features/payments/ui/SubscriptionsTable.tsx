@@ -218,7 +218,7 @@ export function SubscriptionsTable({
             {translateText('generated.inline.0093_actions_c3cd636a')}
           </span>
         ),
-        meta: { pinToEnd: true },
+        meta: { pinToEnd: true, className: 'max-md:static' },
         cell: ({ row }) => (
           <div className="flex justify-end">
             <Button

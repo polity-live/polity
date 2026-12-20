@@ -398,6 +398,19 @@ function timelineEvent(overrides: Record<string, unknown> = {}) {
 }
 
 describe('useCivicTimeline timeline event mapping', () => {
+  it('distinguishes discovery from updates about followed entities and groups', () => {
+    const update = timelineEvent({ entity_id: 'event-1', group_id: 'group-1' });
+    expect(mapTimelineEvent(update, new Set())).toMatchObject({
+      reason: 'public_discovery',
+      isDiscover: true,
+    });
+    expect(mapTimelineEvent(update, new Set(['event-1']))?.reason).toBe('subscribed');
+    expect(mapTimelineEvent(update, new Set(['group-1']))?.reason).toBe('subscribed');
+    expect(mapTimelineEvent(timelineEvent({ content_type: 'vote' }), new Set())?.reason).toBe(
+      'active_now'
+    );
+  });
+
   it('rejects unsupported and expired statement events', () => {
     expect(mapTimelineEvent(timelineEvent({ content_type: 'video' }))).toBeNull();
     expect(mapTimelineEvent(timelineEvent({ content_type: '', entity_type: '' }))).toBeNull();

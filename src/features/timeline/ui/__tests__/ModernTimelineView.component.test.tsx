@@ -91,6 +91,7 @@ function props(overrides: Record<string, any> = {}) {
     decisionTerminal: { urgentCount: 2, decisions: [], isLoading: false },
     civicTimeline: {
       availableTopics: [],
+      followedEntityIds: new Set<string>(),
       mapItems: [],
       discoverCount: 0,
       userCoordinates: { lat: 1, lng: 2 },
@@ -140,6 +141,7 @@ describe('ModernTimelineView', () => {
       showFilterPanel: true,
       civicTimeline: {
         availableTopics: ['climate'],
+        followedEntityIds: new Set(['followed-group']),
         mapItems: [{ id: 'one' }],
         discoverCount: 3,
         userCoordinates: undefined,
@@ -156,7 +158,11 @@ describe('ModernTimelineView', () => {
     expect(screen.getByText('features.timeline.around.discoverCount:3')).toBeTruthy();
     expect(screen.getByText('features.timeline.around.noUserLocation')).toBeTruthy();
     expect(screen.getByRole('link').getAttribute('href')).toBe('/search');
-    expect(mocks.railProps?.queryContext).toEqual({ contentTypes: ['event'], dateRange: 'all' });
+    expect(mocks.railProps?.queryContext).toEqual({
+      contentTypes: ['event'],
+      dateRange: 'all',
+      followedEntityIds: new Set(['followed-group']),
+    });
     mocks.headerProps?.onFilterClick();
     expect(viewProps.setShowFilterPanel).toHaveBeenCalledWith(expect.any(Function));
     mocks.filterProps?.onClose();

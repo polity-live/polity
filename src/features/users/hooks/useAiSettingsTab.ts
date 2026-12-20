@@ -90,6 +90,7 @@ export function useAiSettingsTab() {
   const { skills, tools } = useAiState();
   const aiActions = useAiActions();
   const catalogRequest = useRef<AbortController | null>(null);
+  const credentialRequest = useRef<AbortController | null>(null);
 
   const [credentials, setCredentials] = useState<AiCredentialSummary[]>([]);
   const [models, setModels] = useState<AiCatalogModel[]>([]);
@@ -179,10 +180,14 @@ export function useAiSettingsTab() {
   }, [session?.access_token]);
 
   useEffect(() => {
+    setSavingProvider(null);
+    setDeletingProvider(null);
     void loadCatalog();
     return () => {
       catalogRequest.current?.abort();
       catalogRequest.current = null;
+      credentialRequest.current?.abort();
+      credentialRequest.current = null;
     };
   }, [loadCatalog]);
 
@@ -191,6 +196,19 @@ export function useAiSettingsTab() {
       ...currentInputs,
       [provider]: value,
     }));
+  }, []);
+
+  const beginCredentialMutation = useCallback(() => {
+    // Each mutation returns a snapshot of all providers and available models.
+    if (credentialRequest.current) return null;
+
+    catalogRequest.current?.abort();
+    catalogRequest.current = null;
+    setIsCatalogLoading(false);
+
+    const request = new AbortController();
+    credentialRequest.current = request;
+    return request;
   }, []);
 
   const saveCredential = useCallback(
@@ -206,6 +224,8 @@ export function useAiSettingsTab() {
         return;
       }
 
+      const request = beginCredentialMutation();
+      if (!request) return;
       setSavingProvider(provider);
 
       try {
@@ -216,6 +236,7 @@ export function useAiSettingsTab() {
             Authorization: `Bearer ${session.access_token}`,
           },
           body: JSON.stringify({ provider, apiKey }),
+          signal: request.signal,
         });
 
         if (!response.ok) {
@@ -223,18 +244,23 @@ export function useAiSettingsTab() {
         }
 
         const payload = (await response.json()) as AiCatalogResponse;
+        if (request.signal.aborted) return;
         setCredentials(payload.credentials ?? []);
         setModels(payload.models ?? []);
         updateProviderInput(provider, '');
         toast.success(t('pages.user.ai.credentials.saved'));
       } catch (error) {
+        if (request.signal.aborted) return;
         console.error(`Failed to save ${provider} credential:`, error);
         toast.error(t('pages.user.ai.credentials.saveFailed'));
       } finally {
-        setSavingProvider(null);
+        if (credentialRequest.current === request) {
+          credentialRequest.current = null;
+          setSavingProvider(null);
+        }
       }
     },
-    [providerInputs, session?.access_token, t, updateProviderInput]
+    [beginCredentialMutation, providerInputs, session?.access_token, t, updateProviderInput]
   );
 
   const deleteCredential = useCallback(
@@ -244,6 +270,8 @@ export function useAiSettingsTab() {
         return;
       }
 
+      const request = beginCredentialMutation();
+      if (!request) return;
       setDeletingProvider(provider);
 
       try {
@@ -254,6 +282,7 @@ export function useAiSettingsTab() {
             Authorization: `Bearer ${session.access_token}`,
           },
           body: JSON.stringify({ provider }),
+          signal: request.signal,
         });
 
         if (!response.ok) {
@@ -261,18 +290,23 @@ export function useAiSettingsTab() {
         }
 
         const payload = (await response.json()) as AiCatalogResponse;
+        if (request.signal.aborted) return;
         setCredentials(payload.credentials ?? []);
         setModels(payload.models ?? []);
         updateProviderInput(provider, '');
         toast.success(t('pages.user.ai.credentials.deleted'));
       } catch (error) {
+        if (request.signal.aborted) return;
         console.error(`Failed to delete ${provider} credential:`, error);
         toast.error(t('pages.user.ai.credentials.deleteFailed'));
       } finally {
-        setDeletingProvider(null);
+        if (credentialRequest.current === request) {
+          credentialRequest.current = null;
+          setDeletingProvider(null);
+        }
       }
     },
-    [session?.access_token, t, updateProviderInput]
+    [beginCredentialMutation, session?.access_token, t, updateProviderInput]
   );
 
   const builtInSkillBySlug = useMemo(
@@ -295,8 +329,11 @@ export function useAiSettingsTab() {
       .filter(Boolean);
 
     const nameError = name ? null : t('pages.user.ai.skills.validationName');
-    const slugError = editingBuiltInSlug
-      ? null
+    const slugTaken =
+      (!editingBuiltInSlug && builtInSkillSlugs.has(resolvedSlug)) ||
+      skills.some(skill => skill.slug === resolvedSlug && skill.id !== editingSkillId);
+    const slugError = slugTaken
+      ? t('pages.user.ai.skills.slugExists')
       : !resolvedSlug
         ? t('pages.user.ai.skills.validationSlug')
         : SKILL_SLUG_PATTERN.test(resolvedSlug)
@@ -315,7 +352,7 @@ export function useAiSettingsTab() {
       aliases: aliasesError,
       systemPrompt: systemPromptError,
     };
-  }, [editingBuiltInSlug, skillForm, t]);
+  }, [builtInSkillSlugs, editingBuiltInSlug, editingSkillId, skillForm, skills, t]);
 
   const isSkillFormValid = useMemo(
     () => Object.values(skillFormErrors).every(error => !error),
@@ -432,20 +469,8 @@ export function useAiSettingsTab() {
     const systemPrompt = skillForm.systemPrompt.trim();
 
     if (!isSkillFormValid || !name || !slug || !systemPrompt) {
-      toast.error(t('pages.user.ai.skills.validation'));
-      return;
-    }
-
-    if (builtInSkillSlugs.has(slug) && !editingSkillId && !editingBuiltInSlug) {
-      toast.error(t('pages.user.ai.skills.slugExists'));
-      return;
-    }
-
-    const slugTakenByAnotherSkill = skills.some(
-      skill => skill.slug === slug && skill.id !== editingSkillId
-    );
-    if (slugTakenByAnotherSkill) {
-      toast.error(t('pages.user.ai.skills.slugExists'));
+      const fieldError = name && slug && systemPrompt ? skillFormErrors.slug : null;
+      toast.error(fieldError ?? t('pages.user.ai.skills.validation'));
       return;
     }
 
@@ -467,14 +492,13 @@ export function useAiSettingsTab() {
     }
   }, [
     aiActions,
-    builtInSkillSlugs,
     cancelSkillEdit,
     editingBuiltInSlug,
     editingSkillId,
     isSavingSkill,
     isSkillFormValid,
     skillForm,
-    skills,
+    skillFormErrors.slug,
     t,
   ]);
 

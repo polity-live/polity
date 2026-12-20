@@ -105,6 +105,25 @@ describe('generic upload hook branches A09', () => {
     );
   });
 
+  it('stops progress updates when an upload rejects so a retry starts at zero', async () => {
+    vi.useFakeTimers();
+    const onUploadProgress = vi.fn();
+    const file = new File(['x'], 'x.png', { type: 'image/png' });
+    const { result } = renderHook(() => useUploadFile({ onUploadProgress }));
+    state.upload.mockRejectedValueOnce(new Error('connection lost'));
+
+    await act(async () => {
+      await expect(result.current.uploadFile(file)).rejects.toThrow('connection lost');
+    });
+    act(() => vi.advanceTimersByTime(300));
+    expect(onUploadProgress).not.toHaveBeenCalled();
+    expect(result.current.progress).toBe(0);
+
+    await act(() => result.current.uploadFile(file));
+    expect(onUploadProgress).toHaveBeenCalledExactlyOnceWith(100);
+    expect(result.current.uploadedFile?.name).toBe('x.png');
+  });
+
   it('normalizes Zod, Error, and unknown errors and exposes the toast helper', () => {
     let zodError: unknown;
     try {

@@ -28,6 +28,7 @@ export const paymentsTranslations = {
     portalError: 'Das Kundenportal konnte nicht geöffnet werden.',
   },
   plans: {
+    customAmount: 'Monatlicher Betrag in EUR',
     activeUntil: 'Aktiv bis {{date}}',
     thenFree: 'Danach wechselst du automatisch zu Free.',
     nextPlan: 'Nächster Tarif',

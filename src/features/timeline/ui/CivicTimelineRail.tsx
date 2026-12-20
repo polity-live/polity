@@ -35,6 +35,7 @@ interface CivicTimelineRailProps {
   onItemSelect?: (item: CivicTimelineItem) => void;
   queryContext?: {
     entityIds?: string[];
+    followedEntityIds?: ReadonlySet<string>;
     contentTypes: string[];
     dateRange?: DateRangeFilter;
     permalinkId?: string;
@@ -51,6 +52,8 @@ const REASON_LABELS: Record<CivicTimelineReason, string> = {
   public_discovery: 'features.timeline.around.reasons.publicDiscovery',
   urgent_decision: 'features.timeline.around.reasons.urgentDecision',
 };
+
+const EMPTY_FOLLOWED_ENTITY_IDS = new Set<string>();
 
 const REASON_FALLBACKS: Record<CivicTimelineReason, string> = {
   subscribed: 'Following',
@@ -351,7 +354,10 @@ export function CivicTimelineRail({
           })}
           permalinkID={queryContext.permalinkId}
           renderRow={(row, index) => {
-            const item = mapTimelineEvent(row);
+            const item = mapTimelineEvent(
+              row,
+              queryContext.followedEntityIds ?? EMPTY_FOLLOWED_ENTITY_IDS
+            );
             return item ? (
               <TimelineArticle
                 item={item}

@@ -275,7 +275,9 @@ export function AiSettingsTab() {
           <InlineSwitch
             checked={isEnabled}
             onCheckedChange={checked => ai.toggleBuiltInSkillEnabled(row.original.slug, checked)}
-            aria-label={t('pages.user.ai.skills.toggle')}
+            aria-label={t('pages.user.ai.skills.toggleNamed', {
+              name: override?.name ?? row.original.name,
+            })}
             data-action-id="users.ai.built-in-skill.toggle"
           />
         );
@@ -304,6 +306,7 @@ export function AiSettingsTab() {
       header: t('common.actions.edit'),
       meta: {
         pinToEnd: true,
+        className: 'max-md:static',
         cellClassName: 'w-[120px]',
       },
       cell: ({ row }) => (
@@ -344,7 +347,7 @@ export function AiSettingsTab() {
         <InlineSwitch
           checked={row.original.enabled}
           onCheckedChange={checked => ai.toggleCustomSkillEnabled(row.original.id, checked)}
-          aria-label={t('pages.user.ai.skills.toggle')}
+          aria-label={t('pages.user.ai.skills.toggleNamed', { name: row.original.name })}
           data-action-id="users.ai.custom-skill.toggle"
         />
       ),
@@ -354,6 +357,7 @@ export function AiSettingsTab() {
       header: t('common.actions.edit'),
       meta: {
         pinToEnd: true,
+        className: 'max-md:static',
         cellClassName: 'w-[180px]',
       },
       cell: ({ row }) => (

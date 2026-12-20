@@ -47,7 +47,7 @@ vi.mock('@/features/shared/ui/currency', () => ({
 }));
 vi.mock('@/features/shared/theme', () => ({ featureThemeClassName: (key: string) => key }));
 vi.mock('@/features/shared/ui/form', () => ({
-  FormControlInput: (props: any) => <input aria-label="custom-amount" {...props} />,
+  FormControlInput: (props: any) => <input {...props} />,
 }));
 vi.mock('@/features/shared/ui/ui/button', () => ({
   Button: ({ children, disabled, size: _size, variant: _variant, ...props }: any) => (
@@ -156,6 +156,33 @@ describe('subscription hooks', () => {
     expect(custom.result.current.isLoading).toBe(false);
   });
 
+  it('ignores a pending status response after switching accounts', async () => {
+    state.auth = { session: { access_token: 'token' } };
+    const firstStatus = { subscription: null, hasCustomer: true };
+    const secondStatus = { subscription: null, hasCustomer: false };
+    let resolveFirst!: (result: typeof firstStatus) => void;
+    state.status
+      .mockImplementationOnce(
+        () =>
+          new Promise(resolve => {
+            resolveFirst = resolve;
+          })
+      )
+      .mockResolvedValueOnce(secondStatus);
+    const { result, rerender } = renderHook(({ userId }) => useSubscriptionManagement({ userId }), {
+      initialProps: { userId: 'old-user' },
+    });
+    expect(result.current.isLoading).toBe(true);
+    const { signal } = state.status.mock.calls[0][0];
+
+    rerender({ userId: 'new-user' });
+    expect(signal.aborted).toBe(true);
+    await waitFor(() => expect(result.current.statusData).toEqual(secondStatus));
+    await act(async () => resolveFirst(firstStatus));
+    expect(result.current.statusData).toEqual(secondStatus);
+    expect(result.current.hasStripeCustomer).toBe(false);
+  });
+
   it('accepts only bounded digit input and submits positive custom amounts', () => {
     const onCustomAmount = vi.fn();
     const { result } = renderHook(() => useSubscriptionPlansGridController(onCustomAmount));
@@ -261,8 +288,12 @@ describe('payment tables and plans', () => {
     fireEvent.click(screen.getByText('generated.inline.0127_switch_to_free_5a577638'));
     fireEvent.click(screen.getAllByText('generated.inline.0128_subscribe_d6981f74')[0]);
     fireEvent.click(screen.getAllByText('generated.inline.0128_subscribe_d6981f74')[1]);
-    fireEvent.change(screen.getByLabelText('custom-amount'), { target: { value: '129' } });
-    fireEvent.change(screen.getByLabelText('custom-amount'), { target: { value: '' } });
+    fireEvent.change(screen.getByLabelText('features.payments.plans.customAmount'), {
+      target: { value: '129' },
+    });
+    fireEvent.change(screen.getByLabelText('features.payments.plans.customAmount'), {
+      target: { value: '' },
+    });
     fireEvent.click(screen.getAllByText('generated.inline.0128_subscribe_d6981f74')[2]);
     expect(cancel).toHaveBeenCalled();
     expect(subscribe).toHaveBeenCalledWith('running');
