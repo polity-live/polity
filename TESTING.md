@@ -57,7 +57,7 @@ Optional campaign or branch qualifiers come before the style suffix, for example
 
 CI creates coverage in eight shards with two workers each, merges all eight blobs and then enforces repository and changed-code coverage and checks exact test-reference evidence. Splitting the same suite into smaller assignments keeps instrumented runs within the 20-minute job limit.
 
-Open **Report result** in a job's logs for its test counts and failing or flaky cases when the runner supplies them. The same results appear on the workflow summary page. At the end of CI, **CI Report** shows results by suite and the status, duration and logs for every step. For pull requests from this repository, the workflow creates or updates one summary comment in the conversation with a link to the full report.
+Open **Report results** in a job's logs for test counts, failed or flaky tests, and results from the tools used in that check. Instrumented coverage shards show the four coverage metrics with covered and total counts. The Coverage Ratchet reports the combined repository and changed-code metrics. The same results appear on the workflow summary page. At the end of CI, **CI Report** shows the GitHub merge state, the reason for each failed test or step, and successful and failed test counts for each check. For pull requests from this repository, CI updates one conversation comment and links to the full report with step timings and logs.
 
 The repository still contains pre-existing Prettier debt. CI therefore runs `pnpm run format:check:changed`: every file introduced or changed by a pull request must be formatted immediately, while unrelated legacy files are not rewritten as part of a test change.
 

@@ -42,11 +42,23 @@ jobs:
         env:
           CI_TEST_SELECTION: ${{ github.event_name == 'workflow_dispatch' && inputs.tests || '' }}
         run: node tools/testing/ci-test-selection.mjs
-      - name: Report result
+      - name: Report results
+        if: always()
+        env:
+          CI_JOB_STATUS: ${{ job.status }}
+          CI_CHECK_OUTCOMES: >-
+            {
+            "flags": "${{ steps.flags.outcome }}"
+            }
+          CI_CHECK_RUN_ID: ${{ job.check_run_id }}
+          CI_FLAGS: ${{ steps.flags.outputs.enabled }}
+          CI_REPORT_FILES: |
+            Selected checks|@flags
+        run: &report-results node .github/scripts/report-job-result.mjs
+      - &upload-job-result
+        name: Upload check result for CI Report
         if: always()
         uses: ./.github/actions/report-result
-        with:
-          checks: ${{ toJSON(steps) }}
 
   zero-performance-prepare:
     name: Zero preparation
@@ -82,11 +94,19 @@ jobs:
             output/zero-performance/ci/preparation/manifest.json
             output/zero-performance/ci/preparation/prepare.json
             output/zero-performance/ci/preparation/base-inventory/*.log
-      - name: Report result
+      - name: Report results
         if: always()
-        uses: ./.github/actions/report-result
-        with:
-          checks: ${{ toJSON(steps) }}
+        env:
+          CI_JOB_STATUS: ${{ job.status }}
+          CI_CHECK_OUTCOMES: >-
+            {
+            "prepare": "${{ steps.prepare.outcome }}"
+            }
+          CI_CHECK_RUN_ID: ${{ job.check_run_id }}
+          CI_REPORT_FILES: |
+            Benchmark inventory|output/zero-performance/ci/preparation/manifest.json
+        run: *report-results
+      - *upload-job-result
 
   zero-performance-shards:
     name: Zero measurements / ${{ matrix.shard }}
@@ -160,16 +180,25 @@ jobs:
           retention-days: 21
           compression-level: 9
           path: output/zero-performance/ci-staged/${{ matrix.shard }}/
-      - name: Report result
+      - name: Report results
         if: always()
-        uses: ./.github/actions/report-result
-        with:
-          checks: ${{ toJSON(steps) }}
-          reports: |
+        env:
+          CI_JOB_STATUS: ${{ job.status }}
+          CI_CHECK_OUTCOMES: >-
+            {
+            "playwright": "${{ steps.playwright.outcome }}",
+            "measure-zero": "${{ steps.measure-zero.outcome }}",
+            "stop-stack": "${{ steps.stop-stack.outcome }}",
+            "upload-artifacts": "${{ steps.upload-artifacts.outcome }}"
+            }
+          CI_CHECK_RUN_ID: ${{ job.check_run_id }}
+          CI_REPORT_FILES: |
             Head measurements|output/zero-performance/ci/${{ matrix.shard }}/head/initial/report.json
             Head timing replay|?output/zero-performance/ci/${{ matrix.shard }}/head/timing-replay/report.json
             Baseline measurements|?output/zero-performance/ci/${{ matrix.shard }}/base/initial/report.json
             Runner checks|output/zero-performance/ci/${{ matrix.shard }}/runner.json
+        run: *report-results
+      - *upload-job-result
 
   zero-query-performance:
     name: Zero Query Performance
@@ -223,13 +252,21 @@ jobs:
           PREPARE_RESULT: ${{ needs.zero-performance-prepare.result }}
           SHARDS_RESULT: ${{ needs.zero-performance-shards.result }}
         run: test "$PREPARE_RESULT" = success && test "$SHARDS_RESULT" = success
-      - name: Report result
+      - name: Report results
         if: always()
-        uses: ./.github/actions/report-result
-        with:
-          checks: ${{ toJSON(steps) }}
-          reports: |
+        env:
+          CI_JOB_STATUS: ${{ job.status }}
+          CI_CHECK_OUTCOMES: >-
+            {
+            "reconcile-zero": "${{ steps.reconcile-zero.outcome }}",
+            "require-shards": "${{ steps.require-shards.outcome }}"
+            }
+          CI_CHECK_RUN_ID: ${{ job.check_run_id }}
+          CI_REPORT_FILES: |
             Zero Query Performance|output/zero-performance/ci/merged/gate.json
+            Accepted head measurements|output/zero-performance/ci/merged/head/report.json
+        run: *report-results
+      - *upload-job-result
 
   static-analysis:
     name: Static Analysis
@@ -250,22 +287,26 @@ jobs:
         name: Enforce exact accountability for changed production surfaces
         if: always()
         continue-on-error: true
-        run: pnpm run test:accountability:changed
+        shell: bash
+        run: pnpm run test:accountability:changed 2>&1 | tee "$RUNNER_TEMP/ci-accountability.log"
       - id: format
         name: Changed-file format ratchet
         if: always()
         continue-on-error: true
-        run: pnpm run format:check:changed
+        shell: bash
+        run: pnpm run format:check:changed 2>&1 | tee "$RUNNER_TEMP/ci-format.log"
       - id: lint
         name: Lint
         if: always()
         continue-on-error: true
-        run: pnpm run lint:check
+        shell: bash
+        run: pnpm run lint:check 2>&1 | tee "$RUNNER_TEMP/ci-lint.log"
       - id: typecheck
         name: Typecheck
         if: always()
         continue-on-error: true
-        run: pnpm run typecheck
+        shell: bash
+        run: pnpm run typecheck 2>&1 | tee "$RUNNER_TEMP/ci-typecheck.log"
       - id: verify-analysis
         name: Verify static analysis results
         if: always()
@@ -280,13 +321,28 @@ jobs:
             echo "Static analysis failed: static=$STATIC_OUTCOME accountability=$ACCOUNTABILITY_OUTCOME format=$FORMAT_OUTCOME lint=$LINT_OUTCOME typecheck=$TYPECHECK_OUTCOME"
             exit 1
           fi
-      - name: Report result
+      - name: Report results
         if: always()
-        uses: ./.github/actions/report-result
-        with:
-          checks: ${{ toJSON(steps) }}
-          reports: |
+        env:
+          CI_JOB_STATUS: ${{ job.status }}
+          CI_CHECK_OUTCOMES: >-
+            {
+            "static": "${{ steps.static.outcome }}",
+            "accountability": "${{ steps.accountability.outcome }}",
+            "format": "${{ steps.format.outcome }}",
+            "lint": "${{ steps.lint.outcome }}",
+            "typecheck": "${{ steps.typecheck.outcome }}",
+            "verify-analysis": "${{ steps.verify-analysis.outcome }}"
+            }
+          CI_CHECK_RUN_ID: ${{ job.check_run_id }}
+          CI_REPORT_FILES: |
             Static contracts|${{ runner.temp }}/ci-vitest.json
+            Changed-code accountability|${{ runner.temp }}/ci-accountability.log|accountability|^(?:Changed accountability|Exact accountability|[-] )
+            Formatting|${{ runner.temp }}/ci-format.log|format|^(?:Changed-format ratchet|Changed files are not formatted|\s*\[warn\])
+            Lint|${{ runner.temp }}/ci-lint.log|lint|^(?:.*\b(?:error|warning)\b|\s*\d+:\d+\s+|✖)
+            Typecheck|${{ runner.temp }}/ci-typecheck.log|typecheck|\berror TS\d+\b
+        run: *report-results
+      - *upload-job-result
 
   unit-tests:
     name: Unit Tests
@@ -322,17 +378,25 @@ jobs:
           if-no-files-found: error
           retention-days: 14
           path: coverage-studio/
-      - name: Report result
+      - name: Report results
         if: always()
-        uses: ./.github/actions/report-result
-        with:
-          checks: ${{ toJSON(steps) }}
-          reports: |
+        env:
+          CI_JOB_STATUS: ${{ job.status }}
+          CI_CHECK_OUTCOMES: >-
+            {
+            "unit-tests": "${{ steps.unit-tests.outcome }}",
+            "city-design-coverage": "${{ steps.city-design-coverage.outcome }}",
+            "studio-coverage": "${{ steps.studio-coverage.outcome }}"
+            }
+          CI_CHECK_RUN_ID: ${{ job.check_run_id }}
+          CI_REPORT_FILES: |
             Unit tests|${{ runner.temp }}/ci-vitest.json
             City Design tooling tests|${{ runner.temp }}/ci-city-tests.json
             Studio tests|${{ runner.temp }}/ci-studio-tests.json
             City Design coverage|coverage-city-design-performance/coverage-summary.json
             Studio coverage|coverage-studio/coverage-summary.json
+        run: *report-results
+      - *upload-job-result
 
   component-tests:
     name: Component Integration Tests
@@ -346,13 +410,19 @@ jobs:
       - id: component-tests
         name: Run component integration tests
         run: pnpm run test:component --reporter=default --reporter=json --outputFile.json="$RUNNER_TEMP/ci-vitest.json"
-      - name: Report result
+      - name: Report results
         if: always()
-        uses: ./.github/actions/report-result
-        with:
-          checks: ${{ toJSON(steps) }}
-          reports: |
+        env:
+          CI_JOB_STATUS: ${{ job.status }}
+          CI_CHECK_OUTCOMES: >-
+            {
+            "component-tests": "${{ steps.component-tests.outcome }}"
+            }
+          CI_CHECK_RUN_ID: ${{ job.check_run_id }}
+          CI_REPORT_FILES: |
             Component integration tests|${{ runner.temp }}/ci-vitest.json
+        run: *report-results
+      - *upload-job-result
 
   component-flow-shards:
     name: Component Flow / ${{ matrix.shard }} of 4
@@ -383,13 +453,20 @@ jobs:
           if-no-files-found: error
           retention-days: 14
           path: shard-markers/component-flow-${{ matrix.shard }}.txt
-      - name: Report result
+      - name: Report results
         if: always()
-        uses: ./.github/actions/report-result
-        with:
-          checks: ${{ toJSON(steps) }}
-          reports: |
+        env:
+          CI_JOB_STATUS: ${{ job.status }}
+          CI_CHECK_OUTCOMES: >-
+            {
+            "component-flow-tests": "${{ steps.component-flow-tests.outcome }}",
+            "upload-shard-evidence": "${{ steps.upload-shard-evidence.outcome }}"
+            }
+          CI_CHECK_RUN_ID: ${{ job.check_run_id }}
+          CI_REPORT_FILES: |
             Component flow tests|${{ runner.temp }}/ci-vitest.json
+        run: *report-results
+      - *upload-job-result
 
   component-flow-gate:
     name: Component Flow Tests
@@ -398,6 +475,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - uses: actions/checkout@v7
       - name: Download component-flow markers
         if: always()
         continue-on-error: true
@@ -406,7 +484,8 @@ jobs:
           pattern: component-flow-marker-*-${{ github.run_attempt }}
           path: component-flow-markers
           merge-multiple: true
-      - name: Require every component-flow shard and artifact
+      - id: validate-shards
+        name: Require every component-flow shard and artifact
         if: always()
         env:
           SHARDS_RESULT: ${{ needs.component-flow-shards.result }}
@@ -415,20 +494,24 @@ jobs:
           if [[ -d component-flow-markers ]]; then
             marker_count="$(find component-flow-markers -type f -name 'component-flow-*.txt' | wc -l | tr -d ' ')"
           fi
+          printf 'Aggregate shard status %s · Evidence files %s/4\n' "$SHARDS_RESULT" "$marker_count" > "$RUNNER_TEMP/ci-shards.log"
           if [[ "$SHARDS_RESULT" != "success" || "$marker_count" -ne 4 ]]; then
             echo "Component-flow gate failed: result=$SHARDS_RESULT markers=$marker_count/4"
             exit 1
           fi
-      - name: Report result
+      - name: Report results
         if: always()
         env:
-          CHECK_STATUS: ${{ job.status }}
-        run: |
-          count=0
-          if [[ -d component-flow-markers ]]; then
-            count="$(find component-flow-markers -type f -name 'component-flow-*.txt' | wc -l | tr -d ' ')"
-          fi
-          printf 'Result: %s\nCompleted shards with valid evidence: %s/4\n' "$CHECK_STATUS" "$count" | tee -a "$GITHUB_STEP_SUMMARY"
+          CI_JOB_STATUS: ${{ job.status }}
+          CI_CHECK_OUTCOMES: >-
+            {
+            "validate-shards": "${{ steps.validate-shards.outcome }}"
+            }
+          CI_CHECK_RUN_ID: ${{ job.check_run_id }}
+          CI_REPORT_FILES: |
+            Shard evidence|${{ runner.temp }}/ci-shards.log|validate-shards|^Aggregate shard status
+        run: *report-results
+      - *upload-job-result
 
   browser-component-tests:
     name: Browser Component Tests
@@ -455,13 +538,20 @@ jobs:
           if-no-files-found: error
           retention-days: 14
           path: coverage-browser/coverage-final.json
-      - name: Report result
+      - name: Report results
         if: always()
-        uses: ./.github/actions/report-result
-        with:
-          checks: ${{ toJSON(steps) }}
-          reports: |
+        env:
+          CI_JOB_STATUS: ${{ job.status }}
+          CI_CHECK_OUTCOMES: >-
+            {
+            "browser-component-tests": "${{ steps.browser-component-tests.outcome }}"
+            }
+          CI_CHECK_RUN_ID: ${{ job.check_run_id }}
+          CI_REPORT_FILES: |
             Browser component tests|${{ runner.temp }}/ci-vitest.json
+            Browser component coverage|coverage-browser/coverage-summary.json
+        run: *report-results
+      - *upload-job-result
 
   coverage-shards:
     name: Coverage Shard ${{ matrix.shard }} of 8
@@ -503,13 +593,21 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
           path: ${{ runner.temp }}/polity-coverage-shards/${{ matrix.shard }}-of-8/
-      - name: Report result
+      - name: Report results
         if: always()
-        uses: ./.github/actions/report-result
-        with:
-          checks: ${{ toJSON(steps) }}
-          reports: |
+        env:
+          CI_JOB_STATUS: ${{ job.status }}
+          CI_CHECK_OUTCOMES: >-
+            {
+            "coverage-shard-tests": "${{ steps.coverage-shard-tests.outcome }}",
+            "upload-coverage-blob": "${{ steps.upload-coverage-blob.outcome }}"
+            }
+          CI_CHECK_RUN_ID: ${{ job.check_run_id }}
+          CI_REPORT_FILES: |
             Instrumented shard tests|${{ runner.temp }}/ci-vitest.json
+            Coverage contribution of shard ${{ matrix.shard }}/8|${{ runner.temp }}/polity-coverage-shards/${{ matrix.shard }}-of-8/coverage-summary.json
+        run: *report-results
+      - *upload-job-result
 
   coverage-ratchet:
     name: Coverage Ratchet
@@ -518,12 +616,17 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - name: Require successful coverage shards
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: coverage-prerequisites
+        name: Require successful coverage shards
         env:
           COVERAGE_SHARDS_RESULT: ${{ needs.coverage-shards.result }}
           BROWSER_RESULT: ${{ needs.browser-component-tests.result }}
           DATABASE_RESULT: ${{ needs.database-tests.result }}
         run: |
+          printf 'Coverage shards %s · Browser coverage %s · Database coverage %s\n' "$COVERAGE_SHARDS_RESULT" "$BROWSER_RESULT" "$DATABASE_RESULT" > "$RUNNER_TEMP/ci-coverage-inputs.log"
           if [[ "$COVERAGE_SHARDS_RESULT" != "success" ]]; then
             echo "Coverage shards did not all succeed: $COVERAGE_SHARDS_RESULT"
             exit 1
@@ -532,9 +635,6 @@ jobs:
             echo "Supplemental coverage tests failed: browser=$BROWSER_RESULT database=$DATABASE_RESULT"
             exit 1
           fi
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
       - uses: ./.github/actions/setup-project
       - name: Download coverage blobs
         uses: actions/download-artifact@v8
@@ -582,10 +682,13 @@ jobs:
           coverage-provider/coverage-final.json
       - id: enforce-coverage
         name: Enforce repository and changed-code coverage
+        shell: bash
         run: |
-          node tools/testing/check-coverage-ratchet.mjs
-          pnpm run test:coverage:changed
-          pnpm run test:accountability:coverage
+          (
+            node tools/testing/check-coverage-ratchet.mjs &&
+            pnpm run test:coverage:changed &&
+            pnpm run test:accountability:coverage
+          ) 2>&1 | tee "$RUNNER_TEMP/ci-coverage-policy.log"
       - id: upload-coverage
         name: Upload merged coverage diagnostics
         if: always()
@@ -595,13 +698,24 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
           path: coverage/
-      - name: Report result
+      - name: Report results
         if: always()
-        uses: ./.github/actions/report-result
-        with:
-          checks: ${{ toJSON(steps) }}
-          reports: |
+        env:
+          CI_JOB_STATUS: ${{ job.status }}
+          CI_CHECK_OUTCOMES: >-
+            {
+            "coverage-prerequisites": "${{ steps.coverage-prerequisites.outcome }}",
+            "merge-coverage-shards": "${{ steps.merge-coverage-shards.outcome }}",
+            "enforce-coverage": "${{ steps.enforce-coverage.outcome }}",
+            "upload-coverage": "${{ steps.upload-coverage.outcome }}"
+            }
+          CI_CHECK_RUN_ID: ${{ job.check_run_id }}
+          CI_REPORT_FILES: |
+            Coverage inputs|${{ runner.temp }}/ci-coverage-inputs.log|coverage-prerequisites|^Coverage shards
             Repository coverage|coverage/coverage-summary.json
+            Coverage policy and evidence|${{ runner.temp }}/ci-coverage-policy.log|enforce-coverage|^(?:Coverage |Repository |Changed |Accountability |Global |[-] |Threshold |Minimum |(?:lines|statements|functions|branches):)
+        run: *report-results
+      - *upload-job-result
 
   security-tests:
     name: Security Contracts
@@ -615,13 +729,19 @@ jobs:
       - id: security-tests
         name: Run security contracts
         run: pnpm run test:security --reporter=default --reporter=json --outputFile.json="$RUNNER_TEMP/ci-vitest.json"
-      - name: Report result
+      - name: Report results
         if: always()
-        uses: ./.github/actions/report-result
-        with:
-          checks: ${{ toJSON(steps) }}
-          reports: |
+        env:
+          CI_JOB_STATUS: ${{ job.status }}
+          CI_CHECK_OUTCOMES: >-
+            {
+            "security-tests": "${{ steps.security-tests.outcome }}"
+            }
+          CI_CHECK_RUN_ID: ${{ job.check_run_id }}
+          CI_REPORT_FILES: |
             Security contracts|${{ runner.temp }}/ci-vitest.json
+        run: *report-results
+      - *upload-job-result
 
   service-integration-shards:
     name: Service Integration / ${{ matrix.shard }} of 2
@@ -652,13 +772,20 @@ jobs:
           if-no-files-found: error
           retention-days: 14
           path: shard-markers/service-integration-${{ matrix.shard }}.txt
-      - name: Report result
+      - name: Report results
         if: always()
-        uses: ./.github/actions/report-result
-        with:
-          checks: ${{ toJSON(steps) }}
-          reports: |
+        env:
+          CI_JOB_STATUS: ${{ job.status }}
+          CI_CHECK_OUTCOMES: >-
+            {
+            "service-integration-tests": "${{ steps.service-integration-tests.outcome }}",
+            "upload-shard-evidence": "${{ steps.upload-shard-evidence.outcome }}"
+            }
+          CI_CHECK_RUN_ID: ${{ job.check_run_id }}
+          CI_REPORT_FILES: |
             Service integration tests|${{ runner.temp }}/ci-vitest.json
+        run: *report-results
+      - *upload-job-result
 
   service-integration-gate:
     name: Service Integration Tests
@@ -667,6 +794,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - uses: actions/checkout@v7
       - name: Download service-integration markers
         if: always()
         continue-on-error: true
@@ -675,7 +803,8 @@ jobs:
           pattern: service-integration-marker-*-${{ github.run_attempt }}
           path: service-integration-markers
           merge-multiple: true
-      - name: Require every service-integration shard and artifact
+      - id: validate-shards
+        name: Require every service-integration shard and artifact
         if: always()
         env:
           SHARDS_RESULT: ${{ needs.service-integration-shards.result }}
@@ -684,20 +813,24 @@ jobs:
           if [[ -d service-integration-markers ]]; then
             marker_count="$(find service-integration-markers -type f -name 'service-integration-*.txt' | wc -l | tr -d ' ')"
           fi
+          printf 'Aggregate shard status %s · Evidence files %s/2\n' "$SHARDS_RESULT" "$marker_count" > "$RUNNER_TEMP/ci-shards.log"
           if [[ "$SHARDS_RESULT" != "success" || "$marker_count" -ne 2 ]]; then
             echo "Service-integration gate failed: result=$SHARDS_RESULT markers=$marker_count/2"
             exit 1
           fi
-      - name: Report result
+      - name: Report results
         if: always()
         env:
-          CHECK_STATUS: ${{ job.status }}
-        run: |
-          count=0
-          if [[ -d service-integration-markers ]]; then
-            count="$(find service-integration-markers -type f -name 'service-integration-*.txt' | wc -l | tr -d ' ')"
-          fi
-          printf 'Result: %s\nCompleted shards with valid evidence: %s/2\n' "$CHECK_STATUS" "$count" | tee -a "$GITHUB_STEP_SUMMARY"
+          CI_JOB_STATUS: ${{ job.status }}
+          CI_CHECK_OUTCOMES: >-
+            {
+            "validate-shards": "${{ steps.validate-shards.outcome }}"
+            }
+          CI_CHECK_RUN_ID: ${{ job.check_run_id }}
+          CI_REPORT_FILES: |
+            Shard evidence|${{ runner.temp }}/ci-shards.log|validate-shards|^Aggregate shard status
+        run: *report-results
+      - *upload-job-result
 
   database-tests:
     name: Database Tests
@@ -780,7 +913,8 @@ jobs:
           fi
       - id: verify-database-coverage
         name: Verify database coverage
-        run: pnpm run test:db:coverage
+        shell: bash
+        run: pnpm run test:db:coverage 2>&1 | tee "$RUNNER_TEMP/ci-db-coverage.log"
       - id: database-integration-tests
         name: Run application database integration tests
         run: pnpm exec vitest run --config vitest.database.coverage.config.ts --project database-integration --reporter=default --reporter=json --outputFile.json="$RUNNER_TEMP/ci-vitest.json"
@@ -799,24 +933,41 @@ jobs:
           supabase test db 2>&1 | tee "$RUNNER_TEMP/ci-pgtap.tap"
       - id: concurrency-tests
         name: Run database concurrency tests
+        shell: bash
         run: |
           database_url="$(supabase status -o env | sed -n 's/^DB_URL="\(.*\)"$/\1/p')"
           if [[ -z "$database_url" ]]; then
             echo "Could not determine the local database URL"
             exit 1
           fi
-          SUPABASE_DB_URL="$database_url" pnpm run test:db:concurrency
+          SUPABASE_DB_URL="$database_url" pnpm run test:db:concurrency 2>&1 | tee "$RUNNER_TEMP/ci-db-concurrency.log"
       - name: Stop database
         if: always()
         run: supabase stop --no-backup
-      - name: Report result
+      - name: Report results
         if: always()
-        uses: ./.github/actions/report-result
-        with:
-          checks: ${{ toJSON(steps) }}
-          reports: |
+        env:
+          CI_JOB_STATUS: ${{ job.status }}
+          CI_CHECK_OUTCOMES: >-
+            {
+            "start-database": "${{ steps.start-database.outcome }}",
+            "apply-migrations": "${{ steps.apply-migrations.outcome }}",
+            "database-lint": "${{ steps.database-lint.outcome }}",
+            "verify-schemas": "${{ steps.verify-schemas.outcome }}",
+            "verify-database-coverage": "${{ steps.verify-database-coverage.outcome }}",
+            "database-integration-tests": "${{ steps.database-integration-tests.outcome }}",
+            "pgtap-tests": "${{ steps.pgtap-tests.outcome }}",
+            "concurrency-tests": "${{ steps.concurrency-tests.outcome }}"
+            }
+          CI_CHECK_RUN_ID: ${{ job.check_run_id }}
+          CI_REPORT_FILES: |
             Application database integration tests|${{ runner.temp }}/ci-vitest.json
             pgTAP tests|${{ runner.temp }}/ci-pgtap.tap
+            Application database coverage|coverage-database/coverage-summary.json
+            Database contract coverage|${{ runner.temp }}/ci-db-coverage.log|verify-database-coverage|^.*(?:pgTAP coverage|Database coverage|Missing |uncovered|verified|covered)
+            Database concurrency|${{ runner.temp }}/ci-db-concurrency.log|concurrency-tests|^(?:.*concurren.*(?:pass|verifi|fail)|.*(?:AssertionError|Error):)
+        run: *report-results
+      - *upload-job-result
 
   build:
     name: Build
@@ -829,12 +980,21 @@ jobs:
       - uses: ./.github/actions/setup-project
       - id: build-bundle
         name: Build production bundle
-        run: pnpm run build
-      - name: Report result
+        shell: bash
+        run: pnpm run build 2>&1 | tee "$RUNNER_TEMP/ci-build.log"
+      - name: Report results
         if: always()
-        uses: ./.github/actions/report-result
-        with:
-          checks: ${{ toJSON(steps) }}
+        env:
+          CI_JOB_STATUS: ${{ job.status }}
+          CI_CHECK_OUTCOMES: >-
+            {
+            "build-bundle": "${{ steps.build-bundle.outcome }}"
+            }
+          CI_CHECK_RUN_ID: ${{ job.check_run_id }}
+          CI_REPORT_FILES: |
+            Production bundle|${{ runner.temp }}/ci-build.log|build-bundle|^(?:[✓✗]|error during build:|.*\b(?:Error|ERROR):)
+        run: *report-results
+      - *upload-job-result
 
   e2e-tests:
     name: E2E / ${{ matrix.name }}
@@ -972,13 +1132,22 @@ jobs:
       - name: Stop isolated stack
         if: always()
         run: supabase stop --no-backup
-      - name: Report result
+      - name: Report results
         if: always()
-        uses: ./.github/actions/report-result
-        with:
-          checks: ${{ toJSON(steps) }}
-          reports: |
+        env:
+          CI_JOB_STATUS: ${{ job.status }}
+          CI_CHECK_OUTCOMES: >-
+            {
+            "start-isolated-stack": "${{ steps.start-isolated-stack.outcome }}",
+            "build-e2e-app": "${{ steps.build-e2e-app.outcome }}",
+            "e2e": "${{ steps.e2e.outcome }}",
+            "upload-blob-report": "${{ steps.upload-blob-report.outcome }}"
+            }
+          CI_CHECK_RUN_ID: ${{ job.check_run_id }}
+          CI_REPORT_FILES: |
             E2E partition|${{ runner.temp }}/ci-playwright.json
+        run: *report-results
+      - *upload-job-result
 
   e2e-gate:
     name: E2E Gate
@@ -1002,6 +1171,7 @@ jobs:
           if [[ -d all-blob-reports ]]; then
             blob_count="$(find all-blob-reports -type f -name 'report-*.zip' | wc -l | tr -d ' ')"
           fi
+          printf 'E2E shard reports %s/9\n' "$blob_count" > "$RUNNER_TEMP/ci-e2e-shards.log"
           if [[ "$blob_count" -ne 9 ]]; then
             echo "Expected nine E2E blob reports, received $blob_count"
             exit 1
@@ -1027,13 +1197,22 @@ jobs:
             echo "E2E shards did not all succeed: $E2E_SHARDS_RESULT"
             exit 1
           fi
-      - name: Report result
+      - name: Report results
         if: always()
-        uses: ./.github/actions/report-result
-        with:
-          checks: ${{ toJSON(steps) }}
-          reports: |
+        env:
+          CI_JOB_STATUS: ${{ job.status }}
+          CI_CHECK_OUTCOMES: >-
+            {
+            "validate-shard-results": "${{ steps.validate-shard-results.outcome }}",
+            "merge-shard-results": "${{ steps.merge-shard-results.outcome }}",
+            "require-shards": "${{ steps.require-shards.outcome }}"
+            }
+          CI_CHECK_RUN_ID: ${{ job.check_run_id }}
+          CI_REPORT_FILES: |
             All E2E partitions|${{ runner.temp }}/ci-playwright.json
+            Shard evidence|${{ runner.temp }}/ci-e2e-shards.log|validate-shard-results|^E2E shard reports
+        run: *report-results
+      - *upload-job-result
 
   dependency-review:
     name: Dependency Review
@@ -1048,11 +1227,23 @@ jobs:
         uses: actions/dependency-review-action@v5.0.0
         with:
           fail-on-severity: moderate
-      - name: Report result
+      - name: Report results
         if: always()
-        uses: ./.github/actions/report-result
-        with:
-          checks: ${{ toJSON(steps) }}
+        env:
+          CI_JOB_STATUS: ${{ job.status }}
+          CI_CHECK_OUTCOMES: >-
+            {
+            "dependency-review": "${{ steps.dependency-review.outcome }}"
+            }
+          CI_CHECK_RUN_ID: ${{ job.check_run_id }}
+          CI_DEPENDENCY_CHANGES: ${{ steps.dependency-review.outputs.dependency-changes }}
+          CI_DEPENDENCY_VULNERABLE: ${{ steps.dependency-review.outputs.vulnerable-changes }}
+          CI_DEPENDENCY_DENIED: ${{ steps.dependency-review.outputs.denied-changes }}
+          CI_DEPENDENCY_LICENSES: ${{ steps.dependency-review.outputs.invalid-license-changes }}
+          CI_REPORT_FILES: |
+            Dependency review|@dependencies
+        run: *report-results
+      - *upload-job-result
 
   ci-report:
     name: CI Report
@@ -1091,7 +1282,24 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '24.24.0'
-      - name: Report result and update the PR timeline
+      - name: Download individual check results
+        uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          pattern: ci-job-result-*
+          path: ${{ runner.temp }}/ci-job-results
+      - name: Report results and update the PR timeline
         env:
           GH_TOKEN: ${{ github.token }}
+          CI_RESULTS_DIR: ${{ runner.temp }}/ci-job-results
+          CI_FULL_REPORT_FILE: ${{ runner.temp }}/ci-full-report.md
         run: node .github/scripts/write-ci-summary.mjs
+      - name: Upload the complete CI summary
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          name: ci-full-report-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/ci-full-report.md
+          if-no-files-found: ignore
+          retention-days: 7

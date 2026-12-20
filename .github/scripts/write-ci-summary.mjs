@@ -1,4 +1,5 @@
-import { appendFileSync, readFileSync } from 'node:fs';
+import { appendFileSync, existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 
 const {
@@ -11,6 +12,8 @@ const {
   GITHUB_SERVER_URL,
   GITHUB_STEP_SUMMARY,
   GH_TOKEN,
+  CI_RESULTS_DIR,
+  CI_FULL_REPORT_FILE,
 } = process.env;
 
 const runUrl = `${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}`;
@@ -36,8 +39,9 @@ async function request(url, options = {}) {
     response = await fetchResponse();
   }
   if (!response.ok)
-    throw new Error(
-      `GitHub API request failed (HTTP ${response.status}, ${new URL(url).pathname}).`
+    throw Object.assign(
+      new Error(`GitHub API request failed (HTTP ${response.status}, ${new URL(url).pathname}).`),
+      { status: response.status }
     );
   return response;
 }
@@ -71,10 +75,29 @@ const jobs = [...latest.values()].sort((left, right) =>
 );
 if (!jobs.length) throw new Error('GitHub returned no jobs for the CI report.');
 
+const resultsByCheck = new Map();
+if (CI_RESULTS_DIR && existsSync(CI_RESULTS_DIR)) {
+  for (const folder of readdirSync(CI_RESULTS_DIR, { withFileTypes: true })) {
+    const id = /^ci-job-result-\d+-(\d+)$/.exec(folder.name)?.[1];
+    if (!folder.isDirectory() || !id) continue;
+    try {
+      const result = JSON.parse(
+        readFileSync(join(CI_RESULTS_DIR, folder.name, 'ci-job-result.json'), 'utf8')
+      );
+      if (result.checkRunId === Number(id) && Array.isArray(result.suites))
+        resultsByCheck.set(id, result.suites);
+    } catch {
+      console.warn(`Could not read the individual result for check ${id}.`);
+    }
+  }
+}
+
 function escape(text) {
-  return text.replace(/[\n\r]/g, ' ').replace(/[&<>|[\]\\*_~`]/g, character => {
-    return `&#${character.codePointAt(0)};`;
-  });
+  return String(text)
+    .replace(/[\u0000-\u001f\u007f]/g, ' ')
+    .replace(/[&<>|[\]\\*_~`@]/g, character => {
+      return `&#${character.codePointAt(0)};`;
+    });
 }
 
 function duration({ started_at: started, completed_at: completed }) {
@@ -122,44 +145,169 @@ function suite({ name }) {
   return 'Build and static checks';
 }
 
+function jobResults(job) {
+  const checkId = job.check_run_url?.split('/').at(-1) ?? String(job.id);
+  const sections = resultsByCheck.get(checkId) ?? [];
+  const counted = sections.filter(
+    section =>
+      section.countTowardsCheck &&
+      Number.isSafeInteger(section.counts?.passed) &&
+      Number.isSafeInteger(section.counts?.failed)
+  );
+  const reasonsByTest = new Map();
+  for (const { failures = [], countTowardsCheck } of sections) {
+    if (!countTowardsCheck) continue;
+    for (const { test, reason, flaky } of failures) {
+      if (!test || !reason || flaky) continue;
+      const reasons = reasonsByTest.get(test) ?? new Set();
+      reasons.add(reason);
+      reasonsByTest.set(test, reasons);
+    }
+  }
+  return {
+    passed: counted.length ? counted.reduce((sum, section) => sum + section.counts.passed, 0) : '—',
+    failed: counted.length ? counted.reduce((sum, section) => sum + section.counts.failed, 0) : '—',
+    failures: [...reasonsByTest].map(([test, reasons]) => ({
+      test,
+      reason: [...reasons].join(' · '),
+    })),
+  };
+}
+
+function mergeStatus(pr) {
+  if (!pr) return 'GitHub mergeability is available on the pull request.';
+  if (pr.merged) return 'GitHub confirms the pull request is merged.';
+  if (pr.draft) return 'GitHub blocks merging while the pull request is a draft.';
+  if (pr.mergeable === false || pr.mergeable_state === 'dirty')
+    return 'GitHub reports merge conflicts.';
+  return (
+    {
+      clean: 'GitHub reports that this pull request can be merged.',
+      unstable: 'GitHub reports that this pull request can be merged with unsuccessful checks.',
+      blocked: 'GitHub reports an unmet merge requirement.',
+      behind: 'GitHub requires the branch to be updated.',
+      has_hooks: 'GitHub reports that this pull request is mergeable subject to repository hooks.',
+    }[pr.mergeable_state] ??
+    'GitHub has not yet determined whether this pull request can be merged.'
+  );
+}
+
 const attention = jobs.filter(job => !['success', 'skipped', 'neutral'].includes(job.conclusion));
+const pr =
+  GITHUB_EVENT_NAME === 'pull_request'
+    ? JSON.parse(readFileSync(GITHUB_EVENT_PATH, 'utf8')).pull_request
+    : null;
+let current;
+const required = new Set();
+if (pr) {
+  current = await (await request(`${repoApi}/pulls/${pr.number}`)).json();
+  try {
+    const branch = await (
+      await request(`${repoApi}/branches/${encodeURIComponent(pr.base.ref)}`)
+    ).json();
+    for (const name of branch.protection?.required_status_checks?.contexts ?? [])
+      required.add(name);
+  } catch (error) {
+    console.warn(`Could not read the branch protection check list: ${error.message}`);
+  }
+  try {
+    const rules = await (
+      await request(`${repoApi}/rules/branches/${encodeURIComponent(pr.base.ref)}`)
+    ).json();
+    for (const rule of rules) {
+      if (rule.type === 'required_status_checks') {
+        for (const check of rule.parameters?.required_status_checks ?? [])
+          required.add(check.context);
+      }
+    }
+  } catch (error) {
+    console.warn(`Could not read the branch ruleset check list: ${error.message}`);
+  }
+}
+
+const mergeBlockers = attention.filter(job => required.has(job.name));
+const failedChecks = attention.sort(
+  (left, right) =>
+    Number(required.has(right.name)) - Number(required.has(left.name)) ||
+    left.name.localeCompare(right.name, 'en', { numeric: true })
+);
+
 const overview = [
-  `**${attention.length ? 'CI needs attention.' : 'All jobs that ran passed.'}**`,
+  `**${failedChecks.length ? 'CI needs attention.' : 'All jobs that ran passed.'}**`,
+  '',
+  pr && current.head.sha === pr.head.sha ? `**Merge status** · ${mergeStatus(current)}` : '',
+  mergeBlockers.length
+    ? `**Required checks to fix** · ${mergeBlockers.map(job => `[${escape(job.name)}](${jobLink(job)})`).join(', ')}`
+    : '',
+  failedChecks.length
+    ? '**CI recommendation** · Fix the checks below and rerun before merging.'
+    : '',
   '',
   `Jobs across all suites · ${tally(jobs)}`,
   '',
-  '| Suite | Jobs |',
-  '| --- | --- |',
-  ...Object.entries(Object.groupBy(jobs, suite)).map(
-    ([name, group]) => `| ${name} | ${tally(group)} |`
-  ),
-  '',
-];
+].filter((line, index, entries) => line || entries[index - 1]);
 
-if (attention.length) {
-  overview.push('<details>', '<summary>Jobs requiring attention</summary>', '');
-  for (const job of attention) {
-    const failedSteps = (job.steps ?? [])
-      .filter(step => ['failure', 'timed_out', 'action_required'].includes(step.conclusion))
-      .map(step => `[${escape(step.name)}](${jobLink(job)}#step:${step.number}:1)`);
-    const steps = failedSteps.length ? ` · ${failedSteps.join(', ')}` : '';
-    overview.push(`- **${outcome(job)}** · [${escape(job.name)}](${jobLink(job)})${steps}`);
+const checkTable = [
+  '## All checks',
+  '',
+  '| Check group | Check | Status | Successful tests | Failed tests | Required |',
+  '| --- | --- | --- | ---: | ---: | --- |',
+];
+for (const [group, checks] of Object.entries(Object.groupBy(jobs, suite))) {
+  for (const job of checks) {
+    const result = jobResults(job);
+    checkTable.push(
+      `| ${group} | [${escape(job.name)}](${jobLink(job)}) | ${outcome(job)} | ${result.passed} | ${result.failed} | ${required.has(job.name) ? 'Yes' : '—'} |`
+    );
   }
-  overview.push('', '</details>', '');
+}
+checkTable.push(
+  '',
+  '— indicates an unavailable test count or a check outside the required list GitHub returned.',
+  ''
+);
+
+function failureTables(limit = Infinity) {
+  if (!failedChecks.length) return [];
+  const tables = ['## What to fix', ''];
+  let shown = 0;
+  let omitted = 0;
+  for (const job of failedChecks) {
+    const { failures } = jobResults(job);
+    const failedSteps = (job.steps ?? []).filter(step =>
+      ['failure', 'timed_out', 'action_required'].includes(step.conclusion)
+    );
+    const rows = failures.length
+      ? failures.map(failure => `| ${escape(failure.test)} | ${escape(failure.reason)} |`)
+      : failedSteps.map(
+          step =>
+            `| [${escape(step.name)}](${jobLink(job)}#step:${step.number}:1) | ${outcome(step)}. Open the step log for the command or infrastructure error. |`
+        );
+    if (!rows.length)
+      rows.push(
+        `| [Job execution](${jobLink(job)}) | ${outcome(job)}. GitHub did not report a failing test or step. |`
+      );
+    const visible = rows.slice(0, Math.max(0, limit - shown));
+    shown += visible.length;
+    omitted += rows.length - visible.length;
+    if (visible.length) {
+      tables.push(
+        `### [${escape(job.name)}](${jobLink(job)})${required.has(job.name) ? ' · required to merge' : ''}`,
+        '',
+        '| Test or step | Reason |',
+        '| --- | --- |',
+        ...visible,
+        ''
+      );
+    }
+  }
+  if (omitted) tables.push(`${omitted} further rows are in the full CI report artifact.`, '');
+  return tables;
 }
 
-const summary = [
-  '# CI report',
-  '',
-  ...overview,
-  `[Workflow run and artifacts](${runUrl})`,
-  '',
-  '## Steps by job',
-  '',
-];
-
+const stepTables = ['## Steps by job', ''];
 for (const job of jobs) {
-  summary.push(
+  stepTables.push(
     '<details>',
     `<summary>${outcome(job)} · ${escape(job.name)} · ${duration(job)}</summary>`,
     '',
@@ -167,53 +315,92 @@ for (const job of jobs) {
     ''
   );
   if (job.steps?.length) {
-    summary.push('| Step | Result | Duration |', '| --- | --- | ---: |');
+    stepTables.push('| Step | Result | Duration |', '| --- | --- | ---: |');
     for (const step of job.steps) {
       const label = escape(step.name);
       const link = `${jobLink(job)}#step:${step.number}:1`;
-      summary.push(`| [${label}](${link}) | ${outcome(step)} | ${duration(step)} |`);
+      stepTables.push(`| [${label}](${link}) | ${outcome(step)} | ${duration(step)} |`);
     }
   } else {
-    summary.push('No steps ran.');
+    stepTables.push('No steps ran.');
   }
-  summary.push('', '</details>', '');
+  stepTables.push('', '</details>', '');
 }
-appendFileSync(GITHUB_STEP_SUMMARY, summary.join('\n'));
 
-if (GITHUB_EVENT_NAME === 'pull_request') {
-  const { pull_request: pr } = JSON.parse(readFileSync(GITHUB_EVENT_PATH, 'utf8'));
-  if (pr?.head?.repo?.full_name === GITHUB_REPOSITORY) {
-    const marker = '<!-- polity-ci-report -->';
-    const commentsPath = `/issues/${pr.number}/comments`;
-    let existing;
-    for await (const comments of pages(commentsPath)) {
-      existing = comments.find(
-        comment => comment.user?.login === 'github-actions[bot]' && comment.body?.startsWith(marker)
-      );
-      if (existing) break;
-    }
+function runSummary(limit) {
+  return [
+    '# CI report',
+    '',
+    ...overview,
+    `[Workflow run and artifacts](${runUrl})`,
+    '',
+    ...failureTables(limit),
+    ...checkTable,
+    ...stepTables,
+  ].join('\n');
+}
 
-    // A previous run can finish while the same PR has already started testing a newer commit.
-    const currentResponse = await request(`${repoApi}/pulls/${pr.number}`);
-    const current = await currentResponse.json();
-    if (current.state === 'open' && current.head.sha === pr.head.sha) {
-      const body = [
+const formattedSummary = overview.map(line => line.replaceAll('**', '')).filter(Boolean);
+console.log(formattedSummary.join('\n'));
+for (const job of failedChecks) {
+  const { failures } = jobResults(job);
+  const step = job.steps?.find(step => step.conclusion === 'failure');
+  const first = failures[0];
+  const cause = first ? `${first.test} · ${first.reason}` : (step?.name ?? outcome(job));
+  console.log(`- ${job.name} · ${cause}`);
+}
+console.log(`Full report · ${runUrl}`);
+
+const detailed = runSummary();
+if (CI_FULL_REPORT_FILE) writeFileSync(CI_FULL_REPORT_FILE, detailed);
+appendFileSync(
+  GITHUB_STEP_SUMMARY,
+  Buffer.byteLength(detailed) < 950_000 ? detailed : runSummary(200)
+);
+
+if (pr?.head?.repo?.full_name === GITHUB_REPOSITORY && current.head.sha === pr.head.sha) {
+  const marker = '<!-- polity-ci-report -->';
+  const commentsPath = `/issues/${pr.number}/comments`;
+  let existing;
+  for await (const comments of pages(commentsPath)) {
+    existing = comments.find(
+      comment => comment.user?.login === 'github-actions[bot]' && comment.body?.startsWith(marker)
+    );
+    if (existing) break;
+  }
+
+  // A previous run can finish while the same PR has already started testing a newer commit.
+  const latestPR = await (await request(`${repoApi}/pulls/${pr.number}`)).json();
+  if (latestPR.state === 'open' && latestPR.head.sha === pr.head.sha) {
+    function commentBody(limit) {
+      return [
         marker,
         '## CI summary',
         '',
         `Commit \`${pr.head.sha.slice(0, 7)}\` · Attempt ${GITHUB_RUN_ATTEMPT}`,
         '',
         ...overview,
+        ...failureTables(limit),
+        ...checkTable,
         `[Full report with step results and timings](${runUrl})`,
         ...(reportJob ? [`[Open CI Report job](${jobLink(reportJob)})`] : []),
       ].join('\n');
-      const target = existing ? `/issues/comments/${existing.id}` : commentsPath;
-      const response = await request(`${repoApi}${target}`, {
-        method: existing ? 'PATCH' : 'POST',
-        body: JSON.stringify({ body }),
-      });
-      const { html_url: commentUrl } = await response.json();
-      appendFileSync(GITHUB_STEP_SUMMARY, `\n[PR summary comment](${commentUrl})\n`);
     }
+    let body = commentBody();
+    for (
+      let limit = 100;
+      Buffer.byteLength(body) > 60_000 && limit > 0;
+      limit = Math.floor(limit / 2)
+    )
+      body = commentBody(limit);
+    if (Buffer.byteLength(body) > 60_000) body = commentBody(0);
+
+    const target = existing ? `/issues/comments/${existing.id}` : commentsPath;
+    const response = await request(`${repoApi}${target}`, {
+      method: existing ? 'PATCH' : 'POST',
+      body: JSON.stringify({ body }),
+    });
+    const { html_url: commentUrl } = await response.json();
+    appendFileSync(GITHUB_STEP_SUMMARY, `\n[PR summary comment](${commentUrl})\n`);
   }
 }

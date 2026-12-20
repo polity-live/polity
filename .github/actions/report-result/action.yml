@@ -1,18 +1,13 @@
-name: Report CI result
-description: Show test results in job logs and the workflow summary
-inputs:
-  checks:
-    description: Outcomes of the preceding named steps
-    default: '{}'
-  reports:
-    description: JSON or TAP report paths as newline-separated label and path pairs
-    default: ''
+name: Upload individual CI result
+description: Share the result from this check with the workflow summary
 runs:
   using: composite
   steps:
-    - shell: bash
-      env:
-        CI_JOB_STATUS: ${{ job.status }}
-        CI_CHECK_OUTCOMES: ${{ inputs.checks }}
-        CI_REPORT_FILES: ${{ inputs.reports }}
-      run: node "${GITHUB_ACTION_PATH}/../../scripts/report-job-result.mjs"
+    - uses: actions/upload-artifact@v7
+      if: always()
+      continue-on-error: true
+      with:
+        name: ci-job-result-${{ github.run_attempt }}-${{ job.check_run_id }}
+        path: ${{ runner.temp }}/ci-job-result.json
+        if-no-files-found: error
+        retention-days: 7

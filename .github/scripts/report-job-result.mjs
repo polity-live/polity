@@ -1,13 +1,49 @@
-import { appendFileSync, readFileSync } from 'node:fs';
+import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 
-const { CI_JOB_STATUS, CI_CHECK_OUTCOMES, CI_REPORT_FILES, GITHUB_STEP_SUMMARY } = process.env;
+const {
+  CI_JOB_STATUS,
+  CI_CHECK_OUTCOMES,
+  CI_REPORT_FILES,
+  RUNNER_TEMP,
+  CI_RESULT_FILE = RUNNER_TEMP ? join(RUNNER_TEMP, 'ci-job-result.json') : undefined,
+  CI_CHECK_RUN_ID,
+  GITHUB_STEP_SUMMARY,
+  GITHUB_WORKSPACE,
+} = process.env;
+
+function stripColor(text) {
+  return text.replace(/\x1b\[[0-?]*[ -/]*[@-~]/g, '');
+}
 
 function label(text) {
   return String(text).replace(/[\u0000-\u001f\u007f]/g, ' ');
 }
 
 function markdown(text) {
-  return label(text).replace(/[&<>[\]\\*_~`]/g, character => `&#${character.codePointAt(0)};`);
+  return label(text).replace(/[&<>|[\]\\*_~`@]/g, character => `&#${character.codePointAt(0)};`);
+}
+
+// Report the assertion or timeout in one line and keep full diagnostics in the live test log.
+function reason(error, fallback) {
+  const clean =
+    typeof error === 'string'
+      ? stripColor(error)
+          .split(/\r?\n/)
+          .map(line => line.trim())
+          .filter(line => line && !line.startsWith('at '))
+          .slice(0, 3)
+          .join(' ')
+          .replace(/\b(?:gh[pousr]_|github_pat_|sb_secret_)[A-Za-z0-9_-]+/gi, '[redacted]')
+          .replace(/\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g, '[redacted]')
+          .replace(/\bBearer\s+\S+/gi, 'Bearer [redacted]')
+          .replace(
+            /\b(password|secret|api[_-]?key|token)\s*[:=]\s*["']?[^,\s;"']+/gi,
+            '$1=[redacted]'
+          )
+          .replace(/:\/\/[^/@\s]+@/g, '://[redacted]@')
+      : '';
+  return label(clean || fallback).slice(0, 360);
 }
 
 function points(counts) {
@@ -17,143 +53,407 @@ function points(counts) {
     .join(' · ');
 }
 
+function describeVitest(data) {
+  const passed = data.numPassedTests;
+  const failed = data.numFailedTests;
+  const failures = (data.testResults ?? []).flatMap(file => {
+    const fileName = file.name?.replace(`${GITHUB_WORKSPACE}/`, '');
+    const failedTests = (file.assertionResults ?? [])
+      .filter(test => test.status === 'failed')
+      .map(test => ({
+        test: label([fileName, test.fullName || test.title].filter(Boolean).join(' · ')),
+        reason: reason(test.failureMessages?.[0], 'The test runner reported a failed assertion.'),
+      }));
+    if (!failedTests.length && file.status === 'failed') {
+      return [
+        {
+          test: label(fileName ?? 'Vitest suite'),
+          reason: reason(file.message, 'The test file could not be collected or initialized.'),
+        },
+      ];
+    }
+    return failedTests;
+  });
+  return {
+    result: points({
+      passed,
+      failed,
+      skipped: data.numPendingTests,
+      todo: data.numTodoTests,
+      'failed suites': data.numFailedTestSuites,
+    }),
+    counts: { passed, failed },
+    failures,
+  };
+}
+
 function playwrightCases(suites) {
   return suites.flatMap(suite => [
     ...(suite.suites ? playwrightCases(suite.suites) : []),
-    ...(suite.specs ?? []).flatMap(spec =>
-      spec.tests
-        .filter(test => test.status === 'unexpected' || test.status === 'flaky')
-        .map(
-          test => `${test.status === 'flaky' ? 'Flaky' : 'Failed'} · ${spec.file} · ${spec.title}`
-        )
-    ),
+    ...(suite.specs ?? []).flatMap(spec => spec.tests.map(test => ({ spec, test }))),
   ]);
 }
 
-function describe(data) {
-  if (Number.isSafeInteger(data.numTotalTests)) {
-    return {
-      result: points({
-        passed: data.numPassedTests,
-        failed: data.numFailedTests,
-        skipped: data.numPendingTests,
-        todo: data.numTodoTests,
-        'failed suites': data.numFailedTestSuites,
-      }),
-      cases: data.testResults.flatMap(file => {
-        const failed = file.assertionResults
-          .filter(test => test.status === 'failed')
-          .map(test => `Failed · ${test.fullName || test.title}`);
-        if (!failed.length && file.status === 'failed') {
-          return [`Suite failed to run · ${file.name}`];
+function describePlaywright(data) {
+  const { expected: passed, unexpected: failed, flaky, skipped } = data.stats;
+  const failures = playwrightCases(data.suites)
+    .filter(({ test }) => test.status === 'unexpected' || test.status === 'flaky')
+    .map(({ spec, test }) => {
+      const badAttempt = test.results.find(result =>
+        ['failed', 'timedOut', 'interrupted'].includes(result.status)
+      );
+      return {
+        test: label([spec.file, spec.title, test.projectName].filter(Boolean).join(' · ')),
+        reason: reason(
+          badAttempt?.error?.message ?? badAttempt?.errors?.[0]?.message,
+          'The test runner reported an unexpected result.'
+        ),
+        flaky: test.status === 'flaky',
+      };
+    });
+  for (const [index, error] of (data.errors ?? []).entries()) {
+    failures.push({
+      test: `Playwright runner error ${index + 1}`,
+      reason: reason(error.message, 'The Playwright runner stopped before completing the suite.'),
+    });
+  }
+  return {
+    result: points({ passed, failed, flaky, skipped, 'runner errors': data.errors?.length ?? 0 }),
+    counts: { passed, failed },
+    failures,
+  };
+}
+
+function zeroCases(data) {
+  const rows = [
+    ...data.measurements,
+    ...(data.mutations ?? []),
+    ...(data.browserMutations ?? []),
+    ...(data.journeys ?? []).filter(row => row.visit !== 'warnings'),
+  ];
+  const failures = rows.filter(row => row.failures?.length);
+  return {
+    result: points({
+      'query measurements': data.measurements.length,
+      'mutation cases': data.mutations?.length ?? 0,
+      'browser scenarios': data.journeys?.length ?? 0,
+      'browser mutations': data.browserMutations?.length ?? 0,
+      'cases with failures': failures.length,
+      'slow-query warnings': data.serverWarnings?.length ?? 0,
+    }),
+    counts: { passed: rows.length - failures.length, failed: failures.length },
+    failures: [
+      ...failures.map(row => ({
+        test: label(
+          (row.key ?? row.name ?? [row.route, row.visit].filter(Boolean).join(' · ')) ||
+            'Browser mutation'
+        ),
+        reason: reason(row.failures.join(' · '), 'Zero benchmark failed.'),
+      })),
+      ...(data.serverWarnings ?? []).map(line => {
+        try {
+          const warning = JSON.parse(line);
+          const time = Number.isFinite(warning.hydrationTimeMs)
+            ? ` (${warning.hydrationTimeMs.toFixed(2)} ms)`
+            : '';
+          return {
+            test: label(warning.queryName ?? 'Zero query observer'),
+            reason: reason(`Slow query hydration${time}`, 'Zero server reported slow hydration.'),
+          };
+        } catch {
+          return { test: 'Zero query observer', reason: 'Unreadable slow-query warning.' };
         }
-        return failed;
+      }),
+    ],
+  };
+}
+
+function describeCoverage(total) {
+  return {
+    result: 'Measured coverage',
+    details: ['statements', 'branches', 'functions', 'lines'].map(metric => {
+      const { pct, covered, total: count } = total[metric];
+      const name = metric[0].toUpperCase() + metric.slice(1);
+      const percentage = typeof pct === 'number' ? `${pct}%` : String(pct);
+      return `${name} · ${percentage} (${covered}/${count})`;
+    }),
+  };
+}
+
+function benchmarkFailures(failures, fallback) {
+  return failures.map(failure => {
+    const named = /(?:^|:\s+)((?:mutation\/)?[^\s:]+\/[^\s:]+):\s+(.+)$/.exec(failure);
+    return {
+      test: named ? label(named[1]) : fallback,
+      reason: reason(named ? named[2] : failure, 'Zero benchmark failed.'),
+    };
+  });
+}
+
+function describeSelection() {
+  const selected = Object.entries(JSON.parse(process.env.CI_FLAGS || '{}'));
+  const enabled = selected.filter(([, value]) => value).map(([name]) => name);
+  return selected.length
+    ? {
+        result: points({ enabled: enabled.length, disabled: selected.length - enabled.length }),
+        details: [enabled.join(', ')],
+      }
+    : { result: 'No test selection was produced.' };
+}
+
+function describeDependencies() {
+  const {
+    CI_DEPENDENCY_CHANGES,
+    CI_DEPENDENCY_VULNERABLE,
+    CI_DEPENDENCY_DENIED,
+    CI_DEPENDENCY_LICENSES,
+  } = process.env;
+  if (!CI_DEPENDENCY_CHANGES)
+    return {
+      result:
+        CI_JOB_STATUS === 'success'
+          ? 'No dependency changes to review.'
+          : 'Dependency Review did not return results.',
+    };
+  const changes = JSON.parse(CI_DEPENDENCY_CHANGES);
+  const vulnerable = JSON.parse(CI_DEPENDENCY_VULNERABLE || '[]');
+  const denied = JSON.parse(CI_DEPENDENCY_DENIED || '[]');
+  const licenses = JSON.parse(CI_DEPENDENCY_LICENSES || '{}');
+  const licenseFailures = [
+    ...(licenses.forbidden ?? []).map(item => ({
+      item,
+      message: 'License rejected by the dependency policy.',
+    })),
+    ...(licenses.unresolved ?? []).map(item => ({
+      item,
+      message: 'Could not verify the license.',
+    })),
+  ];
+  function dependency(item) {
+    return label(
+      [item.name ?? item.package_name ?? item.package_url ?? 'Dependency', item.version]
+        .filter(Boolean)
+        .join(' ')
+    );
+  }
+  return {
+    result: points({
+      'dependency changes': changes.length,
+      'vulnerable changes': vulnerable.length,
+      'denied changes': denied.length,
+      'license issues': licenseFailures.length,
+    }),
+    failures: [
+      ...vulnerable.flatMap(item =>
+        (item.vulnerabilities ?? []).map(advisory => ({
+          test: dependency(item),
+          reason: reason(
+            [
+              advisory.severity,
+              advisory.summary ?? advisory.advisory_summary ?? advisory.advisory_ghsa_id,
+            ]
+              .filter(Boolean)
+              .join(' · '),
+            'Dependency vulnerability'
+          ),
+        }))
+      ),
+      ...denied.map(item => ({
+        test: dependency(item),
+        reason: 'Rejected by the dependency policy.',
+      })),
+      ...licenseFailures.map(({ item, message }) => ({ test: dependency(item), reason: message })),
+    ],
+  };
+}
+
+function describeLog(raw, pattern) {
+  const filter = new RegExp(pattern, 'i');
+  const details = stripColor(raw)
+    .split(/\r?\n/)
+    .filter(line => filter.test(line))
+    .map(line => reason(line, ''))
+    .filter(Boolean);
+  return { details: [...new Set(details)].slice(0, 16) };
+}
+
+function describe(data) {
+  if (Number.isSafeInteger(data.numTotalTests)) return describeVitest(data);
+  if (data.stats && Array.isArray(data.suites)) return describePlaywright(data);
+  if (data.total?.lines) return describeCoverage(data.total);
+  if (data.workloads?.head && Array.isArray(data.shards)) {
+    const head = data.workloads.head;
+    return {
+      result: points({
+        'scheduled checks': data.shards.length,
+        'query scenarios': head.queries?.length,
+        'security cases': head.security?.length,
+        'mutation cases': head.mutations?.length,
       }),
     };
   }
-  if (data.stats && Array.isArray(data.suites)) {
+  if (Array.isArray(data.failures) && data.sections) {
+    const head = data.sections.head ?? {};
     return {
       result: points({
-        passed: data.stats.expected,
-        failed: data.stats.unexpected,
-        flaky: data.stats.flaky,
-        skipped: data.stats.skipped,
-        'runner errors': data.errors?.length ?? 0,
-      }),
-      cases: playwrightCases(data.suites),
-    };
-  }
-  if (data.total?.lines) {
-    return {
-      result: ['lines', 'statements', 'functions', 'branches']
-        .map(metric => `${metric} ${data.total[metric].pct}%`)
-        .join(' · '),
-    };
-  }
-  if (data.sections?.head) {
-    const head = data.sections.head;
-    return {
-      result: points({
+        'shards reconciled': data.timing?.runnerDetails?.length,
+        'shards planned': data.shardIDs?.length,
         'query measurements': head.catalogMeasured,
-        'mutation cases': head.mutationsMeasured,
+        'mutations measured': head.mutationsMeasured,
         'security cases': head.securityMeasured,
         'browser scenarios': head.browserScenarios,
         'browser mutations': head.browserMutationActions,
       }),
-      cases: (head.mutationsFailures ?? []).map(row => row.key),
+      details: [
+        ...(Number.isFinite(data.timing?.activeMs)
+          ? [`Active verification · ${(data.timing.activeMs / 60_000).toFixed(2)} min`]
+          : []),
+        ...(Array.isArray(data.timingReplays) && data.timingReplays.length
+          ? [`Timing confirmations · ${data.timingReplays.length}`]
+          : []),
+      ],
+      failures: benchmarkFailures(data.failures, 'Zero performance gate'),
     };
   }
-  if (Array.isArray(data.measurements)) {
-    const rows = [...data.measurements, ...(data.mutations ?? [])];
-    return {
-      result: points({
-        'query measurements': data.measurements.length,
-        'mutation cases': data.mutations?.length ?? 0,
-        'browser scenarios': data.journeys?.length ?? 0,
-        'browser mutations': data.browserMutations?.length ?? 0,
-        'cases with failures': rows.filter(row => row.failures?.length).length,
-        'slow-query warnings': data.serverWarnings?.length ?? 0,
-      }),
-      cases: rows.filter(row => row.failures?.length).map(row => row.key),
-    };
-  }
+  if (Array.isArray(data.measurements)) return zeroCases(data);
   if (Array.isArray(data.runs) && Array.isArray(data.failures)) {
     return {
       result: points({ 'completed phases': data.runs.length, failures: data.failures.length }),
+      details: Number.isFinite(data.elapsedMs)
+        ? [`Runner time · ${(data.elapsedMs / 1000).toFixed(1)}s`]
+        : [],
+      failures: benchmarkFailures(data.failures, 'Zero runner'),
     };
   }
   throw new Error('Unrecognized test report format.');
+}
+
+function describeTap(raw) {
+  const count = raw.match(/Files=(\d+),\s*Tests=(\d+)/);
+  const conclusion = raw.match(/^Result:\s*(\S+)/m)?.[1];
+  const assertions = [
+    ...raw.matchAll(/^\s*#\s*Failed test\s+(?:\([^\r\n]*?\)\s+)?['"]([^\r\n]+)['"]\s*[\r]?$/gm),
+  ].map(match => ({
+    test: label(match[1]),
+    reason: reason(match[0].trim().replace(/^#\s*/, ''), 'pgTAP assertion failed.'),
+  }));
+  const files = [];
+  for (const match of raw.matchAll(/^(\S+)\s+\(Wstat:.*?Failed: (\d+)\)/gm)) {
+    const failedCount = Number(match[2]);
+    if (failedCount)
+      files.push({
+        test: match[1],
+        reason: `${failedCount} failing pgTAP assertions. See the pgTAP step log.`,
+        failedCount,
+      });
+  }
+  const total = Number(count?.[2]);
+  const failed = files.reduce((sum, item) => sum + item.failedCount, 0);
+  return {
+    result:
+      count && conclusion
+        ? `${total} assertions across ${count[1]} files · ${conclusion}`
+        : 'No final TAP count. See the pgTAP step log.',
+    ...((conclusion === 'PASS' || failed > 0) && count
+      ? { counts: { passed: total - failed, failed } }
+      : {}),
+    failures: assertions.length === failed ? assertions : [...assertions, ...files],
+  };
 }
 
 const jobResult = { success: 'Passed', failure: 'Failed', cancelled: 'Cancelled' };
 const title = `Result · ${jobResult[CI_JOB_STATUS] ?? 'Unknown'}`;
 const lines = [title, ''];
 const summary = [`## ${title}`, ''];
+const suites = [];
 
-for (const [step, { outcome }] of Object.entries(JSON.parse(CI_CHECK_OUTCOMES || '{}'))) {
-  const name = step.replaceAll('-', ' ');
-  lines.push(`- ${name} · ${outcome}`);
-  summary.push(`- ${markdown(name)} · ${outcome}`);
-}
+const checkOutcomes = JSON.parse(CI_CHECK_OUTCOMES || '{}');
+const successfulChecksToShow = new Set([
+  'accountability',
+  'format',
+  'lint',
+  'typecheck',
+  'database-lint',
+  'verify-schemas',
+  'verify-database-coverage',
+  'concurrency-tests',
+]);
 
 for (const entry of (CI_REPORT_FILES ?? '').split('\n').filter(Boolean)) {
-  const [name, file] = entry.split('|');
-  const optional = file.startsWith('?');
-  const path = optional ? file.slice(1) : file;
-  let result;
-  let cases = [];
+  const [name, file, ...pattern] = entry.split('|');
+  let section;
   try {
-    const raw = readFileSync(path, 'utf8');
-    if (path.endsWith('.tap')) {
-      const match = raw.match(/Files=(\d+),\s*Tests=(\d+)/);
-      const conclusion = raw.match(/^Result:\s*(\S+)/m)?.[1];
-      result =
-        match && conclusion
-          ? `${match[2]} assertions across ${match[1]} files · ${conclusion}`
-          : 'No final TAP count. See the pgTAP step log.';
-    } else {
-      ({ result, cases = [] } = describe(JSON.parse(raw)));
+    if (file === '@flags') section = describeSelection();
+    else if (file === '@dependencies') section = describeDependencies();
+    else {
+      const path = file.startsWith('?') ? file.slice(1) : file;
+      const raw = readFileSync(path, 'utf8');
+      if (path.endsWith('.tap')) section = describeTap(raw);
+      else if (path.endsWith('.log')) {
+        const [step, ...filter] = pattern;
+        section = describeLog(raw, filter.join('|'));
+        if (checkOutcomes[step] === 'failure' && section.details.length)
+          section.failures = [
+            { test: label(name), reason: section.details.join(' · ').slice(0, 800) },
+          ];
+      } else section = describe(JSON.parse(raw));
     }
   } catch (error) {
-    if (optional && error.code === 'ENOENT') continue;
-    result =
-      error.code === 'ENOENT'
-        ? 'No test report was produced.'
-        : 'The test report could not be read.';
+    if (error.code === 'ENOENT' && (file.startsWith('?') || CI_JOB_STATUS !== 'success')) continue;
+    section = {
+      result:
+        error.code === 'ENOENT'
+          ? 'No result file was produced.'
+          : 'The result file could not be read.',
+    };
   }
+  const { result, details = [], failures = [] } = section;
+  if (!result && !details.length && !failures.length) continue;
+  suites.push({ name, ...section });
 
-  lines.push('', `${label(name)} · ${result}`);
-  summary.push('', `**${markdown(name)}** · ${result}`, '');
-  for (const test of cases.slice(0, 15)) {
-    lines.push(`  - ${label(test)}`);
-    summary.push(`- ${markdown(test)}`);
+  lines.push('', result ? `${label(name)} · ${result}` : label(name));
+  summary.push(
+    '',
+    result ? `**${markdown(name)}** · ${markdown(result)}` : `**${markdown(name)}**`,
+    ''
+  );
+  for (const detail of details) {
+    lines.push(`  ${detail}`);
+    summary.push(`- ${markdown(detail)}`);
   }
-  if (cases.length > 15) {
-    const remaining = `${cases.length - 15} more. See the original test step or artifact.`;
-    lines.push(`  - ${remaining}`);
-    summary.push(`- ${remaining}`);
+  if (failures.length) summary.push('', '| Test | Reason |', '| --- | --- |');
+  for (const failure of failures) {
+    lines.push(`  - ${failure.test} · ${failure.reason}`);
+    summary.push(`| ${markdown(failure.test)} | ${markdown(failure.reason)} |`);
   }
+}
+
+for (const [step, value] of Object.entries(checkOutcomes)) {
+  const outcome = typeof value === 'string' ? value : value.outcome;
+  if (
+    !['failure', 'cancelled'].includes(outcome) &&
+    !(outcome === 'success' && successfulChecksToShow.has(step))
+  )
+    continue;
+  const name = step.replaceAll('-', ' ');
+  const status = jobResult[outcome];
+  lines.push(`- ${name} · ${status}`);
+  summary.push(`- ${markdown(name)} · ${status}`);
+}
+
+if (!suites.length && CI_JOB_STATUS !== 'success') {
+  lines.push('No individual test results were available. Open the first failing step for details.');
+  summary.push(
+    'No individual test results were available. Open the first failing step for details.'
+  );
 }
 
 console.log(lines.join('\n'));
 if (GITHUB_STEP_SUMMARY) appendFileSync(GITHUB_STEP_SUMMARY, `${summary.join('\n')}\n`);
+if (CI_RESULT_FILE) {
+  const hasReplay = suites.some(suite => suite.name === 'Head timing replay' && suite.counts);
+  for (const suite of suites)
+    suite.countTowardsCheck =
+      suite.name !== 'Baseline measurements' && !(hasReplay && suite.name === 'Head measurements');
+  writeFileSync(CI_RESULT_FILE, JSON.stringify({ checkRunId: Number(CI_CHECK_RUN_ID), suites }));
+}
