@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 
 export const voteObservationPolicy = {
-  id: 'vote-success-observation/v1',
+  id: 'browser-mutation-observation/v2',
   path: 'tools/e2e/zero-performance/mutation-browser.ts',
   inputSHA256: '78385c78d503268148127429fc18ad60726e6f33723b8410545b861b05ab9dce',
-  outputSHA256: '88d6615f283317eaeb2c458f5ac6059e2939f07f6fe30c987ba7f71afcb13cd4',
+  outputSHA256: '56337d5f933a718515bfe6d6778ac901c28bca05c113079d91405483cccfb681',
 };
 const original = `      visibleReaction: async () => {
         await expect(page.getByText('Vote submitted', { exact: true }).first()).toBeVisible();
@@ -13,6 +13,20 @@ const original = `      visibleReaction: async () => {
 const replacement = `      visibleReaction: async () => {
         await observeVoteSuccess(page.getByText('Vote submitted', { exact: true }).first());
       },`;
+const membershipBefore = `    await expect(approval).toBeEnabled();
+    row.uiEvidence = 'Applicant pending approval control disappears after membership activation';
+    await phasesFor(row, {
+      perform: () => approval.click(),
+      visibleReaction: async () => {
+        await expect(approval).toHaveCount(0);
+      },`;
+const membershipAfter = `    await expect(approval).toBeEnabled();
+    await approval.focus();
+    await expect(approval).toBeFocused();
+    row.uiEvidence = 'Applicant pending approval control disappears after membership activation';
+    await phasesFor(row, {
+      perform: () => page.keyboard.press('Enter'),
+      visibleReaction: () => approval.waitFor({ state: 'detached' }),`;
 const helperImport = "import { observeVoteSuccess } from './mutation-browser-observation';\n";
 const digest = value => createHash('sha256').update(value).digest('hex');
 const canonical = value => value.replaceAll('\r\n', '\n');
@@ -30,15 +44,22 @@ export function adaptVoteSuccessObserver(input) {
   const before = original.replaceAll('\n', eol);
   const after = replacement.replaceAll('\n', eol);
   const prefix = helperImport.replaceAll('\n', eol);
+  const oldMembership = membershipBefore.replaceAll('\n', eol);
+  const newMembership = membershipAfter.replaceAll('\n', eol);
   assert.equal(source.split(before).length - 1, 1, 'Expected exactly one vote observer');
+  assert.equal(
+    source.split(oldMembership).length - 1,
+    1,
+    'Expected exactly one membership observer'
+  );
   assert.equal(
     digest(canonical(source)),
     voteObservationPolicy.inputSHA256,
     'Unreviewed observation source'
   );
-  const output = prefix + source.replace(before, after);
+  const output = prefix + source.replace(before, after).replace(oldMembership, newMembership);
   assert.equal(
-    output.slice(prefix.length).replace(after, before),
+    output.slice(prefix.length).replace(after, before).replace(newMembership, oldMembership),
     source,
     'Observation changes are not reversible'
   );
@@ -54,7 +75,9 @@ export function adaptVoteSuccessObserver(input) {
       inputRawSHA256: digest(input),
       outputRawSHA256: digest(output),
       replacementEOL: eol === '\r\n' ? 'CRLF' : 'LF',
-      replacements: 1,
+      replacements: 2,
+      membershipActivation: 'focused-native-keyboard',
+      membershipReaction: 'approval-control-detached',
       deadlineMs: 5_000,
       pollingMs: 16,
       criterion: 'exact-first-locator-public-isVisible',

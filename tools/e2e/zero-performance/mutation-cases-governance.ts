@@ -7,6 +7,7 @@ import { pbkdf2Sync } from 'node:crypto';
 import type { ReadonlyJSONValue } from '@rocicorp/zero';
 import { queries } from '../../../src/zero/queries';
 import { createAgendaItemSchema, createSpeakerListSchema } from '../../../src/zero/agendas/schema';
+import { richTextDescriptionSchema } from '../../../src/zero/shared/richTextDescription';
 import type { MutationCase, MutationCaseContext } from './mutation-case-types';
 import { MutationFixtures, mutationFixtureID } from './mutation-fixtures';
 import {
@@ -1100,7 +1101,7 @@ function workflowCases(): MutationCase[] {
           group_id: groupID,
           start_group_id: groupID,
           name: 'Reviewed workflow',
-          description: 'Reviewed workflow definition',
+          description: richTextDescriptionSchema.parse('Reviewed workflow definition'),
           created_by_id: ctx.ownerID,
           status: 'pending_approval',
           is_default_entry: false,
@@ -2328,17 +2329,22 @@ function eventParticipationCases(): MutationCase[] {
     ).map(actor => {
       const selfService = ['joinEvent', 'bookMeeting', 'cancelMeetingBooking'].includes(name);
       const success = actor === (selfService ? 'outsider' : 'owner');
+      // Cancellation without a matching booking is an idempotent no-op.
+      const noBooking = name === 'cancelMeetingBooking' && actor === 'anonymous';
       return {
         name: `events.${name}`,
         variant: success ? 'authorized-participation-transition' : 'actor-denied',
         actor,
-        outcome: success
-          ? ('success' as const)
-          : actor === 'anonymous' &&
-              ['addParticipantRole', 'removeParticipantRole', 'syncParticipantRoles'].includes(name)
-            ? ('client-error' as const)
-            : ('server-error' as const),
-        ...(!success
+        outcome:
+          success || noBooking
+            ? ('success' as const)
+            : actor === 'anonymous' &&
+                ['addParticipantRole', 'removeParticipantRole', 'syncParticipantRoles'].includes(
+                  name
+                )
+              ? ('client-error' as const)
+              : ('server-error' as const),
+        ...(!success && !noBooking
           ? {
               error:
                 name === 'joinEvent' ||
@@ -2357,8 +2363,9 @@ function eventParticipationCases(): MutationCase[] {
           fixture:
             'Fresh public online event, active owner manager participant; managed outsider role assignment or self booking/join',
           transition: name,
-          oracle:
-            'Exact user/event/status and participant role set, self booking occurrence or finalized delegate timestamp; rejected actor no-write predicate',
+          oracle: noBooking
+            ? 'Cancellation without a matching booking leaves the original booking and roster unchanged'
+            : 'Exact user/event/status and participant role set, self booking occurrence or finalized delegate timestamp; rejected actor no-write predicate',
           restoration:
             'Tracked generated participants/conversations and user state; fresh event/roles/notifications fully removed and proven absent',
         },

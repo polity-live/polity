@@ -96,6 +96,7 @@ function linkAgendaAmendmentCases() {
           await f.insert('amendment', {
             id: amendmentID,
             title: 'Reviewed amendment',
+            created_by_id: ctx.ownerID,
             visibility: 'public',
           });
         },

@@ -119,7 +119,7 @@ describe('active Zero CI budget', () => {
     ).toContain('inputs.zero_baseline_ref');
     expect(prepare['runs-on']).toBe('ubuntu-24.04');
     expect(runners['runs-on']).toBe(
-      "${{ matrix.layer == 'journeys' && 'ubuntu-24.04' || 'ubuntu-24.04-arm' }}"
+      "${{ (matrix.layer == 'queries' || matrix.layer == 'journeys') && 'ubuntu-24.04' || 'ubuntu-24.04-arm' }}"
     );
     expect(
       runners.steps.find((step: any) => step.name === 'Cache pinned Chromium').with.key

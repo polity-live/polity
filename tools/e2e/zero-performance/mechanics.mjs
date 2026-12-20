@@ -72,6 +72,7 @@ export async function mechanicsDigest(directory) {
     'ci-job-timings.ts',
     'absolute-confirmation.ts',
     'mutation-cases-governance.ts',
+    'mutation-cases-content.ts',
     'shard-weights.json',
     'stage-artifacts.mjs',
   ];

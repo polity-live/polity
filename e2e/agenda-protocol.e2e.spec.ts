@@ -418,17 +418,12 @@ test('recovers private drafts and keeps two suggestions inline in the same parag
   await expect(page.getByRole('button', { name: 'Close vote' })).toBeVisible();
 
   const originalStart = editor.locator('[data-slate-string]').filter({ hasText: /^Original p/ });
-  await originalStart.click();
-  await originalStart.evaluate(element => {
-    const start = element.firstChild;
-    if (!start) throw new Error('Missing start of minutes paragraph');
-    element.ownerDocument.getSelection()?.collapse(start, 0);
-  });
+  await originalStart.click({ position: { x: 1, y: 5 } });
   await expect
     .poll(() =>
       originalStart.evaluate(element => {
         const selection = element.ownerDocument.getSelection();
-        return selection?.focusNode === element.firstChild && selection.focusOffset === 0;
+        return selection?.focusOffset === 0 && selection.focusNode === element.firstChild;
       })
     )
     .toBe(true);

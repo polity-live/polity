@@ -3,6 +3,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { createECDH, randomBytes } from 'node:crypto';
 import type { ReadonlyJSONValue } from '@rocicorp/zero';
 import { queries } from '../../../src/zero/queries';
+import { roleCreateSchema } from '../../../src/zero/groups/schema';
 import type { MutationCase } from './mutation-case-types';
 import { MutationFixtures, mutationFixtureID } from './mutation-fixtures';
 import {
@@ -1737,6 +1738,7 @@ function blogCase(
         event_id: null,
         amendment_id: null,
       };
+      const expectedRole = roleCreateSchema.parse(roleInput);
       const rightInput = {
         id: newRight,
         role_id: rid,
@@ -1839,7 +1841,7 @@ function blogCase(
             expectedVote
           );
         if (action === 'createRole')
-          return (row.roles as Row[])?.some(v => hasFields(v, roleInput));
+          return (row.roles as Row[])?.some(v => hasFields(v, expectedRole));
         if (action === 'assignActionRight')
           return (row.roles as Row[])?.some(v =>
             (v.action_rights as Row[])?.some(r => hasFields(r, rightInput))
@@ -1865,7 +1867,7 @@ function blogCase(
             newRole,
             success && action === 'createRole'
               ? {
-                  ...roleInput,
+                  ...expectedRole,
                   assignment_mode: 'assigned',
                   visibility: 'public',
                   assignee_kind: 'member',

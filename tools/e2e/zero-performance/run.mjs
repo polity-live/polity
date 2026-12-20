@@ -263,11 +263,10 @@ async function copySource() {
         pathToFileURL(path.join(harnessRoot, 'cases.ts')).href
       );
       const directory = path.join(sandbox, 'tools/e2e/zero-performance');
-      // These baselines share the governance cases and differ in timestamp parsing.
-      await cp(
-        path.join(harnessRoot, 'mutation-cases-governance.ts'),
-        path.join(directory, 'mutation-cases-governance.ts')
-      );
+      // These baselines share the fixtures, including the corrected SQL and cache proofs.
+      for (const file of ['mutation-cases-governance.ts', 'mutation-cases-content.ts']) {
+        await cp(path.join(harnessRoot, file), path.join(directory, file));
+      }
       const catalog = path.join(directory, 'cases.ts');
       await cp(catalog, path.join(directory, 'cases.revision.ts'));
       const missingCases = {

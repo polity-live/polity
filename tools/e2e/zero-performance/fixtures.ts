@@ -343,7 +343,9 @@ export class Fixtures {
                   ? '40000000-0000-4000-8000-000000000001'
                   : typeof value === 'number'
                     ? value + 1
-                    : 'benchmark-other';
+                    : table === 'event_protocol' && key === 'phase'
+                      ? 'suggestions'
+                      : 'benchmark-other';
             }
             break;
           }

@@ -30,6 +30,16 @@ describe('shared vote success observation adapter', () => {
         .replace(
           "await observeVoteSuccess(page.getByText('Vote submitted', { exact: true }).first());",
           "await expect(page.getByText('Vote submitted', { exact: true }).first()).toBeVisible();"
+        )
+        .replace(
+          "    await expect(approval).toBeEnabled();\n    await approval.focus();\n    await expect(approval).toBeFocused();\n    row.uiEvidence = 'Applicant pending approval control disappears after membership activation';\n    await phasesFor(row, {\n      perform: () => page.keyboard.press('Enter'),\n      visibleReaction: () => approval.waitFor({ state: 'detached' }),".replaceAll(
+            '\n',
+            eol
+          ),
+          "    await expect(approval).toBeEnabled();\n    row.uiEvidence = 'Applicant pending approval control disappears after membership activation';\n    await phasesFor(row, {\n      perform: () => approval.click(),\n      visibleReaction: async () => {\n        await expect(approval).toHaveCount(0);\n      },".replaceAll(
+            '\n',
+            eol
+          )
         );
       expect(Buffer.from(restored)).toEqual(source);
       expect(digest(result.replaceAll('\r\n', '\n'))).toBe(voteObservationPolicy.outputSHA256);
@@ -37,7 +47,9 @@ describe('shared vote success observation adapter', () => {
         inputSHA256: digest(canonical),
         inputRawSHA256: digest(source),
         outputRawSHA256: digest(adapted.source),
-        replacements: 1,
+        replacements: 2,
+        membershipActivation: 'focused-native-keyboard',
+        membershipReaction: 'approval-control-detached',
         deadlineMs: 5_000,
         pollingMs: 16,
         start: 'after-perform',
@@ -107,6 +119,7 @@ describe('shared vote success observation adapter', () => {
       'ci-job-timings.ts',
       'absolute-confirmation.ts',
       'mutation-cases-governance.ts',
+      'mutation-cases-content.ts',
       'shard-weights.json',
       'stage-artifacts.mjs',
     ];
