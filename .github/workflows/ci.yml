@@ -51,6 +51,7 @@ jobs:
             "flags": "${{ steps.flags.outcome }}"
             }
           CI_CHECK_RUN_ID: ${{ job.check_run_id }}
+          CI_TIMING_TOKEN: &timing-token ${{ github.token }}
           CI_FLAGS: ${{ steps.flags.outputs.enabled }}
           CI_REPORT_FILES: |
             Selected checks|@flags
@@ -103,6 +104,7 @@ jobs:
             "prepare": "${{ steps.prepare.outcome }}"
             }
           CI_CHECK_RUN_ID: ${{ job.check_run_id }}
+          CI_TIMING_TOKEN: *timing-token
           CI_REPORT_FILES: |
             Benchmark inventory|output/zero-performance/ci/preparation/manifest.json
         run: *report-results
@@ -192,6 +194,7 @@ jobs:
             "upload-artifacts": "${{ steps.upload-artifacts.outcome }}"
             }
           CI_CHECK_RUN_ID: ${{ job.check_run_id }}
+          CI_TIMING_TOKEN: *timing-token
           CI_REPORT_FILES: |
             Head measurements|output/zero-performance/ci/${{ matrix.shard }}/head/initial/report.json
             Head timing replay|?output/zero-performance/ci/${{ matrix.shard }}/head/timing-replay/report.json
@@ -262,6 +265,7 @@ jobs:
             "require-shards": "${{ steps.require-shards.outcome }}"
             }
           CI_CHECK_RUN_ID: ${{ job.check_run_id }}
+          CI_TIMING_TOKEN: *timing-token
           CI_REPORT_FILES: |
             Zero Query Performance|output/zero-performance/ci/merged/gate.json
             Accepted head measurements|output/zero-performance/ci/merged/head/report.json
@@ -335,6 +339,7 @@ jobs:
             "verify-analysis": "${{ steps.verify-analysis.outcome }}"
             }
           CI_CHECK_RUN_ID: ${{ job.check_run_id }}
+          CI_TIMING_TOKEN: *timing-token
           CI_REPORT_FILES: |
             Static contracts|${{ runner.temp }}/ci-vitest.json
             Changed-code accountability|${{ runner.temp }}/ci-accountability.log|accountability|^(?:Changed accountability|Exact accountability|[-] )
@@ -389,6 +394,7 @@ jobs:
             "studio-coverage": "${{ steps.studio-coverage.outcome }}"
             }
           CI_CHECK_RUN_ID: ${{ job.check_run_id }}
+          CI_TIMING_TOKEN: *timing-token
           CI_REPORT_FILES: |
             Unit tests|${{ runner.temp }}/ci-vitest.json
             City Design tooling tests|${{ runner.temp }}/ci-city-tests.json
@@ -419,6 +425,7 @@ jobs:
             "component-tests": "${{ steps.component-tests.outcome }}"
             }
           CI_CHECK_RUN_ID: ${{ job.check_run_id }}
+          CI_TIMING_TOKEN: *timing-token
           CI_REPORT_FILES: |
             Component integration tests|${{ runner.temp }}/ci-vitest.json
         run: *report-results
@@ -463,6 +470,7 @@ jobs:
             "upload-shard-evidence": "${{ steps.upload-shard-evidence.outcome }}"
             }
           CI_CHECK_RUN_ID: ${{ job.check_run_id }}
+          CI_TIMING_TOKEN: *timing-token
           CI_REPORT_FILES: |
             Component flow tests|${{ runner.temp }}/ci-vitest.json
         run: *report-results
@@ -508,6 +516,7 @@ jobs:
             "validate-shards": "${{ steps.validate-shards.outcome }}"
             }
           CI_CHECK_RUN_ID: ${{ job.check_run_id }}
+          CI_TIMING_TOKEN: *timing-token
           CI_REPORT_FILES: |
             Shard evidence|${{ runner.temp }}/ci-shards.log|validate-shards|^Aggregate shard status
         run: *report-results
@@ -547,6 +556,7 @@ jobs:
             "browser-component-tests": "${{ steps.browser-component-tests.outcome }}"
             }
           CI_CHECK_RUN_ID: ${{ job.check_run_id }}
+          CI_TIMING_TOKEN: *timing-token
           CI_PARTIAL_COVERAGE: "true"
           CI_REPORT_FILES: |
             Browser component tests|${{ runner.temp }}/ci-vitest.json
@@ -604,6 +614,7 @@ jobs:
             "upload-coverage-blob": "${{ steps.upload-coverage-blob.outcome }}"
             }
           CI_CHECK_RUN_ID: ${{ job.check_run_id }}
+          CI_TIMING_TOKEN: *timing-token
           CI_PARTIAL_COVERAGE: "true"
           CI_REPORT_FILES: |
             Instrumented shard tests|${{ runner.temp }}/ci-vitest.json
@@ -712,6 +723,7 @@ jobs:
             "upload-coverage": "${{ steps.upload-coverage.outcome }}"
             }
           CI_CHECK_RUN_ID: ${{ job.check_run_id }}
+          CI_TIMING_TOKEN: *timing-token
           CI_REPORT_FILES: |
             Coverage inputs|${{ runner.temp }}/ci-coverage-inputs.log|coverage-prerequisites|^Coverage shards
             Combined repository and changed-code coverage|${{ runner.temp }}/ci-coverage-policy.log|enforce-coverage|^(?:Coverage |Repository |Changed |Accountability |Global |[-] |Threshold |Minimum |(?:lines|statements|functions|branches):)
@@ -739,6 +751,7 @@ jobs:
             "security-tests": "${{ steps.security-tests.outcome }}"
             }
           CI_CHECK_RUN_ID: ${{ job.check_run_id }}
+          CI_TIMING_TOKEN: *timing-token
           CI_REPORT_FILES: |
             Security contracts|${{ runner.temp }}/ci-vitest.json
         run: *report-results
@@ -783,6 +796,7 @@ jobs:
             "upload-shard-evidence": "${{ steps.upload-shard-evidence.outcome }}"
             }
           CI_CHECK_RUN_ID: ${{ job.check_run_id }}
+          CI_TIMING_TOKEN: *timing-token
           CI_REPORT_FILES: |
             Service integration tests|${{ runner.temp }}/ci-vitest.json
         run: *report-results
@@ -828,6 +842,7 @@ jobs:
             "validate-shards": "${{ steps.validate-shards.outcome }}"
             }
           CI_CHECK_RUN_ID: ${{ job.check_run_id }}
+          CI_TIMING_TOKEN: *timing-token
           CI_REPORT_FILES: |
             Shard evidence|${{ runner.temp }}/ci-shards.log|validate-shards|^Aggregate shard status
         run: *report-results
@@ -961,6 +976,7 @@ jobs:
             "concurrency-tests": "${{ steps.concurrency-tests.outcome }}"
             }
           CI_CHECK_RUN_ID: ${{ job.check_run_id }}
+          CI_TIMING_TOKEN: *timing-token
           CI_PARTIAL_COVERAGE: "true"
           CI_REPORT_FILES: |
             Application database integration tests|${{ runner.temp }}/ci-vitest.json
@@ -993,6 +1009,7 @@ jobs:
             "build-bundle": "${{ steps.build-bundle.outcome }}"
             }
           CI_CHECK_RUN_ID: ${{ job.check_run_id }}
+          CI_TIMING_TOKEN: *timing-token
           CI_REPORT_FILES: |
             Production bundle|${{ runner.temp }}/ci-build.log|build-bundle|^(?:[✓✗]|error during build:|.*\b(?:Error|ERROR):)
         run: *report-results
@@ -1146,6 +1163,7 @@ jobs:
             "upload-blob-report": "${{ steps.upload-blob-report.outcome }}"
             }
           CI_CHECK_RUN_ID: ${{ job.check_run_id }}
+          CI_TIMING_TOKEN: *timing-token
           CI_REPORT_FILES: |
             E2E partition|${{ runner.temp }}/ci-playwright.json
         run: *report-results
@@ -1210,6 +1228,7 @@ jobs:
             "require-shards": "${{ steps.require-shards.outcome }}"
             }
           CI_CHECK_RUN_ID: ${{ job.check_run_id }}
+          CI_TIMING_TOKEN: *timing-token
           CI_REPORT_FILES: |
             All E2E partitions|${{ runner.temp }}/ci-playwright.json
             Shard evidence|${{ runner.temp }}/ci-e2e-shards.log|validate-shard-results|^E2E shard reports
@@ -1238,6 +1257,7 @@ jobs:
             "dependency-review": "${{ steps.dependency-review.outcome }}"
             }
           CI_CHECK_RUN_ID: ${{ job.check_run_id }}
+          CI_TIMING_TOKEN: *timing-token
           CI_DEPENDENCY_CHANGES: ${{ steps.dependency-review.outputs.dependency-changes }}
           CI_DEPENDENCY_VULNERABLE: ${{ steps.dependency-review.outputs.vulnerable-changes }}
           CI_DEPENDENCY_DENIED: ${{ steps.dependency-review.outputs.denied-changes }}

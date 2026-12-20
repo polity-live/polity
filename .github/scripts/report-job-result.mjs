@@ -1,5 +1,6 @@
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { duration, elapsedSeconds } from './ci-report-timing.mjs';
 import coveragePolicy from '../../tools/testing/coverage-ratchet.json' with { type: 'json' };
 
 const {
@@ -7,10 +8,14 @@ const {
   CI_CHECK_OUTCOMES,
   CI_REPORT_FILES,
   CI_PARTIAL_COVERAGE,
+  CI_TIMING_TOKEN,
   RUNNER_TEMP,
   CI_RESULT_FILE = RUNNER_TEMP ? join(RUNNER_TEMP, 'ci-job-result.json') : undefined,
   CI_CHECK_RUN_ID,
   GITHUB_STEP_SUMMARY,
+  GITHUB_API_URL,
+  GITHUB_REPOSITORY,
+  GITHUB_RUN_ID,
   GITHUB_WORKSPACE,
 } = process.env;
 
@@ -368,6 +373,32 @@ function describeTap(raw) {
   };
 }
 
+async function readTiming() {
+  if (!CI_TIMING_TOKEN || !CI_CHECK_RUN_ID) return;
+  try {
+    const response = await fetch(
+      `${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/actions/jobs/${CI_CHECK_RUN_ID}`,
+      {
+        headers: {
+          Accept: 'application/vnd.github+json',
+          Authorization: `Bearer ${CI_TIMING_TOKEN}`,
+          'X-GitHub-Api-Version': '2022-11-28',
+        },
+        redirect: 'error',
+        signal: AbortSignal.timeout(6000),
+      }
+    );
+    if (!response.ok) return;
+    const job = await response.json();
+    if (String(job.run_id) === GITHUB_RUN_ID && String(job.id) === CI_CHECK_RUN_ID) return job;
+  } catch {
+    // Preserve the results when the Actions API is unavailable.
+  }
+}
+
+const reportStartedAt = new Date().toISOString();
+const timing = readTiming();
+
 const jobResult = { success: 'Passed', failure: 'Failed', cancelled: 'Cancelled' };
 const title = `Result · ${jobResult[CI_JOB_STATUS] ?? 'Unknown'}`;
 const lines = [title, ''];
@@ -453,6 +484,29 @@ if (!suites.length && CI_JOB_STATUS !== 'success') {
   summary.push(
     'No individual test results were available. Open the first failing step for details.'
   );
+}
+
+const job = await timing;
+if (CI_TIMING_TOKEN) {
+  lines.push('', 'Step durations (HH:MM:SS)');
+  summary.push('', '### Step durations (HH:MM:SS)', '');
+  const completed = (job?.steps ?? []).filter(step => elapsedSeconds(step) !== null);
+  if (completed.length) {
+    for (const step of completed) {
+      lines.push(`  ${duration(step)}  ${label(step.name)}`);
+      summary.push(`- ${duration(step)} · ${markdown(step.name)}`);
+    }
+    const beforeReport = duration({
+      started_at: job.started_at,
+      completed_at:
+        job.steps.find(step => step.name === 'Report results')?.started_at ?? reportStartedAt,
+    });
+    lines.push(`Check elapsed at report start · ${beforeReport}`);
+    summary.push('', `Check elapsed at report start · ${beforeReport}`);
+  } else {
+    lines.push('GitHub did not provide completed step timestamps.');
+    summary.push('GitHub did not provide completed step timestamps.');
+  }
 }
 
 console.log(lines.join('\n'));

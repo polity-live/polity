@@ -4,6 +4,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { parse } from 'yaml';
+import { duration, formatDuration } from '../../../.github/scripts/ci-report-timing.mjs';
 import { CI_TEST_FLAGS, selectCITests } from '../ci-test-selection.mjs';
 
 describe('CI test selection', () => {
@@ -137,6 +138,18 @@ describe('CI test selection', () => {
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
+  });
+
+  it('renders durations as hours, minutes, and seconds, including long workflow totals', () => {
+    expect(
+      duration({
+        started_at: '2026-01-01T00:00:10Z',
+        completed_at: '2026-01-01T00:01:14Z',
+      })
+    ).toBe('00:01:04');
+    expect(duration({ started_at: null, completed_at: null })).toBe('—');
+    expect(formatDuration(90_061)).toBe('25:01:01');
+    expect(formatDuration(0)).toBe('00:00:00');
   });
 
   it('runs every test by default', () => {

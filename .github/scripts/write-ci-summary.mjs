@@ -1,6 +1,7 @@
 import { appendFileSync, existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
+import { duration, elapsedSeconds, formatDuration } from './ci-report-timing.mjs';
 
 const {
   GITHUB_API_URL,
@@ -98,12 +99,6 @@ function escape(text) {
     .replace(/[&<>|[\]\\*_~`@]/g, character => {
       return `&#${character.codePointAt(0)};`;
     });
-}
-
-function duration({ started_at: started, completed_at: completed }) {
-  if (!started || !completed) return '—';
-  const seconds = Math.max(0, Math.round((Date.parse(completed) - Date.parse(started)) / 1000));
-  return seconds < 60 ? `${seconds}s` : `${Math.floor(seconds / 60)}m ${seconds % 60}s`;
 }
 
 function outcome({ conclusion, status }) {
@@ -250,20 +245,43 @@ const overview = [
 const checkTable = [
   '## All checks',
   '',
-  '| Check group | Check | Status | Successful tests | Failed tests | Required |',
-  '| --- | --- | --- | ---: | ---: | --- |',
+  '| Check group | Check | Status | Successful tests | Failed tests | Duration | Required |',
+  '| --- | --- | --- | ---: | ---: | ---: | --- |',
 ];
+const aggregateOnly = new Set(['E2E Gate', 'Zero Query Performance']);
+let totalPassed = 0;
+let totalFailed = 0;
+let checksWithTestCounts = 0;
+let totalSeconds = 0;
+let checksWithDuration = 0;
 for (const [group, checks] of Object.entries(Object.groupBy(jobs, suite))) {
   for (const job of checks) {
     const result = jobResults(job);
     checkTable.push(
-      `| ${group} | [${escape(job.name)}](${jobLink(job)}) | ${outcome(job)} | ${result.passed} | ${result.failed} | ${required.has(job.name) ? 'Yes' : '—'} |`
+      `| ${group} | [${escape(job.name)}](${jobLink(job)}) | ${outcome(job)} | ${result.passed} | ${result.failed} | ${duration(job)} | ${required.has(job.name) ? 'Yes' : '—'} |`
     );
+    if (
+      !aggregateOnly.has(job.name) &&
+      Number.isSafeInteger(result.passed) &&
+      Number.isSafeInteger(result.failed)
+    ) {
+      totalPassed += result.passed;
+      totalFailed += result.failed;
+      checksWithTestCounts++;
+    }
+    const seconds = elapsedSeconds(job);
+    if (seconds !== null) {
+      totalSeconds += seconds;
+      checksWithDuration++;
+    }
   }
 }
 checkTable.push(
+  `| **Total** | ${jobs.length} checks | ${tally(jobs)} | **${checksWithTestCounts ? totalPassed : '—'}** | **${checksWithTestCounts ? totalFailed : '—'}** | **${formatDuration(checksWithDuration ? totalSeconds : null)}** | — |`,
   '',
-  '— indicates an unavailable test count or a check outside the required list GitHub returned.',
+  'Total tests count reported executions once per check and exclude gate rollups of the same results. Total time sums the duration of all checks, including checks that ran in parallel.',
+  '',
+  '— indicates unavailable results or a check outside the required list GitHub returned.',
   ''
 );
 

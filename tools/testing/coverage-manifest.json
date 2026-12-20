@@ -220,6 +220,16 @@
       "suggestedTestRefs": []
     },
     {
+      "path": ".github/scripts/ci-report-timing.mjs",
+      "domain": "platform",
+      "owner": "polity/platform",
+      "kind": "configuration",
+      "verification": "static-contract",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
       "path": ".github/scripts/report-job-result.mjs",
       "domain": "platform",
       "owner": "polity/platform",
