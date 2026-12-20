@@ -267,6 +267,7 @@ test('styles table cells, selects a row and keeps the rendered borders after rel
     const item = page.getByRole('menuitemcheckbox', { name: label, exact: true });
     const before = JSON.stringify(await stored());
     await activate(item, isMobile);
+    await expect(item).toBeHidden();
     await expect
       .poll(async () => JSON.stringify(await stored()), { timeout: 30_000 })
       .not.toBe(before);
@@ -290,12 +291,15 @@ test('styles table cells, selects a row and keeps the rendered borders after rel
       .first();
     await expect.soft(swatch).toHaveAccessibleName(/black/i, { timeout: 3500 });
     await activate(swatch, isMobile);
+    await expect(swatch).toBeHidden();
     await expect
       .poll(async () => (await stored())?.children[0].children[0].background, { timeout: 20_000 })
       .toBe('#000000');
     await placeCaretInCorner();
     await enable('Background color');
-    await activate(page.getByRole('menuitem', { name: 'Clear', exact: true }), isMobile);
+    const clearColor = page.getByRole('menuitem', { name: 'Clear', exact: true });
+    await activate(clearColor, isMobile);
+    await expect(clearColor).toBeHidden();
     await expect
       .poll(async () => (await stored())?.children[0].children[0].background ?? null, {
         timeout: 20_000,

@@ -120,12 +120,15 @@ test('admin invites two new accounts and each explicitly accepts its personal li
     await page.screenshot({ path: '.cache/group-email-invitations/names-success.png' });
     await page.locator('[data-action-id="groups.email-invitations.new-list"]').click();
     await expect(page.locator('#group-invitation-emails')).toHaveValue('');
-    await page.locator('[data-action-id="groups.invitations.dialog.cancel"]').click();
+    const inviteDialog = page.getByRole('dialog');
+    await inviteDialog.locator('[data-action-id="groups.invitations.dialog.cancel"]').click();
+    await expect(inviteDialog).toBeHidden();
     await page.locator('[data-action-id="groups.invitations.open.members-dialog"]').click();
-    const reopenedDialog = page.getByRole('dialog');
-    await reopenedDialog.getByRole('button', { name: 'By email', exact: true }).click();
-    await expect(reopenedDialog.getByText('Ada Lovelace', { exact: true })).toBeVisible();
-    await expect(reopenedDialog.getByText('Grace Hopper', { exact: true })).toBeVisible();
+    await expect(inviteDialog).toBeVisible();
+    const emailMode = inviteDialog.getByRole('button', { name: 'By email', exact: true });
+    if ((await emailMode.getAttribute('aria-pressed')) !== 'true') await emailMode.click();
+    await expect(inviteDialog.getByText('Ada Lovelace', { exact: true })).toBeVisible();
+    await expect(inviteDialog.getByText('Grace Hopper', { exact: true })).toBeVisible();
     expect(
       await db()`SELECT first_name,last_name FROM group_invitations.group_email_invitation WHERE group_id=${seed.groupId}::uuid ORDER BY first_name`
     ).toEqual([
