@@ -163,7 +163,7 @@ export function partialReportFailures(
   }
   return [...new Set(failures)];
 }
-/** Only a single measured hydration outlier can trigger a full CI replay at the same budgets. */
+/** Confirm one isolated hydration spike by replaying the full shard at the same budgets. */
 export function isolatedServerOutlier(report: Report, failures: string[]) {
   if (report.layer !== 'queries' || serverWarningFailures(report, false).length) return;
   const outliers = report.measurements.flatMap(row =>
@@ -171,10 +171,22 @@ export function isolatedServerOutlier(report: Report, failures: string[]) {
       .filter(sample => sample.serverMs > BUDGETS.serverMs)
       .map(sample => ({ row, sample }))
   );
+  const warnings = report.serverWarnings ?? [];
+  if (!outliers.length && warnings.length === 1 && failures.length === 1) {
+    // Mutation observers also materialize queries, outside the sampled query measurements.
+    const warning = JSON.parse(warnings[0]);
+    if (
+      failures[0] === '1 server slow-query warnings' &&
+      typeof warning.queryName === 'string' &&
+      warning.queryName.length > 0 &&
+      Number.isFinite(warning.hydrationTimeMs) &&
+      warning.hydrationTimeMs > BUDGETS.serverMs
+    )
+      return `${warning.queryName} (observer hydration warning)`;
+  }
   if (outliers.length !== 1) return;
   const [{ row, sample }] = outliers;
   const timingFailure = `${row.key}: Server materialization exceeds ${BUDGETS.serverMs} ms`;
-  const warnings = report.serverWarnings ?? [];
   if (
     !failures.includes(timingFailure) ||
     failures.some(

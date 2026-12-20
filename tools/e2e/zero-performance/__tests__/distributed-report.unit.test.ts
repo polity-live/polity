@@ -175,6 +175,26 @@ describe('isolated CI timing outliers', () => {
     measurement.samples[1].serverMs = 105;
     expect(isolatedServerOutlier(value, failures)).toBeUndefined();
   });
+
+  it('confirms one slow mutation observer hydration only when all measured cases are valid', () => {
+    const { manifest, shard } = fixture();
+    const value = report(manifest, shard);
+    const warning = JSON.stringify({
+      level: 'WARN',
+      message: 'Slow query hydration',
+      queryName: 'amendments.byIdFull',
+      hydrationTimeMs: 110.02,
+    });
+    value.serverWarnings = [warning];
+    const failures = partialReportFailures(value, manifest, shard, 'head', 'initial', 'runner');
+    expect(failures).toEqual(['1 server slow-query warnings']);
+    expect(isolatedServerOutlier(value, failures)).toBe(
+      'amendments.byIdFull (observer hydration warning)'
+    );
+    expect(isolatedServerOutlier(value, [...failures, 'Incorrect result'])).toBeUndefined();
+    value.serverWarnings = [warning, warning];
+    expect(isolatedServerOutlier(value, ['2 server slow-query warnings'])).toBeUndefined();
+  });
 });
 
 describe('distributed measurement acceptance', () => {
