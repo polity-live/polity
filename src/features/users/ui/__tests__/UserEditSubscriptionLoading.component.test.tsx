@@ -17,10 +17,7 @@ vi.mock('../../hooks/useUserData', () => ({
   useUserData: () => ({ user: { id: 'user' }, isLoading: false }),
 }));
 vi.mock('../../hooks/useUserProfileForm', () => ({
-  useUserProfileForm: () => ({ formData: {}, updateField: vi.fn() }),
-}));
-vi.mock('../../hooks/useAvatarUpload', () => ({
-  useAvatarUpload: () => ({ uploadAvatar: vi.fn() }),
+  useUserProfileForm: () => ({ formData: {}, updateField: vi.fn(), stageAvatar: vi.fn() }),
 }));
 vi.mock('@/features/payments/hooks/useStripeCheckout', () => ({
   useStripeCheckout: () => ({}),

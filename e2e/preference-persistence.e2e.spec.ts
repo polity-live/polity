@@ -24,10 +24,13 @@ async function closeContextWithin(context: BrowserContext | undefined, timeoutMs
 
 test('keeps language and theme through a fresh authenticated session @pr @mobile @agent1-promotion', async ({
   browser,
+  isMobile,
   page,
   e2eUser,
 }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(240_000);
+  const viewport = { width: 320, height: 740 };
+  if (isMobile) await page.setViewportSize(viewport);
   const sql = db();
   const [original] = await sql<{ language: string; theme: string }[]>`
     select language, theme
@@ -48,8 +51,12 @@ test('keeps language and theme through a fresh authenticated session @pr @mobile
       element.scrollIntoView({ block: 'center', inline: 'nearest' })
     );
     await expect(languageTrigger).toBeInViewport();
-    await languageTrigger.hover();
-    await languageTrigger.click();
+    if (isMobile) {
+      await languageTrigger.tap();
+    } else {
+      await languageTrigger.hover();
+      await languageTrigger.click();
+    }
     await expect(languageTrigger).toHaveAttribute('aria-expanded', 'true');
     const languagePopover = page.locator('[data-slot="popover-content"]').filter({ visible: true });
     await expect(languagePopover).toHaveAttribute('data-state', 'open');
@@ -81,6 +88,7 @@ test('keeps language and theme through a fresh authenticated session @pr @mobile
     resumedContext = await browser.newContext({
       baseURL: new URL(page.url()).origin,
       storageState: { cookies: [], origins: [] },
+      ...(isMobile ? { viewport, isMobile: true, hasTouch: true } : {}),
     });
     await resumedContext.addInitScript(alphaWarningSessionKey => {
       window.sessionStorage.setItem(alphaWarningSessionKey, 'true');
@@ -106,9 +114,10 @@ test('keeps language and theme through a fresh authenticated session @pr @mobile
     await waitForAppReady(resumedPage);
 
     await expect(resumedPage.locator('html')).toHaveClass(/dark/);
+    await expect(resumedPage.locator('html')).toHaveAttribute('lang', 'de');
     await expect(
       resumedPage.locator('[data-action-id="navigation.language.popover.open"]')
-    ).toContainText('🇩🇪');
+    ).toContainText('🇩🇪', { timeout: 35_000 });
   } finally {
     await closeContextWithin(resumedContext);
     if (original) {

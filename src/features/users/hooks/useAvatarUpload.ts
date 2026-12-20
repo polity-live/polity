@@ -1,58 +1,58 @@
-import { toast } from '@/features/shared/ui/ui/sonner';
-import { useUserActions } from '@/zero/users/useUserActions';
+import { useEffect, useRef } from 'react';
 import { createClient } from '@/lib/supabase/client';
-import { translate as translateText } from '@/features/shared/hooks/use-translation';
 
-// Co-located types
-export interface UseAvatarUploadOptions {
-  userId: string;
-  onSuccess?: (avatarUrl: string) => void;
+interface AvatarDraft {
+  file: File;
+  previewUrl: string;
+  path: string;
+  upload?: Promise<string>;
 }
 
-export interface UseAvatarUploadReturn {
-  uploadAvatar: (file: File) => Promise<string>;
+async function uploadAvatar(draft: AvatarDraft) {
+  const avatars = createClient().storage.from('avatars');
+  const { error } = await avatars.upload(draft.path, draft.file, {
+    upsert: true,
+    contentType: draft.file.type,
+  });
+  if (error) throw error;
+
+  return avatars.getPublicUrl(draft.path).data.publicUrl;
 }
 
-export function useAvatarUpload({
-  userId,
-  onSuccess,
-}: UseAvatarUploadOptions): UseAvatarUploadReturn {
-  const userActions = useUserActions();
+export function useAvatarUpload(userId: string) {
+  const draft = useRef<AvatarDraft | null>(null);
 
-  const uploadAvatar = async (file: File) => {
+  useEffect(() => {
+    return () => {
+      if (draft.current) {
+        URL.revokeObjectURL(draft.current.previewUrl);
+        draft.current = null;
+      }
+    };
+  }, [userId]);
+
+  const stageAvatar = async (file: File) => {
     if (!file || !userId) {
       throw new Error('Avatar uploads require a file and userId.');
     }
 
-    try {
-      const supabase = createClient();
-      const avatarPath = `${userId}/avatar`;
-      const { error } = await supabase.storage
-        .from('avatars')
-        .upload(avatarPath, file, { upsert: true, contentType: file.type });
+    const path = `${userId}/${crypto.randomUUID()}`;
+    const previewUrl = URL.createObjectURL(file);
+    if (draft.current) URL.revokeObjectURL(draft.current.previewUrl);
+    draft.current = { file, previewUrl, path };
+    return previewUrl;
+  };
 
-      if (error) throw error;
+  const resolveAvatar = async (avatar: string) => {
+    const selected = draft.current;
+    if (!selected || selected.previewUrl !== avatar) return avatar || null;
 
-      // Get public URL with cache-busting param to avoid stale browser cache
-      const { data: urlData } = supabase.storage.from('avatars').getPublicUrl(avatarPath);
-      const avatarUrl = `${urlData.publicUrl}?t=${Date.now()}`;
-
-      // Update user's avatar URL
-      await userActions.updateProfileClientApplied({
-        avatar: avatarUrl,
-        video_url: null,
-      });
-
-      onSuccess?.(avatarUrl);
-      return avatarUrl;
-    } catch (error) {
-      toast.error(translateText('generated.inline.1180_failed_to_upload_avatar_65dabbbc'));
-      console.error('Avatar upload error:', error);
+    selected.upload ??= uploadAvatar(selected).catch(error => {
+      selected.upload = undefined;
       throw error;
-    }
+    });
+    return selected.upload;
   };
 
-  return {
-    uploadAvatar,
-  };
+  return { stageAvatar, resolveAvatar };
 }

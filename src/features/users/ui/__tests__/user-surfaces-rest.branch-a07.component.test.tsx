@@ -10,7 +10,7 @@ const mocks = vi.hoisted(() => ({
   virtualProps: undefined as Record<string, any> | undefined,
   statsItems: [] as Record<string, any>[],
   profileProps: undefined as Record<string, any> | undefined,
-  avatarSuccess: undefined as ((url: string) => void) | undefined,
+  stageAvatar: vi.fn(),
   stripeOptions: undefined as Record<string, any> | undefined,
   activeSubscription: null as any,
   isLoading: false,
@@ -88,15 +88,10 @@ vi.mock('../../hooks/useUserProfileForm', () => ({
     formData: {},
     isSubmitting: false,
     handleSubmit: vi.fn(),
+    stageAvatar: mocks.stageAvatar,
     updateAboutContent: vi.fn(),
     updateField: vi.fn(),
   }),
-}));
-vi.mock('../../hooks/useAvatarUpload', () => ({
-  useAvatarUpload: (options: Record<string, any>) => {
-    mocks.avatarSuccess = options.onSuccess;
-    return { uploadAvatar: vi.fn() };
-  },
 }));
 vi.mock('@/features/payments/hooks/useSubscriptionManagement', () => ({
   useSubscriptionManagement: () => ({
@@ -395,11 +390,11 @@ describe('remaining user surfaces A07', () => {
     expect(screen.getByText('formatted-location')).toBeTruthy();
   });
 
-  it('builds pending subscription changes, avatar updates, and refresh callbacks', async () => {
+  it('builds pending subscription changes, avatar selection, and refresh callbacks', async () => {
     mocks.activeSubscription = { cancelAtPeriodEnd: true, currentPeriodEnd: 123, id: 's1' };
     const view = render(<UserEdit userId="u1" onCancel={vi.fn()} />);
     expect(mocks.profileProps?.pendingChange).toEqual({ target: 'free', effectiveAt: 123 });
-    mocks.avatarSuccess?.('avatar');
+    expect(mocks.profileProps?.onAvatarUpload).toBe(mocks.stageAvatar);
     await act(() => mocks.stripeOptions?.onSubscriptionChange());
     view.unmount();
     mocks.activeSubscription = { cancelAtPeriodEnd: false, currentPeriodEnd: null };
