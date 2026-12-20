@@ -28,9 +28,11 @@ export const documentQueries = {
     ({ args: { groupId, query, collaboratorId, status, limit, start, dir }, ctx: { userID } }) => {
       const direction = dir === 'forward' ? 'desc' : 'asc';
       let q: any = applyDocumentQueryAccess(zql.document, userID, DOCUMENT_ROOT_ACCESS_PROFILE)
-        .whereExists('amendment', (amendment: any) => amendment.where('group_id', groupId), {
-          flip: true,
-        })
+        .whereExists(
+          'amendment',
+          (amendment: any) => amendment.where('group_id', groupId).where('document_id', 'IS', null),
+          { flip: true }
+        )
         .related('amendment')
         .related('collaborators', (collaborator: any) => collaborator.related('user'));
       const normalizedQuery = query.trim();

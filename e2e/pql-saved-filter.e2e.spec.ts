@@ -1,4 +1,6 @@
+import type { Locator, Page } from '@playwright/test';
 import { db } from './fixtures/db';
+import { gotoReady } from './fixtures/domains/groups';
 import { waitForAppReady } from './fixtures/readiness';
 import { deterministicE2EUuid } from './fixtures/run';
 import { expect, test } from './fixtures/test';
@@ -77,4 +79,225 @@ test('validates, saves, applies, restores, and deletes a task query @nightly @mo
   await expect.poll(savedQuery, { timeout: 30_000 }).toBeNull();
   await expect(council).toBeVisible();
   await expect(notice).toBeVisible();
+});
+
+const action = (scope: Page | Locator, id: string) => scope.locator(`[data-action-id="${id}"]`);
+const toolbar = (scope: Page | Locator) => scope.locator('[data-slot="pql-toolbar-surface"]');
+const activate = (control: Locator, mobile: boolean) =>
+  mobile ? control.tap({ timeout: 12_000 }) : control.press('Enter', { timeout: 12_000 });
+
+async function openSavedFilters(surface: Locator, mobile: boolean) {
+  const filters = action(surface, 'pql.toolbar.filters.toggle');
+  if ((await filters.count()) && (await filters.getAttribute('aria-expanded')) === 'false') {
+    await activate(filters, mobile);
+  }
+  const custom = action(surface, 'pql.toolbar.custom-filters.toggle');
+  if ((await custom.getAttribute('aria-expanded')) !== 'true') await activate(custom, mobile);
+}
+
+async function saveFilter(page: Page, mobile: boolean, label: string, query: string) {
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Name', { exact: true }).fill(label);
+  const editor = action(dialog, 'pql.query-editor.query.change');
+  await editor.fill(query);
+  await expect(editor).not.toHaveAttribute('aria-invalid', 'true');
+  const save = action(dialog, 'pql.filter-builder.save');
+  await expect(save).toBeEnabled();
+  await activate(save, mobile);
+  await expect(dialog).toBeHidden();
+}
+
+test('finds group documents by collaborator and shares a saved query across both document lists @nightly @mobile', async ({
+  e2eRun,
+  isMobile,
+  page,
+  seed,
+}) => {
+  test.setTimeout(240_000);
+  if (isMobile) await page.setViewportSize({ width: 320, height: 740 });
+  const sql = db();
+  const makeId = (name: string) => {
+    const id = deterministicE2EUuid(`${e2eRun.prefix}:${name}`);
+    e2eRun.registerEntityId(id);
+    return id;
+  };
+  const amendments = [seed.amendmentId, makeId('budget-amendment'), makeId('linked-proposal')];
+  const documents = [makeId('briefing-doc'), makeId('budget-doc'), makeId('proposal-doc')];
+  const titles = ['Council briefing', 'Budget note', 'Linked proposal text'];
+  const content = JSON.stringify([{ type: 'p', children: [{ text: 'QA group document' }] }]);
+  await sql`
+    update public.amendment set title=${titles[0]} where id=${amendments[0]};
+    insert into public.amendment (id,title,code,created_by_id,group_id,visibility)
+    values
+      (${amendments[1]},${titles[1]},${`${e2eRun.prefix}-budget`},${seed.userId},${seed.groupId},'public'),
+      (${amendments[2]},${titles[2]},${`${e2eRun.prefix}-proposal`},${seed.userId},${seed.groupId},'public');
+    insert into public.document (id,amendment_id,content,updated_at)
+    values (${documents[0]},${amendments[0]},${content}::jsonb,now() - interval '1 minute'),
+      (${documents[1]},${amendments[1]},${content}::jsonb,now() - interval '2 minutes'),
+      (${documents[2]},${amendments[2]},${content}::jsonb,now());
+    update public.amendment set document_id=${documents[2]} where id=${amendments[2]};
+    insert into public.document_collaborator (id,document_id,user_id,status,visibility)
+      values (${makeId('briefing-collaborator')},${documents[0]},${seed.userId},'active','public');
+  `;
+  const [actor] = await sql`select first_name,last_name from public."user" where id=${seed.userId}`;
+  const collaborator = [actor.first_name, actor.last_name].filter(Boolean).join(' ');
+  expect(collaborator).toBeTruthy();
+  const editorRoute = `/group/${seed.groupId}/editor`;
+  const operationRoute = `/group/${seed.groupId}/operation`;
+  const documentToolbar = toolbar(page).filter({
+    has: page.getByPlaceholder('Search documents and collaborators...', { exact: true }),
+  });
+  const briefing = page.getByText(titles[0], { exact: true });
+  const budget = page.getByText(titles[1], { exact: true });
+  const proposal = page.getByText(titles[2], { exact: true });
+  const label = 'Council documents ready for review at the next committee meeting';
+  const initialQuery = `collaborator_keys in ("${seed.userId}") and title contains "briefing"`;
+  const saved = async () =>
+    (
+      await sql`select query,is_active from public.pql_filter
+    where user_id=${seed.userId} and group_id=${seed.groupId}
+      and storage_key=${`group-${seed.groupId}-documents`} and label=${label}`
+    )[0] ?? null;
+
+  await gotoReady(page, editorRoute);
+  await expect(briefing).toBeVisible({ timeout: 35_000 });
+  await expect(budget).toBeVisible();
+  await expect.soft(proposal).toHaveCount(0, { timeout: 2500 });
+  const search = documentToolbar.getByPlaceholder('Search documents and collaborators...', {
+    exact: true,
+  });
+  await search.fill(collaborator);
+  await expect.soft(briefing).toBeVisible({ timeout: 4000 });
+  await expect(budget).toHaveCount(0);
+  await search.fill('');
+  await expect(budget).toBeVisible();
+
+  await openSavedFilters(documentToolbar, isMobile);
+  await activate(action(documentToolbar, 'pql.toolbar.custom-filter.add'), isMobile);
+  await saveFilter(page, isMobile, label, initialQuery);
+  await expect.poll(saved).toMatchObject({ query: initialQuery, is_active: false });
+  await activate(action(documentToolbar, 'pql.toolbar.custom-filter.apply.toggle'), isMobile);
+  await expect(briefing).toBeVisible();
+  await expect(budget).toHaveCount(0);
+  await expect.poll(saved).toMatchObject({ is_active: true });
+  await expect.soft
+    .poll(() =>
+      action(documentToolbar, 'pql.toolbar.active-badge.clear').evaluate(button => {
+        const bounds = button.getBoundingClientRect();
+        return bounds.left >= 0 && bounds.right <= document.documentElement.clientWidth;
+      })
+    )
+    .toBe(true);
+
+  await gotoReady(page, operationRoute);
+  await expect(action(documentToolbar, 'pql.toolbar.active-badge.clear')).toBeVisible();
+  await expect(briefing).toBeVisible({ timeout: 35_000 });
+  await expect(budget).toHaveCount(0);
+  await openSavedFilters(documentToolbar, isMobile);
+  await activate(action(documentToolbar, 'pql.toolbar.custom-filter.edit'), isMobile);
+  const budgetQuery = 'title contains "Budget"';
+  await saveFilter(page, isMobile, label, budgetQuery);
+  await expect.poll(saved).toEqual({ query: budgetQuery, is_active: true });
+  await expect(budget).toBeVisible();
+  await expect(briefing).toHaveCount(0);
+  await gotoReady(page, editorRoute);
+  await expect(budget).toBeVisible();
+  await expect(briefing).toHaveCount(0);
+  await openSavedFilters(documentToolbar, isMobile);
+  await activate(action(documentToolbar, 'pql.toolbar.custom-filter.delete'), isMobile);
+  await expect.poll(saved).toBeNull();
+  await expect(briefing).toBeVisible();
+  await expect(budget).toBeVisible();
+  await expect.soft(proposal).toHaveCount(0, { timeout: 2500 });
+});
+
+test('combines and restores payment queries using recorded amounts, direction and currency @nightly @mobile', async ({
+  e2eRun,
+  isMobile,
+  page,
+  seed,
+}) => {
+  test.setTimeout(240_000);
+  if (isMobile) await page.setViewportSize({ width: 320, height: 740 });
+  const sql = db();
+  const payments = [
+    { title: 'Council donation in euros', amount: 75.5, currency: 'EUR', income: true },
+    { title: 'Small euro donation', amount: 20, currency: 'EUR', income: true },
+    { title: 'Paper and supplies', amount: 115, currency: 'EUR', income: false },
+    { title: 'Council donation in dollars', amount: 80.5, currency: 'USD', income: true },
+  ];
+  for (const [index, item] of payments.entries()) {
+    const id = deterministicE2EUuid(`${e2eRun.prefix}:payment-query:${index}`);
+    e2eRun.registerEntityId(id);
+    await sql`insert into public.payment (id, label, amount, currency, type,
+      payer_user_id, payer_group_id, receiver_user_id, receiver_group_id)
+      values (${id},${item.title},${item.amount},${item.currency},
+        ${item.income ? 'donation' : 'material'},${item.income ? seed.userId : null},
+        ${item.income ? null : seed.groupId},${item.income ? null : seed.userId},
+        ${item.income ? seed.groupId : null})`;
+  }
+  const route = `/group/${seed.groupId}/operation#payments`;
+  const section = page.locator('#payments');
+  const paymentToolbar = toolbar(section);
+  const label = 'Council income of at least 50.50 in the recorded currency';
+  const originalQuery = 'direction == "income" and amount >= 50.5';
+  const saved = async () =>
+    (
+      await sql`select query,is_active from public.pql_filter
+    where user_id=${seed.userId} and group_id=${seed.groupId}
+      and storage_key=${`group-${seed.groupId}-payments`} and label=${label}`
+    )[0] ?? null;
+  const row = (index: number) => section.getByText(payments[index].title, { exact: true });
+  const count = (value: number) =>
+    expect(section.getByText(`${value} of 4 payments shown`, { exact: true })).toBeVisible({
+      timeout: 30_000,
+    });
+
+  await gotoReady(page, route);
+  await count(4);
+  await openSavedFilters(paymentToolbar, isMobile);
+  await activate(action(paymentToolbar, 'pql.toolbar.custom-filter.add'), isMobile);
+  await saveFilter(page, isMobile, label, originalQuery);
+  await expect.poll(saved).toEqual({ query: originalQuery, is_active: false });
+  await activate(action(paymentToolbar, 'pql.toolbar.custom-filter.apply.toggle'), isMobile);
+  await count(2);
+  await expect(row(0)).toBeVisible();
+  await expect(row(3)).toBeVisible();
+  await expect(row(1)).toHaveCount(0);
+  await expect(row(2)).toHaveCount(0);
+
+  await activate(action(paymentToolbar, 'pql.toolbar.field-filters.toggle'), isMobile);
+  await activate(
+    action(paymentToolbar, 'pql.toolbar.quick-filter.toggle').and(
+      paymentToolbar.getByRole('button', { name: 'EUR', exact: true })
+    ),
+    isMobile
+  );
+  await count(1);
+  await expect(row(0)).toBeVisible();
+  await expect(row(3)).toHaveCount(0);
+  const search = paymentToolbar.getByPlaceholder(/Search payments, counterparties/);
+  await search.fill(payments[2].title);
+  await count(0);
+  await expect(
+    section.getByText(/No payments match the current search and filters/i)
+  ).toBeVisible();
+  await expect.poll(saved).toEqual({ query: originalQuery, is_active: true });
+
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await waitForAppReady(page);
+  await count(2);
+  await expect(row(3)).toBeVisible();
+  await openSavedFilters(paymentToolbar, isMobile);
+  await activate(action(paymentToolbar, 'pql.toolbar.custom-filter.edit'), isMobile);
+  const expenseQuery = 'direction == "expense" and amount > 100';
+  await saveFilter(page, isMobile, label, expenseQuery);
+  await expect.poll(saved).toEqual({ query: expenseQuery, is_active: true });
+  await count(1);
+  await expect(row(2)).toBeVisible();
+  await activate(action(paymentToolbar, 'pql.toolbar.custom-filter.delete'), isMobile);
+  await expect.poll(saved).toBeNull();
+  await count(4);
+  await expect(row(0)).toBeVisible();
+  await expect(row(2)).toBeVisible();
 });

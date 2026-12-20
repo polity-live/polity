@@ -67,6 +67,7 @@ describe('document queries exhaustive branch campaign A03', () => {
     });
     expect(state.calls).toEqual(
       expect.arrayContaining([
+        ['document.amendment', 'where', 'document_id', 'IS', null],
         expect.arrayContaining(['document', 'orderBy', 'updated_at', 'desc']),
         expect.arrayContaining(['document', 'orderBy', 'updated_at', 'asc']),
         expect.arrayContaining(['document', 'start']),
