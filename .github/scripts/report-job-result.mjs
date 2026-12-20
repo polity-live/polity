@@ -1,6 +1,7 @@
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { duration, elapsedSeconds } from './ci-report-timing.mjs';
+import { setTimeout as delay } from 'node:timers/promises';
+import { duration, elapsedSeconds, formatDuration } from './ci-report-timing.mjs';
 import coveragePolicy from '../../tools/testing/coverage-ratchet.json' with { type: 'json' };
 
 const {
@@ -396,6 +397,23 @@ async function readTiming() {
   }
 }
 
+function stepsBeforeReport(job) {
+  const steps = job?.steps ?? [];
+  const reportIndex = steps.findIndex(step => step.name === 'Report results');
+  return reportIndex < 0 ? steps : steps.slice(0, reportIndex);
+}
+
+async function settleTiming(job) {
+  for (const wait of [500, 1000, 1500]) {
+    const previous = stepsBeforeReport(job).at(-1);
+    if (!previous || previous.completed_at || previous.conclusion === 'skipped') break;
+    // The test runner can finish before GitHub publishes its last step timestamp.
+    await delay(wait);
+    job = (await readTiming()) ?? job;
+  }
+  return job;
+}
+
 const reportStartedAt = new Date().toISOString();
 const timing = readTiming();
 
@@ -486,24 +504,40 @@ if (!suites.length && CI_JOB_STATUS !== 'success') {
   );
 }
 
-const job = await timing;
+const job = await settleTiming(await timing);
 if (CI_TIMING_TOKEN) {
   lines.push('', 'Step durations (HH:MM:SS)');
   summary.push('', '### Step durations (HH:MM:SS)', '');
-  const completed = (job?.steps ?? []).filter(step => elapsedSeconds(step) !== null);
-  if (completed.length) {
-    for (const step of completed) {
-      lines.push(`  ${duration(step)}  ${label(step.name)}`);
-      summary.push(`- ${duration(step)} · ${markdown(step.name)}`);
+  const prior = stepsBeforeReport(job).filter(step => step.conclusion !== 'skipped');
+  const end =
+    job?.steps.find(step => step.name === 'Report results')?.started_at ?? reportStartedAt;
+  let estimated = false;
+  for (const [index, step] of prior.entries()) {
+    let time = duration(step);
+    if (elapsedSeconds(step) === null && step.started_at) {
+      const elapsed = elapsedSeconds({
+        started_at: step.started_at,
+        completed_at: prior[index + 1]?.started_at ?? end,
+      });
+      if (elapsed !== null) {
+        time = `≈ ${formatDuration(elapsed)}`;
+        estimated = true;
+      }
     }
-    const beforeReport = duration({
-      started_at: job.started_at,
-      completed_at:
-        job.steps.find(step => step.name === 'Report results')?.started_at ?? reportStartedAt,
-    });
+    lines.push(`  ${time}  ${label(step.name)}`);
+    summary.push(`- ${time} · ${markdown(step.name)}`);
+  }
+  if (job?.started_at) {
+    const beforeReport = duration({ started_at: job.started_at, completed_at: end });
     lines.push(`Check elapsed at report start · ${beforeReport}`);
     summary.push('', `Check elapsed at report start · ${beforeReport}`);
-  } else {
+  }
+  if (estimated) {
+    const note = '≈ estimates duration from the start of the following step.';
+    lines.push(note);
+    summary.push('', note);
+  }
+  if (!prior.length) {
     lines.push('GitHub did not provide completed step timestamps.');
     summary.push('GitHub did not provide completed step timestamps.');
   }
