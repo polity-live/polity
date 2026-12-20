@@ -813,6 +813,12 @@ function changeRequestCases(): MutationCase[] {
             table: 'change_request',
             query: 'amendments.changeRequestsWithVotes',
             request: queries.amendments.changeRequestsWithVotes({ amendment_id: amendmentID }),
+            writerPreloads: [
+              {
+                request: queries.amendments.byId({ id: amendmentID }),
+                before: data => (data as { id?: string } | undefined)?.id === amendmentID,
+              },
+            ],
             args:
               operation === 'createCityDesignChangeRequests'
                 ? { amendment_id: amendmentID, process_branch_id: null, requests: [input] }

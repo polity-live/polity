@@ -73,6 +73,7 @@ export async function mechanicsDigest(directory) {
     'absolute-confirmation.ts',
     'mutation-cases-governance.ts',
     'mutation-cases-content.ts',
+    'mutation-cases-core.ts',
     'mutation-cases-amendments.ts',
     'shard-weights.json',
     'stage-artifacts.mjs',

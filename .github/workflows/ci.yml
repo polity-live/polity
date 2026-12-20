@@ -573,10 +573,38 @@ jobs:
         uses: supabase/setup-cli@v3
         with:
           version: 3.6.0
-      - name: Disable seed data for database startup
-        run: sed -i '/^\[db.seed\]/,/^\[/ s/^enabled = true$/enabled = false/' supabase/config.toml
-      - name: Start database
-        run: supabase start
+      - name: Start isolated database
+        run: |
+          project_id="polity-ci-db-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          config_source="$RUNNER_TEMP/database-config.toml"
+          cp supabase/config.toml "$config_source"
+          for offset in 0 10 20; do
+            api_port=$((15431 + offset))
+            db_port=$((api_port + 1))
+            {
+              printf 'project_id = "%s"\n' "$project_id"
+              sed -E \
+                -e "/^\[db.seed\]/,/^\[/ s/^enabled = true$/enabled = false/" \
+                -e "/^port = 54322$/a shadow_port = $((api_port - 1))" \
+                -e "s/54321/$api_port/g; s/54322/$db_port/g; s/54323/$((api_port + 2))/g" \
+                -e "s/54327/$((api_port + 6))/g; s/54328/$((api_port + 7))/g" \
+                "$config_source"
+              printf '\n[local_smtp]\nport = %s\nsmtp_port = %s\npop3_port = %s\n' \
+                "$((api_port + 3))" "$((api_port + 4))" "$((api_port + 5))"
+            } > supabase/config.toml
+
+            if supabase start; then
+              echo "POLITY_CI_DATABASE_PORT=$db_port" >> "$GITHUB_ENV"
+              exit 0
+            fi
+            supabase stop --no-backup || true
+            if [[ "$offset" -lt 20 ]]; then
+              echo "Database startup at port $db_port failed. Trying the next isolated port."
+              sleep 10
+            fi
+          done
+          echo "Supabase failed to start on all three isolated ports."
+          exit 1
       - name: Apply migrations
         run: supabase db reset --no-seed
       - name: Export local database and API access
@@ -591,6 +619,8 @@ jobs:
           {
             echo "SUPABASE_DB_URL=$DB_URL"
             echo "ZERO_UPSTREAM_DB=$DB_URL"
+            echo "STUDIO_TEST_DATABASE_URL=$DB_URL"
+            echo "STUDIO_DATABASE_URL=$DB_URL"
             echo "SUPABASE_URL=$API_URL"
             echo "SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY"
             echo "SUPABASE_ANON_KEY=$ANON_KEY"

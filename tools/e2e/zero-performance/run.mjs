@@ -267,6 +267,7 @@ async function copySource() {
       for (const file of [
         'mutation-cases-governance.ts',
         'mutation-cases-content.ts',
+        'mutation-cases-core.ts',
         'mutation-cases-amendments.ts',
       ]) {
         await cp(path.join(harnessRoot, file), path.join(directory, file));
