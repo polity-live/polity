@@ -176,35 +176,32 @@ export function isolatedBrowserTimingOutlier(report: Report, failures: string[])
     return;
 
   const warnings = report.serverWarnings ?? [];
-  if (
-    warnings.length > 1 ||
-    failures.length !== warnings.length ||
-    failures.some(failure => failure !== '1 server slow-query warnings')
-  )
-    return;
+  const expectedInfrastructure = warnings.length
+    ? [`${warnings.length} server slow-query warnings`]
+    : [];
+  if (!isDeepStrictEqual(failures, expectedInfrastructure)) return;
 
   const cached = report.journeys.filter(
     journey => journey.cachedDisplayMs !== undefined && journey.cachedDisplayMs > BUDGETS.clientMs
   );
-  if (cached.length > 2) return;
-
   const symptoms = [];
   const allowed = new Set<string>();
-  if (warnings.length) {
-    const warning = JSON.parse(warnings[0]);
-    const samples = report.journeys.flatMap(journey =>
-      journey.queries.filter(
-        query =>
-          query.name === warning.queryName &&
-          query.server !== null &&
-          query.server > BUDGETS.serverMs
-      )
-    );
+  const samples = report.journeys.flatMap(journey => journey.queries);
+  for (const line of warnings) {
+    const warning = JSON.parse(line);
     // The same server sample can appear in the evidence of several visits.
     const distinct = new Set(
-      samples.map(sample => JSON.stringify([sample.id, sample.clientID, sample.server]))
+      samples
+        .filter(
+          query =>
+            query.name === warning.queryName &&
+            query.server === warning.hydrationTimeMs &&
+            query.server !== null &&
+            query.server > BUDGETS.serverMs
+        )
+        .map(sample => JSON.stringify([sample.id, sample.clientID]))
     );
-    if (distinct.size !== 1 || samples[0].server !== warning.hydrationTimeMs) return;
+    if (distinct.size !== 1) return;
 
     const timing = `Server materialization exceeds ${BUDGETS.serverMs} ms`;
     allowed.add(`${warning.queryName}: ${timing}`);
