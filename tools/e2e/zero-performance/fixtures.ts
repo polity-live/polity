@@ -261,7 +261,8 @@ export class Fixtures {
             (c.type === 'correlatedSubquery' &&
               c.op === 'EXISTS' &&
               c.related.correlation.parentField.some(
-                (parent: string) => parent !== 'id' && record.values[field(node.table, parent)] != null
+                (parent: string) =>
+                  parent !== 'id' && record.values[field(node.table, parent)] != null
               )) ||
             (['and', 'or'].includes(c.type) && c.conditions.some(usesBoundParent));
           const preferred =

@@ -523,16 +523,9 @@ it('keeps a partial editor selection when a text-menu action takes focus', async
     </>
   );
   const text = screen.getByRole('textbox', { name: 'Text' });
-  text.focus();
-  const string = text.querySelector('[data-slate-string]')?.firstChild;
-  expect(string).toBeTruthy();
-  const range = document.createRange();
-  range.setStart(string!, 0);
-  range.setEnd(string!, 2);
-  const selection = window.getSelection()!;
-  selection.removeAllRanges();
-  selection.addRange(range);
-  document.dispatchEvent(new Event('selectionchange'));
+  await userEvent.click(text);
+  await userEvent.keyboard('{Home}{Shift>}{ArrowRight}{ArrowRight}{/Shift}');
+  await waitFor(() => expect(window.getSelection()?.toString()).toBe('He'));
   await userEvent.click(screen.getByRole('button', { name: 'Text options' }));
   await userEvent.click(await screen.findByRole('menuitem', { name: 'Link' }));
   await waitFor(() => expect(patch).toHaveBeenCalled());

@@ -2,6 +2,7 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { page, userEvent } from 'vitest/browser';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { BUILTIN_THEMES } from '@/features/shared/appearance-theme';
+import { richTextToPlainText } from '@/features/shared/logic/richText';
 import { GroupThemeSettings } from '../GroupThemeSettings';
 import '@/styles.css';
 const io = vi.hoisted(() => ({ rows: [] as any[], mutate: vi.fn() }));
@@ -91,7 +92,8 @@ it('disables adding beyond the supported fifty text styles without mutating the 
   await editor(50);
   const add = page.getByRole('button', { name: label('add') });
   await expect.element(add).toBeDisabled();
-  await userEvent.keyboard('{Tab}{Enter}');
+  add.element().focus();
+  await expect.element(add).not.toHaveFocus();
   expect(screen.getAllByRole('textbox', { name: label('name') })).toHaveLength(50);
   expect(io.mutate).not.toHaveBeenCalled();
 });
@@ -205,12 +207,9 @@ it('creates and saves a personal preset with the native keyboard without attachi
   const description = page.getByRole('textbox', { name: 'pages.group.themes.description' });
   await description.click();
   await userEvent.keyboard('Personal theme description');
+  await expect.element(description).toHaveTextContent('Personal theme description');
   await page.getByRole('button', { name: 'pages.group.themes.saveDraft', exact: true }).click();
-  expect(io.mutate).toHaveBeenCalledWith(
-    expect.objectContaining({
-      name: 'updateDraft',
-      args: expect.objectContaining({ description: 'Personal theme description' }),
-    })
-  );
+  const saved = io.mutate.mock.calls.find(([mutation]) => mutation.name === 'updateDraft')?.[0];
+  expect(richTextToPlainText(saved?.args.description)).toBe('Personal theme description');
   expect(io.mutate.mock.calls.some(([mutation]) => mutation.name === 'createGroup')).toBe(false);
 });

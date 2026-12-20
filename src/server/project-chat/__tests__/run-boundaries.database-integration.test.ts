@@ -703,11 +703,11 @@ it('interrupts the run instead of recording a recoverable tool result when the p
     const originalRead = zeroRuntime.executeZeroRead;
     vi.spyOn(zeroRuntime, 'executeZeroRead').mockImplementation(callback =>
       originalRead(async tx => {
-        const query = tx.dbTransaction.query.bind(tx.dbTransaction);
-        const failure = vi.spyOn(tx.dbTransaction, 'query').mockImplementation((sql, args) => {
-          if (/\bfrom\s+(?:"public"\.)?"?todo"?\b/i.test(sql))
+        const run = tx.run.bind(tx);
+        const failure = vi.spyOn(tx, 'run').mockImplementation((query, options) => {
+          if ((query as { ast?: { table: string } }).ast?.table === 'todo')
             throw new AiAccessError('ai_access_unavailable', 'internal data access failure');
-          return query(sql, args);
+          return run(query, options);
         });
         try {
           return await callback(tx);

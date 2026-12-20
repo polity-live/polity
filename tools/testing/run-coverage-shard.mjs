@@ -103,6 +103,7 @@ export function buildVitestShardArguments({ shard, maxWorkers, reportsDirectory 
     '--coverage',
     '--passWithNoTests',
     '--reporter=blob',
+    `--outputFile.blob=.vitest-reports/blob-${shard.replace('/', '-')}.json`,
     `--shard=${shard}`,
     `--maxWorkers=${maxWorkers}`,
     `--coverage.reportsDirectory=${reportsDirectory}`,

@@ -15,14 +15,13 @@ async function openSuggestionCard(trigger: Locator, action: Locator) {
   }).toPass({ timeout: 15_000 });
 }
 
-function pasteSuggestion(editor: Locator, text: string) {
-  return editor.evaluate((element, value) => {
-    const clipboardData = new DataTransfer();
-    clipboardData.setData('text/plain', value);
-    element.dispatchEvent(
-      new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true })
-    );
-  }, text);
+async function pasteSuggestion(editor: Locator, text: string) {
+  await editor.page().context().grantPermissions(['clipboard-write']);
+  await editor.evaluate(
+    (element, value) => element.ownerDocument.defaultView!.navigator.clipboard.writeText(value),
+    text
+  );
+  await editor.press('ControlOrMeta+v');
 }
 
 test('lets the event creator review a saved agenda note in the minutes @pr', async ({
@@ -57,11 +56,9 @@ test('lets the event creator review a saved agenda note in the minutes @pr', asy
   const plainHeading = editor.getByRole('heading', { name: note, level: 2 });
   await plainHeading.click();
   await page.keyboard.press('End');
-  await page.keyboard.type(formatted);
-  for (let remaining = formatted.trim().length; remaining > 0; remaining -= 1) {
-    await page.keyboard.press('Shift+ArrowLeft');
-  }
-  await toolbar.getByRole('button', { name: 'Bold', exact: true }).click();
+  await page.keyboard.insertText(' ');
+  await page.keyboard.press('ControlOrMeta+b');
+  await page.keyboard.insertText(formatted.trim());
   const heading = editor.getByRole('heading', { name: note + formatted, level: 2 });
   await expect(heading).toBeVisible();
   await expect(heading.locator('strong, b')).toHaveText(formatted.trim());
@@ -462,8 +459,12 @@ test('recovers private drafts and keeps two suggestions inline in the same parag
   await expect(triggers).toHaveCount(1);
   const paragraph = editor
     .locator('[data-slate-node="element"]:not(:has([data-slate-node="element"]))')
-    .filter({ hasText: secondText + original + firstText });
-  await expect(paragraph).toBeVisible();
+    .filter({ hasText: original });
+  const paragraphText = () =>
+    paragraph
+      .locator('[data-slate-string]')
+      .evaluateAll(nodes => nodes.map(node => node.textContent).join(''));
+  await expect.poll(paragraphText).toBe(secondText + original + firstText);
   await page.getByRole('button', { name: 'All Suggestions' }).click();
   await page.getByRole('option', { name: /CR-2/ }).click();
   await expect(firstCard).toHaveCount(0);
@@ -477,7 +478,7 @@ test('recovers private drafts and keeps two suggestions inline in the same parag
   await page.getByRole('button', { name: 'Close vote' }).click();
   await expect(firstCard).toHaveCount(0);
   await expect(secondCard).toBeVisible();
-  await expect(paragraph).toBeVisible();
+  await expect.poll(paragraphText).toBe(secondText + original + firstText);
   await expect.poll(async () => (await submitted()).map(row => row.native_id)).toEqual([secondId]);
   await page.getByRole('link', { name: new RegExp(adjacentTitle) }).click();
   const adjacent = page.getByTestId('agenda-protocol');

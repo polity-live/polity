@@ -137,16 +137,16 @@ it.each([
         file.name
       )
     );
-    expect(screen.getByTestId('stored-show')).not.toHaveTextContent('assetId');
+    expect(screen.getByTestId('stored-show')).not.toHaveTextContent(/"assetId":/);
     await userEvent.click(within(editor).getByRole('button', { name: 'Save' }));
     expect(
       screen.getByRole('button', { name: /When slide “Opening” is shown: My soundtrack.wav/ })
     ).toBeVisible();
     const region = within(screen.getByRole('region', { name: 'Slide music' }));
     await userEvent.click(region.getByRole('button', { name: 'Remove' }));
-    expect(screen.getByTestId('stored-show')).not.toHaveTextContent('assetId');
+    expect(screen.getByTestId('stored-show')).not.toHaveTextContent(/"assetId":/);
     await userEvent.click(screen.getByRole('button', { name: 'Undo' }));
-    expect(screen.getByTestId('stored-show')).toHaveTextContent('assetId');
+    expect(screen.getByTestId('stored-show')).toHaveTextContent(/"assetId":/);
     const animations = within(screen.getByRole('region', { name: 'Animations' }));
     await userEvent.click(animations.getByRole('button', { name: 'Edit' }));
     const background = screen.getByRole('dialog', { name: 'Slide background' });

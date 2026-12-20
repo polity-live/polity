@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { mkdir, open, readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { SCAN_STATUS_PROTOCOL } from './sqlite-scan-status.mjs';
+import { SCAN_STATUS_PROTOCOL, SCAN_STATUS_SDK_VERSIONS } from './sqlite-scan-status.mjs';
 
 type Counts = Record<string, Record<string, number>>;
 type Plans = Record<string, string[]>;
@@ -29,7 +29,7 @@ export function validateScanStatus(records: any[], counts: Counts, sqlite: Plans
       record.kind !== 'statement' ||
       record.protocol !== SCAN_STATUS_PROTOCOL ||
       !/^[a-f0-9-]{36}$/.test(record.runtimeID) ||
-      !['1.9.0', '1.10.0'].includes(record.sdkVersion) ||
+      !SCAN_STATUS_SDK_VERSIONS.includes(record.sdkVersion) ||
       typeof record.driverVersion !== 'string' ||
       typeof record.nodeVersion !== 'string' ||
       !/^[a-f0-9]{64}$/.test(record.tableSourceSHA256) ||

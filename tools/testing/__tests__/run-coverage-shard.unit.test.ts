@@ -90,6 +90,7 @@ describe('coverage shard runner contracts', () => {
         '--coverage',
         '--passWithNoTests',
         '--reporter=blob',
+        '--outputFile.blob=.vitest-reports/blob-4-4.json',
         '--shard=4/4',
         '--maxWorkers=2',
         '--coverage.reportsDirectory=reports/four',

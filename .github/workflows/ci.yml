@@ -399,6 +399,7 @@ jobs:
         with:
           name: coverage-blob-${{ matrix.shard }}-${{ github.run_attempt }}
           if-no-files-found: error
+          include-hidden-files: true
           retention-days: 14
           path: .vitest-reports/blob-${{ matrix.shard }}-8.json
       - name: Upload shard diagnostics

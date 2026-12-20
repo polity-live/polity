@@ -152,6 +152,7 @@ test('reorders an agenda item with keyboard or touch and saves its new position 
   const firstItemHandle = page.locator(
     `[data-agenda-item-id="${seed.agendaItemId}"] [data-action-id="agendas.event-agenda.item.drag"]`
   );
+  await expect(moveUp).toHaveCount(0);
   await firstItemHandle.click();
   await expect(moveUp).toBeDisabled();
 });

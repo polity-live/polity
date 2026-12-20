@@ -230,15 +230,19 @@ it('withholds a conversation diagnostic if its conversation is deleted between r
   let deleted = false;
   vi.spyOn(zeroRuntime, 'executeZeroRead').mockImplementation(work =>
     read(async tx => {
-      const nativeQuery = tx.dbTransaction.query.bind(tx.dbTransaction);
-      vi.spyOn(tx.dbTransaction, 'query').mockImplementation(async (sql, ...values) => {
-        if (!deleted && /from\s+"?conversation"?/i.test(sql)) {
+      const run = tx.run.bind(tx);
+      const boundary = vi.spyOn(tx, 'run').mockImplementation(async (query, options) => {
+        if (!deleted && (query as { ast?: { table: string } }).ast?.table === 'conversation') {
           deleted = true;
           await studioSql().unsafe('delete from conversation where id=$1', [transient]);
         }
-        return nativeQuery(sql, ...values);
+        return run(query, options);
       });
-      return work(tx);
+      try {
+        return await work(tx);
+      } finally {
+        boundary.mockRestore();
+      }
     })
   );
   const response = await request(id);
