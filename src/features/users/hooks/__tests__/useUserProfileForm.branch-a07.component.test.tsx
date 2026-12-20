@@ -65,7 +65,7 @@ describe('useUserProfileForm branch campaign A07', () => {
     expect(result.current.isSubmitting).toBe(false);
   });
 
-  it('initializes valid fields and hashtags once, supports edits, and calls onSuccess', async () => {
+  it('loads profile fields, preserves edits, and submits the latest untouched hashtags', async () => {
     mocks.userHashtags = [
       { id: 'j-empty', hashtag_id: 'missing' },
       { id: 'j-civic', hashtag_id: 'tag-1', hashtag: { id: 'tag-1', tag: 'civic' } },
@@ -111,7 +111,7 @@ describe('useUserProfileForm branch campaign A07', () => {
       { id: 'j-other', hashtag_id: 'tag-2', hashtag: { id: 'tag-2', tag: 'other' } },
     ];
     view.rerender();
-    expect(view.result.current.formData.hashtags).toEqual(['civic']);
+    expect(view.result.current.formData.hashtags).toEqual(['other']);
 
     await act(async () => view.result.current.handleSubmit(submitEvent));
     expect(mocks.updateCompleteProfile).toHaveBeenCalledWith(
@@ -123,6 +123,7 @@ describe('useUserProfileForm branch campaign A07', () => {
         about: expect.any(Object),
         avatar: null,
         video_url: null,
+        hashtags: ['other'],
         existingJunctions: mocks.userHashtags,
         allHashtags: mocks.allHashtags,
       })
