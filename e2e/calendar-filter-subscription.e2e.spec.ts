@@ -84,7 +84,7 @@ test('opens a calendar card by title with independent accessible controls @night
   await expect(page).toHaveURL(new RegExp(`/event/${seed.eventId}$`));
 });
 
-test('filters calendars and preserves the event subscription across reload @nightly @mobile', async ({
+test('filters calendars and persists subscribing and unsubscribing across reloads @pr @mobile', async ({
   page,
   seed,
 }) => {
@@ -107,16 +107,21 @@ test('filters calendars and preserves the event subscription across reload @nigh
   await expect(page).toHaveURL(new RegExp(`/event/${seed.eventId}`));
   await page.getByRole('button', { name: 'Subscribe', exact: true }).click();
 
-  await expect
-    .poll(async () => {
-      const rows = await db()`
+  const subscriptionCount = async () => {
+    const rows = await db()`
         select count(*)::int as count from public.subscriber
         where subscriber_id = ${seed.userId}::uuid and event_id = ${seed.eventId}::uuid
       `;
-      return rows[0]?.count ?? 0;
-    })
-    .toBe(1);
+    return rows[0]?.count ?? 0;
+  };
+  await expect.poll(subscriptionCount).toBe(1);
   await page.reload({ waitUntil: 'domcontentloaded' });
   await waitForAppReady(page);
-  await expect(page.getByRole('button', { name: 'Unsubscribe', exact: true })).toBeVisible();
+  const unsubscribe = page.getByRole('button', { name: 'Unsubscribe', exact: true });
+  await expect(unsubscribe).toBeVisible();
+  await unsubscribe.click();
+  await expect.poll(subscriptionCount).toBe(0);
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await waitForAppReady(page);
+  await expect(page.getByRole('button', { name: 'Subscribe', exact: true })).toBeVisible();
 });

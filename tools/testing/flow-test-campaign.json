@@ -58,9 +58,12 @@
     "e2e/event-participant-invite.e2e.spec.ts": "pr",
     "e2e/recurring-event.e2e.spec.ts": "pr",
     "e2e/event-reschedule.e2e.spec.ts": "pr",
-    "e2e/group-settings-persistence.e2e.spec.ts": "nightly",
-    "e2e/network-rejection-unlink.e2e.spec.ts": "nightly",
-    "e2e/calendar-filter-subscription.e2e.spec.ts": "nightly",
+    "e2e/group-settings-persistence.e2e.spec.ts": "pr",
+    "e2e/network-rejection-unlink.e2e.spec.ts": "pr",
+    "e2e/calendar-filter-subscription.e2e.spec.ts": {
+      "pr": 1,
+      "nightly": 2
+    },
     "e2e/agenda-reorder-persistence.e2e.spec.ts": "pr",
     "e2e/agenda-runtime.e2e.spec.ts": "pr",
     "e2e/amendment-collaboration.e2e.spec.ts": "pr",
@@ -83,7 +86,6 @@
   "expandedE2eSuites": {
     "e2e/account-security.e2e.spec.ts": 3,
     "e2e/auth-session.e2e.spec.ts": 2,
-    "e2e/calendar-filter-subscription.e2e.spec.ts": 3,
     "e2e/role-assignment.e2e.spec.ts": 2,
     "e2e/event-participant-invite.e2e.spec.ts": 4,
     "e2e/event-reschedule.e2e.spec.ts": 2,
