@@ -67,15 +67,15 @@ describe('distributed Zero workload planning', () => {
   });
   it('covers every query variant, keeps all variants of a query together, and covers security once', () => {
     const result = manifest();
-    expect(QUERY_SHARD_COUNT).toBe(64);
+    expect(QUERY_SHARD_COUNT).toBe(36);
     expect(SECURITY_SHARD_COUNT).toBe(8);
-    expect(TOTAL_SHARD_COUNT).toBe(74);
-    expect(result.shards).toHaveLength(74);
+    expect(TOTAL_SHARD_COUNT).toBe(46);
+    expect(result.shards).toHaveLength(TOTAL_SHARD_COUNT);
     expect(
       result.shards.filter(shard => shard.layer === 'security').map(shard => shard.id)
     ).toEqual(Array.from({ length: 8 }, (_, index) => `security-${index + 1}`));
     expect(result.shards.filter(shard => shard.layer === 'queries').map(shard => shard.id)).toEqual(
-      Array.from({ length: 64 }, (_, index) => `queries-${index + 1}`)
+      Array.from({ length: QUERY_SHARD_COUNT }, (_, index) => `queries-${index + 1}`)
     );
     for (const revision of ['head', 'base'] as const) {
       expect(
@@ -115,17 +115,18 @@ describe('distributed Zero workload planning', () => {
       const { digest: _checksum, ...unsigned } = value;
       value.digest = digest(unsigned);
     };
+    const lastQueryShard = 'queries-' + QUERY_SHARD_COUNT;
     const omitted = manifest();
-    omitted.shards = omitted.shards.filter(shard => shard.id !== 'queries-64');
+    omitted.shards = omitted.shards.filter(shard => shard.id !== lastQueryShard);
     resign(omitted);
     expect(() => validateManifest(omitted)).toThrow('Incomplete shard matrix');
     const repeated = manifest();
-    repeated.shards.find(shard => shard.id === 'queries-64')!.id = 'queries-63';
+    repeated.shards.find(shard => shard.id === lastQueryShard)!.id = 'queries-1';
     resign(repeated);
     expect(() => validateManifest(repeated)).toThrow('Incomplete shard matrix');
     for (const [valid, invalid] of [
-      ['queries-64', 'queries-65'],
-      ['queries-64', 'queries-064'],
+      [lastQueryShard, 'queries-' + (QUERY_SHARD_COUNT + 1)],
+      [lastQueryShard, 'queries-0' + QUERY_SHARD_COUNT],
       ['security-8', 'security-9'],
     ]) {
       const value = manifest();

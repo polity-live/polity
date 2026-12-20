@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { createManifest, digest, validateManifest, type Workload } from '../sharding';
+import {
+  createManifest,
+  digest,
+  QUERY_SHARD_COUNT,
+  TOTAL_SHARD_COUNT,
+  validateManifest,
+  type Workload,
+} from '../sharding';
 import {
   confirmationFailures,
   confirmationSelection,
@@ -155,10 +162,10 @@ describe('mutation CI scheduling and confirmation', () => {
       externalFailures(partialReportFailures(partial, plan, shard, 'head', 'initial', 'runner'))
     ).toContain('Mutation external delivery failed');
   });
-  it('covers queries and mutations on sixty-four catalog jobs while distributing independent nested variants', () => {
+  it('covers queries and mutations across catalog jobs while distributing independent nested variants', () => {
     const plan = manifest();
-    expect(plan.shards).toHaveLength(74);
-    expect(plan.shards.filter(shard => shard.layer === 'queries')).toHaveLength(64);
+    expect(plan.shards).toHaveLength(TOTAL_SHARD_COUNT);
+    expect(plan.shards.filter(shard => shard.layer === 'queries')).toHaveLength(QUERY_SHARD_COUNT);
     for (const revision of ['head', 'base'] as const) {
       const assigned = plan.shards
         .flatMap(shard => (shard.layer === 'queries' ? shard[revision] : []))
