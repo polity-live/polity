@@ -210,6 +210,16 @@
       "suggestedTestRefs": []
     },
     {
+      "path": ".github/scripts/write-ci-summary.mjs",
+      "domain": "platform",
+      "owner": "polity/platform",
+      "kind": "configuration",
+      "verification": "static-contract",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
       "path": ".github/workflows/ci.yml",
       "domain": "platform",
       "owner": "polity/platform",

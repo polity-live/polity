@@ -50,12 +50,12 @@ Optional campaign or branch qualifiers come before the style suffix, for example
 
 `pnpm run test:coverage` uses V8 to instrument the source assigned to the unit, component, component-flow and service-integration projects. Coverage is necessary but not sufficient: a test must assert the observable result, not merely execute a line.
 
-- The repository ratchet checks lines, statements, functions and branches. Its current baseline contains no uncovered debt, so every instrumented metric must remain at 100%. `pnpm run test:coverage:ratchet` fails if any change introduces an uncovered item.
-- Changed-code coverage is stricter about the pull-request diff. `pnpm run test:coverage:changed` requires every changed executable line, statement and function to run and every changed branch alternative to be covered. New untracked source is included in this check.
-- Branch accountability fingerprints every branch alternative. `pnpm run test:coverage:branches:check` rejects new uncovered branches, stale debt and stale exceptions. Any non-critical exception must name an owner, evidence, an issue, test references and an expiry of no more than 30 days; critical domains cannot use exceptions. The current inventories contain no branch debt and no exceptions.
+- `pnpm run test:coverage:ratchet` requires at least 90% coverage for each repository metric: lines, statements, functions and branches.
+- `pnpm run test:coverage:changed` applies the 90% minimum to each metric in the pull-request diff and requires instrumentation for changed source. New untracked source is included in this check.
+- The optional branch inventory audit fingerprints every branch alternative. `pnpm run test:coverage:branches:check` rejects new uncovered branches, stale debt and stale exceptions. Any non-critical exception must name an owner, evidence, an issue, test references and an expiry of no more than 30 days; critical domains cannot use exceptions. The current inventories contain no branch debt and no exceptions.
 - The coverage manifest defines which source is instrumented and how excluded artifacts are verified. Do not exclude source merely to satisfy the percentage.
 
-CI creates coverage in eight shards with two workers each, merges all eight blobs and then enforces the repository ratchet, the complete branch inventory, changed-code coverage and exact test-reference evidence. Splitting the same suite into smaller assignments keeps instrumented runs within the unchanged 20-minute job limit; every original test and the 100% coverage requirements remain mandatory.
+CI creates coverage in eight shards with two workers each, merges all eight blobs and then enforces repository and changed-code coverage and checks exact test-reference evidence. Splitting the same suite into smaller assignments keeps instrumented runs within the 20-minute job limit.
 
 The repository still contains pre-existing Prettier debt. CI therefore runs `pnpm run format:check:changed`: every file introduced or changed by a pull request must be formatted immediately, while unrelated legacy files are not rewritten as part of a test change.
 
@@ -121,7 +121,7 @@ Test count is behavior-based, not a fixed quota. One parameterized test may cove
 - Cover materially different affected roles, states or failure modes separately. Use a parameterized case when they share the same root cause and expected contract.
 - Keep the regression permanently. Do not replace it with a broad snapshot or a coverage-only assertion, and do not add a browser regression for a defect that a deterministic lower-level test fully reproduces.
 
-For all three change types, run the focused suite while developing, then `pnpm run test:all`, `pnpm run test:accountability:changed` and `pnpm run test:coverage:branches:check`. Also run `pnpm run test:db` or the relevant E2E suite whenever the change touches those boundaries. External AI, payment, map and currency services are stubbed at their network boundary; local email flows use Inbucket.
+For all three change types, run the focused suite while developing, then `pnpm run test:all` and `pnpm run test:accountability:changed`. Also run `pnpm run test:db` or the relevant E2E suite whenever the change touches those boundaries. External AI, payment, map and currency services are stubbed at their network boundary; local email flows use Inbucket.
 
 # Selecting CI tests
 

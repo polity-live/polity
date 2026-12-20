@@ -14,6 +14,7 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import { encodeAppError } from '@/features/shared/errors';
 import { AgendaProtocolNote } from '../AgendaProtocolNote';
 import { EventProtocolPage } from '../EventProtocolPage';
+import { EventProtocolReport } from '../EventProtocolReport';
 import type { ProtocolSnapshot, ProtocolSuggestionDraft } from '@/zero/event-protocols/schema';
 import { useProtocolSuggestionDrafts } from '../useProtocolSuggestionDrafts';
 
@@ -631,4 +632,95 @@ it('preserves new browser drafts when a save from the previous editor finishes a
   expect(JSON.parse(sessionStorage.getItem(key) ?? '[]')).toEqual(
     expect.arrayContaining([expect.objectContaining(edited), expect.objectContaining(another)])
   );
+});
+
+it('preserves the published agenda snapshot, timing and results in the minutes report', () => {
+  const started = Date.UTC(2030, 0, 10, 14, 30);
+  const completed = started + 15 * 60_000;
+  const item: ProtocolSnapshot['items'][number] = {
+    ...snapshot.items[0]!,
+    title: null,
+    status: null,
+    leadName: 'Alex Chair',
+    plannedStartAt: started,
+    plannedEndAt: null,
+    activatedAt: null,
+    completedAt: completed,
+    speakers: [
+      { id: 'named', name: 'Morgan Speaker', startAt: started, endAt: completed, completed: true },
+      { id: 'anonymous', name: null, startAt: null, endAt: null, completed: false },
+    ],
+    results: [
+      { kind: 'pending' },
+      {
+        kind: 'vote',
+        outcome: 'passed',
+        tallies: [
+          { label: 'Yes', count: 12 },
+          { label: null, count: 2 },
+        ],
+      },
+      {
+        kind: 'election',
+        winners: ['Riley', null],
+        tallies: [
+          { label: 'Riley', count: 7 },
+          { label: null, count: 3 },
+        ],
+      },
+      { kind: 'election', winners: [], tallies: [] },
+    ],
+  };
+  render(
+    <EventProtocolReport
+      eventId={eventId}
+      snapshot={{
+        ...snapshot,
+        title: '',
+        timeZone: 'Invalid/TimeZone',
+        startAt: started,
+        items: [item],
+      }}
+      publication={{ version: 3, publishedAt: completed, author: 'Minutes clerk' }}
+    />
+  );
+  expect(screen.getByRole('heading', { name: 'Untitled event' })).toBeTruthy();
+  expect(screen.getByText('Version 3')).toBeTruthy();
+  expect(screen.getByText(/Published on.+Minutes clerk/)).toBeTruthy();
+  expect(screen.getByRole('link', { name: '1. Untitled agenda item' }).getAttribute('href')).toBe(
+    `/event/${eventId}/agenda/${itemId}`
+  );
+  expect(screen.getByText('Planned').nextElementSibling?.textContent?.trim()).toMatch(/–\s*—$/);
+  expect(screen.getByText('Actual').nextElementSibling?.textContent?.trim()).toMatch(/^—\s*–/);
+  expect(screen.getByText(/Alex Chair/)).toBeTruthy();
+  expect(screen.getByText(/Morgan Speaker/)).toBeTruthy();
+  expect(screen.getByText(/Speaker without a visible name · Pending/)).toBeTruthy();
+  expect(screen.getByText('Short note')).toBeTruthy();
+  expect(screen.getByText('Result pending')).toBeTruthy();
+  expect(screen.getByText('Passed')).toBeTruthy();
+  expect(screen.getByText(/Yes · 12/)).toBeTruthy();
+  expect(screen.getByText(/Choice 2 · 2/)).toBeTruthy();
+  expect(screen.getByText('Riley, Unnamed candidate elected')).toBeTruthy();
+  expect(screen.getByText('Unnamed candidate · 3')).toBeTruthy();
+  expect(screen.getByText('No candidate elected')).toBeTruthy();
+});
+
+it('renders an empty draft and an alternate agenda section without duplicating its note', () => {
+  const { rerender } = render(
+    <EventProtocolReport eventId={eventId} snapshot={{ ...snapshot, items: [] }} />
+  );
+  expect(screen.getByText('The agenda is empty.')).toBeTruthy();
+  expect(screen.queryByRole('listitem')).toBeNull();
+
+  rerender(
+    <EventProtocolReport
+      eventId={eventId}
+      snapshot={snapshot}
+      publication={{ version: 2, publishedAt: Date.UTC(2030, 0, 10), author: null }}
+      renderSection={item => <p>Review {item.title}</p>}
+    />
+  );
+  expect(screen.getByRole('link', { name: '1. Budget' })).toBeTruthy();
+  expect(screen.getByText('Review Budget')).toBeTruthy();
+  expect(screen.queryByText('Short note')).toBeNull();
 });

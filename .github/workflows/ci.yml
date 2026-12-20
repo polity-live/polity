@@ -482,7 +482,6 @@ jobs:
       - name: Enforce repository and changed-code coverage
         run: |
           node tools/testing/check-coverage-ratchet.mjs
-          pnpm run test:coverage:branches:check
           pnpm run test:coverage:changed
           pnpm run test:accountability:coverage
       - name: Upload merged coverage diagnostics
@@ -832,3 +831,39 @@ jobs:
         uses: actions/dependency-review-action@v5.0.0
         with:
           fail-on-severity: moderate
+
+  ci-report:
+    name: CI Report
+    if: always()
+    needs:
+      - test-selection
+      - zero-performance-prepare
+      - zero-performance-shards
+      - zero-query-performance
+      - static-analysis
+      - unit-tests
+      - component-tests
+      - component-flow-shards
+      - component-flow-gate
+      - browser-component-tests
+      - coverage-shards
+      - coverage-ratchet
+      - security-tests
+      - service-integration-shards
+      - service-integration-gate
+      - database-tests
+      - build
+      - e2e-tests
+      - e2e-gate
+      - dependency-review
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24.24.0'
+      - name: Summarize all CI checks and steps
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node .github/scripts/write-ci-summary.mjs

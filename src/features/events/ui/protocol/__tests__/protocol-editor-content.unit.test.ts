@@ -8,7 +8,17 @@ import {
   resolveProtocolMark,
   validProtocolMark,
 } from '@/zero/event-protocols/change.server';
-import { restoreProtocolDrafts } from '../protocol-editor-content';
+import {
+  applyLocalSuggestion,
+  bodyValue,
+  findDiscussionAnchor,
+  projectProtocolSection,
+  restoreProtocolDrafts,
+  sectionsInValue,
+  withoutComments,
+} from '../protocol-editor-content';
+import { agendaHeadingKey } from '../ProtocolAgendaHeading';
+import type { ProtocolWorkspace } from '../ProtocolWorkflow';
 
 const block = (id: string, ...children: TText[]) => ({ id, type: 'p', children });
 const mark = (id: string, type: string, text: string) => ({
@@ -90,6 +100,10 @@ describe('native protocol suggestions', () => {
     expect(restoreProtocolDrafts(first, [draft], 4).value).toEqual([
       block('first', mark('b', 'insert', 'Another '), ...first[0]!.children),
     ]);
+    expect(restoreProtocolDrafts(base, [{ ...draft, markup: null }], 4)).toEqual({
+      value: base,
+      needsReview: new Set(),
+    });
     expect(restoreProtocolDrafts(base, [draft], 5)).toEqual({
       value: base,
       needsReview: new Set(['b']),
@@ -120,5 +134,142 @@ describe('native protocol suggestions', () => {
     const marked = integrateProtocolMark(first, [heading, ...base], 'heading-insert');
     expect(marked).toEqual([heading, ...first]);
     expect(filterDocumentToSuggestions(marked ?? [], new Set(['a']))).toEqual(first);
+  });
+});
+
+describe('minutes section projection', () => {
+  const heading = (agendaItemId: string) => ({
+    type: agendaHeadingKey,
+    agendaItemId,
+    children: [{ text: '' }],
+  });
+
+  it('keeps stable block IDs and rejects edits that change agenda section boundaries', () => {
+    const budget = bodyValue([{ type: 'p', children: [{ text: 'Budget' }] }], 'budget');
+    expect(budget).toEqual([block('budget-block-0', { text: 'Budget' })]);
+    const housing = bodyValue([block('saved', { text: 'Housing' })], 'housing');
+    expect(housing[0]?.id).toBe('saved');
+
+    const document = [heading('budget'), ...budget, heading('housing'), ...housing];
+    expect(sectionsInValue(document)).toEqual(
+      new Map([
+        ['budget', budget],
+        ['housing', housing],
+      ])
+    );
+    expect(sectionsInValue(budget, 'budget')).toEqual(new Map([['budget', budget]]));
+    expect(sectionsInValue(document, 'budget')).toBeNull();
+    expect(sectionsInValue([...budget, ...document])).toBeNull();
+    expect(sectionsInValue([...document, heading('housing')])).toBeNull();
+  });
+
+  const comment: ProtocolWorkspace['entries'][number] = {
+    id: 'comment-row',
+    agenda_item_id: 'budget',
+    authorId: 'owner',
+    author_name: 'Owner',
+    kind: 'comment',
+    content: 'Review the amount',
+    base_section_revision: 2,
+    state: 'pending',
+    createdAt: 1,
+    thread: {
+      nativeId: 'review',
+      title: 'Review the amount',
+      resolved: false,
+      anchors: [{ blockId: 'proposal', start: 0, text: 'budget cap' }],
+      replies: [],
+    },
+    change: null,
+    markup: null,
+    canApply: false,
+    isAuthor: true,
+  };
+
+  it('reattaches a moved, unique comment across styled text and leaves resolved comments out', () => {
+    const value = [
+      block('proposal', { text: 'New ' }, { text: 'budget', bold: true }, { text: ' cap.' }),
+    ];
+    const projected = projectProtocolSection(value, [comment], null);
+    expect(projected).toEqual([
+      block(
+        'proposal',
+        { text: 'New ' },
+        { text: 'budget', bold: true, comment: true, comment_review: true },
+        { text: ' cap', comment: true, comment_review: true },
+        { text: '.' }
+      ),
+    ]);
+    expect(findDiscussionAnchor(new Map([['budget', projected]]), 'review')).toEqual({
+      agendaItemId: 'budget',
+      anchors: [{ blockId: 'proposal', start: 4, text: 'budget cap' }],
+    });
+    expect(findDiscussionAnchor(new Map([['budget', value]]), 'review')).toBeUndefined();
+    expect(
+      projectProtocolSection(
+        value,
+        [{ ...comment, thread: { ...comment.thread, resolved: true } }],
+        null
+      )
+    ).toEqual(value);
+  });
+
+  it('marks the exact offset inside a nested inline link and removes only the discussion styling', () => {
+    const link = { type: 'a', url: '/budget', children: [{ text: 'New budget cap update' }] };
+    const value: Value = [{ id: 'proposal', type: 'p', children: [link] }];
+    const anchored = {
+      ...comment,
+      thread: {
+        ...comment.thread,
+        anchors: [{ blockId: 'proposal', start: 4, text: 'budget cap' }],
+      },
+    };
+    const projected = projectProtocolSection(value, [anchored], null);
+    expect(projected[0]?.children).toEqual([
+      {
+        ...link,
+        children: [
+          { text: 'New ' },
+          { text: 'budget cap', comment: true, comment_review: true },
+          { text: ' update' },
+        ],
+      },
+    ]);
+    expect(withoutComments(projected)).toEqual(value);
+  });
+
+  it('keeps an ambiguous or deleted comment reachable without changing the minutes text', () => {
+    const value = [block('proposal', { text: 'A budget cap differs from the budget cap.' })];
+    const projected = projectProtocolSection(value, [comment], null);
+    expect(findDiscussionAnchor(new Map([['budget', projected]]), 'review')).toEqual({
+      agendaItemId: 'budget',
+      anchors: [{ blockId: 'proposal', start: 0, text: 'A' }],
+    });
+    expect(projectProtocolSection([], [comment], null)).toEqual([
+      block('budget-block-0', { text: '', comment: true, comment_review: true }),
+    ]);
+  });
+
+  it('confirms one suggestion without another proposal or its discussion marks', () => {
+    const value = [
+      block(
+        'minutes',
+        { ...mark('approved', 'insert', 'Approved '), comment: true, comment_review: true },
+        mark('draft', 'insert', 'Private '),
+        { text: 'minutes.' }
+      ),
+    ];
+    expect(projectProtocolSection(value, [], new Set(['approved']))).toEqual([
+      block(
+        'minutes',
+        { ...mark('approved', 'insert', 'Approved '), comment: true, comment_review: true },
+        { text: 'minutes.' }
+      ),
+    ]);
+    const applied = applyLocalSuggestion(value, 'approved');
+    expect(applied.markup).toEqual([
+      block('minutes', mark('approved', 'insert', 'Approved '), { text: 'minutes.' }),
+    ]);
+    expect(applied.text).toEqual([block('minutes', { text: 'Approved ' }, { text: 'minutes.' })]);
   });
 });

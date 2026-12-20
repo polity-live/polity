@@ -264,7 +264,11 @@ async function copySource() {
       );
       const directory = path.join(sandbox, 'tools/e2e/zero-performance');
       // These baselines share the fixtures, including the corrected SQL and cache proofs.
-      for (const file of ['mutation-cases-governance.ts', 'mutation-cases-content.ts']) {
+      for (const file of [
+        'mutation-cases-governance.ts',
+        'mutation-cases-content.ts',
+        'mutation-cases-amendments.ts',
+      ]) {
         await cp(path.join(harnessRoot, file), path.join(directory, file));
       }
       const catalog = path.join(directory, 'cases.ts');

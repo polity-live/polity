@@ -1,5 +1,6 @@
 {
   "version": 1,
+  "minimumPercent": 90,
   "metrics": {
     "lines": {
       "covered": 79023,

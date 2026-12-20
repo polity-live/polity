@@ -4,6 +4,7 @@ import { createECDH, randomBytes } from 'node:crypto';
 import type { ReadonlyJSONValue } from '@rocicorp/zero';
 import { queries } from '../../../src/zero/queries';
 import { roleCreateSchema } from '../../../src/zero/groups/schema';
+import { richTextDescriptionSchema } from '../../../src/zero/shared/richTextDescription';
 import type { MutationCase } from './mutation-case-types';
 import { MutationFixtures, mutationFixtureID } from './mutation-fixtures';
 import {
@@ -114,6 +115,7 @@ function statementCase(
       const vote = mutationFixtureID(ctx.id, 'survey-vote');
       const support = mutationFixtureID(ctx.id, 'support-vote');
       const create = action === 'create' || action === 'createFull';
+      const description = richTextDescriptionSchema.parse('Fixture description');
       const baseline = {
         id: sid,
         user_id: ctx.ownerID,
@@ -368,7 +370,7 @@ function todoCase(action: TodoAction, actor: 'owner' | 'outsider' | 'anon'): Mut
       const baseline = {
         id,
         title: 'Fixture todo',
-        description: 'Fixture description',
+        description,
         status: action === 'archive' || action === 'unarchive' ? 'completed' : 'open',
         priority: 'normal',
         visibility: 'private',
@@ -400,7 +402,7 @@ function todoCase(action: TodoAction, actor: 'owner' | 'outsider' | 'anon'): Mut
       const input = {
         id,
         title: 'Fixture todo',
-        description: 'Fixture description',
+        description,
         status: 'open',
         priority: 'normal',
         visibility: 'private',

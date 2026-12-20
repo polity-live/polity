@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from 'node:util';
 import assert from 'node:assert/strict';
 import {
   governanceRevocationCases,
@@ -1245,7 +1246,9 @@ function workflowCases(): MutationCase[] {
               if (isDelete) return !row;
               return (
                 row?.id === id &&
-                Object.entries(expected ?? {}).every(([key, value]) => row[key] === value)
+                Object.entries(expected ?? {}).every(([key, value]) =>
+                  isDeepStrictEqual(row[key], value)
+                )
               );
             },
           },
@@ -2357,7 +2360,10 @@ function eventParticipationCases(): MutationCase[] {
             }
           : {}),
         observer: {
-          query: name === 'finalizeDelegates' ? 'events.byId' : 'events.allParticipantsByEvent',
+          query:
+            noBooking || name === 'finalizeDelegates'
+              ? 'events.byId'
+              : 'events.allParticipantsByEvent',
         },
         specification: {
           fixture:
@@ -2470,14 +2476,15 @@ function eventParticipationCases(): MutationCase[] {
                   ? row.instance_date == null
                   : row.instance_date === instanceDate)
             );
-          const before = (data: unknown) =>
-            name === 'finalizeDelegates'
-              ? object(data)?.delegate_distribution_status !== 'finalized'
-              : existingInviteRecipient
-                ? target(data)?.id === event.participantID && target(data)?.status === 'active'
-                : isCreate
-                  ? !target(data)
-                  : target(data)?.id === subjectID;
+          const before = (data: unknown) => {
+            if (noBooking)
+              return object(data)?.id === event.id && object(data)?.is_bookable === true;
+            if (name === 'finalizeDelegates')
+              return object(data)?.delegate_distribution_status !== 'finalized';
+            if (existingInviteRecipient)
+              return target(data)?.id === event.participantID && target(data)?.status === 'active';
+            return isCreate ? !target(data) : target(data)?.id === subjectID;
+          };
           const started = Date.now();
           return {
             args: args as ReadonlyJSONValue,
@@ -2494,7 +2501,7 @@ function eventParticipationCases(): MutationCase[] {
               : {}),
             observe: {
               request:
-                name === 'finalizeDelegates'
+                noBooking || name === 'finalizeDelegates'
                   ? queries.events.byId({ id: event.id })
                   : queries.events.allParticipantsByEvent({ eventId: event.id }),
               before,

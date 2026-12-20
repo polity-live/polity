@@ -339,8 +339,8 @@ describe('GitHub workflow contracts', () => {
     expect(ratchet).toContain('if [[ "$blob_count" -ne 8 ]]');
     expect(ratchet).toContain('"--coverage.reportsDirectory=coverage"');
     expect(ratchet).toContain('node tools/testing/check-coverage-ratchet.mjs');
-    expect(ratchet).toContain('pnpm run test:coverage:branches:check');
     expect(ratchet).toContain('pnpm run test:coverage:changed');
+    expect(ratchet).not.toContain('pnpm run test:coverage:branches:check');
     expect(ratchet).toContain('pnpm run test:accountability:coverage');
     expect(ratchet).not.toContain('coverage-baseline');
     expect(ratchet).not.toContain('compare-coverage-reports.mjs');

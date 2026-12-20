@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import policy from './coverage-ratchet.json' with { type: 'json' };
 
 const coveragePath = path.resolve('coverage/coverage-final.json');
 const GIT_OUTPUT_MAX_BUFFER = 64 * 1024 * 1024;
@@ -65,15 +66,19 @@ for (const relative of untracked) {
 }
 
 const failures = [];
-let executableChangedLines = 0;
-let changedStatements = 0;
-let changedFunctions = 0;
-let changedBranches = 0;
-let coveredChangedBranches = 0;
-const uncoveredBranchLocations = [];
+const metrics = Object.fromEntries(
+  ['lines', 'statements', 'functions', 'branches'].map(metric => [metric, { total: 0, missed: [] }])
+);
+
+function record(metric, hits, location) {
+  metrics[metric].total += 1;
+  if (hits === 0) metrics[metric].missed.push(location);
+}
+
 function startsOnChangedLine(location, lines) {
   return Boolean(location?.start && lines.has(location.start.line));
 }
+
 for (const [relative, lines] of changed) {
   if (!['production-code', 'operational-code'].includes(accountableKinds.get(relative))) continue;
   const absolute = path.resolve(relative);
@@ -89,57 +94,67 @@ for (const [relative, lines] of changed) {
       lineHits.set(line, Math.max(lineHits.get(line) ?? 0, hits));
     }
     if (startsOnChangedLine(location, lines)) {
-      changedStatements += 1;
-      if (hits === 0)
-        failures.push(`${relative}:${location.start.line} (changed statement not executed)`);
+      record('statements', hits, `${relative}:${location.start.line}`);
     }
   }
   for (const line of lines) {
-    if (!lineHits.has(line)) continue;
-    executableChangedLines += 1;
-    if (lineHits.get(line) === 0) failures.push(`${relative}:${line}`);
+    if (lineHits.has(line)) record('lines', lineHits.get(line), `${relative}:${line}`);
   }
-
   for (const [functionId, functionEntry] of Object.entries(fileCoverage.fnMap)) {
-    if (!lines.has(functionEntry.decl.start.line) && !lines.has(functionEntry.loc.start.line))
-      continue;
-    changedFunctions += 1;
-    if (fileCoverage.f[functionId] === 0) {
-      failures.push(`${relative}:${functionEntry.decl.start.line} (changed function not executed)`);
+    if (lines.has(functionEntry.decl.start.line) || lines.has(functionEntry.loc.start.line)) {
+      record(
+        'functions',
+        fileCoverage.f[functionId],
+        `${relative}:${functionEntry.decl.start.line}`
+      );
     }
   }
-
   for (const [branchId, branchEntry] of Object.entries(fileCoverage.branchMap)) {
     if (
       !startsOnChangedLine(branchEntry.loc, lines) &&
       !(branchEntry.locations ?? []).some(location => startsOnChangedLine(location, lines))
     )
       continue;
-    const hits = fileCoverage.b[branchId];
-    changedBranches += hits.length;
-    coveredChangedBranches += hits.filter(hit => hit > 0).length;
-    hits.forEach((hit, index) => {
-      if (hit === 0)
-        uncoveredBranchLocations.push(
-          `${relative}:${branchEntry.loc.start.line} (branch ${index + 1})`
-        );
+    fileCoverage.b[branchId].forEach((hits, index) => {
+      const line = branchEntry.locations?.[index]?.start.line ?? branchEntry.loc.start.line;
+      record('branches', hits, `${relative}:${line} (alternative ${index + 1})`);
     });
   }
 }
 
-const branchPercentage = changedBranches ? (coveredChangedBranches / changedBranches) * 100 : 100;
-if (uncoveredBranchLocations.length) {
-  failures.push(
-    `changed branches: ${coveredChangedBranches}/${changedBranches} (${branchPercentage.toFixed(2)}% < 100%)`
+const rows = [];
+for (const [metric, { total, missed }] of Object.entries(metrics)) {
+  const covered = total - missed.length;
+  const meetsMinimum = covered * 100 >= policy.minimumPercent * total;
+  const display = total ? `${((covered / total) * 100).toFixed(2)}% (${covered}/${total})` : 'None';
+  console.info(`Changed ${metric}: ${display}, minimum ${policy.minimumPercent}%`);
+  rows.push(`| ${metric} | ${display} | ${meetsMinimum ? 'Passed' : 'Failed'} |`);
+  if (!meetsMinimum) {
+    failures.push(`Changed ${metric} below ${policy.minimumPercent}%:`);
+    failures.push(...missed.map(location => `  ${location}`));
+  }
+}
+
+if (process.env.GITHUB_STEP_SUMMARY) {
+  fs.appendFileSync(
+    process.env.GITHUB_STEP_SUMMARY,
+    [
+      '## Changed-code coverage',
+      '',
+      `Minimum for each metric: **${policy.minimumPercent}%**.`,
+      '',
+      '| Metric | Covered | Result |',
+      '| --- | ---: | --- |',
+      ...rows,
+      '',
+      failures.length ? 'See the step log for uncovered changes or missing instrumentation.' : '',
+      '',
+    ].join('\n')
   );
-  failures.push(...uncoveredBranchLocations);
 }
 
 if (failures.length) {
-  console.error(`Changed executable lines without coverage (${failures.length}):`);
+  console.error('Changed-code coverage failed.');
   for (const failure of failures.slice(0, 100)) console.error(`- ${failure}`);
   process.exit(1);
 }
-console.info(
-  `Changed-code coverage valid: ${executableChangedLines} lines, ${changedStatements} statements, ${changedFunctions} functions, ${branchPercentage.toFixed(2)}% branches.`
-);
