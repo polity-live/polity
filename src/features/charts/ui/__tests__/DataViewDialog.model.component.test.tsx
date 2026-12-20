@@ -26,6 +26,7 @@ const mocks = vi.hoisted(() => ({
   },
   groups: [{ id: 'group-1', name: 'Group One' }] as any[],
   groupsLoading: false,
+  selection: null as { focus: { path: number[]; offset: number } } | null,
   findPath: vi.fn((): number[] | undefined => [0]),
   focus: vi.fn(),
   insertNodes: vi.fn(),
@@ -50,6 +51,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock('platejs/react', () => ({
   useEditorRef: () => ({
     api: { findPath: mocks.findPath },
+    selection: mocks.selection,
     tf: { focus: mocks.focus, insertNodes: mocks.insertNodes, setNodes: mocks.setNodes },
   }),
 }));
@@ -199,6 +201,7 @@ beforeEach(() => {
   mocks.context.canUploadDatasets = true;
   mocks.groups = [{ id: 'group-1', name: 'Group One' }];
   mocks.groupsLoading = false;
+  mocks.selection = null;
   mocks.findPath.mockReturnValue([0]);
   mocks.searchDatasetCatalog.mockResolvedValue({ results: [], errors: [] });
   mocks.loadDatasetDetails.mockImplementation(async (id, _token, snapshotId) => ({
@@ -1679,6 +1682,7 @@ describe('useDataViewDialogModel boundaries', () => {
   });
 
   it('guards saves, inserts and edits nodes, reports missing paths, and catches editor failures', async () => {
+    mocks.selection = { focus: { path: [2, 0, 0], offset: 5 } };
     const { result } = renderHook(() => useDataViewDialogModel());
     act(() => result.current.save());
     expect(mocks.insertNodes).not.toHaveBeenCalled();
@@ -1689,7 +1693,8 @@ describe('useDataViewDialogModel boundaries', () => {
     await flushTimers(250);
     act(() => result.current.save());
     expect(mocks.insertNodes).toHaveBeenCalledWith(
-      expect.objectContaining({ type: 'data_view', chartType: 'line' })
+      expect.objectContaining({ type: 'data_view', chartType: 'line' }),
+      { at: [3] }
     );
     await flushTimers(0);
     expect(mocks.focus).toHaveBeenCalled();

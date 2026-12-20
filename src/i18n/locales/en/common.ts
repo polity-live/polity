@@ -293,6 +293,8 @@ export const commonTranslations = {
     gender_quota_expected_female: 'The next speaker must be female.',
     gender_quota_blocked: 'You cannot join this gender-quoted speaker list right now.',
     dataset_operation_failed: 'The dataset operation could not be completed.',
+    dataset_csv_invalid:
+      'The CSV or TSV file could not be read. Check the delimiters and quotation marks, then select the corrected file.',
     dataset_provider_authentication:
       'The data source could not be authenticated. Please check the server configuration.',
     dataset_provider_timeout: 'The data source is taking too long to respond. Please try again.',

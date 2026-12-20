@@ -1,4 +1,5 @@
 import { parse } from 'csv-parse/sync';
+import { normalizeCsvHeaders } from '@/features/charts/logic/csvHeaders';
 import {
   MAX_MANUAL_CHART_COLUMNS,
   MAX_MANUAL_CHART_ROWS,
@@ -18,18 +19,6 @@ interface ParsedRowsAttempt {
   rows: string[][];
   headerWidth: number;
   rowWidthScore: number;
-}
-
-function normalizeHeaderRow(headerRow: readonly string[]): string[] {
-  const seen = new Map<string, number>();
-
-  return headerRow.map((header, index) => {
-    const baseName = header.trim() || `Column ${index + 1}`;
-    const previousCount = seen.get(baseName) ?? 0;
-    seen.set(baseName, previousCount + 1);
-
-    return previousCount === 0 ? baseName : `${baseName}_${previousCount}`;
-  });
 }
 
 function parseRows(text: string, delimiter: CsvDelimiter) {
@@ -76,7 +65,7 @@ export function parseGovDataCsvTable(text: string): ParsedGovDataCsvTable {
   }
 
   const [headerRow = [], ...dataRows] = chooseParsedRows(text);
-  const columns = normalizeHeaderRow(headerRow);
+  const columns = normalizeCsvHeaders(headerRow);
   if (columns.length === 0) {
     throw new Error('CSV_HAS_NO_COLUMNS');
   }

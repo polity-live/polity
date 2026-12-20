@@ -6545,6 +6545,13 @@
         }
       }
     ],
+    "src/features/charts/logic/csvHeaders.ts": [
+      {
+        "file": "src/server/datasets/__tests__/csv.contract.unit.test.ts",
+        "project": "unit",
+        "caseId": "keeps values when a generated header suffix is already present in the file"
+      }
+    ],
     "src/features/charts/logic/dataView.ts": [
       {
         "file": "src/features/charts/logic/__tests__/dataView.unit.test.ts",

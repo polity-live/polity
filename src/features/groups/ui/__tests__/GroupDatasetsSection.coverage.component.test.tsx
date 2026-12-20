@@ -2,6 +2,7 @@
 
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { encodeAppError } from '@/features/shared/errors/app-error';
 
 const mocks = vi.hoisted(() => ({
   search: vi.fn(),
@@ -161,7 +162,9 @@ describe('GroupDatasetsSection coverage', () => {
     const tooLarge = new File(['x'], 'large.csv');
     Object.defineProperty(tooLarge, 'size', { value: MAX_DATASET_SNAPSHOT_BYTES + 1 });
     await act(async () => mocks.uploadProps.onFilesSelected([tooLarge] as unknown as FileList));
-    expect(mocks.toastError).toHaveBeenCalledWith('Dataset snapshots are limited to 50 MiB');
+    expect(view.getByRole('alert').textContent).toContain(
+      'Dataset snapshots are limited to 50 MiB'
+    );
 
     let rejectUpload!: (reason: unknown) => void;
     mocks.upload.mockImplementationOnce(
@@ -176,13 +179,14 @@ describe('GroupDatasetsSection coverage', () => {
       pending = Promise.resolve(mocks.uploadProps.onFilesSelected([file] as unknown as FileList));
     });
     expect(view.getByTestId('upload').hasAttribute('disabled')).toBe(true);
-    await act(async () => rejectUpload(new Error('upload error')));
+    expect(view.queryByRole('alert')).toBeNull();
+    await act(async () => rejectUpload(new Error(encodeAppError('dataset_csv_invalid'))));
     await pending;
-    expect(mocks.toastError).toHaveBeenCalledWith('upload error');
+    expect(view.getByRole('alert').textContent).toContain('common.appErrors.dataset_csv_invalid');
 
     mocks.upload.mockRejectedValueOnce('bad upload');
     await act(async () => mocks.uploadProps.onFilesSelected([file] as unknown as FileList));
-    expect(mocks.toastError).toHaveBeenCalledWith('Dataset upload failed');
+    expect(view.getByRole('alert').textContent).toContain('Dataset upload failed');
   });
 
   it('reports both archive failure forms and renders the archiving state', async () => {

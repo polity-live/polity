@@ -20749,6 +20749,34 @@
       ]
     },
     {
+      "path": "src/features/charts/logic/csvHeaders.ts",
+      "domain": "features:charts",
+      "owner": "polity/features:charts",
+      "kind": "production-code",
+      "verification": "instrument",
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/server/datasets/__tests__/csv.contract.unit.test.ts",
+          "project": "unit",
+          "caseId": "keeps values when a generated header suffix is already present in the file"
+        }
+      ],
+      "suggestedTestRefs": [
+        "src/features/charts/logic/__tests__/chartData.parse-error.unit.test.ts",
+        "src/features/charts/logic/__tests__/chartData.unit.test.ts",
+        "src/features/charts/logic/__tests__/chartPalette.unit.test.ts",
+        "src/features/charts/logic/__tests__/dataView.unit.test.ts",
+        "src/features/charts/logic/__tests__/datasetRawDownload.unit.test.ts",
+        "src/features/charts/logic/__tests__/datasetSearch.unit.test.ts",
+        "src/features/charts/logic/__tests__/datasetSelection.unit.test.ts",
+        "src/features/charts/logic/__tests__/datasetTableSelection.unit.test.ts",
+        "src/features/charts/logic/__tests__/eurostatChartPreview.unit.test.ts",
+        "src/features/charts/logic/__tests__/groupDatasetRights.unit.test.ts",
+        "src/features/charts/logic/__tests__/providerDataView.unit.test.ts"
+      ]
+    },
+    {
       "path": "src/features/charts/logic/dataView.ts",
       "domain": "features:charts",
       "owner": "polity/features:charts",

@@ -303,6 +303,8 @@ export const commonTranslations = {
     gender_quota_expected_female: 'Die nächste Person auf der Redeliste muss weiblich sein.',
     gender_quota_blocked: 'Du kannst dieser quotierten Redeliste gerade nicht beitreten.',
     dataset_operation_failed: 'Die Dataset-Aktion konnte nicht abgeschlossen werden.',
+    dataset_csv_invalid:
+      'Die CSV- oder TSV-Datei konnte nicht gelesen werden. Prüfe Trennzeichen und Anführungszeichen und wähle anschließend die korrigierte Datei aus.',
     dataset_provider_authentication:
       'Die Datenquelle konnte nicht authentifiziert werden. Bitte die Serverkonfiguration prüfen.',
     dataset_provider_timeout:

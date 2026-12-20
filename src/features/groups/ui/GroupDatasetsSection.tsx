@@ -7,7 +7,9 @@ import {
   type DatasetSearchResult,
 } from '@/features/charts/types';
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
+import { localizeAppError, parseAppError } from '@/features/shared/errors/app-error';
 import { FileUploadTrigger, TextField } from '@/features/shared/ui/form';
+import { InlineNotice } from '@/features/shared/ui/feedback';
 import { StateBadge, TokenBadge } from '@/features/shared/ui/status/StatusBadges';
 import { Button } from '@/features/shared/ui/ui/button';
 import { toast } from '@/features/shared/ui/ui/sonner';
@@ -47,6 +49,7 @@ export function GroupDatasetsSection({
   const [datasets, setDatasets] = React.useState<DatasetSearchResult[]>([]);
   const [loading, setLoading] = React.useState(false);
   const [uploading, setUploading] = React.useState(false);
+  const [uploadError, setUploadError] = React.useState<string | null>(null);
   const [archivingId, setArchivingId] = React.useState<string | null>(null);
   const [refreshVersion, setRefreshVersion] = React.useState(0);
 
@@ -85,7 +88,7 @@ export function GroupDatasetsSection({
     const file = files[0];
     if (!file) return;
     if (file.size > MAX_DATASET_SNAPSHOT_BYTES) {
-      toast.error(
+      setUploadError(
         translateText(
           'features.groups.datasets.tooLarge',
           'Dataset snapshots are limited to 50 MiB'
@@ -94,6 +97,7 @@ export function GroupDatasetsSection({
       return;
     }
 
+    setUploadError(null);
     setUploading(true);
     try {
       await uploadDataset(
@@ -107,9 +111,10 @@ export function GroupDatasetsSection({
       toast.success(translateText('features.groups.datasets.uploaded', 'Dataset uploaded'));
       setRefreshVersion(version => version + 1);
     } catch (error) {
-      toast.error(
-        error instanceof Error
-          ? error.message
+      const appError = parseAppError(error);
+      setUploadError(
+        appError
+          ? localizeAppError(appError)
           : translateText('features.groups.datasets.uploadFailed', 'Dataset upload failed')
       );
     } finally {
@@ -166,6 +171,12 @@ export function GroupDatasetsSection({
           </FileUploadTrigger>
         ) : null}
       </div>
+
+      {uploadError ? (
+        <div role="alert">
+          <InlineNotice variant="destructive">{uploadError}</InlineNotice>
+        </div>
+      ) : null}
 
       <div className="divide-y border">
         {loading && datasets.length === 0 ? (
