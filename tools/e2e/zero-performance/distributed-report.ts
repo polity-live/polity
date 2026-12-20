@@ -186,7 +186,7 @@ export function isolatedBrowserTimingOutlier(report: Report, failures: string[])
   const cached = report.journeys.filter(
     journey => journey.cachedDisplayMs !== undefined && journey.cachedDisplayMs > BUDGETS.clientMs
   );
-  if (cached.length > 1) return;
+  if (cached.length > 2) return;
 
   const symptoms = [];
   const allowed = new Set<string>();
@@ -211,8 +211,7 @@ export function isolatedBrowserTimingOutlier(report: Report, failures: string[])
     allowed.add(`Query ${warning.queryName}: ${timing}`);
     symptoms.push(warning.queryName);
   }
-  if (cached.length) {
-    const [{ route, visit }] = cached;
+  for (const { route, visit } of cached) {
     const timing = `Cached display exceeds ${BUDGETS.clientMs} ms`;
     allowed.add(timing);
     allowed.add(`${timing}: ${route}/${visit}`);

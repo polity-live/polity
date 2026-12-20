@@ -248,6 +248,7 @@ export async function runShard(manifest: Manifest, id: string, directory: string
       executionFile,
       layer: shard.layer,
       ...(diagnosticTimeoutMs ? { diagnosticTimeoutMs } : {}),
+      ...(timingReplay && shard.layer === 'journeys' ? { skipNavigationProfiles: true } : {}),
       ...(selectionFile
         ? {
             [shard.layer === 'security' ? 'securitySelectionFile' : 'selectionFile']: selectionFile,
@@ -358,8 +359,10 @@ export async function runShard(manifest: Manifest, id: string, directory: string
         reports[revision] = original;
         const run = result.runs.at(-1);
         const remaining = measurementDeadlineMs(priorSetupMs) - (performance.now() - started);
-        if (revision !== 'head' || run?.code !== 1 || remaining <= run.elapsedMs * 2 + 60_000)
-          continue;
+        if (revision !== 'head' || run?.code !== 1) continue;
+        // The browser replay reuses the live stack and omits post-acceptance profiling.
+        const reserve = 2 * run.elapsedMs + (shard.layer === 'journeys' ? 0 : 60_000);
+        if (remaining <= reserve) continue;
         const validation = partialReportFailures(
           original,
           manifest,

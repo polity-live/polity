@@ -1111,6 +1111,8 @@ ${storageBuckets}
           environment.ZERO_PERFORMANCE_OUTPUT = destination;
           environment.ZERO_PERFORMANCE_EXECUTION = path.resolve(request.executionFile);
           environment.ZERO_PERFORMANCE_LAYER = request.layer;
+          environment.ZERO_PERFORMANCE_CPU_PROFILE =
+            args.includes('--profile-navigation') && !request.skipNavigationProfiles ? '1' : '';
           environment.ZERO_PERFORMANCE_SELECTION = request.selectionFile
             ? path.resolve(request.selectionFile)
             : '';
