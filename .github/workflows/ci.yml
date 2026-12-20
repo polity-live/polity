@@ -547,9 +547,10 @@ jobs:
             "browser-component-tests": "${{ steps.browser-component-tests.outcome }}"
             }
           CI_CHECK_RUN_ID: ${{ job.check_run_id }}
+          CI_PARTIAL_COVERAGE: "true"
           CI_REPORT_FILES: |
             Browser component tests|${{ runner.temp }}/ci-vitest.json
-            Browser component coverage|coverage-browser/coverage-summary.json
+            Coverage recorded by browser component tests|coverage-browser/coverage-summary.json
         run: *report-results
       - *upload-job-result
 
@@ -603,9 +604,10 @@ jobs:
             "upload-coverage-blob": "${{ steps.upload-coverage-blob.outcome }}"
             }
           CI_CHECK_RUN_ID: ${{ job.check_run_id }}
+          CI_PARTIAL_COVERAGE: "true"
           CI_REPORT_FILES: |
             Instrumented shard tests|${{ runner.temp }}/ci-vitest.json
-            Coverage contribution of shard ${{ matrix.shard }}/8|${{ runner.temp }}/polity-coverage-shards/${{ matrix.shard }}-of-8/coverage-summary.json
+            Coverage recorded by shard ${{ matrix.shard }}/8|${{ runner.temp }}/polity-coverage-shards/${{ matrix.shard }}-of-8/coverage-summary.json
         run: *report-results
       - *upload-job-result
 
@@ -712,8 +714,7 @@ jobs:
           CI_CHECK_RUN_ID: ${{ job.check_run_id }}
           CI_REPORT_FILES: |
             Coverage inputs|${{ runner.temp }}/ci-coverage-inputs.log|coverage-prerequisites|^Coverage shards
-            Repository coverage|coverage/coverage-summary.json
-            Coverage policy and evidence|${{ runner.temp }}/ci-coverage-policy.log|enforce-coverage|^(?:Coverage |Repository |Changed |Accountability |Global |[-] |Threshold |Minimum |(?:lines|statements|functions|branches):)
+            Combined repository and changed-code coverage|${{ runner.temp }}/ci-coverage-policy.log|enforce-coverage|^(?:Coverage |Repository |Changed |Accountability |Global |[-] |Threshold |Minimum |(?:lines|statements|functions|branches):)
         run: *report-results
       - *upload-job-result
 
@@ -960,10 +961,11 @@ jobs:
             "concurrency-tests": "${{ steps.concurrency-tests.outcome }}"
             }
           CI_CHECK_RUN_ID: ${{ job.check_run_id }}
+          CI_PARTIAL_COVERAGE: "true"
           CI_REPORT_FILES: |
             Application database integration tests|${{ runner.temp }}/ci-vitest.json
             pgTAP tests|${{ runner.temp }}/ci-pgtap.tap
-            Application database coverage|coverage-database/coverage-summary.json
+            Coverage recorded by database integration tests|coverage-database/coverage-summary.json
             Database contract coverage|${{ runner.temp }}/ci-db-coverage.log|verify-database-coverage|^.*(?:pgTAP coverage|Database coverage|Missing |uncovered|verified|covered)
             Database concurrency|${{ runner.temp }}/ci-db-concurrency.log|concurrency-tests|^(?:.*concurren.*(?:pass|verifi|fail)|.*(?:AssertionError|Error):)
         run: *report-results

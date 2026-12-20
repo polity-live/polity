@@ -112,6 +112,7 @@ describe('CI test selection', () => {
         env: {
           ...process.env,
           CI_JOB_STATUS: 'failure',
+          CI_PARTIAL_COVERAGE: 'true',
           CI_CHECK_RUN_ID: '12345',
           CI_CHECK_OUTCOMES: '{"run-tests":"failure","upload-artifacts":"success"}',
           CI_RESULT_FILE: result,
@@ -121,6 +122,9 @@ describe('CI test selection', () => {
       });
       expect(log).toContain('1 passed · 1 failed');
       expect(log).toContain('opens the selected widget · Expected the widget to be visible');
+      expect(log).toContain(
+        'Coverage Ratchet → Report results shows the combined coverage and the 90% minimum.'
+      );
       expect(log).toContain('Statements · 19.93% (22456/112632)');
       expect(log).toContain('Branches · 18.19% (18792/103255)');
       expect(log).toContain('Functions · 19.05% (5908/31006)');

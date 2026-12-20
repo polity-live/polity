@@ -1,10 +1,12 @@
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import coveragePolicy from '../../tools/testing/coverage-ratchet.json' with { type: 'json' };
 
 const {
   CI_JOB_STATUS,
   CI_CHECK_OUTCOMES,
   CI_REPORT_FILES,
+  CI_PARTIAL_COVERAGE,
   RUNNER_TEMP,
   CI_RESULT_FILE = RUNNER_TEMP ? join(RUNNER_TEMP, 'ci-job-result.json') : undefined,
   CI_CHECK_RUN_ID,
@@ -169,15 +171,20 @@ function zeroCases(data) {
 }
 
 function describeCoverage(total) {
-  return {
-    result: 'Measured coverage',
-    details: ['statements', 'branches', 'functions', 'lines'].map(metric => {
-      const { pct, covered, total: count } = total[metric];
-      const name = metric[0].toUpperCase() + metric.slice(1);
-      const percentage = typeof pct === 'number' ? `${pct}%` : String(pct);
-      return `${name} · ${percentage} (${covered}/${count})`;
-    }),
-  };
+  const metrics = ['statements', 'branches', 'functions', 'lines'].map(metric => {
+    const { pct, covered, total: count } = total[metric];
+    const name = metric[0].toUpperCase() + metric.slice(1);
+    const percentage = typeof pct === 'number' ? `${pct}%` : String(pct);
+    return `${name} · ${percentage} (${covered}/${count})`;
+  });
+  const partial = CI_PARTIAL_COVERAGE === 'true';
+  const details = partial
+    ? [
+        `These figures show this job's contribution, and Coverage Ratchet → Report results shows the combined coverage and the ${coveragePolicy.minimumPercent}% minimum.`,
+        ...metrics,
+      ]
+    : metrics;
+  return { result: partial ? 'Partial coverage' : 'Measured coverage', details };
 }
 
 function benchmarkFailures(failures, fallback) {
