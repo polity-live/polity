@@ -151,7 +151,9 @@ test('merges and splits adjacent cells from both toolbars and persists their tex
     await first()
       .locator('..')
       .evaluate(row => {
-        const [left, right] = Array.from(row.querySelectorAll('td'));
+        const [left, right] = Array.from(
+          row.querySelectorAll(':scope > td[data-slate-node], :scope > th[data-slate-node]')
+        );
         const start = left.querySelector('[data-slate-string]')?.firstChild;
         const end = right.querySelector('[data-slate-string], [data-slate-zero-width]')?.firstChild;
         if (!start || !end) throw new Error('Could not select the two adjacent table cells');
