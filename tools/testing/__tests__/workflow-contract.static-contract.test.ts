@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { parse } from 'yaml';
 import { describe, expect, it } from 'vitest';
@@ -126,8 +127,9 @@ describe('GitHub workflow contracts', () => {
     expect(ci).toContain('run: pnpm run build:e2e');
     expect(e2e).toContain('timeout-minutes: 25');
     expect(e2e).toContain('for attempt in 1 2 3; do');
-    expect(e2e).toContain('if supabase start && supabase db reset --no-seed; then');
-    expect(e2e).toContain('Supabase start/reset failed after $attempt attempts');
+    expect(e2e).toContain('if supabase start; then');
+    expect(e2e).not.toContain('supabase db reset');
+    expect(e2e).toContain('Supabase start failed after $attempt attempts');
     expect(e2e).toContain('supabase stop --no-backup || true');
     expect(e2e).toContain('sleep "$delay_seconds"');
     expect(e2e).toContain('- id: e2e');
@@ -147,55 +149,30 @@ describe('GitHub workflow contracts', () => {
   });
 
   it.each([
+    { name: 'immediate success', startFailures: 0, expected: ['start'], status: 0 },
     {
-      name: 'immediate success',
-      startFailures: 0,
-      resetFailures: 0,
-      expected: ['start', 'db reset --no-seed'],
-      status: 0,
-    },
-    {
-      name: 'transient initial start failure',
+      name: 'first attempt fails',
       startFailures: 1,
-      resetFailures: 0,
-      expected: ['start', 'stop --no-backup', 'sleep 10', 'start', 'db reset --no-seed'],
+      expected: ['start', 'stop --no-backup', 'sleep 10', 'start'],
       status: 0,
     },
     {
-      name: 'transient reset failure',
-      startFailures: 0,
-      resetFailures: 1,
-      expected: [
-        'start',
-        'db reset --no-seed',
-        'stop --no-backup',
-        'sleep 10',
-        'start',
-        'db reset --no-seed',
-      ],
-      status: 0,
-    },
-    {
-      name: 'start then reset failure',
-      startFailures: 1,
-      resetFailures: 1,
+      name: 'first two attempts fail',
+      startFailures: 2,
       expected: [
         'start',
         'stop --no-backup',
         'sleep 10',
         'start',
-        'db reset --no-seed',
         'stop --no-backup',
         'sleep 20',
         'start',
-        'db reset --no-seed',
       ],
       status: 0,
     },
     {
-      name: 'permanent start failure',
+      name: 'all attempts fail',
       startFailures: 3,
-      resetFailures: 0,
       expected: [
         'start',
         'stop --no-backup',
@@ -204,57 +181,44 @@ describe('GitHub workflow contracts', () => {
         'stop --no-backup',
         'sleep 20',
         'start',
-      ],
-      status: 1,
-    },
-    {
-      name: 'permanent reset failure',
-      startFailures: 0,
-      resetFailures: 3,
-      expected: [
-        'start',
-        'db reset --no-seed',
-        'stop --no-backup',
-        'sleep 10',
-        'start',
-        'db reset --no-seed',
-        'stop --no-backup',
-        'sleep 20',
-        'start',
-        'db reset --no-seed',
       ],
       status: 1,
     },
   ])(
-    'keeps Supabase setup bounded and fail-closed: $name',
-    ({ startFailures, resetFailures, expected, status }) => {
+    'starts a fresh seedless Supabase project with bounded retries: $name',
+    ({ startFailures, expected, status }) => {
       const ci = parse(workflow('ci.yml'));
       const setup = ci.jobs['e2e-tests'].steps.find(
-        (step: { name?: string }) => step.name === 'Start and reset isolated Supabase stack'
+        (step: { id?: string }) => step.id === 'start-isolated-stack'
       );
       const bash =
         process.platform === 'win32'
           ? path.join(process.env.ProgramFiles ?? 'C:/Program Files', 'Git/bin/bash.exe')
           : '/bin/bash';
-      // Execute the actual workflow body under GitHub's errexit/pipefail semantics.
-      // Stub only external effects; never start containers or bind local application ports.
-      const result = spawnSync(
-        bash,
-        [
-          '--noprofile',
-          '--norc',
-          '-e',
-          '-o',
-          'pipefail',
-          '-c',
-          `
+      const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'polity-e2e-start-'));
+      const config = path.join(directory, 'supabase', 'config.toml');
+      const existing = repositoryFile('supabase', 'config.toml').replace(/\r\n/gu, '\n');
+      try {
+        fs.mkdirSync(path.dirname(config));
+        fs.writeFileSync(config, existing);
+        // Exercise the real config rewrite and stub the commands that affect services.
+        const result = spawnSync(
+          bash,
+          [
+            '--noprofile',
+            '--norc',
+            '-e',
+            '-o',
+            'pipefail',
+            '-c',
+            `
+      RUNNER_TEMP=.
+      E2E_RUN_ID=123-2-desktop-1-of-7
       starts=0
-      resets=0
       supabase() {
         printf 'CALL %s\n' "$*"
         case "$*" in
           start) starts=$(( starts + 1 )); [[ "$starts" -gt ${startFailures} ]] ;;
-          'db reset --no-seed') resets=$(( resets + 1 )); [[ "$resets" -gt ${resetFailures} ]] ;;
           'stop --no-backup') return 0 ;;
           *) return 99 ;;
         esac
@@ -263,18 +227,29 @@ describe('GitHub workflow contracts', () => {
       ${setup.run}
       printf 'SETUP_READY\n'
     `,
-        ],
-        { encoding: 'utf8', timeout: process.platform === 'win32' ? 20_000 : 5_000 }
-      );
-      expect(result.error).toBeUndefined();
-      expect(result.status).toBe(status);
-      expect(
-        result.stdout
-          .split(/\r?\n/u)
-          .filter(line => line.startsWith('CALL '))
-          .map(line => line.slice(5))
-      ).toEqual(expected);
-      expect(result.stdout.includes('SETUP_READY')).toBe(status === 0);
+          ],
+          {
+            cwd: directory,
+            encoding: 'utf8',
+            timeout: process.platform === 'win32' ? 20_000 : 5_000,
+          }
+        );
+        expect(result.error).toBeUndefined();
+        expect(result.status).toBe(status);
+        expect(
+          result.stdout
+            .split(/\r?\n/u)
+            .filter(line => line.startsWith('CALL '))
+            .map(line => line.slice(5))
+        ).toEqual(expected);
+        expect(result.stdout.includes('SETUP_READY')).toBe(status === 0);
+        expect(fs.readFileSync(config, 'utf8')).toBe(
+          'project_id = "polity-e2e-123-2-desktop-1-of-7"\n' +
+            existing.replace('[db.seed]\nenabled = true', '[db.seed]\nenabled = false')
+        );
+      } finally {
+        fs.rmSync(directory, { recursive: true, force: true });
+      }
     },
     25_000
   );

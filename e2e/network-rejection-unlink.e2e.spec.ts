@@ -7,7 +7,7 @@ import {
   seedActiveMembership,
 } from './fixtures/domains/groups';
 
-test('rejects a link request, reconnects, and unlinks the active relationship @nightly', async ({
+test('rejects a link request, reconnects, and unlinks the active relationship @pr', async ({
   browser,
   e2eRun,
   page,
