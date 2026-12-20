@@ -1,7 +1,13 @@
 import { isDeepStrictEqual } from 'node:util';
 import { compareMutations, mutationFailures } from './mutation-metrics';
 import { externalMutationDeliveryFailures, mutationReportFailures } from './mutation-report';
-import { checkBudgets, compare, comparisonEligible, confirmedRegressions } from './metrics';
+import {
+  BUDGETS,
+  checkBudgets,
+  compare,
+  comparisonEligible,
+  confirmedRegressions,
+} from './metrics';
 import {
   correlateQueryAPI,
   isAbsoluteBudgetFailure,
@@ -157,6 +163,34 @@ export function partialReportFailures(
   }
   return [...new Set(failures)];
 }
+/** Only a single measured hydration outlier can trigger a full CI replay at the same budgets. */
+export function isolatedServerOutlier(report: Report, failures: string[]) {
+  if (report.layer !== 'queries' || serverWarningFailures(report, false).length) return;
+  const outliers = report.measurements.flatMap(row =>
+    row.samples
+      .filter(sample => sample.serverMs > BUDGETS.serverMs)
+      .map(sample => ({ row, sample }))
+  );
+  if (outliers.length !== 1) return;
+  const [{ row, sample }] = outliers;
+  const timingFailure = `${row.key}: Server materialization exceeds ${BUDGETS.serverMs} ms`;
+  const warnings = report.serverWarnings ?? [];
+  if (
+    !failures.includes(timingFailure) ||
+    failures.some(
+      failure => failure !== timingFailure && failure !== '1 server slow-query warnings'
+    ) ||
+    warnings.length > 1 ||
+    failures.includes('1 server slow-query warnings') !== (warnings.length === 1)
+  )
+    return;
+  if (warnings.length) {
+    const warning = JSON.parse(warnings[0]);
+    if (warning.queryName !== row.name || warning.hydrationTimeMs !== sample.serverMs) return;
+  }
+  return row.key;
+}
+
 export function comparisons(base?: Report, head?: Report) {
   return base && head
     ? [

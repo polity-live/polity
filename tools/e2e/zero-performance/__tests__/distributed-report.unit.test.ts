@@ -5,6 +5,7 @@ import {
   confirmationFailures,
   confirmationSelection,
   freshGroupFailures,
+  isolatedServerOutlier,
   partialReportFailures,
   shardMeasurementKeys,
 } from '../distributed-report';
@@ -146,6 +147,35 @@ function report(
     fixturePreflight: { expected: shard[revision], completed: shard[revision], failures: [] },
   };
 }
+
+describe('isolated CI timing outliers', () => {
+  it('recognizes exactly one reproduced timing record and rejects other faults', () => {
+    const { manifest, shard } = fixture();
+    const value = report(manifest, shard);
+    const [measurement] = value.measurements;
+    measurement.samples[0].serverMs = 102;
+    value.serverWarnings = [
+      JSON.stringify({
+        level: 'WARN',
+        message: 'Slow query hydration',
+        queryName: 'q',
+        hydrationTimeMs: 102,
+      }),
+    ];
+    const failures = partialReportFailures(value, manifest, shard, 'head', 'initial', 'runner');
+    expect(isolatedServerOutlier(value, failures)).toBe(measurement.key);
+    expect(isolatedServerOutlier(value, [...failures, 'Incorrect result'])).toBeUndefined();
+    expect(isolatedServerOutlier({ ...value, layer: 'security' }, failures)).toBeUndefined();
+    expect(
+      isolatedServerOutlier(
+        { ...value, serverWarnings: value.serverWarnings.map(line => line.replace('102', '104')) },
+        failures
+      )
+    ).toBeUndefined();
+    measurement.samples[1].serverMs = 105;
+    expect(isolatedServerOutlier(value, failures)).toBeUndefined();
+  });
+});
 
 describe('distributed measurement acceptance', () => {
   it.each(['missing', 'wrong-revision', 'wrong-runner', 'wrong-manifest'])(

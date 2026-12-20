@@ -9,6 +9,7 @@ import {
   confirmationFailures,
   confirmationSelection,
   freshGroupFailures,
+  isolatedServerOutlier,
   partialReportFailures,
   shardMeasurementKeys,
 } from './distributed-report';
@@ -121,6 +122,7 @@ export async function mergeShards(
     return { report: await readPerformanceReport(path.join(source, 'report.json')), source, run };
   };
   const regressions: unknown[] = [];
+  const timingReplays: { shard: string; case: string }[] = [];
   const allReports: Report[] = [];
   const runnerIDs = new Set<string>();
   for (const shard of manifest.shards) {
@@ -189,10 +191,53 @@ export async function mergeShards(
       continue;
     }
     const initial: Partial<Record<Revision, Report>> = {};
+    let timingOriginal: Report | undefined;
+    if (runner.result.initialTimingAttempt) {
+      try {
+        const run = runner.result.initialTimingAttempt;
+        if (
+          run.revision !== 'head' ||
+          run.phase !== 'initial' ||
+          run.code !== 1 ||
+          run.output !== 'head/initial' ||
+          coverageFailures(shard.head, run.selected).length
+        )
+          throw new Error('Invalid original timing attempt');
+        const original = await readPerformanceReport(
+          path.join(ownedPath(runner.root, run.output), 'report.json')
+        );
+        if (process.env.GITHUB_ACTIONS && (original as any).runtime?.platform !== 'linux')
+          throw new Error('Native Linux timing evidence required');
+        const validation = partialReportFailures(
+          original,
+          manifest,
+          shard,
+          'head',
+          'initial',
+          runner.result.runnerID
+        );
+        const outlier = isolatedServerOutlier(original, validation);
+        if (!outlier)
+          throw new Error(
+            'Original attempt contains failures other than one server timing outlier'
+          );
+        timingOriginal = original;
+        timingReplays.push({ shard: shard.id, case: outlier });
+        allReports.push(original);
+      } catch (error) {
+        failures.push(`${shard.id}: ${String(error)}`);
+      }
+    }
     for (const revision of ['head', 'base'] as const) {
       if (!aggregate[revision] || (shard.layer !== 'journeys' && !shard[revision].length)) continue;
       try {
         const { report, source, run } = await loadRun(runner, revision, 'initial');
+        const timingReplay = revision === 'head' && timingOriginal;
+        if (
+          run.output !== `${revision}/${timingReplay ? 'timing-replay' : 'initial'}` ||
+          (timingReplay && run.code !== 0)
+        )
+          failures.push(`${shard.id}/${revision}: Missing or unsuccessful timing replay`);
         if (coverageFailures(shard[revision], run.selected).length)
           failures.push(`${shard.id}/${revision}: Changed run selection`);
         failures.push(
@@ -227,7 +272,7 @@ export async function mergeShards(
         failures.push(`${shard.id}/${revision}: ${String(error)}`);
       }
     }
-    const first = comparisons(initial.base, initial.head);
+    const first = comparisons(initial.base, timingOriginal ?? initial.head);
     const selected = confirmationSelection(shard, first);
     const confirmations: Partial<Record<Revision, Report>> = {};
     if (selected.length)
@@ -385,6 +430,7 @@ export async function mergeShards(
     },
     sections,
     regressions,
+    timingReplays,
     timing,
     failures: [...new Set(failures)],
     passed: failures.length === 0,
@@ -398,6 +444,7 @@ export async function mergeShards(
   console.log(
     JSON.stringify({
       passed: outcome.passed,
+      timingReplays,
       timing,
       sections,
       failureCount: outcome.failures.length,

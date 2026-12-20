@@ -2332,24 +2332,21 @@ function eventParticipationCases(): MutationCase[] {
     ).map(actor => {
       const selfService = ['joinEvent', 'bookMeeting', 'cancelMeetingBooking'].includes(name);
       const success = actor === (selfService ? 'outsider' : 'owner');
-      // Cancellation without a matching booking is an idempotent no-op.
-      const noBooking = name === 'cancelMeetingBooking' && actor === 'anonymous';
+      const anonymousCancellation = name === 'cancelMeetingBooking' && actor === 'anonymous';
       return {
         name: `events.${name}`,
         variant: success ? 'authorized-participation-transition' : 'actor-denied',
         actor,
-        outcome:
-          success || noBooking
-            ? ('success' as const)
-            : actor === 'anonymous' &&
-                ['addParticipantRole', 'removeParticipantRole', 'syncParticipantRoles'].includes(
-                  name
-                )
-              ? ('client-error' as const)
-              : ('server-error' as const),
-        ...(!success && !noBooking
+        outcome: success
+          ? ('success' as const)
+          : actor === 'anonymous' &&
+              ['addParticipantRole', 'removeParticipantRole', 'syncParticipantRoles'].includes(name)
+            ? ('client-error' as const)
+            : ('server-error' as const),
+        ...(!success
           ? {
               error:
+                anonymousCancellation ||
                 name === 'joinEvent' ||
                 (actor === 'anonymous' &&
                   ['addParticipantRole', 'removeParticipantRole', 'syncParticipantRoles'].includes(
@@ -2361,7 +2358,7 @@ function eventParticipationCases(): MutationCase[] {
           : {}),
         observer: {
           query:
-            noBooking || name === 'finalizeDelegates'
+            anonymousCancellation || name === 'finalizeDelegates'
               ? 'events.byId'
               : 'events.allParticipantsByEvent',
         },
@@ -2369,8 +2366,8 @@ function eventParticipationCases(): MutationCase[] {
           fixture:
             'Fresh public online event, active owner manager participant; managed outsider role assignment or self booking/join',
           transition: name,
-          oracle: noBooking
-            ? 'Cancellation without a matching booking leaves the original booking and roster unchanged'
+          oracle: anonymousCancellation
+            ? 'Rejected anonymous cancellation leaves the original booking and roster unchanged'
             : 'Exact user/event/status and participant role set, self booking occurrence or finalized delegate timestamp; rejected actor no-write predicate',
           restoration:
             'Tracked generated participants/conversations and user state; fresh event/roles/notifications fully removed and proven absent',
@@ -2477,7 +2474,7 @@ function eventParticipationCases(): MutationCase[] {
                   : row.instance_date === instanceDate)
             );
           const before = (data: unknown) => {
-            if (noBooking)
+            if (anonymousCancellation)
               return object(data)?.id === event.id && object(data)?.is_bookable === true;
             if (name === 'finalizeDelegates')
               return object(data)?.delegate_distribution_status !== 'finalized';
@@ -2501,7 +2498,7 @@ function eventParticipationCases(): MutationCase[] {
               : {}),
             observe: {
               request:
-                noBooking || name === 'finalizeDelegates'
+                anonymousCancellation || name === 'finalizeDelegates'
                   ? queries.events.byId({ id: event.id })
                   : queries.events.allParticipantsByEvent({ eventId: event.id }),
               before,
