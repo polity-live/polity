@@ -40,7 +40,7 @@ function reason(error, fallback) {
           .split(/\r?\n/)
           .map(line => line.trim())
           .filter(line => line && !line.startsWith('at '))
-          .slice(0, 3)
+          .slice(0, 5)
           .join(' ')
           .replace(/\b(?:gh[pousr]_|github_pat_|sb_secret_)[A-Za-z0-9_-]+/gi, '[redacted]')
           .replace(/\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g, '[redacted]')

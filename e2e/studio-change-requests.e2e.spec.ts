@@ -168,7 +168,9 @@ for (const personal of [false, true]) {
       ).toBeVisible();
       await page.getByRole('textbox', { name: /Comment|Kommentar/i }).fill('Looks ready');
       await page.getByRole('button', { name: /^(Comment|Kommentieren)$/i }).click();
-      await expect(page.getByText('Looks ready')).toBeVisible();
+      await expect(
+        page.getByRole('article').getByText('Looks ready', { exact: true })
+      ).toBeVisible();
 
       await page.locator('[data-action-id="communication-studio.procedure.open-mode"]').click();
       await page.getByRole('menuitemradio', { name: /Internal Voting|Intern.*Abstimm/i }).click();
