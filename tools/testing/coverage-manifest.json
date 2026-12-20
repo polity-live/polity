@@ -20456,7 +20456,7 @@
         {
           "file": "src/features/change-requests/ui/__tests__/useChangeRequestsPageContainerController.component.test.tsx",
           "project": "component",
-          "caseId": "bases internal vote management on amendment manage permission",
+          "caseId": "applies the collaborator’s %s right to internal voting",
           "evidence": {
             "kind": "instrumented-full-suite",
             "relation": "direct",
