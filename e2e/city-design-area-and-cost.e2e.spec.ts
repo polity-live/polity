@@ -66,12 +66,11 @@ test('collapses the city area picker, clears a location draft and opens the cost
   await expect(city).toHaveValue('QA Region Name');
   await activate(action(page, 'street-area.reset.location-search'), isMobile);
   await expect(city).toHaveValue('');
-  if (isMobile)
-    await page
-      .getByRole('dialog', { name: 'Map section', exact: true })
-      .getByRole('button', { name: 'Close', exact: true })
-      .tap();
-  else await toggle.press('Escape');
+  const closeArea = page
+    .getByRole('dialog', { name: 'Map section', exact: true })
+    .getByRole('button', { name: 'Close', exact: true });
+  if (isMobile) await closeArea.tap();
+  else await closeArea.click();
   await expect(area).toHaveAttribute('aria-expanded', 'false');
   await expect(toggle).toBeHidden();
 
