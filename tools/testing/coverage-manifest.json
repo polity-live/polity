@@ -110,6 +110,16 @@
       "suggestedTestRefs": []
     },
     {
+      "path": ".github/actions/report-result/action.yml",
+      "domain": "platform",
+      "owner": "polity/platform",
+      "kind": "configuration",
+      "verification": "static-contract",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
       "path": ".github/actions/setup-project/action.yml",
       "domain": "platform",
       "owner": "polity/platform",
@@ -201,6 +211,16 @@
     },
     {
       "path": ".github/dependabot.yml",
+      "domain": "platform",
+      "owner": "polity/platform",
+      "kind": "configuration",
+      "verification": "static-contract",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
+      "path": ".github/scripts/report-job-result.mjs",
       "domain": "platform",
       "owner": "polity/platform",
       "kind": "configuration",

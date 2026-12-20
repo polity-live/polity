@@ -42,6 +42,11 @@ jobs:
         env:
           CI_TEST_SELECTION: ${{ github.event_name == 'workflow_dispatch' && inputs.tests || '' }}
         run: node tools/testing/ci-test-selection.mjs
+      - name: Report result
+        if: always()
+        uses: ./.github/actions/report-result
+        with:
+          checks: ${{ toJSON(steps) }}
 
   zero-performance-prepare:
     name: Zero preparation
@@ -77,6 +82,11 @@ jobs:
             output/zero-performance/ci/preparation/manifest.json
             output/zero-performance/ci/preparation/prepare.json
             output/zero-performance/ci/preparation/base-inventory/*.log
+      - name: Report result
+        if: always()
+        uses: ./.github/actions/report-result
+        with:
+          checks: ${{ toJSON(steps) }}
 
   zero-performance-shards:
     name: Zero measurements / ${{ matrix.shard }}
@@ -122,14 +132,16 @@ jobs:
           printf '%s\n' "$zero_ubuntu_mirror" | sudo tee /etc/apt/apt-mirrors.txt
           printf '%s\n' 'Acquire::http::Timeout "30";' 'Acquire::https::Timeout "30";' 'Acquire::Retries "2";' | sudo tee /etc/apt/apt.conf.d/99polity-ci-network
           pnpm exec playwright install --with-deps chromium
-      - name: Measure assigned cases and confirm regressions on this runner
+      - id: measure-zero
+        name: Measure assigned cases and confirm regressions on this runner
         run: >-
           pnpm exec tsx tools/e2e/zero-performance/distributed.ts run
           --manifest output/zero-performance/ci/preparation/manifest.json
           --shard "${{ matrix.shard }}"
           --job-start-file "$RUNNER_TEMP/zero-job-start"
           --output "output/zero-performance/ci/${{ matrix.shard }}"
-      - name: Stop any remaining owned benchmark stacks
+      - id: stop-stack
+        name: Stop any remaining owned benchmark stacks
         if: always()
         run: node tools/e2e/zero-performance/cleanup.mjs
       - name: Stage benchmark artifacts
@@ -138,7 +150,8 @@ jobs:
           node tools/e2e/zero-performance/stage-artifacts.mjs
           --source "output/zero-performance/ci/${{ matrix.shard }}"
           --output "output/zero-performance/ci-staged/${{ matrix.shard }}"
-      - name: Upload all measurements, plans, comparisons and service diagnostics
+      - id: upload-artifacts
+        name: Upload all measurements, plans, comparisons and service diagnostics
         if: always()
         uses: actions/upload-artifact@v7
         with:
@@ -147,6 +160,16 @@ jobs:
           retention-days: 21
           compression-level: 9
           path: output/zero-performance/ci-staged/${{ matrix.shard }}/
+      - name: Report result
+        if: always()
+        uses: ./.github/actions/report-result
+        with:
+          checks: ${{ toJSON(steps) }}
+          reports: |
+            Head measurements|output/zero-performance/ci/${{ matrix.shard }}/head/initial/report.json
+            Head timing replay|?output/zero-performance/ci/${{ matrix.shard }}/head/timing-replay/report.json
+            Baseline measurements|?output/zero-performance/ci/${{ matrix.shard }}/base/initial/report.json
+            Runner checks|output/zero-performance/ci/${{ matrix.shard }}/runner.json
 
   zero-query-performance:
     name: Zero Query Performance
@@ -173,7 +196,8 @@ jobs:
         with:
           pattern: zero-shard-*-${{ github.run_attempt }}
           path: output/zero-performance/ci/artifacts
-      - name: Reconcile full coverage, original diagnostics and paired regressions
+      - id: reconcile-zero
+        name: Reconcile full coverage, original diagnostics and paired regressions
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
@@ -192,12 +216,20 @@ jobs:
           retention-days: 21
           compression-level: 9
           path: output/zero-performance/ci/merged/
-      - name: Require successful preparation and every matrix job
+      - id: require-shards
+        name: Require successful preparation and every matrix job
         if: always()
         env:
           PREPARE_RESULT: ${{ needs.zero-performance-prepare.result }}
           SHARDS_RESULT: ${{ needs.zero-performance-shards.result }}
         run: test "$PREPARE_RESULT" = success && test "$SHARDS_RESULT" = success
+      - name: Report result
+        if: always()
+        uses: ./.github/actions/report-result
+        with:
+          checks: ${{ toJSON(steps) }}
+          reports: |
+            Zero Query Performance|output/zero-performance/ci/merged/gate.json
 
   static-analysis:
     name: Static Analysis
@@ -213,7 +245,7 @@ jobs:
       - id: static
         name: Verify complete test accountability and static audits
         continue-on-error: true
-        run: pnpm run test:static
+        run: pnpm run test:static --reporter=default --reporter=json --outputFile.json="$RUNNER_TEMP/ci-vitest.json"
       - id: accountability
         name: Enforce exact accountability for changed production surfaces
         if: always()
@@ -234,7 +266,8 @@ jobs:
         if: always()
         continue-on-error: true
         run: pnpm run typecheck
-      - name: Verify static analysis results
+      - id: verify-analysis
+        name: Verify static analysis results
         if: always()
         env:
           STATIC_OUTCOME: ${{ steps.static.outcome }}
@@ -247,6 +280,13 @@ jobs:
             echo "Static analysis failed: static=$STATIC_OUTCOME accountability=$ACCOUNTABILITY_OUTCOME format=$FORMAT_OUTCOME lint=$LINT_OUTCOME typecheck=$TYPECHECK_OUTCOME"
             exit 1
           fi
+      - name: Report result
+        if: always()
+        uses: ./.github/actions/report-result
+        with:
+          checks: ${{ toJSON(steps) }}
+          reports: |
+            Static contracts|${{ runner.temp }}/ci-vitest.json
 
   unit-tests:
     name: Unit Tests
@@ -257,10 +297,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-project
-      - name: Run unit tests
-        run: pnpm run test:unit
-      - name: Enforce 100 percent coverage for City Design benchmark tooling
-        run: pnpm run test:performance:city-design:coverage
+      - id: unit-tests
+        name: Run unit tests
+        run: pnpm run test:unit --reporter=default --reporter=json --outputFile.json="$RUNNER_TEMP/ci-vitest.json"
+      - id: city-design-coverage
+        name: Enforce 100 percent coverage for City Design benchmark tooling
+        run: pnpm run test:performance:city-design:coverage --reporter=default --reporter=json --outputFile.json="$RUNNER_TEMP/ci-city-tests.json"
       - name: Upload City Design benchmark tooling coverage
         if: always()
         uses: actions/upload-artifact@v7
@@ -269,8 +311,9 @@ jobs:
           if-no-files-found: error
           retention-days: 14
           path: coverage-city-design-performance/
-      - name: Enforce 100 percent coverage for Studio Zero commands
-        run: pnpm run studio:test:coverage
+      - id: studio-coverage
+        name: Enforce 100 percent coverage for Studio Zero commands
+        run: pnpm run studio:test:coverage --reporter=default --reporter=json --outputFile.json="$RUNNER_TEMP/ci-studio-tests.json"
       - name: Upload Studio coverage
         if: always()
         uses: actions/upload-artifact@v7
@@ -279,6 +322,17 @@ jobs:
           if-no-files-found: error
           retention-days: 14
           path: coverage-studio/
+      - name: Report result
+        if: always()
+        uses: ./.github/actions/report-result
+        with:
+          checks: ${{ toJSON(steps) }}
+          reports: |
+            Unit tests|${{ runner.temp }}/ci-vitest.json
+            City Design tooling tests|${{ runner.temp }}/ci-city-tests.json
+            Studio tests|${{ runner.temp }}/ci-studio-tests.json
+            City Design coverage|coverage-city-design-performance/coverage-summary.json
+            Studio coverage|coverage-studio/coverage-summary.json
 
   component-tests:
     name: Component Integration Tests
@@ -289,8 +343,16 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-project
-      - name: Run component integration tests
-        run: pnpm run test:component
+      - id: component-tests
+        name: Run component integration tests
+        run: pnpm run test:component --reporter=default --reporter=json --outputFile.json="$RUNNER_TEMP/ci-vitest.json"
+      - name: Report result
+        if: always()
+        uses: ./.github/actions/report-result
+        with:
+          checks: ${{ toJSON(steps) }}
+          reports: |
+            Component integration tests|${{ runner.temp }}/ci-vitest.json
 
   component-flow-shards:
     name: Component Flow / ${{ matrix.shard }} of 4
@@ -305,13 +367,15 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-project
-      - name: Run component-flow shard
-        run: pnpm run test:component-flow --shard=${{ matrix.shard }}/4
+      - id: component-flow-tests
+        name: Run component-flow shard
+        run: pnpm run test:component-flow --shard=${{ matrix.shard }}/4 --reporter=default --reporter=json --outputFile.json="$RUNNER_TEMP/ci-vitest.json"
       - name: Create success marker
         run: |
           mkdir -p shard-markers
           printf '%s\n' '${{ matrix.shard }}/4' > shard-markers/component-flow-${{ matrix.shard }}.txt
-      - name: Upload component-flow marker
+      - id: upload-shard-evidence
+        name: Upload component-flow marker
         if: always()
         uses: actions/upload-artifact@v7
         with:
@@ -319,6 +383,13 @@ jobs:
           if-no-files-found: error
           retention-days: 14
           path: shard-markers/component-flow-${{ matrix.shard }}.txt
+      - name: Report result
+        if: always()
+        uses: ./.github/actions/report-result
+        with:
+          checks: ${{ toJSON(steps) }}
+          reports: |
+            Component flow tests|${{ runner.temp }}/ci-vitest.json
 
   component-flow-gate:
     name: Component Flow Tests
@@ -348,6 +419,16 @@ jobs:
             echo "Component-flow gate failed: result=$SHARDS_RESULT markers=$marker_count/4"
             exit 1
           fi
+      - name: Report result
+        if: always()
+        env:
+          CHECK_STATUS: ${{ job.status }}
+        run: |
+          count=0
+          if [[ -d component-flow-markers ]]; then
+            count="$(find component-flow-markers -type f -name 'component-flow-*.txt' | wc -l | tr -d ' ')"
+          fi
+          printf 'Result: %s\nCompleted shards with valid evidence: %s/4\n' "$CHECK_STATUS" "$count" | tee -a "$GITHUB_STEP_SUMMARY"
 
   browser-component-tests:
     name: Browser Component Tests
@@ -363,7 +444,9 @@ jobs:
           printf '%s\n' 'https://archive.ubuntu.com/ubuntu' | sudo tee /etc/apt/apt-mirrors.txt
           printf '%s\n' 'Acquire::http::Timeout "30";' 'Acquire::https::Timeout "30";' 'Acquire::Retries "2";' | sudo tee /etc/apt/apt.conf.d/99polity-ci-network
           pnpm exec playwright install --with-deps chromium
-      - run: pnpm exec vitest run --config vitest.browser.coverage.config.ts
+      - id: browser-component-tests
+        name: Run browser component tests
+        run: pnpm exec vitest run --config vitest.browser.coverage.config.ts --reporter=default --reporter=json --outputFile.json="$RUNNER_TEMP/ci-vitest.json"
       - name: Upload browser coverage
         if: always()
         uses: actions/upload-artifact@v7
@@ -372,6 +455,13 @@ jobs:
           if-no-files-found: error
           retention-days: 14
           path: coverage-browser/coverage-final.json
+      - name: Report result
+        if: always()
+        uses: ./.github/actions/report-result
+        with:
+          checks: ${{ toJSON(steps) }}
+          reports: |
+            Browser component tests|${{ runner.temp }}/ci-vitest.json
 
   coverage-shards:
     name: Coverage Shard ${{ matrix.shard }} of 8
@@ -388,11 +478,15 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-project
-      - name: Run isolated instrumented shard
+      - id: coverage-shard-tests
+        name: Run isolated instrumented shard
+        env:
+          CI_TEST_REPORT_JSON: ${{ runner.temp }}/ci-vitest.json
         run: >-
           COVERAGE_SHARD_ARTIFACT_DIR="$RUNNER_TEMP/polity-coverage-shards"
           pnpm run test:coverage:shard "${{ matrix.shard }}/8"
-      - name: Upload coverage blob
+      - id: upload-coverage-blob
+        name: Upload coverage blob
         if: always()
         uses: actions/upload-artifact@v7
         with:
@@ -409,6 +503,13 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
           path: ${{ runner.temp }}/polity-coverage-shards/${{ matrix.shard }}-of-8/
+      - name: Report result
+        if: always()
+        uses: ./.github/actions/report-result
+        with:
+          checks: ${{ toJSON(steps) }}
+          reports: |
+            Instrumented shard tests|${{ runner.temp }}/ci-vitest.json
 
   coverage-ratchet:
     name: Coverage Ratchet
@@ -448,7 +549,8 @@ jobs:
             echo "Expected eight coverage blobs, received $blob_count"
             exit 1
           fi
-      - name: Merge coverage shards
+      - id: merge-coverage-shards
+        name: Merge coverage shards
         run: |
           pnpm exec vitest \
             --config vitest.coverage.config.ts \
@@ -478,12 +580,14 @@ jobs:
           coverage-browser/coverage-final.json
           coverage-database/coverage-final.json
           coverage-provider/coverage-final.json
-      - name: Enforce repository and changed-code coverage
+      - id: enforce-coverage
+        name: Enforce repository and changed-code coverage
         run: |
           node tools/testing/check-coverage-ratchet.mjs
           pnpm run test:coverage:changed
           pnpm run test:accountability:coverage
-      - name: Upload merged coverage diagnostics
+      - id: upload-coverage
+        name: Upload merged coverage diagnostics
         if: always()
         uses: actions/upload-artifact@v7
         with:
@@ -491,6 +595,13 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
           path: coverage/
+      - name: Report result
+        if: always()
+        uses: ./.github/actions/report-result
+        with:
+          checks: ${{ toJSON(steps) }}
+          reports: |
+            Repository coverage|coverage/coverage-summary.json
 
   security-tests:
     name: Security Contracts
@@ -501,7 +612,16 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-project
-      - run: pnpm run test:security
+      - id: security-tests
+        name: Run security contracts
+        run: pnpm run test:security --reporter=default --reporter=json --outputFile.json="$RUNNER_TEMP/ci-vitest.json"
+      - name: Report result
+        if: always()
+        uses: ./.github/actions/report-result
+        with:
+          checks: ${{ toJSON(steps) }}
+          reports: |
+            Security contracts|${{ runner.temp }}/ci-vitest.json
 
   service-integration-shards:
     name: Service Integration / ${{ matrix.shard }} of 2
@@ -516,13 +636,15 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-project
-      - name: Run service-integration shard
-        run: pnpm run test:service-integration --shard=${{ matrix.shard }}/2
+      - id: service-integration-tests
+        name: Run service-integration shard
+        run: pnpm run test:service-integration --shard=${{ matrix.shard }}/2 --reporter=default --reporter=json --outputFile.json="$RUNNER_TEMP/ci-vitest.json"
       - name: Create success marker
         run: |
           mkdir -p shard-markers
           printf '%s\n' '${{ matrix.shard }}/2' > shard-markers/service-integration-${{ matrix.shard }}.txt
-      - name: Upload service-integration marker
+      - id: upload-shard-evidence
+        name: Upload service-integration marker
         if: always()
         uses: actions/upload-artifact@v7
         with:
@@ -530,6 +652,13 @@ jobs:
           if-no-files-found: error
           retention-days: 14
           path: shard-markers/service-integration-${{ matrix.shard }}.txt
+      - name: Report result
+        if: always()
+        uses: ./.github/actions/report-result
+        with:
+          checks: ${{ toJSON(steps) }}
+          reports: |
+            Service integration tests|${{ runner.temp }}/ci-vitest.json
 
   service-integration-gate:
     name: Service Integration Tests
@@ -559,6 +688,16 @@ jobs:
             echo "Service-integration gate failed: result=$SHARDS_RESULT markers=$marker_count/2"
             exit 1
           fi
+      - name: Report result
+        if: always()
+        env:
+          CHECK_STATUS: ${{ job.status }}
+        run: |
+          count=0
+          if [[ -d service-integration-markers ]]; then
+            count="$(find service-integration-markers -type f -name 'service-integration-*.txt' | wc -l | tr -d ' ')"
+          fi
+          printf 'Result: %s\nCompleted shards with valid evidence: %s/2\n' "$CHECK_STATUS" "$count" | tee -a "$GITHUB_STEP_SUMMARY"
 
   database-tests:
     name: Database Tests
@@ -573,7 +712,8 @@ jobs:
         uses: supabase/setup-cli@v3
         with:
           version: 3.6.0
-      - name: Start isolated database
+      - id: start-database
+        name: Start isolated database
         run: |
           project_id="polity-ci-db-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           config_source="$RUNNER_TEMP/database-config.toml"
@@ -605,7 +745,8 @@ jobs:
           done
           echo "Supabase failed to start on all three isolated ports."
           exit 1
-      - name: Apply migrations
+      - id: apply-migrations
+        name: Apply migrations
         run: supabase db reset --no-seed
       - name: Export local database and API access
         run: |
@@ -625,9 +766,11 @@ jobs:
             echo "SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY"
             echo "SUPABASE_ANON_KEY=$ANON_KEY"
           } >> "$GITHUB_ENV"
-      - name: Lint database
+      - id: database-lint
+        name: Lint database
         run: supabase db lint --schema public --level warning --fail-on warning
-      - name: Verify declarative schemas match migrations
+      - id: verify-schemas
+        name: Verify declarative schemas match migrations
         run: |
           schema_diff="$(supabase db diff --output-format text --agent no)"
           if [[ -n "${schema_diff//[[:space:]]/}" ]]; then
@@ -635,10 +778,12 @@ jobs:
             printf '%s\n' "$schema_diff"
             exit 1
           fi
-      - name: Verify database coverage
+      - id: verify-database-coverage
+        name: Verify database coverage
         run: pnpm run test:db:coverage
-      - name: Run application database integration tests
-        run: pnpm exec vitest run --config vitest.database.coverage.config.ts --project database-integration
+      - id: database-integration-tests
+        name: Run application database integration tests
+        run: pnpm exec vitest run --config vitest.database.coverage.config.ts --project database-integration --reporter=default --reporter=json --outputFile.json="$RUNNER_TEMP/ci-vitest.json"
       - name: Upload database coverage
         if: always()
         uses: actions/upload-artifact@v7
@@ -647,9 +792,13 @@ jobs:
           if-no-files-found: error
           retention-days: 14
           path: coverage-database/coverage-final.json
-      - name: Run pgTAP tests
-        run: supabase test db
-      - name: Run database concurrency tests
+      - id: pgtap-tests
+        name: Run pgTAP tests
+        run: |
+          set -o pipefail
+          supabase test db 2>&1 | tee "$RUNNER_TEMP/ci-pgtap.tap"
+      - id: concurrency-tests
+        name: Run database concurrency tests
         run: |
           database_url="$(supabase status -o env | sed -n 's/^DB_URL="\(.*\)"$/\1/p')"
           if [[ -z "$database_url" ]]; then
@@ -660,6 +809,14 @@ jobs:
       - name: Stop database
         if: always()
         run: supabase stop --no-backup
+      - name: Report result
+        if: always()
+        uses: ./.github/actions/report-result
+        with:
+          checks: ${{ toJSON(steps) }}
+          reports: |
+            Application database integration tests|${{ runner.temp }}/ci-vitest.json
+            pgTAP tests|${{ runner.temp }}/ci-pgtap.tap
 
   build:
     name: Build
@@ -670,8 +827,14 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-project
-      - name: Build production bundle
+      - id: build-bundle
+        name: Build production bundle
         run: pnpm run build
+      - name: Report result
+        if: always()
+        uses: ./.github/actions/report-result
+        with:
+          checks: ${{ toJSON(steps) }}
 
   e2e-tests:
     name: E2E / ${{ matrix.name }}
@@ -742,7 +905,8 @@ jobs:
           printf '%s\n' 'https://archive.ubuntu.com/ubuntu' | sudo tee /etc/apt/apt-mirrors.txt
           printf '%s\n' 'Acquire::http::Timeout "30";' 'Acquire::https::Timeout "30";' 'Acquire::Retries "2";' | sudo tee /etc/apt/apt.conf.d/99polity-ci-network
           pnpm exec playwright install --with-deps chromium
-      - name: Start and reset isolated Supabase stack
+      - id: start-isolated-stack
+        name: Start and reset isolated Supabase stack
         run: |
           for attempt in 1 2 3; do
             if supabase start && supabase db reset --no-seed; then
@@ -768,13 +932,16 @@ jobs:
             echo "SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY"
             echo "E2E_DATABASE_URL=$DB_URL"
           } >> "$GITHUB_ENV"
-      - name: Build production-mode E2E app
+      - id: build-e2e-app
+        name: Build production-mode E2E app
         run: pnpm run build:e2e
       - name: Start with a clean Zero replica
         run: node tools/zero/clean-dev-cache.mjs
       - id: e2e
         name: Run isolated E2E partition
         env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ runner.temp }}/ci-playwright.json
+          PLAYWRIGHT_BLOB_OUTPUT_DIR: blob-report
           E2E_PROJECT: ${{ matrix.project }}
           E2E_GREP: ${{ matrix.grep }}
           E2E_SHARD: ${{ matrix.shard }}
@@ -783,7 +950,7 @@ jobs:
           if [[ -n "$E2E_SHARD" ]]; then
             args+=(--shard="$E2E_SHARD")
           fi
-          pnpm exec playwright test "${args[@]}"
+          pnpm exec playwright test "${args[@]}" --reporter=line,github,blob,json
       - name: Upload first-failure diagnostics
         if: always()
         uses: actions/upload-artifact@v7
@@ -793,7 +960,8 @@ jobs:
           retention-days: 14
           path: |
             test-results/
-      - name: Upload shard blob report
+      - id: upload-blob-report
+        name: Upload shard blob report
         if: always() && steps.e2e.outcome != 'skipped'
         uses: actions/upload-artifact@v7
         with:
@@ -804,6 +972,13 @@ jobs:
       - name: Stop isolated stack
         if: always()
         run: supabase stop --no-backup
+      - name: Report result
+        if: always()
+        uses: ./.github/actions/report-result
+        with:
+          checks: ${{ toJSON(steps) }}
+          reports: |
+            E2E partition|${{ runner.temp }}/ci-playwright.json
 
   e2e-gate:
     name: E2E Gate
@@ -820,7 +995,8 @@ jobs:
           pattern: e2e-blob-*-${{ github.run_attempt }}
           path: all-blob-reports
           merge-multiple: true
-      - name: Validate E2E blob reports
+      - id: validate-shard-results
+        name: Validate E2E blob reports
         run: |
           blob_count=0
           if [[ -d all-blob-reports ]]; then
@@ -830,15 +1006,19 @@ jobs:
             echo "Expected nine E2E blob reports, received $blob_count"
             exit 1
           fi
-      - name: Merge shard reports
-        run: pnpm exec playwright merge-reports --reporter html all-blob-reports
+      - id: merge-shard-results
+        name: Merge shard reports
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ runner.temp }}/ci-playwright.json
+        run: pnpm exec playwright merge-reports --reporter html,json all-blob-reports
       - uses: actions/upload-artifact@v7
         with:
           name: e2e-html-report-${{ github.run_attempt }}
           if-no-files-found: error
           retention-days: 14
           path: playwright-report/
-      - name: Require successful E2E shards
+      - id: require-shards
+        name: Require successful E2E shards
         if: always()
         env:
           E2E_SHARDS_RESULT: ${{ needs.e2e-tests.result }}
@@ -847,6 +1027,13 @@ jobs:
             echo "E2E shards did not all succeed: $E2E_SHARDS_RESULT"
             exit 1
           fi
+      - name: Report result
+        if: always()
+        uses: ./.github/actions/report-result
+        with:
+          checks: ${{ toJSON(steps) }}
+          reports: |
+            All E2E partitions|${{ runner.temp }}/ci-playwright.json
 
   dependency-review:
     name: Dependency Review
@@ -856,10 +1043,16 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
-      - name: Review dependency changes
+      - id: dependency-review
+        name: Review dependency changes
         uses: actions/dependency-review-action@v5.0.0
         with:
           fail-on-severity: moderate
+      - name: Report result
+        if: always()
+        uses: ./.github/actions/report-result
+        with:
+          checks: ${{ toJSON(steps) }}
 
   ci-report:
     name: CI Report
@@ -898,7 +1091,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '24.24.0'
-      - name: Write the CI summary and update the PR timeline
+      - name: Report result and update the PR timeline
         env:
           GH_TOKEN: ${{ github.token }}
         run: node .github/scripts/write-ci-summary.mjs

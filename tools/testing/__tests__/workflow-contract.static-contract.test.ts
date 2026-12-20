@@ -105,7 +105,7 @@ describe('GitHub workflow contracts', () => {
         new RegExp(`- id: ${id}\\r?\\n(?:.*\\r?\\n){1,4}\\s+continue-on-error: true`, 'u')
       );
     }
-    expect(staticAnalysis.match(/if: always\(\)/gu)).toHaveLength(5);
+    expect(staticAnalysis.match(/if: always\(\)/gu)).toHaveLength(6);
     expect(staticAnalysis).toContain('STATIC_OUTCOME: ${{ steps.static.outcome }}');
     expect(staticAnalysis).toContain('ACCOUNTABILITY_OUTCOME: ${{ steps.accountability.outcome }}');
     expect(staticAnalysis).toContain(
@@ -138,7 +138,9 @@ describe('GitHub workflow contracts', () => {
     expect(gate).toContain('name: Validate E2E blob reports');
     expect(gate).toContain("find all-blob-reports -type f -name 'report-*.zip'");
     expect(gate).toContain('Expected nine E2E blob reports, received $blob_count');
-    expect(gate).toContain('pnpm exec playwright merge-reports --reporter html all-blob-reports');
+    expect(gate).toContain(
+      'pnpm exec playwright merge-reports --reporter html,json all-blob-reports'
+    );
     expect(gate).toContain('name: Require successful E2E shards');
     expect(gate).toContain('E2E_SHARDS_RESULT: ${{ needs.e2e-tests.result }}');
     expect(gate).toContain('if [[ "$E2E_SHARDS_RESULT" != "success" ]]');

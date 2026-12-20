@@ -34,6 +34,17 @@ describe('CI test selection', () => {
     );
   });
 
+  it('shows a result step even when a test job fails', () => {
+    const { jobs } = parse(readFileSync('.github/workflows/ci.yml', 'utf8'));
+    for (const [id, job] of Object.entries(jobs) as [
+      string,
+      { steps: { name?: string; if?: string }[] },
+    ][]) {
+      if (id === 'ci-report') continue;
+      expect(job.steps.at(-1), id).toMatchObject({ name: 'Report result', if: 'always()' });
+    }
+  });
+
   it('runs every test by default', () => {
     expect(selectCITests()).toEqual(Object.fromEntries(CI_TEST_FLAGS.map(name => [name, true])));
     expect(selectCITests('all')).toEqual(selectCITests());
