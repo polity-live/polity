@@ -973,6 +973,7 @@ export function ChangeRequestTimelineCardView({
                     data-action-kind="async-action"
                     size="sm"
                     variant="default"
+                    aria-pressed={internalUserVote === 'accept'}
                     className={cn(
                       featureThemeClassName('agendaChangeRequestTimelineCardSuccessBackground'),
                       internalUserVote === 'accept' && 'ring-ring ring-2 ring-offset-1'
@@ -990,6 +991,7 @@ export function ChangeRequestTimelineCardView({
                     data-action-kind="async-action"
                     size="sm"
                     variant="destructive"
+                    aria-pressed={internalUserVote === 'reject'}
                     className={cn(
                       internalUserVote === 'reject' && 'ring-ring ring-2 ring-offset-1'
                     )}
@@ -1006,6 +1008,7 @@ export function ChangeRequestTimelineCardView({
                     data-action-kind="async-action"
                     size="sm"
                     variant="secondary"
+                    aria-pressed={internalUserVote === 'abstain'}
                     className={cn(
                       internalUserVote === 'abstain' && 'ring-ring ring-2 ring-offset-1'
                     )}
@@ -1033,6 +1036,7 @@ export function ChangeRequestTimelineCardView({
                       data-action-kind="async-action"
                       key={choice.id}
                       size="sm"
+                      aria-pressed={isSelectedChoice}
                       variant={
                         choiceKind === 'yes'
                           ? 'default'
