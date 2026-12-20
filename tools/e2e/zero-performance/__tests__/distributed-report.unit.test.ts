@@ -192,6 +192,13 @@ describe('isolated CI timing outliers', () => {
       'amendments.byIdFull (observer hydration warning)'
     );
     expect(isolatedServerOutlier(value, [...failures, 'Incorrect result'])).toBeUndefined();
+    value.serverWarnings = [
+      warning,
+      warning.replace('amendments.byIdFull', 'votes.byId').replace('110.02', '108.08'),
+    ];
+    expect(isolatedServerOutlier(value, ['2 server slow-query warnings'])).toBe(
+      'amendments.byIdFull and votes.byId (observer hydration warning)'
+    );
     value.serverWarnings = [warning, warning];
     expect(isolatedServerOutlier(value, ['2 server slow-query warnings'])).toBeUndefined();
   });

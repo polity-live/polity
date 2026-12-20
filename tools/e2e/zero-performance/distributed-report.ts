@@ -229,17 +229,26 @@ export function isolatedServerOutlier(report: Report, failures: string[]) {
       .map(sample => ({ row, sample }))
   );
   const warnings = report.serverWarnings ?? [];
-  if (!outliers.length && warnings.length === 1 && failures.length === 1) {
+  if (
+    !outliers.length &&
+    warnings.length &&
+    failures.length === 1 &&
+    failures[0] === `${warnings.length} server slow-query warnings`
+  ) {
     // Mutation observers also materialize queries, outside the sampled query measurements.
-    const warning = JSON.parse(warnings[0]);
+    const hydration = warnings.map(line => JSON.parse(line));
+    const queries = new Set(hydration.map(warning => warning.queryName));
     if (
-      failures[0] === '1 server slow-query warnings' &&
-      typeof warning.queryName === 'string' &&
-      warning.queryName.length > 0 &&
-      Number.isFinite(warning.hydrationTimeMs) &&
-      warning.hydrationTimeMs > BUDGETS.serverMs
+      queries.size === hydration.length &&
+      hydration.every(
+        warning =>
+          typeof warning.queryName === 'string' &&
+          warning.queryName.length > 0 &&
+          Number.isFinite(warning.hydrationTimeMs) &&
+          warning.hydrationTimeMs > BUDGETS.serverMs
+      )
     )
-      return `${warning.queryName} (observer hydration warning)`;
+      return `${[...queries].join(' and ')} (observer hydration warning)`;
   }
   if (outliers.length !== 1) return;
   const [{ row, sample }] = outliers;

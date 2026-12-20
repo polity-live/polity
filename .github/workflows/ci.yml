@@ -114,8 +114,8 @@ jobs:
     name: Zero measurements / ${{ matrix.shard }}
     needs: [test-selection, zero-performance-prepare]
     if: fromJSON(needs.test-selection.outputs.enabled || '{}').performance == true
-    # Chromium uses x64 Ubuntu. Isolate other Zero shards on ARM64 runners.
-    runs-on: ${{ matrix.layer == 'journeys' && 'ubuntu-24.04' || 'ubuntu-24.04-arm' }}
+    # Both revisions of each benchmark run on the same native ARM64 runner.
+    runs-on: ubuntu-24.04-arm
     timeout-minutes: 15
     strategy:
       fail-fast: false
