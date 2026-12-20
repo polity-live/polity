@@ -117,6 +117,14 @@ jobs:
             echo "SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY"
             echo "E2E_DATABASE_URL=$DB_URL"
           } >> "$GITHUB_ENV"
+      - name: Configure the push settings browser fixture
+        if: matrix.browser == 'chromium'
+        run: |
+          public_key=$(node -p "require('web-push').generateVAPIDKeys().publicKey")
+          {
+            echo "VITE_VAPID_PUBLIC_KEY=$public_key"
+            echo 'E2E_LOCAL_PUSH_BROWSER=1'
+          } >> "$GITHUB_ENV"
       - run: pnpm run build:e2e
       - run: node tools/zero/clean-dev-cache.mjs
       - name: Install Studio export dependency

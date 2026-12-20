@@ -71,7 +71,8 @@ test('collapses the city area picker, clears a location draft and opens the cost
       .getByRole('dialog', { name: 'Map section', exact: true })
       .getByRole('button', { name: 'Close', exact: true })
       .tap();
-  else await page.keyboard.press('Escape');
+  else await toggle.press('Escape');
+  await expect(area).toHaveAttribute('aria-expanded', 'false');
   await expect(toggle).toBeHidden();
 
   const ratesResponse = page.waitForResponse(
