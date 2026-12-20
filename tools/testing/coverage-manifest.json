@@ -1922,6 +1922,16 @@
       "suggestedTestRefs": []
     },
     {
+      "path": "e2e/user-network.e2e.spec.ts",
+      "domain": "e2e",
+      "owner": "polity/e2e",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
       "path": "e2e/user-profile-media.e2e.spec.ts",
       "domain": "e2e",
       "owner": "polity/e2e",
