@@ -5,6 +5,7 @@ import { ALPHA_WARNING_SESSION_KEY } from '@/features/shared/constants';
 import { expect, test } from './fixtures/test';
 import { signInThroughUi, signOutThroughUserMenu } from './fixtures/auth-flow-page';
 import { db, e2eBaseUrl } from './fixtures/db';
+import { localAuthEmailLink } from './fixtures/auth-mail';
 import { waitForAppReady } from './fixtures/readiness';
 
 const inbucketUrl = process.env.INBUCKET_URL ?? 'http://127.0.0.1:54324';
@@ -34,44 +35,6 @@ async function latestSecurityCode(email: string) {
   if (!messageResponse.ok) return null;
   const message = (await messageResponse.json()) as { body?: { text?: string }; text?: string };
   return (message.body?.text ?? message.text ?? '').match(/\b\d{6}\b/)?.[0] ?? null;
-}
-
-const authEmailSubjects = {
-  recovery: /reset your polity password|setze dein polity-passwort zurück/i,
-  email_change:
-    /confirm your new email address for polity|bestätige deine neue e-mail-adresse für polity/i,
-};
-
-async function localAuthEmailLink(email: string, type: keyof typeof authEmailSubjects) {
-  const search = await fetch(
-    `${inbucketUrl}/api/v1/search?query=${encodeURIComponent(`to:${email}`)}`
-  );
-  if (!search.ok) return null;
-  const results = (await search.json()) as {
-    messages?: { ID: string; Subject: string; To: { Address: string }[] }[];
-  };
-  const found = results.messages?.find(
-    message =>
-      authEmailSubjects[type].test(message.Subject) &&
-      message.To.some(recipient => recipient.Address === email)
-  );
-  if (!found) return null;
-  const response = await fetch(`${inbucketUrl}/api/v1/message/${found.ID}`);
-  if (!response.ok) return null;
-  const message = (await response.json()) as { HTML?: string };
-  for (const match of message.HTML?.matchAll(/href="(https?:\/\/[^"\s]+)"/g) ?? []) {
-    const url = new URL(match[1].replaceAll('&amp;', '&'));
-    if (
-      url.protocol === 'http:' &&
-      ['localhost', '127.0.0.1'].includes(url.hostname) &&
-      url.port === '54321' &&
-      url.pathname === '/auth/v1/verify' &&
-      url.searchParams.get('type') === type
-    ) {
-      return url.href;
-    }
-  }
-  return null;
 }
 
 test('changes the sign-in email after confirming both local mailboxes @nightly @mobile', async ({

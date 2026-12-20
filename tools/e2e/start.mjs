@@ -24,9 +24,13 @@ if (regressions.length) {
   );
 }
 
+const providerFixtureArgs =
+  process.env.E2E_DATASET_PROVIDER_FIXTURES === '1'
+    ? ['--import', './tools/e2e/dataset-provider-fixture.mjs']
+    : [];
 const child = spawn(
   process.execPath,
-  ['tools/e2e/run-with-env.mjs', 'node', '.output/server/index.mjs'],
+  ['tools/e2e/run-with-env.mjs', 'node', ...providerFixtureArgs, '.output/server/index.mjs'],
   { cwd: root, env: process.env, stdio: 'inherit', shell: false }
 );
 

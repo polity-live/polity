@@ -652,6 +652,16 @@
       "suggestedTestRefs": []
     },
     {
+      "path": "e2e/account-registration-and-code.e2e.spec.ts",
+      "domain": "e2e",
+      "owner": "polity/e2e",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
       "path": "e2e/account-security.e2e.spec.ts",
       "domain": "e2e",
       "owner": "polity/e2e",
@@ -1092,6 +1102,16 @@
       "suggestedTestRefs": []
     },
     {
+      "path": "e2e/dataset-provider-import.e2e.spec.ts",
+      "domain": "e2e",
+      "owner": "polity/e2e",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
       "path": "e2e/dataset-upload-chart.e2e.spec.ts",
       "domain": "e2e",
       "owner": "polity/e2e",
@@ -1203,6 +1223,16 @@
     },
     {
       "path": "e2e/fixtures/auth-flow-page.ts",
+      "domain": "e2e",
+      "owner": "polity/e2e",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
+      "path": "e2e/fixtures/auth-mail.ts",
       "domain": "e2e",
       "owner": "polity/e2e",
       "kind": "test-infrastructure",
@@ -1442,6 +1472,16 @@
       "suggestedTestRefs": []
     },
     {
+      "path": "e2e/group-document-collaboration.e2e.spec.ts",
+      "domain": "e2e",
+      "owner": "polity/e2e",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
       "path": "e2e/group-email-invitations.e2e.spec.ts",
       "domain": "e2e",
       "owner": "polity/e2e",
@@ -1483,6 +1523,16 @@
     },
     {
       "path": "e2e/group-open-assignments.e2e.spec.ts",
+      "domain": "e2e",
+      "owner": "polity/e2e",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
+      "path": "e2e/group-role-management.e2e.spec.ts",
       "domain": "e2e",
       "owner": "polity/e2e",
       "kind": "test-infrastructure",
@@ -1702,6 +1752,16 @@
       "suggestedTestRefs": []
     },
     {
+      "path": "e2e/public-information.e2e.spec.ts",
+      "domain": "e2e",
+      "owner": "polity/e2e",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
       "path": "e2e/public-landing-performance.e2e.spec.ts",
       "domain": "e2e",
       "owner": "polity/e2e",
@@ -1713,6 +1773,16 @@
     },
     {
       "path": "e2e/push-subscription-lifecycle.e2e.spec.ts",
+      "domain": "e2e",
+      "owner": "polity/e2e",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
+      "path": "e2e/pwa-installation.e2e.spec.ts",
       "domain": "e2e",
       "owner": "polity/e2e",
       "kind": "test-infrastructure",
@@ -24189,6 +24259,7 @@
       ],
       "suggestedTestRefs": [
         "e2e/amendment-collaboration.e2e.spec.ts",
+        "e2e/group-document-collaboration.e2e.spec.ts",
         "e2e/studio-collaboration.e2e.spec.ts",
         "src/features/amendments/__tests__/amendment-collaboration.component-flow.test.tsx",
         "src/features/amendments/hooks/__tests__/useAmendmentCollaboration.a04.component.test.tsx",
@@ -24198,8 +24269,7 @@
         "src/features/communication-studio/logic/__tests__/canvas-content.browser-component.test.tsx",
         "src/features/communication-studio/logic/__tests__/canvas-crop-gesture.browser-component.test.tsx",
         "src/features/communication-studio/logic/__tests__/canvas-drag-preview.browser-component.test.tsx",
-        "src/features/communication-studio/logic/__tests__/canvas-focus.unit.test.ts",
-        "src/features/communication-studio/logic/__tests__/canvas-frame-assignment.unit.test.ts"
+        "src/features/communication-studio/logic/__tests__/canvas-focus.unit.test.ts"
       ]
     },
     {
@@ -24891,6 +24961,7 @@
       ],
       "suggestedTestRefs": [
         "e2e/editor-document-formats.e2e.spec.ts",
+        "e2e/group-document-collaboration.e2e.spec.ts",
         "e2e/visual.e2e.spec.ts-snapshots/authenticated-documentation-dialog-open-chromium-desktop-linux.png",
         "e2e/visual.e2e.spec.ts-snapshots/authenticated-documentation-dialog-open-chromium-desktop-win32.png",
         "src/features/agendas/hooks/__tests__/useAnimatedStudioDocument.component.test.tsx",
@@ -24900,8 +24971,7 @@
         "src/features/communication-studio/hooks/__tests__/document.component.test.tsx",
         "src/features/communication-studio/logic/__tests__/ai-design-coverage.unit.test.ts",
         "src/features/communication-studio/logic/__tests__/ai-design.unit.test.ts",
-        "src/features/communication-studio/logic/__tests__/canvas-ancestry.unit.test.ts",
-        "src/features/communication-studio/logic/__tests__/canvas-content.browser-component.test.tsx"
+        "src/features/communication-studio/logic/__tests__/canvas-ancestry.unit.test.ts"
       ]
     },
     {
@@ -138379,6 +138449,16 @@
     },
     {
       "path": "tools/e2e/build.mjs",
+      "domain": "tools:e2e",
+      "owner": "polity/tools:e2e",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
+      "path": "tools/e2e/dataset-provider-fixture.mjs",
       "domain": "tools:e2e",
       "owner": "polity/tools:e2e",
       "kind": "test-infrastructure",
