@@ -123,6 +123,7 @@ test('admin invites two new accounts and each explicitly accepts its personal li
     await page.locator('[data-action-id="groups.invitations.dialog.cancel"]').click();
     await page.locator('[data-action-id="groups.invitations.open.members-dialog"]').click();
     const reopenedDialog = page.getByRole('dialog');
+    await reopenedDialog.getByRole('button', { name: 'By email', exact: true }).click();
     await expect(reopenedDialog.getByText('Ada Lovelace', { exact: true })).toBeVisible();
     await expect(reopenedDialog.getByText('Grace Hopper', { exact: true })).toBeVisible();
     expect(

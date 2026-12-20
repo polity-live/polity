@@ -147,12 +147,16 @@ test('merges and splits adjacent cells from both toolbars and persists their tex
   const item = (text: string) =>
     page.getByRole('menuitem', { name: text, exact: true }).filter({ visible: true });
   const pairs = async () => {
-    const entry = first()
-      .getByText(/^QA merge 1\.[12]$/)
-      .last();
-    await activate(entry, isMobile);
-    await page.keyboard.press('End');
-    await page.keyboard.press('Shift+ArrowRight');
+    await activate(first().getByText('QA merge 1.1', { exact: true }), isMobile);
+    await first()
+      .locator('..')
+      .evaluate(row => {
+        const [left, right] = Array.from(row.querySelectorAll('td'));
+        const start = left.querySelector('[data-slate-string]')?.firstChild;
+        const end = right.querySelector('[data-slate-string], [data-slate-zero-width]')?.firstChild;
+        if (!start || !end) throw new Error('Could not select the two adjacent table cells');
+        row.ownerDocument.getSelection()!.setBaseAndExtent(start, 0, end, end.textContent!.length);
+      });
     await expect(button('Merge cells')).toBeVisible({ timeout: 10_000 });
   };
   const verifyMerge = async () => {

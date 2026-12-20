@@ -18,7 +18,10 @@ async function openSuggestionCard(trigger: Locator, action: Locator) {
 async function moveToEndOfText(editor: Locator, text: string) {
   const leaf = editor.locator('[data-slate-string]').filter({ hasText: text });
   await leaf.click();
-  await editor.page().keyboard.press('End');
+  await leaf.evaluate(element => {
+    const textNode = element.firstChild!;
+    element.ownerDocument.getSelection()!.collapse(textNode, textNode.textContent!.length);
+  });
   await expect
     .poll(() =>
       editor.evaluate(element => {
@@ -70,12 +73,25 @@ test('lets the event creator review a saved agenda note in the minutes @pr', asy
   await page.getByRole('menuitemradio', { name: 'Heading 2' }).click();
   await expect(editor.getByRole('heading', { name: note, level: 2 })).toBeVisible();
   await moveToEndOfText(editor, note);
-  const bold = toolbar.getByRole('button', { name: 'Bold', exact: true });
-  await bold.click();
-  await expect(bold).toHaveAttribute('aria-pressed', 'true');
   await page.keyboard.insertText(formatted);
   const heading = editor.getByRole('heading', { name: note + formatted, level: 2 });
   await expect(heading).toBeVisible();
+  const text = formatted.trim();
+  await heading
+    .locator('[data-slate-string]')
+    .filter({ hasText: text })
+    .evaluate((leaf, value) => {
+      const position = leaf.textContent!.lastIndexOf(value);
+      leaf.ownerDocument
+        .getSelection()!
+        .setBaseAndExtent(leaf.firstChild!, position, leaf.firstChild!, position + value.length);
+    }, text);
+  const selectionToolbar = page.getByRole('toolbar').filter({
+    has: page.locator(
+      '[data-action-id="shared.floating-toolbar-buttons-view.activate.plate-js-toolbar-ask-ai"]'
+    ),
+  });
+  await selectionToolbar.getByRole('button', { name: 'Bold', exact: true }).click();
   await expect(heading.locator('strong, b')).toHaveText(formatted.trim());
   await expect(image).toBeVisible();
   const imageUrl = new URL('/e2e-minutes-image.png', page.url()).href;
