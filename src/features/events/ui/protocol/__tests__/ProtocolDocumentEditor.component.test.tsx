@@ -58,11 +58,14 @@ vi.mock('@/features/shared/ui/kit-platejs/plate-editor', () => ({
     value,
     onChange,
     currentMode,
+    onEventSuggestionConfirm,
   }: {
     value: Value;
     onChange: (value: Value) => void;
     currentMode: string;
+    onEventSuggestionConfirm?: (suggestion: ResolvedSuggestion) => Promise<void>;
   }) => {
+    const suggestion = { suggestionId: 'native' } as ResolvedSuggestion;
     const renderActions = useContext(SuggestionActionsContext);
     return (
       <>
@@ -78,7 +81,12 @@ vi.mock('@/features/shared/ui/kit-platejs/plate-editor', () => ({
         >
           {currentMode}
         </button>
-        {renderActions?.({ suggestionId: 'native' } as ResolvedSuggestion)}
+        {onEventSuggestionConfirm && (
+          <button type="button" onClick={() => void onEventSuggestionConfirm(suggestion)}>
+            Confirm draft
+          </button>
+        )}
+        {renderActions?.(suggestion)}
       </>
     );
   },
@@ -231,6 +239,35 @@ it('can discard a private draft requiring review and disables discard while busy
   expect(document.activeElement).toBe(cancel);
   await user.keyboard('{Enter}');
   expect(mocks.stage).toHaveBeenCalledExactlyOnceWith({ ...privateDraft, markup: null });
+});
+
+it('shows the failed confirmation and then the stale-draft notice after the section changes', async () => {
+  mocks.drafts.set('native', {
+    nativeId: 'native',
+    agendaItemId: 'item',
+    sectionRevision: 1,
+    markup: 'Proposed note',
+    updatedAt: 1,
+  });
+  const props = {
+    eventId: 'event',
+    agendaItemId: 'item',
+    snapshot,
+    busy: false,
+    run: vi.fn().mockResolvedValue(false),
+    refresh: vi.fn(),
+  };
+  const { rerender } = render(<ProtocolDocumentEditor {...props} workspace={workspace} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Confirm draft' }));
+  expect((await screen.findByRole('alert')).textContent).toBe(`${copy}.confirmSuggestionFailed`);
+  expect(props.refresh).toHaveBeenCalledOnce();
+  rerender(
+    <ProtocolDocumentEditor
+      {...props}
+      workspace={{ ...workspace, sectionRevisions: { item: 2 } }}
+    />
+  );
+  expect(screen.getByRole('alert').textContent).toBe('common.appErrors.event_protocol_stale');
 });
 
 it.each([

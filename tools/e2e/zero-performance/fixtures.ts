@@ -226,8 +226,13 @@ export class Fixtures {
             table === 'notification' &&
             /^recipient_(group|event|amendment|blog)_id$/.test(parentColumn) &&
             record.values.recipient_entity_id != null
-          )
+          ) {
+            const entityType = record.values.recipient_entity_type;
+            if (entityType != null && parentColumn !== `recipient_${entityType}_id`) {
+              throw new Error('Notification relation conflicts with the requested entity type');
+            }
             record.values[parentColumn] ??= record.values.recipient_entity_id;
+          }
           record.values[parentColumn] ??=
             boundEquality(child.where, relationship.correlation.childField[index]) ??
             (parentColumn === 'id' ? primary : child.table === 'user' ? OWNER_ID : id());

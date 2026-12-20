@@ -73,6 +73,19 @@ describe('positive fixtures with constrained correlated keys', () => {
     ).toBe(true);
   });
 
+  it('preserves a group notification filter while planning authorized notification states', () => {
+    const entry = loadCases().find(entry => entry.name === 'notifications.readsByEntity')!;
+    const result = planner().plan(queryAST(buildQuery(entry, OWNER)));
+    expect(result.root.values.user_id).toBe(OWNER.userID);
+    expect(result.records.find(record => record.table === 'notification')?.values).toMatchObject({
+      recipient_entity_type: 'group',
+      recipient_entity_id: FIXTURE_ID,
+      recipient_group_id: FIXTURE_ID,
+      recipient_amendment_id: null,
+    });
+    expect(result.records.some(record => record.table === 'amendment')).toBe(false);
+  });
+
   it('binds an unassigned parent FK to the actual constrained child identity', () => {
     const target = '40000000-0000-4000-8000-000000000055';
     const result = planner().plan(

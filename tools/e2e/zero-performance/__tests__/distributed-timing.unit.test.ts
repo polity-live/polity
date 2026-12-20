@@ -119,7 +119,7 @@ describe('active Zero CI budget', () => {
     ).toContain('inputs.zero_baseline_ref');
     expect(prepare['runs-on']).toBe('ubuntu-24.04');
     expect(runners['runs-on']).toBe(
-      "${{ (matrix.layer == 'queries' || matrix.layer == 'journeys') && 'ubuntu-24.04' || 'ubuntu-24.04-arm' }}"
+      "${{ matrix.layer == 'journeys' && 'ubuntu-24.04' || 'ubuntu-24.04-arm' }}"
     );
     expect(
       runners.steps.find((step: any) => step.name === 'Cache pinned Chromium').with.key
@@ -144,7 +144,7 @@ describe('active Zero CI budget', () => {
     expect(activeTiming(0, 0, 120_000).failed).toBe(false);
     expect(activeTiming(0, 0, 120_001).failed).toBe(true);
     for (const [key, value] of Object.entries(workflow.jobs) as [string, any][])
-      if (!key.startsWith('zero-'))
+      if (!key.startsWith('zero-') && key !== 'ci-report')
         expect(JSON.stringify(value.needs ?? [])).not.toContain('zero-');
   });
 });

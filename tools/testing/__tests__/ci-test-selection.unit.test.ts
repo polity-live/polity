@@ -8,7 +8,7 @@ describe('CI test selection', () => {
     const workflow = parse(readFileSync('.github/workflows/ci.yml', 'utf8'));
     expect(workflow.on.workflow_dispatch.inputs.tests.default).toBe('all');
     for (const [id, job] of Object.entries(workflow.jobs) as [string, any][]) {
-      if (id === 'test-selection') continue;
+      if (id === 'test-selection' || id === 'ci-report') continue;
       expect(job.needs).toContain('test-selection');
       expect(job.if).toMatch(
         /fromJSON\(needs\.test-selection\.outputs\.enabled \|\| '\{\}'\)\.([a-z0-9]+) == true/
@@ -19,6 +19,16 @@ describe('CI test selection', () => {
       else expect(flag).not.toBe('performance');
     }
   });
+  it('runs the report after every check, including failures and skipped jobs', () => {
+    const { jobs } = parse(readFileSync('.github/workflows/ci.yml', 'utf8'));
+    expect(jobs['ci-report'].if).toBe('always()');
+    expect([...jobs['ci-report'].needs].sort()).toEqual(
+      Object.keys(jobs)
+        .filter(id => id !== 'ci-report')
+        .sort()
+    );
+  });
+
   it('runs every test by default', () => {
     expect(selectCITests()).toEqual(Object.fromEntries(CI_TEST_FLAGS.map(name => [name, true])));
     expect(selectCITests('all')).toEqual(selectCITests());

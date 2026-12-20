@@ -968,7 +968,10 @@ describe('process-engine implementation evaluation', () => {
     }
   );
 
-  it('resolves a merge winner, obsoletes the losing branch, and schedules round two', async () => {
+  it.each([
+    { title: 'Reviewed proposal', notificationTitle: 'Reviewed proposal' },
+    { title: null, notificationTitle: 'Tagesordnungspunkt' },
+  ])('notifies after scheduling round two ($title)', async ({ title, notificationTitle }) => {
     const now = 10_000;
     vi.spyOn(Date, 'now').mockReturnValue(now);
     let uuidIndex = 0;
@@ -1095,7 +1098,10 @@ describe('process-engine implementation evaluation', () => {
       [],
       {
         id: roundTwoStep.agenda_item_id,
-        forwarding_status: 'forward_confirmed',
+        forwarding_status: 'previous_decision_outstanding',
+        event_id: roundTwoStep.event_id,
+        creator_id: 'user-creator',
+        title,
       },
       [],
       [],
@@ -1116,6 +1122,12 @@ describe('process-engine implementation evaluation', () => {
       runStatus: 'scheduled',
     });
 
+    expect(fireNotificationMock).toHaveBeenCalledWith('notifyAgendaItemCreated', {
+      agendaItemId: roundTwoStep.agenda_item_id,
+      eventId: roundTwoStep.event_id,
+      senderId: 'user-creator',
+      agendaItemTitle: notificationTitle,
+    });
     expect(tx.mutate.change_request.update).toHaveBeenCalledTimes(1);
     expect(tx.mutate.change_request.update).toHaveBeenCalledWith(
       expect.objectContaining({

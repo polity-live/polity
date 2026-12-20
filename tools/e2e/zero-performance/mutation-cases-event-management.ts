@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { queries } from '../../../src/zero/queries';
+import { zql } from '../../../src/zero/schema';
 import type { MutationCase } from './mutation-case-types';
 import { reviewedRowMutationCases } from './mutation-cases-core';
 import { MutationFixtures, mutationFixtureID } from './mutation-fixtures';
@@ -324,9 +325,11 @@ function roleHolderCases(): MutationCase[] {
     name: 'groups.assignRoleHolder',
     variant: actor === 'owner' ? 'authorized' : `${actor}-denied`,
     actor,
-    outcome: actor === 'owner' ? 'success' : 'server-error',
-    ...(actor === 'owner' ? {} : { error: 'permission_denied' }),
-    observer: { reason: 'No public query subscribes to role-holder history' },
+    outcome: actor === 'owner' ? 'success' : actor === 'outsider' ? 'server-error' : 'client-error',
+    ...(actor === 'owner'
+      ? {}
+      : { error: actor === 'outsider' ? 'permission_denied' : 'mutation_server_failed' }),
+    observer: { query: 'groups.wikiRoleProjection' },
     specification: {
       oracle: 'Close the previous holder and insert the appointed holder atomically',
     },
@@ -351,8 +354,66 @@ function roleHolderCases(): MutationCase[] {
         reason: 'appointed',
       });
       await f.track('role_holder_history', next);
+      const groupQuery = queries.groups.wikiRoleProjection({ groupId: group });
+      type History = { id: string; user_id: string };
+      const hasCurrentHolder = (data: unknown, id: string, userID: string) =>
+        (data as { roles: { id: string; holder_history: History[] }[] }[] | undefined)
+          ?.flatMap(row => row.roles)
+          .find(row => row.id === role)
+          ?.holder_history.some(holder => holder.id === id && holder.user_id === userID) === true;
+      const before = (data: unknown) =>
+        hasCurrentHolder(data, previous, ctx.ownerID) &&
+        !hasCurrentHolder(data, next, ctx.outsiderID);
+      const member = mutationFixtureID(ctx.id, 'ordinary-member');
+      if (actor === 'outsider') {
+        await f.insert('group_membership', {
+          id: member,
+          group_id: group,
+          user_id: ctx.outsiderID,
+          status: 'active',
+          source: 'direct',
+          visibility: 'public',
+        });
+        await f.insert('group_membership_role', {
+          id: mutationFixtureID(ctx.id, 'ordinary-membership-role'),
+          group_membership_id: member,
+          role_id: role,
+        });
+      }
       return {
         args: { id: next, role_id: role, user_id: ctx.outsiderID, reason: 'appointed' },
+        observe: {
+          request: groupQuery,
+          before,
+          after: data =>
+            actor === 'owner'
+              ? !hasCurrentHolder(data, previous, ctx.ownerID) &&
+                hasCurrentHolder(data, next, ctx.outsiderID)
+              : before(data),
+        },
+        writerPreloads:
+          actor === 'outsider'
+            ? [
+                {
+                  request: queries.groups.memberships({ groupId: group }),
+                  before: data =>
+                    (data as { id: string; membership_roles: { role_id: string }[] }[]).some(
+                      row =>
+                        row.id === member &&
+                        row.membership_roles.some(link => link.role_id === role)
+                    ),
+                },
+              ]
+            : [],
+        verifyRollback: async writer => {
+          const local = writer as {
+            run: (query: unknown, options: { type: 'unknown' }) => Promise<unknown>;
+          };
+          const rows = await local.run(zql.role_holder_history.where('id', next), {
+            type: 'unknown',
+          });
+          assert.deepEqual(rows, [], 'Rejected role assignment leaves no optimistic holder');
+        },
         verify: async () => {
           if (actor === 'owner') {
             const [former] = await f.rows('role_holder_history', previous);

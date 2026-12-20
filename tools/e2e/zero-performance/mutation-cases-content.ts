@@ -115,7 +115,6 @@ function statementCase(
       const vote = mutationFixtureID(ctx.id, 'survey-vote');
       const support = mutationFixtureID(ctx.id, 'support-vote');
       const create = action === 'create' || action === 'createFull';
-      const description = richTextDescriptionSchema.parse('Fixture description');
       const baseline = {
         id: sid,
         user_id: ctx.ownerID,
@@ -367,6 +366,7 @@ function todoCase(action: TodoAction, actor: 'owner' | 'outsider' | 'anon'): Mut
       const id = mutationFixtureID(ctx.id, 'todo');
       const aid = mutationFixtureID(ctx.id, 'assignment');
       const create = action === 'create' || action === 'createFull';
+      const description = richTextDescriptionSchema.parse('Fixture description');
       const baseline = {
         id,
         title: 'Fixture todo',

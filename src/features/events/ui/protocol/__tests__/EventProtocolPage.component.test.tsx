@@ -544,6 +544,27 @@ it('protects typed notes from being overwritten after a concurrent edit', async 
   );
 });
 
+it('shows a rejected agenda-note save and lets the organizer retry it', async () => {
+  mocks.rows.set('managerAccess', { id: eventId });
+  mocks.rows.set('draft', { draft_revision: 1, phase: 'draft' });
+  mocks.mutate.mockReturnValueOnce({
+    server: Promise.resolve({
+      type: 'error',
+      error: { type: 'app', message: encodeAppError('permission_denied') },
+    }),
+  });
+  render(<AgendaProtocolNote eventId={eventId} agendaItemId={itemId} />);
+  fireEvent.change(screen.getByRole('textbox'), { target: { value: 'My note' } });
+  const save = screen.getByRole<HTMLButtonElement>('button', { name: /^Save$|^Speichern$/ });
+  fireEvent.click(save);
+  const alert = await screen.findByRole('alert');
+  expect(alert.textContent).toMatch(/permission|Berechtigung/i);
+  expect(save.disabled).toBe(false);
+  fireEvent.click(save);
+  await waitFor(() => expect(mocks.mutate).toHaveBeenCalledTimes(2));
+  expect((screen.getByRole('textbox') as HTMLTextAreaElement).value).toBe('My note');
+});
+
 it('waits for the newer revision before letting an organizer reload after a save conflict', async () => {
   mocks.rows.set('managerAccess', { id: eventId });
   mocks.rows.set('draft', { draft_revision: 1, phase: 'draft' });
