@@ -178,6 +178,7 @@ export function ModernTimelineView({
           hasActiveFilters={hasActiveFilters}
           radiusKm={radiusKm}
           onRadiusChange={setRadiusKm}
+          hasRadiusLocation={!!civicTimeline.userCoordinates}
           showEngagement={false}
         />
       ) : null}

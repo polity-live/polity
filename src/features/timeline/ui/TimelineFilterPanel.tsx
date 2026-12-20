@@ -54,6 +54,7 @@ export interface TimelineFilterPanelProps {
   radiusKm?: TimelineRadiusFilter;
   /** Callback when radius changes */
   onRadiusChange?: (radius: TimelineRadiusFilter) => void;
+  hasRadiusLocation?: boolean;
   /** Whether to show engagement controls */
   showEngagement?: boolean;
 }
@@ -153,6 +154,7 @@ export function TimelineFilterPanel({
   contentTypeOptions = ALL_CONTENT_TYPES,
   radiusKm,
   onRadiusChange,
+  hasRadiusLocation = true,
   showEngagement = true,
 }: TimelineFilterPanelProps) {
   const { t } = useTranslation();
@@ -270,20 +272,26 @@ export function TimelineFilterPanel({
                 <h4 className="mb-3 text-sm font-medium">
                   {t('features.timeline.around.radius.title', { defaultValue: 'Radius' })}
                 </h4>
-                <div className="flex flex-wrap gap-2">
-                  {RADIUS_OPTIONS.map(option => (
-                    <FilterButton
-                      data-action-id="timeline.filters.radius.select"
-                      data-action-kind="selection"
-                      key={option.value}
-                      active={radiusKm === option.value}
-                      onClick={() => onRadiusChange(option.value)}
-                      className="h-8"
-                    >
-                      {t(option.labelKey, { defaultValue: option.label })}
-                    </FilterButton>
-                  ))}
-                </div>
+                {hasRadiusLocation ? (
+                  <div className="flex flex-wrap gap-2">
+                    {RADIUS_OPTIONS.map(option => (
+                      <FilterButton
+                        data-action-id="timeline.filters.radius.select"
+                        data-action-kind="selection"
+                        key={option.value}
+                        active={radiusKm === option.value}
+                        onClick={() => onRadiusChange(option.value)}
+                        className="h-8"
+                      >
+                        {t(option.labelKey, { defaultValue: option.label })}
+                      </FilterButton>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-muted-foreground text-sm">
+                    {t('features.timeline.around.radius.profileLocationRequired')}
+                  </p>
+                )}
               </div>
 
               <Separator />
