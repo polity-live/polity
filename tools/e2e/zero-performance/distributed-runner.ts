@@ -8,6 +8,7 @@ import {
   comparisons,
   confirmationFailures,
   confirmationSelection,
+  isolatedBrowserTimingOutlier,
   isolatedServerOutlier,
   partialReportFailures,
   shardMeasurementKeys,
@@ -367,11 +368,11 @@ export async function runShard(manifest: Manifest, id: string, directory: string
           'initial',
           runnerID
         );
-        const outlier = isolatedServerOutlier(original, validation);
+        const outlier =
+          isolatedServerOutlier(original, validation) ??
+          isolatedBrowserTimingOutlier(original, validation);
         if (!outlier) continue;
-        console.info(
-          `Repeating this shard once after an isolated server timing outlier in ${outlier}.`
-        );
+        console.info(`Repeating this shard once after isolated timing evidence in ${outlier}.`);
         initialHead = original;
         result.initialTimingAttempt = run;
         result.runs.pop();

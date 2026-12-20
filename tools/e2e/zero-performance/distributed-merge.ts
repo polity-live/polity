@@ -9,6 +9,7 @@ import {
   confirmationFailures,
   confirmationSelection,
   freshGroupFailures,
+  isolatedBrowserTimingOutlier,
   isolatedServerOutlier,
   partialReportFailures,
   shardMeasurementKeys,
@@ -216,11 +217,11 @@ export async function mergeShards(
           'initial',
           runner.result.runnerID
         );
-        const outlier = isolatedServerOutlier(original, validation);
+        const outlier =
+          isolatedServerOutlier(original, validation) ??
+          isolatedBrowserTimingOutlier(original, validation);
         if (!outlier)
-          throw new Error(
-            'Original attempt contains failures other than one server timing outlier'
-          );
+          throw new Error('Original attempt contains failures other than isolated timing outliers');
         timingOriginal = original;
         timingReplays.push({ shard: shard.id, case: outlier });
         allReports.push(original);

@@ -520,7 +520,6 @@ export async function reportFailures(report: Report, absoluteBudgets = true): Pr
     );
     if (!item?.relatedChecks) failures.push(`Missing independent nested security case ${variant}`);
   }
-  const journeys = report.journeys ?? [];
   for (const name of ['events.byIdFull', 'events.forParticipation'])
     for (const actor of ['owner', 'anonymous', 'outsider'])
       if (
@@ -546,6 +545,15 @@ export async function reportFailures(report: Report, absoluteBudgets = true): Pr
     )
       failures.push(`Missing independent nested security case ${variant}`);
   }
+  failures.push(...browserJourneyFailures(report.journeys ?? [], absoluteBudgets));
+  return failures;
+}
+
+export function browserJourneyFailures(
+  journeys: NonNullable<Report['journeys']>,
+  absoluteBudgets = true
+) {
+  const failures: string[] = [];
   for (const visit of ['first', 'back', 'repeat']) {
     const records = journeys.filter(journey => journey.visit === visit);
     if (

@@ -1,4 +1,5 @@
 import { isDeepStrictEqual } from 'node:util';
+import { mutationBrowserFailures } from './mutation-browser-metrics';
 import { compareMutations, mutationFailures } from './mutation-metrics';
 import { externalMutationDeliveryFailures, mutationReportFailures } from './mutation-report';
 import {
@@ -9,6 +10,7 @@ import {
   confirmedRegressions,
 } from './metrics';
 import {
+  browserJourneyFailures,
   correlateQueryAPI,
   isAbsoluteBudgetFailure,
   MEASUREMENT_PROTOCOL,
@@ -163,6 +165,65 @@ export function partialReportFailures(
   }
   return [...new Set(failures)];
 }
+/** Confirm isolated browser timing failures only after the functional assertions succeeded. */
+export function isolatedBrowserTimingOutlier(report: Report, failures: string[]) {
+  if (
+    report.layer !== 'journeys' ||
+    !report.journeys ||
+    serverWarningFailures(report, false).length ||
+    mutationBrowserFailures(report.browserMutations).length
+  )
+    return;
+
+  const warnings = report.serverWarnings ?? [];
+  if (
+    warnings.length > 1 ||
+    failures.length !== warnings.length ||
+    failures.some(failure => failure !== '1 server slow-query warnings')
+  )
+    return;
+
+  const cached = report.journeys.filter(
+    journey => journey.cachedDisplayMs !== undefined && journey.cachedDisplayMs > BUDGETS.clientMs
+  );
+  if (cached.length > 1) return;
+
+  const symptoms = [];
+  const allowed = new Set<string>();
+  if (warnings.length) {
+    const warning = JSON.parse(warnings[0]);
+    const samples = report.journeys.flatMap(journey =>
+      journey.queries.filter(
+        query =>
+          query.name === warning.queryName &&
+          query.server !== null &&
+          query.server > BUDGETS.serverMs
+      )
+    );
+    // The same server sample can appear in the evidence of several visits.
+    const distinct = new Set(
+      samples.map(sample => JSON.stringify([sample.id, sample.clientID, sample.server]))
+    );
+    if (distinct.size !== 1 || samples[0].server !== warning.hydrationTimeMs) return;
+
+    const timing = `Server materialization exceeds ${BUDGETS.serverMs} ms`;
+    allowed.add(`${warning.queryName}: ${timing}`);
+    allowed.add(`Query ${warning.queryName}: ${timing}`);
+    symptoms.push(warning.queryName);
+  }
+  if (cached.length) {
+    const [{ route, visit }] = cached;
+    const timing = `Cached display exceeds ${BUDGETS.clientMs} ms`;
+    allowed.add(timing);
+    allowed.add(`${timing}: ${route}/${visit}`);
+    symptoms.push(`cached display on ${route} (${visit})`);
+  }
+
+  const checks = browserJourneyFailures(report.journeys);
+  if (!symptoms.length || !checks.length || checks.some(failure => !allowed.has(failure))) return;
+  return symptoms.join(' and ');
+}
+
 /** Confirm one isolated hydration spike by replaying the full shard at the same budgets. */
 export function isolatedServerOutlier(report: Report, failures: string[]) {
   if (report.layer !== 'queries' || serverWarningFailures(report, false).length) return;
