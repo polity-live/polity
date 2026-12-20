@@ -124,8 +124,14 @@ export function EventAgendaSettings({
               (hasBallot && !canManageVotes),
             allowEmptyTitle: row.title === (row.source.title ?? ''),
             detailLink: (
-              <Button asChild size="icon" variant="ghost">
+              <Button
+                asChild
+                size="icon"
+                variant="ghost"
+                data-action-id="events.agenda-settings.open.item"
+              >
                 <Link
+                  data-action-id="events.agenda-settings.open.item"
                   to="/event/$id/agenda/$agendaItemId"
                   params={{ id: eventId, agendaItemId: row.id }}
                   aria-label={t('features.events.agendaBatch.openItem', { title: row.title })}
@@ -153,6 +159,7 @@ export function EventAgendaSettings({
         <div className="flex flex-wrap gap-2">
           <Button
             type="button"
+            data-action-id="events.agenda-settings.save.changes"
             onClick={save}
             disabled={saving || error?.stale || !changes?.success}
           >
@@ -161,7 +168,14 @@ export function EventAgendaSettings({
             )}
           </Button>
           {(changes || error?.stale) && (
-            <Button type="button" variant="outline" disabled={saving} onClick={discard}>
+            <Button
+              type="button"
+              variant="outline"
+              data-action-id="events.agenda-settings.discard.changes"
+              data-action-kind="interaction"
+              disabled={saving}
+              onClick={discard}
+            >
               {t(
                 error?.stale
                   ? 'features.events.agendaBatch.reload'

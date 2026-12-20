@@ -7,7 +7,7 @@ vi.mock('@/zero/queries', async () => {
   return { queries: { studio: studioQueryFixture } };
 });
 /* @vitest-environment jsdom */
-import { act, cleanup, render, screen, within } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 const io = vi.hoisted(() => ({ request: vi.fn() }));
@@ -112,10 +112,11 @@ it.each([true, false])(
       'Authentication required'
     );
     expect(screen.getByText('First project')).toBeTruthy();
-    expect(button).toHaveProperty('disabled', false);
+    await waitFor(() => expect(button).toHaveProperty('disabled', false));
     io.request.mockResolvedValueOnce({});
+    button.focus();
     await user.keyboard('{Enter}');
-    expect(screen.queryByText('First project')).toBeNull();
+    await waitFor(() => expect(screen.queryByText('First project')).toBeNull());
     expect(screen.queryByRole('alert')).toBeNull();
   }
 );

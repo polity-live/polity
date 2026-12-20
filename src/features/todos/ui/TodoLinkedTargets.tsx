@@ -19,6 +19,7 @@ export function TodoLinkedTargets({ links }: { links?: TodoLinks | null }) {
           <li key={kind} className="max-w-full min-w-0">
             <SmartLink
               href={`/${kind}/${target.id}`}
+              data-action-id="todos.linked-targets.open.target"
               className="text-muted-foreground hover:text-foreground inline-flex max-w-full items-center gap-1.5 hover:underline"
               onClick={event => event.stopPropagation()}
               onKeyDown={event => event.stopPropagation()}

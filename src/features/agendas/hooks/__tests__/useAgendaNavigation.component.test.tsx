@@ -13,7 +13,7 @@ const mocks = vi.hoisted(() => ({
   canManage: true,
   reportTutorialAction: vi.fn(),
   tutorialIsActive: vi.fn(() => true),
-  serverConfirmed: vi.fn(async (_result: unknown) => undefined),
+  serverConfirmed: vi.fn(async (_result: unknown): Promise<void> => undefined),
   trackServerFinalization: vi.fn(),
   updateAgendaItem: vi.fn((args: unknown) => ({ kind: 'agenda', args })),
   updateEvent: vi.fn((args: unknown) => ({ kind: 'event', args })),

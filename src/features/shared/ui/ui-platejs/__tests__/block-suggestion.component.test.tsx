@@ -122,9 +122,15 @@ vi.mock('@/features/shared/hooks/use-translation', () => ({
   }),
 }));
 
-vi.mock('@/features/shared/ui/kit-platejs/suggestion-callbacks-context.tsx', () => ({
-  useSuggestionCallbacks: () => suggestionCallbacksMock,
-}));
+vi.mock(
+  '@/features/shared/ui/kit-platejs/suggestion-callbacks-context.tsx',
+  async importOriginal => ({
+    ...(await importOriginal<
+      typeof import('@/features/shared/ui/kit-platejs/suggestion-callbacks-context.tsx')
+    >()),
+    useSuggestionCallbacks: () => suggestionCallbacksMock,
+  })
+);
 
 vi.mock('@/features/shared/ui/kit-platejs/mode-context.tsx', () => ({
   useModeContext: () => modeContextMock,
@@ -241,7 +247,7 @@ describe('BlockSuggestionCard internal vote actions', () => {
     render(<BlockSuggestionCard idx={0} isLast suggestion={pendingEventSuggestion()} />);
 
     expect(screen.getByText('Soll diese Änderung eingereicht werden?')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Einreichen' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
 
     expect(suggestionCallbacksMock.onEventSuggestionConfirm).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -256,7 +262,7 @@ describe('BlockSuggestionCard internal vote actions', () => {
 
     render(<BlockSuggestionCard idx={0} isLast suggestion={pendingEventSuggestion()} />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Verwerfen' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
 
     expect(suggestionCallbacksMock.onEventSuggestionCancel).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -273,7 +279,7 @@ describe('BlockSuggestionCard internal vote actions', () => {
 
     expect(screen.getByText('Submitted - vote pending')).toBeTruthy();
     expect(screen.queryByText('Soll diese Änderung eingereicht werden?')).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Einreichen' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Confirm' })).toBeNull();
   });
 });
 

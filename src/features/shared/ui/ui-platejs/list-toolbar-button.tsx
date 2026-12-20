@@ -34,6 +34,7 @@ export function BulletedListToolbarButton({ compact = false }: { compact?: boole
   if (compact) {
     return (
       <ToolbarButton
+        data-action-id="forms.compact-rich-text.toggle.bulleted-list"
         tooltip={t('plateJs.toolbar.bulletedList')}
         pressed={pressed}
         onClick={() => toggleList(editor, { listStyleType: ListStyleType.Disc })}
@@ -130,6 +131,7 @@ export function NumberedListToolbarButton({ compact = false }: { compact?: boole
   if (compact) {
     return (
       <ToolbarButton
+        data-action-id="forms.compact-rich-text.toggle.numbered-list"
         tooltip={t('plateJs.toolbar.numberedList')}
         pressed={pressed}
         onClick={() => toggleList(editor, { listStyleType: ListStyleType.Decimal })}

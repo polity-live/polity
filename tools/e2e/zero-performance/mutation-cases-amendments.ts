@@ -553,6 +553,12 @@ function internalProcessCases(): MutationCase[] {
     },
     { type: 'ProcessTask', table: 'process_task', operations: ['create', 'update', 'delete'] },
   ];
+  const observers = {
+    Path: 'amendments.paths',
+    PathSegment: 'amendments.byIdWithPathViz',
+    SupportConfirmation: 'amendments.supportConfirmationsByUser',
+    GroupDecision: 'amendments.groupDecisionsByAmendment',
+  } as const;
   return groups.flatMap(({ type, table, operations }) =>
     operations.flatMap(prefix =>
       ['owner', 'anonymous'].map(actor => {
@@ -564,7 +570,7 @@ function internalProcessCases(): MutationCase[] {
           outcome: 'server-error',
           error: 'permission_denied',
           observer: {
-            query: type.startsWith('Process') ? 'amendments.processRunById' : 'amendments.byIdFull',
+            query: observers[type as keyof typeof observers] ?? 'amendments.processRunById',
           },
           specification: {
             restriction:
@@ -663,12 +669,19 @@ function internalProcessCases(): MutationCase[] {
               const row = locate(data);
               return create ? !row : !!row;
             };
+            const requests = {
+              Path: () => queries.amendments.paths({ amendment_id: amendmentID }),
+              PathSegment: () => queries.amendments.byIdWithPathViz({ id: amendmentID }),
+              SupportConfirmation: () =>
+                queries.amendments.supportConfirmationsByUser({ user_id: ctx.ownerID }),
+              GroupDecision: () =>
+                queries.amendments.groupDecisionsByAmendment({ amendment_id: amendmentID }),
+            };
+            const request = requests[type as keyof typeof requests];
             return {
               args: args as ReadonlyJSONValue,
               observe: {
-                request: type.startsWith('Process')
-                  ? queries.amendments.processRunById({ id: runID })
-                  : queries.amendments.byIdFull({ id: amendmentID }),
+                request: request ? request() : queries.amendments.processRunById({ id: runID }),
                 before: baseline,
                 after: baseline,
               },
@@ -737,7 +750,7 @@ function changeRequestCases(): MutationCase[] {
         `amendments.${operation}`,
         {
           oracle: 'owner edits own request description or deletes own pending submission',
-          query: 'amendments.byIdFull',
+          query: 'amendments.changeRequestsWithVotes',
         },
         (ctx, id) => {
           const amendmentID = id('amendment');
@@ -749,8 +762,8 @@ function changeRequestCases(): MutationCase[] {
           };
           return {
             table: 'change_request',
-            query: 'amendments.byIdFull',
-            request: queries.amendments.byIdFull({ id: amendmentID }),
+            query: 'amendments.changeRequestsWithVotes',
+            request: queries.amendments.changeRequestsWithVotes({ amendment_id: amendmentID }),
             args:
               operation === 'deleteChangeRequest'
                 ? { id: id('row') }
@@ -776,7 +789,7 @@ function changeRequestCases(): MutationCase[] {
         {
           oracle:
             'first numbered CR belongs to owner; city-object creation or linked persisted document suggestion',
-          query: 'amendments.byIdFull',
+          query: 'amendments.changeRequestsWithVotes',
         },
         (ctx, id) => {
           const amendmentID = id('amendment');
@@ -798,8 +811,14 @@ function changeRequestCases(): MutationCase[] {
           };
           return {
             table: 'change_request',
-            query: 'amendments.byIdFull',
-            request: queries.amendments.byIdFull({ id: amendmentID }),
+            query: 'amendments.changeRequestsWithVotes',
+            request: queries.amendments.changeRequestsWithVotes({ amendment_id: amendmentID }),
+            writerPreloads: [
+              {
+                request: queries.amendments.byId({ id: amendmentID }),
+                before: data => (data as { id?: string } | undefined)?.id === amendmentID,
+              },
+            ],
             args:
               operation === 'createCityDesignChangeRequests'
                 ? { amendment_id: amendmentID, process_branch_id: null, requests: [input] }
@@ -859,7 +878,7 @@ function changeRequestCases(): MutationCase[] {
         {
           oracle:
             'zero voters means rejected strict majority, completed internal vote; expired case has literal past deadline',
-          query: 'amendments.byIdFull',
+          query: 'amendments.changeRequestsWithVotes',
         },
         (ctx, id) => {
           const amendmentID = id('amendment');
@@ -875,8 +894,8 @@ function changeRequestCases(): MutationCase[] {
           };
           return {
             table: 'change_request',
-            query: 'amendments.byIdFull',
-            request: queries.amendments.byIdFull({ id: amendmentID }),
+            query: 'amendments.changeRequestsWithVotes',
+            request: queries.amendments.changeRequestsWithVotes({ amendment_id: amendmentID }),
             args:
               operation === 'finalizeInternalChangeRequestVote'
                 ? { change_request_id: id('row') }
@@ -912,14 +931,14 @@ function changeRequestCases(): MutationCase[] {
       'amendments.voteOnChangeRequest',
       {
         oracle: 'author casts one affirmative vote before future deadline; one persisted own vote',
-        query: 'amendments.byIdFull',
+        query: 'amendments.changeRequestsWithVotes',
       },
       (ctx, id) => {
         const amendmentID = id('amendment');
         return {
           table: 'change_request_vote',
-          query: 'amendments.byIdFull',
-          request: queries.amendments.byIdFull({ id: amendmentID }),
+          query: 'amendments.changeRequestsWithVotes',
+          request: queries.amendments.changeRequestsWithVotes({ amendment_id: amendmentID }),
           args: { id: id('row'), change_request_id: id('cr'), vote: 'accept' },
           setup: async f => {
             await baseFixture(f, ctx, amendmentID);
@@ -961,7 +980,7 @@ function changeRequestCases(): MutationCase[] {
       {
         oracle:
           'accepted insertion reconstructed from saved pre-event suggestion yields exact Neu text',
-        query: 'amendments.byIdFull',
+        query: 'documents.byId',
       },
       (ctx, id) => {
         const amendmentID = id('amendment');
@@ -969,8 +988,8 @@ function changeRequestCases(): MutationCase[] {
           table: 'document',
           rowID: id('row'),
           existing: true,
-          query: 'amendments.byIdFull',
-          request: queries.amendments.byIdFull({ id: amendmentID }),
+          query: 'documents.byId',
+          request: queries.documents.byId({ id: id('row') }),
           args: { amendment_id: amendmentID },
           setup: async f => {
             await baseFixture(f, ctx, amendmentID);

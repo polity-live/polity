@@ -23,7 +23,7 @@ const navigateMock = vi.fn();
 
 vi.mock('@tanstack/react-router', async importOriginal => ({
   ...(await importOriginal<typeof import('@tanstack/react-router')>()),
-  Link: ({ children }: { children: ReactNode }) => <a>{children}</a>,
+  Link: ({ children, to }: { children: ReactNode; to: string }) => <a href={to}>{children}</a>,
 }));
 
 vi.mock('@/features/network/hooks/useNetworkPage', () => ({
@@ -265,6 +265,30 @@ describe('group relationship routes', () => {
     render(<GroupNetworkPage />);
 
     expect(screen.getByTestId('manage-workflows-tab').getAttribute('data-incoming')).toBe(visible);
+    expect(Boolean(screen.queryByRole('link', { name: /show all workflows/i }))).toBe(
+      workflowId !== 'removed'
+    );
+  });
+
+  it('reveals the show-all link once the requested workflow loads', () => {
+    vi.spyOn(NetworkRoute, 'useParams').mockReturnValue({ id: 'group-1' } as never);
+    vi.spyOn(NetworkRoute, 'useSearch').mockReturnValue({
+      tab: 'manage-workflows',
+      workflowId: 'workflow-1',
+    } as never);
+    usePermissionsMock.mockReturnValue(createPermissions({ canView: true }));
+    const state = createBaseNetworkPageState();
+    useNetworkPageMock.mockReturnValue(state);
+
+    const { rerender } = render(<GroupNetworkPage />);
+    expect(screen.queryByRole('link', { name: /show all workflows/i })).toBeNull();
+
+    useNetworkPageMock.mockReturnValue({
+      ...state,
+      workflowIncomingRequests: [{ id: 'workflow-1' }],
+    });
+    rerender(<GroupNetworkPage />);
+    expect(screen.getByRole('link', { name: /show all workflows/i })).toBeDefined();
   });
 
   it('keeps the network page on the current tab when relationship view rights are missing', () => {

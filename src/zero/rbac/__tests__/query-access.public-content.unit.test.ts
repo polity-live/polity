@@ -22,6 +22,11 @@ interface FakeQuery {
   whereExists: (relation: string, fn: (query: FakeQuery) => unknown) => FakeQuery;
 }
 
+function expectedCallShape(value: unknown): unknown {
+  if (typeof value === 'function') return expect.any(Function);
+  return Array.isArray(value) ? value.map(expectedCallShape) : value;
+}
+
 function createQuery(calls: Call[] = []): FakeQuery {
   const query: FakeQuery = {
     calls,
@@ -107,17 +112,23 @@ describe('public content query access', () => {
 
   it('limits anonymous search documents to public visibility', () => {
     const query = createQuery();
+    const todo = createQuery();
+    applyTodoQueryAccess(todo, undefined, true);
 
     applySearchDocumentQueryAccess(query, undefined);
 
     expect(query.calls).toEqual([
       ['where', 'tutorial_run_id', 'IS', null],
+      ['where', expect.any(Function)],
+      ['exists', 'todo', expectedCallShape(todo.calls)],
       ['where', 'visibility', 'public'],
     ]);
   });
 
   it('uses the materialized ACL for private authenticated search results', () => {
     const query = createQuery();
+    const todo = createQuery();
+    applyTodoQueryAccess(todo, 'user-1', true);
 
     applySearchDocumentQueryAccess(query, 'user-1');
 
@@ -131,6 +142,8 @@ describe('public content query access', () => {
           ['where', 'status', 'IN', ['active', 'paused']],
         ],
       ],
+      ['where', expect.any(Function)],
+      ['exists', 'todo', expectedCallShape(todo.calls)],
       ['where', expect.any(Function)],
       ['exists', 'acl', [['where', 'user_id', 'user-1']]],
     ]);

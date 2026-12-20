@@ -31,9 +31,11 @@ function view(name: string) {
 
 const editor = {
   api: {
+    isCollapsed: vi.fn(() => false),
     some: vi.fn(() => true),
     comment: { nodeId: vi.fn(() => 'comment') },
   },
+  getOptions: vi.fn(() => ({ disableMerge: false })),
   getType: vi.fn((key: string) => key),
   getTransforms: vi.fn(() => ({ comment: { setDraft: mocks.setDraft } })),
   tf: { focus: mocks.focus },

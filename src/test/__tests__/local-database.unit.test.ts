@@ -13,6 +13,30 @@ describe('database integration target selection', () => {
       false
     );
   });
+  it('accepts only the active database stack on a GitHub runner', () => {
+    const database = 'postgresql://postgres:postgres@127.0.0.1:15442/postgres';
+    const environment = {
+      GITHUB_ACTIONS: 'true',
+      POLITY_CI_DATABASE_PORT: '15442',
+      SUPABASE_URL: 'http://127.0.0.1:15441',
+      ZERO_UPSTREAM_DB: database,
+      SUPABASE_DB_URL: database,
+      STUDIO_TEST_DATABASE_URL: database,
+    };
+    expect(isLocalTestDatabase(database, environment)).toBe(true);
+    expect(isLocalTestDatabase(database, { ...environment, GITHUB_ACTIONS: 'false' })).toBe(false);
+    expect(
+      isLocalTestDatabase(database, { ...environment, POLITY_CI_DATABASE_PORT: '15452' })
+    ).toBe(false);
+    expect(
+      isLocalTestDatabase(database, { ...environment, SUPABASE_URL: 'http://127.0.0.1:15451' })
+    ).toBe(false);
+    expect(isLocalTestDatabase(database, { ...environment, STUDIO_TEST_DATABASE_URL: '' })).toBe(
+      false
+    );
+    expect(isLocalTestDatabase(database.replace('15442', '54322'), environment)).toBe(false);
+  });
+
   it('requires every alias to match the isolated runner and rejects the development port', () => {
     const database = 'postgresql://postgres:benchmark@127.0.0.1:15625/postgres';
     const environment = {

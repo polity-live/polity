@@ -1,4 +1,5 @@
 export const SCAN_STATUS_PROTOCOL = 'sqlite-plan-visits-v1';
+export const SCAN_STATUS_SDK_VERSIONS = ['1.9.0', '1.10.0', '1.13.0'];
 
 function visits(value) {
   if (typeof value !== 'number' && typeof value !== 'bigint')

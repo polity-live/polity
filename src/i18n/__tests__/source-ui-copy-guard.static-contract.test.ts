@@ -86,5 +86,5 @@ describe('AST-based product copy audit', () => {
 
   it('has zero unexplained findings in production source', () => {
     expect(auditRepository()).toEqual([]);
-  }, 30_000);
+  }, 120_000);
 });

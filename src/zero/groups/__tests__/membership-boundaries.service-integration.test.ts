@@ -93,7 +93,10 @@ vi.mock('../../server-helpers', () => ({
   recomputeUserCounters: mocks.recomputeUser,
   syncUserWithGroupConversation: vi.fn(),
 }));
-vi.mock('../../rbac/constants', () => ({ DEFAULT_GROUP_ROLES: [] }));
+vi.mock(import('../../rbac/constants'), async importOriginal => ({
+  ...(await importOriginal()),
+  DEFAULT_GROUP_ROLES: [],
+}));
 vi.mock('../../events/server-mutators', () => ({
   eventServerMutators: { create: { fn: vi.fn() } },
 }));

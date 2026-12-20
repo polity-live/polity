@@ -574,6 +574,8 @@ export function ProtocolDocumentEditor({
     proposalPhase && canEditText ? (
       <Button
         type="button"
+        data-action-id="events.protocol.editor.switch-mode"
+        data-action-kind="interaction"
         variant="outline"
         size="sm"
         disabled={busy || Object.keys(edits).length > 0}
@@ -606,6 +608,7 @@ export function ProtocolDocumentEditor({
           <p>{localizeAppError(failed[1].failure)}</p>
           <Button
             variant="outline"
+            data-action-id="events.protocol.editor.retry.note"
             onClick={() => {
               setEdits(current => {
                 const next = { ...current };
@@ -629,6 +632,7 @@ export function ProtocolDocumentEditor({
           <Button
             size="sm"
             variant="outline"
+            data-action-id="events.protocol.editor.retry.private-drafts"
             onClick={() =>
               Object.keys(privateSuggestions.failures).forEach(privateSuggestions.retry)
             }
@@ -686,6 +690,7 @@ export function ProtocolDocumentEditor({
                     <Button
                       size="sm"
                       variant="outline"
+                      data-action-id="events.protocol.editor.withdraw.stale-proposal"
                       disabled={busy}
                       onClick={() => void run({ action: 'withdraw', entryId: entry.id })}
                     >
@@ -725,6 +730,8 @@ export function ProtocolDocumentEditor({
                 <Button
                   size="sm"
                   variant="outline"
+                  data-action-id="events.protocol.editor.cancel.private-draft"
+                  data-action-kind="interaction"
                   disabled={busy}
                   onClick={() => privateSuggestions.stage({ ...proposal, markup: null })}
                 >
@@ -746,7 +753,7 @@ export function ProtocolDocumentEditor({
                   own.sectionRevision !== (workspace?.sectionRevisions[own.agendaItemId] ?? 0);
                 return confirmationErrors[id] || stale ? (
                   <p className="text-destructive mt-2 text-sm" role="alert">
-                    {stale ? t('common.errors.event_protocol_stale') : confirmationErrors[id]}
+                    {stale ? t('common.appErrors.event_protocol_stale') : confirmationErrors[id]}
                   </p>
                 ) : null;
               }
@@ -766,13 +773,14 @@ export function ProtocolDocumentEditor({
                 <div className="mt-2 flex flex-wrap gap-2">
                   {!entry.canApply ? (
                     <p className="text-muted-foreground w-full text-sm">
-                      {t('common.errors.event_protocol_stale')}
+                      {t('common.appErrors.event_protocol_stale')}
                     </p>
                   ) : null}
                   {workspace.manager && entry.canApply ? (
                     <Button
                       size="sm"
                       variant="outline"
+                      data-action-id="events.protocol.editor.start.proposal-vote"
                       disabled={busy || !!workspace.round?.open}
                       onClick={() => void run({ action: 'startProposalVote', entryId: entry.id })}
                     >
@@ -783,6 +791,7 @@ export function ProtocolDocumentEditor({
                     <Button
                       size="sm"
                       variant="ghost"
+                      data-action-id="events.protocol.editor.withdraw.proposal"
                       disabled={busy}
                       onClick={() => void run({ action: 'withdraw', entryId: entry.id })}
                     >
@@ -866,6 +875,7 @@ export function ProtocolDocumentEditor({
       toolbar={
         <>
           <ShareButton
+            data-action-id="events.protocol.editor.open-share"
             url={`/event/${eventId}/protocol`}
             title={snapshot.title ?? t(`${copy}.title`)}
           />

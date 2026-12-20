@@ -34,7 +34,7 @@ test('proposes, reviews, accepts, and versions a document change @pr @critical @
       id, name, description, scope, amendment_id, assignment_mode,
       visibility, assignee_kind, sort_order, created_at
     ) values (
-      ${roleId}::uuid, 'Amendment voter', 'Can vote on amendment changes',
+      ${roleId}::uuid, 'Amendment voter', to_jsonb('Can vote on amendment changes'::text),
       'amendment', ${seed.amendmentId}::uuid, 'assigned', 'public', 'member', 0, now()
     );
     insert into public.action_right (

@@ -1141,14 +1141,14 @@ it('cancels delayed native font loading when the rich text node unmounts', async
     1
   );
   studio.nodes.push(text);
-  const original = document.fonts.load.bind(document.fonts);
   let release!: () => void;
   const gate = new Promise<void>(resolve => {
     release = resolve;
   });
-  const load = vi.spyOn(document.fonts, 'load').mockImplementation(async (...args) => {
+  const load = vi.spyOn(document.fonts, 'load').mockImplementation(async font => {
     await gate;
-    return original(...args);
+    if (font.startsWith('italic')) throw new DOMException('Font unavailable', 'NetworkError');
+    return [];
   });
   const view = render(
     <div style={{ width: 700, height: 500 }}>
@@ -1168,7 +1168,8 @@ it('cancels delayed native font loading when the rich text node unmounts', async
   view.unmount();
   await act(async () => {
     release();
-    await Promise.all(load.mock.results.map(result => result.value));
+    const results = await Promise.allSettled(load.mock.results.map(result => result.value));
+    expect(results.some(result => result.status === 'rejected')).toBe(true);
   });
   await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
   expect(Konva.stages.every(stage => !stage.container().isConnected)).toBe(true);
@@ -1766,7 +1767,9 @@ it('opens text after a native double tap and keeps inline pointer selection insi
   expect(select).not.toHaveBeenCalled();
   expect(document.activeElement).toBe(editor);
   await userEvent.keyboard('!');
-  expect(editor).toHaveTextContent('!');
+  const editedText = editor.textContent ?? '';
+  expect(editedText.replace('!', '')).toBe('Double tap text');
+  expect(editedText.match(/!/g)).toHaveLength(1);
 });
 
 it('opens media cropping after a native double tap and cancels it with the canvas keyboard', async () => {

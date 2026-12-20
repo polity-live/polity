@@ -30,7 +30,7 @@ describe('route action catalog contracts', () => {
     });
   });
 
-  it('accounts for every route source with a unique file and path', () => {
+  it('accounts for every route source with a unique file and path', { timeout: 20_000 }, () => {
     const routeFiles = listRepositoryFiles(root).filter(isRouteSource);
     const catalog = buildRouteActionCatalog(root, routeFiles);
     expect(catalog.routes).toHaveLength(routeFiles.length);

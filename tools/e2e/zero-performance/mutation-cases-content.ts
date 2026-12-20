@@ -3,6 +3,8 @@ import { isDeepStrictEqual } from 'node:util';
 import { createECDH, randomBytes } from 'node:crypto';
 import type { ReadonlyJSONValue } from '@rocicorp/zero';
 import { queries } from '../../../src/zero/queries';
+import { roleCreateSchema } from '../../../src/zero/groups/schema';
+import { richTextDescriptionSchema } from '../../../src/zero/shared/richTextDescription';
 import type { MutationCase } from './mutation-case-types';
 import { MutationFixtures, mutationFixtureID } from './mutation-fixtures';
 import {
@@ -231,12 +233,16 @@ function statementCase(
       const expectedOption =
         (needOption && !(success && action === 'deleteSurveyOption')) ||
         (success && action === 'createSurveyOption')
-          ? { id: option, survey_id: survey, label: 'Fixture option', position: 0, vote_count: 0 }
+          ? { id: option, survey_id: survey, label: 'Fixture option', position: 0 }
           : null;
       const expectedVote =
         (action === 'deleteSurveyVote' && rejected) || (success && action === 'createSurveyVote')
           ? { id: vote, option_id: option, user_id: ctx.ownerID }
           : null;
+      const expectedOptionWithCount = expectedOption && {
+        ...expectedOption,
+        vote_count: expectedVote ? 1 : 0,
+      };
       const expectedSupport =
         (needSupport && !(success && action === 'deleteSupportVote')) ||
         (success && action === 'createSupportVote')
@@ -290,7 +296,7 @@ function statementCase(
           if (!hasFields(found, expectedSurvey)) return false;
           if (action.includes('Option') || action.includes('SurveyVote')) {
             const opt = (found?.options as Row[] | undefined)?.find(v => v.id === option);
-            if (!hasFields(opt, expectedOption)) return false;
+            if (!hasFields(opt, expectedOptionWithCount)) return false;
             if (action.includes('SurveyVote'))
               return hasFields(
                 (opt?.votes as Row[] | undefined)?.find(v => v.id === vote),
@@ -311,7 +317,7 @@ function statementCase(
         async verify() {
           await fixture.expect('statement', sid, expectedStatement);
           await fixture.expect('statement_survey', survey, expectedSurvey);
-          await fixture.expect('statement_survey_option', option, expectedOption);
+          await fixture.expect('statement_survey_option', option, expectedOptionWithCount);
           await fixture.expect('statement_survey_vote', vote, expectedVote);
           await fixture.expect('statement_support_vote', support, expectedSupport);
           const timeline = await ctx.sql`select id from timeline_event where statement_id = ${sid}`;
@@ -360,10 +366,11 @@ function todoCase(action: TodoAction, actor: 'owner' | 'outsider' | 'anon'): Mut
       const id = mutationFixtureID(ctx.id, 'todo');
       const aid = mutationFixtureID(ctx.id, 'assignment');
       const create = action === 'create' || action === 'createFull';
+      const description = richTextDescriptionSchema.parse('Fixture description');
       const baseline = {
         id,
         title: 'Fixture todo',
-        description: 'Fixture description',
+        description,
         status: action === 'archive' || action === 'unarchive' ? 'completed' : 'open',
         priority: 'normal',
         visibility: 'private',
@@ -395,7 +402,7 @@ function todoCase(action: TodoAction, actor: 'owner' | 'outsider' | 'anon'): Mut
       const input = {
         id,
         title: 'Fixture todo',
-        description: 'Fixture description',
+        description,
         status: 'open',
         priority: 'normal',
         visibility: 'private',
@@ -1733,6 +1740,7 @@ function blogCase(
         event_id: null,
         amendment_id: null,
       };
+      const expectedRole = roleCreateSchema.parse(roleInput);
       const rightInput = {
         id: newRight,
         role_id: rid,
@@ -1835,7 +1843,7 @@ function blogCase(
             expectedVote
           );
         if (action === 'createRole')
-          return (row.roles as Row[])?.some(v => hasFields(v, roleInput));
+          return (row.roles as Row[])?.some(v => hasFields(v, expectedRole));
         if (action === 'assignActionRight')
           return (row.roles as Row[])?.some(v =>
             (v.action_rights as Row[])?.some(r => hasFields(r, rightInput))
@@ -1861,7 +1869,7 @@ function blogCase(
             newRole,
             success && action === 'createRole'
               ? {
-                  ...roleInput,
+                  ...expectedRole,
                   assignment_mode: 'assigned',
                   visibility: 'public',
                   assignee_kind: 'member',

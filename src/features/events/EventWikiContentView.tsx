@@ -300,6 +300,7 @@ export function EventWikiContentView({
                     <Link
                       to="/group/$id"
                       params={{ id: group.id }}
+                      data-action-id="events.wiki.open.cohost"
                       className="hover:text-foreground hover:underline"
                     >
                       {group.name}

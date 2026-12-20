@@ -3,7 +3,11 @@ import { createHash } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import type { ReadonlyJSONValue } from '@rocicorp/zero';
 import { queries } from '../../../src/zero/queries';
-import type { MutationCase, MutationCaseContext } from './mutation-case-types';
+import type {
+  MutationCase,
+  MutationCaseContext,
+  MutationPreparedCase,
+} from './mutation-case-types';
 import { MutationFixtures, mutationFixtureID } from './mutation-fixtures';
 import { groupAdminFixture, eventAdminFixture } from './mutation-governance-fixtures';
 import { POLITY_THEME } from '../../../src/features/shared/appearance-theme/presets';
@@ -17,6 +21,7 @@ export interface MutationRowPlan {
   expected: Fields | null;
   query: string;
   request: unknown;
+  writerPreloads?: MutationPreparedCase['writerPreloads'];
   setup?: (f: MutationFixtures) => Promise<void>;
   rowID?: string;
   existing?: boolean;
@@ -97,6 +102,7 @@ export function reviewedRowMutationCases(
       }
       return {
         args: plan.args as ReadonlyJSONValue,
+        writerPreloads: plan.writerPreloads,
         ...(plan.beforeInvoke
           ? {
               requireWriterBefore: true,

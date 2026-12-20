@@ -1,5 +1,6 @@
 /* @vitest-environment jsdom */
 
+import { renderToString } from 'react-dom/server';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -330,7 +331,11 @@ describe('StatementDetail exhaustive branch campaign A10', () => {
   it('builds a server-safe share URL when window is unavailable', () => {
     const savedWindow = globalThis.window;
     vi.stubGlobal('window', undefined);
-    expect(() => StatementDetail({ model: readyModel() })).not.toThrow();
-    vi.stubGlobal('window', savedWindow);
+    try {
+      renderToString(<StatementDetail model={readyModel()} />);
+      expect(captures.share.url).toMatch(/^\/statement\/[^/]+$/);
+    } finally {
+      vi.stubGlobal('window', savedWindow);
+    }
   });
 });

@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from 'node:util';
 import assert from 'node:assert/strict';
 import {
   governanceRevocationCases,
@@ -6,6 +7,8 @@ import {
 import { pbkdf2Sync } from 'node:crypto';
 import type { ReadonlyJSONValue } from '@rocicorp/zero';
 import { queries } from '../../../src/zero/queries';
+import { createAgendaItemSchema, createSpeakerListSchema } from '../../../src/zero/agendas/schema';
+import { richTextDescriptionSchema } from '../../../src/zero/shared/richTextDescription';
 import type { MutationCase, MutationCaseContext } from './mutation-case-types';
 import { MutationFixtures, mutationFixtureID } from './mutation-fixtures';
 import {
@@ -311,16 +314,20 @@ function agendaCases(): MutationCase[] {
               ? null
               : isCreate
                 ? isSpeaker
-                  ? { ...speaker, start_time: 0, end_time: 0 }
+                  ? {
+                      ...speaker,
+                      start_time: createSpeakerListSchema.shape.start_time.parse(null),
+                      end_time: createSpeakerListSchema.shape.end_time.parse(null),
+                    }
                   : isCR
                     ? cr
                     : {
                         ...agendaData(agendaID, event.id),
                         creator_id: ctx.ownerID,
-                        start_time: 0,
-                        end_time: 0,
-                        activated_at: 0,
-                        completed_at: 0,
+                        start_time: createAgendaItemSchema.shape.start_time.parse(null),
+                        end_time: createAgendaItemSchema.shape.end_time.parse(null),
+                        activated_at: createAgendaItemSchema.shape.activated_at.parse(null),
+                        completed_at: createAgendaItemSchema.shape.completed_at.parse(null),
                       }
                 : {
                     ...(isReorder ? { order_index: 7 } : changed),
@@ -1095,7 +1102,7 @@ function workflowCases(): MutationCase[] {
           group_id: groupID,
           start_group_id: groupID,
           name: 'Reviewed workflow',
-          description: 'Reviewed workflow definition',
+          description: richTextDescriptionSchema.parse('Reviewed workflow definition'),
           created_by_id: ctx.ownerID,
           status: 'pending_approval',
           is_default_entry: false,
@@ -1239,7 +1246,9 @@ function workflowCases(): MutationCase[] {
               if (isDelete) return !row;
               return (
                 row?.id === id &&
-                Object.entries(expected ?? {}).every(([key, value]) => row[key] === value)
+                Object.entries(expected ?? {}).every(([key, value]) =>
+                  isDeepStrictEqual(row[key], value)
+                )
               );
             },
           },
@@ -2323,6 +2332,7 @@ function eventParticipationCases(): MutationCase[] {
     ).map(actor => {
       const selfService = ['joinEvent', 'bookMeeting', 'cancelMeetingBooking'].includes(name);
       const success = actor === (selfService ? 'outsider' : 'owner');
+      const anonymousCancellation = name === 'cancelMeetingBooking' && actor === 'anonymous';
       return {
         name: `events.${name}`,
         variant: success ? 'authorized-participation-transition' : 'actor-denied',
@@ -2336,6 +2346,7 @@ function eventParticipationCases(): MutationCase[] {
         ...(!success
           ? {
               error:
+                anonymousCancellation ||
                 name === 'joinEvent' ||
                 (actor === 'anonymous' &&
                   ['addParticipantRole', 'removeParticipantRole', 'syncParticipantRoles'].includes(
@@ -2346,14 +2357,18 @@ function eventParticipationCases(): MutationCase[] {
             }
           : {}),
         observer: {
-          query: name === 'finalizeDelegates' ? 'events.byId' : 'events.allParticipantsByEvent',
+          query:
+            anonymousCancellation || name === 'finalizeDelegates'
+              ? 'events.byId'
+              : 'events.allParticipantsByEvent',
         },
         specification: {
           fixture:
             'Fresh public online event, active owner manager participant; managed outsider role assignment or self booking/join',
           transition: name,
-          oracle:
-            'Exact user/event/status and participant role set, self booking occurrence or finalized delegate timestamp; rejected actor no-write predicate',
+          oracle: anonymousCancellation
+            ? 'Rejected anonymous cancellation leaves the original booking and roster unchanged'
+            : 'Exact user/event/status and participant role set, self booking occurrence or finalized delegate timestamp; rejected actor no-write predicate',
           restoration:
             'Tracked generated participants/conversations and user state; fresh event/roles/notifications fully removed and proven absent',
         },
@@ -2458,14 +2473,15 @@ function eventParticipationCases(): MutationCase[] {
                   ? row.instance_date == null
                   : row.instance_date === instanceDate)
             );
-          const before = (data: unknown) =>
-            name === 'finalizeDelegates'
-              ? object(data)?.delegate_distribution_status !== 'finalized'
-              : existingInviteRecipient
-                ? target(data)?.id === event.participantID && target(data)?.status === 'active'
-                : isCreate
-                  ? !target(data)
-                  : target(data)?.id === subjectID;
+          const before = (data: unknown) => {
+            if (anonymousCancellation)
+              return object(data)?.id === event.id && object(data)?.is_bookable === true;
+            if (name === 'finalizeDelegates')
+              return object(data)?.delegate_distribution_status !== 'finalized';
+            if (existingInviteRecipient)
+              return target(data)?.id === event.participantID && target(data)?.status === 'active';
+            return isCreate ? !target(data) : target(data)?.id === subjectID;
+          };
           const started = Date.now();
           return {
             args: args as ReadonlyJSONValue,
@@ -2482,7 +2498,7 @@ function eventParticipationCases(): MutationCase[] {
               : {}),
             observe: {
               request:
-                name === 'finalizeDelegates'
+                anonymousCancellation || name === 'finalizeDelegates'
                   ? queries.events.byId({ id: event.id })
                   : queries.events.allParticipantsByEvent({ eventId: event.id }),
               before,

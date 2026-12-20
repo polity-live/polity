@@ -226,8 +226,13 @@ export class Fixtures {
             table === 'notification' &&
             /^recipient_(group|event|amendment|blog)_id$/.test(parentColumn) &&
             record.values.recipient_entity_id != null
-          )
+          ) {
+            const entityType = record.values.recipient_entity_type;
+            if (entityType != null && parentColumn !== `recipient_${entityType}_id`) {
+              throw new Error('Notification relation conflicts with the requested entity type');
+            }
             record.values[parentColumn] ??= record.values.recipient_entity_id;
+          }
           record.values[parentColumn] ??=
             boundEquality(child.where, relationship.correlation.childField[index]) ??
             (parentColumn === 'id' ? primary : child.table === 'user' ? OWNER_ID : id());
@@ -257,9 +262,18 @@ export class Fixtures {
           const containsOwner = (c: any): boolean =>
             (c.type === 'simple' && ownFields.has(c.left?.name) && c.right?.value === OWNER_ID) ||
             (['and', 'or'].includes(c.type) && c.conditions.some(containsOwner));
-          const owner = where.conditions.find(containsOwner);
-          const alternatives = owner
-            ? [owner, ...where.conditions.filter((c: unknown) => c !== owner)]
+          const usesBoundParent = (c: any): boolean =>
+            (c.type === 'correlatedSubquery' &&
+              c.op === 'EXISTS' &&
+              c.related.correlation.parentField.some(
+                (parent: string) =>
+                  parent !== 'id' && record.values[field(node.table, parent)] != null
+              )) ||
+            (['and', 'or'].includes(c.type) && c.conditions.some(usesBoundParent));
+          const preferred =
+            where.conditions.find(usesBoundParent) ?? where.conditions.find(containsOwner);
+          const alternatives = preferred
+            ? [preferred, ...where.conditions.filter((c: unknown) => c !== preferred)]
             : where.conditions;
           for (const alternative of alternatives) {
             const snapshot = [...records].map(
@@ -334,7 +348,9 @@ export class Fixtures {
                   ? '40000000-0000-4000-8000-000000000001'
                   : typeof value === 'number'
                     ? value + 1
-                    : 'benchmark-other';
+                    : table === 'event_protocol' && key === 'phase'
+                      ? 'suggestions'
+                      : 'benchmark-other';
             }
             break;
           }
@@ -348,6 +364,8 @@ export class Fixtures {
       return record;
     };
     const root = plan({ ...ast, start: undefined }, {}, 'root');
+    // The message rollup trigger can rewrite the preview used by conversation search.
+    if (root.table === 'conversation' && !('name' in root.values)) root.values.name = 'benchmark';
     // Pagination cursors refer to a real allowed row, including its sort keys.
     if (ast.start)
       for (const [key] of ast.orderBy ?? []) {
@@ -368,6 +386,12 @@ export class Fixtures {
       for (const [key, column] of columns) {
         if (!(key in record.values) && !column.nullable && column.default === null)
           record.values[key] = this.baseline(record.table, key, column);
+      }
+      if (
+        record.table === 'event_cohost_group' &&
+        record.values.inviting_group_id === record.values.group_id
+      ) {
+        record.values.inviting_group_id = id();
       }
       if (
         record.table === 'statement' &&
@@ -587,6 +611,15 @@ export class Fixtures {
         if (inserted.length) this.inserted.push(ready);
         else {
           let existing = await this.selectRecord(ready);
+          if (!existing.length && ready.table === 'event_participant') {
+            // The series and occurrence indexes share these fields and partition on instance_date.
+            existing = await this.sql`
+              select * from public.event_participant
+              where event_id = ${String(ready.values.event_id)}
+                and user_id = ${String(ready.values.user_id)}
+                and instance_date is not distinct from ${values.instance_date == null ? null : String(values.instance_date)}::timestamptz
+            `;
+          }
           if (!existing.length) {
             for (const keys of this.uniqueKeys.get(ready.table) ?? []) {
               if (keys.some(key => ready.values[key] == null)) continue;

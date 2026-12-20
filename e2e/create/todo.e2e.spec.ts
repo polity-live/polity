@@ -1,5 +1,7 @@
 import { test, expect } from '../fixtures/test';
 import { db } from '../fixtures/db';
+import { waitForAppReady } from '../fixtures/readiness';
+import { deterministicE2EUuid } from '../fixtures/run';
 import { fillMinimalTodo, gotoTodo, layouts } from './helpers';
 import { submitSmokeAndExpectCreated } from './smoke-expectations';
 
@@ -24,6 +26,28 @@ async function selectCurrentTodoDeadline(
 }
 
 test.describe('create/todo', () => {
+  test('opens the event and amendment linked from a todo @pr', async ({ e2eRun, page, seed }) => {
+    const todoId = deterministicE2EUuid(`linked-todo:${seed.eventId}`);
+    e2eRun.registerEntityId(todoId);
+    await db()`
+      insert into public.todo (id, title, status, creator_id, event_id, amendment_id)
+      values (${todoId}::uuid, ${`${e2eRun.prefix} Linked Todo`}, 'pending', ${seed.userId}::uuid,
+        ${seed.eventId}::uuid, ${seed.amendmentId}::uuid)
+      on conflict (id) do nothing
+    `;
+
+    for (const path of [`/event/${seed.eventId}`, `/amendment/${seed.amendmentId}`]) {
+      await page.goto(`/todos/${todoId}`);
+      await waitForAppReady(page);
+      const target = page.locator(
+        `[data-action-id="todos.linked-targets.open.target"][href="${path}"]`
+      );
+      await expect(target).toBeVisible();
+      await target.press('Enter');
+      await expect(page).toHaveURL(new RegExp(`${path}/?$`));
+    }
+  });
+
   for (const layout of layouts) {
     test(`updates the visible ${layout} review when status and visibility change @pr @nightly`, async ({
       createFlowPage,

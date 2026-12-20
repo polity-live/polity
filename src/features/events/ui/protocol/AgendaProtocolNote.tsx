@@ -171,7 +171,7 @@ function DraftProtocolNote({ eventId, agendaItemId }: AgendaProtocolNoteProps) {
       />
       {conflict || error ? (
         <p role="alert" className="text-destructive text-sm">
-          {conflict ? t('common.errors.event_protocol_stale') : localizeAppError(error)}
+          {conflict ? t('common.appErrors.event_protocol_stale') : localizeAppError(error)}
         </p>
       ) : null}
       {draftResult.type === 'error' || noteResult.type === 'error' ? (

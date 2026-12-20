@@ -115,7 +115,7 @@ test.describe('critical invitations and requests', () => {
         is_recurring, default_request_role, default_invite_role, assignee_kind,
         sort_order, created_at
       ) values (
-        ${roleId}::uuid, 'Collaborator', 'Collaborator', 'amendment',
+        ${roleId}::uuid, 'Collaborator', to_jsonb('Collaborator'::text), 'amendment',
         ${seed.amendmentId}::uuid, 'assigned', 'public', false, false, true,
         'member', 0, now()
       );

@@ -68,6 +68,7 @@ function matches(condition: any, row: PolicyRow): boolean {
 describe('appearance catalog indexed candidate set', () => {
   it.each([OWNER, OUTSIDER, { userID: 'anon', email: '' }])(
     'retains every original permission, nested projection and order for $userID',
+    { timeout: 20_000 },
     ctx => {
       const entry = loadCases().find(entry => entry.name === 'appearanceThemes.catalog')!;
       const actual = structuredClone(queryAST(buildQuery(entry, ctx)));

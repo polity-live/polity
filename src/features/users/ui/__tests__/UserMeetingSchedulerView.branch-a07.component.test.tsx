@@ -12,6 +12,11 @@ const mocks = vi.hoisted(() => ({
   cards: [] as Record<string, any>[],
 }));
 
+vi.mock(
+  '@/features/shared/ui/form/DescriptionEditor',
+  () => import('@/test/__tests__/fixtures/description-editor')
+);
+
 vi.mock('@/features/events/ui/calendar/SharedCalendarHeader', () => ({
   SharedCalendarHeader: ({ actions }: { actions?: ReactNode }) => <header>{actions}</header>,
 }));

@@ -146,6 +146,7 @@ export function EventProtocolPage({ eventId }: { eventId: string }) {
     <>
       {published && !working && published.version > 1 ? (
         <select
+          data-action-id="events.protocol.report.select-version"
           aria-label={t(copy + '.selectVersion')}
           className="border-input bg-background rounded-md border px-3 py-2 text-sm"
           value={selectedVersion ?? ''}
@@ -181,6 +182,7 @@ export function EventProtocolPage({ eventId }: { eventId: string }) {
           disabled={unsaved}
           onClick={() => setShowPublished(true)}
           data-action-id="events.protocol.report.show-published"
+          data-action-kind="interaction"
         >
           {t(copy + '.showPublished')}
         </Button>
@@ -200,6 +202,7 @@ export function EventProtocolPage({ eventId }: { eventId: string }) {
           size="sm"
           disabled={busy || unsaved}
           onClick={() => void run({ action: 'beginSuggestions' })}
+          data-action-id="events.protocol.draft.open-suggestions"
         >
           {t(copy + '.beginSuggestions')}
         </Button>
@@ -215,6 +218,7 @@ export function EventProtocolPage({ eventId }: { eventId: string }) {
               previewHash: workspace.hash,
             })
           }
+          data-action-id="events.protocol.draft.submit-final"
         >
           {t(copy + '.submitFinal')}
         </Button>

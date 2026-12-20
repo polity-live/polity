@@ -46,7 +46,12 @@ export function AgendaAmendmentModeInput({
 
           return (
             <div key={mode} className="flex items-center gap-2">
-              <FormControlRadioGroupItem id={optionId} value={mode} className="shrink-0" />
+              <FormControlRadioGroupItem
+                id={optionId}
+                value={mode}
+                data-action-id="create.agenda-amendment-mode.select.option"
+                className="shrink-0"
+              />
               <label htmlFor={optionId} className="cursor-pointer text-sm">
                 {t(labels[mode])}
               </label>

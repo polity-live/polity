@@ -5,7 +5,13 @@ import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/features/shared/hooks/use-translation', () => ({
-  translate: (key: string) => (key === 'common.actions.cancel' ? 'Cancel' : key),
+  translate: (key: string, options?: { count: number; roles: string }) => {
+    if (key === 'common.actions.cancel') return 'Cancel';
+    if (key === 'features.groups.roleDetails.rightsFrom') {
+      return `${options?.count} rights from ${options?.roles}`;
+    }
+    return key;
+  },
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 vi.mock('@/features/shared/ui/ui/dialog', () => ({
@@ -65,8 +71,9 @@ describe('role assignment component flow', () => {
         onConfirm={vi.fn()}
       />
     );
-    expect(screen.getByText(/0.*rights_from/)).toBeTruthy();
+    expect(screen.getByText(/0 rights from/)).toBeTruthy();
     fireEvent.click(screen.getByLabelText('Admin'));
+    expect(screen.getByText(/[1-9]\d* rights from/i)).toBeTruthy();
     expect(document.body.textContent).toContain('groups / manage');
     expect(screen.getAllByText('Admin').length).toBeGreaterThan(1);
   });

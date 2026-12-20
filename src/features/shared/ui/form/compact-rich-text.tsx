@@ -19,13 +19,21 @@ export function CompactRichTextToolbar() {
   const { t } = useTranslation();
   return (
     <>
-      <MarkToolbarButton nodeType={KEYS.bold} tooltip={t('plateJs.toolbar.bold')}>
+      <MarkToolbarButton
+        data-action-id="forms.compact-rich-text.toggle.bold"
+        nodeType={KEYS.bold}
+        tooltip={t('plateJs.toolbar.bold')}
+      >
         <BoldIcon />
       </MarkToolbarButton>
-      <MarkToolbarButton nodeType={KEYS.italic} tooltip={t('plateJs.toolbar.italic')}>
+      <MarkToolbarButton
+        data-action-id="forms.compact-rich-text.toggle.italic"
+        nodeType={KEYS.italic}
+        tooltip={t('plateJs.toolbar.italic')}
+      >
         <ItalicIcon />
       </MarkToolbarButton>
-      <LinkToolbarButton />
+      <LinkToolbarButton data-action-id="forms.compact-rich-text.open.link" />
       <BulletedListToolbarButton compact />
       <NumberedListToolbarButton compact />
     </>

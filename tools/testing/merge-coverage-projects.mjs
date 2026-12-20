@@ -1,14 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { createRequire } from 'node:module';
-
-const require = createRequire(import.meta.url);
-const { createCoverageMap } = require(
-  require.resolve('istanbul-lib-coverage', {
-    paths: [path.dirname(require.resolve('@vitest/coverage-v8'))],
-  })
-);
+import { createCoverageMap } from '@vitest/istanbul-lib-coverage';
 
 export function mergeCoverageProjects(reportPaths, outputDirectory) {
   if (reportPaths.length < 3)

@@ -215,7 +215,7 @@ describe('useElectionVoting', () => {
     expect(mocks.updateElection).toHaveBeenLastCalledWith({
       id: 'election-1',
       status: 'completed',
-      description: 'winner:candidate-1',
+      winner_candidate_id: 'candidate-1',
     });
     expect(mocks.createTimelineEvent).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -229,7 +229,7 @@ describe('useElectionVoting', () => {
 
   it('assigns the persisted winner to a role and schedules recurring revotes', async () => {
     vi.spyOn(Date, 'now').mockReturnValue(2_000_000);
-    mocks.election = election({ description: 'winner:candidate-1' });
+    mocks.election = election({ winner_candidate_id: 'candidate-1' });
     const { result } = renderVoting();
     const historyId = await act(async () =>
       result.current.assignRoleToWinner('Chair', { termDuration: 'yearly' })
@@ -347,12 +347,12 @@ describe('useElectionVoting', () => {
   });
 
   it('validates every role assignment precondition', async () => {
-    mocks.election = election({ description: 'winner:candidate-1', role: null });
+    mocks.election = election({ winner_candidate_id: 'candidate-1', role: null });
     await expect(renderVoting().result.current.assignRoleToWinner('Chair')).rejects.toThrow(
       'No winner or role to assign'
     );
 
-    mocks.election = election({ description: 'winner:candidate-1' });
+    mocks.election = election({ winner_candidate_id: 'candidate-1' });
     await expect(
       renderVoting('user-1', '').result.current.assignRoleToWinner('Chair')
     ).rejects.toThrow('No winner or role to assign');
@@ -364,13 +364,13 @@ describe('useElectionVoting', () => {
 
     mocks.can.mockReturnValue(true);
     mocks.election = election({
-      description: 'winner:missing',
+      winner_candidate_id: 'missing',
     });
     await expect(renderVoting().result.current.assignRoleToWinner('Chair')).rejects.toThrow(
       'Winner not found'
     );
     mocks.election = election({
-      description: 'winner:candidate-1',
+      winner_candidate_id: 'candidate-1',
       candidates: [{ id: 'candidate-1', name: 'Ada', user_id: null, status: 'accepted' }],
     });
     await expect(renderVoting().result.current.assignRoleToWinner('Chair')).rejects.toThrow(
@@ -381,7 +381,7 @@ describe('useElectionVoting', () => {
   it('uses scheduled fallback terms and skips role updates when no recurrence is configured', async () => {
     mocks.computeRoleScheduledRevoteDate.mockReturnValue(null);
     mocks.election = election({
-      description: 'winner:candidate-1',
+      winner_candidate_id: 'candidate-1',
       role: {
         id: 'role-1',
         is_recurring: false,

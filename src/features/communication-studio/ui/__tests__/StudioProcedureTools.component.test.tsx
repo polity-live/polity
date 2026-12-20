@@ -103,7 +103,11 @@ it.each([true, false])(
       })
     );
     expect((input as HTMLTextAreaElement).value).toBe(success ? '' : '  New discussion  ');
-    expect(document.activeElement).toBe(button);
+    if (success) {
+      expect((button as HTMLButtonElement).disabled).toBe(true);
+    } else {
+      expect(document.activeElement).toBe(button);
+    }
   }
 );
 

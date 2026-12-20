@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { render, screen, waitFor, cleanup } from '@testing-library/react';
+import { render, screen, waitFor, cleanup, within } from '@testing-library/react';
 import { page, userEvent } from 'vitest/browser';
 import { DatasetProcessingError } from '../DatasetProcessingError';
 import { prepareDatasetRawDownload } from '../../api/datasetClient';
@@ -39,7 +39,7 @@ it.each([1280, 390])(
       new Uint8Array([0xff, 0xfe, 0xe4, 0x00, 0x0a])
     );
     expect(prepareDatasetRawDownload).not.toHaveBeenCalled();
-    expect(screen.getByRole('alert')).toHaveTextContent('CSV cannot be processed');
+    expect(within(screen.getByRole('alert')).getByText('CSV cannot be processed')).toBeVisible();
     await screen.findByText('Download started. Your browser manages the transfer.');
     await userEvent.click(screen.getByRole('button', { name: 'Search again' }));
     expect(retry).toHaveBeenCalledOnce();
@@ -72,7 +72,7 @@ it('keeps import and download failures separate, preserves source access, and re
   const button = screen.getByRole('button', { name: 'Download complete raw data' });
   await userEvent.click(button);
   await screen.findByText('The file could not be downloaded.');
-  expect(screen.getByRole('alert')).toHaveTextContent('Import failed');
+  expect(within(screen.getByRole('alert')).getByText('Import failed')).toBeVisible();
   expect(popup.close).toHaveBeenCalledOnce();
   expect(screen.getByRole('link', { name: 'Open source' })).toHaveAttribute(
     'href',
@@ -147,7 +147,7 @@ it('labels stored CSV separately and still provides a native link when popups ar
   expect(
     screen.getByText('This is the stored CSV snapshot, not the complete original file.')
   ).toBeVisible();
-  expect(screen.getByRole('alert')).toHaveTextContent('Stored CSV is unreadable');
+  expect(within(screen.getByRole('alert')).getByText('Stored CSV is unreadable')).toBeVisible();
   link.addEventListener('click', event => event.preventDefault(), { once: true });
   link.focus();
   await userEvent.keyboard('{Enter}');

@@ -257,7 +257,7 @@ describe('network graph stable actions', () => {
     expect(state.baseEdgeProps[0].markerEnd).toBeUndefined();
     expect(state.baseEdgeProps[1].markerStart).toBeUndefined();
     expect(state.baseEdgeProps[1].markerEnd).toBe('end');
-    fireEvent.mouseDown(document.querySelector('path')!);
+    fireEvent.pointerDown(document.querySelector('path')!);
     expect(startSegmentDrag).toHaveBeenCalledWith(expect.anything(), 0, true);
 
     rerender(
@@ -269,7 +269,7 @@ describe('network graph stable actions', () => {
         />
       </svg>
     );
-    fireEvent.mouseDown(
+    fireEvent.pointerDown(
       document.querySelector('[data-action-id="network.edge.relationship.open"]')!
     );
     fireEvent.click(document.querySelector('[data-action-id="network.edge.relationship.open"]')!);
@@ -304,7 +304,13 @@ describe('network graph stable actions', () => {
       null,
     ]);
     const moves = document.querySelectorAll('[data-action-id="network.edge.bend-point.move"]');
-    fireEvent.mouseDown(moves[0], { clientX: 12, clientY: 14 });
+    fireEvent.pointerDown(moves[0], {
+      button: 0,
+      isPrimary: true,
+      pointerId: 1,
+      clientX: 12,
+      clientY: 14,
+    });
     fireEvent.click(moves[0]);
     fireEvent.keyDown(moves[1], { key: 'ArrowLeft' });
     expect(setDragState).toHaveBeenCalledWith(

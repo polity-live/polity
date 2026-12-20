@@ -301,7 +301,9 @@ describe('BlogBloggersManagerView actions', () => {
     const permission = container.querySelector(
       '[data-action-id="blogs.bloggers.permission.toggle"]'
     ) as HTMLInputElement;
-    expect(permission.getAttribute('aria-label')).toContain('Role');
+    expect(permission.getAttribute('aria-label')).toContain(
+      'components.membershipTables.roleFallback'
+    );
     fireEvent.click(permission);
     expect(props.handleToggleActionRight).toHaveBeenCalledWith(
       'unnamed',

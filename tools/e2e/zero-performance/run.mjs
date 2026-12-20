@@ -48,6 +48,11 @@ const option = name => {
 const filter = option('--query');
 const selectedCase = option('--case');
 const sourceRef = option('--source-ref');
+// These revisions registered event-management operations before declaring their cases.
+const eventManagementCatalogRepairRefs = new Set([
+  'dcf9844be9ffa7047811676104de75ce212e33bf',
+  '276d3a22ccb905544ba4888fa7accc0ea52bba50',
+]);
 const selectionFile = option('--selection-file');
 const securitySelectionFile = option('--security-selection-file');
 const sessionMode = args.includes('--session');
@@ -252,6 +257,47 @@ async function copySource() {
       const target = path.join(sandbox, file);
       await mkdir(path.dirname(target), { recursive: true });
       await cp(path.resolve(harnessRoot, '../../..', file), target);
+    }
+    if (eventManagementCatalogRepairRefs.has(sourceRef)) {
+      const { default: currentCases } = await import(
+        pathToFileURL(path.join(harnessRoot, 'cases.ts')).href
+      );
+      const directory = path.join(sandbox, 'tools/e2e/zero-performance');
+      // These baselines share the fixtures, including the corrected SQL and cache proofs.
+      for (const file of [
+        'mutation-cases-governance.ts',
+        'mutation-cases-content.ts',
+        'mutation-cases-core.ts',
+        'mutation-cases-amendments.ts',
+      ]) {
+        await cp(path.join(harnessRoot, file), path.join(directory, file));
+      }
+      const catalog = path.join(directory, 'cases.ts');
+      await cp(catalog, path.join(directory, 'cases.revision.ts'));
+      const missingCases = {
+        'events.cohostsForEventManagement': currentCases['events.cohostsForEventManagement'],
+        'events.cohostsForGroupManagement': currentCases['events.cohostsForGroupManagement'],
+        'events.byHostedGroupForCalendar': currentCases['events.byHostedGroupForCalendar'],
+      };
+      await writeFile(
+        catalog,
+        `import revisionCases from './cases.revision';\nexport default { ...${JSON.stringify(missingCases)}, ...revisionCases };\n`
+      );
+      const mutationCatalog = path.join(directory, 'mutation-catalog.ts');
+      const revisionCatalog = await readFile(mutationCatalog, 'utf8');
+      const injectionPoint = '    ...eventProtocolMutationCases(),';
+      if (!revisionCatalog.includes(injectionPoint)) {
+        throw new Error('Cannot apply the reviewed event-management cases to this baseline');
+      }
+      await writeFile(
+        mutationCatalog,
+        "import { eventManagementMutationCases } from './mutation-cases-event-management';\n" +
+          revisionCatalog.replace(
+            injectionPoint,
+            injectionPoint +
+              '\n    ...eventManagementMutationCases().filter(entry => registeredMutationNames().includes(entry.name)),'
+          )
+      );
     }
   }
   if (harnessRoot || !sourceRef) {
@@ -1065,6 +1111,11 @@ ${storageBuckets}
           environment.ZERO_PERFORMANCE_OUTPUT = destination;
           environment.ZERO_PERFORMANCE_EXECUTION = path.resolve(request.executionFile);
           environment.ZERO_PERFORMANCE_LAYER = request.layer;
+          environment.ZERO_PERFORMANCE_CPU_PROFILE =
+            args.includes('--profile-navigation') && !request.browserTimingReplay ? '1' : '';
+          environment.ZERO_PERFORMANCE_JOURNEY_NAMESPACE = request.browserTimingReplay
+            ? 'benchmark-replay'
+            : 'benchmark';
           environment.ZERO_PERFORMANCE_SELECTION = request.selectionFile
             ? path.resolve(request.selectionFile)
             : '';

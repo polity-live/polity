@@ -110,6 +110,16 @@
       "suggestedTestRefs": []
     },
     {
+      "path": ".github/actions/report-result/action.yml",
+      "domain": "platform",
+      "owner": "polity/platform",
+      "kind": "configuration",
+      "verification": "static-contract",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
       "path": ".github/actions/setup-project/action.yml",
       "domain": "platform",
       "owner": "polity/platform",
@@ -201,6 +211,36 @@
     },
     {
       "path": ".github/dependabot.yml",
+      "domain": "platform",
+      "owner": "polity/platform",
+      "kind": "configuration",
+      "verification": "static-contract",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
+      "path": ".github/scripts/ci-report-timing.mjs",
+      "domain": "platform",
+      "owner": "polity/platform",
+      "kind": "configuration",
+      "verification": "static-contract",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
+      "path": ".github/scripts/report-job-result.mjs",
+      "domain": "platform",
+      "owner": "polity/platform",
+      "kind": "configuration",
+      "verification": "static-contract",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
+      "path": ".github/scripts/write-ci-summary.mjs",
       "domain": "platform",
       "owner": "polity/platform",
       "kind": "configuration",
@@ -953,6 +993,16 @@
     },
     {
       "path": "e2e/docs.e2e.spec.ts",
+      "domain": "e2e",
+      "owner": "polity/e2e",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
+      "path": "e2e/event-cohost-navigation.e2e.spec.ts",
       "domain": "e2e",
       "owner": "polity/e2e",
       "kind": "test-infrastructure",
@@ -3533,8 +3583,14 @@
       "owner": "polity/features:agendas",
       "kind": "production-code",
       "verification": "instrument",
-      "coverageStatus": "new-gap",
-      "testRefs": [],
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/features/agendas/logic/__tests__/agendaBatchDraft.unit.test.ts",
+          "project": "unit",
+          "caseId": "keeps identifiers, durations and types attached to each row while reordering a long list"
+        }
+      ],
       "suggestedTestRefs": [
         "src/features/agendas/logic/__tests__/agendaBatchDraft.unit.test.ts",
         "src/features/agendas/logic/__tests__/agendaBranchLogic.unit.test.ts",
@@ -4360,8 +4416,8 @@
         "src/features/agendas/ui/__tests__/AgendaElectionSection.typefix.branch-a02.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardController.branch.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardView.branch.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaRelatedEntityCard.branch.component.test.tsx"
+        "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx"
       ]
     },
     {
@@ -4396,8 +4452,8 @@
         "src/features/agendas/ui/__tests__/AgendaElectionSection.typefix.branch-a02.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardController.branch.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardView.branch.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaRelatedEntityCard.branch.component.test.tsx"
+        "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx"
       ]
     },
     {
@@ -4468,8 +4524,8 @@
         "src/features/agendas/ui/__tests__/AgendaElectionSection.typefix.branch-a02.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardController.branch.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardView.branch.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaRelatedEntityCard.branch.component.test.tsx"
+        "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx"
       ]
     },
     {
@@ -4504,8 +4560,8 @@
         "src/features/agendas/ui/__tests__/AgendaElectionSection.typefix.branch-a02.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardController.branch.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardView.branch.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaRelatedEntityCard.branch.component.test.tsx"
+        "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx"
       ]
     },
     {
@@ -4540,8 +4596,8 @@
         "src/features/agendas/ui/__tests__/AgendaElectionSection.typefix.branch-a02.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardController.branch.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardView.branch.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaRelatedEntityCard.branch.component.test.tsx"
+        "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx"
       ]
     },
     {
@@ -4576,8 +4632,8 @@
         "src/features/agendas/ui/__tests__/AgendaElectionSection.typefix.branch-a02.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardController.branch.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardView.branch.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaRelatedEntityCard.branch.component.test.tsx"
+        "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx"
       ]
     },
     {
@@ -4610,8 +4666,8 @@
         "src/features/agendas/ui/__tests__/AgendaElectionSection.typefix.branch-a02.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardController.branch.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardView.branch.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaRelatedEntityCard.branch.component.test.tsx"
+        "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx"
       ]
     },
     {
@@ -4646,8 +4702,8 @@
         "src/features/agendas/ui/__tests__/AgendaElectionSection.typefix.branch-a02.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardController.branch.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardView.branch.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaRelatedEntityCard.branch.component.test.tsx"
+        "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx"
       ]
     },
     {
@@ -4682,8 +4738,8 @@
         "src/features/agendas/ui/__tests__/AgendaElectionSection.typefix.branch-a02.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardController.branch.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardView.branch.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaRelatedEntityCard.branch.component.test.tsx"
+        "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx"
       ]
     },
     {
@@ -4718,8 +4774,8 @@
         "src/features/agendas/ui/__tests__/AgendaElectionSection.typefix.branch-a02.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardController.branch.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardView.branch.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaRelatedEntityCard.branch.component.test.tsx"
+        "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx"
       ]
     },
     {
@@ -4754,8 +4810,8 @@
         "src/features/agendas/ui/__tests__/AgendaElectionSection.typefix.branch-a02.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardController.branch.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardView.branch.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaRelatedEntityCard.branch.component.test.tsx"
+        "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx"
       ]
     },
     {
@@ -4790,8 +4846,8 @@
         "src/features/agendas/ui/__tests__/AgendaElectionSection.typefix.branch-a02.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardController.branch.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardView.branch.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaRelatedEntityCard.branch.component.test.tsx"
+        "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx"
       ]
     },
     {
@@ -4826,8 +4882,8 @@
         "src/features/agendas/ui/__tests__/AgendaElectionSection.typefix.branch-a02.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardController.branch.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardView.branch.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaRelatedEntityCard.branch.component.test.tsx"
+        "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx"
       ]
     },
     {
@@ -4836,8 +4892,14 @@
       "owner": "polity/features:agendas",
       "kind": "production-code",
       "verification": "instrument",
-      "coverageStatus": "new-gap",
-      "testRefs": [],
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/features/agendas/ui/__tests__/EditElectionVoteDialog.browser-component.test.tsx",
+          "project": "browser-component",
+          "caseId": "saves the selected user for a %s"
+        }
+      ],
       "suggestedTestRefs": [
         "src/features/agendas/ui/__tests__/AgendaActionBar.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaActionBarController.branch.component.test.tsx",
@@ -4849,8 +4911,8 @@
         "src/features/agendas/ui/__tests__/AgendaElectionSection.typefix.branch-a02.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardController.branch.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardView.branch.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaRelatedEntityCard.branch.component.test.tsx"
+        "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx"
       ]
     },
     {
@@ -4859,8 +4921,14 @@
       "owner": "polity/features:agendas",
       "kind": "production-code",
       "verification": "instrument",
-      "coverageStatus": "new-gap",
-      "testRefs": [],
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx",
+          "project": "component",
+          "caseId": "keeps the amendment selected after a failed link and closes after confirmation"
+        }
+      ],
       "suggestedTestRefs": [
         "src/features/agendas/ui/__tests__/AgendaActionBar.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaActionBarController.branch.component.test.tsx",
@@ -4872,8 +4940,8 @@
         "src/features/agendas/ui/__tests__/AgendaElectionSection.typefix.branch-a02.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardController.branch.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardView.branch.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaRelatedEntityCard.branch.component.test.tsx"
+        "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx"
       ]
     },
     {
@@ -4908,8 +4976,8 @@
         "src/features/agendas/ui/__tests__/AgendaElectionSection.typefix.branch-a02.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardController.branch.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardView.branch.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaRelatedEntityCard.branch.component.test.tsx"
+        "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx"
       ]
     },
     {
@@ -4944,8 +5012,8 @@
         "src/features/agendas/ui/__tests__/AgendaElectionSection.typefix.branch-a02.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardController.branch.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardView.branch.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaRelatedEntityCard.branch.component.test.tsx"
+        "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx"
       ]
     },
     {
@@ -4954,8 +5022,14 @@
       "owner": "polity/features:agendas",
       "kind": "production-code",
       "verification": "instrument",
-      "coverageStatus": "new-gap",
-      "testRefs": [],
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/features/agendas/ui/__tests__/AgendaCard.branch.component.test.tsx",
+          "project": "component",
+          "caseId": "labels the assigned role and shows initials when the profile has no avatar"
+        }
+      ],
       "suggestedTestRefs": [
         "src/features/agendas/ui/__tests__/AgendaActionBar.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaActionBarController.branch.component.test.tsx",
@@ -4967,8 +5041,8 @@
         "src/features/agendas/ui/__tests__/AgendaElectionSection.typefix.branch-a02.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardController.branch.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardView.branch.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaRelatedEntityCard.branch.component.test.tsx"
+        "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx"
       ]
     },
     {
@@ -5003,8 +5077,8 @@
         "src/features/agendas/ui/__tests__/AgendaElectionSection.typefix.branch-a02.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardController.branch.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardView.branch.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaRelatedEntityCard.branch.component.test.tsx"
+        "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx"
       ]
     },
     {
@@ -5039,8 +5113,8 @@
         "src/features/agendas/ui/__tests__/AgendaElectionSection.typefix.branch-a02.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardController.branch.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardView.branch.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaRelatedEntityCard.branch.component.test.tsx"
+        "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx"
       ]
     },
     {
@@ -5075,8 +5149,8 @@
         "src/features/agendas/ui/__tests__/AgendaElectionSection.typefix.branch-a02.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardController.branch.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardView.branch.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaRelatedEntityCard.branch.component.test.tsx"
+        "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx"
       ]
     },
     {
@@ -5121,8 +5195,8 @@
         "src/features/agendas/ui/__tests__/AgendaElectionSection.typefix.branch-a02.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardController.branch.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardView.branch.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaRelatedEntityCard.branch.component.test.tsx"
+        "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx"
       ]
     },
     {
@@ -5157,8 +5231,8 @@
         "src/features/agendas/ui/__tests__/AgendaElectionSection.typefix.branch-a02.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardController.branch.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardView.branch.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaRelatedEntityCard.branch.component.test.tsx"
+        "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx"
       ]
     },
     {
@@ -5193,8 +5267,8 @@
         "src/features/agendas/ui/__tests__/AgendaElectionSection.typefix.branch-a02.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardController.branch.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardView.branch.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaRelatedEntityCard.branch.component.test.tsx"
+        "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx"
       ]
     },
     {
@@ -5229,8 +5303,8 @@
         "src/features/agendas/ui/__tests__/AgendaElectionSection.typefix.branch-a02.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardController.branch.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardView.branch.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaRelatedEntityCard.branch.component.test.tsx"
+        "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx"
       ]
     },
     {
@@ -5265,8 +5339,8 @@
         "src/features/agendas/ui/__tests__/AgendaElectionSection.typefix.branch-a02.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardController.branch.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardView.branch.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaRelatedEntityCard.branch.component.test.tsx"
+        "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx"
       ]
     },
     {
@@ -5301,8 +5375,8 @@
         "src/features/agendas/ui/__tests__/AgendaElectionSection.typefix.branch-a02.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardController.branch.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardView.branch.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaRelatedEntityCard.branch.component.test.tsx"
+        "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx"
       ]
     },
     {
@@ -5337,8 +5411,8 @@
         "src/features/agendas/ui/__tests__/AgendaElectionSection.typefix.branch-a02.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardController.branch.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardView.branch.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaRelatedEntityCard.branch.component.test.tsx"
+        "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx"
       ]
     },
     {
@@ -5374,7 +5448,7 @@
         "src/features/agendas/ui/__tests__/AgendaElectionSection.typefix.branch-a02.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardController.branch.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardView.branch.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx"
+        "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx"
       ]
     },
     {
@@ -5409,8 +5483,8 @@
         "src/features/agendas/ui/__tests__/AgendaElectionSection.typefix.branch-a02.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardController.branch.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardView.branch.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaRelatedEntityCard.branch.component.test.tsx"
+        "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx"
       ]
     },
     {
@@ -5424,7 +5498,7 @@
         {
           "file": "src/features/agendas/ui/__tests__/AgendaSmallWrappers.branch.component.test.tsx",
           "project": "component",
-          "caseId": "defaults edit-dialog choices and preserves explicit choices",
+          "caseId": "forwards the assigned user and explicit choices to the edit controller",
           "evidence": {
             "kind": "instrumented-full-suite",
             "relation": "direct",
@@ -5445,8 +5519,8 @@
         "src/features/agendas/ui/__tests__/AgendaElectionSection.typefix.branch-a02.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardController.branch.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardView.branch.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaRelatedEntityCard.branch.component.test.tsx"
+        "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx"
       ]
     },
     {
@@ -5481,8 +5555,8 @@
         "src/features/agendas/ui/__tests__/AgendaElectionSection.typefix.branch-a02.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardController.branch.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardView.branch.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaRelatedEntityCard.branch.component.test.tsx"
+        "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx"
       ]
     },
     {
@@ -5517,8 +5591,8 @@
         "src/features/agendas/ui/__tests__/AgendaElectionSection.typefix.branch-a02.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardController.branch.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardView.branch.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaRelatedEntityCard.branch.component.test.tsx"
+        "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx"
       ]
     },
     {
@@ -5554,7 +5628,7 @@
         "src/features/agendas/ui/__tests__/AgendaElectionSection.typefix.branch-a02.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardController.branch.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardView.branch.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx"
+        "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx"
       ]
     },
     {
@@ -5589,8 +5663,8 @@
         "src/features/agendas/ui/__tests__/AgendaElectionSection.typefix.branch-a02.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardController.branch.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardView.branch.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaRelatedEntityCard.branch.component.test.tsx"
+        "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx"
       ]
     },
     {
@@ -5625,8 +5699,8 @@
         "src/features/agendas/ui/__tests__/AgendaElectionSection.typefix.branch-a02.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardController.branch.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardView.branch.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaRelatedEntityCard.branch.component.test.tsx"
+        "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx"
       ]
     },
     {
@@ -5659,8 +5733,8 @@
         "src/features/agendas/ui/__tests__/AgendaElectionSection.typefix.branch-a02.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardController.branch.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardView.branch.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaRelatedEntityCard.branch.component.test.tsx"
+        "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx"
       ]
     },
     {
@@ -5695,8 +5769,8 @@
         "src/features/agendas/ui/__tests__/AgendaElectionSection.typefix.branch-a02.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardController.branch.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardView.branch.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaRelatedEntityCard.branch.component.test.tsx"
+        "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx"
       ]
     },
     {
@@ -5731,8 +5805,8 @@
         "src/features/agendas/ui/__tests__/AgendaElectionSection.typefix.branch-a02.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardController.branch.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardView.branch.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaRelatedEntityCard.branch.component.test.tsx"
+        "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx"
       ]
     },
     {
@@ -5765,8 +5839,8 @@
         "src/features/agendas/ui/__tests__/AgendaElectionSection.typefix.branch-a02.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardController.branch.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardView.branch.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaRelatedEntityCard.branch.component.test.tsx"
+        "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx"
       ]
     },
     {
@@ -5794,8 +5868,8 @@
         "src/features/agendas/ui/__tests__/AgendaElectionSection.typefix.branch-a02.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardController.branch.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardView.branch.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaRelatedEntityCard.branch.component.test.tsx"
+        "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx"
       ]
     },
     {
@@ -5830,8 +5904,8 @@
         "src/features/agendas/ui/__tests__/AgendaElectionSection.typefix.branch-a02.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardController.branch.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardView.branch.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaRelatedEntityCard.branch.component.test.tsx"
+        "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx"
       ]
     },
     {
@@ -5866,8 +5940,8 @@
         "src/features/agendas/ui/__tests__/AgendaElectionSection.typefix.branch-a02.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardController.branch.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardView.branch.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaRelatedEntityCard.branch.component.test.tsx"
+        "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx"
       ]
     },
     {
@@ -5903,7 +5977,7 @@
         "src/features/agendas/ui/__tests__/AgendaElectionSection.typefix.branch-a02.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardController.branch.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardView.branch.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx"
+        "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx"
       ]
     },
     {
@@ -5938,8 +6012,8 @@
         "src/features/agendas/ui/__tests__/AgendaElectionSection.typefix.branch-a02.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardController.branch.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardView.branch.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaRelatedEntityCard.branch.component.test.tsx"
+        "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx"
       ]
     },
     {
@@ -5972,8 +6046,8 @@
         "src/features/agendas/ui/__tests__/AgendaElectionSection.typefix.branch-a02.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardController.branch.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardView.branch.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaRelatedEntityCard.branch.component.test.tsx"
+        "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx"
       ]
     },
     {
@@ -6008,8 +6082,8 @@
         "src/features/agendas/ui/__tests__/AgendaElectionSection.typefix.branch-a02.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardController.branch.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardView.branch.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaRelatedEntityCard.branch.component.test.tsx"
+        "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx"
       ]
     },
     {
@@ -6044,8 +6118,8 @@
         "src/features/agendas/ui/__tests__/AgendaElectionSection.typefix.branch-a02.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardController.branch.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardView.branch.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaRelatedEntityCard.branch.component.test.tsx"
+        "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx"
       ]
     },
     {
@@ -6080,8 +6154,8 @@
         "src/features/agendas/ui/__tests__/AgendaElectionSection.typefix.branch-a02.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardController.branch.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardView.branch.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaRelatedEntityCard.branch.component.test.tsx"
+        "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx"
       ]
     },
     {
@@ -6116,8 +6190,8 @@
         "src/features/agendas/ui/__tests__/AgendaElectionSection.typefix.branch-a02.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardController.branch.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardView.branch.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaRelatedEntityCard.branch.component.test.tsx"
+        "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx"
       ]
     },
     {
@@ -6153,7 +6227,7 @@
         "src/features/agendas/ui/__tests__/AgendaElectionSection.typefix.branch-a02.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardController.branch.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardView.branch.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx"
+        "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx"
       ]
     },
     {
@@ -6188,8 +6262,8 @@
         "src/features/agendas/ui/__tests__/AgendaElectionSection.typefix.branch-a02.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardController.branch.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardView.branch.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaRelatedEntityCard.branch.component.test.tsx"
+        "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx"
       ]
     },
     {
@@ -6224,8 +6298,8 @@
         "src/features/agendas/ui/__tests__/AgendaElectionSection.typefix.branch-a02.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardController.branch.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardView.branch.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaRelatedEntityCard.branch.component.test.tsx"
+        "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx"
       ]
     },
     {
@@ -6261,7 +6335,7 @@
         "src/features/agendas/ui/__tests__/AgendaElectionSection.typefix.branch-a02.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardController.branch.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardView.branch.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx"
+        "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx"
       ]
     },
     {
@@ -6296,8 +6370,8 @@
         "src/features/agendas/ui/__tests__/AgendaElectionSection.typefix.branch-a02.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardController.branch.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardView.branch.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaRelatedEntityCard.branch.component.test.tsx"
+        "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx"
       ]
     },
     {
@@ -6332,8 +6406,8 @@
         "src/features/agendas/ui/__tests__/AgendaElectionSection.typefix.branch-a02.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardController.branch.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardView.branch.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaRelatedEntityCard.branch.component.test.tsx"
+        "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx"
       ]
     },
     {
@@ -6428,6 +6502,16 @@
     },
     {
       "path": "src/features/agendas/ui/__tests__/AgendaItemContextCardView.branch.component.test.tsx",
+      "domain": "features:agendas",
+      "owner": "polity/features:agendas",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
+      "path": "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx",
       "domain": "features:agendas",
       "owner": "polity/features:agendas",
       "kind": "test-infrastructure",
@@ -6838,8 +6922,8 @@
         "src/features/agendas/ui/__tests__/AgendaElectionSection.typefix.branch-a02.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardController.branch.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardView.branch.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaRelatedEntityCard.branch.component.test.tsx"
+        "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx"
       ]
     },
     {
@@ -6874,8 +6958,8 @@
         "src/features/agendas/ui/__tests__/AgendaElectionSection.typefix.branch-a02.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardController.branch.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardView.branch.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaRelatedEntityCard.branch.component.test.tsx"
+        "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx"
       ]
     },
     {
@@ -6910,8 +6994,8 @@
         "src/features/agendas/ui/__tests__/AgendaElectionSection.typefix.branch-a02.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardController.branch.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardView.branch.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaRelatedEntityCard.branch.component.test.tsx"
+        "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx"
       ]
     },
     {
@@ -6946,8 +7030,8 @@
         "src/features/agendas/ui/__tests__/AgendaElectionSection.typefix.branch-a02.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardController.branch.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardView.branch.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaRelatedEntityCard.branch.component.test.tsx"
+        "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx"
       ]
     },
     {
@@ -6982,8 +7066,8 @@
         "src/features/agendas/ui/__tests__/AgendaElectionSection.typefix.branch-a02.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardController.branch.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardView.branch.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaRelatedEntityCard.branch.component.test.tsx"
+        "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx"
       ]
     },
     {
@@ -7018,8 +7102,8 @@
         "src/features/agendas/ui/__tests__/AgendaElectionSection.typefix.branch-a02.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardController.branch.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardView.branch.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaRelatedEntityCard.branch.component.test.tsx"
+        "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx",
+        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx"
       ]
     },
     {
@@ -19579,8 +19663,14 @@
       "owner": "polity/features:change-requests",
       "kind": "production-code",
       "verification": "instrument",
-      "coverageStatus": "new-gap",
-      "testRefs": [],
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/features/events/ui/protocol/__tests__/protocol-editor-content.unit.test.ts",
+          "project": "unit",
+          "caseId": "merges different marks in one paragraph and filters by native ID"
+        }
+      ],
       "suggestedTestRefs": [
         "src/features/change-requests/logic/__tests__/applySuggestionToContent.unit.test.ts",
         "src/features/change-requests/logic/__tests__/branchScopedDisplay.unit.test.ts",
@@ -25709,8 +25799,14 @@
       "owner": "polity/features:communication-studio",
       "kind": "production-code",
       "verification": "instrument",
-      "coverageStatus": "new-gap",
-      "testRefs": [],
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/features/navigation/state/__tests__/useNavigation.component.test.tsx",
+          "project": "component",
+          "caseId": "opens the linked Studio in the event scope (%s)"
+        }
+      ],
       "suggestedTestRefs": [
         "src/features/communication-studio/logic/__tests__/ai-design-coverage.unit.test.ts",
         "src/features/communication-studio/logic/__tests__/ai-design.unit.test.ts",
@@ -28584,8 +28680,14 @@
       "owner": "polity/features:communication-studio",
       "kind": "production-code",
       "verification": "instrument",
-      "coverageStatus": "new-gap",
-      "testRefs": [],
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/features/communication-studio/ui/__tests__/StudioProjectAccess.component.test.tsx",
+          "project": "component",
+          "caseId": "provides a return link for a read-only event project and rejects it under another event"
+        }
+      ],
       "suggestedTestRefs": [
         "src/features/communication-studio/ui/__tests__/KonvaStudioCanvas.animations.browser-component.test.tsx",
         "src/features/communication-studio/ui/__tests__/KonvaStudioCanvas.boundaries.browser-component.test.tsx",
@@ -34295,9 +34397,16 @@
       "owner": "polity/features:create",
       "kind": "production-code",
       "verification": "instrument",
-      "coverageStatus": "new-gap",
-      "testRefs": [],
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/features/create/ui/inputs/__tests__/AgendaAmendmentModeInput.component.test.tsx",
+          "project": "component",
+          "caseId": "offers existing and quick amendments and describes the quick choice when selected"
+        }
+      ],
       "suggestedTestRefs": [
+        "src/features/create/ui/inputs/__tests__/AgendaAmendmentModeInput.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/AmendmentTargetSelectionField.coverage.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputActions.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputVariants.coverage.component.test.tsx",
@@ -34331,6 +34440,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/create/ui/inputs/__tests__/AgendaAmendmentModeInput.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/AmendmentTargetSelectionField.coverage.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputActions.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputVariants.coverage.component.test.tsx",
@@ -34364,6 +34474,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/create/ui/inputs/__tests__/AgendaAmendmentModeInput.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/AmendmentTargetSelectionField.coverage.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputActions.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputVariants.coverage.component.test.tsx",
@@ -34397,6 +34508,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/create/ui/inputs/__tests__/AgendaAmendmentModeInput.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/AmendmentTargetSelectionField.coverage.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputActions.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputVariants.coverage.component.test.tsx",
@@ -34430,6 +34542,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/create/ui/inputs/__tests__/AgendaAmendmentModeInput.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/AmendmentTargetSelectionField.coverage.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputActions.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputVariants.coverage.component.test.tsx",
@@ -34463,6 +34576,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/create/ui/inputs/__tests__/AgendaAmendmentModeInput.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/AmendmentTargetSelectionField.coverage.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputActions.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputVariants.coverage.component.test.tsx",
@@ -34496,6 +34610,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/create/ui/inputs/__tests__/AgendaAmendmentModeInput.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/AmendmentTargetSelectionField.coverage.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputActions.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputVariants.coverage.component.test.tsx",
@@ -34529,6 +34644,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/create/ui/inputs/__tests__/AgendaAmendmentModeInput.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/AmendmentTargetSelectionField.coverage.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputActions.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputVariants.coverage.component.test.tsx",
@@ -34562,6 +34678,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/create/ui/inputs/__tests__/AgendaAmendmentModeInput.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/AmendmentTargetSelectionField.coverage.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputActions.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputVariants.coverage.component.test.tsx",
@@ -34595,6 +34712,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/create/ui/inputs/__tests__/AgendaAmendmentModeInput.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/AmendmentTargetSelectionField.coverage.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputActions.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputVariants.coverage.component.test.tsx",
@@ -34628,6 +34746,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/create/ui/inputs/__tests__/AgendaAmendmentModeInput.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/AmendmentTargetSelectionField.coverage.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputActions.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputVariants.coverage.component.test.tsx",
@@ -34661,6 +34780,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/create/ui/inputs/__tests__/AgendaAmendmentModeInput.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/AmendmentTargetSelectionField.coverage.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputActions.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputVariants.coverage.component.test.tsx",
@@ -34694,6 +34814,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/create/ui/inputs/__tests__/AgendaAmendmentModeInput.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/AmendmentTargetSelectionField.coverage.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputActions.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputVariants.coverage.component.test.tsx",
@@ -34727,6 +34848,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/create/ui/inputs/__tests__/AgendaAmendmentModeInput.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/AmendmentTargetSelectionField.coverage.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputActions.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputVariants.coverage.component.test.tsx",
@@ -34760,6 +34882,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/create/ui/inputs/__tests__/AgendaAmendmentModeInput.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/AmendmentTargetSelectionField.coverage.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputActions.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputVariants.coverage.component.test.tsx",
@@ -34777,9 +34900,16 @@
       "owner": "polity/features:create",
       "kind": "production-code",
       "verification": "instrument",
-      "coverageStatus": "new-gap",
-      "testRefs": [],
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/features/shared/ui/form/__tests__/DescriptionEditor.browser-component.test.tsx",
+          "project": "browser-component",
+          "caseId": "reopens formatted content with a compact keyboard-accessible toolbar"
+        }
+      ],
       "suggestedTestRefs": [
+        "src/features/create/ui/inputs/__tests__/AgendaAmendmentModeInput.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/AmendmentTargetSelectionField.coverage.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputActions.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputVariants.coverage.component.test.tsx",
@@ -34813,6 +34943,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/create/ui/inputs/__tests__/AgendaAmendmentModeInput.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/AmendmentTargetSelectionField.coverage.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputActions.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputVariants.coverage.component.test.tsx",
@@ -34846,6 +34977,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/create/ui/inputs/__tests__/AgendaAmendmentModeInput.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/AmendmentTargetSelectionField.coverage.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputActions.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputVariants.coverage.component.test.tsx",
@@ -34879,6 +35011,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/create/ui/inputs/__tests__/AgendaAmendmentModeInput.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/AmendmentTargetSelectionField.coverage.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputActions.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputVariants.coverage.component.test.tsx",
@@ -34912,6 +35045,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/create/ui/inputs/__tests__/AgendaAmendmentModeInput.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/AmendmentTargetSelectionField.coverage.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputActions.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputVariants.coverage.component.test.tsx",
@@ -34945,6 +35079,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/create/ui/inputs/__tests__/AgendaAmendmentModeInput.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/AmendmentTargetSelectionField.coverage.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputActions.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputVariants.coverage.component.test.tsx",
@@ -34978,6 +35113,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/create/ui/inputs/__tests__/AgendaAmendmentModeInput.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/AmendmentTargetSelectionField.coverage.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputActions.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputVariants.coverage.component.test.tsx",
@@ -35011,6 +35147,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/create/ui/inputs/__tests__/AgendaAmendmentModeInput.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/AmendmentTargetSelectionField.coverage.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputActions.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputVariants.coverage.component.test.tsx",
@@ -35044,6 +35181,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/create/ui/inputs/__tests__/AgendaAmendmentModeInput.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/AmendmentTargetSelectionField.coverage.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputActions.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputVariants.coverage.component.test.tsx",
@@ -35077,6 +35215,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/create/ui/inputs/__tests__/AgendaAmendmentModeInput.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/AmendmentTargetSelectionField.coverage.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputActions.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputVariants.coverage.component.test.tsx",
@@ -35110,6 +35249,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/create/ui/inputs/__tests__/AgendaAmendmentModeInput.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/AmendmentTargetSelectionField.coverage.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputActions.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputVariants.coverage.component.test.tsx",
@@ -35143,6 +35283,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/create/ui/inputs/__tests__/AgendaAmendmentModeInput.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/AmendmentTargetSelectionField.coverage.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputActions.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputVariants.coverage.component.test.tsx",
@@ -35176,6 +35317,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/create/ui/inputs/__tests__/AgendaAmendmentModeInput.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/AmendmentTargetSelectionField.coverage.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputActions.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputVariants.coverage.component.test.tsx",
@@ -35209,6 +35351,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/create/ui/inputs/__tests__/AgendaAmendmentModeInput.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/AmendmentTargetSelectionField.coverage.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputActions.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputVariants.coverage.component.test.tsx",
@@ -35242,6 +35385,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/create/ui/inputs/__tests__/AgendaAmendmentModeInput.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/AmendmentTargetSelectionField.coverage.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputActions.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputVariants.coverage.component.test.tsx",
@@ -35275,6 +35419,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/create/ui/inputs/__tests__/AgendaAmendmentModeInput.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/AmendmentTargetSelectionField.coverage.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputActions.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputVariants.coverage.component.test.tsx",
@@ -35308,6 +35453,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/create/ui/inputs/__tests__/AgendaAmendmentModeInput.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/AmendmentTargetSelectionField.coverage.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputActions.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputVariants.coverage.component.test.tsx",
@@ -35341,6 +35487,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/create/ui/inputs/__tests__/AgendaAmendmentModeInput.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/AmendmentTargetSelectionField.coverage.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputActions.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputVariants.coverage.component.test.tsx",
@@ -35374,6 +35521,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/create/ui/inputs/__tests__/AgendaAmendmentModeInput.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/AmendmentTargetSelectionField.coverage.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputActions.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputVariants.coverage.component.test.tsx",
@@ -35407,6 +35555,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/create/ui/inputs/__tests__/AgendaAmendmentModeInput.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/AmendmentTargetSelectionField.coverage.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputActions.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputVariants.coverage.component.test.tsx",
@@ -35440,6 +35589,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/create/ui/inputs/__tests__/AgendaAmendmentModeInput.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/AmendmentTargetSelectionField.coverage.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputActions.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputVariants.coverage.component.test.tsx",
@@ -35473,6 +35623,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/create/ui/inputs/__tests__/AgendaAmendmentModeInput.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/AmendmentTargetSelectionField.coverage.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputActions.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputVariants.coverage.component.test.tsx",
@@ -35506,6 +35657,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/create/ui/inputs/__tests__/AgendaAmendmentModeInput.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/AmendmentTargetSelectionField.coverage.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputActions.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputVariants.coverage.component.test.tsx",
@@ -35539,6 +35691,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/create/ui/inputs/__tests__/AgendaAmendmentModeInput.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/AmendmentTargetSelectionField.coverage.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputActions.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputVariants.coverage.component.test.tsx",
@@ -35572,6 +35725,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/create/ui/inputs/__tests__/AgendaAmendmentModeInput.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/AmendmentTargetSelectionField.coverage.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputActions.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputVariants.coverage.component.test.tsx",
@@ -35605,6 +35759,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/create/ui/inputs/__tests__/AgendaAmendmentModeInput.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/AmendmentTargetSelectionField.coverage.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputActions.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputVariants.coverage.component.test.tsx",
@@ -35638,6 +35793,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/create/ui/inputs/__tests__/AgendaAmendmentModeInput.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/AmendmentTargetSelectionField.coverage.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputActions.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputVariants.coverage.component.test.tsx",
@@ -35671,6 +35827,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/create/ui/inputs/__tests__/AgendaAmendmentModeInput.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/AmendmentTargetSelectionField.coverage.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputActions.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputVariants.coverage.component.test.tsx",
@@ -35704,6 +35861,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/create/ui/inputs/__tests__/AgendaAmendmentModeInput.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/AmendmentTargetSelectionField.coverage.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputActions.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputVariants.coverage.component.test.tsx",
@@ -35737,6 +35895,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/create/ui/inputs/__tests__/AgendaAmendmentModeInput.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/AmendmentTargetSelectionField.coverage.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputActions.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputVariants.coverage.component.test.tsx",
@@ -35770,6 +35929,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/create/ui/inputs/__tests__/AgendaAmendmentModeInput.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/AmendmentTargetSelectionField.coverage.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputActions.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputVariants.coverage.component.test.tsx",
@@ -35803,6 +35963,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/create/ui/inputs/__tests__/AgendaAmendmentModeInput.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/AmendmentTargetSelectionField.coverage.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputActions.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputVariants.coverage.component.test.tsx",
@@ -35836,6 +35997,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/create/ui/inputs/__tests__/AgendaAmendmentModeInput.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/AmendmentTargetSelectionField.coverage.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputActions.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputVariants.coverage.component.test.tsx",
@@ -35869,6 +36031,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/create/ui/inputs/__tests__/AgendaAmendmentModeInput.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/AmendmentTargetSelectionField.coverage.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputActions.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputVariants.coverage.component.test.tsx",
@@ -35902,6 +36065,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/create/ui/inputs/__tests__/AgendaAmendmentModeInput.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/AmendmentTargetSelectionField.coverage.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputActions.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputVariants.coverage.component.test.tsx",
@@ -35935,6 +36099,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/create/ui/inputs/__tests__/AgendaAmendmentModeInput.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/AmendmentTargetSelectionField.coverage.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputActions.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputVariants.coverage.component.test.tsx",
@@ -35968,6 +36133,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/create/ui/inputs/__tests__/AgendaAmendmentModeInput.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/AmendmentTargetSelectionField.coverage.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputActions.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputVariants.coverage.component.test.tsx",
@@ -35978,6 +36144,16 @@
         "src/features/create/ui/inputs/__tests__/TodoDeadlineInput.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/UserSearchInput.component.test.tsx"
       ]
+    },
+    {
+      "path": "src/features/create/ui/inputs/__tests__/AgendaAmendmentModeInput.component.test.tsx",
+      "domain": "features:create",
+      "owner": "polity/features:create",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
     },
     {
       "path": "src/features/create/ui/inputs/__tests__/AmendmentTargetSelectionField.coverage.component.test.tsx",
@@ -36090,6 +36266,7 @@
       ],
       "suggestedTestRefs": [
         "src/features/amendments/collaborators/ui/__tests__/collaboratorsUiIndex.unit.test.ts",
+        "src/features/create/ui/inputs/__tests__/AgendaAmendmentModeInput.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/AmendmentTargetSelectionField.coverage.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputActions.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputVariants.coverage.component.test.tsx",
@@ -36099,8 +36276,7 @@
         "src/features/create/ui/inputs/__tests__/TodoDeadlineBranches.coverage.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/TodoDeadlineInput.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/UserSearchInput.component.test.tsx",
-        "src/features/docs/logic/__tests__/aiDocsIndex.branch-a04.unit.test.ts",
-        "src/features/docs/logic/__tests__/aiDocsIndex.unit.test.ts"
+        "src/features/docs/logic/__tests__/aiDocsIndex.branch-a04.unit.test.ts"
       ]
     },
     {
@@ -36125,6 +36301,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/create/ui/inputs/__tests__/AgendaAmendmentModeInput.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/AmendmentTargetSelectionField.coverage.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputActions.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputVariants.coverage.component.test.tsx",
@@ -36158,6 +36335,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/create/ui/inputs/__tests__/AgendaAmendmentModeInput.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/AmendmentTargetSelectionField.coverage.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputActions.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputVariants.coverage.component.test.tsx",
@@ -36191,6 +36369,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/create/ui/inputs/__tests__/AgendaAmendmentModeInput.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/AmendmentTargetSelectionField.coverage.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputActions.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputVariants.coverage.component.test.tsx",
@@ -39637,6 +39816,16 @@
       "suggestedTestRefs": []
     },
     {
+      "path": "src/features/editor/hooks/__tests__/useAmendmentEventSuggestions.component.test.tsx",
+      "domain": "features:editor",
+      "owner": "polity/features:editor",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
       "path": "src/features/editor/hooks/__tests__/useEditor.branch-a03.component.test.tsx",
       "domain": "features:editor",
       "owner": "polity/features:editor",
@@ -39741,13 +39930,13 @@
         "src/features/docs/logic/__tests__/aiDocsIndex.unit.test.ts",
         "src/features/editor/hooks/__tests__/editor-presence-invite-controllers.branch-a03.component.test.tsx",
         "src/features/editor/hooks/__tests__/editor-realtime-version.branch-a03.component.test.tsx",
+        "src/features/editor/hooks/__tests__/useAmendmentEventSuggestions.component.test.tsx",
         "src/features/editor/hooks/__tests__/useEditor.branch-a03.component.test.tsx",
         "src/features/editor/hooks/__tests__/useEditor.component.test.tsx",
         "src/features/editor/hooks/__tests__/useEditorOperations.branch-a03.component.test.tsx",
         "src/features/editor/hooks/__tests__/useEditorOperations.component.test.tsx",
         "src/features/editor/hooks/__tests__/useEditorUsers.component.test.tsx",
-        "src/features/editor/hooks/__tests__/useEditorViewModel.branch-a03.component.test.tsx",
-        "src/features/editor/hooks/__tests__/useSuggestionViewToggleController.branch-a03.component.test.tsx"
+        "src/features/editor/hooks/__tests__/useEditorViewModel.branch-a03.component.test.tsx"
       ]
     },
     {
@@ -39756,11 +39945,18 @@
       "owner": "polity/features:editor",
       "kind": "production-code",
       "verification": "instrument",
-      "coverageStatus": "new-gap",
-      "testRefs": [],
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/features/editor/hooks/__tests__/useAmendmentEventSuggestions.component.test.tsx",
+          "project": "component",
+          "caseId": "keeps a failed event suggestion pending and acknowledges the same revision after a retry"
+        }
+      ],
       "suggestedTestRefs": [
         "src/features/editor/hooks/__tests__/editor-presence-invite-controllers.branch-a03.component.test.tsx",
         "src/features/editor/hooks/__tests__/editor-realtime-version.branch-a03.component.test.tsx",
+        "src/features/editor/hooks/__tests__/useAmendmentEventSuggestions.component.test.tsx",
         "src/features/editor/hooks/__tests__/useEditor.branch-a03.component.test.tsx",
         "src/features/editor/hooks/__tests__/useEditor.component.test.tsx",
         "src/features/editor/hooks/__tests__/useEditorOperations.branch-a03.component.test.tsx",
@@ -39795,6 +39991,7 @@
       "suggestedTestRefs": [
         "src/features/editor/hooks/__tests__/editor-presence-invite-controllers.branch-a03.component.test.tsx",
         "src/features/editor/hooks/__tests__/editor-realtime-version.branch-a03.component.test.tsx",
+        "src/features/editor/hooks/__tests__/useAmendmentEventSuggestions.component.test.tsx",
         "src/features/editor/hooks/__tests__/useEditor.branch-a03.component.test.tsx",
         "src/features/editor/hooks/__tests__/useEditor.component.test.tsx",
         "src/features/editor/hooks/__tests__/useEditorOperations.branch-a03.component.test.tsx",
@@ -39899,6 +40096,7 @@
       "suggestedTestRefs": [
         "src/features/editor/hooks/__tests__/editor-presence-invite-controllers.branch-a03.component.test.tsx",
         "src/features/editor/hooks/__tests__/editor-realtime-version.branch-a03.component.test.tsx",
+        "src/features/editor/hooks/__tests__/useAmendmentEventSuggestions.component.test.tsx",
         "src/features/editor/hooks/__tests__/useEditor.branch-a03.component.test.tsx",
         "src/features/editor/hooks/__tests__/useEditor.component.test.tsx",
         "src/features/editor/hooks/__tests__/useEditorOperations.branch-a03.component.test.tsx",
@@ -39933,6 +40131,7 @@
       "suggestedTestRefs": [
         "src/features/editor/hooks/__tests__/editor-presence-invite-controllers.branch-a03.component.test.tsx",
         "src/features/editor/hooks/__tests__/editor-realtime-version.branch-a03.component.test.tsx",
+        "src/features/editor/hooks/__tests__/useAmendmentEventSuggestions.component.test.tsx",
         "src/features/editor/hooks/__tests__/useEditor.branch-a03.component.test.tsx",
         "src/features/editor/hooks/__tests__/useEditor.component.test.tsx",
         "src/features/editor/hooks/__tests__/useEditorOperations.branch-a03.component.test.tsx",
@@ -39967,6 +40166,7 @@
       "suggestedTestRefs": [
         "src/features/editor/hooks/__tests__/editor-presence-invite-controllers.branch-a03.component.test.tsx",
         "src/features/editor/hooks/__tests__/editor-realtime-version.branch-a03.component.test.tsx",
+        "src/features/editor/hooks/__tests__/useAmendmentEventSuggestions.component.test.tsx",
         "src/features/editor/hooks/__tests__/useEditor.branch-a03.component.test.tsx",
         "src/features/editor/hooks/__tests__/useEditor.component.test.tsx",
         "src/features/editor/hooks/__tests__/useEditorOperations.branch-a03.component.test.tsx",
@@ -40001,6 +40201,7 @@
       "suggestedTestRefs": [
         "src/features/editor/hooks/__tests__/editor-presence-invite-controllers.branch-a03.component.test.tsx",
         "src/features/editor/hooks/__tests__/editor-realtime-version.branch-a03.component.test.tsx",
+        "src/features/editor/hooks/__tests__/useAmendmentEventSuggestions.component.test.tsx",
         "src/features/editor/hooks/__tests__/useEditor.branch-a03.component.test.tsx",
         "src/features/editor/hooks/__tests__/useEditor.component.test.tsx",
         "src/features/editor/hooks/__tests__/useEditorOperations.branch-a03.component.test.tsx",
@@ -40035,6 +40236,7 @@
       "suggestedTestRefs": [
         "src/features/editor/hooks/__tests__/editor-presence-invite-controllers.branch-a03.component.test.tsx",
         "src/features/editor/hooks/__tests__/editor-realtime-version.branch-a03.component.test.tsx",
+        "src/features/editor/hooks/__tests__/useAmendmentEventSuggestions.component.test.tsx",
         "src/features/editor/hooks/__tests__/useEditor.branch-a03.component.test.tsx",
         "src/features/editor/hooks/__tests__/useEditor.component.test.tsx",
         "src/features/editor/hooks/__tests__/useEditorOperations.branch-a03.component.test.tsx",
@@ -40069,6 +40271,7 @@
       "suggestedTestRefs": [
         "src/features/editor/hooks/__tests__/editor-presence-invite-controllers.branch-a03.component.test.tsx",
         "src/features/editor/hooks/__tests__/editor-realtime-version.branch-a03.component.test.tsx",
+        "src/features/editor/hooks/__tests__/useAmendmentEventSuggestions.component.test.tsx",
         "src/features/editor/hooks/__tests__/useEditor.branch-a03.component.test.tsx",
         "src/features/editor/hooks/__tests__/useEditor.component.test.tsx",
         "src/features/editor/hooks/__tests__/useEditorOperations.branch-a03.component.test.tsx",
@@ -40103,6 +40306,7 @@
       "suggestedTestRefs": [
         "src/features/editor/hooks/__tests__/editor-presence-invite-controllers.branch-a03.component.test.tsx",
         "src/features/editor/hooks/__tests__/editor-realtime-version.branch-a03.component.test.tsx",
+        "src/features/editor/hooks/__tests__/useAmendmentEventSuggestions.component.test.tsx",
         "src/features/editor/hooks/__tests__/useEditor.branch-a03.component.test.tsx",
         "src/features/editor/hooks/__tests__/useEditor.component.test.tsx",
         "src/features/editor/hooks/__tests__/useEditorOperations.branch-a03.component.test.tsx",
@@ -40137,6 +40341,7 @@
       "suggestedTestRefs": [
         "src/features/editor/hooks/__tests__/editor-presence-invite-controllers.branch-a03.component.test.tsx",
         "src/features/editor/hooks/__tests__/editor-realtime-version.branch-a03.component.test.tsx",
+        "src/features/editor/hooks/__tests__/useAmendmentEventSuggestions.component.test.tsx",
         "src/features/editor/hooks/__tests__/useEditor.branch-a03.component.test.tsx",
         "src/features/editor/hooks/__tests__/useEditor.component.test.tsx",
         "src/features/editor/hooks/__tests__/useEditorOperations.branch-a03.component.test.tsx",
@@ -40171,6 +40376,7 @@
       "suggestedTestRefs": [
         "src/features/editor/hooks/__tests__/editor-presence-invite-controllers.branch-a03.component.test.tsx",
         "src/features/editor/hooks/__tests__/editor-realtime-version.branch-a03.component.test.tsx",
+        "src/features/editor/hooks/__tests__/useAmendmentEventSuggestions.component.test.tsx",
         "src/features/editor/hooks/__tests__/useEditor.branch-a03.component.test.tsx",
         "src/features/editor/hooks/__tests__/useEditor.component.test.tsx",
         "src/features/editor/hooks/__tests__/useEditorOperations.branch-a03.component.test.tsx",
@@ -40205,6 +40411,7 @@
       "suggestedTestRefs": [
         "src/features/editor/hooks/__tests__/editor-presence-invite-controllers.branch-a03.component.test.tsx",
         "src/features/editor/hooks/__tests__/editor-realtime-version.branch-a03.component.test.tsx",
+        "src/features/editor/hooks/__tests__/useAmendmentEventSuggestions.component.test.tsx",
         "src/features/editor/hooks/__tests__/useEditor.branch-a03.component.test.tsx",
         "src/features/editor/hooks/__tests__/useEditor.component.test.tsx",
         "src/features/editor/hooks/__tests__/useEditorOperations.branch-a03.component.test.tsx",
@@ -40239,6 +40446,7 @@
       "suggestedTestRefs": [
         "src/features/editor/hooks/__tests__/editor-presence-invite-controllers.branch-a03.component.test.tsx",
         "src/features/editor/hooks/__tests__/editor-realtime-version.branch-a03.component.test.tsx",
+        "src/features/editor/hooks/__tests__/useAmendmentEventSuggestions.component.test.tsx",
         "src/features/editor/hooks/__tests__/useEditor.branch-a03.component.test.tsx",
         "src/features/editor/hooks/__tests__/useEditor.component.test.tsx",
         "src/features/editor/hooks/__tests__/useEditorOperations.branch-a03.component.test.tsx",
@@ -40273,6 +40481,7 @@
       "suggestedTestRefs": [
         "src/features/editor/hooks/__tests__/editor-presence-invite-controllers.branch-a03.component.test.tsx",
         "src/features/editor/hooks/__tests__/editor-realtime-version.branch-a03.component.test.tsx",
+        "src/features/editor/hooks/__tests__/useAmendmentEventSuggestions.component.test.tsx",
         "src/features/editor/hooks/__tests__/useEditor.branch-a03.component.test.tsx",
         "src/features/editor/hooks/__tests__/useEditor.component.test.tsx",
         "src/features/editor/hooks/__tests__/useEditorOperations.branch-a03.component.test.tsx",
@@ -42883,8 +43092,14 @@
       "owner": "polity/features:events",
       "kind": "production-code",
       "verification": "instrument",
-      "coverageStatus": "new-gap",
-      "testRefs": [],
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/features/events/ui/__tests__/EventAgendaSettings.component.test.tsx",
+          "project": "component",
+          "caseId": "stages renaming, deleting and inserting in one table until Save"
+        }
+      ],
       "suggestedTestRefs": [
         "src/features/events/logic/__tests__/buildEventTemporalFields.unit.test.ts",
         "src/features/events/logic/__tests__/buildRecurringEventFields.unit.test.ts",
@@ -43444,8 +43659,14 @@
       "owner": "polity/features:events",
       "kind": "production-code",
       "verification": "instrument",
-      "coverageStatus": "new-gap",
-      "testRefs": [],
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/features/events/ui/__tests__/EventAgendaSettings.component.test.tsx",
+          "project": "component",
+          "caseId": "keeps unsaved rows on rejection and reuses their IDs for a retry"
+        }
+      ],
       "suggestedTestRefs": [
         "src/features/events/ui/__tests__/CancelledEventBanner.coverage.component.test.tsx",
         "src/features/events/ui/__tests__/DelegateAssemblyCompositionPanel.component.test.tsx",
@@ -43503,8 +43724,14 @@
       "owner": "polity/features:events",
       "kind": "production-code",
       "verification": "instrument",
-      "coverageStatus": "new-gap",
-      "testRefs": [],
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/features/events/ui/__tests__/EventCohostSettings.component.test.tsx",
+          "project": "component",
+          "caseId": "filters existing host groups and keeps the selected groups until the batch succeeds"
+        }
+      ],
       "suggestedTestRefs": [
         "src/features/events/ui/__tests__/CancelledEventBanner.coverage.component.test.tsx",
         "src/features/events/ui/__tests__/DelegateAssemblyCompositionPanel.component.test.tsx",
@@ -43526,8 +43753,14 @@
       "owner": "polity/features:events",
       "kind": "production-code",
       "verification": "instrument",
-      "coverageStatus": "new-gap",
-      "testRefs": [],
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/features/events/ui/__tests__/EventCohostSettings.component.test.tsx",
+          "project": "component",
+          "caseId": "filters existing host groups and keeps the selected groups until the batch succeeds"
+        }
+      ],
       "suggestedTestRefs": [
         "src/features/events/ui/__tests__/CancelledEventBanner.coverage.component.test.tsx",
         "src/features/events/ui/__tests__/DelegateAssemblyCompositionPanel.component.test.tsx",
@@ -44537,6 +44770,8 @@
       ],
       "suggestedTestRefs": [
         "src/features/events/ui/protocol/__tests__/EventProtocolPage.component.test.tsx",
+        "src/features/events/ui/protocol/__tests__/ProtocolDocumentEditor.component.test.tsx",
+        "src/features/events/ui/protocol/__tests__/ProtocolWorkflow.component.test.tsx",
         "src/features/events/ui/protocol/__tests__/protocol-editor-content.unit.test.ts"
       ]
     },
@@ -44566,6 +44801,8 @@
       ],
       "suggestedTestRefs": [
         "src/features/events/ui/protocol/__tests__/EventProtocolPage.component.test.tsx",
+        "src/features/events/ui/protocol/__tests__/ProtocolDocumentEditor.component.test.tsx",
+        "src/features/events/ui/protocol/__tests__/ProtocolWorkflow.component.test.tsx",
         "src/features/events/ui/protocol/__tests__/protocol-editor-content.unit.test.ts"
       ]
     },
@@ -44590,6 +44827,8 @@
       ],
       "suggestedTestRefs": [
         "src/features/events/ui/protocol/__tests__/EventProtocolPage.component.test.tsx",
+        "src/features/events/ui/protocol/__tests__/ProtocolDocumentEditor.component.test.tsx",
+        "src/features/events/ui/protocol/__tests__/ProtocolWorkflow.component.test.tsx",
         "src/features/events/ui/protocol/__tests__/protocol-editor-content.unit.test.ts"
       ]
     },
@@ -44599,10 +44838,18 @@
       "owner": "polity/features:events",
       "kind": "production-code",
       "verification": "instrument",
-      "coverageStatus": "new-gap",
-      "testRefs": [],
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "e2e/agenda-protocol.e2e.spec.ts",
+          "project": "playwright",
+          "caseId": "lets the event creator review a saved agenda note in the minutes @pr"
+        }
+      ],
       "suggestedTestRefs": [
         "src/features/events/ui/protocol/__tests__/EventProtocolPage.component.test.tsx",
+        "src/features/events/ui/protocol/__tests__/ProtocolDocumentEditor.component.test.tsx",
+        "src/features/events/ui/protocol/__tests__/ProtocolWorkflow.component.test.tsx",
         "src/features/events/ui/protocol/__tests__/protocol-editor-content.unit.test.ts"
       ]
     },
@@ -44612,10 +44859,18 @@
       "owner": "polity/features:events",
       "kind": "production-code",
       "verification": "instrument",
-      "coverageStatus": "new-gap",
-      "testRefs": [],
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/features/events/ui/protocol/__tests__/EventProtocolPage.component.test.tsx",
+          "project": "component",
+          "caseId": "opens only the selected minutes section for a participant and uses the frozen and published text"
+        }
+      ],
       "suggestedTestRefs": [
         "src/features/events/ui/protocol/__tests__/EventProtocolPage.component.test.tsx",
+        "src/features/events/ui/protocol/__tests__/ProtocolDocumentEditor.component.test.tsx",
+        "src/features/events/ui/protocol/__tests__/ProtocolWorkflow.component.test.tsx",
         "src/features/events/ui/protocol/__tests__/protocol-editor-content.unit.test.ts"
       ]
     },
@@ -44625,16 +44880,44 @@
       "owner": "polity/features:events",
       "kind": "production-code",
       "verification": "instrument",
-      "coverageStatus": "new-gap",
-      "testRefs": [],
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/features/events/ui/protocol/__tests__/EventProtocolPage.component.test.tsx",
+          "project": "component",
+          "caseId": "lets the organizer create, preview, and publish the reviewed draft"
+        }
+      ],
       "suggestedTestRefs": [
         "src/features/events/ui/protocol/__tests__/EventProtocolPage.component.test.tsx",
+        "src/features/events/ui/protocol/__tests__/ProtocolDocumentEditor.component.test.tsx",
+        "src/features/events/ui/protocol/__tests__/ProtocolWorkflow.component.test.tsx",
         "src/features/events/ui/protocol/__tests__/protocol-editor-content.unit.test.ts",
         "supabase/tests/event_protocol_workflow.sql"
       ]
     },
     {
       "path": "src/features/events/ui/protocol/__tests__/EventProtocolPage.component.test.tsx",
+      "domain": "features:events",
+      "owner": "polity/features:events",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
+      "path": "src/features/events/ui/protocol/__tests__/ProtocolDocumentEditor.component.test.tsx",
+      "domain": "features:events",
+      "owner": "polity/features:events",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
+      "path": "src/features/events/ui/protocol/__tests__/ProtocolWorkflow.component.test.tsx",
       "domain": "features:events",
       "owner": "polity/features:events",
       "kind": "test-infrastructure",
@@ -44669,10 +44952,18 @@
       "owner": "polity/features:events",
       "kind": "production-code",
       "verification": "instrument",
-      "coverageStatus": "new-gap",
-      "testRefs": [],
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/features/events/ui/protocol/__tests__/protocol-editor-content.unit.test.ts",
+          "project": "unit",
+          "caseId": "merges different marks in one paragraph and filters by native ID"
+        }
+      ],
       "suggestedTestRefs": [
         "src/features/events/ui/protocol/__tests__/EventProtocolPage.component.test.tsx",
+        "src/features/events/ui/protocol/__tests__/ProtocolDocumentEditor.component.test.tsx",
+        "src/features/events/ui/protocol/__tests__/ProtocolWorkflow.component.test.tsx",
         "src/features/events/ui/protocol/__tests__/protocol-editor-content.unit.test.ts"
       ]
     },
@@ -44682,10 +44973,18 @@
       "owner": "polity/features:events",
       "kind": "production-code",
       "verification": "instrument",
-      "coverageStatus": "new-gap",
-      "testRefs": [],
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "e2e/agenda-protocol.e2e.spec.ts",
+          "project": "playwright",
+          "caseId": "recovers private drafts and keeps two suggestions inline in the same paragraph @pr"
+        }
+      ],
       "suggestedTestRefs": [
         "src/features/events/ui/protocol/__tests__/EventProtocolPage.component.test.tsx",
+        "src/features/events/ui/protocol/__tests__/ProtocolDocumentEditor.component.test.tsx",
+        "src/features/events/ui/protocol/__tests__/ProtocolWorkflow.component.test.tsx",
         "src/features/events/ui/protocol/__tests__/protocol-editor-content.unit.test.ts"
       ]
     },
@@ -44695,10 +44994,18 @@
       "owner": "polity/features:events",
       "kind": "production-code",
       "verification": "instrument",
-      "coverageStatus": "new-gap",
-      "testRefs": [],
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/features/events/ui/protocol/__tests__/EventProtocolPage.component.test.tsx",
+          "project": "component",
+          "caseId": "protects typed notes from being overwritten after a concurrent edit"
+        }
+      ],
       "suggestedTestRefs": [
         "src/features/events/ui/protocol/__tests__/EventProtocolPage.component.test.tsx",
+        "src/features/events/ui/protocol/__tests__/ProtocolDocumentEditor.component.test.tsx",
+        "src/features/events/ui/protocol/__tests__/ProtocolWorkflow.component.test.tsx",
         "src/features/events/ui/protocol/__tests__/protocol-editor-content.unit.test.ts"
       ]
     },
@@ -48927,8 +49234,14 @@
       "owner": "polity/features:groups",
       "kind": "production-code",
       "verification": "instrument",
-      "coverageStatus": "new-gap",
-      "testRefs": [],
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/features/groups/ui/__tests__/GroupEventCohostManagement.component.test.tsx",
+          "project": "component",
+          "caseId": "moves an accepted invitation to Co-hosted, handles declines and ends co-hosting"
+        }
+      ],
       "suggestedTestRefs": [
         "src/features/groups/ui/__tests__/AddPaymentDialogView.actions.component.test.tsx",
         "src/features/groups/ui/__tests__/AddRoleDialog.actions.component.test.tsx",
@@ -75548,8 +75861,14 @@
       "owner": "polity/features:shared",
       "kind": "production-code",
       "verification": "instrument",
-      "coverageStatus": "new-gap",
-      "testRefs": [],
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/features/shared/ui/form/__tests__/DescriptionEditor.browser-component.test.tsx",
+          "project": "browser-component",
+          "caseId": "reopens formatted content with a compact keyboard-accessible toolbar"
+        }
+      ],
       "suggestedTestRefs": [
         "src/features/shared/ui/form/__tests__/A01FormBranches.component.test.tsx",
         "src/features/shared/ui/form/__tests__/ChoiceAndSwitchField.component.test.tsx",
@@ -77245,8 +77564,14 @@
       "owner": "polity/features:shared",
       "kind": "production-code",
       "verification": "instrument",
-      "coverageStatus": "new-gap",
-      "testRefs": [],
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/features/shared/ui/form/__tests__/DescriptionEditor.browser-component.test.tsx",
+          "project": "browser-component",
+          "caseId": "reopens formatted content with a compact keyboard-accessible toolbar"
+        }
+      ],
       "suggestedTestRefs": [
         "src/features/shared/ui/form/__tests__/A01FormBranches.component.test.tsx",
         "src/features/shared/ui/form/__tests__/ChoiceAndSwitchField.component.test.tsx",
@@ -84130,7 +84455,7 @@
         {
           "file": "src/features/shared/ui/ui-platejs/__tests__/interactive-surfaces.branch-a02.component.test.tsx",
           "project": "component",
-          "caseId": "renders closed and open toggle rotations",
+          "caseId": "names the toggle button and exposes its expanded state alongside the rotation",
           "evidence": {
             "kind": "instrumented-full-suite",
             "relation": "direct",
@@ -90414,6 +90739,7 @@
         "src/features/amendments/city-design/logic/__tests__/cityDesignInputRouter.unit.test.ts",
         "src/features/amendments/city-design/ui/__tests__/CityDesignNumberInput.component.test.tsx",
         "src/features/create/ui/__tests__/CreateSimpleInputs.coverage.component.test.tsx",
+        "src/features/create/ui/inputs/__tests__/AgendaAmendmentModeInput.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputActions.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateInputVariants.coverage.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/CreateRemainingInputs.coverage.component.test.tsx",
@@ -90421,8 +90747,7 @@
         "src/features/create/ui/inputs/__tests__/GroupConnectionsInput.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/TodoDeadlineInput.component.test.tsx",
         "src/features/create/ui/inputs/__tests__/UserSearchInput.component.test.tsx",
-        "src/features/elections/ui/__tests__/ElectionModeInput.component.test.tsx",
-        "src/features/groups/ui/__tests__/EmailInvitationInput.component.test.tsx"
+        "src/features/elections/ui/__tests__/ElectionModeInput.component.test.tsx"
       ]
     },
     {
@@ -97716,6 +98041,16 @@
       "suggestedTestRefs": []
     },
     {
+      "path": "src/features/todos/logic/__tests__/todoLinks.unit.test.ts",
+      "domain": "features:todos",
+      "owner": "polity/features:todos",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
       "path": "src/features/todos/logic/__tests__/tutorialTodoAnchor.branch-a09.unit.test.ts",
       "domain": "features:todos",
       "owner": "polity/features:todos",
@@ -97748,6 +98083,7 @@
       ],
       "suggestedTestRefs": [
         "src/features/todos/logic/__tests__/computeTodoStats.unit.test.ts",
+        "src/features/todos/logic/__tests__/todoLinks.unit.test.ts",
         "src/features/todos/logic/__tests__/tutorialTodoAnchor.branch-a09.unit.test.ts"
       ]
     },
@@ -97757,10 +98093,17 @@
       "owner": "polity/features:todos",
       "kind": "production-code",
       "verification": "instrument",
-      "coverageStatus": "new-gap",
-      "testRefs": [],
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/features/todos/logic/__tests__/todoLinks.unit.test.ts",
+          "project": "unit",
+          "caseId": "keeps unspecified relationships and clears only an explicitly removed target"
+        }
+      ],
       "suggestedTestRefs": [
         "src/features/todos/logic/__tests__/computeTodoStats.unit.test.ts",
+        "src/features/todos/logic/__tests__/todoLinks.unit.test.ts",
         "src/features/todos/logic/__tests__/tutorialTodoAnchor.branch-a09.unit.test.ts"
       ]
     },
@@ -97787,6 +98130,7 @@
       ],
       "suggestedTestRefs": [
         "src/features/todos/logic/__tests__/computeTodoStats.unit.test.ts",
+        "src/features/todos/logic/__tests__/todoLinks.unit.test.ts",
         "src/features/todos/logic/__tests__/tutorialTodoAnchor.branch-a09.unit.test.ts"
       ]
     },
@@ -98101,8 +98445,14 @@
       "owner": "polity/features:todos",
       "kind": "production-code",
       "verification": "instrument",
-      "coverageStatus": "new-gap",
-      "testRefs": [],
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/features/todos/ui/__tests__/TodoLinkEditor.component.test.tsx",
+          "project": "component",
+          "caseId": "shows stored selections immediately and replaces or clears them independently"
+        }
+      ],
       "suggestedTestRefs": [
         "src/features/todos/ui/__tests__/CompactTodoRow.component.test.tsx",
         "src/features/todos/ui/__tests__/KanbanBoard.component.test.tsx",
@@ -98124,8 +98474,14 @@
       "owner": "polity/features:todos",
       "kind": "production-code",
       "verification": "instrument",
-      "coverageStatus": "new-gap",
-      "testRefs": [],
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/features/todos/ui/__tests__/TodoDetailView.branch-a09.component.test.tsx",
+          "project": "component",
+          "caseId": "links readable targets and leaves inaccessible targets out of the detail view"
+        }
+      ],
       "suggestedTestRefs": [
         "src/features/todos/ui/__tests__/CompactTodoRow.component.test.tsx",
         "src/features/todos/ui/__tests__/KanbanBoard.component.test.tsx",
@@ -103904,6 +104260,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "e2e/event-cohost-navigation.e2e.spec.ts",
         "e2e/navigation-responsive-reload.e2e.spec.ts",
         "e2e/studio-event-navigation.e2e.spec.ts",
         "src/features/agendas/hooks/__tests__/useAgendaArrowNavigation.component.test.tsx",
@@ -103914,8 +104271,7 @@
         "src/features/communication-studio/ui/__tests__/StudioCreateNavigation.component.test.tsx",
         "src/features/navigation/__tests__/NavigationCommandDialogView.component.test.tsx",
         "src/features/navigation/__tests__/NavigationFoundationViews.actions.component.test.tsx",
-        "src/features/navigation/__tests__/navigation-surfaces.lsf-a02.component.test.tsx",
-        "src/features/navigation/__tests__/responsive-navigation-layout.unit.test.ts"
+        "src/features/navigation/__tests__/navigation-surfaces.lsf-a02.component.test.tsx"
       ]
     },
     {
@@ -105850,6 +106206,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "e2e/event-cohost-navigation.e2e.spec.ts",
         "e2e/navigation-responsive-reload.e2e.spec.ts",
         "e2e/studio-event-navigation.e2e.spec.ts",
         "src/features/agendas/hooks/__tests__/useAgendaArrowNavigation.component.test.tsx",
@@ -105860,8 +106217,7 @@
         "src/features/communication-studio/ui/__tests__/StudioCreateNavigation.component.test.tsx",
         "src/features/navigation/__tests__/NavigationCommandDialogView.component.test.tsx",
         "src/features/navigation/__tests__/NavigationFoundationViews.actions.component.test.tsx",
-        "src/features/navigation/__tests__/navigation-surfaces.lsf-a02.component.test.tsx",
-        "src/features/navigation/__tests__/responsive-navigation-layout.unit.test.ts"
+        "src/features/navigation/__tests__/navigation-surfaces.lsf-a02.component.test.tsx"
       ]
     },
     {
@@ -109247,8 +109603,17 @@
       "owner": "polity/routes:ui",
       "kind": "production-code",
       "verification": "instrument",
-      "coverageStatus": "new-gap",
-      "testRefs": [],
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "e2e/agenda-protocol.e2e.spec.ts",
+          "project": "playwright",
+          "caseId": "lets the event creator review a saved agenda note in the minutes @pr",
+          "evidence": {
+            "relation": "direct"
+          }
+        }
+      ],
       "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
     },
     {
@@ -109342,8 +109707,17 @@
       "owner": "polity/routes:ui",
       "kind": "production-code",
       "verification": "instrument",
-      "coverageStatus": "new-gap",
-      "testRefs": [],
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/routes/__tests__/collaboration-studio-routes.component.test.tsx",
+          "project": "component",
+          "caseId": "preserves the event on Studio navigation and retains workspace search when consuming focus",
+          "evidence": {
+            "relation": "direct"
+          }
+        }
+      ],
       "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
     },
     {
@@ -116082,8 +116456,14 @@
       "owner": "polity/server:event-cohost-invitation-previews.ts",
       "kind": "production-code",
       "verification": "instrument",
-      "coverageStatus": "new-gap",
-      "testRefs": [],
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/server/__tests__/event-cohost-invitation-previews.unit.test.ts",
+          "project": "unit",
+          "caseId": "uses the group management query and returns only the details needed for an invitation"
+        }
+      ],
       "suggestedTestRefs": ["src/server/__tests__/event-cohost-invitation-previews.unit.test.ts"]
     },
     {
@@ -116092,8 +116472,14 @@
       "owner": "polity/server:event-protocol-preview.ts",
       "kind": "production-code",
       "verification": "instrument",
-      "coverageStatus": "new-gap",
-      "testRefs": [],
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/server/__tests__/event-protocol-preview.unit.test.ts",
+          "project": "unit",
+          "caseId": "returns a private preview of the saved draft to an authenticated event manager"
+        }
+      ],
       "suggestedTestRefs": ["src/server/__tests__/event-protocol-preview.unit.test.ts"]
     },
     {
@@ -120282,8 +120668,14 @@
       "owner": "polity/server:todo-reminders.ts",
       "kind": "production-code",
       "verification": "instrument",
-      "coverageStatus": "new-gap",
-      "testRefs": [],
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/server/__tests__/todo-reminders.database-integration.test.ts",
+          "project": "database-integration",
+          "caseId": "queues each enabled deadline once, tracks the current assignee, and stages push-only delivery"
+        }
+      ],
       "suggestedTestRefs": ["src/server/__tests__/todo-reminders.database-integration.test.ts"]
     },
     {
@@ -120494,6 +120886,16 @@
     },
     {
       "path": "src/test/__tests__/facadeExports.unit.test.ts",
+      "domain": "src:test",
+      "owner": "polity/src:test",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
+      "path": "src/test/__tests__/fixtures/description-editor.tsx",
       "domain": "src:test",
       "owner": "polity/src:test",
       "kind": "test-infrastructure",
@@ -121437,8 +121839,14 @@
       "owner": "polity/zero:agendas",
       "kind": "production-code",
       "verification": "instrument",
-      "coverageStatus": "new-gap",
-      "testRefs": [],
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/zero/agendas/__tests__/agendaBatchMutators.unit.test.ts",
+          "project": "unit",
+          "caseId": "uses the current last position and creates one pending ballot for each votable item"
+        }
+      ],
       "suggestedTestRefs": [
         "src/zero/agendas/__tests__/agendaBatchMutators.unit.test.ts",
         "src/zero/agendas/__tests__/agendaQueryAndSchemaBranches.unit.test.ts",
@@ -124130,6 +124538,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "src/features/editor/hooks/__tests__/useAmendmentEventSuggestions.component.test.tsx",
         "src/zero/change-requests/__tests__/document-integrity.unit.test.ts",
         "src/zero/change-requests/__tests__/event-suggestions.unit.test.ts",
         "src/zero/change-requests/__tests__/internal-voting.unit.test.ts",
@@ -126978,8 +127387,14 @@
       "owner": "polity/zero:event-protocols",
       "kind": "production-code",
       "verification": "instrument",
-      "coverageStatus": "new-gap",
-      "testRefs": [],
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/zero/event-protocols/__tests__/protocol-change.unit.test.ts",
+          "project": "unit",
+          "caseId": "verifies marks inserted in the middle of a Plate text leaf"
+        }
+      ],
       "suggestedTestRefs": [
         "src/zero/event-protocols/__tests__/protocol-change.unit.test.ts",
         "src/zero/event-protocols/__tests__/protocol.database-integration.test.ts"
@@ -126991,8 +127406,14 @@
       "owner": "polity/zero:event-protocols",
       "kind": "production-code",
       "verification": "instrument",
-      "coverageStatus": "new-gap",
-      "testRefs": [],
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/zero/event-protocols/__tests__/protocol.database-integration.test.ts",
+          "project": "database-integration",
+          "caseId": "restricts protocol access and publishes immutable, aggregate-only versions"
+        }
+      ],
       "suggestedTestRefs": [
         "src/zero/event-protocols/__tests__/protocol-change.unit.test.ts",
         "src/zero/event-protocols/__tests__/protocol.database-integration.test.ts"
@@ -127004,8 +127425,14 @@
       "owner": "polity/zero:event-protocols",
       "kind": "production-code",
       "verification": "instrument",
-      "coverageStatus": "new-gap",
-      "testRefs": [],
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/zero/event-protocols/__tests__/protocol.database-integration.test.ts",
+          "project": "database-integration",
+          "caseId": "restricts protocol access and publishes immutable, aggregate-only versions"
+        }
+      ],
       "suggestedTestRefs": [
         "src/features/editor/logic/__tests__/version-queries.unit.test.ts",
         "src/zero/__tests__/allQueries.contract.unit.test.ts",
@@ -127027,8 +127454,14 @@
       "owner": "polity/zero:event-protocols",
       "kind": "production-code",
       "verification": "instrument",
-      "coverageStatus": "new-gap",
-      "testRefs": [],
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/zero/event-protocols/__tests__/protocol.database-integration.test.ts",
+          "project": "database-integration",
+          "caseId": "restricts protocol access and publishes immutable, aggregate-only versions"
+        }
+      ],
       "suggestedTestRefs": [
         "src/features/groups/__tests__/group-relationships.component-flow.test.tsx",
         "src/features/network/logic/__tests__/groupRelationshipSentence.unit.test.ts",
@@ -127044,8 +127477,14 @@
       "owner": "polity/zero:event-protocols",
       "kind": "production-code",
       "verification": "instrument",
-      "coverageStatus": "new-gap",
-      "testRefs": [],
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/zero/event-protocols/__tests__/protocol.database-integration.test.ts",
+          "project": "database-integration",
+          "caseId": "restricts protocol access and publishes immutable, aggregate-only versions"
+        }
+      ],
       "suggestedTestRefs": [
         "src/lib/ai/__tests__/schemas.unit.test.ts",
         "src/zero/__tests__/primaryMediaSchemas.unit.test.ts",
@@ -127067,8 +127506,14 @@
       "owner": "polity/zero:event-protocols",
       "kind": "production-code",
       "verification": "instrument",
-      "coverageStatus": "new-gap",
-      "testRefs": [],
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/zero/event-protocols/__tests__/protocol.database-integration.test.ts",
+          "project": "database-integration",
+          "caseId": "restricts protocol access and publishes immutable, aggregate-only versions"
+        }
+      ],
       "suggestedTestRefs": [
         "src/zero/accreditation/__tests__/accreditationServerMutators.authorization.unit.test.ts",
         "src/zero/agendas/__tests__/agendaServerMutators.ensureEventSuggestionChangeRequestVotes.unit.test.ts",
@@ -127090,8 +127535,14 @@
       "owner": "polity/zero:event-protocols",
       "kind": "production-code",
       "verification": "instrument",
-      "coverageStatus": "new-gap",
-      "testRefs": [],
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/zero/event-protocols/__tests__/protocol.database-integration.test.ts",
+          "project": "database-integration",
+          "caseId": "restricts protocol access and publishes immutable, aggregate-only versions"
+        }
+      ],
       "suggestedTestRefs": [
         "src/zero/agendas/__tests__/agendaSharedMutators.branches.unit.test.ts",
         "src/zero/agendas/__tests__/agendaSharedMutators.speakerAuthorization.unit.test.ts",
@@ -127113,8 +127564,14 @@
       "owner": "polity/zero:event-protocols",
       "kind": "production-code",
       "verification": "instrument",
-      "coverageStatus": "new-gap",
-      "testRefs": [],
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/zero/event-protocols/__tests__/protocol.database-integration.test.ts",
+          "project": "database-integration",
+          "caseId": "restricts protocol access and publishes immutable, aggregate-only versions"
+        }
+      ],
       "suggestedTestRefs": [
         "src/zero/event-protocols/__tests__/protocol-change.unit.test.ts",
         "src/zero/event-protocols/__tests__/protocol.database-integration.test.ts"
@@ -127126,8 +127583,14 @@
       "owner": "polity/zero:event-protocols",
       "kind": "production-code",
       "verification": "instrument",
-      "coverageStatus": "new-gap",
-      "testRefs": [],
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/zero/event-protocols/__tests__/protocol.database-integration.test.ts",
+          "project": "database-integration",
+          "caseId": "restricts protocol access and publishes immutable, aggregate-only versions"
+        }
+      ],
       "suggestedTestRefs": [
         "src/zero/event-protocols/__tests__/protocol-change.unit.test.ts",
         "src/zero/event-protocols/__tests__/protocol.database-integration.test.ts"
@@ -127139,8 +127602,14 @@
       "owner": "polity/zero:event-protocols",
       "kind": "production-code",
       "verification": "instrument",
-      "coverageStatus": "new-gap",
-      "testRefs": [],
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/zero/event-protocols/__tests__/protocol.database-integration.test.ts",
+          "project": "database-integration",
+          "caseId": "restricts protocol access and publishes immutable, aggregate-only versions"
+        }
+      ],
       "suggestedTestRefs": [
         "src/features/agendas/logic/__tests__/selectableAgendaBranches.unit.test.ts",
         "src/features/charts/logic/__tests__/datasetTableSelection.unit.test.ts",
@@ -127162,8 +127631,14 @@
       "owner": "polity/zero:event-protocols",
       "kind": "production-code",
       "verification": "instrument",
-      "coverageStatus": "new-gap",
-      "testRefs": [],
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/zero/event-protocols/__tests__/protocol.database-integration.test.ts",
+          "project": "database-integration",
+          "caseId": "restricts protocol access and publishes immutable, aggregate-only versions"
+        }
+      ],
       "suggestedTestRefs": [
         "src/zero/event-protocols/__tests__/protocol-change.unit.test.ts",
         "src/zero/event-protocols/__tests__/protocol.database-integration.test.ts"
@@ -127340,6 +127815,16 @@
       "suggestedTestRefs": []
     },
     {
+      "path": "src/zero/events/__tests__/useEventCohost.component.test.tsx",
+      "domain": "zero:events",
+      "owner": "polity/zero:events",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
       "path": "src/zero/events/__tests__/useEventState.coverage.component.test.tsx",
       "domain": "zero:events",
       "owner": "polity/zero:events",
@@ -127437,8 +127922,14 @@
       "owner": "polity/zero:events",
       "kind": "production-code",
       "verification": "instrument",
-      "coverageStatus": "new-gap",
-      "testRefs": [],
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/zero/events/__tests__/group-invitations.database-integration.test.ts",
+          "project": "database-integration",
+          "caseId": "allows delegated event managers to read and act on cohost invitations for their group"
+        }
+      ],
       "suggestedTestRefs": [
         "src/features/events/ui/__tests__/EventCohostSettings.component.test.tsx",
         "src/zero/events/__tests__/assembly-reconcile.typefix.branch-a03.unit.test.ts",
@@ -127530,8 +128021,14 @@
       "owner": "polity/zero:events",
       "kind": "production-code",
       "verification": "instrument",
-      "coverageStatus": "new-gap",
-      "testRefs": [],
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/zero/events/__tests__/eventServerMutators.coverage.unit.test.ts",
+          "project": "unit",
+          "caseId": "notifies participants of an updated schedule only after commit"
+        }
+      ],
       "suggestedTestRefs": [
         "src/zero/events/__tests__/assembly-reconcile.typefix.branch-a03.unit.test.ts",
         "src/zero/events/__tests__/assemblyReconcile.coverage.unit.test.ts",
@@ -127630,8 +128127,14 @@
       "owner": "polity/zero:events",
       "kind": "production-code",
       "verification": "instrument",
-      "coverageStatus": "new-gap",
-      "testRefs": [],
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/zero/events/__tests__/group-invitations.database-integration.test.ts",
+          "project": "database-integration",
+          "caseId": "allows delegated event managers to read and act on cohost invitations for their group"
+        }
+      ],
       "suggestedTestRefs": [
         "src/zero/events/__tests__/assembly-reconcile.typefix.branch-a03.unit.test.ts",
         "src/zero/events/__tests__/assemblyReconcile.coverage.unit.test.ts",
@@ -127797,8 +128300,14 @@
       "owner": "polity/zero:events",
       "kind": "production-code",
       "verification": "instrument",
-      "coverageStatus": "new-gap",
-      "testRefs": [],
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/zero/events/__tests__/useEventCohost.component.test.tsx",
+          "project": "component",
+          "caseId": "preserves the co-host action identity and reports only confirmed changes"
+        }
+      ],
       "suggestedTestRefs": [
         "src/zero/events/__tests__/assembly-reconcile.typefix.branch-a03.unit.test.ts",
         "src/zero/events/__tests__/assemblyReconcile.coverage.unit.test.ts",
@@ -127820,8 +128329,14 @@
       "owner": "polity/zero:events",
       "kind": "production-code",
       "verification": "instrument",
-      "coverageStatus": "new-gap",
-      "testRefs": [],
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/zero/events/__tests__/useEventCohost.component.test.tsx",
+          "project": "component",
+          "caseId": "queries event and group co-hosts separately and waits for both group option results"
+        }
+      ],
       "suggestedTestRefs": [
         "src/zero/events/__tests__/assembly-reconcile.typefix.branch-a03.unit.test.ts",
         "src/zero/events/__tests__/assemblyReconcile.coverage.unit.test.ts",
@@ -133707,8 +134222,14 @@
       "owner": "polity/zero:shared",
       "kind": "production-code",
       "verification": "instrument",
-      "coverageStatus": "new-gap",
-      "testRefs": [],
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/features/shared/logic/__tests__/descriptionRichText.unit.test.ts",
+          "project": "unit",
+          "caseId": "round-trips formatting through form state and the mutation schema"
+        }
+      ],
       "suggestedTestRefs": [
         "src/zero/shared/__tests__/ballotVisibility.unit.test.ts",
         "src/zero/shared/__tests__/helpers.unit.test.ts",
@@ -133758,9 +134279,16 @@
       "owner": "polity/zero:shared",
       "kind": "production-code",
       "verification": "instrument",
-      "coverageStatus": "new-gap",
-      "testRefs": [],
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/zero/todos/__tests__/queries.branch-a09.unit.test.ts",
+          "project": "unit",
+          "caseId": "builds full relation graphs for authenticated and anonymous readers"
+        }
+      ],
       "suggestedTestRefs": [
+        "src/features/todos/logic/__tests__/todoLinks.unit.test.ts",
         "src/zero/shared/__tests__/ballotVisibility.unit.test.ts",
         "src/zero/shared/__tests__/helpers.unit.test.ts",
         "src/zero/shared/__tests__/primaryMedia.unit.test.ts",
@@ -134171,6 +134699,16 @@
       "suggestedTestRefs": []
     },
     {
+      "path": "src/zero/todos/__tests__/linked-notifications.unit.test.ts",
+      "domain": "zero:todos",
+      "owner": "polity/zero:todos",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
       "path": "src/zero/todos/__tests__/queries.branch-a09.unit.test.ts",
       "domain": "zero:todos",
       "owner": "polity/zero:todos",
@@ -134253,6 +134791,7 @@
       ],
       "suggestedTestRefs": [
         "src/zero/todos/__tests__/comment-notifications.unit.test.ts",
+        "src/zero/todos/__tests__/linked-notifications.unit.test.ts",
         "src/zero/todos/__tests__/queries.branch-a09.unit.test.ts",
         "src/zero/todos/__tests__/server-mutators.branch-a09.unit.test.ts",
         "src/zero/todos/__tests__/shared-mutators.branch-a09.unit.test.ts",
@@ -134287,12 +134826,12 @@
         "src/features/messages/logic/__tests__/buildAttachmentCardDataIndex.branch-a06.unit.test.ts",
         "src/features/messages/logic/__tests__/buildAttachmentCardDataIndex.unit.test.ts",
         "src/zero/todos/__tests__/comment-notifications.unit.test.ts",
+        "src/zero/todos/__tests__/linked-notifications.unit.test.ts",
         "src/zero/todos/__tests__/queries.branch-a09.unit.test.ts",
         "src/zero/todos/__tests__/server-mutators.branch-a09.unit.test.ts",
         "src/zero/todos/__tests__/shared-mutators.branch-a09.unit.test.ts",
         "src/zero/todos/__tests__/todoSharedMutators.groupRbac.unit.test.ts",
-        "src/zero/todos/__tests__/useTodoActions.lsf-a09.component.test.tsx",
-        "src/zero/todos/__tests__/useTodoState.component.test.tsx"
+        "src/zero/todos/__tests__/useTodoActions.lsf-a09.component.test.tsx"
       ]
     },
     {
@@ -134301,10 +134840,17 @@
       "owner": "polity/zero:todos",
       "kind": "production-code",
       "verification": "instrument",
-      "coverageStatus": "new-gap",
-      "testRefs": [],
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/zero/todos/__tests__/linked-notifications.unit.test.ts",
+          "project": "unit",
+          "caseId": "sends one scoped notification per readable recipient only after commit"
+        }
+      ],
       "suggestedTestRefs": [
         "src/zero/todos/__tests__/comment-notifications.unit.test.ts",
+        "src/zero/todos/__tests__/linked-notifications.unit.test.ts",
         "src/zero/todos/__tests__/queries.branch-a09.unit.test.ts",
         "src/zero/todos/__tests__/server-mutators.branch-a09.unit.test.ts",
         "src/zero/todos/__tests__/shared-mutators.branch-a09.unit.test.ts",
@@ -134380,9 +134926,9 @@
         "src/zero/notifications/__tests__/notificationReadSchema.static-contract.test.ts",
         "src/zero/notifications/__tests__/notificationSchema.coverage.unit.test.ts",
         "src/zero/todos/__tests__/comment-notifications.unit.test.ts",
+        "src/zero/todos/__tests__/linked-notifications.unit.test.ts",
         "src/zero/todos/__tests__/queries.branch-a09.unit.test.ts",
-        "src/zero/todos/__tests__/server-mutators.branch-a09.unit.test.ts",
-        "src/zero/todos/__tests__/shared-mutators.branch-a09.unit.test.ts"
+        "src/zero/todos/__tests__/server-mutators.branch-a09.unit.test.ts"
       ]
     },
     {
@@ -134516,6 +135062,7 @@
       ],
       "suggestedTestRefs": [
         "src/zero/todos/__tests__/comment-notifications.unit.test.ts",
+        "src/zero/todos/__tests__/linked-notifications.unit.test.ts",
         "src/zero/todos/__tests__/queries.branch-a09.unit.test.ts",
         "src/zero/todos/__tests__/server-mutators.branch-a09.unit.test.ts",
         "src/zero/todos/__tests__/shared-mutators.branch-a09.unit.test.ts",
@@ -134547,6 +135094,7 @@
       ],
       "suggestedTestRefs": [
         "src/zero/todos/__tests__/comment-notifications.unit.test.ts",
+        "src/zero/todos/__tests__/linked-notifications.unit.test.ts",
         "src/zero/todos/__tests__/queries.branch-a09.unit.test.ts",
         "src/zero/todos/__tests__/server-mutators.branch-a09.unit.test.ts",
         "src/zero/todos/__tests__/shared-mutators.branch-a09.unit.test.ts",
@@ -138585,6 +139133,16 @@
       "suggestedTestRefs": []
     },
     {
+      "path": "tools/e2e/zero-performance/mutation-cases-event-management.ts",
+      "domain": "tools:e2e",
+      "owner": "polity/tools:e2e",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
       "path": "tools/e2e/zero-performance/mutation-cases-event-protocols.ts",
       "domain": "tools:e2e",
       "owner": "polity/tools:e2e",
@@ -140420,6 +140978,16 @@
     },
     {
       "path": "tools/testing/accountability/communication-studio.json",
+      "domain": "tools:testing",
+      "owner": "polity/tools:testing",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
+      "path": "tools/testing/accountability/event-agenda-repair.json",
       "domain": "tools:testing",
       "owner": "polity/tools:testing",
       "kind": "test-infrastructure",

@@ -193,7 +193,7 @@ it.each(['defaults', 'explicit'] as const)(
       kind: 'personal',
       group_id: null,
       created_by_id: actor,
-      description: mode === 'explicit' ? 'My theme' : null,
+      description: mode === 'explicit' ? [{ type: 'p', children: [{ text: 'My theme' }] }] : null,
     });
     const [draft] = await query(
       'select text_styles,version,status from appearance_theme_revision where id=$1',

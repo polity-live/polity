@@ -222,6 +222,7 @@ export function AgendaBatchEditor<Row extends AgendaEditFields>({
                       </div>
                     ) : (
                       <FormControlSelect
+                        data-action-id="agendas.agenda-batch.change.type"
                         value={row.type}
                         disabled={disabled}
                         onValueChange={value =>
@@ -230,7 +231,10 @@ export function AgendaBatchEditor<Row extends AgendaEditFields>({
                           })
                         }
                       >
-                        <FormControlSelectTrigger id={`${row.id}-type`}>
+                        <FormControlSelectTrigger
+                          id={`${row.id}-type`}
+                          data-action-id="agendas.agenda-batch.open.types"
+                        >
                           <FormControlSelectValue>
                             {t(`${copy}.types.${row.type}`)}
                           </FormControlSelectValue>
@@ -238,6 +242,7 @@ export function AgendaBatchEditor<Row extends AgendaEditFields>({
                         <FormControlSelectContent>
                           {agendaBatchItemTypeSchema.options.map(type => (
                             <FormControlSelectItem
+                              data-action-id="agendas.agenda-batch.select.type"
                               key={type}
                               value={type}
                               disabled={
@@ -297,6 +302,8 @@ export function AgendaBatchEditor<Row extends AgendaEditFields>({
                       {options?.detailLink}
                       <Button
                         type="button"
+                        data-action-id="agendas.agenda-batch.move.up"
+                        data-action-kind="interaction"
                         size="icon"
                         variant="ghost"
                         disabled={!moveUp}
@@ -307,6 +314,8 @@ export function AgendaBatchEditor<Row extends AgendaEditFields>({
                       </Button>
                       <Button
                         type="button"
+                        data-action-id="agendas.agenda-batch.move.down"
+                        data-action-kind="interaction"
                         size="icon"
                         variant="ghost"
                         disabled={!moveDown}
@@ -317,6 +326,8 @@ export function AgendaBatchEditor<Row extends AgendaEditFields>({
                       </Button>
                       <Button
                         type="button"
+                        data-action-id="agendas.agenda-batch.remove.row"
+                        data-action-kind="interaction"
                         size="icon"
                         variant="ghost"
                         disabled={disabled || options?.keepRow}
@@ -334,7 +345,14 @@ export function AgendaBatchEditor<Row extends AgendaEditFields>({
         </table>
       )}
       {onAdd && (
-        <Button type="button" variant="outline" disabled={disabled} onClick={onAdd}>
+        <Button
+          type="button"
+          data-action-id="agendas.agenda-batch.add.row"
+          data-action-kind="interaction"
+          variant="outline"
+          disabled={disabled}
+          onClick={onAdd}
+        >
           <Plus />
           {t(`${copy}.addRow`)}
         </Button>

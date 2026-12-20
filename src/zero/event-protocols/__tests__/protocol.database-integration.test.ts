@@ -1,3 +1,4 @@
+import { createRequire } from 'node:module';
 import { expect, it, vi } from 'vitest';
 import { zeroPostgresJS } from '@rocicorp/zero/server/adapters/postgresjs';
 import postgres from 'postgres';
@@ -578,7 +579,15 @@ it('preserves independent section edits, rejects competing section saves and pub
     // Let the late writer reach the protocol row lock independently of the
     // application-wide authority lock.
     const connections = postgres(process.env.ZERO_UPSTREAM_DB, { max: 2 });
-    const writer = zeroPostgresJS(schema, connections);
+    const requireForAdapter = createRequire(
+      import.meta.resolve('@rocicorp/zero/server/adapters/postgresjs')
+    );
+    const postgresForAdapter = requireForAdapter('postgres') as (
+      url: string,
+      options: { max: number }
+    ) => Exclude<Parameters<typeof zeroPostgresJS>[1], string>;
+    const writerConnection = postgresForAdapter(process.env.ZERO_UPSTREAM_DB, { max: 1 });
+    const writer = zeroPostgresJS(schema, writerConnection);
     const finalSubmission = executeZeroTransaction(ctx, async tx => {
       await performProtocolAction(tx, ctx, {
         eventId,
@@ -637,7 +646,7 @@ it('preserves independent section edits, rejects competing section saves and pub
       ]);
     } finally {
       releaseFinal();
-      await connections.end({ timeout: 2 });
+      await Promise.all([connections.end({ timeout: 2 }), writerConnection.end({ timeout: 2 })]);
     }
     await executeZeroTransaction(ctx, async tx => {
       const ballot = (await readProtocolWorkspace(tx, ctx, eventId))!.round!;

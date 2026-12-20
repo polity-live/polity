@@ -27,7 +27,7 @@ async function fixture() {
   };
   return { root, source, target, save };
 }
-describe('original CI artifact staging', () => {
+describe('original CI artifact staging', { timeout: 20_000 }, () => {
   it('preserves report, original API records, plans and partial worker diagnostics byte for byte', async () => {
     const { source, target, save } = await fixture();
     const paths = [

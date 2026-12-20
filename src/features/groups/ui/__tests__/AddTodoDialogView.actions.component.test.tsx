@@ -14,6 +14,11 @@ vi.mock('@/features/shared/hooks/use-translation', () => ({
   translate: (key: string) => key,
 }));
 
+vi.mock(
+  '@/features/shared/ui/form/DescriptionEditor',
+  () => import('@/test/__tests__/fixtures/description-editor')
+);
+
 vi.mock('@/features/create/ui/inputs/TodoDeadlineInput', () => ({
   TodoDeadlineInput: () => <div data-testid="deadline" />,
 }));

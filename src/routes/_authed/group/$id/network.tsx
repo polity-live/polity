@@ -89,6 +89,7 @@ function GroupNetworkPage() {
                   to="/group/$id/network"
                   params={{ id: groupId }}
                   search={{ tab: 'manage-workflows' }}
+                  data-action-id="groups.network.workflows.show-all"
                   className="mb-3 inline-block text-sm underline"
                 >
                   {t('features.network.workflows.showAllWorkflows')}

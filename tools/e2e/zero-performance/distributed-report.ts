@@ -1,8 +1,16 @@
 import { isDeepStrictEqual } from 'node:util';
+import { mutationBrowserFailures } from './mutation-browser-metrics';
 import { compareMutations, mutationFailures } from './mutation-metrics';
 import { externalMutationDeliveryFailures, mutationReportFailures } from './mutation-report';
-import { checkBudgets, compare, comparisonEligible, confirmedRegressions } from './metrics';
 import {
+  BUDGETS,
+  checkBudgets,
+  compare,
+  comparisonEligible,
+  confirmedRegressions,
+} from './metrics';
+import {
+  browserJourneyFailures,
   correlateQueryAPI,
   isAbsoluteBudgetFailure,
   MEASUREMENT_PROTOCOL,
@@ -157,6 +165,110 @@ export function partialReportFailures(
   }
   return [...new Set(failures)];
 }
+/** Confirm isolated browser timing failures only after the functional assertions succeeded. */
+export function isolatedBrowserTimingOutlier(report: Report, failures: string[]) {
+  if (
+    report.layer !== 'journeys' ||
+    !report.journeys ||
+    serverWarningFailures(report, false).length ||
+    mutationBrowserFailures(report.browserMutations).length
+  )
+    return;
+
+  const warnings = report.serverWarnings ?? [];
+  const expectedInfrastructure = warnings.length
+    ? [`${warnings.length} server slow-query warnings`]
+    : [];
+  if (!isDeepStrictEqual(failures, expectedInfrastructure)) return;
+
+  const cached = report.journeys.filter(
+    journey => journey.cachedDisplayMs !== undefined && journey.cachedDisplayMs > BUDGETS.clientMs
+  );
+  const symptoms = [];
+  const allowed = new Set<string>();
+  const samples = report.journeys.flatMap(journey => journey.queries);
+  for (const line of warnings) {
+    const warning = JSON.parse(line);
+    // The same server sample can appear in the evidence of several visits.
+    const distinct = new Set(
+      samples
+        .filter(
+          query =>
+            query.name === warning.queryName &&
+            query.server === warning.hydrationTimeMs &&
+            query.server !== null &&
+            query.server > BUDGETS.serverMs
+        )
+        .map(sample => JSON.stringify([sample.id, sample.clientID]))
+    );
+    if (distinct.size !== 1) return;
+
+    const timing = `Server materialization exceeds ${BUDGETS.serverMs} ms`;
+    allowed.add(`${warning.queryName}: ${timing}`);
+    allowed.add(`Query ${warning.queryName}: ${timing}`);
+    symptoms.push(warning.queryName);
+  }
+  for (const { route, visit } of cached) {
+    const timing = `Cached display exceeds ${BUDGETS.clientMs} ms`;
+    allowed.add(timing);
+    allowed.add(`${timing}: ${route}/${visit}`);
+    symptoms.push(`cached display on ${route} (${visit})`);
+  }
+
+  const checks = browserJourneyFailures(report.journeys);
+  if (!symptoms.length || !checks.length || checks.some(failure => !allowed.has(failure))) return;
+  return symptoms.join(' and ');
+}
+
+/** Confirm one isolated hydration spike by replaying the full shard at the same budgets. */
+export function isolatedServerOutlier(report: Report, failures: string[]) {
+  if (report.layer !== 'queries' || serverWarningFailures(report, false).length) return;
+  const outliers = report.measurements.flatMap(row =>
+    row.samples
+      .filter(sample => sample.serverMs > BUDGETS.serverMs)
+      .map(sample => ({ row, sample }))
+  );
+  const warnings = report.serverWarnings ?? [];
+  if (
+    !outliers.length &&
+    warnings.length &&
+    failures.length === 1 &&
+    failures[0] === `${warnings.length} server slow-query warnings`
+  ) {
+    // Mutation observers also materialize queries, outside the sampled query measurements.
+    const hydration = warnings.map(line => JSON.parse(line));
+    const queries = new Set(hydration.map(warning => warning.queryName));
+    if (
+      queries.size === hydration.length &&
+      hydration.every(
+        warning =>
+          typeof warning.queryName === 'string' &&
+          warning.queryName.length > 0 &&
+          Number.isFinite(warning.hydrationTimeMs) &&
+          warning.hydrationTimeMs > BUDGETS.serverMs
+      )
+    )
+      return `${[...queries].join(' and ')} (observer hydration warning)`;
+  }
+  if (outliers.length !== 1) return;
+  const [{ row, sample }] = outliers;
+  const timingFailure = `${row.key}: Server materialization exceeds ${BUDGETS.serverMs} ms`;
+  if (
+    !failures.includes(timingFailure) ||
+    failures.some(
+      failure => failure !== timingFailure && failure !== '1 server slow-query warnings'
+    ) ||
+    warnings.length > 1 ||
+    failures.includes('1 server slow-query warnings') !== (warnings.length === 1)
+  )
+    return;
+  if (warnings.length) {
+    const warning = JSON.parse(warnings[0]);
+    if (warning.queryName !== row.name || warning.hydrationTimeMs !== sample.serverMs) return;
+  }
+  return row.key;
+}
+
 export function comparisons(base?: Report, head?: Report) {
   return base && head
     ? [

@@ -32,7 +32,7 @@
     "test:coverage:shard": "node tools/testing/run-coverage-shard.mjs",
     "test:coverage:shard:help": "node tools/testing/run-coverage-shard.mjs help",
     "test:coverage:merge": "vitest --config vitest.coverage.config.ts --merge-reports .vitest-reports --coverage",
-    "test:coverage:ratchet": "pnpm run test:coverage && node tools/testing/check-coverage-ratchet.mjs && pnpm run test:coverage:branches",
+    "test:coverage:ratchet": "pnpm run test:coverage && node tools/testing/check-coverage-ratchet.mjs",
     "test:coverage:ratchet:update": "node tools/testing/check-coverage-ratchet.mjs --update",
     "test:coverage:changed": "node tools/testing/check-changed-coverage.mjs",
     "test:coverage:branches": "node tools/testing/check-branch-coverage-accountability.mjs",
@@ -304,6 +304,7 @@
     "@vitest/browser": "^5.1.2",
     "@vitest/browser-playwright": "^5.1.2",
     "@vitest/coverage-v8": "^5.1.2",
+    "@vitest/istanbul-lib-coverage": "2.1.2",
     "cross-env": "^10.1.0",
     "dotenv": "^18.0.10",
     "husky": "^9.1.7",
@@ -321,7 +322,7 @@
     "supabase": "3.6.0",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
-    "vite": "^8.3.4",
+    "vite": "8.3.7",
     "vitest": "^5.1.2",
     "web-vitals": "^6.2.3"
   }

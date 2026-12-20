@@ -15,14 +15,13 @@ async function openSuggestionCard(trigger: Locator, action: Locator) {
   }).toPass({ timeout: 15_000 });
 }
 
-function pasteSuggestion(editor: Locator, text: string) {
-  return editor.evaluate((element, value) => {
-    const clipboardData = new DataTransfer();
-    clipboardData.setData('text/plain', value);
-    element.dispatchEvent(
-      new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true })
-    );
-  }, text);
+async function pasteSuggestion(editor: Locator, text: string) {
+  await editor.page().context().grantPermissions(['clipboard-write']);
+  await editor.evaluate(
+    (element, value) => element.ownerDocument.defaultView!.navigator.clipboard.writeText(value),
+    text
+  );
+  await editor.press('ControlOrMeta+v');
 }
 
 test('lets the event creator review a saved agenda note in the minutes @pr', async ({
@@ -43,15 +42,23 @@ test('lets the event creator review a saved agenda note in the minutes @pr', asy
   const image = page.getByRole('button', { name: 'Image', exact: true });
   const toolbar = page.getByRole('toolbar').filter({ has: image });
   await expect(editor).toContainText(note);
+  const share = page.locator('[data-action-id="events.protocol.editor.open-share"]');
+  await share.focus();
+  await expect(share).toBeFocused();
+  await share.press('Enter');
+  await expect(page.getByRole('menuitem', { name: 'Copy link' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(share).toBeFocused();
   await editor.getByText(note, { exact: true }).click();
   await page.keyboard.press('End');
   await toolbar.getByRole('button', { name: 'Turn into' }).click();
   await page.getByRole('menuitemradio', { name: 'Heading 2' }).click();
   const plainHeading = editor.getByRole('heading', { name: note, level: 2 });
   await plainHeading.click();
-  await editor.press('End');
-  await toolbar.getByRole('button', { name: 'Bold', exact: true }).click();
-  await page.keyboard.type(formatted);
+  await page.keyboard.press('End');
+  await page.keyboard.insertText(' ');
+  await page.keyboard.press('ControlOrMeta+b');
+  await page.keyboard.insertText(formatted.trim());
   const heading = editor.getByRole('heading', { name: note + formatted, level: 2 });
   await expect(heading).toBeVisible();
   await expect(heading.locator('strong, b')).toHaveText(formatted.trim());
@@ -185,7 +192,11 @@ test('votes on a proposed change and publishes the frozen minutes after the agen
       })
       .toBe(true);
     await expect(page.getByRole('button', { name: 'All Suggestions' })).toBeVisible();
-    await page.getByRole('link', { name: new RegExp(seed.agendaItemTitle) }).click();
+    const agendaSection = page.locator(
+      `[data-action-id="events.protocol.section.open.agenda-item"][href="/event/${seed.eventId}/agenda/${seed.agendaItemId}"]`
+    );
+    await agendaSection.click();
+    await expect(page).toHaveURL(new RegExp(`/event/${seed.eventId}/agenda/${seed.agendaItemId}$`));
     const topic = page.getByTestId('agenda-protocol');
     await expect(topic.getByRole('textbox', { name: 'Minutes note' })).toContainText(
       amendment.trim()
@@ -269,7 +280,9 @@ test('allows direct minutes editing in both views only with the explicit right @
   await sql`INSERT INTO public.action_right (id, resource, action, role_id, event_id)
     VALUES (${rightId}, 'events', 'minutes', ${seed.eventRoleId}, ${seed.eventId})`;
   await expect(editText).toBeVisible({ timeout: 25_000 });
-  await editText.click();
+  await editText.focus();
+  await expect(editText).toBeFocused();
+  await editText.press('Enter');
   await editor.getByText(original, { exact: true }).click();
   await editor.press('End');
   await page.keyboard.insertText(' Edited in the minutes.');
@@ -363,6 +376,7 @@ test('recovers private drafts and keeps two suggestions inline in the same parag
     })
     .toBeTruthy();
   const firstId = (await draftRow())!;
+  const firstCard = editor.locator(`button[data-suggestion-ids~="${firstId}"]`);
   const secondContext = await browser.newContext({
     storageState: await page.context().storageState(),
   });
@@ -377,7 +391,7 @@ test('recovers private drafts and keeps two suggestions inline in the same parag
     await secondContext.close();
   }
 
-  await openSuggestionCard(triggers.first(), confirm);
+  await openSuggestionCard(firstCard, confirm);
   const actions = page.locator('[data-suggestion-confirm-actions]');
   await expect(actions.getByRole('button', { name: 'Cancel', exact: true })).toBeVisible();
   const actionOverflow = () =>
@@ -385,10 +399,10 @@ test('recovers private drafts and keeps two suggestions inline in the same parag
   expect(await actionOverflow()).toBeLessThanOrEqual(1);
   const desktop = page.viewportSize()!;
   await page.setViewportSize({ width: 430, height: 840 });
-  await openSuggestionCard(triggers.first(), confirm);
+  await openSuggestionCard(firstCard, confirm);
   expect(await actionOverflow()).toBeLessThanOrEqual(1);
   await page.setViewportSize(desktop);
-  await openSuggestionCard(triggers.first(), confirm);
+  await openSuggestionCard(firstCard, confirm);
   const failConfirm = (route: Route) =>
     route.request().postData()?.includes('"suggest"') ? route.abort() : route.fallback();
   await page.route('**/*', failConfirm);
@@ -399,19 +413,29 @@ test('recovers private drafts and keeps two suggestions inline in the same parag
   await page.unroute('**/*', failConfirm);
   await confirm.click();
   const start = page.getByRole('button', { name: 'Put proposal to a vote' });
-  await openSuggestionCard(triggers.first(), start);
+  await openSuggestionCard(firstCard, start);
   await start.click();
   await expect(page.getByRole('button', { name: 'Close vote' })).toBeVisible();
 
-  await editor.locator('[data-slate-string]').filter({ hasText: 'Original p' }).first().click();
-  await editor.press('Home');
+  const originalStart = editor.locator('[data-slate-string]').filter({ hasText: /^Original p/ });
+  await originalStart.click({ position: { x: 1, y: 5 } });
   await expect
-    .poll(() => editor.evaluate(element => element.ownerDocument.getSelection()?.focusOffset))
-    .toBe(0);
+    .poll(() =>
+      originalStart.evaluate(element => {
+        const selection = element.ownerDocument.getSelection();
+        return selection?.focusOffset === 0 && selection.focusNode === element.firstChild;
+      })
+    )
+    .toBe(true);
   await pasteSuggestion(editor, secondText);
   await expect(editor).toContainText(secondText.trim());
-  if (!(await confirm.isVisible())) await openSuggestionCard(triggers.last(), confirm);
-  await confirm.click();
+  const newProposal = editor.locator(
+    `button[data-suggestion-ids]:not([data-suggestion-ids="${firstId}"])`
+  );
+  await expect(async () => {
+    await openSuggestionCard(newProposal, confirm);
+    await confirm.click({ timeout: 1_500 });
+  }).toPass({ timeout: 10_000 });
   const submitted = async () => sql`SELECT content->'thread'->>'nativeId' AS native_id
     FROM public.event_protocol_entry WHERE event_id = ${seed.eventId} AND state = 'pending' ORDER BY created_at`;
   await expect.poll(async () => (await submitted()).length).toBe(2);
@@ -431,16 +455,21 @@ test('recovers private drafts and keeps two suggestions inline in the same parag
   await page.reload();
   await waitForAppReady(page);
   await expect(editor).toContainText(firstText.trim(), { timeout: 25_000 });
-  const firstCard = editor.locator(`button[data-suggestion-ids~="${firstId}"]`);
   const secondCard = editor.locator(`button[data-suggestion-ids~="${secondId}"]`);
   await expect(firstCard).toBeVisible();
   await expect(secondCard).toBeVisible();
   await expect(triggers).toHaveCount(1);
-  const paragraph = editor
-    .locator('[data-slate-node="element"]')
-    .filter({ hasText: secondText + original + firstText })
-    .last();
-  await expect(paragraph).toBeVisible();
+  const paragraphText = () =>
+    editor
+      .locator('[data-slate-node="element"]')
+      .evaluateAll(blocks =>
+        blocks.map(block =>
+          Array.from(block.querySelectorAll('[data-slate-string]'), leaf => leaf.textContent).join(
+            ''
+          )
+        )
+      );
+  await expect.poll(paragraphText).toContain(secondText + original + firstText);
   await page.getByRole('button', { name: 'All Suggestions' }).click();
   await page.getByRole('option', { name: /CR-2/ }).click();
   await expect(firstCard).toHaveCount(0);
@@ -454,12 +483,13 @@ test('recovers private drafts and keeps two suggestions inline in the same parag
   await page.getByRole('button', { name: 'Close vote' }).click();
   await expect(firstCard).toHaveCount(0);
   await expect(secondCard).toBeVisible();
-  await expect(paragraph).toBeVisible();
+  await expect.poll(paragraphText).toContain(secondText + original + firstText);
   await expect.poll(async () => (await submitted()).map(row => row.native_id)).toEqual([secondId]);
   await page.getByRole('link', { name: new RegExp(adjacentTitle) }).click();
   const adjacent = page.getByTestId('agenda-protocol');
   await expect(adjacent.getByRole('textbox', { name: 'Minutes note' })).toBeVisible();
   await expect(adjacent).not.toContainText(secondText.trim());
   await expect(adjacent.getByRole('button', { name: 'All Suggestions' })).toHaveCount(0);
-  await expect(page.locator(`a[href="/amendment/${seed.amendmentId}"]`).first()).toBeVisible();
+  const linkedAmendment = page.locator(`a[href="/amendment/${seed.amendmentId}"]:visible`);
+  await expect.poll(() => linkedAmendment.count()).toBeGreaterThan(0);
 });

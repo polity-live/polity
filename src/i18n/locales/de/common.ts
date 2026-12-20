@@ -340,6 +340,7 @@ export const commonTranslations = {
   },
   actions: {
     cancel: 'Abbrechen',
+    retry: 'Erneut versuchen',
     continue: 'Weiter',
     delete: 'Löschen',
     deleting: 'Wird gelöscht...',

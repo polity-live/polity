@@ -8,7 +8,8 @@ vi.mock('@rocicorp/zero/react', () => ({ useZero: () => ({ mutate: mocks.mutate 
 vi.mock('@/features/notifications/utils/gated-toast', () => ({
   gatedToast: { success: mocks.success },
 }));
-vi.mock('@/features/shared/hooks/use-translation', () => ({
+vi.mock('@/features/shared/hooks/use-translation', async importOriginal => ({
+  ...(await importOriginal<typeof import('@/features/shared/hooks/use-translation')>()),
   useTranslation: () => ({ t: (key: string) => key }),
   translate: (key: string) => key,
 }));

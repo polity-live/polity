@@ -65,7 +65,8 @@ vi.mock('@/features/shared/motion', () => ({ MotionPage: ({ children }: any) => 
 vi.mock('@/zero/preloads/route-link-intent-preloader', () => ({
   RouteLinkIntentPreloader: () => <div>route-preloader</div>,
 }));
-vi.mock('../app-shell-layout', () => ({
+vi.mock('../app-shell-layout', async () => ({
+  ...(await vi.importActual<typeof import('../app-shell-layout')>('../app-shell-layout')),
   getAppShellResponsiveClasses: ({ isSecondaryNavVisible }: any) =>
     isSecondaryNavVisible ? 'with-secondary' : 'without-secondary',
   getUnauthenticatedPageFrame: (pathname: string) => `frame:${pathname}`,

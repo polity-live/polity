@@ -1,10 +1,11 @@
 /* @vitest-environment jsdom */
 
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { expect, it, vi } from 'vitest';
+import userEvent from '@testing-library/user-event';
+import { beforeEach, expect, it, vi } from 'vitest';
 import { EventCohostSettings } from '../EventCohostSettings';
 
-const { cohosts, groups, invite, remove } = vi.hoisted(() => ({
+const { cohosts, groups, invite, remove, canCreate } = vi.hoisted(() => ({
   cohosts: [
     {
       id: 'pending',
@@ -27,7 +28,8 @@ const { cohosts, groups, invite, remove } = vi.hoisted(() => ({
     { id: 'volunteers', name: 'Volunteers' },
   ],
   invite: vi.fn(),
-  remove: vi.fn().mockResolvedValue(true),
+  remove: vi.fn(),
+  canCreate: vi.fn(),
 }));
 
 vi.mock('@/features/shared/hooks/use-translation', () => ({
@@ -41,10 +43,20 @@ vi.mock('@/zero/events/useEventCohostState', () => ({
 vi.mock('@/zero/events/useEventCohostActions', () => ({
   useEventCohostActions: () => ({ invite, remove }),
 }));
-vi.mock('@/zero/rbac', () => ({ usePermissions: () => ({ canCreate: () => true }) }));
+vi.mock('@/zero/rbac', () => ({ usePermissions: () => ({ canCreate }) }));
+
+beforeEach(() => {
+  invite.mockReset();
+  remove.mockReset().mockResolvedValue(true);
+  canCreate.mockReset().mockReturnValue(true);
+});
 
 it('filters existing host groups and keeps the selected groups until the batch succeeds', async () => {
-  invite.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+  const user = userEvent.setup();
+  let settle: (success: boolean) => void = () => undefined;
+  invite
+    .mockReturnValueOnce(new Promise<boolean>(resolve => (settle = resolve)))
+    .mockResolvedValueOnce(true);
   render(<EventCohostSettings eventId="event" primaryGroupId="primary-group" cancelled={false} />);
 
   const search = screen.getByRole('textbox', { name: 'features.events.cohosts.selectGroups' });
@@ -62,9 +74,15 @@ it('filters existing host groups and keeps the selected groups until the batch s
   for (const name of ['Community', 'Volunteers']) {
     fireEvent.focus(search);
     fireEvent.change(search, { target: { value: name } });
-    fireEvent.click(screen.getByRole('button', { name: new RegExp(name) }));
+    const option = screen.getByRole('button', { name: new RegExp(name) });
+    option.focus();
+    expect(document.activeElement).toBe(option);
+    await user.keyboard('{Enter}');
   }
   fireEvent.click(send);
+  expect(send.disabled).toBe(true);
+  expect((search as HTMLInputElement).disabled).toBe(true);
+  settle(false);
   await waitFor(() => expect(send.disabled).toBe(false));
   expect(screen.getByRole('button', { name: /remove.*Community/i })).toBeTruthy();
   expect(screen.getByRole('button', { name: /remove.*Volunteers/i })).toBeTruthy();
@@ -114,4 +132,31 @@ it('uses the group selection cards for saved cohosts with their own actions', as
     ['pending', 'pending'],
     ['accepted', 'accepted'],
   ]);
+});
+
+it('keeps the existing co-host after an unsuccessful removal', async () => {
+  let settle: (success: boolean) => void = () => undefined;
+  remove.mockReturnValueOnce(new Promise<boolean>(resolve => (settle = resolve)));
+  render(<EventCohostSettings eventId="event" primaryGroupId="primary-group" cancelled={false} />);
+
+  const button = screen.getByRole<HTMLButtonElement>('button', {
+    name: 'features.events.cohosts.remove',
+  });
+  fireEvent.click(button);
+  expect(button.disabled).toBe(true);
+  fireEvent.click(button);
+  expect(remove).toHaveBeenCalledOnce();
+  settle(false);
+  await waitFor(() => expect(button.disabled).toBe(false));
+  expect(screen.getByText('Accepted Group')).toBeTruthy();
+});
+
+it('withholds the invitation controls without permission to create events', () => {
+  canCreate.mockReturnValue(false);
+  render(<EventCohostSettings eventId="event" primaryGroupId="primary-group" cancelled={false} />);
+  expect(
+    screen.queryByRole('textbox', { name: 'features.events.cohosts.selectGroups' })
+  ).toBeNull();
+  expect(screen.queryByRole('button', { name: 'features.events.cohosts.invite' })).toBeNull();
+  expect(screen.getByText('Accepted Group')).toBeTruthy();
 });

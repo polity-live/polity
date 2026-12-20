@@ -5,6 +5,17 @@ export function isLocalTestDatabase(
 ) {
   const address = new URL(value);
   if (!['localhost', '127.0.0.1'].includes(address.hostname)) return false;
+  if (environment.GITHUB_ACTIONS === 'true' && environment.POLITY_CI_DATABASE_PORT) {
+    return (
+      address.hostname === '127.0.0.1' &&
+      ['15432', '15442', '15452'].includes(address.port) &&
+      address.port === environment.POLITY_CI_DATABASE_PORT &&
+      environment.SUPABASE_URL === `http://127.0.0.1:${Number(address.port) - 1}` &&
+      ['ZERO_UPSTREAM_DB', 'SUPABASE_DB_URL', 'STUDIO_TEST_DATABASE_URL'].every(
+        name => environment[name] === value
+      )
+    );
+  }
   if (environment.ZERO_PERFORMANCE_LAYER !== 'integrity') return address.port === '54322';
   const port = Number(address.port);
   return (

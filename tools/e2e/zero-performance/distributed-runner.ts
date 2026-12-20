@@ -8,6 +8,8 @@ import {
   comparisons,
   confirmationFailures,
   confirmationSelection,
+  isolatedBrowserTimingOutlier,
+  isolatedServerOutlier,
   partialReportFailures,
   shardMeasurementKeys,
 } from './distributed-report';
@@ -37,6 +39,7 @@ export interface ShardResult {
   shardID: string;
   runnerID: string;
   runs: ShardRun[];
+  initialTimingAttempt?: ShardRun;
   failures: string[];
   elapsedMs: number;
   setupMs: number;
@@ -177,7 +180,8 @@ export async function runShard(manifest: Manifest, id: string, directory: string
     revision: Revision,
     phase: Execution['phase'],
     selected: string[],
-    diagnosticTimeoutMs?: number
+    diagnosticTimeoutMs?: number,
+    timingReplay = false
   ) => {
     if (abort.signal.aborted) throw new Error('Runner measurement deadline interrupted execution');
     const sourceSHA = revision === 'head' ? manifest.headSHA : manifest.baseSHA;
@@ -191,7 +195,11 @@ export async function runShard(manifest: Manifest, id: string, directory: string
       runnerID,
       phase,
     };
-    const artifactPhase = diagnosticTimeoutMs ? 'absolute-confirmation' : phase;
+    const artifactPhase = diagnosticTimeoutMs
+      ? 'absolute-confirmation'
+      : timingReplay
+        ? 'timing-replay'
+        : phase;
     const executionFile = path.join(root, `${revision}-${artifactPhase}-execution.json`);
     await writeJSON(executionFile, execution);
     const selectionFile = selected.length
@@ -233,17 +241,14 @@ export async function runShard(manifest: Manifest, id: string, directory: string
       result.setupMs += performance.now() - setupAt;
     }
     if (abort.signal.aborted) throw new Error('Runner measurement deadline interrupted activation');
-    const destination = path.join(
-      root,
-      revision,
-      diagnosticTimeoutMs ? 'absolute-confirmation' : phase
-    );
+    const destination = path.join(root, revision, artifactPhase);
     session.child.send({
       type: 'measure',
       output: destination,
       executionFile,
       layer: shard.layer,
       ...(diagnosticTimeoutMs ? { diagnosticTimeoutMs } : {}),
+      ...(timingReplay && shard.layer === 'journeys' ? { browserTimingReplay: true } : {}),
       ...(selectionFile
         ? {
             [shard.layer === 'security' ? 'securitySelectionFile' : 'selectionFile']: selectionFile,
@@ -345,12 +350,39 @@ export async function runShard(manifest: Manifest, id: string, directory: string
       result.setupMs += setupMs;
       result.measurementMs += Math.max(0, performance.now() - diagnosticsAt - setupMs);
     } else {
+      let initialHead: Report | undefined;
       for (const revision of ['head', 'base'] as const) {
         if (revision === 'base' && !manifest.workloads.base) continue;
         if (shard.layer !== 'journeys' && !shard[revision].length) continue;
-        reports[revision] = await measure(revision, 'initial', shard[revision]);
+        const failureStart = result.failures.length;
+        const original = await measure(revision, 'initial', shard[revision]);
+        reports[revision] = original;
+        const run = result.runs.at(-1);
+        const remaining = measurementDeadlineMs(priorSetupMs) - (performance.now() - started);
+        if (revision !== 'head' || run?.code !== 1) continue;
+        // The browser replay reuses the live stack and omits post-acceptance profiling.
+        const reserve = 2 * run.elapsedMs + (shard.layer === 'journeys' ? 0 : 60_000);
+        if (remaining <= reserve) continue;
+        const validation = partialReportFailures(
+          original,
+          manifest,
+          shard,
+          revision,
+          'initial',
+          runnerID
+        );
+        const outlier =
+          isolatedServerOutlier(original, validation) ??
+          isolatedBrowserTimingOutlier(original, validation);
+        if (!outlier) continue;
+        console.info(`Repeating this shard once after isolated timing evidence in ${outlier}.`);
+        initialHead = original;
+        result.initialTimingAttempt = run;
+        result.runs.pop();
+        result.failures.splice(failureStart);
+        reports.head = await measure('head', 'initial', shard.head, undefined, true);
       }
-      const first = comparisons(reports.base, reports.head);
+      const first = comparisons(reports.base, initialHead ?? reports.head);
       const selected = confirmationSelection(shard, first);
       let baseConfirmation: Report | undefined, headConfirmation: Report | undefined;
       if (selected.length) {

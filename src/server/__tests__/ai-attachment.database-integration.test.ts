@@ -259,20 +259,15 @@ it('returns no document content when its canonical amendment disappears between 
   let removed = false;
   vi.spyOn(zeroRuntime, 'executeZeroRead').mockImplementation(callback =>
     originalRead(async tx => {
-      const nativeQuery = tx.dbTransaction.query.bind(tx.dbTransaction);
-      const boundary = vi
-        .spyOn(tx.dbTransaction, 'query')
-        .mockImplementation(async (statement, args) => {
-          const result = await nativeQuery(statement, args);
-          if (
-            !removed &&
-            /\bfrom\s+(?:(?:"public"|public)\.)?(?:"document"|document)(?:\s|$)/i.test(statement)
-          ) {
-            removed = true;
-            await studioSql().unsafe('delete from amendment where id=$1', [ids.amendment]);
-          }
-          return result;
-        });
+      const run = tx.run.bind(tx);
+      const boundary = vi.spyOn(tx, 'run').mockImplementation(async (query, options) => {
+        const result = await run(query, options);
+        if (!removed && (query as { ast?: { table: string } }).ast?.table === 'document') {
+          removed = true;
+          await studioSql().unsafe('delete from amendment where id=$1', [ids.amendment]);
+        }
+        return result;
+      });
       try {
         return await callback(tx);
       } finally {

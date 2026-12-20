@@ -116,7 +116,7 @@ it('uses the shared member-table layout with named recipients, role tags, status
   expect(screen.getAllByText('no-name@example.com')).toHaveLength(1);
   expect(screen.getByText('Grace')).toBeTruthy();
   const named = screen.getByText('ada@example.com').closest('tr')!;
-  expect(within(named).getByText('Member').getAttribute('data-role-key')).toBe('Member');
+  expect(within(named).getByText('Member').closest('[data-role-key="Member"]')).toBeTruthy();
   expect(within(named).getByText(/states.pending$/).className).toContain('--badge-info-bg');
   expect(within(named).getByText(/results.sent$/).className).toContain('--badge-success-bg');
   const unknown = screen.getByText('no-name@example.com').closest('tr')!;

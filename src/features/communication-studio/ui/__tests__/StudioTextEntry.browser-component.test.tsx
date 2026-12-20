@@ -175,10 +175,20 @@ it.each([414, 1280])(
       position: 'fixed',
       zIndex: '1000',
       top: '0',
+      left: '0',
+      right: '0',
+      maxHeight: '100vh',
+      overflow: 'auto',
       background: 'white',
     });
     const overlayStyle = document.createElement('style');
-    overlayStyle.textContent = '[data-radix-popper-content-wrapper] { z-index: 1000 !important; }';
+    overlayStyle.textContent = `
+      [data-radix-popper-content-wrapper] {
+        z-index: 1000 !important;
+        transform: none !important;
+        inset: 0 auto auto 0 !important;
+      }
+    `;
     panel.appendChild(overlayStyle);
     const layer = initial.nodes.find(node => node.type === 'richText')!;
     const row = within(panel)

@@ -1,6 +1,7 @@
 /* @vitest-environment jsdom */
 
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { EventAgendaSettings } from '../EventAgendaSettings';
 
@@ -96,5 +97,51 @@ describe('EventAgendaSettings', () => {
     expect(payload.deleted).toEqual([old.id]);
     expect(payload.added).toEqual([expect.objectContaining({ title: 'Budget' })]);
     expect(payload.order).toEqual([payload.added[0].id, opening.id]);
+  });
+
+  it('disables discard while saving and discards a rejected draft with the keyboard', async () => {
+    const user = userEvent.setup();
+    let rejectSave: (error: Error) => void = () => undefined;
+    confirm.mockReturnValueOnce(new Promise((_, reject) => (rejectSave = reject)));
+    render(
+      <EventAgendaSettings
+        eventId={eventId}
+        agendaItems={[existingItem(2, 'Opening')]}
+        {...permissions}
+      />
+    );
+    const save = screen.getByRole<HTMLButtonElement>('button', { name: 'saveChanges' });
+    expect(save.disabled).toBe(true);
+    expect(screen.queryByRole('button', { name: 'discard' })).toBeNull();
+    fireEvent.change(screen.getByDisplayValue('Opening'), { target: { value: 'Temporary title' } });
+    const discard = screen.getByRole<HTMLButtonElement>('button', { name: 'discard' });
+
+    fireEvent.click(save);
+    expect(save.disabled).toBe(true);
+    expect(discard.disabled).toBe(true);
+    rejectSave(new Error('Permission denied'));
+    expect(await screen.findByRole('alert')).toBeTruthy();
+
+    discard.focus();
+    expect(document.activeElement).toBe(discard);
+    await user.keyboard('{Enter}');
+    expect(screen.getByDisplayValue('Opening')).toBeTruthy();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('withholds agenda changes from a viewer without management rights', () => {
+    render(
+      <EventAgendaSettings
+        eventId={eventId}
+        agendaItems={[existingItem(2, 'Opening')]}
+        canAdd={false}
+        canUpdate={false}
+        canDelete={false}
+        canReorder={false}
+        canManageVotes={false}
+      />
+    );
+    expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'heading' }).disabled).toBe(true);
+    expect(screen.queryByRole('button', { name: 'saveChanges' })).toBeNull();
   });
 });

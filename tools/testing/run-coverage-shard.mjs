@@ -103,6 +103,7 @@ export function buildVitestShardArguments({ shard, maxWorkers, reportsDirectory 
     '--coverage',
     '--passWithNoTests',
     '--reporter=blob',
+    `--outputFile.blob=.vitest-reports/blob-${shard.replace('/', '-')}.json`,
     `--shard=${shard}`,
     `--maxWorkers=${maxWorkers}`,
     `--coverage.reportsDirectory=${reportsDirectory}`,
@@ -135,11 +136,18 @@ export function runCoverageShard({
   }
   fs.mkdirSync(options.reportsDirectory, { recursive: true });
 
-  const result = spawn(process.execPath, [vitestCli, ...buildVitestShardArguments(options)], {
-    cwd: root,
-    stdio: 'inherit',
-    shell: false,
-  });
+  const reportArguments = env.CI_TEST_REPORT_JSON
+    ? ['--reporter=json', `--outputFile.json=${env.CI_TEST_REPORT_JSON}`]
+    : [];
+  const result = spawn(
+    process.execPath,
+    [vitestCli, ...buildVitestShardArguments(options), ...reportArguments],
+    {
+      cwd: root,
+      stdio: 'inherit',
+      shell: false,
+    }
+  );
   if (result.error) {
     console.error(`Could not start coverage shard ${options.shard}: ${result.error.message}`);
     return 1;

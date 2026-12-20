@@ -239,6 +239,7 @@ describe('mutation measurement engine lifecycle', () => {
     },
   ])(
     'passes the exact declared CVR binding after the original rollback deadline and preserves diagnostic retention failure=$retentionFailure',
+    { timeout: 30_000 },
     async configuration => {
       vi.stubEnv('ZERO_APP_ID', configuration.appID);
       vi.stubEnv('ZERO_SHARD_NUM', configuration.shardNum);
@@ -255,10 +256,16 @@ describe('mutation measurement engine lifecycle', () => {
       });
       entry.prepare = async context => ({ ...(await prepare(context)), verifyRollback });
       const measurement = run();
+      await vi.advanceTimersByTimeAsync(0);
+      expect(verifyRollback).toHaveBeenCalledTimes(1);
       await vi.advanceTimersByTimeAsync(14_999);
       expect(harness.rollbackFailure).not.toHaveBeenCalled();
       expect(harness.writeReport).not.toHaveBeenCalled();
-      await vi.advanceTimersByTimeAsync(60_002);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(harness.rollbackFailure).toHaveBeenCalledTimes(1);
+      for (let sample = 1; sample < 5; sample += 1) {
+        await vi.advanceTimersByTimeAsync(15_000);
+      }
       await measurement;
       expect(harness.rollbackFailure).toHaveBeenCalledTimes(5);
       expect(harness.writeReport).toHaveBeenCalledTimes(5);

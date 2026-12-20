@@ -116,7 +116,8 @@ SELECT set_eq(
       ('studio_resolve_show_audio(uuid,uuid,text[],jsonb,bigint)'::TEXT),
       ('studio_presentation_audio_rules()'::TEXT),
       ('studio_agenda_audio_activation()'::TEXT),
-      ('studio_presence_channel_access(text)'::TEXT)
+      ('studio_presence_channel_access(text)'::TEXT),
+      ('is_todo_reminder_current(uuid,uuid)'::TEXT)
   $sql$,
   'the service role can execute exactly the server RPC allowlist'
 );
@@ -148,8 +149,8 @@ SELECT is(
         'TRIGGER'
       )
   ),
-  1246,
-  'the service role has all seven privileges on all 178 tables'
+  1316,
+  'the service role has all seven privileges on all 188 tables'
 );
 
 SELECT is(

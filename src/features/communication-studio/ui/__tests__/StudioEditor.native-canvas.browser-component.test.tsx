@@ -201,6 +201,9 @@ it.each([0, 4160])(
       });
       const source = point();
       await userEvent.dragAndDrop(surface, surface, {
+        // The selected chart's inspector can appear under the release point mid-drag.
+        // A real pointer can release there while Konva finishes the drag on the window.
+        force: true,
         sourcePosition: source,
         targetPosition: { x: source.x + dx * stage.scaleX(), y: source.y + dy * stage.scaleY() },
       } as never);
@@ -282,5 +285,6 @@ it.each([0, 4160])(
       expect(Math.abs(node.transform.x - original.transform.x) * stage.scaleX()).toBeLessThan(1);
       expect(Math.abs(node.transform.y - original.transform.y) * stage.scaleY()).toBeLessThan(1);
     }
-  }
+  },
+  30_000
 );

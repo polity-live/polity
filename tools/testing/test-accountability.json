@@ -3525,7 +3525,7 @@
       {
         "file": "src/features/agendas/ui/__tests__/AgendaSmallWrappers.branch.component.test.tsx",
         "project": "component",
-        "caseId": "defaults edit-dialog choices and preserves explicit choices",
+        "caseId": "forwards the assigned user and explicit choices to the edit controller",
         "evidence": {
           "kind": "instrumented-full-suite",
           "relation": "direct",
@@ -33546,7 +33546,7 @@
       {
         "file": "src/features/shared/ui/ui-platejs/__tests__/interactive-surfaces.branch-a02.component.test.tsx",
         "project": "component",
-        "caseId": "renders closed and open toggle rotations",
+        "caseId": "names the toggle button and exposes its expanded state alongside the rotation",
         "evidence": {
           "kind": "instrumented-full-suite",
           "relation": "direct",

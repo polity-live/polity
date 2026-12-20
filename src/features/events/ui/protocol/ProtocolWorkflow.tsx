@@ -70,6 +70,7 @@ export function ProtocolBallot({
               <Button
                 key={choice}
                 type="button"
+                data-action-id="events.protocol.ballot.cast.choice"
                 variant="outline"
                 disabled={busy || verifying || isLoading || (hasVotingPassword && !password)}
                 onClick={() => void cast(round.id, choice)}
@@ -103,6 +104,7 @@ export function ProtocolBallot({
               </div>
               <Button
                 type="button"
+                data-action-id="events.protocol.ballot.save.offline-tally"
                 size="sm"
                 variant="outline"
                 disabled={busy}
@@ -114,6 +116,7 @@ export function ProtocolBallot({
           ) : null}
           <Button
             type="button"
+            data-action-id="events.protocol.ballot.close.round"
             disabled={busy}
             onClick={() => void run({ action: 'close', roundId: round.id })}
           >

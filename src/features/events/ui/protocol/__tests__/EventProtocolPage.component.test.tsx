@@ -14,6 +14,7 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import { encodeAppError } from '@/features/shared/errors';
 import { AgendaProtocolNote } from '../AgendaProtocolNote';
 import { EventProtocolPage } from '../EventProtocolPage';
+import { EventProtocolReport } from '../EventProtocolReport';
 import type { ProtocolSnapshot, ProtocolSuggestionDraft } from '@/zero/event-protocols/schema';
 import { useProtocolSuggestionDrafts } from '../useProtocolSuggestionDrafts';
 
@@ -21,7 +22,9 @@ const mocks = vi.hoisted(() => ({
   rows: new Map<string, unknown>(),
   mutate: vi.fn(),
   preview: vi.fn(),
+  action: vi.fn(),
   saveDraft: vi.fn(),
+  onUnsavedChange: undefined as ((unsaved: boolean) => void) | undefined,
   participant: false,
   queryState: 'complete',
   auth: { session: null as { access_token: string } | null, loading: false },
@@ -66,7 +69,7 @@ vi.mock('@/features/shared/ui/rich-text', () => ({
 }));
 vi.mock('@/server/event-protocol-preview', () => ({
   eventProtocolWorkspaceFn: mocks.preview,
-  eventProtocolActionFn: vi.fn(),
+  eventProtocolActionFn: mocks.action,
   eventProtocolSuggestionDraftFn: mocks.saveDraft,
 }));
 vi.mock('../ProtocolWorkflow', () => ({
@@ -79,27 +82,32 @@ vi.mock('../ProtocolDocumentEditor', () => ({
     snapshot,
     agendaItemId,
     canEditText,
+    onUnsavedChange,
   }: {
     toolbar: ReactNode;
     snapshot: ProtocolSnapshot;
     agendaItemId?: string;
     canEditText?: boolean;
-  }) => (
-    <div data-testid="protocol-editor" data-can-edit-text={canEditText}>
-      {toolbar}
-      <h2>{snapshot.title}</h2>
-      {snapshot.items
-        .filter(item => !agendaItemId || item.id === agendaItemId)
-        .map((item, index) => (
-          <div key={item.id}>
-            <a href={`/event/${eventId}/agenda/${item.id}`}>
-              {index + 1}. {item.title}
-            </a>
-            <p>{String(item.note ?? '')}</p>
-          </div>
-        ))}
-    </div>
-  ),
+    onUnsavedChange?: (unsaved: boolean) => void;
+  }) => {
+    mocks.onUnsavedChange = onUnsavedChange;
+    return (
+      <div data-testid="protocol-editor" data-can-edit-text={canEditText}>
+        {toolbar}
+        <h2>{snapshot.title}</h2>
+        {snapshot.items
+          .filter(item => !agendaItemId || item.id === agendaItemId)
+          .map((item, index) => (
+            <div key={item.id}>
+              <a href={`/event/${eventId}/agenda/${item.id}`}>
+                {index + 1}. {item.title}
+              </a>
+              <p>{String(item.note ?? '')}</p>
+            </div>
+          ))}
+      </div>
+    );
+  },
 }));
 vi.mock('@/providers/auth-provider', () => ({ useAuth: () => mocks.auth }));
 vi.mock('@/zero/observed-query', () => ({
@@ -176,7 +184,9 @@ beforeEach(() => {
   mocks.auth.loading = false;
   mocks.mutate.mockReset().mockReturnValue({ server: Promise.resolve({ type: 'success' }) });
   mocks.preview.mockReset().mockResolvedValue(workspace());
+  mocks.action.mockReset().mockResolvedValue(undefined);
   mocks.saveDraft.mockReset();
+  mocks.onUnsavedChange = undefined;
   sessionStorage.clear();
 });
 
@@ -357,10 +367,19 @@ it('displays and prints the chosen published version', async () => {
   });
   const { container } = render(<EventProtocolPage eventId={eventId} />);
 
-  await userEvent.setup().selectOptions(screen.getByRole('combobox'), '1');
+  const user = userEvent.setup();
+  const versions = screen.getByRole<HTMLSelectElement>('combobox');
+  await user.tab();
+  expect(document.activeElement).toBe(versions);
+  expect(versions.value).toBe('');
+  await user.selectOptions(versions, '1');
 
   expect(container.querySelector('[data-event-protocol-print]')?.textContent).toContain(
     'First approved version'
+  );
+  await user.selectOptions(screen.getByRole('combobox'), '');
+  expect(container.querySelector('[data-event-protocol-print]')?.textContent).toContain(
+    'Board meeting'
   );
 });
 
@@ -377,6 +396,9 @@ it('lets the organizer switch back to the published version with the keyboard', 
   const showPublished = await screen.findByRole('button', {
     name: /Published version|Freigegebene Fassung/,
   });
+  act(() => mocks.onUnsavedChange?.(true));
+  expect((showPublished as HTMLButtonElement).disabled).toBe(true);
+  act(() => mocks.onUnsavedChange?.(false));
   showPublished.focus();
   expect(document.activeElement).toBe(showPublished);
   await userEvent.setup().keyboard('{Enter}');
@@ -387,6 +409,49 @@ it('lets the organizer switch back to the published version with the keyboard', 
   ).toBeTruthy();
   expect(screen.queryByRole('heading', { name: 'Board meeting' })).toBeNull();
 });
+
+it.each([
+  ['draft', 'beginSuggestions', /Open suggestions|Vorschlagsphase eröffnen/, 'suggestions'],
+  [
+    'suggestions',
+    'submitFinal',
+    /Submit version for final vote|Fassung zur Schlussabstimmung einreichen/,
+    'final_vote',
+  ],
+] as const)(
+  'handles failure and retry when advancing the %s workflow',
+  async (phase, action, label, nextPhase) => {
+    mocks.rows.set('managerAccess', { id: eventId });
+    mocks.rows.set('workspaceState', { draft_revision: 1 });
+    mocks.preview.mockResolvedValue(workspace(phase));
+    let rejectAction: (error: Error) => void = () => undefined;
+    mocks.action.mockReturnValueOnce(new Promise((_, reject) => (rejectAction = reject)));
+    render(<EventProtocolPage eventId={eventId} />);
+
+    const control = await screen.findByRole<HTMLButtonElement>('button', { name: label });
+    expect(control.disabled).toBe(false);
+    fireEvent.click(control);
+    expect(control.disabled).toBe(true);
+    fireEvent.click(control);
+    expect(mocks.action).toHaveBeenCalledOnce();
+    rejectAction(new Error('Permission denied'));
+    expect(await screen.findByRole('alert')).toBeTruthy();
+    expect(control.disabled).toBe(false);
+
+    mocks.preview.mockResolvedValue(workspace(nextPhase));
+    fireEvent.click(control);
+    await waitFor(() => expect(screen.queryByRole('button', { name: label })).toBeNull());
+    expect(mocks.action).toHaveBeenLastCalledWith({
+      data: {
+        eventId,
+        action,
+        ...(action === 'submitFinal' ? { revision: 1, previewHash: 'a'.repeat(64) } : {}),
+      },
+      headers: { Authorization: 'Bearer organizer-session' },
+    });
+    expect(screen.queryByRole('alert')).toBeNull();
+  }
+);
 
 it('blocks repeat requests during review and publication and reports a preview error', async () => {
   mocks.rows.set('managerAccess', { id: eventId });
@@ -479,6 +544,27 @@ it('protects typed notes from being overwritten after a concurrent edit', async 
   );
 });
 
+it('shows a rejected agenda-note save and lets the organizer retry it', async () => {
+  mocks.rows.set('managerAccess', { id: eventId });
+  mocks.rows.set('draft', { draft_revision: 1, phase: 'draft' });
+  mocks.mutate.mockReturnValueOnce({
+    server: Promise.resolve({
+      type: 'error',
+      error: { type: 'app', message: encodeAppError('permission_denied') },
+    }),
+  });
+  render(<AgendaProtocolNote eventId={eventId} agendaItemId={itemId} />);
+  fireEvent.change(screen.getByRole('textbox'), { target: { value: 'My note' } });
+  const save = screen.getByRole<HTMLButtonElement>('button', { name: /^Save$|^Speichern$/ });
+  fireEvent.click(save);
+  const alert = await screen.findByRole('alert');
+  expect(alert.textContent).toMatch(/permission|Berechtigung/i);
+  expect(save.disabled).toBe(false);
+  fireEvent.click(save);
+  await waitFor(() => expect(mocks.mutate).toHaveBeenCalledTimes(2));
+  expect((screen.getByRole('textbox') as HTMLTextAreaElement).value).toBe('My note');
+});
+
 it('waits for the newer revision before letting an organizer reload after a save conflict', async () => {
   mocks.rows.set('managerAccess', { id: eventId });
   mocks.rows.set('draft', { draft_revision: 1, phase: 'draft' });
@@ -567,4 +653,95 @@ it('preserves new browser drafts when a save from the previous editor finishes a
   expect(JSON.parse(sessionStorage.getItem(key) ?? '[]')).toEqual(
     expect.arrayContaining([expect.objectContaining(edited), expect.objectContaining(another)])
   );
+});
+
+it('preserves the published agenda snapshot, timing and results in the minutes report', () => {
+  const started = Date.UTC(2030, 0, 10, 14, 30);
+  const completed = started + 15 * 60_000;
+  const item: ProtocolSnapshot['items'][number] = {
+    ...snapshot.items[0]!,
+    title: null,
+    status: null,
+    leadName: 'Alex Chair',
+    plannedStartAt: started,
+    plannedEndAt: null,
+    activatedAt: null,
+    completedAt: completed,
+    speakers: [
+      { id: 'named', name: 'Morgan Speaker', startAt: started, endAt: completed, completed: true },
+      { id: 'anonymous', name: null, startAt: null, endAt: null, completed: false },
+    ],
+    results: [
+      { kind: 'pending' },
+      {
+        kind: 'vote',
+        outcome: 'passed',
+        tallies: [
+          { label: 'Yes', count: 12 },
+          { label: null, count: 2 },
+        ],
+      },
+      {
+        kind: 'election',
+        winners: ['Riley', null],
+        tallies: [
+          { label: 'Riley', count: 7 },
+          { label: null, count: 3 },
+        ],
+      },
+      { kind: 'election', winners: [], tallies: [] },
+    ],
+  };
+  render(
+    <EventProtocolReport
+      eventId={eventId}
+      snapshot={{
+        ...snapshot,
+        title: '',
+        timeZone: 'Invalid/TimeZone',
+        startAt: started,
+        items: [item],
+      }}
+      publication={{ version: 3, publishedAt: completed, author: 'Minutes clerk' }}
+    />
+  );
+  expect(screen.getByRole('heading', { name: 'Untitled event' })).toBeTruthy();
+  expect(screen.getByText('Version 3')).toBeTruthy();
+  expect(screen.getByText(/Published on.+Minutes clerk/)).toBeTruthy();
+  expect(screen.getByRole('link', { name: '1. Untitled agenda item' }).getAttribute('href')).toBe(
+    `/event/${eventId}/agenda/${itemId}`
+  );
+  expect(screen.getByText('Planned').nextElementSibling?.textContent?.trim()).toMatch(/–\s*—$/);
+  expect(screen.getByText('Actual').nextElementSibling?.textContent?.trim()).toMatch(/^—\s*–/);
+  expect(screen.getByText(/Alex Chair/)).toBeTruthy();
+  expect(screen.getByText(/Morgan Speaker/)).toBeTruthy();
+  expect(screen.getByText(/Speaker without a visible name · Pending/)).toBeTruthy();
+  expect(screen.getByText('Short note')).toBeTruthy();
+  expect(screen.getByText('Result pending')).toBeTruthy();
+  expect(screen.getByText('Passed')).toBeTruthy();
+  expect(screen.getByText(/Yes · 12/)).toBeTruthy();
+  expect(screen.getByText(/Choice 2 · 2/)).toBeTruthy();
+  expect(screen.getByText('Riley, Unnamed candidate elected')).toBeTruthy();
+  expect(screen.getByText('Unnamed candidate · 3')).toBeTruthy();
+  expect(screen.getByText('No candidate elected')).toBeTruthy();
+});
+
+it('renders an empty draft and an alternate agenda section without duplicating its note', () => {
+  const { rerender } = render(
+    <EventProtocolReport eventId={eventId} snapshot={{ ...snapshot, items: [] }} />
+  );
+  expect(screen.getByText('The agenda is empty.')).toBeTruthy();
+  expect(screen.queryByRole('listitem')).toBeNull();
+
+  rerender(
+    <EventProtocolReport
+      eventId={eventId}
+      snapshot={snapshot}
+      publication={{ version: 2, publishedAt: Date.UTC(2030, 0, 10), author: null }}
+      renderSection={item => <p>Review {item.title}</p>}
+    />
+  );
+  expect(screen.getByRole('link', { name: '1. Budget' })).toBeTruthy();
+  expect(screen.getByText('Review Budget')).toBeTruthy();
+  expect(screen.queryByText('Short note')).toBeNull();
 });

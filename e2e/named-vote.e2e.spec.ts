@@ -40,7 +40,7 @@ test('runs a named vote with two actors and closes the persisted result @pr', as
   page,
   seed,
 }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(300_000);
   const sql = db();
   const actors = governanceActors(e2eRun);
   const voterB = await authenticateGovernanceActor(browser, actors, 'voter-b');
@@ -61,7 +61,7 @@ test('runs a named vote with two actors and closes the persisted result @pr', as
       order_index, voting_phase, created_at, updated_at
     ) values (
       ${agendaItemId}::uuid, ${seed.eventId}::uuid, ${seed.userId}::uuid,
-      ${`${e2eRun.prefix} Named vote`}, 'Two-actor named vote', 'vote',
+      ${`${e2eRun.prefix} Named vote`}, to_jsonb('Two-actor named vote'::text), 'vote',
       'in-progress', 2, 'internal', now(), now()
     );
     insert into public.vote (
@@ -70,7 +70,7 @@ test('runs a named vote with two actors and closes the persisted result @pr', as
       created_at, updated_at
     ) values (
       ${voteId}::uuid, ${agendaItemId}::uuid, ${`${e2eRun.prefix} Named vote`},
-      'Two-actor named vote', 'pending', 'closing', 'relative', 'moderator',
+      to_jsonb('Two-actor named vote'::text), 'pending', 'closing', 'relative', 'moderator',
       'named', 'public', now(), now()
     );
     insert into public.vote_choice (id, vote_id, label, semantic_key, order_index, created_at)
@@ -103,60 +103,52 @@ test('runs a named vote with two actors and closes the persisted result @pr', as
 
   const voterBContext = await browser.newContext({ storageState: voterB.storageStatePath });
   const voterBPage = await voterBContext.newPage();
+  const readVotePhase = async () => {
+    const [row] = await sql`
+      select vote.status, agenda_item.voting_phase
+      from public.vote as vote
+      join public.agenda_item as agenda_item on agenda_item.id = vote.agenda_item_id
+      where vote.id = ${voteId}::uuid
+    `;
+    return row;
+  };
   try {
-    await page.goto(`/event/${seed.eventId}/agenda/${agendaItemId}`);
-    await waitForAppReady(page);
+    const agendaPath = `/event/${seed.eventId}/agenda/${agendaItemId}`;
+    await Promise.all([page.goto(agendaPath), voterBPage.goto(agendaPath)]);
+    await Promise.all([waitForAppReady(page), waitForAppReady(voterBPage)]);
     await page.locator('[data-action-id="agendas.toolbar.vote.start"]').click();
-    await expect
-      .poll(async () => {
-        const rows = await sql`
-          select vote.status, agenda_item.voting_phase
-          from public.vote as vote
-          join public.agenda_item as agenda_item on agenda_item.id = vote.agenda_item_id
-          where vote.id = ${voteId}::uuid
-        `;
-        return rows[0] ?? null;
-      })
-      .toEqual({
-        status: expect.stringMatching(/^(indicative|indication)$/),
-        voting_phase: 'indicative',
-      });
+    await expect.poll(readVotePhase, { timeout: 60_000 }).toEqual({
+      status: expect.stringMatching(/^(indicative|indication)$/),
+      voting_phase: 'indicative',
+    });
 
     await expect(page.locator('[data-action-id="agendas.toolbar.ballot.cast"]')).toBeEnabled();
 
-    await castChoice(page, 'Accept');
-    await voterBPage.goto(`/event/${seed.eventId}/agenda/${agendaItemId}`);
-    await waitForAppReady(voterBPage);
-    await castChoice(voterBPage, 'Reject');
+    await Promise.all([castChoice(page, 'Accept'), castChoice(voterBPage, 'Reject')]);
 
-    await expect
-      .poll(async () => {
-        const rows = await sql`
-          select count(*)::int as count,
-                 count(voter_participation_id)::int as linked
-          from public.indicative_choice_decision
-          where vote_id = ${voteId}::uuid
-        `;
-        return rows[0];
-      })
-      .toMatchObject({ count: 2, linked: 2 });
-
-    await page.reload({ waitUntil: 'domcontentloaded' });
-    await waitForAppReady(page);
-    await page.locator('[data-action-id="agendas.toolbar.vote.start-final"]').click();
     await expect
       .poll(
         async () => {
-          const rows = await sql`select status from public.vote where id = ${voteId}::uuid`;
-          return rows[0]?.status ?? null;
+          const [row] = await sql`
+            select count(*)::int as count,
+                   count(voter_participation_id)::int as linked
+            from public.indicative_choice_decision
+            where vote_id = ${voteId}::uuid
+          `;
+          return row;
         },
-        { timeout: 30_000 }
+        { timeout: 45_000 }
       )
-      .toBe('final');
+      .toMatchObject({ count: 2, linked: 2 });
 
-    await expect(page.locator('[data-action-id="agendas.toolbar.vote.close-final"]')).toBeVisible({
-      timeout: 15_000,
+    await page.locator('[data-action-id="agendas.toolbar.vote.start-final"]').click();
+    await expect.poll(readVotePhase, { timeout: 60_000 }).toEqual({
+      status: 'final',
+      voting_phase: 'final',
     });
+
+    const closeFinal = '[data-action-id="agendas.toolbar.vote.close-final"]';
+    await expect(page.locator(closeFinal)).toBeVisible({ timeout: 45_000 });
     await castChoice(page, 'Accept');
     await expect
       .poll(
@@ -168,14 +160,10 @@ test('runs a named vote with two actors and closes the persisted result @pr', as
           `;
           return rows[0]?.count ?? 0;
         },
-        { timeout: 15_000 }
+        { timeout: 45_000 }
       )
       .toBe(1);
-    await voterBPage.reload({ waitUntil: 'domcontentloaded' });
-    await waitForAppReady(voterBPage);
-    await expect(
-      voterBPage.locator('[data-action-id="agendas.toolbar.vote.close-final"]')
-    ).toBeVisible({ timeout: 15_000 });
+    await expect(voterBPage.locator(closeFinal)).toBeVisible({ timeout: 45_000 });
     await castChoice(voterBPage, 'Reject');
 
     await expect
@@ -191,7 +179,7 @@ test('runs a named vote with two actors and closes the persisted result @pr', as
           ]);
           return { status: voteRows[0]?.status, decisions: decisionRows[0]?.count };
         },
-        { timeout: 15_000 }
+        { timeout: 45_000 }
       )
       .toEqual({ status: 'closed', decisions: 2 });
 

@@ -111,7 +111,10 @@ function walk(node, visitor) {
 function rootCallName(callee) {
   if (!callee) return undefined;
   if (callee.type === 'Identifier') return callee.name;
-  if (callee.type === 'MemberExpression') return rootCallName(callee.object);
+  if (callee.type === 'MemberExpression') {
+    if (callee.property.name === 'describe' || callee.property.value === 'describe') return;
+    return rootCallName(callee.object);
+  }
   if (callee.type === 'CallExpression') return rootCallName(callee.callee);
   return undefined;
 }

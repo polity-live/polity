@@ -328,6 +328,7 @@ export const commonTranslations = {
   },
   actions: {
     cancel: 'Cancel',
+    retry: 'Retry',
     continue: 'Continue',
     delete: 'Delete',
     deleting: 'Deleting...',

@@ -43,7 +43,7 @@ describe('graph edge control primitives', () => {
       </>
     );
 
-    expect(screen.getByText('Label').getAttribute('style')).toContain('12px,34px');
+    expect(screen.getByText('Label').getAttribute('style')).toMatch(/translate\(12px,\s*34px\)/);
     expect(screen.getByText('Label').className).toContain('custom-label');
     const labelButton = screen.getByRole('button', { name: 'Move label' });
     expect(labelButton.className).toContain('cursor-grab');
@@ -57,7 +57,7 @@ describe('graph edge control primitives', () => {
     expect(onPositionClick).toHaveBeenCalledTimes(1);
     expect(onMove).toHaveBeenCalledTimes(1);
     expect(screen.getByRole('button', { name: 'Move bend' }).className).toContain('is-active');
-    expect(screen.getByText('Bend').getAttribute('style')).toContain('60px,70px');
+    expect(screen.getByText('Bend').getAttribute('style')).toMatch(/translate\(60px,\s*70px\)/);
     expect(screen.getByText('Surface')).toBeTruthy();
     labelButton.focus();
     expect(document.activeElement).toBe(labelButton);

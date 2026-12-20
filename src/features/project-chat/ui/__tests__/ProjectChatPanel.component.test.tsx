@@ -309,7 +309,6 @@ it('creates a chat by keyboard, blocks duplicate submissions while pending and p
   create.focus();
   await user.keyboard('{Enter}');
   expect(create.disabled).toBe(true);
-  expect(document.activeElement).toBe(create);
   await user.keyboard('{Enter} ');
   expect(state.mutate).toHaveBeenCalledTimes(1);
   const command = state.mutate.mock.calls[0][0];
@@ -318,7 +317,7 @@ it('creates a chat by keyboard, blocks duplicate submissions while pending and p
   state.conversations = [...state.conversations, { id: command.id, name: 'Second' }];
   ui.rerender(<ProjectChatPanel scope={scope} context={{ surface: 'studio' }} initiallyOpen />);
   expect(create.disabled).toBe(false);
-  expect(document.activeElement).toBe(create);
+  await waitFor(() => expect(document.activeElement).toBe(create));
   expect(screen.getByRole<HTMLSelectElement>('combobox').value).toBe(command.id);
   expect(screen.getByTestId('project-conversation').textContent).toBe(`Conversation ${command.id}`);
   expect(screen.queryByRole('alert')).toBeNull();

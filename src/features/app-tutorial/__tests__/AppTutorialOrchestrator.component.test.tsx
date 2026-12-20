@@ -98,6 +98,10 @@ vi.mock('../api', () => ({
 
 beforeEach(() => {
   useScreenStore.setState({ isMobileScreen: false });
+  vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) =>
+    window.setTimeout(() => callback(performance.now()), 16)
+  );
+  vi.stubGlobal('cancelAnimationFrame', (handle: number) => window.clearTimeout(handle));
   vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
     bottom: 160,
     height: 60,
@@ -191,8 +195,8 @@ afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
   vi.clearAllMocks();
-  vi.unstubAllGlobals();
   vi.useRealTimers();
+  vi.unstubAllGlobals();
 });
 
 describe('AppTutorialOrchestrator', () => {
@@ -313,6 +317,7 @@ describe('AppTutorialOrchestrator', () => {
       clientWidth: { configurable: true, value: 100 },
     });
     container.append(overflow);
+    document.body.append(container);
     expect(horizontalScrollerFor(container)).toBe(overflow);
 
     overflow.style.overflowX = 'hidden';
@@ -330,6 +335,7 @@ describe('AppTutorialOrchestrator', () => {
       );
     expect(horizontalScrollerFor(container)).toBe(overflow);
     styleSpy.mockRestore();
+    container.remove();
 
     const target = document.createElement('button');
     expect(centerMobileTutorialTarget(target, 'primary-search', false)).toBe(false);

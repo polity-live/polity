@@ -12,6 +12,11 @@ const mocks = vi.hoisted(() => ({
   pageViewProps: undefined as any,
 }));
 
+vi.mock(
+  '@/features/shared/ui/form/DescriptionEditor',
+  () => import('@/test/__tests__/fixtures/description-editor')
+);
+
 vi.mock('@/features/shared/hooks/use-translation', () => ({ translate: (key: string) => key }));
 vi.mock('@/features/shared/ui/form', () => ({
   FormControlTextarea: (props: any) => <textarea {...props} />,

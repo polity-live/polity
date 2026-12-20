@@ -407,7 +407,9 @@ it.each(['error', 'unauthorized'])(
     reject(new Error(outcome === 'unauthorized' ? 'Permission denied' : 'Service unavailable'));
     await expect
       .element(page.getByRole('alert'))
-      .toHaveTextContent(outcome === 'unauthorized' ? 'Permission denied' : 'Service unavailable');
+      .toHaveTextContent(
+        outcome === 'unauthorized' ? 'Error: Permission denied' : 'Error: Service unavailable'
+      );
     await expect.element(select).toHaveValue('00000000-0000-4000-a000-000000000004');
     await expect.element(adopt).not.toBeDisabled();
   }
@@ -629,7 +631,9 @@ it.each(
       await expect
         .element(page.getByRole('alert'))
         .toHaveTextContent(
-          operation.outcome === 'unauthorized' ? 'Permission denied' : 'Service unavailable'
+          operation.outcome === 'unauthorized'
+            ? 'Error: Permission denied'
+            : 'Error: Service unavailable'
         );
       await expect.element(control).not.toBeDisabled();
       if (operation.action === 'createDraft')
@@ -719,7 +723,7 @@ it.each(['success', 'error', 'unauthorized'])(
       await expect
         .element(page.getByRole('alert'))
         .toHaveTextContent(
-          outcome === 'unauthorized' ? 'Permission denied' : 'Service unavailable'
+          outcome === 'unauthorized' ? 'Error: Permission denied' : 'Error: Service unavailable'
         );
       await expect.element(checkbox).not.toBeChecked();
       await expect.element(checkbox).not.toBeDisabled();
@@ -785,7 +789,7 @@ it.each(
       await expect
         .element(page.getByRole('alert'))
         .toHaveTextContent(
-          outcome === 'unauthorized' ? 'Permission denied' : 'Service unavailable'
+          outcome === 'unauthorized' ? 'Error: Permission denied' : 'Error: Service unavailable'
         );
       await expect.element(control).toHaveAttribute('aria-pressed', 'false');
       await expect
@@ -826,7 +830,7 @@ it.each(['success', 'error', 'unauthorized'])(
       await expect
         .element(page.getByRole('alert'))
         .toHaveTextContent(
-          outcome === 'unauthorized' ? 'Permission denied' : 'Service unavailable'
+          outcome === 'unauthorized' ? 'Error: Permission denied' : 'Error: Service unavailable'
         );
       await expect.element(trigger).toBeVisible();
     }

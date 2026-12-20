@@ -31,8 +31,8 @@ SELECT is(
     WHERE namespace.nspname = 'public'
       AND relation.relkind = 'r'
   ),
-  186,
-  'the application owns 186 public tables'
+  188,
+  'the application owns 188 public tables'
 );
 
 SELECT is(
@@ -46,8 +46,8 @@ SELECT is(
       AND column_definition.attnum > 0
       AND NOT column_definition.attisdropped
   ),
-  1927,
-  'all 1927 application columns are installed'
+  1935,
+  'all 1935 application columns are installed'
 );
 
 SELECT is(
@@ -90,8 +90,8 @@ SELECT is(
     WHERE namespace.nspname = 'public'
       AND constraint_definition.contype = 'c'
   ),
-  175,
-  'all 175 business CHECK constraints are installed'
+  177,
+  'all 177 business CHECK constraints are installed'
 );
 
 SELECT is(
@@ -103,8 +103,8 @@ SELECT is(
     WHERE namespace.nspname = 'public'
       AND constraint_definition.contype = 'f'
   ),
-  458,
-  'all 458 foreign keys are installed'
+  460,
+  'all 460 foreign keys are installed'
 );
 
 SELECT is(
@@ -116,8 +116,8 @@ SELECT is(
     WHERE namespace.nspname = 'public'
       AND constraint_definition.contype = 'u'
   ),
-  71,
-  'all 71 UNIQUE constraints are installed'
+  72,
+  'all 72 UNIQUE constraints are installed'
 );
 
 SELECT is(
@@ -142,8 +142,8 @@ SELECT is(
     FROM pg_indexes index_definition
     WHERE index_definition.schemaname = 'public'
   ),
-  747,
-  'all 747 application indexes are installed'
+  751,
+  'all 751 application indexes are installed'
 );
 
 SELECT is(
@@ -160,8 +160,8 @@ SELECT is(
           AND dependency.deptype = 'e'
       )
   ),
-  117,
-  'all 117 application functions are installed'
+  122,
+  'all 122 application functions are installed'
 );
 
 SELECT is(
@@ -179,8 +179,8 @@ SELECT is(
           AND dependency.deptype = 'e'
       )
   ),
-  90,
-  'all 90 privileged functions are SECURITY DEFINER'
+  93,
+  'all 93 privileged functions are SECURITY DEFINER'
 );
 
 SELECT is(
@@ -236,8 +236,8 @@ SELECT is(
     WHERE namespace.nspname IN ('public', 'auth')
       AND NOT trigger_definition.tgisinternal
   ),
-  121,
-  'all 121 application triggers are installed'
+  124,
+  'all 124 application triggers are installed'
 );
 
 SELECT is(

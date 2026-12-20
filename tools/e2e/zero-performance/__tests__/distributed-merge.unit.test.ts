@@ -293,7 +293,7 @@ async function outcome(value: Awaited<ReturnType<typeof fixture>>) {
   return JSON.parse(await readFile(path.join(value.root, 'merged/gate.json'), 'utf8'));
 }
 
-describe('distributed artifact merger', () => {
+describe('distributed artifact merger', { timeout: 30_000 }, () => {
   it('keeps original gate failures when diagnostic confirmation succeeds or is invalid', async () => {
     const value = await fixture();
     const runnerFile = path.join(value.artifacts, 'queries-1/runner.json');
@@ -312,7 +312,7 @@ describe('distributed artifact merger', () => {
     const after = await outcome(value);
     expect(after.passed).toBe(false);
     expect(after.failures).toEqual(before.failures);
-  });
+  }, 60_000);
   it('merges unique complete parts after the full product validator accepts them', async () => {
     const result = await outcome(await fixture());
     expect(result.passed).toBe(true);

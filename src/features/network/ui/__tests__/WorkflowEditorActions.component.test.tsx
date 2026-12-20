@@ -15,6 +15,11 @@ const state = vi.hoisted(() => ({
   typeaheadProps: [] as any[],
 }));
 
+vi.mock(
+  '@/features/shared/ui/form/DescriptionEditor',
+  () => import('@/test/__tests__/fixtures/description-editor')
+);
+
 vi.mock('@/features/shared/ui/ui/accordion', () => ({
   Accordion: ({ children }: { children: ReactNode }) => <div>{children}</div>,
   AccordionContent: ({ children }: { children: ReactNode }) => <div>{children}</div>,
@@ -284,7 +289,9 @@ describe('workflow editor stable actions', () => {
     });
     rerender(<WorkflowEditorContentView {...populated} />);
     fireEvent.change(document.querySelector('input')!, { target: { value: 'Renamed' } });
-    fireEvent.change(document.querySelector('textarea')!, { target: { value: 'Changed' } });
+    fireEvent.change(screen.getByRole('textbox', { name: 'common.description' }), {
+      target: { value: 'Changed' },
+    });
     expect(populated.setDraftName).toHaveBeenCalledWith('Renamed');
     expect(populated.setDraftDescription).toHaveBeenCalledWith('Changed');
     expect(state.groupFlowProps.at(-1)).toMatchObject({ showMiniMap: false });

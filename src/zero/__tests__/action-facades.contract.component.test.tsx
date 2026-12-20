@@ -58,6 +58,13 @@ vi.mock('../mutators', () => ({
 }));
 vi.mock('../mutate-with-server-check', () => ({
   onServerError: (...args: unknown[]) => mocks.onServerError(...args),
+  trackServerFinalization: (
+    result: unknown,
+    options: { onError?: (error: Error) => void; onSuccess: () => void }
+  ) => {
+    if (options.onError) mocks.onServerError(result, options.onError);
+    options.onSuccess();
+  },
 }));
 vi.mock('@/features/notifications/utils/mutation-finalization', () => ({
   trackCreationUnlessSilent: (...args: unknown[]) => mocks.trackCreation(...args),
@@ -164,9 +171,9 @@ describe('Zero action facade contracts', () => {
     });
     expect(mocks.zeroMutate).toHaveBeenCalledTimes(5);
     expect(mocks.trackCreation).toHaveBeenCalledTimes(2);
-    expect(mocks.onServerError).toHaveBeenCalledTimes(3);
+    expect(mocks.onServerError).toHaveBeenCalledTimes(2);
     expect(mocks.toastSuccess).toHaveBeenCalledTimes(3);
-    expect(error).toHaveBeenCalledTimes(3);
+    expect(error).toHaveBeenCalledTimes(2);
   });
 
   it('subscribes, updates, and unsubscribes calendars with error feedback', () => {

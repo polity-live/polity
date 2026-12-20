@@ -80,17 +80,26 @@ describe('GroupThemeSettings saved feedback timers', () => {
 
   it('cancels the pending saved timer when the editor unmounts', async () => {
     const { save, unmount } = openEditor();
-    const beforeSave = vi.getTimerCount();
-    await act(async () => fireEvent.click(save));
-    expect(vi.getTimerCount()).toBe(beforeSave + 1);
-    unmount();
-    expect(vi.getTimerCount()).toBe(0);
-    act(() => vi.advanceTimersByTime(2000));
-    expect(boundary.mutate).toHaveBeenCalledOnce();
+    const schedule = vi.spyOn(window, 'setTimeout');
+    const cancel = vi.spyOn(window, 'clearTimeout');
+    try {
+      await act(async () => fireEvent.click(save));
+      const savedTimer = schedule.mock.calls.findIndex(([, delay]) => delay === 1600);
+      expect(savedTimer).toBeGreaterThanOrEqual(0);
+      unmount();
+      expect(cancel).toHaveBeenCalledWith(schedule.mock.results[savedTimer].value);
+      expect(boundary.mutate).toHaveBeenCalledOnce();
+    } finally {
+      schedule.mockRestore();
+      cancel.mockRestore();
+    }
   });
 
   it('keeps the editor and inputs after a rejected publication and permits retry', async () => {
-    interface Rejection { type: 'error'; error: { type: string; message: string } }
+    interface Rejection {
+      type: 'error';
+      error: { type: string; message: string };
+    }
     let resolveServer!: (result: Rejection) => void;
     const server = new Promise<Rejection>(resolve => {
       resolveServer = resolve;

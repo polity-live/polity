@@ -2,7 +2,11 @@ import { createRequire } from 'node:module';
 import { appendFileSync, readFileSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
-import { instrumentStatement, SCAN_STATUS_PROTOCOL } from './sqlite-scan-status.mjs';
+import {
+  instrumentStatement,
+  SCAN_STATUS_PROTOCOL,
+  SCAN_STATUS_SDK_VERSIONS,
+} from './sqlite-scan-status.mjs';
 
 if (
   process.env.ZERO_PERFORMANCE_SCAN_STATUS !== '1' ||
@@ -24,7 +28,7 @@ function packageFile(entry, name) {
 const sdk = packageFile(require.resolve('@rocicorp/zero'), '@rocicorp/zero');
 const driver = packageFile(zeroRequire.resolve('@rocicorp/zero-sqlite3'), '@rocicorp/zero-sqlite3');
 const sdkVersion = JSON.parse(readFileSync(sdk, 'utf8')).version;
-if (!['1.9.0', '1.10.0'].includes(sdkVersion) || Database.SQLITE_SCANSTAT_COMPLEX !== 1)
+if (!SCAN_STATUS_SDK_VERSIONS.includes(sdkVersion) || Database.SQLITE_SCANSTAT_COMPLEX !== 1)
   throw new Error('Unverified SQLite scan-status adapter API/version');
 const tableSource = path.join(path.dirname(sdk), 'out/zqlite/src/table-source.js');
 const provenance = {
