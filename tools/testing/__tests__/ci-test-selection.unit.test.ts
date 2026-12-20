@@ -22,6 +22,11 @@ describe('CI test selection', () => {
   it('runs the report after every check, including failures and skipped jobs', () => {
     const { jobs } = parse(readFileSync('.github/workflows/ci.yml', 'utf8'));
     expect(jobs['ci-report'].if).toBe('always()');
+    expect(jobs['ci-report'].permissions).toEqual({
+      actions: 'read',
+      contents: 'read',
+      'pull-requests': 'write',
+    });
     expect([...jobs['ci-report'].needs].sort()).toEqual(
       Object.keys(jobs)
         .filter(id => id !== 'ci-report')

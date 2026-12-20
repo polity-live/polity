@@ -834,6 +834,10 @@ jobs:
   ci-report:
     name: CI Report
     if: always()
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: write
     needs:
       - test-selection
       - zero-performance-prepare
@@ -859,10 +863,12 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version: '24.24.0'
-      - name: Summarize all CI checks and steps
+      - name: Write the CI summary and update the PR timeline
         env:
           GH_TOKEN: ${{ github.token }}
         run: node .github/scripts/write-ci-summary.mjs

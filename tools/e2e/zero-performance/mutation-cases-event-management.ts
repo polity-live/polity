@@ -355,7 +355,10 @@ function roleHolderCases(): MutationCase[] {
       });
       await f.track('role_holder_history', next);
       const groupQuery = queries.groups.wikiRoleProjection({ groupId: group });
-      type History = { id: string; user_id: string };
+      interface History {
+        id: string;
+        user_id: string;
+      }
       const hasCurrentHolder = (data: unknown, id: string, userID: string) =>
         (data as { roles: { id: string; holder_history: History[] }[] }[] | undefined)
           ?.flatMap(row => row.roles)

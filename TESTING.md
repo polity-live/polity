@@ -57,6 +57,8 @@ Optional campaign or branch qualifiers come before the style suffix, for example
 
 CI creates coverage in eight shards with two workers each, merges all eight blobs and then enforces repository and changed-code coverage and checks exact test-reference evidence. Splitting the same suite into smaller assignments keeps instrumented runs within the 20-minute job limit.
 
+At the end of CI, **CI Report** shows results by suite and the status, duration and logs for every step. For pull requests from this repository, the workflow creates or updates one summary comment in the conversation with a link to the full report.
+
 The repository still contains pre-existing Prettier debt. CI therefore runs `pnpm run format:check:changed`: every file introduced or changed by a pull request must be formatted immediately, while unrelated legacy files are not rewritten as part of a test change.
 
 Runtime dependency advisories use a package-level ratchet. `pnpm run test:security` rejects every new vulnerable production dependency, every severity increase and every critical finding. Resolved or severity-reduced baseline findings remain green and shrink the reported debt.
