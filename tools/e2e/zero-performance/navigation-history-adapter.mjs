@@ -33,6 +33,14 @@ const insertion = `    ${marker}
 // Exact revision-owned inputs. Both newline encodings are accepted; no source is normalized.
 export const navigationHistoryCanonicalHashes = new Map([
   [
+    '9e0931504e802084499025df56eaa29997edb51115fabc0c814b994e29293f03',
+    '5e9093f214883cef24f0524866116451fd869ca1808a91783d37e5787f49afc9',
+  ],
+  [
+    'e118ef35437a3ed738ff44dff9dc6f4b9d53a693b0ff469c97fd53ef43599389',
+    'c581dc5c665864264bd073b55bbc355a5dfba2b66588ae2df71928aeaeac1780',
+  ],
+  [
     'b7932d59b06fbdc17369f8479f2fd4402d39c7bdda430c607a9d7604bb00c282',
     '0d62c605cc6897b646da1944134a64d73d653ca087f6800e65583bd0ceaa15e7',
   ],

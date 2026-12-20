@@ -79,8 +79,9 @@ export async function measureJourneys(
     /* Optional mutation diagnostic sink. */
   }
 ) {
-  const seed = await seedCreatePrerequisites('benchmark', OWNER_ID);
-  const conversation = await seedMessageFlow('benchmark', OWNER_ID, OUTSIDER.userID);
+  const namespace = process.env.ZERO_PERFORMANCE_JOURNEY_NAMESPACE ?? 'benchmark';
+  const seed = await seedCreatePrerequisites(namespace, OWNER_ID);
+  const conversation = await seedMessageFlow(namespace, OWNER_ID, OUTSIDER.userID);
   const cookies: { name: string; value: string; options: any }[] = [];
   const auth = createServerClient(
     required(process.env.SUPABASE_URL),

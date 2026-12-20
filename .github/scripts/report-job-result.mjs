@@ -546,7 +546,10 @@ if (CI_TIMING_TOKEN) {
 console.log(lines.join('\n'));
 if (GITHUB_STEP_SUMMARY) appendFileSync(GITHUB_STEP_SUMMARY, `${summary.join('\n')}\n`);
 if (CI_RESULT_FILE) {
-  const hasReplay = suites.some(suite => suite.name === 'Head timing replay' && suite.counts);
+  const initial = suites.find(suite => suite.name === 'Head measurements')?.counts;
+  const replay = suites.find(suite => suite.name === 'Head timing replay')?.counts;
+  const hasReplay =
+    initial && replay && replay.passed + replay.failed === initial.passed + initial.failed;
   for (const suite of suites)
     suite.countTowardsCheck =
       suite.name !== 'Baseline measurements' && !(hasReplay && suite.name === 'Head measurements');

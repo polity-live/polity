@@ -248,7 +248,7 @@ export async function runShard(manifest: Manifest, id: string, directory: string
       executionFile,
       layer: shard.layer,
       ...(diagnosticTimeoutMs ? { diagnosticTimeoutMs } : {}),
-      ...(timingReplay && shard.layer === 'journeys' ? { skipNavigationProfiles: true } : {}),
+      ...(timingReplay && shard.layer === 'journeys' ? { browserTimingReplay: true } : {}),
       ...(selectionFile
         ? {
             [shard.layer === 'security' ? 'securitySelectionFile' : 'selectionFile']: selectionFile,
