@@ -3,6 +3,7 @@
 import { FormControlInput, FormControlLabel } from '@/features/shared/ui/form';
 import { ScrollableDialogContent } from '@/features/shared/ui/dialog';
 import { Loader2 } from 'lucide-react';
+import { useId } from 'react';
 import { useTranslation } from '@/features/shared/hooks/use-translation';
 import { Button } from '@/features/shared/ui/ui/button';
 import {
@@ -39,6 +40,7 @@ export function CurrentPasswordConfirmationDialog({
   onConfirm,
 }: CurrentPasswordConfirmationDialogProps) {
   const { t } = useTranslation();
+  const errorId = useId();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -80,6 +82,8 @@ export function CurrentPasswordConfirmationDialog({
                   maxLength={6}
                   placeholder={t('pages.user.securityConfirmation.codePlaceholder')}
                   value={code}
+                  aria-invalid={Boolean(error)}
+                  aria-describedby={error ? errorId : undefined}
                   onChange={e => onCodeChange?.(e.target.value.replace(/\D/g, '').slice(0, 6))}
                   autoFocus
                 />
@@ -95,6 +99,8 @@ export function CurrentPasswordConfirmationDialog({
                   autoComplete="current-password"
                   placeholder={t('pages.user.securityConfirmation.currentPasswordPlaceholder')}
                   value={password}
+                  aria-invalid={Boolean(error)}
+                  aria-describedby={error ? errorId : undefined}
                   onChange={e => onPasswordChange(e.target.value)}
                   autoFocus
                 />
@@ -102,7 +108,11 @@ export function CurrentPasswordConfirmationDialog({
             )}
           </div>
 
-          {error ? <p className="text-destructive text-sm">{error}</p> : null}
+          {error ? (
+            <p id={errorId} role="alert" className="text-destructive text-sm">
+              {error}
+            </p>
+          ) : null}
 
           <DialogFooter>
             <Button

@@ -51,14 +51,15 @@ export const userPageTranslations = {
   accountEmail: {
     title: 'Account Email',
     description:
-      'Update your sign-in email address. A confirmation will be sent to the new address.',
+      'Update your sign-in email address. Use the confirmation links sent to your current and new addresses.',
     currentEmail: 'Current Email',
     newEmail: 'New Email',
     newEmailPlaceholder: 'new.email@example.com',
     update: 'Update Email',
     updating: 'Updating...',
     success: 'Email updated successfully',
-    confirmationSent: 'Confirmation email sent to the new address',
+    confirmationSent: 'Confirmation emails sent to your current and new addresses',
+    pendingConfirmation: 'Email change to {{email}} is awaiting confirmation.',
     failed: 'Failed to update email',
     initialPasswordRequired:
       'Because your account has no password, confirm this change using the emails sent to your old and new addresses.',

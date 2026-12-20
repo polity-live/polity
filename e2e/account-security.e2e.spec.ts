@@ -1,10 +1,11 @@
-import type { BrowserContext } from '@playwright/test';
+import type { BrowserContext, Locator } from '@playwright/test';
 
 import { ALPHA_WARNING_SESSION_KEY } from '@/features/shared/constants';
 
 import { expect, test } from './fixtures/test';
-import { signInThroughUi } from './fixtures/auth-flow-page';
+import { signInThroughUi, signOutThroughUserMenu } from './fixtures/auth-flow-page';
 import { db, e2eBaseUrl } from './fixtures/db';
+import { waitForAppReady } from './fixtures/readiness';
 
 const inbucketUrl = process.env.INBUCKET_URL ?? 'http://127.0.0.1:54324';
 
@@ -35,7 +36,13 @@ async function latestSecurityCode(email: string) {
   return (message.body?.text ?? message.text ?? '').match(/\b\d{6}\b/)?.[0] ?? null;
 }
 
-async function passwordResetLink(email: string) {
+const authEmailSubjects = {
+  recovery: /reset your polity password|setze dein polity-passwort zurück/i,
+  email_change:
+    /confirm your new email address for polity|bestätige deine neue e-mail-adresse für polity/i,
+};
+
+async function localAuthEmailLink(email: string, type: keyof typeof authEmailSubjects) {
   const search = await fetch(
     `${inbucketUrl}/api/v1/search?query=${encodeURIComponent(`to:${email}`)}`
   );
@@ -43,13 +50,13 @@ async function passwordResetLink(email: string) {
   const results = (await search.json()) as {
     messages?: { ID: string; Subject: string; To: { Address: string }[] }[];
   };
-  const reset = results.messages?.find(
+  const found = results.messages?.find(
     message =>
-      /reset your polity password|setze dein polity-passwort zurück/i.test(message.Subject) &&
+      authEmailSubjects[type].test(message.Subject) &&
       message.To.some(recipient => recipient.Address === email)
   );
-  if (!reset) return null;
-  const response = await fetch(`${inbucketUrl}/api/v1/message/${reset.ID}`);
+  if (!found) return null;
+  const response = await fetch(`${inbucketUrl}/api/v1/message/${found.ID}`);
   if (!response.ok) return null;
   const message = (await response.json()) as { HTML?: string };
   for (const match of message.HTML?.matchAll(/href="(https?:\/\/[^"\s]+)"/g) ?? []) {
@@ -59,13 +66,133 @@ async function passwordResetLink(email: string) {
       ['localhost', '127.0.0.1'].includes(url.hostname) &&
       url.port === '54321' &&
       url.pathname === '/auth/v1/verify' &&
-      url.searchParams.get('type') === 'recovery'
+      url.searchParams.get('type') === type
     ) {
       return url.href;
     }
   }
   return null;
 }
+
+test('changes the sign-in email after confirming both local mailboxes @nightly @mobile', async ({
+  e2eUser,
+  isMobile,
+  page,
+}) => {
+  test.setTimeout(240_000);
+  if (isMobile) await page.setViewportSize({ width: 320, height: 740 });
+  const activate = async (control: Locator) => {
+    await expect(control).toBeEnabled({ timeout: 30_000 });
+    if (isMobile) {
+      await control.evaluate(element => element.scrollIntoView({ block: 'center' }));
+      await control.tap({ timeout: 20_000 });
+    } else {
+      await control.press('Enter');
+    }
+  };
+  const sql = db();
+  const accountEmail = async () => {
+    const [row] = await sql`select email, nullif(email_change, '') as pending,
+      email_change_confirm_status as confirmations
+      from auth.users where id=${e2eUser.id}`;
+    return row;
+  };
+  const settings = `/user/${e2eUser.id}/settings?tab=passwords`;
+  const replacement = `changed-${e2eUser.id}@example.test`;
+  const current = page.getByRole('textbox', { name: 'Current Email', exact: true });
+  const updated = page.getByRole('textbox', { name: /^New Email(?: \*)?$/ });
+  const save = page.getByRole('button', { name: 'Update Email', exact: true });
+  const dialog = page.getByRole('dialog', { name: 'Confirm Change' });
+  const password = dialog.getByLabel('Current Account Password', { exact: true });
+  const confirm = dialog.getByRole('button', { name: 'Confirm', exact: true });
+
+  await page.goto(settings, { waitUntil: 'domcontentloaded' });
+  await waitForAppReady(page);
+  await expect(current).toHaveValue(e2eUser.email, { timeout: 30_000 });
+  await expect(current).toBeDisabled();
+  await updated.fill('incomplete-address', { timeout: 15_000 });
+  await expect(updated).toHaveAttribute('aria-invalid', 'true');
+  await expect(save).toBeDisabled();
+  await updated.fill(e2eUser.email.toUpperCase());
+  await expect.soft(save).toBeDisabled({ timeout: 2000 });
+  await updated.fill(replacement);
+  await activate(save);
+  await expect(confirm).toBeDisabled();
+  await activate(dialog.getByRole('button', { name: 'Cancel' }));
+  await expect(dialog).toHaveCount(0);
+  await expect(updated).toHaveValue(replacement);
+  await expect(accountEmail()).resolves.toMatchObject({ email: e2eUser.email, pending: null });
+
+  await activate(save);
+  await password.fill(`${e2eUser.password}-mistyped`);
+  await activate(confirm);
+  await expect(dialog.getByText('Current password is incorrect')).toBeVisible();
+  await expect
+    .soft(dialog.getByRole('alert'))
+    .toHaveText('Current password is incorrect', { timeout: 2000 });
+  await expect(accountEmail()).resolves.toMatchObject({ email: e2eUser.email, pending: null });
+  await password.fill(e2eUser.password);
+  await expect(dialog.getByText('Current password is incorrect')).toHaveCount(0);
+  await activate(confirm);
+  const confirmationNotice = page.locator('[data-sonner-toast]').getByText(/confirmation email/i);
+  await expect(confirmationNotice).toBeVisible({ timeout: 30_000 });
+  await expect
+    .soft(confirmationNotice)
+    .toContainText('current and new addresses', { timeout: 2000 });
+  await expect(dialog).toHaveCount(0);
+  await expect(current).toHaveValue(e2eUser.email);
+  await expect.poll(accountEmail).toMatchObject({ email: e2eUser.email, pending: replacement });
+  const pendingNotice = page.getByRole('status').filter({ hasText: replacement });
+  await expect(pendingNotice).toContainText('awaiting confirmation', { timeout: 30_000 });
+
+  const recipients = isMobile ? [replacement, e2eUser.email] : [e2eUser.email, replacement];
+  const links: string[] = [];
+  for (const recipient of recipients) {
+    let link: string | null = null;
+    await expect
+      .poll(
+        async () => {
+          link = await localAuthEmailLink(recipient, 'email_change');
+          return !!link;
+        },
+        { timeout: 30_000 }
+      )
+      .toBe(true);
+    if (!link) throw new Error('The local email-change confirmation link is missing.');
+    links.push(link);
+  }
+  expect(new Set(links).size).toBe(2);
+
+  await page.goto(links[0], { waitUntil: 'domcontentloaded' });
+  await expect.poll(accountEmail, { timeout: 30_000 }).toMatchObject({
+    email: e2eUser.email,
+    pending: replacement,
+    confirmations: 1,
+  });
+  await page.goto(settings, { waitUntil: 'domcontentloaded' });
+  await waitForAppReady(page);
+  await expect(current).toHaveValue(e2eUser.email, { timeout: 30_000 });
+  await expect(pendingNotice).toContainText('awaiting confirmation');
+  await page.goto(links[1], { waitUntil: 'domcontentloaded' });
+  await expect
+    .poll(accountEmail, { timeout: 30_000 })
+    .toMatchObject({ email: replacement, pending: null });
+  await page.goto(settings, { waitUntil: 'domcontentloaded' });
+  await waitForAppReady(page);
+  await expect(current).toHaveValue(replacement, { timeout: 30_000 });
+  await expect(pendingNotice).toHaveCount(0);
+
+  await signOutThroughUserMenu(page);
+  const signIn = page.locator('form[data-action-id="auth.sign-in.submit.password"]');
+  await expect(signIn).toBeVisible();
+  await signIn.locator('#email').fill(e2eUser.email);
+  await signIn.locator('#password').fill(e2eUser.password);
+  await activate(signIn.getByRole('button', { name: 'Sign in', exact: true }));
+  await expect(signIn.getByText('Invalid email or password', { exact: true })).toBeVisible();
+  await signInThroughUi(page, { ...e2eUser, email: replacement });
+  await page.goto(settings, { waitUntil: 'domcontentloaded' });
+  await expect(current).toHaveValue(replacement, { timeout: 30_000 });
+});
 
 async function mockCurrencyApi(context: BrowserContext) {
   await context.route('**/api/currency/currencies', route =>
@@ -187,7 +314,7 @@ test.describe('password recovery', () => {
     await expect
       .poll(
         async () => {
-          link = await passwordResetLink(e2eUser.email);
+          link = await localAuthEmailLink(e2eUser.email, 'recovery');
           return link != null;
         },
         { timeout: 30_000 }

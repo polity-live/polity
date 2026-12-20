@@ -78,7 +78,7 @@
     "e2e/assistant-tool-confirmation.e2e.spec.ts": "nightly"
   },
   "expandedE2eSuites": {
-    "e2e/account-security.e2e.spec.ts": 2,
+    "e2e/account-security.e2e.spec.ts": 3,
     "e2e/auth-session.e2e.spec.ts": 2,
     "e2e/calendar-filter-subscription.e2e.spec.ts": 3,
     "e2e/role-assignment.e2e.spec.ts": 2,
