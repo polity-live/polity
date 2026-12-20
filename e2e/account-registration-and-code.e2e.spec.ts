@@ -86,7 +86,7 @@ test('registers a new account and signs in after confirming the delivered email 
         .locator('#onboarding-name-form')
         .evaluate(form => (form as HTMLFormElement).requestSubmit());
       await finishOnboardingWithoutSelections(signInPage);
-      await expect(signInPage.getByRole('heading', { name: "You\'re all set!" })).toBeVisible();
+      await expect(signInPage.getByRole('heading', { name: "You're all set!" })).toBeVisible();
       const created = await accountRow();
       if (!created) throw new Error('The confirmed account could not be found.');
       const [profile] = await db()`

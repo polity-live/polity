@@ -115,6 +115,18 @@ export function PlateEditorView({
       const text = event.clipboardData.getData('text/plain');
       if (!text) return;
 
+      // A paste can arrive before Slate has synchronized the browser's selection.
+      const element = event.currentTarget;
+      const selection = element.ownerDocument.getSelection();
+      if (
+        selection &&
+        element.contains(selection.anchorNode) &&
+        element.contains(selection.focusNode)
+      ) {
+        const range = editor.api.toSlateRange(selection, { exactMatch: false });
+        if (range) editor.tf.select(range);
+      }
+
       // Slate's native plain-text paste path can bypass Plate's suggestion
       // transform and insert an unmarked leaf. Route it through the editor
       // transform explicitly while preserving rich clipboard handling.

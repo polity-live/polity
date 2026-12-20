@@ -224,6 +224,24 @@ describe('useUserProfileForm branch campaign A07', () => {
     );
   });
 
+  it('refreshes untouched hashtags from the server and preserves later edits', () => {
+    const user = { id: 'user-1' } as never;
+    mocks.userHashtags = [];
+    const view = renderHook(() => useUserProfileForm({ userId: 'user-1', user }));
+    expect(view.result.current.formData.hashtags).toEqual([]);
+
+    mocks.userHashtags = [
+      { id: 'first-junction', hashtag_id: 'tag-1', hashtag: { id: 'tag-1', tag: 'transit' } },
+    ];
+    view.rerender();
+    expect(view.result.current.formData.hashtags).toEqual(['transit']);
+
+    act(() => view.result.current.updateField('hashtags', ['cycling']));
+    mocks.userHashtags = [];
+    view.rerender();
+    expect(view.result.current.formData.hashtags).toEqual(['cycling']);
+  });
+
   it('resets and hydrates profile fields and hashtags when the user id changes', async () => {
     mocks.userHashtags = [
       { id: 'first-junction', hashtag_id: 'first-tag', hashtag: { id: 'first-tag', tag: 'first' } },

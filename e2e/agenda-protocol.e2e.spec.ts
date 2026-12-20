@@ -16,7 +16,9 @@ async function openSuggestionCard(trigger: Locator, action: Locator) {
 }
 
 async function moveToEndOfText(editor: Locator, text: string) {
-  await editor.press('ControlOrMeta+End');
+  const leaf = editor.locator('[data-slate-string]').filter({ hasText: text });
+  await leaf.click();
+  await editor.page().keyboard.press('End');
   await expect
     .poll(() =>
       editor.evaluate(element => {
@@ -66,13 +68,12 @@ test('lets the event creator review a saved agenda note in the minutes @pr', asy
   await page.keyboard.press('End');
   await toolbar.getByRole('button', { name: 'Turn into' }).click();
   await page.getByRole('menuitemradio', { name: 'Heading 2' }).click();
-  const plainHeading = editor.getByRole('heading', { name: note, level: 2 });
-  await plainHeading.click();
+  await expect(editor.getByRole('heading', { name: note, level: 2 })).toBeVisible();
   await moveToEndOfText(editor, note);
-  await page.keyboard.insertText(' ');
-  await page.keyboard.press('ControlOrMeta+b');
-  await page.keyboard.insertText(formatted.trim());
-  await page.keyboard.press('ControlOrMeta+b');
+  const bold = toolbar.getByRole('button', { name: 'Bold', exact: true });
+  await bold.click();
+  await expect(bold).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.insertText(formatted);
   const heading = editor.getByRole('heading', { name: note + formatted, level: 2 });
   await expect(heading).toBeVisible();
   await expect(heading.locator('strong, b')).toHaveText(formatted.trim());
@@ -177,7 +178,6 @@ test('votes on a proposed change and publishes the frozen minutes after the agen
     const document = participantPage
       .getByTestId('agenda-protocol')
       .getByRole('textbox', { name: 'Minutes note' });
-    await document.getByText(original, { exact: true }).click();
     await pasteSuggestion(document, amendment, original);
     await expect(document).toContainText(amended);
     await expect(page.getByRole('textbox', { name: 'Minutes note' })).not.toContainText(
