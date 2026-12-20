@@ -1,6 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
+import { ensureE2EAuthUser } from './fixtures/auth';
 import { db } from './fixtures/db';
-import { gotoReady } from './fixtures/domains/groups';
+import { gotoReady, openGroupActorPage, seedActiveMembership } from './fixtures/domains/groups';
 import { waitForAppReady } from './fixtures/readiness';
 import { deterministicE2EUuid } from './fixtures/run';
 import { expect, test } from './fixtures/test';
@@ -108,14 +109,21 @@ async function saveFilter(page: Page, mobile: boolean, label: string, query: str
 }
 
 test('finds group documents by collaborator and shares a saved query across both document lists @nightly @mobile', async ({
+  browser,
   e2eRun,
   isMobile,
   page,
   seed,
 }) => {
-  test.setTimeout(240_000);
-  if (isMobile) await page.setViewportSize({ width: 320, height: 740 });
+  test.setTimeout(300_000);
+  const viewport = { width: 320, height: 740 };
+  if (isMobile) await page.setViewportSize(viewport);
   const sql = db();
+  const peer = e2eRun.actor('group-document-collaborator');
+  await ensureE2EAuthUser(peer);
+  const peerMembership = await seedActiveMembership(e2eRun.prefix, seed.groupId, peer.id);
+  const peerName = 'Jordan Document Reviewer';
+  const privateName = 'Robin Private Reviewer';
   const makeId = (name: string) => {
     const id = deterministicE2EUuid(`${e2eRun.prefix}:${name}`);
     e2eRun.registerEntityId(id);
@@ -126,6 +134,12 @@ test('finds group documents by collaborator and shares a saved query across both
   const titles = ['Council briefing', 'Budget note', 'Linked proposal text'];
   const content = JSON.stringify([{ type: 'p', children: [{ text: 'QA group document' }] }]);
   await sql`
+    insert into public.action_right (id, resource, action, role_id, group_id, created_at)
+    select ${makeId('document-reader-right')}, 'groupDocuments', 'view', role_id, ${seed.groupId}, now()
+    from public.group_membership_role where group_membership_id=${peerMembership};
+    update public."user" set first_name = ${peerName}, last_name = '' where id=${peer.id};
+    update public."user" set first_name = ${privateName}, last_name = '', visibility = 'private'
+    where id=${seed.extraUserId};
     update public.amendment set title=${titles[0]} where id=${amendments[0]};
     insert into public.amendment (id,title,code,created_by_id,group_id,visibility)
     values
@@ -137,21 +151,23 @@ test('finds group documents by collaborator and shares a saved query across both
       (${documents[2]},${amendments[2]},${content}::jsonb,now());
     update public.amendment set document_id=${documents[2]} where id=${amendments[2]};
     insert into public.document_collaborator (id,document_id,user_id,status,visibility)
-      values (${makeId('briefing-collaborator')},${documents[0]},${seed.userId},'active','public');
+    values (${makeId('briefing-owner')},${documents[0]},${seed.userId},'active','group'),
+      (${makeId('briefing-reviewer')},${documents[0]},${peer.id},'collaborator',''),
+      (${makeId('briefing-private-reviewer')},${documents[0]},${seed.extraUserId},'active','group');
   `;
   const [actor] = await sql`select first_name,last_name from public."user" where id=${seed.userId}`;
   const collaborator = [actor.first_name, actor.last_name].filter(Boolean).join(' ');
   expect(collaborator).toBeTruthy();
   const editorRoute = `/group/${seed.groupId}/editor`;
   const operationRoute = `/group/${seed.groupId}/operation`;
-  const documentToolbar = toolbar(page).filter({
-    has: page.getByPlaceholder('Search documents and collaborators...', { exact: true }),
-  });
+  const searchLabel = 'Search documents and collaborators...';
+  const documentToolbar = toolbar(page).filter({ has: page.getByPlaceholder(searchLabel) });
   const briefing = page.getByText(titles[0], { exact: true });
+  const briefingCard = page.locator(`a[href="${editorRoute}/${documents[0]}"]`);
   const budget = page.getByText(titles[1], { exact: true });
   const proposal = page.getByText(titles[2], { exact: true });
   const label = 'Council documents ready for review at the next committee meeting';
-  const initialQuery = `collaborator_keys in ("${seed.userId}") and title contains "briefing"`;
+  const initialQuery = `collaborator_keys in ("${peer.id}") and title contains "briefing"`;
   const saved = async () =>
     (
       await sql`select query,is_active from public.pql_filter
@@ -161,25 +177,57 @@ test('finds group documents by collaborator and shares a saved query across both
 
   await gotoReady(page, editorRoute);
   await expect(briefing).toBeVisible({ timeout: 35_000 });
+  await expect.soft(briefingCard).toContainText('2 collaborators', { timeout: 4000 });
   await expect(budget).toBeVisible();
   await expect.soft(proposal).toHaveCount(0, { timeout: 2500 });
-  const search = documentToolbar.getByPlaceholder('Search documents and collaborators...', {
-    exact: true,
-  });
+  const search = documentToolbar.getByPlaceholder(searchLabel);
   await search.fill(collaborator);
   await expect.soft(briefing).toBeVisible({ timeout: 4000 });
+  await expect.soft(briefingCard).toContainText('2 collaborators', { timeout: 4000 });
+  await expect(budget).toHaveCount(0);
+  await search.fill(privateName);
+  await expect(page.getByText('No documents match the current search and filters.')).toBeVisible();
+  await search.fill(peerName);
+  await expect(briefing).toBeVisible({ timeout: 4000 });
+  await expect(briefingCard).toContainText('2 collaborators');
   await expect(budget).toHaveCount(0);
   await search.fill('');
   await expect(budget).toBeVisible();
 
   await openSavedFilters(documentToolbar, isMobile);
   await activate(action(documentToolbar, 'pql.toolbar.custom-filter.add'), isMobile);
+  const builder = page.getByRole('dialog');
+  const editor = action(builder, 'pql.query-editor.query.change');
+  const suggestions = action(builder, 'pql.query-editor.suggestion.select');
+  await editor.fill('collaborator_keys in (');
+  await expect(suggestions.getByText(peerName, { exact: true })).toBeVisible();
+  await expect(suggestions.getByText(privateName, { exact: true })).toHaveCount(0);
   await saveFilter(page, isMobile, label, initialQuery);
-  await expect.poll(saved).toMatchObject({ query: initialQuery, is_active: false });
+  await expect
+    .poll(saved, { timeout: 30_000 })
+    .toMatchObject({ query: initialQuery, is_active: false });
   await activate(action(documentToolbar, 'pql.toolbar.custom-filter.apply.toggle'), isMobile);
   await expect(briefing).toBeVisible();
   await expect(budget).toHaveCount(0);
-  await expect.poll(saved).toMatchObject({ is_active: true });
+  await expect.poll(saved, { timeout: 30_000 }).toMatchObject({ is_active: true });
+  const reader = await openGroupActorPage(
+    browser,
+    peer,
+    isMobile ? { viewport, hasTouch: true, isMobile: true } : undefined
+  );
+  try {
+    await gotoReady(reader.page, editorRoute);
+    await expect(reader.page.getByText(titles[1], { exact: true })).toBeVisible({
+      timeout: 35_000,
+    });
+    await expect(reader.page.getByRole('button', { name: 'New Document' })).toHaveCount(0);
+    await expect(action(reader.page, 'pql.toolbar.active-badge.clear')).toHaveCount(0);
+    await reader.page.getByPlaceholder(searchLabel).fill(collaborator);
+    await expect(reader.page.getByText(titles[0], { exact: true })).toBeVisible();
+    await expect(reader.page.getByText(titles[1], { exact: true })).toHaveCount(0);
+  } finally {
+    await reader.close();
+  }
   await expect.soft
     .poll(() =>
       action(documentToolbar, 'pql.toolbar.active-badge.clear').evaluate(button => {
@@ -197,7 +245,7 @@ test('finds group documents by collaborator and shares a saved query across both
   await activate(action(documentToolbar, 'pql.toolbar.custom-filter.edit'), isMobile);
   const budgetQuery = 'title contains "Budget"';
   await saveFilter(page, isMobile, label, budgetQuery);
-  await expect.poll(saved).toEqual({ query: budgetQuery, is_active: true });
+  await expect.poll(saved, { timeout: 30_000 }).toEqual({ query: budgetQuery, is_active: true });
   await expect(budget).toBeVisible();
   await expect(briefing).toHaveCount(0);
   await gotoReady(page, editorRoute);
@@ -205,7 +253,7 @@ test('finds group documents by collaborator and shares a saved query across both
   await expect(briefing).toHaveCount(0);
   await openSavedFilters(documentToolbar, isMobile);
   await activate(action(documentToolbar, 'pql.toolbar.custom-filter.delete'), isMobile);
-  await expect.poll(saved).toBeNull();
+  await expect.poll(saved, { timeout: 30_000 }).toBeNull();
   await expect(briefing).toBeVisible();
   await expect(budget).toBeVisible();
   await expect.soft(proposal).toHaveCount(0, { timeout: 2500 });

@@ -2,6 +2,7 @@ import { whereAnyOf } from '../shared/query-conditions';
 import { withTodoLinks } from '../shared/todo-links';
 import { defineQuery, type QueryRowType } from '@rocicorp/zero';
 import { z } from 'zod';
+import { applyDocumentListCollaboratorAccess } from '../documents/queries';
 import {
   applyAmendmentQueryAccess,
   applyBlogQueryAccess,
@@ -912,8 +913,8 @@ export const groupQueries = {
           applyDocumentQueryAccess(q, userID, {
             collaboratorFlip: false,
             amendmentFlip: false,
-          }).related('collaborators', cq =>
-            cq.where('user_id', userID ?? '__anon__').related('user')
+          }).related('collaborators', collaborators =>
+            applyDocumentListCollaboratorAccess(collaborators, userID).related('user')
           )
         )
   ),
