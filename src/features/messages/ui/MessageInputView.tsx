@@ -10,6 +10,7 @@ export interface MessageInputViewProps {
   t: any;
   textareaRef: any;
   attachments: any;
+  isSending?: boolean;
   messageText: any;
   setMessageText: any;
   caretPosition: any;
@@ -36,6 +37,7 @@ export function MessageInputView({
   t,
   textareaRef,
   attachments,
+  isSending = false,
   messageText,
   setMessageText,
   setCaretPosition,
@@ -86,11 +88,13 @@ export function MessageInputView({
                 variant="ghost"
                 size="icon"
                 className="h-5 w-5 rounded-md"
+                disabled={isSending}
                 onClick={() =>
                   attachments.removeAttachment(attachment.entityType, attachment.entityId)
                 }
                 aria-label={t('features.messages.compose.removeAttachment')}
                 data-action-id="messages.composer.attachment.remove"
+                data-action-kind="interaction"
               >
                 <X className="h-3 w-3" />
               </Button>
@@ -111,7 +115,7 @@ export function MessageInputView({
             variant="ghost"
             size="icon"
             className="h-8 w-8 rounded-md"
-            disabled={attachments.isUploadingAttachments}
+            disabled={isSending || attachments.isUploadingAttachments}
             title={t('features.messages.compose.uploadFiles')}
             aria-label={t('features.messages.compose.uploadFiles')}
             inputProps={{ multiple: true, accept: MESSAGE_ATTACHMENT_ACCEPT }}
@@ -130,6 +134,8 @@ export function MessageInputView({
             type="submit"
             size="icon"
             className="ml-auto h-8 w-8 rounded-md"
+            loading={isSending}
+            loadingLabel={t('features.messages.compose.sending')}
             disabled={
               (!messageText.trim() && attachments.selectedAttachments.length === 0) ||
               attachments.isUploadingAttachments
@@ -148,6 +154,7 @@ export function MessageInputView({
           ref={textareaRef}
           placeholder={t('features.messages.compose.messagePlaceholder')}
           value={messageText}
+          readOnly={isSending}
           onChange={event => {
             setMessageText(event.target.value);
             setCaretPosition(event.target.selectionStart ?? event.target.value.length);
@@ -168,6 +175,7 @@ export function MessageInputView({
             }
 
             event.preventDefault();
+            if (isSending) return;
 
             if (attachmentSuggestions.length > 0) {
               handleAttachmentSelect(attachmentSuggestions[0]);
@@ -183,7 +191,7 @@ export function MessageInputView({
           }}
         />
 
-        {hasSuggestionPanel && suggestionAnchorPosition && (
+        {!isSending && hasSuggestionPanel && suggestionAnchorPosition && (
           <Card
             className="absolute z-30 border shadow-lg"
             style={{

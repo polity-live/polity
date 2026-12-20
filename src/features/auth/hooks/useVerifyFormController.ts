@@ -4,10 +4,7 @@ import { useNavigate, useSearch } from '@tanstack/react-router';
 
 import { useAuthStore } from '@/features/auth/auth.ts';
 import { consumePendingSignInRedirect } from '../logic/authRedirects';
-import {
-  translate as translateText,
-  useTranslation,
-} from '@/features/shared/hooks/use-translation';
+import { useTranslation } from '@/features/shared/hooks/use-translation';
 import { useAuthVerification } from './useAuthVerification';
 import type { VerifyFormCopy } from '../ui/VerifyFormView';
 
@@ -81,9 +78,7 @@ export function useVerifyFormController() {
 
   const handlePaste = (event: ClipboardEvent<HTMLInputElement>) => {
     event.preventDefault();
-    const pastedText = event.clipboardData
-      .getData(translateText('generated.inline.0024_text_372ea08c'))
-      .replace(/\D/g, '');
+    const pastedText = event.clipboardData.getData('text/plain').replace(/\D/g, '');
 
     if (pastedText.length === 6) {
       const newCode = pastedText.split('');

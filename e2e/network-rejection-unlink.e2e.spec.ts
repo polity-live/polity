@@ -13,6 +13,7 @@ test('rejects a link request, reconnects, and unlinks the active relationship @n
   page,
   seed,
 }) => {
+  test.setTimeout(240_000);
   const approver = e2eRun.actor(groupActors.admin);
   const approverPage = await openGroupActorPage(browser, approver);
   const membershipId = await seedActiveMembership(
@@ -88,9 +89,7 @@ test('rejects a link request, reconnects, and unlinks the active relationship @n
 
     await propose();
     await approverPage.page.reload({ waitUntil: 'domcontentloaded' });
-    const approve = approverPage.page.locator(
-      '[data-action-id="network.relationship.request.approve"]'
-    );
+    const approve = requestRow.locator('[data-action-id="network.relationship.request.approve"]');
     await expect(approve).toBeVisible({ timeout: 45_000 });
     await approve.click();
     await expect

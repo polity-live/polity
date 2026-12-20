@@ -703,6 +703,34 @@ describe('vote server result and lifecycle helpers', () => {
     expect(empty).toEqual(expect.objectContaining({ acceptVotes: 0, rejectVotes: 0 }));
   });
 
+  it.each([
+    [2, 'rejected'],
+    [3, 'passed'],
+  ] as const)(
+    'uses the saved two-thirds rule with %s of four offline votes',
+    async (yes, result) => {
+      const tx = txWith([
+        [
+          { id: 'accept', label: 'Yes', order_index: 0 },
+          { id: 'reject', label: 'No', order_index: 1 },
+        ],
+        [],
+        [],
+        [
+          { phase: 'final', choice_id: 'accept', count: yes },
+          { phase: 'final', choice_id: 'reject', count: 1 },
+        ],
+      ]);
+      await expect(
+        api.summarizeFinalVoteResult(tx as never, {
+          id: 'vote-1',
+          majority_type: 'two_thirds_absolute',
+          offline_electorate_size: 4,
+        })
+      ).resolves.toMatchObject({ result, acceptVotes: yes, rejectVotes: 1 });
+    }
+  );
+
   it('materializes explicit, argument, vote, event, and invalid closing durations', async () => {
     const explicit = { closing_end_time: 100, closing_duration_seconds: 5 };
     expect(await api.materializeFinalVoteTiming(txWith() as never, {}, explicit)).toBe(explicit);

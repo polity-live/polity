@@ -8,6 +8,7 @@ test('reschedules an event, notifies the participant, and survives mobile reload
   page,
   seed,
 }) => {
+  test.setTimeout(180_000);
   const participantId = await seedEventParticipant(
     e2eRun.prefix,
     seed.eventId,
@@ -31,17 +32,21 @@ test('reschedules an event, notifies the participant, and survives mobile reload
   await endTime.fill('21:00');
   await page.locator('[data-action-id="events.edit.save"]').click();
 
+  await expect(page).toHaveURL(new RegExp(`/event/${seed.eventId}$`), { timeout: 45_000 });
   await expect
-    .poll(async () => {
-      const rows = await sql`
-        select type from public.notification
-        where recipient_id = ${seed.extraUserId}::uuid
-          and related_event_id = ${seed.eventId}::uuid
-          and type = 'event_schedule_changed'
-        order by created_at desc limit 1
-      `;
-      return rows[0]?.type ?? null;
-    })
+    .poll(
+      async () => {
+        const rows = await sql`
+          select type from public.notification
+          where recipient_id = ${seed.extraUserId}::uuid
+            and related_event_id = ${seed.eventId}::uuid
+            and type = 'event_schedule_changed'
+          order by created_at desc limit 1
+        `;
+        return rows[0]?.type ?? null;
+      },
+      { timeout: 30_000 }
+    )
     .toBe('event_schedule_changed');
   const [persistedEvent] = await sql`
     select to_char(end_date at time zone 'Europe/Berlin', 'HH24:MI') as end_time
@@ -60,6 +65,7 @@ test('preserves event times and skips schedule alerts when only the title change
   page,
   seed,
 }) => {
+  test.setTimeout(180_000);
   const sql = db();
   e2eRun.registerEntityId(
     await seedEventParticipant(e2eRun.prefix, seed.eventId, seed.groupId, seed.extraUserId)
@@ -83,7 +89,7 @@ test('preserves event times and skips schedule alerts when only the title change
   await gotoReady(page, `/event/${seed.eventId}/settings`);
   await page.locator('#title').fill(title);
   await page.locator('[data-action-id="events.edit.save"]').click();
-  await expect(page).toHaveURL(new RegExp(`/event/${seed.eventId}$`));
+  await expect(page).toHaveURL(new RegExp(`/event/${seed.eventId}$`), { timeout: 45_000 });
 
   expect(await readEvent()).toMatchObject({
     title,

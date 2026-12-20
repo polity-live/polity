@@ -56,8 +56,15 @@ export function StreamingBubble({
 
   return (
     <div className="flex items-start gap-3">
-      <Avatar className="h-8 w-8 flex-shrink-0">
-        <AvatarImage src={resolveAssistantAvatar(otherUser.id, otherUser.avatar) ?? undefined} />
+      <Avatar
+        role="img"
+        aria-label={otherUser.first_name || t('features.messages.fallbacks.someone')}
+        className="h-8 w-8 flex-shrink-0"
+      >
+        <AvatarImage
+          src={resolveAssistantAvatar(otherUser.id, otherUser.avatar) ?? undefined}
+          alt=""
+        />
         <AvatarFallback>{otherUser.first_name?.[0]?.toUpperCase() || 'A'}</AvatarFallback>
       </Avatar>
       <div className="max-w-3xl min-w-0 flex-1 space-y-3 py-1">
@@ -186,7 +193,14 @@ export function MessageListView({
         </div>
       )}
 
-      <div ref={scrollRef} onScroll={handleScroll} className="h-full overflow-y-auto">
+      <div
+        ref={scrollRef}
+        onScroll={handleScroll}
+        role="region"
+        aria-label={t('features.messages.messageHistory')}
+        tabIndex={0}
+        className="focus-visible:ring-ring h-full overflow-y-auto focus-visible:ring-2 focus-visible:ring-inset"
+      >
         {rowsEmpty && virtualRows.length === 0 ? (
           <div className="flex h-full items-center justify-center py-12">
             <p className="text-muted-foreground text-sm">

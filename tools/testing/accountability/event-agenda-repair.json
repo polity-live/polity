@@ -370,7 +370,7 @@
       {
         "file": "e2e/event-cohost-navigation.e2e.spec.ts",
         "project": "playwright",
-        "caseId": "opens the cohost group and returns to the hosted event @pr",
+        "caseId": "sends and accepts a cohost invitation, navigates both ways and ends cohosting @pr @mobile",
         "scenarios": ["authorized", "redirect", "deep-link"]
       },
       {
@@ -384,7 +384,7 @@
       {
         "file": "e2e/event-cohost-navigation.e2e.spec.ts",
         "project": "playwright",
-        "caseId": "opens the cohost group and returns to the hosted event @pr",
+        "caseId": "sends and accepts a cohost invitation, navigates both ways and ends cohosting @pr @mobile",
         "scenarios": ["authorized", "redirect", "deep-link"]
       },
       {

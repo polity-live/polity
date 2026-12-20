@@ -4,7 +4,7 @@ import type {
   NavigationView,
 } from '@/features/navigation/types/navigation.types.tsx';
 import React, { useState } from 'react';
-import { useLocation } from '@tanstack/react-router';
+import { useHydrated, useLocation } from '@tanstack/react-router';
 import { NavItemListView } from './NavItemListView';
 
 const LANDING_SECTION_FALLBACK_SCROLL_MARGIN_TOP = 96;
@@ -177,7 +177,9 @@ export function NavItemList({
     select: location => ({ pathname: location.pathname, hash: location.hash }),
     structuralSharing: true,
   });
-  const normalizedHash = hash ? (hash.startsWith('#') ? hash : `#${hash}`) : '';
+  const hydrated = useHydrated();
+  // The fragment is available in the browser only. Keep the first render aligned with SSR.
+  const normalizedHash = hydrated && hash ? (hash.startsWith('#') ? hash : `#${hash}`) : '';
   const activeHashSectionRoute = useActiveHashSectionRoute({
     enabled: !isPrimary,
     navigationItems,

@@ -26,7 +26,7 @@ export function DocsSearchPage({ initialQuery }: { initialQuery: string }) {
   };
 
   return (
-    <main className="mx-auto w-full max-w-5xl px-5 py-10 md:px-8 md:py-14">
+    <div className="mx-auto w-full max-w-5xl px-5 py-10 md:px-8 md:py-14">
       <header className="mb-9">
         <div className="text-primary mb-4 flex items-center gap-2 text-sm font-semibold tracking-[0.12em] uppercase">
           <BookOpen className="size-4" />
@@ -89,6 +89,6 @@ export function DocsSearchPage({ initialQuery }: { initialQuery: string }) {
           </div>
         )}
       </section>
-    </main>
+    </div>
   );
 }

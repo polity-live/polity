@@ -12,9 +12,9 @@ import { VotingPhaseBadge as VotePhaseBadge } from '@/features/shared/ui/voting'
 import {
   computeVoteResultSummary,
   type ChoiceOfflineTally,
-  type MajorityType,
   type VoteResult,
 } from '@/features/vote-cast/logic/computeVoteResults';
+import { normalizeVoteMajorityType as normalizeMajorityType } from '@/features/votes/logic/computeVoteResult';
 import { calculateVoteStats, getVotingPhase } from '@/features/agendas/hooks/useAgendaItemVoting';
 import type { ChoicesByVoteRow } from '@/zero/votes/queries';
 import { AmendmentForwardingNotice } from '@/features/amendments/ui/AmendmentForwardingNotice';
@@ -25,14 +25,6 @@ interface ChoiceDecision {
 }
 
 type VoteOfflineTallyLike = ChoiceOfflineTally;
-
-function normalizeMajorityType(value?: string | null): MajorityType {
-  if (value === 'absolute' || value === 'two_thirds') {
-    return value;
-  }
-
-  return 'simple';
-}
 
 // Color palette for choices
 const CHOICE_COLORS = [

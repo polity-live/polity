@@ -7,7 +7,7 @@ import { useAmendmentState } from '@/zero/amendments/useAmendmentState';
 import { useAmendmentActions } from '@/zero/amendments/useAmendmentActions';
 import { useBlogState } from '@/zero/blogs/useBlogState';
 import { useBlogActions } from '@/zero/blogs/useBlogActions';
-import { waitForClientApply } from '@/zero/mutate-with-server-check';
+import { serverConfirmed, waitForClientApply } from '@/zero/mutate-with-server-check';
 import { createTimelineEvent } from '@/features/timeline/utils/createTimelineEvent';
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
 
@@ -288,7 +288,7 @@ export function useUserMemberships(userId?: string, userName?: string) {
    */
   const acceptBlogInvitation = async (blogRelationId: string) => {
     try {
-      await waitForClientApply(
+      await serverConfirmed(
         blogActions.updateEntry({
           id: blogRelationId,
           status: 'writer',
@@ -307,7 +307,7 @@ export function useUserMemberships(userId?: string, userName?: string) {
    */
   const declineBlogInvitation = async (blogRelationId: string) => {
     try {
-      await waitForClientApply(blogActions.deleteEntry(blogRelationId));
+      await serverConfirmed(blogActions.deleteEntry(blogRelationId));
 
       return { success: true };
     } catch (error) {

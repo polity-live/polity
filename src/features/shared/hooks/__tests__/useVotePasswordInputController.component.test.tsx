@@ -1,9 +1,20 @@
 /* @vitest-environment jsdom */
 
-import { act, renderHook } from '@testing-library/react';
+import { act, render, renderHook, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useVotePasswordInputController } from '../useVotePasswordInputController';
+import { VotePasswordInput } from '../../ui/voting/VotePasswordInput';
+
+it('gives each field a distinct accessible name within the voting PIN group', () => {
+  render(<VotePasswordInput onSubmit={vi.fn()} />);
+  const group = screen.getByRole('group', { name: /PIN/i });
+  const inputs = Array.from(group.querySelectorAll('input'));
+  expect(inputs).toHaveLength(4);
+  for (const [index, input] of inputs.entries()) {
+    expect(within(group).getByLabelText(new RegExp(`\\b${index + 1}\\b`))).toBe(input);
+  }
+});
 
 describe('useVotePasswordInputController', () => {
   beforeEach(() => vi.useFakeTimers());

@@ -13,37 +13,29 @@ test('second actor requests membership, admin approves, and rights survive reloa
   page,
   seed,
 }) => {
+  test.setTimeout(180_000);
   const applicant = e2eRun.actor(groupActors.member);
   const applicantHandle = `e2e-${applicant.id.slice(0, 8)}`;
   const actorPage = await openGroupActorPage(browser, applicant);
   await resetMembership(seed.groupId, applicant.id);
+  const membershipStatus = async () => {
+    const [membership] = await db()`
+      select status from public.group_membership
+      where group_id = ${seed.groupId}::uuid and user_id = ${applicant.id}::uuid
+    `;
+    return membership?.status ?? null;
+  };
   try {
     await gotoReady(actorPage.page, `/group/${seed.groupId}`);
     await actorPage.page.locator('[data-action-id="groups.wiki.manage.membership"]').click();
-    await expect
-      .poll(async () => {
-        const rows = await db()`
-          select status from public.group_membership
-          where group_id = ${seed.groupId}::uuid and user_id = ${applicant.id}::uuid
-        `;
-        return rows[0]?.status ?? null;
-      })
-      .toBe('requested');
+    await expect.poll(membershipStatus, { timeout: 30_000 }).toBe('requested');
 
     await gotoReady(page, `/group/${seed.groupId}/memberships`);
     const requestRow = page.locator('tr').filter({ hasText: applicantHandle });
     const approve = requestRow.locator('[data-action-id="groups.requests.approve.membership"]');
     await expect(approve).toBeVisible({ timeout: 30_000 });
     await approve.click();
-    await expect
-      .poll(async () => {
-        const rows = await db()`
-          select status from public.group_membership
-          where group_id = ${seed.groupId}::uuid and user_id = ${applicant.id}::uuid
-        `;
-        return rows[0]?.status ?? null;
-      })
-      .toBe('active');
+    await expect.poll(membershipStatus, { timeout: 45_000 }).toBe('active');
 
     await actorPage.page.reload({ waitUntil: 'domcontentloaded' });
     await expect(

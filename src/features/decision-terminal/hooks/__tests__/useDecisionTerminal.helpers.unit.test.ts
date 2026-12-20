@@ -16,6 +16,7 @@ describe('useDecisionTerminal helpers', () => {
   it('normalizes majority and closed result variants', () => {
     expect(normalizeMajorityType('absolute')).toBe('absolute');
     expect(normalizeMajorityType('two_thirds')).toBe('two_thirds');
+    expect(normalizeMajorityType('two_thirds_absolute')).toBe('two_thirds');
     expect(normalizeMajorityType('unexpected')).toBe('simple');
     expect(normalizeMajorityType()).toBe('simple');
     expect(mapClosedVoteResult('rejected')).toBe('failed');
@@ -37,9 +38,13 @@ describe('useDecisionTerminal helpers', () => {
         { choice_id: 'oppose' },
       ],
       final_decisions: [{ choice_id: 'abstain' }],
+      offline_tallies: [
+        { phase: 'indicative', choice_id: 'oppose', count: 2 },
+        { phase: 'final', choice_id: 'support', count: 3 },
+      ],
     } as any;
-    expect(countVoteChoices(vote, 'indicative')).toEqual({ support: 2, oppose: 1, abstain: 0 });
-    expect(countVoteChoices(vote, 'final')).toEqual({ support: 0, oppose: 0, abstain: 1 });
+    expect(countVoteChoices(vote, 'indicative')).toEqual({ support: 2, oppose: 3, abstain: 0 });
+    expect(countVoteChoices(vote, 'final')).toEqual({ support: 3, oppose: 0, abstain: 1 });
 
     expect(countVoteChoices({} as any, 'indicative')).toEqual({
       support: 0,

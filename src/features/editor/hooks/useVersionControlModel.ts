@@ -91,9 +91,8 @@ export function useVersionControlModel({
 
   // Filter versions based on search query
   const filteredVersions = useMemo(() => {
-    if (!searchQuery.trim()) return sortedVersions;
-
-    const query = searchQuery.toLowerCase();
+    const query = searchQuery.trim().toLowerCase();
+    if (!query) return sortedVersions;
     return sortedVersions.filter(
       version =>
         (version.change_summary ?? '').toLowerCase().includes(query) ||

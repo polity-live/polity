@@ -134,7 +134,11 @@ export function MessageView({
               onRejectConversation={onRejectConversation}
             />
           )}
-          <MessageInput conversation={conversation} onSendMessage={onSendMessage} />
+          <MessageInput
+            key={conversation.id}
+            conversation={conversation}
+            onSendMessage={onSendMessage}
+          />
         </div>
       ) : (
         <div className="flex h-full items-center justify-center">

@@ -1,21 +1,9 @@
 interface AgendaDelegateSeatNoticeProps {
-  prefix: string;
-  seatCount: number;
-  seatLabel: string;
-  suffix: string;
+  text: string;
 }
 
-export function AgendaDelegateSeatNotice({
-  prefix,
-  seatCount,
-  seatLabel,
-  suffix,
-}: AgendaDelegateSeatNoticeProps) {
+export function AgendaDelegateSeatNotice({ text }: AgendaDelegateSeatNoticeProps) {
   return (
-    <div className="bg-muted/30 text-muted-foreground rounded-2xl border p-4 text-sm">
-      {prefix}
-      {seatCount} {seatLabel}
-      {suffix}
-    </div>
+    <div className="bg-muted/30 text-muted-foreground rounded-2xl border p-4 text-sm">{text}</div>
   );
 }

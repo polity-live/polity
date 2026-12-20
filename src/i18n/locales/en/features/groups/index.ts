@@ -134,6 +134,12 @@ export const groupsTranslations = {
     inviteMember: 'Invite Member',
     inviteGuest: 'Invite Guest',
     inviteGuests: 'Invite Guests',
+    guestStatuses: {
+      active: 'Active',
+      invited: 'Invited',
+      requested: 'Requested',
+      unknown: 'Unknown',
+    },
     inviteMembersDescription:
       'Search and select users to invite, then choose which roles they should start with.',
     inviteRoleDescription:
@@ -224,10 +230,9 @@ export const groupsTranslations = {
         'There is currently no upcoming or ongoing event for {{groupName}}.',
       createEvent: 'Create event',
       delegateElectionHelp:
-        'Delegates must be elected at an upcoming or ongoing event for {{groupName}}.',
-      delegateElectionHelpBeforeGroup:
-        'Delegates must be elected at an upcoming or ongoing event for',
-      delegateElectionHelpAfterGroup: '',
+        'Delegates must be elected at an upcoming event for {{groupName}} before the delegate assembly.',
+      delegateElectionHelpBeforeGroup: 'Delegates must be elected at an upcoming event for',
+      delegateElectionHelpAfterGroup: 'before the delegate assembly.',
       delegateDescription: {
         sourceGroupFallback: 'This subgroup',
         targetGroupFallback: 'the target group',
@@ -245,6 +250,7 @@ export const groupsTranslations = {
         'Choose an upcoming or ongoing event where this role election should be created.',
       selectEventLabel: 'Which event should this assignment be attached to?',
       selectEventPlaceholder: 'Select event',
+      selectedEvent: 'Selected event: {{title}}',
       eventFallback: 'Event',
       scheduleImplementationReview: 'Schedule review',
       scheduleConfirmation: 'Schedule confirmation',
@@ -273,19 +279,20 @@ export const groupsTranslations = {
         eventRequest: 'Event request for {{amendmentTitle}}',
         roleFallback: 'Role',
         roleRenewalDue: 'The next regular election is scheduled for {{date}}.',
+        roleRenewalScheduled: 'The role election is scheduled at the linked event.',
         roleRenewalNeedsEvent: 'This role needs a new election once a suitable event is scheduled.',
       },
       delegateDialog: {
         title: 'Find election event for delegate assignment',
         description:
-          'Choose an upcoming or ongoing event for {{groupName}} where the delegate election should be created.',
+          'Choose an upcoming event for {{groupName}} that starts before the delegate assembly.',
         remainingSeats: '{{count}} delegates to elect',
         remainingSeats_one: '{{count}} delegate to elect',
         remainingSeats_other: '{{count}} delegates to elect',
         targetEvent: 'Target event for the delegate election:',
-        searchLabel: 'Search upcoming or ongoing events',
+        searchLabel: 'Search upcoming events',
         searchPlaceholder: 'Search by title',
-        emptySearch: 'No upcoming or ongoing events were found for the current search.',
+        emptySearch: 'No upcoming events match the search.',
         cancel: 'Cancel',
         create: 'Create election',
       },
@@ -609,6 +616,8 @@ export const groupsTranslations = {
     left: 'Left group',
     leaveFailed: 'Failed to leave group',
     invitationSent: 'Invitation sent',
+    invitationWithdrawn: 'Group invitation withdrawn',
+    invitationWithdrawFailed: 'Failed to withdraw the group invitation',
     inviteFailed: 'Failed to invite member',
     invitationAccepted: 'Invitation accepted',
     acceptInvitationFailed: 'Failed to accept invitation',

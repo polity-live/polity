@@ -69,7 +69,6 @@ vi.mock('@/features/amendments/logic/amendmentBranchDisplay', () => ({
 vi.mock('@/zero/amendments/editing-mode-policy', () => ({
   isSuggestingMode: (mode: string) => mode === 'suggest_internal' || mode === 'suggest_event',
   isTerminalEditingMode: (mode: string) => mode === 'approved',
-  isVotingMode: (mode: string) => mode === 'vote_event',
   normalizeEditingMode: (mode: string | null | undefined) => mode ?? 'view',
 }));
 vi.mock('../useCityDesignEditorState', () => ({
@@ -616,6 +615,8 @@ describe('useCityDesignPageController A04 branch accountability', () => {
       canSuggestInternally: true,
       canSuggestInEvent: true,
       canChangeMode: true,
+      canVoteOnChangeRequests: true,
+      canManageChangeRequestVotes: true,
     };
     setDocumentMode('edit', { title: null });
     mocks.amendmentState.primaryCityDesign = { id: 'design', design_state: '{}' };
@@ -633,16 +634,18 @@ describe('useCityDesignPageController A04 branch accountability', () => {
     await act(async () => result.current.onSave());
     expect(mocks.actions.createCityDesignChangeRequests).toHaveBeenCalledOnce();
 
-    setDocumentMode('vote_event');
-    mocks.canVote = true;
+    setDocumentMode('event_final_closing_vote');
+    rerender();
+    await act(async () => result.current.onChangeRequestVote('request', 'reject'));
+    expect(mocks.actions.voteOnChangeRequest).not.toHaveBeenCalled();
+
+    setDocumentMode('vote_internal');
     rerender();
     await act(async () => result.current.onChangeRequestVote('request', 'reject'));
     expect(mocks.actions.voteOnChangeRequest).toHaveBeenCalledWith(
       expect.objectContaining({ change_request_id: 'request', vote: 'reject' })
     );
 
-    setDocumentMode('vote_internal');
-    rerender();
     await act(async () => result.current.onChangeRequestFinalize('request'));
     expect(mocks.actions.finalizeInternalChangeRequestVote).toHaveBeenCalledWith({
       change_request_id: 'request',

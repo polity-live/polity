@@ -3,9 +3,9 @@ import { throwAppError } from '@/features/shared/errors';
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
 import {
   computeVoteResultSummary,
-  type MajorityType,
   type VoteResult,
 } from '@/features/vote-cast/logic/computeVoteResults';
+import { normalizeVoteMajorityType as normalizeMajorityType } from '@/features/votes/logic/computeVoteResult';
 import { mutators } from '../mutators';
 import {
   eventAllowsOnlineVoting,
@@ -123,14 +123,6 @@ interface VoteContext {
 }
 
 const ACTIVE_EVENT_PARTICIPANT_STATUSES = ['active', 'confirmed', 'member', 'admin'];
-
-function normalizeMajorityType(value?: string | null): MajorityType {
-  if (value === 'absolute' || value === 'two_thirds') {
-    return value;
-  }
-
-  return 'simple';
-}
 
 function normalizeChoiceLabel(label?: string | null) {
   return label?.trim().toLowerCase() ?? null;

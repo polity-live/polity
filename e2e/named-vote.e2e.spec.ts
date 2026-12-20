@@ -1,4 +1,3 @@
-import { pbkdf2Sync } from 'node:crypto';
 import type { Page } from '@playwright/test';
 
 import { expect, test } from './fixtures/test';
@@ -6,18 +5,12 @@ import { db } from './fixtures/db';
 import { removeActorAuthState } from './fixtures/auth';
 import { waitForAppReady } from './fixtures/readiness';
 import {
+  E2E_VOTING_PIN,
   authenticateGovernanceActor,
+  fixtureVotingPasswordHash,
   governanceActors,
   governanceEntityId,
 } from './fixtures/domains/governance';
-
-const VOTING_PIN = '2468';
-
-function votingPasswordHash(pin: string) {
-  const salt = Buffer.alloc(16, 11);
-  const hash = pbkdf2Sync(pin, salt, 100_000, 32, 'sha256');
-  return `${salt.toString('base64')}:${hash.toString('base64')}`;
-}
 
 async function castChoice(page: Page, label: string) {
   await page.locator('[data-action-id="agendas.toolbar.ballot.cast"]').click();
@@ -27,11 +20,16 @@ async function castChoice(page: Page, label: string) {
   const pinInputs = dialog.locator('input[inputmode="numeric"]');
   await expect(pinInputs).toHaveCount(4);
   const resolvedPinInputs = await pinInputs.all();
-  for (const [digit, input] of [...VOTING_PIN].map(
+  for (const [digit, input] of [...E2E_VOTING_PIN].map(
     (digit, index) => [digit, resolvedPinInputs[index]] as const
   )) {
     await input.fill(digit);
   }
+  const submission = page.locator('[data-slot="vote-submission-overlay"]');
+  await expect(submission.getByText('Vote submitted', { exact: true })).toBeVisible({
+    timeout: 60_000,
+  });
+  await expect(submission).toBeHidden();
 }
 
 test('runs a named vote with two actors and closes the persisted result @pr', async ({
@@ -90,12 +88,12 @@ test('runs a named vote with two actors and closes the persisted result @pr', as
       now(), ${seed.userId}::uuid, now()
     );
     update public.voting_password
-    set password_hash = ${votingPasswordHash(VOTING_PIN)}, updated_at = now()
+    set password_hash = ${fixtureVotingPasswordHash(E2E_VOTING_PIN)}, updated_at = now()
     where user_id = ${seed.userId}::uuid;
     insert into public.voting_password (
       id, user_id, password_hash, last_verified_at, created_at, updated_at
     ) values (
-      ${passwordId}::uuid, ${voterB.id}::uuid, ${votingPasswordHash(VOTING_PIN)},
+      ${passwordId}::uuid, ${voterB.id}::uuid, ${fixtureVotingPasswordHash(E2E_VOTING_PIN)},
       now(), now(), now()
     ) on conflict (user_id) do update
     set password_hash = excluded.password_hash, updated_at = now();

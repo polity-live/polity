@@ -239,7 +239,8 @@ export function UserMenuView({
                 {labels.loading}
               </DropdownMenuItem>
             </>
-          ) : hasGroups || hasEvents || hasAmendments ? (
+          ) : null}
+          {hasGroups || hasEvents || hasAmendments ? (
             <div
               data-testid="user-menu-navigation-sections"
               className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain"

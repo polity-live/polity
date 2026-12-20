@@ -295,6 +295,13 @@ function props(overrides: Partial<EventEditViewProps> = {}): EventEditViewProps 
 }
 
 describe('EventEditView action contracts', () => {
+  it('does not offer to cancel an already cancelled event', () => {
+    const base = props();
+    render(<EventEditView {...base} event={{ ...base.event, status: 'cancelled' }} />);
+
+    expect(document.querySelector('[data-action-id="events.edit.cancel-event.open"]')).toBeNull();
+  });
+
   it('renders the loading state', () => {
     render(<EventEditView {...props({ isLoading: true })} />);
     expect(screen.getByTestId('page-skeleton')).toBeTruthy();

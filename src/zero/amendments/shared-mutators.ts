@@ -97,7 +97,9 @@ import {
   createAmendmentSupportVoteSchema,
   updateAmendmentSupportVoteSchema,
   deleteAmendmentSupportVoteSchema,
+  setAmendmentSupportVoteSchema,
 } from '../votes/schema';
+import { applyAmendmentSupportVote } from './support-votes';
 import { zql } from '../schema';
 import { denyPublicApiMutation } from '../rbac/authorize';
 import { DEFAULT_AMENDMENT_ROLES } from '../rbac/constants';
@@ -1022,6 +1024,10 @@ export const amendmentSharedMutators = {
       return;
     }
   ),
+
+  setSupportVote: defineMutator(setAmendmentSupportVoteSchema, async ({ tx, ctx, args }) => {
+    await applyAmendmentSupportVote(tx, ctx.userID, args);
+  }),
 
   supportAmendment: defineMutator(
     createAmendmentSupportVoteSchema,

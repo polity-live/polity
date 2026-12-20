@@ -8,6 +8,7 @@ const mocks = vi.hoisted(() => {
   return {
     mutate: vi.fn((descriptor: unknown) => ({ descriptor })),
     onServerError: vi.fn(),
+    trackServerFinalization: vi.fn(),
     trackCreation: vi.fn(),
     toastError: vi.fn(),
     toastSuccess: vi.fn(),
@@ -19,6 +20,7 @@ const mocks = vi.hoisted(() => {
       createEntry: action('createEntry'),
       updateEntry: action('updateEntry'),
       deleteEntry: action('deleteEntry'),
+      setSupportVote: action('setSupportVote'),
       createSupportVote: action('createSupportVote'),
       updateSupportVote: action('updateSupportVote'),
       deleteSupportVote: action('deleteSupportVote'),
@@ -33,6 +35,7 @@ const mocks = vi.hoisted(() => {
 vi.mock('@rocicorp/zero/react', () => ({ useZero: () => ({ mutate: mocks.mutate }) }));
 vi.mock('../../mutators', () => ({ mutators: { blogs: mocks.blogs, common: mocks.common } }));
 vi.mock('../../mutate-with-server-check', () => ({
+  trackServerFinalization: mocks.trackServerFinalization,
   onServerError: (result: unknown, callback: (message: string) => void) => {
     mocks.onServerError(result);
     callback('server error');
@@ -70,6 +73,7 @@ describe('useBlogActions action facade', () => {
     result.current.createEntry({ id: 'entry' } as never, options);
     result.current.updateEntry({ id: 'entry' } as never);
     result.current.deleteEntry('entry');
+    result.current.setSupportVote({ id: 'support', blog_id: 'blog', vote: 0 });
     result.current.createSupportVote({ id: 'support' } as never);
     result.current.updateSupportVote({ id: 'support' } as never);
     result.current.deleteSupportVote('support');
@@ -78,7 +82,7 @@ describe('useBlogActions action facade', () => {
     result.current.subscribeToBlog({ id: 'subscription' } as never);
     result.current.unsubscribeFromBlog('subscription');
 
-    expect(mocks.mutate).toHaveBeenCalledTimes(13);
+    expect(mocks.mutate).toHaveBeenCalledTimes(14);
     expect(full).toEqual({ blogResult: expect.anything() });
     expect(mocks.trackCreation).toHaveBeenCalledWith(expect.anything(), 'blog', options, 'blog');
     expect(mocks.trackCreation).toHaveBeenCalledWith(
@@ -88,8 +92,8 @@ describe('useBlogActions action facade', () => {
       'entry'
     );
     expect(mocks.trackCreation).toHaveBeenCalledWith(expect.anything(), 'blog', options, 'full');
-    expect(mocks.toastSuccess).toHaveBeenCalledTimes(3);
-    expect(mocks.toastError).toHaveBeenCalledTimes(6);
+    expect(mocks.toastSuccess).toHaveBeenCalledTimes(2);
+    expect(mocks.toastError).toHaveBeenCalledTimes(5);
     expect(console.error).toHaveBeenCalledTimes(3);
   });
 
@@ -101,5 +105,14 @@ describe('useBlogActions action facade', () => {
     });
     expect(mocks.toastSuccess).not.toHaveBeenCalled();
     expect(mocks.toastError).not.toHaveBeenCalled();
+  });
+
+  it('waits for confirmation before announcing a blogger entry removal', () => {
+    const { result } = renderHook(() => useBlogActions());
+    const deletion = result.current.deleteEntry('entry');
+    expect(mocks.toastSuccess).not.toHaveBeenCalled();
+    expect(mocks.trackServerFinalization).toHaveBeenCalledWith(deletion, expect.any(Object));
+    mocks.trackServerFinalization.mock.calls[0][1].onSuccess();
+    expect(mocks.toastSuccess).toHaveBeenCalledWith('features.blogs.toasts.entryDeleted');
   });
 });

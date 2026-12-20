@@ -1,3 +1,7 @@
+import {
+  getCanonicalChangeRequestCrId,
+  parseChangeRequestCrId,
+} from '@/features/change-requests/logic/changeRequestNumbering';
 import type { CityDesignLocalPoint, CityDesignObject, CityDesignStateV1 } from '../types';
 import { getCityDesignGeometryCenter } from './cityDesignPlacement';
 import { getCityDesignObjectSnapshot } from './cityDesignChangeRequestDiff';
@@ -6,6 +10,7 @@ export interface CityDesignChangeRequest {
   id: string;
   display_cr_id?: string | null;
   displayCrId?: string | null;
+  branch_sequence_number?: number | null;
   discussion_id?: string | null;
   discussionId?: string | null;
   title?: string | null;
@@ -150,22 +155,39 @@ export function getCityDesignChangeRequestTone(
 }
 
 export function formatCityDesignChangeRequestIdentifier(
-  changeRequest: Pick<CityDesignChangeRequest, 'id' | 'display_cr_id' | 'displayCrId'>
+  changeRequest: Pick<
+    CityDesignChangeRequest,
+    'id' | 'display_cr_id' | 'displayCrId' | 'branch_sequence_number' | 'title'
+  >
 ) {
   return (
-    changeRequest.display_cr_id ?? changeRequest.displayCrId ?? `CR-${changeRequest.id.slice(0, 8)}`
+    changeRequest.display_cr_id ??
+    changeRequest.displayCrId ??
+    getCanonicalChangeRequestCrId(changeRequest) ??
+    `CR-${changeRequest.id.slice(0, 8)}`
   );
 }
 
 export function formatCityDesignChangeRequestTitle(
   changeRequest: Pick<
     CityDesignChangeRequest,
-    'id' | 'display_cr_id' | 'displayCrId' | 'title' | 'source_title' | 'change_type'
+    | 'id'
+    | 'display_cr_id'
+    | 'displayCrId'
+    | 'branch_sequence_number'
+    | 'title'
+    | 'source_title'
+    | 'change_type'
   >
 ) {
+  if (
+    changeRequest.source_title &&
+    (!changeRequest.title || parseChangeRequestCrId(changeRequest.title) !== null)
+  ) {
+    return changeRequest.source_title;
+  }
   return (
     changeRequest.title ??
-    changeRequest.source_title ??
     `${normalizeChangeTypeLabel(changeRequest.change_type)} ${formatCityDesignChangeRequestIdentifier(changeRequest)}`
   );
 }

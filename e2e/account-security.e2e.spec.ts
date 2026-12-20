@@ -35,6 +35,38 @@ async function latestSecurityCode(email: string) {
   return (message.body?.text ?? message.text ?? '').match(/\b\d{6}\b/)?.[0] ?? null;
 }
 
+async function passwordResetLink(email: string) {
+  const search = await fetch(
+    `${inbucketUrl}/api/v1/search?query=${encodeURIComponent(`to:${email}`)}`
+  );
+  if (!search.ok) return null;
+  const results = (await search.json()) as {
+    messages?: { ID: string; Subject: string; To: { Address: string }[] }[];
+  };
+  const reset = results.messages?.find(
+    message =>
+      /reset your polity password|setze dein polity-passwort zurück/i.test(message.Subject) &&
+      message.To.some(recipient => recipient.Address === email)
+  );
+  if (!reset) return null;
+  const response = await fetch(`${inbucketUrl}/api/v1/message/${reset.ID}`);
+  if (!response.ok) return null;
+  const message = (await response.json()) as { HTML?: string };
+  for (const match of message.HTML?.matchAll(/href="(https?:\/\/[^"\s]+)"/g) ?? []) {
+    const url = new URL(match[1].replaceAll('&amp;', '&'));
+    if (
+      url.protocol === 'http:' &&
+      ['localhost', '127.0.0.1'].includes(url.hostname) &&
+      url.port === '54321' &&
+      url.pathname === '/auth/v1/verify' &&
+      url.searchParams.get('type') === 'recovery'
+    ) {
+      return url.href;
+    }
+  }
+  return null;
+}
+
 async function mockCurrencyApi(context: BrowserContext) {
   await context.route('**/api/currency/currencies', route =>
     route.fulfill({
@@ -131,4 +163,55 @@ test('globally revokes sessions when the password changes @nightly @agent1-promo
     await secondaryContext?.close().catch(() => undefined);
     // The e2eRun fixture deletes this test's account and all of its sessions.
   }
+});
+
+test.describe('password recovery', () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+
+  test('resets the password from the email and signs in again @nightly @mobile', async ({
+    e2eUser,
+    page,
+  }) => {
+    test.setTimeout(240_000);
+    await page.goto('/auth/sign-in');
+    await expect(page.getByTestId('app-hydration')).toHaveAttribute('data-state', 'hydrated', {
+      timeout: 60_000,
+    });
+    await page.locator('[data-action-id="auth.sign-in.navigate.forgot-password"]').click();
+    const forgot = page.locator('form[data-action-id="auth.forgot-password.submit.reset"]');
+    await forgot.locator('#email').fill(e2eUser.email);
+    await forgot.getByRole('button', { name: /send reset link/i }).click();
+    await expect(page.getByRole('heading', { name: /check your email/i })).toBeVisible();
+
+    let link: string | null = null;
+    await expect
+      .poll(
+        async () => {
+          link = await passwordResetLink(e2eUser.email);
+          return link != null;
+        },
+        { timeout: 30_000 }
+      )
+      .toBe(true);
+    if (!link) throw new Error('The local recovery email did not contain a reset link.');
+    await page.goto(link);
+    await expect(page).toHaveURL(/\/auth\/reset-password(?:\?|$)/, { timeout: 45_000 });
+
+    const reset = page.locator('form[data-action-id="auth.reset-password.submit.password"]');
+    const password = `${e2eUser.password}-recovered`;
+    await reset.locator('#reset-password').fill(password);
+    await reset.locator('#reset-password-confirm').fill(`${password}-mistyped`);
+    await reset.locator('button[type="submit"]').click();
+    await expect(reset.getByRole('alert')).toContainText(/passwords do not match/i);
+    await reset.locator('#reset-password-confirm').fill(password);
+    await reset.locator('button[type="submit"]').click();
+    await expect(page).toHaveURL(/\/auth\/sign-in(?:\?|$)/, { timeout: 45_000 });
+
+    const signIn = page.locator('form[data-action-id="auth.sign-in.submit.password"]');
+    await signIn.locator('#email').fill(e2eUser.email);
+    await signIn.locator('#password').fill(e2eUser.password);
+    await signIn.locator('button[type="submit"]').click();
+    await expect(signIn.getByText('Invalid email or password', { exact: true })).toBeVisible();
+    await signInThroughUi(page, { ...e2eUser, password });
+  });
 });

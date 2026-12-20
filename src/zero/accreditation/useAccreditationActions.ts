@@ -13,7 +13,7 @@ export function useAccreditationActions() {
     async (args: Parameters<typeof mutators.accreditation.requestAccreditation>[0]) => {
       const result = zero.mutate(mutators.accreditation.requestAccreditation(args));
       await serverConfirmed(result);
-      toast.success(t('common.accreditation.confirmed'));
+      toast.success(t('features.events.agenda.accreditation.requestSent'));
     },
     [zero, t]
   );

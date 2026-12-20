@@ -1,5 +1,6 @@
 import { defineMutator } from '@rocicorp/zero';
 import { z } from 'zod';
+import { throwAppError } from '@/features/shared/errors/app-error';
 import { afterCommit } from '@/server/after-commit';
 import { mutators } from '../mutators';
 import { zql } from '../schema';
@@ -1299,24 +1300,20 @@ export const eventServerMutators = {
 
   // Meeting booking (meetings as events)
   bookMeeting: defineMutator(bookMeetingSchema, async ({ tx, ctx, args }) => {
-    // Capacity check: count existing bookings for this instance
-    const allParticipants = await tx.run(zql.event_participant.where('event_id', args.event_id));
     const ev = await tx.run(
       applyEventQueryAccess(zql.event.where('id', args.event_id), ctx.userID).one()
     );
-    if (!ev || !ev.is_bookable) return;
+    if (!ev?.is_bookable || ev.status === 'cancelled' || ctx.userID === ev.creator_id) {
+      throwAppError('action_blocked');
+    }
 
     const maxBookings = ev.max_bookings ?? 1;
-    // Count non-organizer participants for this specific instance
+    const allParticipants = await tx.run(zql.event_participant.where('event_id', args.event_id));
     const instanceBookings = allParticipants.filter(
       p => p.user_id !== ev.creator_id && sameMeetingInstance(p.instance_date, args.instance_date)
     );
-    if (
-      ctx.userID === ev.creator_id ||
-      instanceBookings.length >= maxBookings ||
-      instanceBookings.some(p => p.user_id === ctx.userID)
-    )
-      return;
+    if (instanceBookings.some(p => p.user_id === ctx.userID)) return;
+    if (instanceBookings.length >= maxBookings) throwAppError('action_blocked');
 
     await mutators.events.bookMeeting.fn({ tx, ctx, args });
 

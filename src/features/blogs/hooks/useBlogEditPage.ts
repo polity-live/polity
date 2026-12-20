@@ -7,7 +7,7 @@ import { useCommonState, useCommonActions } from '@/zero/common';
 import { createTimelineEvent } from '@/features/timeline/utils/createTimelineEvent';
 import { type Visibility } from '@/features/auth/logic/checkEntityAccess';
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
-import { waitForClientApply } from '@/zero/mutate-with-server-check';
+import { serverConfirmed } from '@/zero/mutate-with-server-check';
 import { formatLocalDateInput } from '@/features/shared/logic/localDateTime';
 
 export interface BlogFormData {
@@ -39,7 +39,7 @@ export function useBlogEditPage(
   routeContext: { groupId?: string; userId?: string } = {}
 ) {
   const navigate = useNavigate();
-  const { updateBlog } = useBlogActions();
+  const { updateBlogSilent } = useBlogActions();
   const commonActions = useCommonActions();
 
   const [formData, setFormData] = useState<BlogFormData>(createInitialBlogFormData);
@@ -143,8 +143,8 @@ export function useBlogEditPage(
         return;
       }
 
-      await waitForClientApply(
-        updateBlog({
+      await serverConfirmed(
+        updateBlogSilent({
           id: blogId,
           title: formData.title,
           date: formData.date,

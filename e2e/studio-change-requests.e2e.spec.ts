@@ -166,11 +166,26 @@ for (const personal of [false, true]) {
       await expect(
         page.locator(`[data-change-request-tone="remove"][data-testid$=":${removalTarget.id}"]`)
       ).toBeVisible();
-      await page.getByRole('textbox', { name: /Comment|Kommentar/i }).fill('Looks ready');
+      const comment = page.getByRole('textbox', { name: /Comment|Kommentar/i });
+      await comment.fill('Looks ready');
       await page.getByRole('button', { name: /^(Comment|Kommentieren)$/i }).click();
       await expect(
         page.getByRole('article').getByText('Looks ready', { exact: true })
       ).toBeVisible();
+      await expect(comment).toHaveValue('', { timeout: 30_000 });
+      await expect
+        .poll(
+          async () => {
+            const [row] = await sql`
+              select count(*)::int as count
+              from canvas_comment
+              where project_id = ${projectId} and body = 'Looks ready'
+            `;
+            return row?.count ?? 0;
+          },
+          { timeout: 30_000 }
+        )
+        .toBe(1);
 
       await page.locator('[data-action-id="communication-studio.procedure.open-mode"]').click();
       await page.getByRole('menuitemradio', { name: /Internal Voting|Intern.*Abstimm/i }).click();

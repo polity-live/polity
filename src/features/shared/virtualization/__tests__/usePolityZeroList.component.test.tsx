@@ -81,6 +81,48 @@ describe('Polity zero-virtual list context identity', () => {
     expect(capturedContext(mocks.useZeroWindowVirtualizer)).toBe(initialContext);
   });
 
+  it('restores both lists from the beginning when they were at the top', () => {
+    const savedState = {
+      anchor: { kind: 'forward', index: 1, startRow: { id: 'previous-first-row' } },
+      estimatedTotal: 1,
+      hasReachedStart: true,
+      hasReachedEnd: true,
+      scrollTop: 0,
+    };
+    mocks.useHistoryScrollState.mockReturnValue([savedState, vi.fn()]);
+    renderHook(() => usePolityZeroList(listOptions({})));
+    renderHook(() => usePolityZeroWindowList(listOptions({})));
+
+    for (const virtualizer of [mocks.useZeroVirtualizer, mocks.useZeroWindowVirtualizer]) {
+      expect(virtualizer.mock.lastCall?.[0].scrollState).toEqual({
+        ...savedState,
+        anchor: { kind: 'forward', index: 0 },
+      });
+    }
+  });
+
+  it('preserves a saved cursor below the top and a permalink at the top', () => {
+    const savedState = {
+      anchor: { kind: 'forward', index: 12, startRow: { id: 'middle-row' } },
+      estimatedTotal: 26,
+      hasReachedStart: true,
+      hasReachedEnd: true,
+      scrollTop: 800,
+    };
+    mocks.useHistoryScrollState.mockReturnValue([savedState, vi.fn()]);
+    const list = renderHook(() => usePolityZeroList(listOptions({})));
+    expect(mocks.useZeroVirtualizer.mock.lastCall?.[0].scrollState).toBe(savedState);
+
+    const permalinkState = {
+      ...savedState,
+      scrollTop: 0,
+      anchor: { kind: 'permalink', index: 12, id: 'middle-row' },
+    };
+    mocks.useHistoryScrollState.mockReturnValue([permalinkState, vi.fn()]);
+    list.rerender();
+    expect(mocks.useZeroVirtualizer.mock.lastCall?.[0].scrollState).toBe(permalinkState);
+  });
+
   it('preserves identity changes for non-serializable contexts', () => {
     let context = { query: '', transform: () => 'first' };
     const { rerender } = renderHook(() => usePolityZeroList(listOptions(context)));

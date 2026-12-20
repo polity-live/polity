@@ -1,0 +1,224 @@
+import { expect, test } from './fixtures/test';
+import { db } from './fixtures/db';
+import {
+  E2E_VOTING_PIN,
+  fixtureVotingPasswordHash,
+  governanceEntityId,
+} from './fixtures/domains/governance';
+import { waitForAppReady } from './fixtures/readiness';
+
+async function readDashboardLayout(userId: string) {
+  const [row] = await db()`
+    select decision_terminal_dashboard
+    from public.user_preference
+    where user_id = ${userId}::uuid
+  `;
+  return row?.decision_terminal_dashboard;
+}
+
+test('casts an indicative vote from the decision terminal and restores the tally @pr @mobile', async ({
+  e2eRun,
+  page,
+  seed,
+}) => {
+  test.setTimeout(240_000);
+  const sql = db();
+  const voteId = governanceEntityId(e2eRun, 'terminal-vote');
+  const acceptId = governanceEntityId(e2eRun, 'terminal-vote-accept');
+  const rejectId = governanceEntityId(e2eRun, 'terminal-vote-reject');
+  const title = `${e2eRun.prefix} Terminal vote`;
+
+  await sql.begin(async transaction => {
+    await transaction`
+      update public.event set status = 'active', attendance_mode = 'online',
+        current_agenda_item_id = ${seed.agendaItemId}::uuid where id = ${seed.eventId}::uuid
+    `;
+    await transaction`
+      update public.agenda_item set type = 'vote', status = 'in-progress',
+        voting_phase = 'indicative', activated_at = now() where id = ${seed.agendaItemId}::uuid
+    `;
+    await transaction`
+      insert into public.vote (
+        id, agenda_item_id, title, status, purpose, majority_type, closing_type,
+        ballot_visibility, visibility, created_at, updated_at
+      ) values (
+        ${voteId}::uuid, ${seed.agendaItemId}::uuid, ${title}, 'indicative', 'closing',
+        'relative', 'moderator', 'named', 'public', now(), now()
+      )
+    `;
+    await transaction`
+      insert into public.vote_choice (id, vote_id, label, semantic_key, order_index, created_at)
+      values
+        (${acceptId}::uuid, ${voteId}::uuid, 'Accept', 'accept', 0, now()),
+        (${rejectId}::uuid, ${voteId}::uuid, 'Reject', 'reject', 1, now())
+    `;
+    await transaction`
+      update public.voting_password set password_hash = ${fixtureVotingPasswordHash(E2E_VOTING_PIN)}
+      where user_id = ${seed.userId}::uuid
+    `;
+  });
+
+  await page.goto('/home', { waitUntil: 'domcontentloaded' });
+  await waitForAppReady(page);
+  const openTerminal = page.getByLabel('Decisions', { exact: true });
+  await openTerminal.click();
+  const widget = page.getByRole('region', { name: 'All global votes and elections' });
+  const vote = widget.locator(`[data-vote-id="${voteId}"]`);
+  await page.getByRole('textbox', { name: 'Search decisions' }).fill(title);
+  await vote.getByRole('button', { name: 'Vote', exact: true }).click({ timeout: 60_000 });
+
+  const dialog = page.getByRole('dialog', { name: 'Cast Vote' });
+  await dialog.getByRole('button', { name: 'Support', exact: true }).click({ timeout: 15_000 });
+  await dialog.getByRole('button', { name: 'Confirm', exact: true }).click({ timeout: 15_000 });
+  const pin = page
+    .getByRole('dialog', { name: 'Confirm with PIN' })
+    .locator('input[inputmode="numeric"]');
+  await expect(pin).toHaveCount(E2E_VOTING_PIN.length);
+  for (const [index, digit] of Array.from(E2E_VOTING_PIN).entries()) {
+    await pin.nth(index).fill(digit);
+  }
+  const submissionStatus = page
+    .locator('[data-slot="vote-submission-overlay"]')
+    .getByRole('status');
+  await expect(submissionStatus).toHaveText('Vote submitted', { timeout: 60_000 });
+  await expect
+    .poll(async () => {
+      return sql`
+        select choice.choice_id
+        from public.indicative_choice_decision choice
+        join public.indicative_voter_participation participation
+          on participation.id = choice.voter_participation_id
+        where choice.vote_id = ${voteId}::uuid and participation.user_id = ${seed.userId}::uuid
+      `;
+    })
+    .toEqual([{ choice_id: acceptId }]);
+
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await waitForAppReady(page);
+  await openTerminal.click();
+  await page.getByRole('textbox', { name: 'Search decisions' }).fill(title);
+  await expect(vote.getByText(/^1 votes?$/i)).toBeVisible({ timeout: 60_000 });
+  await expect(vote.getByText(/^1\/0\b/)).toHaveCount(0);
+});
+
+test('finds decisions, toggles event roles and restores the keyboard layout after reload @nightly @mobile', async ({
+  page,
+  seed,
+  isMobile,
+}) => {
+  test.setTimeout(240_000);
+  if (isMobile) await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto('/home', { waitUntil: 'domcontentloaded' });
+  await waitForAppReady(page);
+  await page.getByLabel('Decisions', { exact: true }).click();
+
+  const widget = page.getByRole('region', { name: 'All global votes and elections' });
+  const search = page.getByRole('textbox', { name: 'Search decisions' });
+  const roleFilter = widget.getByRole('button', { name: 'My event roles' });
+  const election = widget
+    .locator(`[data-election-id="${seed.electionId}"]`)
+    .getByRole('link', { name: seed.electionTitle, exact: true });
+  await expect(election).toBeVisible({ timeout: 45_000 });
+  await roleFilter.click();
+  await expect(roleFilter).toHaveAttribute('aria-pressed', 'true');
+  await roleFilter.click();
+  await expect(roleFilter).toHaveAttribute('aria-pressed', 'false');
+  await search.fill('no matching decision in this test');
+  await expect(widget.getByText('No matching decisions.', { exact: true })).toBeVisible();
+  await search.fill(seed.electionTitle);
+  await expect(election).toBeVisible();
+
+  const readLayout = () => readDashboardLayout(seed.userId);
+  await page.getByRole('button', { name: 'Reset decision terminal layout' }).click();
+  await expect.poll(readLayout, { timeout: 45_000 }).toMatchObject({
+    widgets: expect.arrayContaining([
+      expect.objectContaining({ id: 'widget-global-decision-timeline' }),
+    ]),
+  });
+  const initialLayout = await readLayout();
+  const handle = widget.getByRole('button', { name: 'Move All global votes and elections' });
+  const gridItem = widget.locator('xpath=..');
+  const initialPosition = await gridItem.evaluate(element => getComputedStyle(element).transform);
+  await handle.focus();
+  await handle.press('ArrowDown');
+  await expect.poll(readLayout, { timeout: 45_000 }).not.toEqual(initialLayout);
+  await expect
+    .poll(() => gridItem.evaluate(element => getComputedStyle(element).transform))
+    .not.toBe(initialPosition);
+  const movedPosition = await gridItem.evaluate(async element => {
+    await Promise.allSettled(element.getAnimations().map(animation => animation.finished));
+    return getComputedStyle(element).transform;
+  });
+
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await waitForAppReady(page);
+  await expect(widget).toBeVisible();
+  await expect
+    .poll(() => gridItem.evaluate(element => getComputedStyle(element).transform ?? ''))
+    .toBe(movedPosition);
+  await page.getByRole('button', { name: 'Reset decision terminal layout' }).click();
+  await expect.poll(readLayout, { timeout: 45_000 }).toEqual(initialLayout);
+});
+
+test('moves a decision widget with a touch drag and restores its position @nightly @mobile', async ({
+  page,
+  seed,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'Requires the touch browser profile');
+  test.setTimeout(240_000);
+
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto('/home', { waitUntil: 'domcontentloaded' });
+  await waitForAppReady(page);
+  await page.getByLabel('Decisions', { exact: true }).click();
+
+  const readLayout = () => readDashboardLayout(seed.userId);
+  await page.getByRole('button', { name: 'Reset decision terminal layout' }).click();
+  await expect.poll(readLayout, { timeout: 45_000 }).toMatchObject({
+    widgets: expect.arrayContaining([
+      expect.objectContaining({ id: 'widget-global-decision-timeline' }),
+    ]),
+  });
+  const initialLayout = await readLayout();
+  const widget = page.getByRole('region', { name: 'All global votes and elections' });
+  const handle = widget.getByRole('button', { name: 'Move All global votes and elections' });
+  const gridItem = widget.locator('xpath=..');
+  const position = () => gridItem.evaluate(element => getComputedStyle(element).transform);
+  const settlePosition = () =>
+    gridItem.evaluate(async element => {
+      await Promise.allSettled(element.getAnimations().map(animation => animation.finished));
+      return getComputedStyle(element).transform;
+    });
+  const initialPosition = await settlePosition();
+  await handle.scrollIntoViewIfNeeded();
+  const origin = await handle.boundingBox();
+  if (!origin) throw new Error('Decision widget handle is outside the viewport');
+  const x = origin.x + origin.width / 2;
+  const y = origin.y + origin.height / 2;
+  const destination = Math.min(y + 420, 690);
+  expect(destination - y).toBeGreaterThan(200);
+
+  const touch = await page.context().newCDPSession(page);
+  try {
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+    for (let step = 1; step <= 8; step += 1) {
+      await touch.send('Input.dispatchTouchEvent', {
+        type: 'touchMove',
+        touchPoints: [{ x, y: y + (destination - y) * (step / 8) }],
+      });
+    }
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  } finally {
+    await touch.detach();
+  }
+
+  await expect.poll(readLayout, { timeout: 45_000 }).not.toEqual(initialLayout);
+  await expect.poll(position).not.toBe(initialPosition);
+  const movedPosition = await settlePosition();
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await waitForAppReady(page);
+  await expect.poll(position, { timeout: 45_000 }).toBe(movedPosition);
+  await page.getByRole('button', { name: 'Reset decision terminal layout' }).click();
+  await expect.poll(readLayout, { timeout: 45_000 }).toEqual(initialLayout);
+});

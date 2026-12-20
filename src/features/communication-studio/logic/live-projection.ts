@@ -3,6 +3,7 @@ import { richTextNodeSchema, type StudioDocumentV3, type StudioNode } from './do
 import { type LiveSource, type LiveResult, type LiveBinding } from './live-contract';
 import { activePalette, paletteColor, themeFontFamily } from './theme';
 import { computeVoteResultSummary } from '@/features/vote-cast/logic/computeVoteResults';
+import { normalizeVoteMajorityType } from '@/features/votes/logic/computeVoteResult';
 import { getWinningCandidateIds } from '@/features/agendas/logic/getWinningCandidateIds';
 import { frameIntro } from './event-intro';
 
@@ -90,9 +91,7 @@ export function resultSummary(result: LiveResult) {
     result.options.map((o, i) => ({ id: o.id, label: o.label, order_index: i })),
     [],
     result.eligible,
-    result.majority_type === 'absolute' || result.majority_type === 'two_thirds'
-      ? result.majority_type
-      : 'simple',
+    normalizeVoteMajorityType(result.majority_type),
     result.options.map(o => ({ choice_id: o.id, phase: 'final', count: o.final }))
   );
   return translateText('features.studio.eventLive.resultCount', {

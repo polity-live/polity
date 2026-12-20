@@ -24,6 +24,10 @@ export const plateJsTranslations = {
       tryAgain: 'Try again',
     },
   },
+  mention: {
+    searchPeople: 'Search people to mention',
+    searching: 'Searching people…',
+  },
   equation: {
     addTex: 'Add a Tex equation',
     newEquation: 'New equation',

@@ -37,6 +37,29 @@ describe('localizeNotificationCopy', () => {
 });
 
 describe('localizeNotificationItemCopy', () => {
+  it('localizes a withdrawn group invitation for the invited user and group managers', () => {
+    const title = 'Group invitation withdrawn';
+    const messages = [
+      [
+        'Your invitation to join Kiezrat was withdrawn.',
+        'Deine Einladung zum Beitritt zur Gruppe Kiezrat wurde zurückgezogen.',
+      ],
+      [
+        'An invitation to join Kiezrat was withdrawn.',
+        'Eine Einladung zum Beitritt zur Gruppe Kiezrat wurde zurückgezogen.',
+      ],
+    ];
+
+    for (const [source, translated] of messages) {
+      expect(
+        localizeNotificationItemCopy(
+          { type: 'group_invitation_withdrawn', title, message: source },
+          'de'
+        )
+      ).toEqual({ title: 'Gruppeneinladung zurückgezogen', message: translated });
+    }
+  });
+
   it('reuses old German invitation copy when switching to English', () => {
     const params = { groupName: 'SPD Rosbach-Rodheim' };
     expect(

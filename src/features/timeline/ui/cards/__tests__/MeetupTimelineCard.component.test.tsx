@@ -109,7 +109,7 @@ describe('meetup timeline helpers', () => {
         isBookable: true,
         isFull: false,
       })
-    ).toBe('opacity-70');
+    ).toBe('border-border');
     expect(
       getMeetupStateClassName({
         isPast: false,

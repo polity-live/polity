@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
 import { ChevronDown, Maximize2 } from 'lucide-react';
 import { Button } from '@/features/shared/ui/ui/button';
@@ -18,16 +19,23 @@ export function EventPresentationLauncher({
   canManage?: boolean;
   onOpenLiveFocus: () => void;
 }) {
+  const [open, setOpen] = useState(false);
   const label = translateText('features.events.stream.openLiveFocus');
+  const menuLabel = translateText('features.studio.eventLive.presentation');
+  const closeAfterNavigation = (event: Event) => {
+    // Let the browser activate the link before the menu removes it.
+    event.preventDefault();
+    window.setTimeout(() => setOpen(false), 0);
+  };
   return (
-    <DropdownMenu>
+    <DropdownMenu open={open} onOpenChange={setOpen}>
       <DropdownMenuTrigger asChild data-action-scope="presentation">
         <Button
           variant="outline"
           className="shrink-0 gap-1"
           data-action-id="event.show.open"
-          aria-label={label}
-          title={label}
+          aria-label={menuLabel}
+          title={menuLabel}
           onClick={event => event.stopPropagation()}
           onPointerDown={event => event.stopPropagation()}
         >
@@ -48,7 +56,7 @@ export function EventPresentationLauncher({
           {label}
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem asChild data-action-scope="presentation">
+        <DropdownMenuItem asChild data-action-scope="presentation" onSelect={closeAfterNavigation}>
           <a
             data-action-id="event.show.studio.open"
             href={`/event/${eventId}/presentation`}
@@ -58,7 +66,7 @@ export function EventPresentationLauncher({
             {translateText('features.studio.eventLive.studio')}
           </a>
         </DropdownMenuItem>
-        <DropdownMenuItem asChild data-action-scope="presentation">
+        <DropdownMenuItem asChild data-action-scope="presentation" onSelect={closeAfterNavigation}>
           <a
             data-action-id="event.show.agenda.open"
             href={`/event/${eventId}/presentation?mode=agenda`}
@@ -68,7 +76,7 @@ export function EventPresentationLauncher({
             {translateText('features.studio.eventLive.agenda')}
           </a>
         </DropdownMenuItem>
-        <DropdownMenuItem asChild data-action-scope="presentation">
+        <DropdownMenuItem asChild data-action-scope="presentation" onSelect={closeAfterNavigation}>
           <a
             data-action-id="event.show.speakers.open"
             href={`/event/${eventId}/presentation?mode=speakers`}
@@ -79,7 +87,11 @@ export function EventPresentationLauncher({
           </a>
         </DropdownMenuItem>
         {canManage && (
-          <DropdownMenuItem asChild data-action-scope="presentation">
+          <DropdownMenuItem
+            asChild
+            data-action-scope="presentation"
+            onSelect={closeAfterNavigation}
+          >
             <a
               data-action-id="event.show.regie.open"
               href={`/event/${eventId}/presentation?regie=true`}

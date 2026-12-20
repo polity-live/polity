@@ -13,6 +13,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock('@/features/shared/hooks/use-translation', () => ({
   useTranslation: () => ({
     language: mocks.language,
+    i18n: { language: mocks.language },
     t: (key: string, values?: Record<string, unknown>) =>
       values?.name ? `${key}:${values.name}` : values?.count ? `${key}:${values.count}` : key,
   }),
@@ -48,7 +49,8 @@ vi.mock('@/features/shared/ui/wiki/InfoTabs.tsx', () => ({
   InfoTabs: () => <div>about-tabs</div>,
 }));
 vi.mock('../MeetingActions', () => ({
-  MeetingActions: ({ onBook }: any) => <button onClick={onBook}>page-book</button>,
+  MeetingActions: ({ onBook }: any) =>
+    onBook ? <button onClick={onBook}>page-book</button> : null,
 }));
 vi.mock('../MeetingDetails', () => ({
   MeetingDetails: ({ meetingType }: any) => <div>details:{meetingType}</div>,
@@ -298,6 +300,9 @@ describe('meeting presentational coverage', () => {
     expect(screen.queryByText('about-tabs')).toBeNull();
     rerender(<MeetingPageView {...ready} about={{ type: 'doc', content: [] } as any} />);
     expect(screen.getByText('about-tabs')).toBeTruthy();
+    rerender(<MeetingPageView {...ready} cancellation={{ reason: 'Venue unavailable' }} />);
+    expect(screen.getByRole('alert').textContent).toContain('Venue unavailable');
+    expect(screen.queryByRole('button', { name: 'page-book' })).toBeNull();
   });
 });
 

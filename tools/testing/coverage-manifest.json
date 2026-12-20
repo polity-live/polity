@@ -992,6 +992,16 @@
       "suggestedTestRefs": []
     },
     {
+      "path": "e2e/decision-terminal.e2e.spec.ts",
+      "domain": "e2e",
+      "owner": "polity/e2e",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
       "path": "e2e/docs.e2e.spec.ts",
       "domain": "e2e",
       "owner": "polity/e2e",
@@ -37384,6 +37394,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "e2e/decision-terminal.e2e.spec.ts",
         "src/features/decision-terminal/hooks/__tests__/useDecisionTerminal.component.test.tsx",
         "src/features/decision-terminal/hooks/__tests__/useDecisionTerminal.helpers.unit.test.ts",
         "src/features/decision-terminal/hooks/__tests__/useDecisionTerminalDashboardController.component.test.tsx",
@@ -136439,6 +136450,16 @@
     },
     {
       "path": "supabase/migrations/20261218005000_user_subscriber_counts.sql",
+      "domain": "database",
+      "owner": "polity/database",
+      "kind": "declarative",
+      "verification": "database-contract",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
+      "path": "supabase/migrations/20261219210000_resync_rich_text_descriptions.sql",
       "domain": "database",
       "owner": "polity/database",
       "kind": "declarative",

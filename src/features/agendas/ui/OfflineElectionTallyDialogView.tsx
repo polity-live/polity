@@ -40,6 +40,7 @@ interface OfflineElectionTallyDialogViewProps {
   isOverEntryLimit: boolean;
   isOverLimit: boolean;
   overLimitEntryIds: string[];
+  invalidEntryIds?: string[];
   onDraftValueChange: (id: string, value: string) => void;
   onConfirmCounts: () => void;
   onBackToCounts: () => void;
@@ -68,6 +69,7 @@ export function OfflineElectionTallyDialogView({
   isOverEntryLimit,
   isOverLimit,
   overLimitEntryIds,
+  invalidEntryIds = [],
   onDraftValueChange,
   onConfirmCounts,
   onBackToCounts,
@@ -141,18 +143,18 @@ export function OfflineElectionTallyDialogView({
               {step === 'counts' ? (
                 <div className="grid gap-3">
                   {candidates.map((candidate: any) => {
-                    const isEntryOverLimit = overLimitEntryIds.includes(candidate.id);
+                    const isInvalidCount = invalidEntryIds.includes(candidate.id);
+                    const isInvalid = isInvalidCount || overLimitEntryIds.includes(candidate.id);
+                    const inputId = `offline-election-tally-${candidate.id}`;
 
                     return (
                       <div
                         key={candidate.id}
                         className="grid gap-2 md:grid-cols-[1fr_120px] md:items-center"
                       >
-                        <FormControlLabel htmlFor={`offline-election-tally-${candidate.id}`}>
-                          {candidate.label}
-                        </FormControlLabel>
+                        <FormControlLabel htmlFor={inputId}>{candidate.label}</FormControlLabel>
                         <FormControlInput
-                          id={`offline-election-tally-${candidate.id}`}
+                          id={inputId}
                           type="number"
                           min="0"
                           max={maxPerEntryVotes ?? undefined}
@@ -160,9 +162,18 @@ export function OfflineElectionTallyDialogView({
                           value={draft[candidate.id] ?? '0'}
                           onChange={event => onDraftValueChange(candidate.id, event.target.value)}
                           disabled={isSubmitting}
-                          aria-invalid={isEntryOverLimit || undefined}
-                          className={isEntryOverLimit ? 'border-destructive' : undefined}
+                          aria-invalid={isInvalid || undefined}
+                          aria-describedby={isInvalidCount ? `${inputId}-error` : undefined}
+                          className={isInvalid ? 'border-destructive' : undefined}
                         />
+                        {isInvalidCount ? (
+                          <p
+                            id={`${inputId}-error`}
+                            className="text-destructive text-sm md:col-span-2"
+                          >
+                            {translateText('common.validation.nonNegativeIntegerHint')}
+                          </p>
+                        ) : null}
                       </div>
                     );
                   })}
@@ -223,7 +234,7 @@ export function OfflineElectionTallyDialogView({
                   data-action-id="agendas.offline-election-tally.counts.confirm"
                   data-action-kind="async-action"
                   type="button"
-                  disabled={isSubmitting || isOverLimit}
+                  disabled={isSubmitting || isOverLimit || invalidEntryIds.length > 0}
                   onClick={onConfirmCounts}
                 >
                   {translateText('generated.inline.0948_confirm_04a21221', 'Confirm')}

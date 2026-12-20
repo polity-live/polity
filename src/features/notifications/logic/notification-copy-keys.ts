@@ -593,6 +593,13 @@ export const NOTIFICATION_COPY_KEYS: Readonly<
     titleKeys: ['generated.inline.0438_invitation_declined_241a5042'],
     messageKeys: ['generated.inline.0439_sendername_has_declined_the_invitation_to_joi_7a23112f'],
   },
+  group_invitation_withdrawn: {
+    titleKeys: ['features.notifications.generated.titles.groupInvitationWithdrawn'],
+    messageKeys: [
+      'features.notifications.generated.messages.yourGroupInvitationWithdrawn',
+      'features.notifications.generated.messages.groupInvitationWithdrawn',
+    ],
+  },
   group_link_added: {
     titleKeys: ['generated.inline.0272_new_link_added_e6a39ac7'],
     messageKeys: ['generated.inline.0273_a_new_link_linktitle_has_been_added_to_groupn_6ab72143'],

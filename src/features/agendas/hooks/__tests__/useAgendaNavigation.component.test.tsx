@@ -473,8 +473,61 @@ describe('useAgendaNavigation', () => {
       id: 'event-1',
       current_agenda_item_id: null,
     });
+    expect(mocks.serverConfirmed.mock.calls.map(([result]) => result)).toEqual([
+      mocks.updateAgendaItem.mock.results[0]?.value,
+      mocks.updateEvent.mock.results[0]?.value,
+    ]);
     expect(mocks.toastSuccess).toHaveBeenCalled();
   });
+
+  it('keeps the active selection until the server confirms the agenda item is complete', async () => {
+    mocks.eventState.event = eventWith([agendaItem({ status: 'active' })], 'agenda-1');
+    let confirmCompletion!: () => void;
+    mocks.serverConfirmed.mockReturnValueOnce(
+      new Promise<void>(resolve => {
+        confirmCompletion = resolve;
+      })
+    );
+    const { result } = renderHook(() => useAgendaNavigation('event-1'));
+
+    let pendingCompletion!: Promise<void>;
+    await act(async () => {
+      pendingCompletion = result.current.completeCurrentItem();
+    });
+    expect(result.current.isLoading).toBe(true);
+    expect(mocks.updateEvent).not.toHaveBeenCalled();
+    expect(mocks.toastSuccess).not.toHaveBeenCalled();
+
+    await act(async () => {
+      confirmCompletion();
+      await pendingCompletion;
+    });
+    expect(mocks.updateEvent).toHaveBeenCalledOnce();
+    expect(mocks.toastSuccess).toHaveBeenCalledOnce();
+    expect(result.current.isLoading).toBe(false);
+  });
+
+  it.each(['agenda', 'event'])(
+    'does not announce success when the %s write is rejected',
+    async command => {
+      mocks.eventState.event = eventWith([agendaItem({ status: 'active' })], 'agenda-1');
+      const failure = new Error('server rejected completion');
+      mocks.serverConfirmed.mockImplementation(async result => {
+        if ((result as { kind: string }).kind === command) throw failure;
+      });
+      const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      try {
+        const { result } = renderHook(() => useAgendaNavigation('event-1'));
+        await expect(act(() => result.current.completeCurrentItem())).rejects.toThrow(failure);
+        expect(mocks.updateEvent).toHaveBeenCalledTimes(command === 'agenda' ? 0 : 1);
+        expect(mocks.toastSuccess).not.toHaveBeenCalled();
+        expect(mocks.toastError).toHaveBeenCalledOnce();
+        expect(result.current.isLoading).toBe(false);
+      } finally {
+        consoleError.mockRestore();
+      }
+    }
+  );
 
   it('surfaces completion failures and restores loading state', async () => {
     mocks.eventState.event = eventWith([agendaItem({ status: 'active' })], 'agenda-1');

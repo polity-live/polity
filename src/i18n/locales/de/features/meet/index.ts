@@ -65,6 +65,7 @@ export const meetTranslations = {
     permissionDenied: 'Kamera-/Mikrofon-Berechtigung verweigert',
   },
   page: {
+    noOffers: 'Keine Terminangebote verfügbar',
     allOffers: 'Alle Terminangebote',
     loadingMeeting: 'Besprechung wird geladen...',
     notFound: 'Besprechung nicht gefunden',

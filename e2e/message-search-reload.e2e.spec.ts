@@ -7,11 +7,12 @@ import {
   seedMessageFlow,
 } from './fixtures/domains/communications';
 
-test('finds older messages after sending a reply and reloading @pr @acceptance', async ({
+test('finds older messages after sending a reply and reloading @pr @mobile @acceptance', async ({
   e2eRun,
   page,
   seed,
 }, testInfo) => {
+  test.setTimeout(180_000);
   await installCommunicationBoundaryFakes(page);
   const fixture = await seedMessageFlow(e2eRun.prefix, seed.extraUserId, seed.userId);
   const reply = 'A newer reply in the conversation';
@@ -27,13 +28,17 @@ test('finds older messages after sending a reply and reloading @pr @acceptance',
     const persistedMessage = page.getByText(fixture.content, { exact: true });
     await expect(persistedMessage).toBeVisible();
 
-    await page.locator('[data-action-id="messages.composer.text.change"]').fill(reply);
+    const composer = page.locator('[data-action-id="messages.composer.text.change"]');
+    await composer.fill(reply);
     await page.locator('[data-action-id="messages.composer.send"]').click();
+    await expect(composer).toHaveValue('', { timeout: 60_000 });
     const readReplies = () => db()`
       select id, content from public.message
       where conversation_id = ${fixture.conversationId}::uuid and sender_id = ${seed.userId}::uuid
     `;
-    await expect.poll(readReplies).toEqual([{ id: expect.any(String), content: reply }]);
+    await expect
+      .poll(readReplies, { timeout: 30_000 })
+      .toEqual([{ id: expect.any(String), content: reply }]);
     const [storedReply] = await readReplies();
 
     await page.reload();

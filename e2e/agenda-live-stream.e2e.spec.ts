@@ -1,0 +1,177 @@
+import type { Page } from '@playwright/test';
+import { ensureE2EAuthUser } from './fixtures/auth';
+import { db } from './fixtures/db';
+import { seedEventParticipant } from './fixtures/domains/events';
+import { governanceEntityId, seedAgendaSequence } from './fixtures/domains/governance';
+import { gotoReady, openGroupActorPage, seedActiveMembership } from './fixtures/domains/groups';
+import { expect, test } from './fixtures/test';
+
+const action = (page: Page, name: string) =>
+  page.locator(`[data-action-id="agendas.live-focus.${name}"]`);
+const videoId = 'polityqa123';
+
+async function stubVideoProvider(page: Page) {
+  await page.route(`https://www.youtube.com/embed/${videoId}**`, route =>
+    route.fulfill({ contentType: 'text/html', body: '<p>Local livestream fixture</p>' })
+  );
+}
+
+async function expectLiveStream(page: Page) {
+  const player = page.getByRole('dialog').locator('iframe[title="Event Live Stream"]');
+  await expect(player).toHaveAttribute('src', new RegExp(`/embed/${videoId}\\?`));
+  await expect(player.contentFrame().getByText('Local livestream fixture')).toBeVisible();
+}
+
+async function openLiveFocus(page: Page) {
+  const launcher = page.locator('[data-action-id="event.show.open"]');
+  await expect(launcher).toBeVisible({ timeout: 25_000 });
+  await launcher.press('Enter');
+  await page.locator('[data-action-id="agendas.event-agenda.live-focus.open"]').press('Enter');
+  await expect(action(page, 'dialog.close')).toBeVisible();
+}
+
+test('embeds a stream, shares the live speaker queue and advances both participants @nightly @mobile', async ({
+  browser,
+  page,
+  e2eRun,
+  isMobile,
+  seed,
+}) => {
+  test.setTimeout(270_000);
+  page.setDefaultTimeout(15_000);
+  if (isMobile) await page.setViewportSize({ width: 320, height: 740 });
+  await stubVideoProvider(page);
+  const sql = db();
+  const speaker = e2eRun.actor('live-focus-speaker');
+  await ensureE2EAuthUser(speaker);
+  await seedActiveMembership(e2eRun.prefix, seed.groupId, speaker.id);
+  const [discussion, following] = await seedAgendaSequence(sql, e2eRun, seed, [
+    'QA live discussion',
+    'QA following discussion',
+  ]);
+  const participantId = await seedEventParticipant(
+    e2eRun.prefix,
+    seed.eventId,
+    seed.groupId,
+    speaker.id
+  );
+  const roleId = governanceEntityId(e2eRun, 'live-focus-speaker-role');
+  const assignmentId = governanceEntityId(e2eRun, 'live-focus-speaker-assignment');
+  const speakRightId = governanceEntityId(e2eRun, 'live-focus-speaker-right');
+  const manageRightId = governanceEntityId(e2eRun, 'live-focus-organizer-right');
+  e2eRun.registerEntityId(participantId);
+  await sql`
+    update public.event set status='active', gender_quota_enabled=false,
+      stream_url=${`https://www.youtube.com/watch?v=${videoId}`} where id=${seed.eventId}::uuid;
+    update public.agenda_item set status='completed', completed_at=now() where id=${seed.agendaItemId}::uuid;
+    insert into public.role (id, name, scope, event_id, created_at)
+    values (${roleId}::uuid, 'QA Live Focus Speaker', 'event', ${seed.eventId}::uuid, now());
+    insert into public.action_right (id, resource, action, role_id, event_id, created_at)
+    values (${speakRightId}::uuid, 'events', 'speak', ${roleId}::uuid, ${seed.eventId}::uuid, now()),
+      (${manageRightId}::uuid, 'events', 'manage_speakers', ${seed.eventRoleId}::uuid, ${seed.eventId}::uuid, now());
+    insert into public.event_participant_role (id, event_participant_id, role_id, created_at)
+    values (${assignmentId}::uuid, ${participantId}::uuid, ${roleId}::uuid, now());
+  `;
+
+  const agenda = `/event/${seed.eventId}/agenda`;
+  const entry = async () => {
+    const [row] = await sql`select completed, end_time is not null as ended
+      from public.speaker_list where agenda_item_id=${discussion!.id}::uuid and user_id=${speaker.id}::uuid`;
+    return row ?? null;
+  };
+  const current = async () => {
+    const [row] =
+      await sql`select current_agenda_item_id as current from public.event where id=${seed.eventId}::uuid`;
+    return row?.current ?? null;
+  };
+  await gotoReady(page, `${agenda}/${discussion!.id}`);
+  await page.locator('[data-action-id="agendas.toolbar.item.start"]').press('Enter');
+  await expect.poll(current, { timeout: 25_000 }).toBe(discussion!.id);
+  await gotoReady(page, agenda);
+  await openLiveFocus(page);
+  const peer = await openGroupActorPage(browser, speaker);
+  try {
+    await stubVideoProvider(peer.page);
+    peer.page.setDefaultTimeout(15_000);
+    const viewport = page.viewportSize();
+    if (viewport) await peer.page.setViewportSize(viewport);
+    const [entitlement] = await sql`select ep.status, ar.action
+      from public.event_participant ep
+      join public.event_participant_role assignment on assignment.event_participant_id=ep.id
+      join public.action_right ar on ar.role_id=assignment.role_id and ar.event_id=ep.event_id
+      where ep.id=${participantId}::uuid and ar.action='speak' and ar.resource='events'`;
+    expect(entitlement).toEqual({ status: 'confirmed', action: 'speak' });
+    await gotoReady(peer.page, `${agenda}/${discussion!.id}`);
+    await peer.page.getByRole('tab', { name: 'Speaker list', exact: true }).click();
+    await expect(
+      peer.page.locator('[data-action-id="agendas.speakers.membership.join"]')
+    ).toBeVisible({ timeout: 25_000 });
+    await gotoReady(peer.page, `/event/${seed.eventId}/stream`);
+    await expect(peer.page).toHaveURL(new RegExp(`${agenda}/?$`));
+    await openLiveFocus(peer.page);
+    await expectLiveStream(page);
+    await expectLiveStream(peer.page);
+    const queueTitle = page.getByRole('heading', { name: /^Speaker list \(/ });
+    await expect(queueTitle).toHaveText('Speaker list (0)');
+    if (!isMobile) {
+      await action(page, 'speakers.collapse').press('Enter');
+      await expect(queueTitle).toBeHidden();
+      const expand = action(page, 'speakers.expand').filter({ visible: true });
+      await expect(expand).toHaveCount(2);
+      await expand.first().press('Enter');
+      await expect(queueTitle).toBeVisible();
+      await action(page, 'speakers.collapse').click();
+      await expand.last().click();
+      await expect(queueTitle).toBeVisible();
+    } else {
+      await expect(action(page, 'speakers.collapse')).toBeHidden();
+      await expect(queueTitle).toBeVisible();
+    }
+
+    await action(peer.page, 'speaker.join').press('Enter');
+    await expect.poll(entry, { timeout: 25_000 }).toEqual({ completed: false, ended: false });
+    await expect(queueTitle).toHaveText('Speaker list (1)', { timeout: 25_000 });
+    await expect(action(peer.page, 'speaker.complete')).toHaveCount(0);
+    await action(peer.page, 'speaker.leave').click();
+    await expect.poll(entry, { timeout: 25_000 }).toBeNull();
+    await expect(queueTitle).toHaveText('Speaker list (0)', { timeout: 25_000 });
+
+    await action(peer.page, 'speaker.join').click();
+    await expect.poll(entry, { timeout: 25_000 }).toEqual({ completed: false, ended: false });
+    await action(page, 'speaker.complete').filter({ visible: true }).press('Enter');
+    await expect.poll(entry, { timeout: 25_000 }).toEqual({ completed: true, ended: true });
+    await expect(action(peer.page, 'speaker.leave')).toBeHidden({ timeout: 25_000 });
+    await peer.page.reload({ waitUntil: 'domcontentloaded' });
+    await openLiveFocus(peer.page);
+    await expect(action(peer.page, 'speaker.join')).toBeVisible();
+    await expect(action(peer.page, 'speaker.leave')).toBeHidden();
+
+    await expect(action(page, 'item.next')).toBeDisabled();
+    await action(page, 'item.complete').click();
+    await expect
+      .poll(
+        async () => {
+          const [row] =
+            await sql`select status, completed_at is not null as completed from public.agenda_item where id=${discussion!.id}::uuid`;
+          return row;
+        },
+        { timeout: 25_000 }
+      )
+      .toEqual({ status: 'completed', completed: true });
+    await expect(action(page, 'item.complete')).toBeDisabled();
+    await expect(action(page, 'item.next')).toBeEnabled({ timeout: 12_000 });
+    await action(page, 'item.next').click();
+    await expect.poll(current, { timeout: 25_000 }).toBe(following!.id);
+    await expect(
+      peer.page.getByRole('dialog').getByText(following!.title, { exact: true }).first()
+    ).toBeVisible({ timeout: 25_000 });
+    await peer.page.reload({ waitUntil: 'domcontentloaded' });
+    await openLiveFocus(peer.page);
+    await expect(
+      peer.page.getByRole('dialog').getByText(following!.title, { exact: true }).first()
+    ).toBeVisible();
+    await expectLiveStream(peer.page);
+  } finally {
+    await peer.close();
+  }
+});

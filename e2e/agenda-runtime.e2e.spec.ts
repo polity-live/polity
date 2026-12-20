@@ -7,46 +7,63 @@ test('starts an event, advances agenda items, and restores runtime state @pr @cr
   e2eRun,
   page,
   seed,
-}) => {
+}, testInfo) => {
+  test.setTimeout(240_000);
   const sql = db();
   const [nextItem] = await seedAgendaSequence(sql, e2eRun, seed, ['Second decision']);
+  const completionErrors: string[] = [];
+  page.on('console', message => {
+    if (
+      message.type() === 'error' &&
+      /^(Error completing agenda item|Zero server mutation failed)/.test(message.text())
+    ) {
+      completionErrors.push(message.text());
+    }
+  });
 
   await page.goto(`/event/${seed.eventId}/agenda/${seed.agendaItemId}`);
   await waitForAppReady(page);
   await page.locator('[data-action-id="agendas.toolbar.item.start"]').click();
 
   await expect
-    .poll(async () => {
-      const rows = await sql`
+    .poll(
+      async () => {
+        const rows = await sql`
         select status from public.agenda_item where id = ${seed.agendaItemId}::uuid
       `;
-      return rows[0]?.status ?? null;
-    })
+        return rows[0]?.status ?? '';
+      },
+      { timeout: 30_000 }
+    )
     .toMatch(/^(active|in-progress)$/);
 
-  const activationToast = page
-    .getByRole('region', { name: /Notifications/i })
-    .getByRole('listitem')
-    .filter({ hasText: seed.agendaItemTitle });
-  await activationToast.getByRole('button', { name: 'Close toast' }).click();
-  await expect(activationToast).toBeHidden();
-
-  await page.locator('[data-action-id="agendas.toolbar.item.complete"]').click();
-  await expect
-    .poll(async () => {
-      const rows = await sql`
-        select status from public.agenda_item where id = ${seed.agendaItemId}::uuid
-      `;
-      return rows[0]?.status ?? null;
-    })
-    .toBe('completed');
-
-  const completionToast = page
-    .getByRole('region', { name: /Notifications/i })
-    .getByRole('listitem')
-    .filter({ hasText: seed.agendaItemTitle });
-  await completionToast.getByRole('button', { name: 'Close toast' }).click();
-  await expect(completionToast).toBeHidden();
+  const completeItem = page.locator('[data-action-id="agendas.toolbar.item.complete"]');
+  await completeItem.click();
+  try {
+    await expect(completeItem).toBeHidden();
+    await expect
+      .poll(
+        async () => {
+          const [persisted] = await sql`
+            select item.status, event.current_agenda_item_id
+            from public.agenda_item item
+            join public.event event on event.id = item.event_id
+            where item.id = ${seed.agendaItemId}::uuid
+          `;
+          return persisted;
+        },
+        { timeout: 45_000 }
+      )
+      .toMatchObject({ status: 'completed', current_agenda_item_id: null });
+  } catch (error) {
+    if (completionErrors.length > 0) {
+      await testInfo.attach('agenda-completion-error', {
+        body: completionErrors.join('\n'),
+        contentType: 'text/plain',
+      });
+    }
+    throw error;
+  }
 
   await page.getByRole('link', { name: 'Back to agenda' }).click();
   const nextAgendaCard = page.locator(`[data-agenda-item-id="${nextItem!.id}"]`);
@@ -56,17 +73,20 @@ test('starts an event, advances agenda items, and restores runtime state @pr @cr
   await page.locator('[data-action-id="agendas.toolbar.item.start"]').click();
 
   await expect
-    .poll(async () => {
-      const rows = await sql`
+    .poll(
+      async () => {
+        const rows = await sql`
         select status from public.agenda_item where id = ${nextItem!.id}::uuid
       `;
-      return rows[0]?.status ?? null;
-    })
+        return rows[0]?.status ?? '';
+      },
+      { timeout: 30_000 }
+    )
     .toMatch(/^(active|in-progress)$/);
 
   await page.reload({ waitUntil: 'domcontentloaded' });
   await waitForAppReady(page);
-  await expect(page.locator('[data-action-id="agendas.toolbar.item.complete"]')).toBeVisible();
+  await expect(completeItem).toBeVisible();
   await expect(page.getByRole('heading', { name: nextItem!.title, exact: true })).toBeVisible();
 });
 

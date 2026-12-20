@@ -11,7 +11,8 @@ export interface GroupBlogsAndStatementsPageViewProps {
   setSearchQuery: any;
   canCreate: any;
   canManage: any;
-  canManageBlogs: boolean;
+  canEditBlog: (blogId: string) => boolean;
+  canDeleteBlog: (blogId: string) => boolean;
   canCreateBlogs: boolean;
   canCreateStatements: any;
   deleteBlog: any;
@@ -28,7 +29,8 @@ export function GroupBlogsAndStatementsPageView({
   setFilter,
   searchQuery,
   setSearchQuery,
-  canManageBlogs,
+  canEditBlog,
+  canDeleteBlog,
   canCreateBlogs,
   canCreateStatements,
   handleDeleteBlog,
@@ -44,7 +46,8 @@ export function GroupBlogsAndStatementsPageView({
       setFilter={setFilter}
       searchQuery={searchQuery}
       setSearchQuery={setSearchQuery}
-      canManage={canManageBlogs}
+      canEditBlog={canEditBlog}
+      canDeleteBlog={canDeleteBlog}
       canCreateBlog={canCreateBlogs}
       canCreateStatement={canCreateStatements}
       getEditorUrl={getEditorUrl}

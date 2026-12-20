@@ -92,7 +92,8 @@ const baseProps = {
   setFilter: vi.fn(),
   searchQuery: '',
   setSearchQuery: vi.fn(),
-  canManage: true,
+  canEditBlog: () => true,
+  canDeleteBlog: () => true,
   canCreateBlog: true,
   canCreateStatement: true,
   getEditorUrl: (id: string) => `/editor/${id}`,
@@ -172,7 +173,8 @@ describe('BlogsAndStatementsView', () => {
         {...baseProps}
         blogs={[]}
         statements={[]}
-        canManage={false}
+        canEditBlog={() => false}
+        canDeleteBlog={() => false}
         canCreateBlog={false}
         canCreateStatement={false}
       />
@@ -186,7 +188,8 @@ describe('BlogsAndStatementsView', () => {
         {...baseProps}
         filter="blogs"
         statements={[]}
-        canManage={false}
+        canEditBlog={() => false}
+        canDeleteBlog={() => false}
         canCreateBlog={false}
         canCreateStatement={false}
       />
@@ -213,6 +216,26 @@ describe('BlogsAndStatementsView', () => {
     expect(
       screen.queryByRole('link', { name: 'generated.inline.0298_statement_a72ca256' })
     ).toBeNull();
+  });
+
+  it('only exposes the operations allowed on the individual blog', () => {
+    const canEditBlog = vi.fn((id: string) => id === 'blog-1');
+    const view = render(
+      <BlogsAndStatementsView
+        {...baseProps}
+        canEditBlog={canEditBlog}
+        canDeleteBlog={() => false}
+      />
+    );
+    expect(canEditBlog).toHaveBeenCalledWith('blog-1');
+    expect(screen.getByRole('link', { name: 'features.blogs.edit' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'features.blogs.delete' })).toBeNull();
+
+    view.rerender(
+      <BlogsAndStatementsView {...baseProps} canEditBlog={() => false} canDeleteBlog={() => true} />
+    );
+    expect(screen.queryByRole('link', { name: 'features.blogs.edit' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'features.blogs.delete' })).toBeTruthy();
   });
 
   it('reports an empty search in the selected tab once the collections load', () => {

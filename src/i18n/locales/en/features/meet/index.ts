@@ -66,6 +66,7 @@ export const meetTranslations = {
   },
   page: {
     allOffers: 'All meeting offers',
+    noOffers: 'No meeting offers available',
     loadingMeeting: 'Loading meeting...',
     notFound: 'Meeting Not Found',
     notFoundDescription: "The meeting you're looking for doesn't exist or has been removed.",

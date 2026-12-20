@@ -51,6 +51,7 @@ const NOTIFICATION_ICON_MAP = {
   member_removed: UserMinus,
   group_invitation_accepted: UserCheck,
   group_invitation_declined: UserX,
+  group_invitation_withdrawn: UserMinus,
   group_request_withdrawn: UserMinus,
 
   // Group — Content

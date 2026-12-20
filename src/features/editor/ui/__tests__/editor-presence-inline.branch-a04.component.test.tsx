@@ -136,11 +136,11 @@ describe('OnlineCollaboratorAvatars remaining branches', () => {
       />
     );
 
-    expect(screen.getByRole('button', { name: 'Explicit Name' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Solo' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Multi Word' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'EN Explicit Name' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'SO Solo' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'MW Multi Word' })).toBeTruthy();
     expect(screen.getByRole('button', { name: '?' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Unknown user' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'UU Unknown user' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Offline' })).toBeNull();
     expect(screen.getAllByText('EN').length).toBeGreaterThan(0);
     expect(screen.getAllByText('SO').length).toBeGreaterThan(0);
@@ -148,7 +148,7 @@ describe('OnlineCollaboratorAvatars remaining branches', () => {
     expect(screen.getAllByText('?').length).toBeGreaterThan(0);
     expect(screen.getAllByText('UU').length).toBeGreaterThan(0);
 
-    const presence = screen.getByRole('button', { name: 'Explicit Name' });
+    const presence = screen.getByRole('button', { name: 'EN Explicit Name' });
     fireEvent.click(presence);
     fireEvent.click(presence);
     fireEvent.focus(presence);

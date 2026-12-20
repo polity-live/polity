@@ -136,9 +136,12 @@ describe('mutate-with-server-check', () => {
       'features/agendas/ui/AgendaLinkAmendment.tsx',
       'features/agendas/ui/useEditElectionVoteDialogController.ts',
       'features/amendments/city-design/hooks/useCityDesignPageController.ts',
+      // Releasing the vote control depends on the accepted support vote.
+      'features/amendments/hooks/useAmendmentWikiPage.ts',
       'features/amendments/ui/useAmendmentProcessFlowController.ts',
-      // Blog deletion is complete only after the server authorizes and persists it.
+      // Blog voting, deletion and edit completion wait for authoritative persistence.
       'features/blogs/hooks/useBlogDetailController.ts',
+      'features/blogs/hooks/useBlogEditPage.ts',
       'features/groups/ui/useGroupBlogsAndStatementsPageController.ts',
       // The theme editor only reports success and closes after an accepted save.
       'features/groups/ui/GroupThemeSettings.tsx',
@@ -159,12 +162,19 @@ describe('mutate-with-server-check', () => {
       'features/events/ui/protocol/AgendaProtocolNote.tsx',
       'features/events/ui/protocol/EventProtocolPage.tsx',
       'features/events/ui/protocol/ProtocolDocumentEditor.tsx',
+      // The confirmation describes the membership change accepted by the server.
+      'features/groups/hooks/useGroupMutations.ts',
+      // Assistant requests depend on the accepted origin message.
+      'features/messages/hooks/useMessageMutations.ts',
       'features/notifications/hooks/useNotificationActions.ts',
       // Shared project chats wait for server authorization of creation, membership and runs.
       'features/project-chat/ui/ProjectChatPanel.tsx',
       'features/project-chat/ui/ProjectConversation.tsx',
       // The assignment dialog stays open until the atomic incumbent change is accepted.
       'features/roles/hooks/useGroupRoles.ts',
+      // Support votes and edits that change a survey wait for their stored result.
+      'features/statements/hooks/useStatementDetail.ts',
+      'features/statements/hooks/useStatementMutations.ts',
       // Tutorial advancement verifies the Kanban status in the database.
       'features/todos/hooks/useKanbanBoardController.ts',
       'features/todos/hooks/useTodoMutations.ts',
@@ -172,6 +182,8 @@ describe('mutate-with-server-check', () => {
       'features/todos/ui/CompactTodoRow.tsx',
       // Todo detail links wait for the linked-entity mutation to be accepted.
       'features/todos/ui/todo-detail-dialog.tsx',
+      // Blog invitations change the recipient's writer access on the server.
+      'features/users/hooks/useUserMemberships.ts',
       // Studio commands await acceptance and their authorized receipt before reporting success.
       'zero/communication-studio/useStudioClient.ts',
       'zero/communication-studio/useEventPresentation.ts',

@@ -105,6 +105,7 @@ export function StatementDetail({ model }: StatementDetailProps) {
                 downvotes={computedDownvotes}
                 userVote={currentVoteValue}
                 onVote={model.onVote}
+                isPending={model.isVotePending}
               />
             </div>
 
@@ -360,51 +361,87 @@ export function StatementDetail({ model }: StatementDetailProps) {
                 <FormControlLabel className="text-base font-semibold">
                   {labels.addSurvey}
                 </FormControlLabel>
-                <FormControlInput
-                  value={editDialog.editSurveyQuestion}
-                  onChange={event => model.onSurveyQuestionChange(event.target.value)}
-                  placeholder={labels.question}
-                />
-                {editDialog.editSurveyOptions.map((option, index) => (
-                  <FormControlInput
-                    key={index}
-                    value={option}
-                    onChange={event => model.onSurveyOptionChange(index, event.target.value)}
-                    placeholder={`${labels.option} ${index + 1}`}
-                  />
-                ))}
-                {editDialog.editSurveyOptions.length < 4 ? (
-                  <Button
-                    data-action-id="statements.detail.survey-option.add"
-                    type="button"
-                    variant="link"
-                    className="h-auto p-0"
-                    onClick={model.onAddSurveyOption}
-                  >
-                    + {labels.addOption}
-                  </Button>
-                ) : null}
-                <div className="space-y-2">
-                  <FormControlLabel htmlFor={surveyDurationId}>{labels.duration}</FormControlLabel>
-                  <FormControlInput
-                    id={surveyDurationId}
-                    type="number"
-                    min={1}
-                    max={168}
-                    value={editDialog.editSurveyDuration}
-                    onChange={event => model.onSurveyDurationChange(Number(event.target.value))}
-                  />
-                </div>
-                {survey ? (
-                  <Button
-                    variant="destructive"
-                    size="sm"
-                    data-action-id="statements.detail.survey.remove"
-                    onClick={model.onRemoveSurvey}
-                  >
-                    {labels.removeSurvey}
-                  </Button>
-                ) : null}
+                {editDialog.surveyRemoved ? (
+                  <>
+                    <p role="status" className="text-muted-foreground text-sm">
+                      {labels.surveyRemovedOnSave}
+                    </p>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={model.onUndoSurveyRemoval}
+                      data-action-id="statements.detail.survey-removal.undo"
+                    >
+                      {labels.undoSurveyRemoval}
+                    </Button>
+                  </>
+                ) : (
+                  <>
+                    <FormControlInput
+                      value={editDialog.editSurveyQuestion}
+                      onChange={event => model.onSurveyQuestionChange(event.target.value)}
+                      placeholder={labels.question}
+                    />
+                    {editDialog.editSurveyOptions.map((option, index) => (
+                      <FormControlInput
+                        key={index}
+                        value={option}
+                        onChange={event => model.onSurveyOptionChange(index, event.target.value)}
+                        placeholder={`${labels.option} ${index + 1}`}
+                      />
+                    ))}
+                    {editDialog.editSurveyOptions.length < 4 ? (
+                      <Button
+                        data-action-id="statements.detail.survey-option.add"
+                        type="button"
+                        variant="link"
+                        className="h-auto p-0"
+                        onClick={model.onAddSurveyOption}
+                      >
+                        + {labels.addOption}
+                      </Button>
+                    ) : null}
+                    <div className="space-y-2">
+                      <FormControlLabel htmlFor={surveyDurationId}>
+                        {editDialog.originalSurvey ? labels.editDeadline : labels.duration}
+                      </FormControlLabel>
+                      <FormControlInput
+                        id={surveyDurationId}
+                        type="number"
+                        min={1}
+                        max={168}
+                        placeholder={editDialog.originalSurvey ? labels.keepDeadline : undefined}
+                        value={editDialog.editSurveyDuration}
+                        onChange={event =>
+                          model.onSurveyDurationChange(
+                            event.target.value === '' ? '' : event.target.valueAsNumber
+                          )
+                        }
+                      />
+                    </div>
+                    {model.validSurvey === false ? (
+                      <p role="status" className="text-destructive text-sm">
+                        {labels.surveyInvalid}
+                      </p>
+                    ) : model.surveyVotesWillReset ? (
+                      <p role="status" className="text-muted-foreground text-sm">
+                        {labels.surveyVotesReset}
+                      </p>
+                    ) : null}
+                    {editDialog.originalSurvey ? (
+                      <Button
+                        type="button"
+                        variant="destructive"
+                        size="sm"
+                        data-action-id="statements.detail.survey.remove"
+                        onClick={model.onRemoveSurvey}
+                      >
+                        {labels.removeSurvey}
+                      </Button>
+                    ) : null}
+                  </>
+                )}
               </div>
             </div>
           </div>

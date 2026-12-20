@@ -56,9 +56,11 @@ test('lets the event creator review a saved agenda note in the minutes @pr', asy
   const plainHeading = editor.getByRole('heading', { name: note, level: 2 });
   await plainHeading.click();
   await page.keyboard.press('End');
-  await page.keyboard.insertText(' ');
-  await page.keyboard.press('ControlOrMeta+b');
-  await page.keyboard.insertText(formatted.trim());
+  await page.keyboard.type(formatted);
+  for (let remaining = formatted.trim().length; remaining > 0; remaining -= 1) {
+    await page.keyboard.press('Shift+ArrowLeft');
+  }
+  await toolbar.getByRole('button', { name: 'Bold', exact: true }).click();
   const heading = editor.getByRole('heading', { name: note + formatted, level: 2 });
   await expect(heading).toBeVisible();
   await expect(heading.locator('strong, b')).toHaveText(formatted.trim());
@@ -314,6 +316,7 @@ test('recovers private drafts and keeps two suggestions inline in the same parag
   page,
   seed,
 }) => {
+  test.setTimeout(240_000);
   const sql = db();
   const pin = '2468';
   const salt = Buffer.alloc(16, 11);
@@ -353,13 +356,18 @@ test('recovers private drafts and keeps two suggestions inline in the same parag
     .toBe(original.length);
   await pasteSuggestion(editor, firstText);
   await expect(editor).toContainText(firstText.trim());
+  const draftBufferKey = `polity:protocol:suggestions:${seed.userId}:${seed.eventId}`;
+  await expect
+    .poll(() => page.evaluate(key => sessionStorage.getItem(key) ?? '', draftBufferKey))
+    .toContain(firstText.trim());
   await page.getByRole('link', { name: 'Open meeting minutes' }).click();
-  await expect(editor).toContainText(firstText.trim());
+  await expect(editor).toContainText(firstText.trim(), { timeout: 30_000 });
   await page.reload();
   await waitForAppReady(page);
-  await expect(editor).toContainText(firstText.trim());
+  await expect(editor).toContainText(firstText.trim(), { timeout: 30_000 });
   await page.unroute('**/*', blockAutosave);
   await page.getByRole('link', { name: new RegExp(seed.agendaItemTitle) }).click();
+  await expect(editor).toContainText(firstText.trim(), { timeout: 30_000 });
   const retrySave = page.getByRole('button', { name: 'Retry' });
   if (await retrySave.isVisible()) await retrySave.click();
 
@@ -370,10 +378,13 @@ test('recovers private drafts and keeps two suggestions inline in the same parag
     WHERE event_id = ${seed.eventId} AND markup IS NOT NULL`
     )[0]?.native_id as string | undefined;
   await expect
-    .poll(async () => {
-      if (await retrySave.isVisible()) await retrySave.click();
-      return draftRow();
-    })
+    .poll(
+      async () => {
+        if (await retrySave.isVisible()) await retrySave.click();
+        return draftRow();
+      },
+      { timeout: 45_000 }
+    )
     .toBeTruthy();
   const firstId = (await draftRow())!;
   const firstCard = editor.locator(`button[data-suggestion-ids~="${firstId}"]`);

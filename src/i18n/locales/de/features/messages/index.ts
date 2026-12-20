@@ -3,6 +3,8 @@ export const messagesTranslations = {
   description: 'Chat und Direktnachrichten',
   searchPlaceholder: 'Nachrichten suchen...',
   searchConversations: 'Unterhaltungen suchen...',
+  conversationList: 'Unterhaltungen',
+  messageHistory: 'Nachrichtenverlauf',
   noMessages: 'Noch keine Nachrichten',
   noConversations: 'Noch keine Unterhaltungen',
   noConversationsFound: 'Keine Unterhaltungen gefunden',

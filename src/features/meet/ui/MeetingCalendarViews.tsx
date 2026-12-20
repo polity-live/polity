@@ -170,7 +170,19 @@ export function MeetingListView({
   );
 
   if (creatorId) {
-    const context = { creatorId, from: null, to: null, query: '', order: 'ascending' as const };
+    const empty = (
+      <p className="text-muted-foreground py-12 text-center">{t('features.meet.page.noOffers')}</p>
+    );
+    if (instances.length === 0) return empty;
+
+    const context = {
+      creatorId,
+      meetingOffersOnly: true,
+      from: null,
+      to: null,
+      query: '',
+      order: 'ascending' as const,
+    };
     return (
       <PolityZeroListView<any, { start_date: number; id: string }, typeof context>
         context={context}
@@ -190,6 +202,8 @@ export function MeetingListView({
           const eventInstances = instances
             .filter(instance => instance.parentEventId === event.id)
             .sort((left, right) => left.startDate - right.startDate);
+          if (eventInstances.length === 0) return null;
+
           return (
             <div className="space-y-3 pb-4">
               {eventInstances.map(instance => (
@@ -199,11 +213,7 @@ export function MeetingListView({
           );
         }}
         renderSkeleton={() => <Skeleton className="h-52 w-full rounded-xl" />}
-        renderEmpty={() => (
-          <p className="text-muted-foreground py-12 text-center">
-            {t('features.calendar.dayView.noEvents')}
-          </p>
-        )}
+        renderEmpty={() => empty}
         className="h-[700px] overflow-auto"
       />
     );

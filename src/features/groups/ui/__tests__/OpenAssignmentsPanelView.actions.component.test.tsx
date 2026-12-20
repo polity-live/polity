@@ -19,18 +19,22 @@ describe('OpenAssignmentsPanelView actions', () => {
   it('cancels and creates assignment elections through stable dialog actions', () => {
     const closeEventDialog = vi.fn();
     const handleCreateAssignmentElection = vi.fn();
-    render(
+    const view = render(
       <OpenAssignmentsPanelView
         groupId="group-1"
         groupName="Assembly"
         assignments={[{ id: 'assignment-1' }]}
-        availableEvents={[]}
+        availableEvents={[{ id: 'event-1', title: 'Spring Assembly' }]}
         isLoading={false}
         isScheduling={false}
         onScheduleRoleRenewal={vi.fn()}
         onScheduleDelegateElection={vi.fn()}
         onScheduleProcessTask={vi.fn()}
-        t={(key: string, options?: { defaultValue?: string }) => options?.defaultValue ?? key}
+        t={(key: string, options?: { defaultValue?: string; title?: string }) =>
+          key === 'features.groups.memberships.openAssignments.selectedEvent'
+            ? `Selected event: ${options?.title}`
+            : (options?.defaultValue ?? key)
+        }
         i18n={{ language: 'en' }}
         selectedEventIds={{}}
         setSelectedEventIds={vi.fn()}
@@ -60,6 +64,13 @@ describe('OpenAssignmentsPanelView actions', () => {
         assignmentColumns={[]}
       />
     );
+
+    expect(
+      view.getByRole('textbox', {
+        name: 'features.groups.memberships.openAssignments.roleRenewalDialog.searchLabel',
+      })
+    ).toBeTruthy();
+    expect(view.getByRole('status').textContent).toBe('Selected event: Spring Assembly');
 
     const cancel = document.querySelector<HTMLElement>(
       '[data-action-id="groups.assignments.event-dialog.cancel"]'

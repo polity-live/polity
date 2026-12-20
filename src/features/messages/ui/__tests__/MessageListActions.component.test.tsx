@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import { cleanup, fireEvent, render } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { MessageListView, StreamingBubble } from '../MessageListView';
@@ -29,6 +29,7 @@ describe('message list action contracts', () => {
       />
     );
 
+    expect(screen.getByRole('img', { name: 'Aria' })).toBeTruthy();
     const activity = document.querySelector(
       '[data-action-id="messages.assistant.activity.toggle"]'
     ) as HTMLElement;
@@ -67,6 +68,9 @@ describe('message list action contracts', () => {
     const scroll = document.querySelector(
       '[data-action-id="messages.conversation.new-messages.scroll"]'
     ) as HTMLElement;
+    expect(screen.getByRole('region', { name: 'features.messages.messageHistory' }).tabIndex).toBe(
+      0
+    );
     fireEvent.click(scroll);
     expect(scrollToBottom).toHaveBeenCalledOnce();
   });

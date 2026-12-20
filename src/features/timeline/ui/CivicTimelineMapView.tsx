@@ -59,10 +59,16 @@ export function CivicTimelineMapView({
               key={item.id}
               position={[item.coordinates.latitude, item.coordinates.longitude]}
               icon={markerIcon}
+              title={item.title}
               eventHandlers={{
                 mouseover: () => onActiveItemChange?.(item.id),
                 mouseout: () => onActiveItemChange?.(null),
                 click: () => onItemSelect?.(item),
+                keydown: ({ originalEvent }) => {
+                  if (originalEvent.key !== 'Enter' && originalEvent.key !== ' ') return;
+                  originalEvent.preventDefault();
+                  if (!originalEvent.repeat) onItemSelect?.(item);
+                },
               }}
             >
               <Tooltip permanent={isActive} direction="top" offset={[0, -12]} opacity={1}>

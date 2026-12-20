@@ -310,7 +310,11 @@ function DecisionSummaryLine({ decision }: { decision: DecisionItem }) {
 function DecisionMetricsLine({ decision }: { decision: DecisionItem }) {
   const parts: string[] = [];
 
-  if (typeof decision.votedCount === 'number' && typeof decision.totalMembers === 'number') {
+  if (
+    typeof decision.votedCount === 'number' &&
+    typeof decision.totalMembers === 'number' &&
+    decision.totalMembers > 0
+  ) {
     parts.push(`${formatInt(decision.votedCount)}/${formatInt(decision.totalMembers)}`);
   }
 

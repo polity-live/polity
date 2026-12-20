@@ -72,6 +72,10 @@ export function useMeetingDetailPage(meetingId: string) {
     hasBooked,
     isAvailable,
     isPast,
+    cancellation:
+      event.status === 'cancelled'
+        ? { reason: event.cancel_reason ?? undefined, at: event.cancelled_at ?? undefined }
+        : undefined,
     startTime: event.start_date ?? 0,
     endTime: event.end_date ?? 0,
     participants,

@@ -38,6 +38,7 @@ export const NOTIFICATION_TYPE_TO_SETTING: Partial<Record<NotificationType, Sett
   member_removed: { category: 'groupNotifications', key: 'newMembers' },
   group_invitation_accepted: { category: 'groupNotifications', key: 'membershipInvitations' },
   group_invitation_declined: { category: 'groupNotifications', key: 'membershipInvitations' },
+  group_invitation_withdrawn: { category: 'groupNotifications', key: 'membershipInvitations' },
   group_request_withdrawn: { category: 'groupNotifications', key: 'membershipRequests' },
 
   // Content

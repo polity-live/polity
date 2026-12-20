@@ -172,12 +172,12 @@ describe('small agenda views', () => {
     const controller = accreditationController({
       canManageAccreditations: true,
       accreditationsByAgendaItem: [
-        { id: 'pending', user_id: 'alice', status: 'pending' },
+        { id: 'pending', user_id: 'alice', status: 'pending', user: { first_name: 'Alice' } },
         { id: 'approved', user_id: null, status: 'approved' },
       ],
     });
     const { container } = render(<AccreditationSectionView controller={controller} />);
-    expect(container.textContent).toContain('A');
+    expect(screen.getByText('Alice')).toBeTruthy();
     expect(container.textContent).toContain('?');
 
     fireEvent.click(

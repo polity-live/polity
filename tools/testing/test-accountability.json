@@ -39542,6 +39542,14 @@
         "scenarios": ["idle", "success", "keyboard", "focus"]
       }
     ],
+    "src/features/statements/ui/StatementDetail.tsx#statements.detail.survey-removal.undo": [
+      {
+        "file": "src/features/statements/ui/__tests__/StatementDetail.actions.component.test.tsx",
+        "project": "component",
+        "caseId": "keeps the existing survey when the user undoes its removal with the keyboard",
+        "scenarios": ["idle", "success", "keyboard", "focus"]
+      }
+    ],
     "src/features/statements/ui/StatementStoryCarousel.tsx#statements.carousel.story.open": [
       {
         "file": "src/features/statements/ui/__tests__/StatementStoryCarousel.actions.component.test.tsx",
@@ -42021,7 +42029,7 @@
         "file": "src/features/messages/ui/__tests__/MessageComposerActions.component.test.tsx",
         "project": "component",
         "caseId": "runs regular composer input, attachment, suggestion, upload, send, and submit effects",
-        "scenarios": ["idle", "success", "keyboard", "focus"]
+        "scenarios": ["idle", "success", "disabled", "keyboard", "focus"]
       }
     ],
     "src/features/messages/ui/MessageInputView.tsx#messages.composer.file.upload": [

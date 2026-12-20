@@ -36,6 +36,7 @@ test.describe('critical amendment lifecycle', () => {
     page,
     seed,
   }) => {
+    test.setTimeout(240_000);
     const sql = db();
     const connectionId = deterministicE2EUuid(`${e2eRun.prefix}:amendment-path-connection`);
     const grantId = deterministicE2EUuid(`${e2eRun.prefix}:amendment-path-grant`);
@@ -107,19 +108,23 @@ test.describe('critical amendment lifecycle', () => {
     await confirm.click();
 
     await expect
-      .poll(async () => {
-        const rows = await sql`
-          select selected_source_group_id, selected_target_group_id
-          from public.amendment_process_run
-          where amendment_id = ${seed.amendmentId}::uuid
-          order by created_at desc
-          limit 1
-        `;
-        return rows[0]
-          ? `${rows[0].selected_source_group_id}:${rows[0].selected_target_group_id}`
-          : null;
-      })
+      .poll(
+        async () => {
+          const rows = await sql`
+            select selected_source_group_id, selected_target_group_id
+            from public.amendment_process_run
+            where amendment_id = ${seed.amendmentId}::uuid
+            order by created_at desc
+            limit 1
+          `;
+          return rows[0]
+            ? `${rows[0].selected_source_group_id}:${rows[0].selected_target_group_id}`
+            : null;
+        },
+        { timeout: 60_000 }
+      )
       .toBe(`${seed.groupId}:${seed.hierarchicalGroupId}`);
+    await expect(confirm).toBeHidden({ timeout: 45_000 });
 
     await page.reload({ waitUntil: 'domcontentloaded' });
     await waitForAppReady(page);

@@ -23,6 +23,7 @@ export function CityDesignPage({ amendmentId, conversationId, branchId }: CityDe
         isLoading={controller.isLoading}
         showActionBars={controller.showActionBars}
         readOnly={controller.readOnly}
+        canEdit={controller.canEdit}
         canEditMapContext={controller.canEditMapContext}
         mode={controller.mode}
         modeDisabledReasons={controller.modeDisabledReasons}

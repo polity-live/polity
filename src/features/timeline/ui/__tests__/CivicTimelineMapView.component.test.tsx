@@ -77,6 +77,7 @@ describe('CivicTimelineMapView', () => {
       />
     );
     expect(mocks.markers).toHaveLength(2);
+    expect(mocks.markers[0].title).toBe(base.title);
     expect(mocks.markers[0].icon).toEqual({ active: true });
     expect(mocks.markers[1].icon).toEqual({ event: true });
     expect(mocks.markers[0].children.props.permanent).toBe(true);
@@ -104,9 +105,19 @@ describe('CivicTimelineMapView', () => {
     mocks.markers[0].eventHandlers.mouseover();
     mocks.markers[0].eventHandlers.mouseout();
     mocks.markers[0].eventHandlers.click();
+    const preventDefault = vi.fn();
+    mocks.markers[0].eventHandlers.keydown({ originalEvent: { key: 'Enter', preventDefault } });
+    mocks.markers[0].eventHandlers.keydown({
+      originalEvent: { key: ' ', preventDefault, repeat: true },
+    });
+    mocks.markers[0].eventHandlers.keydown({
+      originalEvent: { key: 'ArrowRight', preventDefault },
+    });
     expect(onActiveItemChange).toHaveBeenNthCalledWith(1, 'item-1');
     expect(onActiveItemChange).toHaveBeenNthCalledWith(2, null);
     expect(onItemSelect).toHaveBeenCalledWith(base);
+    expect(onItemSelect).toHaveBeenCalledTimes(2);
+    expect(preventDefault).toHaveBeenCalledTimes(2);
 
     mocks.markers = [];
     rerender(

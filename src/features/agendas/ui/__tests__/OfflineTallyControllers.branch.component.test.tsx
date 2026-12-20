@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
     isOverEntryLimit: false,
     isOverLimit: false,
     overLimitEntryIds: [] as string[],
+    invalidEntryIds: [] as string[],
     onDraftValueChange: vi.fn(),
     onPasswordSubmit: vi.fn(),
   },
@@ -67,6 +68,7 @@ beforeEach(() => {
     isOverEntryLimit: false,
     isOverLimit: false,
     overLimitEntryIds: [],
+    invalidEntryIds: [],
     onDraftValueChange: vi.fn(),
     onPasswordSubmit: vi.fn(),
   };

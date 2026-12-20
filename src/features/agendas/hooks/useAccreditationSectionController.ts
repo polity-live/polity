@@ -4,8 +4,10 @@ import { useAuth } from '@/providers/auth-provider';
 import { useAccreditationState } from '@/zero/accreditation/useAccreditationState';
 import { useAccreditationActions } from '@/zero/accreditation/useAccreditationActions';
 import { usePermissions } from '@/zero/rbac/usePermissions';
+import { gatedToast as toast } from '@/features/notifications/utils/gated-toast';
 import { showVotingPasswordErrorToast } from '@/features/notifications/utils/voting-password-error-toast';
 import { localizeAppError } from '@/features/shared/errors/app-error';
+import { useTranslation } from '@/features/shared/hooks/use-translation';
 
 interface UseAccreditationSectionControllerArgs {
   eventId: string;
@@ -16,6 +18,7 @@ export function useAccreditationSectionController({
   eventId,
   agendaItemId,
 }: UseAccreditationSectionControllerArgs) {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const userId = user?.id;
 
@@ -61,6 +64,19 @@ export function useAccreditationSectionController({
     }
   };
 
+  const submitDecision = async (
+    action: typeof approveAccreditation,
+    request: Parameters<typeof approveAccreditation>[0]
+  ) => {
+    try {
+      await action(request);
+    } catch (error) {
+      toast.error(t('features.events.agenda.accreditation.decisionFailed'), {
+        description: localizeAppError(error),
+      });
+    }
+  };
+
   return {
     accreditationsByAgendaItem,
     isAccredited,
@@ -74,9 +90,12 @@ export function useAccreditationSectionController({
     noVotingPasswordSettingsHref: userId ? `/user/${userId}/settings?tab=passwords` : undefined,
     handleConfirmClick,
     handlePasswordSubmit,
-    approveAccreditation,
-    rejectAccreditation,
-    revokeAccreditation,
+    approveAccreditation: (request: Parameters<typeof approveAccreditation>[0]) =>
+      submitDecision(approveAccreditation, request),
+    rejectAccreditation: (request: Parameters<typeof rejectAccreditation>[0]) =>
+      submitDecision(rejectAccreditation, request),
+    revokeAccreditation: (request: Parameters<typeof revokeAccreditation>[0]) =>
+      submitDecision(revokeAccreditation, request),
   };
 }
 

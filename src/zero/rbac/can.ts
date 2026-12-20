@@ -85,9 +85,16 @@ export async function can(
     throw new PermissionError(check.action, check.resource, 'authentication required');
   }
 
-  const data = await loadPermissionData(tx, userID, check);
-
-  const groupId = check.groupId ?? undefined;
+  let groupId = check.groupId ?? undefined;
+  if (
+    check.blogId &&
+    check.resource === 'blogs' &&
+    (check.action === 'update' || check.action === 'delete')
+  ) {
+    const blog = await tx.run(zql.blog.where('id', check.blogId).one());
+    groupId = blog?.group_id ?? undefined;
+  }
+  const data = await loadPermissionData(tx, userID, { ...check, groupId });
   const eventId = check.eventId ?? undefined;
   const blogId = check.blogId ?? undefined;
   const amendmentId = check.amendmentId ?? undefined;

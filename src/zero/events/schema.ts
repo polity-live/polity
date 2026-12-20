@@ -522,11 +522,15 @@ export const eventExceptionDeleteSchema = z.object({ id: z.string() });
 export type EventException = z.infer<typeof eventExceptionSelectSchema>;
 
 // ── meeting booking ───────────────────────────────────────────────────
+const meetingInstanceDateSchema = timestampSchema
+  .nullable()
+  .transform(value => (value === 0 ? null : value));
+
 export const bookMeetingSchema = z.object({
   event_id: z.string(),
-  instance_date: nullableTimestampSchema,
+  instance_date: meetingInstanceDateSchema,
 });
 export const cancelMeetingBookingSchema = z.object({
   event_id: z.string(),
-  instance_date: nullableTimestampSchema,
+  instance_date: meetingInstanceDateSchema,
 });

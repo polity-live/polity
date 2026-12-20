@@ -60,6 +60,12 @@ export function useStatementActions() {
   );
 
   // ── Support Votes ──────────────────────────────────────────────────
+  const setSupportVote = useCallback(
+    (args: Parameters<typeof mutators.statements.setSupportVote>[0]) =>
+      zero.mutate(mutators.statements.setSupportVote(args)),
+    [zero]
+  );
+
   const createSupportVote = useCallback(
     (args: Parameters<typeof mutators.statements.createSupportVote>[0]) => {
       const result = zero.mutate(mutators.statements.createSupportVote(args));
@@ -167,6 +173,7 @@ export function useStatementActions() {
     deleteStatement,
 
     // Support Votes
+    setSupportVote,
     createSupportVote,
     updateSupportVote,
     deleteSupportVote,

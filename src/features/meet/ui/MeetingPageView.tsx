@@ -4,6 +4,7 @@ import { PageSkeleton } from '@/features/shared/ui/feedback';
 import { StatsBar } from '@/features/shared/ui/layout';
 import { InfoTabs } from '@/features/shared/ui/wiki/InfoTabs.tsx';
 import { useTranslation } from '@/features/shared/hooks/use-translation';
+import { CancelledEventBanner } from '@/features/events/ui/CancelledEventBanner';
 import { MeetingActions } from './MeetingActions';
 import { MeetingDetails } from './MeetingDetails';
 import { MeetingHeader } from './MeetingHeader';
@@ -30,6 +31,7 @@ type MeetingPageViewProps =
       hasBooked: boolean;
       isAvailable: boolean;
       isPast: boolean;
+      cancellation?: { reason?: string; at?: number };
       startTime: string | number;
       endTime: string | number;
       participants: ComponentProps<typeof MeetingParticipants>['bookings'];
@@ -65,6 +67,13 @@ export function MeetingPageView(props: MeetingPageViewProps) {
         meetingType={props.meetingType}
       />
 
+      {props.cancellation ? (
+        <CancelledEventBanner
+          cancellationReason={props.cancellation.reason}
+          cancelledAt={props.cancellation.at}
+        />
+      ) : null}
+
       <StatsBar
         items={[{ value: props.bookingCount, label: t('components.labels.participants') }]}
       />
@@ -78,7 +87,7 @@ export function MeetingPageView(props: MeetingPageViewProps) {
         hasBooked={props.hasBooked}
         isAvailable={props.isAvailable}
         isPast={props.isPast}
-        onBook={props.onBook}
+        onBook={props.cancellation ? undefined : props.onBook}
         onCancelBooking={props.onCancelBooking}
         onNavigateCalendar={props.onNavigateCalendar}
         onNavigateEdit={props.onNavigateEdit}
@@ -90,6 +99,7 @@ export function MeetingPageView(props: MeetingPageViewProps) {
         meetingType={props.meetingType}
         isAvailable={props.isAvailable}
         isPast={props.isPast}
+        isCancelled={Boolean(props.cancellation)}
       />
 
       <MeetingParticipants bookings={props.participants} count={props.bookingCount} />

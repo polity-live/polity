@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from '@/features/shared/ui/ui/sonner';
 import { DEFAULT_AI_SKILLS } from '@/features/assistant/logic/defaultAiSkills';
 import type { AiCredentialSource, AiProvider } from '@/lib/ai/schemas';
@@ -58,6 +58,7 @@ interface PendingSkillDeletion {
 }
 
 const PROVIDERS: readonly AiProvider[] = ['openrouter', 'openai', 'anthropic'];
+const CATALOG_ERROR_TOAST_ID = 'ai-settings-catalog-error';
 
 function slugifySkillName(value: string): string {
   return value
@@ -88,6 +89,7 @@ export function useAiSettingsTab() {
   const { t } = useTranslation();
   const { skills, tools } = useAiState();
   const aiActions = useAiActions();
+  const catalogRequest = useRef<AbortController | null>(null);
 
   const [credentials, setCredentials] = useState<AiCredentialSummary[]>([]);
   const [models, setModels] = useState<AiCatalogModel[]>([]);
@@ -132,12 +134,17 @@ export function useAiSettingsTab() {
   const builtInSkillSlugs = useMemo(() => new Set(DEFAULT_AI_SKILLS.map(skill => skill.slug)), []);
 
   const loadCatalog = useCallback(async () => {
+    catalogRequest.current?.abort();
     if (!session?.access_token) {
+      catalogRequest.current = null;
       setCredentials([]);
       setModels([]);
+      setIsCatalogLoading(false);
       return;
     }
 
+    const request = new AbortController();
+    catalogRequest.current = request;
     setIsCatalogLoading(true);
 
     try {
@@ -145,6 +152,7 @@ export function useAiSettingsTab() {
         headers: {
           Authorization: `Bearer ${session.access_token}`,
         },
+        signal: request.signal,
       });
 
       if (!response.ok) {
@@ -152,18 +160,30 @@ export function useAiSettingsTab() {
       }
 
       const payload = (await response.json()) as AiCatalogResponse;
+      if (request.signal.aborted) return;
       setCredentials(payload.credentials ?? []);
       setModels(payload.models ?? []);
+      toast.dismiss(CATALOG_ERROR_TOAST_ID);
     } catch (error) {
+      if (request.signal.aborted) return;
       console.error('Failed to load AI settings catalog:', error);
-      toast.error(translateText('generated.inline.1179_failed_to_load_ai_settings_809836c9'));
+      toast.error(translateText('generated.inline.1179_failed_to_load_ai_settings_809836c9'), {
+        id: CATALOG_ERROR_TOAST_ID,
+      });
     } finally {
-      setIsCatalogLoading(false);
+      if (catalogRequest.current === request) {
+        catalogRequest.current = null;
+        setIsCatalogLoading(false);
+      }
     }
   }, [session?.access_token]);
 
   useEffect(() => {
     void loadCatalog();
+    return () => {
+      catalogRequest.current?.abort();
+      catalogRequest.current = null;
+    };
   }, [loadCatalog]);
 
   const updateProviderInput = useCallback((provider: AiProvider, value: string) => {

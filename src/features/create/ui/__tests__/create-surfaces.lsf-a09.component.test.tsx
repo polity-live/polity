@@ -185,7 +185,9 @@ it('renders create layout wrappers and basic inputs', () => {
       }}
     />
   );
-  render(<AgendaDelegateSeatNotice prefix="P" seatCount={2} seatLabel="seats" suffix="S" />);
+  const seatNotice = '2 elections will be created, one for each remaining delegate seat.';
+  const seatNoticeView = render(<AgendaDelegateSeatNotice text={seatNotice} />);
+  expect(seatNoticeView.getByText(seatNotice)).toBeTruthy();
   const onRichChange = vi.fn();
   render(
     <CreateRichTextField

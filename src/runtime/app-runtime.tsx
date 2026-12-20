@@ -9,6 +9,12 @@ export const loadConnectedAppRuntime = async () => {
   return module;
 };
 const ConnectedAppRuntime = lazy(loadConnectedAppRuntime);
+const publicAuthPaths = new Set([
+  '/auth/sign-in',
+  '/auth/sign-up',
+  '/auth/forgot-password',
+  '/auth/verify',
+]);
 
 function ReadyConnectedRuntime({ children }: { children: ReactNode }) {
   // Choose once per mount: a later prefetch must not replace a lazy component
@@ -22,7 +28,13 @@ function ReadyConnectedRuntime({ children }: { children: ReactNode }) {
 }
 
 export function shouldUsePublicRuntime(pathname: string, hasSession: boolean) {
-  return pathname === '/' && !hasSession;
+  return (
+    !hasSession &&
+    (pathname === '/' ||
+      pathname === '/docs' ||
+      pathname.startsWith('/docs/') ||
+      publicAuthPaths.has(pathname))
+  );
 }
 
 export function AppRuntime({ children }: { children: ReactNode }) {

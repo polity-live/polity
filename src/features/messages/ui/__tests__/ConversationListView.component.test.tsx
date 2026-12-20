@@ -10,6 +10,7 @@ afterEach(cleanup);
 
 const labels: Record<string, string> = {
   'features.messages.title': 'Messages',
+  'features.messages.conversationList': 'Conversations',
   'features.messages.compose.startNewChat': 'Start conversation',
   'features.messages.compose.startNewAi': 'AI conversation',
   'features.messages.searchConversations': 'Search conversations...',
@@ -95,6 +96,8 @@ describe('ConversationListView', () => {
     );
 
     expect(screen.getByRole('heading', { name: 'Messages' }).className).toContain('sr-only');
+    expect(screen.getByRole('region', { name: 'Conversations' }).tabIndex).toBe(0);
+    expect(screen.getByRole('button', { name: 'All', pressed: true })).toBeTruthy();
 
     const searchRow = container.querySelector('[data-slot="conversation-search-row"]');
     const startButton = screen.getByRole('button', { name: 'Start conversation' });

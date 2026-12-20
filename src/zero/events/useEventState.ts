@@ -786,9 +786,9 @@ export function useEventsForCalendar() {
 }
 
 export function useEventsForCalendarWithExceptions() {
-  const [events] = useQuery(queries.events.forCalendarWithExceptions({}));
+  const [events, result] = useQuery(queries.events.forCalendarWithExceptions({}));
 
-  return { events: events || [] };
+  return { events: events || [], isLoading: result.type === 'unknown' };
 }
 
 export function useGroupEventsForCalendar(groupId?: string) {

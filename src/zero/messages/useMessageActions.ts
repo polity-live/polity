@@ -76,9 +76,14 @@ export function useMessageActions() {
 
   // ── Messages ───────────────────────────────────────────────────────
   const sendMessage = useCallback(
-    (args: Parameters<typeof mutators.messages.sendMessage>[0]) => {
+    (
+      args: Parameters<typeof mutators.messages.sendMessage>[0],
+      { notifyServerError = true }: { notifyServerError?: boolean } = {}
+    ) => {
       const result = zero.mutate(mutators.messages.sendMessage(args));
-      onServerError(result, () => toast.error(t('features.messages.toasts.sendFailed')));
+      if (notifyServerError) {
+        onServerError(result, () => toast.error(t('features.messages.toasts.sendFailed')));
+      }
       return result;
     },
     [zero, t]

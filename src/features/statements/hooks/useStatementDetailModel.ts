@@ -10,6 +10,7 @@ import {
   hasStatementContent,
   isStatementExpired,
 } from '@/zero/statements/content';
+import type { StatementSurveyEdit } from '@/zero/statements/schema';
 
 interface UseStatementDetailModelOptions {
   statementId: string;
@@ -70,8 +71,7 @@ export function useStatementDetailModel({ statementId }: UseStatementDetailModel
       isStory: statement.is_story,
       videoUrl: statement.video_url,
       visibility: statement.visibility,
-      surveyQuestion: detail.survey?.question,
-      surveyOptions: detail.survey?.options,
+      survey: detail.survey,
     });
     detail.handleEditOpen();
   };
@@ -91,28 +91,64 @@ export function useStatementDetailModel({ statementId }: UseStatementDetailModel
     editDialog.setEditSurveyOptions(nextOptions);
   };
 
-  const handleRemoveSurvey = async () => {
-    await detail.handleDeleteSurvey();
-    editDialog.resetSurvey();
-  };
+  const { originalSurvey, surveyRemoved, editSurveyDuration } = editDialog;
+  const question = editDialog.editSurveyQuestion.trim();
+  const options = editDialog.editSurveyOptions.map(option => option.trim()).filter(Boolean);
+  const previousOptions = originalSurvey?.options ?? [];
+  const hasSurveyChanges =
+    question !== (originalSurvey?.question.trim() ?? '') ||
+    options.length !== previousOptions.length ||
+    options.some((option, index) => option !== previousOptions[index]?.label.trim());
+  const validDuration =
+    editSurveyDuration === ''
+      ? Boolean(originalSurvey)
+      : Number.isInteger(editSurveyDuration) &&
+        editSurveyDuration >= 1 &&
+        editSurveyDuration <= 168;
+  const validSurvey =
+    surveyRemoved ||
+    (!hasSurveyChanges && (!originalSurvey || validDuration)) ||
+    (Boolean(question) && options.length >= 2 && validDuration);
+  const canSaveEdit =
+    !detail.isSavingEdit &&
+    validSurvey &&
+    hasStatementContent({
+      title: editDialog.editTitle,
+      text: editDialog.editText,
+      image_url: editDialog.editImageUrl,
+      video_url: editDialog.editVideoUrl,
+    });
 
   const handleSaveEdit = async () => {
+    if (!canSaveEdit) return;
+    let survey: StatementSurveyEdit | undefined;
+    const newDeadline =
+      editSurveyDuration === '' ? undefined : Date.now() + editSurveyDuration * 60 * 60 * 1000;
+    if (originalSurvey && surveyRemoved) {
+      survey = { kind: 'remove', previousId: originalSurvey.id };
+    } else if (hasSurveyChanges) {
+      const endsAt = newDeadline ?? originalSurvey?.ends_at;
+      if (endsAt === undefined) return;
+      survey = {
+        kind: 'replace',
+        previousId: originalSurvey?.id ?? null,
+        id: crypto.randomUUID(),
+        question,
+        endsAt,
+        options: options.map(label => ({ id: crypto.randomUUID(), label })),
+      };
+    } else if (originalSurvey && newDeadline !== undefined) {
+      survey = { kind: 'deadline', previousId: originalSurvey.id, endsAt: newDeadline };
+    }
+
     await detail.handleUpdate(editDialog.editText.trim() || null, {
       imageUrl: editDialog.editImageUrl || null,
       isStory: editDialog.editIsStory,
       title: editDialog.editTitle.trim() || null,
       videoUrl: editDialog.editVideoUrl || null,
       visibility: editDialog.editVisibility,
+      ...(survey && { survey }),
     });
-
-    const validOptions = editDialog.editSurveyOptions.filter(option => option.trim());
-    if (editDialog.editSurveyQuestion.trim() && validOptions.length >= 2) {
-      await detail.handleSaveSurvey(
-        editDialog.editSurveyQuestion,
-        editDialog.editSurveyOptions,
-        editDialog.editSurveyDuration
-      );
-    }
   };
 
   return {
@@ -123,6 +159,7 @@ export function useStatementDetailModel({ statementId }: UseStatementDetailModel
     computedCommentCount: detail.computedCommentCount,
     computedDownvotes: detail.computedDownvotes,
     computedUpvotes: detail.computedUpvotes,
+    isVotePending: detail.isVotePending,
     currentVoteValue: detail.currentVoteValue,
     editDialog,
     group,
@@ -143,12 +180,18 @@ export function useStatementDetailModel({ statementId }: UseStatementDetailModel
       deleteConfirmDescription: t('features.statements.actions.deleteConfirmDescription'),
       deleteConfirmTitle: t('features.statements.actions.deleteConfirmTitle'),
       duration: t('features.statements.survey.duration'),
+      editDeadline: t('features.statements.survey.editDeadline'),
+      keepDeadline: t('features.statements.survey.keepDeadline'),
       edit: t('features.statements.actions.edit'),
       formText: t('features.statements.form.text'),
       formTitle: t('features.statements.form.title', 'Headline'),
       option: t('features.statements.survey.option'),
       question: t('features.statements.survey.question'),
       removeSurvey: t('features.statements.survey.remove'),
+      surveyRemovedOnSave: t('features.statements.survey.removedOnSave'),
+      undoSurveyRemoval: t('features.statements.survey.undoRemoval'),
+      surveyVotesReset: t('features.statements.survey.votesReset'),
+      surveyInvalid: t('features.statements.survey.invalidEdit'),
       save: t('common.actions.save'),
       storyDescription: t(
         'features.statements.story.description',
@@ -157,12 +200,9 @@ export function useStatementDetailModel({ statementId }: UseStatementDetailModel
       storyLabel: t('features.statements.story.label', 'Story'),
       storyExpired: t('features.statements.story.expired', 'Story expired'),
     },
-    canSaveEdit: hasStatementContent({
-      title: editDialog.editTitle,
-      text: editDialog.editText,
-      image_url: editDialog.editImageUrl,
-      video_url: editDialog.editVideoUrl,
-    }),
+    canSaveEdit,
+    validSurvey,
+    surveyVotesWillReset: Boolean(originalSurvey && hasSurveyChanges),
     displayTitle: getStatementHeadline(statement),
     isExpiredStory: isStatementExpired(statement),
     statement,
@@ -177,7 +217,8 @@ export function useStatementDetailModel({ statementId }: UseStatementDetailModel
     onConfirmDelete: handleConfirmDelete,
     onDeleteOpenChange: editDialog.setDeleteOpen,
     onPrepareEdit: handlePrepareEdit,
-    onRemoveSurvey: handleRemoveSurvey,
+    onRemoveSurvey: () => editDialog.setSurveyRemoved(true),
+    onUndoSurveyRemoval: () => editDialog.setSurveyRemoved(false),
     onSaveEdit: handleSaveEdit,
     onSurveyDurationChange: editDialog.setEditSurveyDuration,
     onSurveyOptionChange: handleSurveyOptionChange,

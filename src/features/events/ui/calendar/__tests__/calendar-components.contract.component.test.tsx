@@ -25,7 +25,11 @@ vi.mock('@/features/shared/ui/preview/WorkspacePreview', () => ({
 vi.mock('@/features/shared/ui/calendar', () => ({
   CalendarExportButton: (props: Record<string, any>) => {
     calendar.exportProps = props;
-    return <button onClick={props.onExport}>Export calendar</button>;
+    return (
+      <button onClick={props.onExport} disabled={props.disabled}>
+        Export calendar
+      </button>
+    );
   },
   CalendarFilterBar: (props: Record<string, any>) => {
     calendar.filterProps = props;
@@ -177,6 +181,17 @@ describe('event calendar component contracts', () => {
       ],
       'polity.ics'
     );
+  });
+
+  it('disables export for empty calendars and events without a valid start', () => {
+    const { rerender } = render(<CalendarExportButton events={[]} />);
+    const exportButton = screen.getByRole<HTMLButtonElement>('button', { name: 'Export calendar' });
+    expect(exportButton.disabled).toBe(true);
+
+    rerender(<CalendarExportButton events={[{ ...ordinary, start_date: 0 }]} />);
+    expect(exportButton.disabled).toBe(true);
+    fireEvent.click(exportButton);
+    expect(calendar.downloadICalFile).not.toHaveBeenCalled();
   });
 
   it('forwards filter and generic view-mode header contracts without rewriting callbacks', () => {

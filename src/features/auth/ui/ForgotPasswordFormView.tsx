@@ -89,7 +89,9 @@ export function ForgotPasswordFormView({
             />
 
             {displayError ? (
-              <InlineNotice variant="destructive">{displayError}</InlineNotice>
+              <InlineNotice variant="destructive">
+                <span role="alert">{displayError}</span>
+              </InlineNotice>
             ) : null}
 
             <FormButton

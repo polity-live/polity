@@ -223,7 +223,7 @@ const InlineComboboxInputView = React.forwardRef<
     <>
       {showTrigger && trigger}
 
-      <span className="relative min-h-[1lh]">
+      <span className="relative inline-block min-h-[1lh] min-w-[1ch] align-baseline">
         <span className="invisible overflow-hidden text-nowrap" aria-hidden="true">
           {value || '\u200B'}
         </span>

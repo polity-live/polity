@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const mocks = vi.hoisted(() => ({
   navigate: vi.fn(),
   updateBlog: vi.fn(),
-  waitForClientApply: vi.fn(),
+  serverConfirmed: vi.fn(),
   syncHashtags: vi.fn(),
   timeline: vi.fn(),
   toastError: vi.fn(),
@@ -20,7 +20,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('@tanstack/react-router', () => ({ useNavigate: () => mocks.navigate }));
 vi.mock('@/zero/blogs/useBlogActions', () => ({
-  useBlogActions: () => ({ updateBlog: mocks.updateBlog }),
+  useBlogActions: () => ({ updateBlogSilent: mocks.updateBlog }),
 }));
 vi.mock('@/zero/blogs/useBlogState', () => ({
   useBlogState: () => ({ blogWithHashtags: mocks.blog, isLoading: mocks.blogLoading }),
@@ -43,7 +43,7 @@ vi.mock('@/features/shared/hooks/use-translation', () => ({
   translate: (key: string) => key,
 }));
 vi.mock('@/zero/mutate-with-server-check', () => ({
-  waitForClientApply: (...args: unknown[]) => mocks.waitForClientApply(...args),
+  serverConfirmed: (...args: unknown[]) => mocks.serverConfirmed(...args),
 }));
 vi.mock('@/features/shared/logic/localDateTime', () => ({
   formatLocalDateInput: () => '2026-08-09T12:00',
@@ -62,7 +62,7 @@ beforeEach(() => {
   mocks.blogLoading = false;
   mocks.commonLoading = false;
   mocks.updateBlog.mockReturnValue({ client: 'mutation' });
-  mocks.waitForClientApply.mockResolvedValue(undefined);
+  mocks.serverConfirmed.mockResolvedValue(undefined);
   mocks.syncHashtags.mockResolvedValue(undefined);
   mocks.timeline.mockResolvedValue(undefined);
 });
@@ -287,11 +287,13 @@ describe('useBlogEditPage exhaustive branch campaign A10', () => {
 
     const privateBlog = renderHook(() => useBlogEditPage('blog'));
     act(() => privateBlog.result.current.updateField('visibility', 'private'));
-    mocks.waitForClientApply.mockRejectedValueOnce(new Error('update failed'));
+    mocks.serverConfirmed.mockRejectedValueOnce(new Error('update failed'));
+    mocks.navigate.mockClear();
     await act(() => privateBlog.result.current.handleSubmit(submitEvent()));
     expect(mocks.toastError).toHaveBeenCalledWith(
       'generated.inline.0222_failed_to_update_blog_68056f92'
     );
     expect(privateBlog.result.current.isSubmitting).toBe(false);
+    expect(mocks.navigate).not.toHaveBeenCalled();
   });
 });

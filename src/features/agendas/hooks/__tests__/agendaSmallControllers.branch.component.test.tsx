@@ -19,6 +19,8 @@ import { useOfflineTallySubmissionProgress } from '../useOfflineTallySubmissionP
 const mocks = vi.hoisted(() => ({
   user: { id: 'user-1' } as any,
   requestAccreditation: vi.fn(),
+  approveAccreditation: vi.fn(),
+  decisionErrorToast: vi.fn(),
   showPasswordToast: vi.fn(),
   navigate: vi.fn(),
   deleteAgendaItem: vi.fn(),
@@ -41,7 +43,7 @@ vi.mock('@/zero/accreditation/useAccreditationState', () => ({
 vi.mock('@/zero/accreditation/useAccreditationActions', () => ({
   useAccreditationActions: () => ({
     requestAccreditation: mocks.requestAccreditation,
-    approveAccreditation: vi.fn(),
+    approveAccreditation: mocks.approveAccreditation,
     rejectAccreditation: vi.fn(),
     revokeAccreditation: vi.fn(),
   }),
@@ -49,6 +51,9 @@ vi.mock('@/zero/accreditation/useAccreditationActions', () => ({
 vi.mock('@/zero/rbac/usePermissions', () => ({ usePermissions: () => ({ can: () => true }) }));
 vi.mock('@/features/notifications/utils/voting-password-error-toast', () => ({
   showVotingPasswordErrorToast: mocks.showPasswordToast,
+}));
+vi.mock('@/features/notifications/utils/gated-toast', () => ({
+  gatedToast: { error: mocks.decisionErrorToast },
 }));
 vi.mock('@/features/shared/errors/app-error', () => ({
   localizeAppError: (error: any) => (error instanceof Error ? error.message : 'localized'),
@@ -77,6 +82,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   mocks.user = { id: 'user-1' };
   mocks.requestAccreditation.mockResolvedValue(undefined);
+  mocks.approveAccreditation.mockResolvedValue(undefined);
   mocks.waitForClientApply.mockImplementation(async value => value);
   mocks.relationItems = [];
   mocks.relationLoading = false;
@@ -105,6 +111,24 @@ describe('useAccreditationSectionController', () => {
     rerender();
     await act(async () => result.current.handlePasswordSubmit('1111'));
     expect(result.current.noVotingPasswordSettingsHref).toBeUndefined();
+  });
+
+  it('reports a rejected accreditation decision and lets the manager try again', async () => {
+    const request = { accreditation_id: 'accreditation-1' };
+    mocks.approveAccreditation.mockRejectedValueOnce(new Error('Server unavailable'));
+    const { result } = renderHook(() =>
+      useAccreditationSectionController({ eventId: 'event-1', agendaItemId: 'agenda-1' })
+    );
+
+    await result.current.approveAccreditation(request);
+    expect(mocks.decisionErrorToast).toHaveBeenCalledWith(
+      'features.events.agenda.accreditation.decisionFailed',
+      { description: 'Server unavailable' }
+    );
+
+    await result.current.approveAccreditation(request);
+    expect(mocks.approveAccreditation).toHaveBeenNthCalledWith(2, request);
+    expect(mocks.decisionErrorToast).toHaveBeenCalledTimes(1);
   });
 });
 

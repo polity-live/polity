@@ -326,6 +326,21 @@ describe('UserMenuView', () => {
     expect(screen.queryByTestId('user-menu-navigation-sections')).toBeNull();
   });
 
+  it('keeps already loaded group links usable while other shortcuts load', () => {
+    render(
+      <UserMenuView
+        {...buildMinimalProps(vi.fn())}
+        navigationEntitiesLoading
+        groups={[{ id: 'group-ready', name: 'Ready group', image_url: null }]}
+      />
+    );
+
+    expect(screen.getByRole('menuitem', { name: 'Loading...' })).toBeTruthy();
+    expect(screen.getByRole('menuitem', { name: /Ready group/ }).getAttribute('href')).toBe(
+      '/group/group-ready'
+    );
+  });
+
   it('renders each entity section independently with search disabled', () => {
     const base = buildMinimalProps(vi.fn());
     const view = render(

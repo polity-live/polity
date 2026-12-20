@@ -35,6 +35,28 @@ export const userQueries = {
     )
   ),
 
+  mentionSuggestions: defineQuery(
+    z.object({ query: z.string() }),
+    ({ args: { query }, ctx: { userID } }) => {
+      const terms = query.trim().split(/\s+/).filter(Boolean);
+      const users = terms.reduce(
+        (matches, term) => {
+          const pattern = `%${term}%`;
+          return matches.where(({ or, cmp }) =>
+            or(
+              cmp('handle', 'ILIKE', pattern),
+              cmp('first_name', 'ILIKE', pattern),
+              cmp('last_name', 'ILIKE', pattern)
+            )
+          );
+        },
+        applyUserAccess(zql.user, userID)
+      );
+
+      return users.orderBy('first_name', 'asc').orderBy('last_name', 'asc').limit(12);
+    }
+  ),
+
   publicUsers: defineQuery(z.object({}), () => zql.user.where('visibility', 'public')),
 
   followers: defineQuery(

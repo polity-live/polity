@@ -1,4 +1,7 @@
-import { computeVoteResult, type MajorityType } from '@/features/votes/logic/computeVoteResult';
+import {
+  computeVoteResult,
+  normalizeVoteMajorityType as normalizeMajorityType,
+} from '@/features/votes/logic/computeVoteResult';
 
 export type AmendmentProcessStatus =
   | 'pending_event'
@@ -38,13 +41,7 @@ export function isTerminalBranchStatus(status: string | null | undefined) {
   return TERMINAL_BRANCH_STATUSES.has(status ?? '');
 }
 
-export function normalizeMajorityType(value?: string | null): MajorityType {
-  if (value === 'absolute' || value === 'two_thirds') {
-    return value;
-  }
-
-  return 'simple';
-}
+export { normalizeMajorityType };
 
 function normalizeDecisionChoiceLabel(label?: string | null) {
   return label?.trim().toLowerCase() ?? null;

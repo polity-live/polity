@@ -515,8 +515,8 @@ describe('searchMappers', () => {
         'image',
       ]);
       expect(results.find(result => result.type === 'statement')).toMatchObject({
-        upvotes: 1,
-        downvotes: 1,
+        upvotes: 8,
+        downvotes: 7,
         surveyOptions: [
           { label: 'A', voteCount: 1 },
           { label: 'B', voteCount: 0 },

@@ -24,6 +24,7 @@ export const paymentsTranslations = {
     description: 'Manage invoices, payment methods, and cancellations securely with Stripe.',
     manage: 'Manage payments',
     synced: 'Billing data has been updated.',
+    syncFailed: 'Billing data could not be updated.',
     portalError: 'The customer portal could not be opened.',
   },
   plans: {

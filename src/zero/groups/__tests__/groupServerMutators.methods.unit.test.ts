@@ -378,6 +378,12 @@ describe('group server membership effects', () => {
         source: 'hierarchy',
         event: 'notifyMembershipRejected',
       },
+      {
+        user_id: 'other',
+        status: 'invited',
+        source: 'direct',
+        event: 'notifyGroupInvitationWithdrawn',
+      },
       { user_id: 'other', status: 'active', source: 'hierarchy', event: 'notifyMembershipRemoved' },
     ];
     const absent = createTx();

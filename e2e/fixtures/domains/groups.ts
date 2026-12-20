@@ -1,4 +1,4 @@
-import type { Browser, BrowserContext, Page } from '@playwright/test';
+import type { Browser, BrowserContext, BrowserContextOptions, Page } from '@playwright/test';
 
 import { ALPHA_WARNING_SESSION_KEY } from '@/features/shared/constants';
 
@@ -20,10 +20,12 @@ export interface ActorPage {
 
 export async function openGroupActorPage(
   browser: Browser,
-  actor: E2EActorUser
+  actor: E2EActorUser,
+  device?: Pick<BrowserContextOptions, 'hasTouch' | 'isMobile' | 'viewport'>
 ): Promise<ActorPage> {
   await authenticateActor(browser, actor);
   const context = await browser.newContext({
+    ...device,
     baseURL: e2eBaseUrl(),
     storageState: actor.storageStatePath,
   });

@@ -41,6 +41,10 @@ export const plateJsTranslations = {
       tryAgain: 'Erneut versuchen',
     },
   },
+  mention: {
+    searchPeople: 'Personen zum Erwähnen suchen',
+    searching: 'Personen werden gesucht…',
+  },
   equation: {
     addTex: 'TeX-Gleichung hinzufügen',
     newEquation: 'Neue Gleichung',

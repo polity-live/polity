@@ -20,7 +20,6 @@ import {
 import {
   isSuggestingMode,
   isTerminalEditingMode,
-  isVotingMode,
   normalizeEditingMode,
   type NonTerminalEditingMode,
 } from '@/zero/amendments/editing-mode-policy';
@@ -271,8 +270,11 @@ export function useCityDesignPageController(amendmentId: string, requestedBranch
   const invalidBranch =
     !!requestedBranchId && !processBranches.some(branch => branch.id === requestedBranchId);
   const readOnly = !canMutateDesign || invalidBranch;
-  const canVoteOnStreetChangeRequests = cityDesignAccess.canEdit && isVotingMode(mode);
-  const canFinalizeStreetChangeRequests = cityDesignAccess.canEdit && mode === 'vote_internal';
+  const isInternalVoting = !invalidBranch && mode === 'vote_internal';
+  const canVoteOnStreetChangeRequests =
+    isInternalVoting && cityDesignAccess.canVoteOnChangeRequests;
+  const canFinalizeStreetChangeRequests =
+    isInternalVoting && cityDesignAccess.canManageChangeRequestVotes;
   const canEdit = cityDesignAccess.canEdit;
   const canChangeMode = cityDesignAccess.canChangeMode;
   const collaborationDocumentId =

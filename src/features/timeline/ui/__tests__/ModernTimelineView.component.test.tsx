@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
@@ -169,6 +169,30 @@ describe('ModernTimelineView', () => {
     expect(screen.queryByText('features.timeline.around.noUserLocation')).toBeNull();
     expect(container.querySelector('a')).toBeNull();
     expect(mocks.railProps?.queryContext).toBeUndefined();
+  });
+
+  it('passes a selected discovery marker to the paged rail and removes it when filtered out', () => {
+    const mappedGroup = { id: 'discover:group', title: 'Local group' };
+    const viewProps = props({
+      virtualizeTimeline: true,
+      radiusKm: 'all',
+      civicTimeline: { ...props().civicTimeline, mapItems: [mappedGroup] },
+    });
+    const view = render(<ModernTimelineView mapVisible {...(viewProps as any)} />);
+
+    expect(mocks.railProps?.selectedMapItem).toBeUndefined();
+    act(() => mocks.mapProps?.onItemSelect(mappedGroup));
+    expect(mocks.railProps?.selectedMapItem).toBe(mappedGroup);
+    expect(viewProps.handleMapItemSelect).toHaveBeenCalledWith(mappedGroup);
+    expect(mocks.railProps?.queryContext).toBeDefined();
+
+    view.rerender(
+      <ModernTimelineView
+        mapVisible
+        {...({ ...viewProps, civicTimeline: { ...viewProps.civicTimeline, mapItems: [] } } as any)}
+      />
+    );
+    expect(mocks.railProps?.selectedMapItem).toBeUndefined();
   });
 
   it.each([

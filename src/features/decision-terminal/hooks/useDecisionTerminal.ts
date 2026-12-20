@@ -12,10 +12,8 @@ import type {
   ElectionWithDetailsRow,
 } from '@/zero/elections/queries';
 import { queries } from '@/zero/queries';
-import {
-  computeVoteResultSummary,
-  type MajorityType,
-} from '@/features/vote-cast/logic/computeVoteResults';
+import { computeVoteResultSummary } from '@/features/vote-cast/logic/computeVoteResults';
+import { normalizeVoteMajorityType as normalizeMajorityType } from '@/features/votes/logic/computeVoteResult';
 import type {
   VoteDecisionManagerRow,
   VoteDecisionOverviewRow,
@@ -48,13 +46,7 @@ import {
 import { translateVoteChoiceLabel } from '../logic/voteChoiceTranslation';
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
 
-export function normalizeMajorityType(value?: string | null): MajorityType {
-  if (value === 'absolute' || value === 'two_thirds') {
-    return value;
-  }
-
-  return 'simple';
-}
+export { normalizeMajorityType };
 
 export function mapClosedVoteResult(
   result: 'passed' | 'rejected' | 'tie'
@@ -81,6 +73,11 @@ export function countVoteChoices(vote: VoteWithDetailsRow, decisionType: 'indica
   for (const decision of decisions) {
     const choiceId = decision.choice_id;
     choiceCounts.set(choiceId, (choiceCounts.get(choiceId) || 0) + 1);
+  }
+  for (const tally of vote.offline_tallies ?? []) {
+    if (tally.phase === decisionType && tally.choice_id) {
+      choiceCounts.set(tally.choice_id, (choiceCounts.get(tally.choice_id) ?? 0) + tally.count);
+    }
   }
 
   return {
@@ -563,12 +560,22 @@ export function useDecisionTerminal(
       const { isActiveDecision, isFutureDecision, isEnded, temporalBucket } = timing;
       const finalVotes = countVoteChoices(vote, 'final');
       const indicationVotes = countVoteChoices(vote, 'indicative');
-      const hasIndicationData = isIndicationPhase || (vote.indicative_decisions?.length || 0) > 0;
+      const offlineCounts = { indicative: 0, final: 0 };
+      for (const { phase: tallyPhase, count } of vote.offline_tallies ?? []) {
+        if (tallyPhase === 'indicative' || tallyPhase === 'final')
+          offlineCounts[tallyPhase] += count ?? 0;
+      }
+      const indicativeCount = (vote.indicative_decisions?.length ?? 0) + offlineCounts.indicative;
+      const hasIndicationData = isIndicationPhase || indicativeCount > 0;
       const currentVotes = isIndicationPhase ? indicationVotes : finalVotes;
-      const totalMembers = vote.voters?.length;
+      const totalMembers =
+        vote.offline_electorate_size == null
+          ? vote.voters?.length
+          : (vote.voters ?? []).filter(voter => voter.participation_channel !== 'offline').length +
+            vote.offline_electorate_size;
       const votedCount = isIndicationPhase
-        ? vote.indicative_decisions?.length || 0
-        : vote.final_decisions?.length || 0;
+        ? indicativeCount
+        : (vote.final_decisions?.length ?? 0) + offlineCounts.final;
       const turnout = totalMembers ? calculateTurnout(votedCount, totalMembers) : undefined;
       const supportPercentage = calculateSupportPercentage(
         isEnded || !isIndicationPhase ? finalVotes : currentVotes
@@ -590,7 +597,8 @@ export function useDecisionTerminal(
               })),
               vote.final_decisions,
               totalMembers,
-              normalizeMajorityType(vote.majority_type)
+              normalizeMajorityType(vote.majority_type),
+              vote.offline_tallies
             )
           : null;
       const status = isEnded

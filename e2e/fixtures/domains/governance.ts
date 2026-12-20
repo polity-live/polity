@@ -1,3 +1,4 @@
+import { pbkdf2Sync } from 'node:crypto';
 import type { Browser } from '@playwright/test';
 
 import { authenticateActor, type E2EActorUser } from '../auth';
@@ -5,6 +6,14 @@ import type { E2EDatabase } from '../db';
 import type { E2ERunFixture } from '../test';
 import type { SeedData } from '../seed';
 import { deterministicE2EUuid } from '../run';
+
+export const E2E_VOTING_PIN = '2468';
+
+export function fixtureVotingPasswordHash(pin: string) {
+  const salt = Buffer.alloc(16, 11);
+  const hash = pbkdf2Sync(pin, salt, 100_000, 32, 'sha256');
+  return `${salt.toString('base64')}:${hash.toString('base64')}`;
+}
 
 export type GovernanceActorRole = 'agenda-manager' | 'collaborator' | 'voter-a' | 'voter-b';
 

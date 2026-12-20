@@ -184,6 +184,45 @@ it('registers viewer heartbeats, submits commands and queues a static presentati
   await waitFor(() => expect(h.result.current.online).toBe(true));
   h.unmount();
 });
+
+it('waits for the previous presentation snapshot before starting another format', async () => {
+  const document = createEventTemplate('cover', event);
+  const frameId = document.nodes[0].id;
+  mock.rows.eventProject = [{ id: event }];
+  mock.rows.document = [{ document, content_revision: 4 }];
+  mock.rows.eventManager = [{ id: event }];
+  mock.rows.exports = [[]];
+  let confirm!: (value: { id: string }) => void;
+  mock.requestExport.mockImplementationOnce(() => new Promise(resolve => (confirm = resolve)));
+  const { result, rerender } = renderHook(() => useEventPresentation(event));
+
+  let first!: Promise<void>;
+  act(() => {
+    first = result.current.exportSnapshot(frameId, 'png');
+    void result.current.exportSnapshot(frameId, 'pdf');
+  });
+  expect(mock.requestExport).toHaveBeenCalledTimes(1);
+  expect(result.current.exportPending).toBe(true);
+
+  await act(async () => {
+    confirm({ id: 'export' });
+    await first;
+  });
+  expect(result.current.exportPending).toBe(true);
+  await act(() => result.current.exportSnapshot(frameId, 'pdf'));
+  expect(mock.requestExport).toHaveBeenCalledTimes(1);
+  mock.rows.exports = [[{ id: 'export', status: 'running' }]];
+  rerender();
+  expect(result.current.exportPending).toBe(true);
+  await act(() => result.current.exportSnapshot(frameId, 'pdf'));
+  expect(mock.requestExport).toHaveBeenCalledTimes(1);
+
+  mock.rows.exports = [[{ id: 'export', status: 'completed' }]];
+  rerender();
+  expect(result.current.exportPending).toBe(false);
+  await act(() => result.current.exportSnapshot(frameId, 'pdf'));
+  expect(mock.requestExport).toHaveBeenCalledTimes(2);
+});
 it('finishes failed initial checks and retries synchronous heartbeat errors on focus', async () => {
   mock.mutate.mockImplementationOnce(() => {
     throw new Error('Connection interrupted');

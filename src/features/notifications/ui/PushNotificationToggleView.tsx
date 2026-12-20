@@ -119,7 +119,7 @@ function Diagnostics({
         />
       </div>
       <div className="flex flex-col items-start gap-2 border-t pt-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="text-muted-foreground text-xs">
+        <div role="status" className="text-muted-foreground text-xs">
           {testStatus ?? t('components.pushNotifications.test.description')}
           {testState?.error ? `: ${t('common.appErrors.push_operation_failed')}` : null}
         </div>

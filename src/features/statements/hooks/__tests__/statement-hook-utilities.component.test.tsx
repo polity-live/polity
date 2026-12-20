@@ -122,8 +122,15 @@ describe('statement hook utilities', () => {
         videoUrl: 'video.mp4',
         isStory: true,
         visibility: 'private',
-        surveyQuestion: 'Question?',
-        surveyOptions: [{ label: 'Yes' }, { label: 'No' }],
+        survey: {
+          id: 'survey',
+          ends_at: 1_000,
+          question: 'Question?',
+          options: [
+            { label: 'Yes', position: 0 },
+            { label: 'No', position: 1 },
+          ],
+        },
       })
     );
     expect(result.current).toMatchObject({
@@ -135,11 +142,26 @@ describe('statement hook utilities', () => {
       editVisibility: 'private',
       editSurveyQuestion: 'Question?',
       editSurveyOptions: ['Yes', 'No'],
-      editSurveyDuration: 24,
+      editSurveyDuration: '',
     });
-    act(() => result.current.resetSurvey());
+    act(() => result.current.prepareEdit({}));
     expect(result.current.editSurveyQuestion).toBe('');
     expect(result.current.editSurveyOptions).toEqual(['', '']);
+  });
+
+  it('closes the survey when its deadline passes while the page stays open', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(1_000_000));
+    try {
+      const { result } = renderHook(() =>
+        useStatementSurvey({ survey: { id: 'survey-1', question: 'Choose', ends_at: 1_005_000 } })
+      );
+      expect(result.current.isExpired).toBe(false);
+      act(() => vi.advanceTimersByTime(5_000));
+      expect(result.current).toMatchObject({ isExpired: true, timeRemaining: null });
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('sorts survey options, derives actual vote percentages and user vote, and formats remaining time', () => {

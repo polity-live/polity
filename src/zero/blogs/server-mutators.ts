@@ -17,7 +17,9 @@ import {
   createBlogSupportVoteSchema,
   updateBlogSupportVoteSchema,
   deleteBlogSupportVoteSchema,
+  setBlogSupportVoteSchema,
 } from '../votes/schema';
+import { setBlogSupportVote } from './shared-mutators';
 
 /** Server-only mutators — override the shared mutators with additional server-side logic (e.g. notifications). */
 const APPROVED_BLOGGER_STATUSES = new Set(['member', 'writer']);
@@ -36,6 +38,29 @@ async function loadBlogNotificationContext(
     groupId: blogRow?.group_id ?? undefined,
     ownerId: ownerRelation?.user_id ?? undefined,
   };
+}
+
+async function notifyBlogVote(
+  tx: Parameters<typeof mutators.blogs.update.fn>[0]['tx'],
+  userId: string,
+  blogId: string,
+  vote: number
+) {
+  const [senderName, blogContext] = await Promise.all([
+    userName(tx, userId),
+    loadBlogNotificationContext(tx, blogId),
+  ]);
+
+  fireNotification('notifyBlogVoted', {
+    senderId: userId,
+    senderName,
+    recipientUserId: blogContext.ownerId,
+    blogId,
+    blogTitle: blogContext.blogTitle,
+    voteType: vote > 0 ? 'upvote' : 'downvote',
+    groupId: blogContext.groupId,
+    ownerId: blogContext.ownerId,
+  });
 }
 
 export const blogServerMutators = {
@@ -248,25 +273,18 @@ export const blogServerMutators = {
     });
   }),
 
+  setSupportVote: defineMutator(setBlogSupportVoteSchema, async ({ tx, ctx, args }) => {
+    const previous = await setBlogSupportVote(tx, ctx, args);
+    await recomputeBlogCounters(tx, args.blog_id);
+    if (args.vote !== 0 && args.vote !== previous) {
+      await notifyBlogVote(tx, ctx.userID, args.blog_id, args.vote);
+    }
+  }),
+
   createSupportVote: defineMutator(createBlogSupportVoteSchema, async ({ tx, ctx, args }) => {
     await mutators.blogs.createSupportVote.fn({ tx, ctx, args });
     await recomputeBlogCounters(tx, args.blog_id);
-
-    const [senderName, blogContext] = await Promise.all([
-      userName(tx, ctx.userID),
-      loadBlogNotificationContext(tx, args.blog_id),
-    ]);
-
-    fireNotification('notifyBlogVoted', {
-      senderId: ctx.userID,
-      senderName,
-      recipientUserId: blogContext.ownerId,
-      blogId: args.blog_id,
-      blogTitle: blogContext.blogTitle,
-      voteType: (args.vote ?? 1) > 0 ? 'upvote' : 'downvote',
-      groupId: blogContext.groupId,
-      ownerId: blogContext.ownerId,
-    });
+    await notifyBlogVote(tx, ctx.userID, args.blog_id, args.vote ?? 1);
   }),
 
   updateSupportVote: defineMutator(updateBlogSupportVoteSchema, async ({ tx, ctx, args }) => {
@@ -276,21 +294,7 @@ export const blogServerMutators = {
       await recomputeBlogCounters(tx, vote.blog_id);
 
       if (args.vote !== undefined && args.vote !== vote.vote) {
-        const [senderName, blogContext] = await Promise.all([
-          userName(tx, ctx.userID),
-          loadBlogNotificationContext(tx, vote.blog_id),
-        ]);
-
-        fireNotification('notifyBlogVoted', {
-          senderId: ctx.userID,
-          senderName,
-          recipientUserId: blogContext.ownerId,
-          blogId: vote.blog_id,
-          blogTitle: blogContext.blogTitle,
-          voteType: (args.vote ?? 1) > 0 ? 'upvote' : 'downvote',
-          groupId: blogContext.groupId,
-          ownerId: blogContext.ownerId,
-        });
+        await notifyBlogVote(tx, ctx.userID, vote.blog_id, args.vote ?? 1);
       }
     }
   }),

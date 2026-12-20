@@ -135,6 +135,12 @@ export const groupsTranslations = {
     inviteMember: 'Mitglied einladen',
     inviteGuest: 'Gast einladen',
     inviteGuests: 'Gäste einladen',
+    guestStatuses: {
+      active: 'Aktiv',
+      invited: 'Eingeladen',
+      requested: 'Angefragt',
+      unknown: 'Unbekannt',
+    },
     inviteMembersDescription:
       'Suche und wähle Nutzer aus, die eingeladen werden sollen, und lege fest, mit welchen Rollen sie starten.',
     inviteRoleDescription:
@@ -228,10 +234,10 @@ export const groupsTranslations = {
         'Für {{groupName}} gibt es gerade kein anstehendes oder laufendes Event.',
       createEvent: 'Veranstaltung erstellen',
       delegateElectionHelp:
-        'Die Delegierten müssen auf einem anstehenden oder laufenden Event von {{groupName}} gewählt werden.',
+        'Die Delegierten müssen auf einer anstehenden Veranstaltung von {{groupName}} vor der Delegiertenversammlung gewählt werden.',
       delegateElectionHelpBeforeGroup:
-        'Die Delegierten müssen auf einem anstehenden oder laufenden Event von',
-      delegateElectionHelpAfterGroup: 'gewählt werden.',
+        'Die Delegierten müssen auf einer anstehenden Veranstaltung von',
+      delegateElectionHelpAfterGroup: 'vor der Delegiertenversammlung gewählt werden.',
       delegateDescription: {
         sourceGroupFallback: 'Diese Untergruppe',
         targetGroupFallback: 'die Zielgruppe',
@@ -249,6 +255,7 @@ export const groupsTranslations = {
         'Wähle ein anstehendes oder laufendes Event aus, auf dem diese Rollenwahl angelegt werden soll.',
       selectEventLabel: 'An welche Veranstaltung soll der Auftrag gehängt werden?',
       selectEventPlaceholder: 'Veranstaltung auswählen',
+      selectedEvent: 'Ausgewählte Veranstaltung: {{title}}',
       eventFallback: 'Veranstaltung',
       scheduleImplementationReview: 'Review planen',
       scheduleConfirmation: 'Bestätigung planen',
@@ -278,21 +285,21 @@ export const groupsTranslations = {
         eventRequest: 'Event-Anfrage für {{amendmentTitle}}',
         roleFallback: 'Rolle',
         roleRenewalDue: 'Die nächste turnusmäßige Wahl ist für {{date}} vorgesehen.',
+        roleRenewalScheduled: 'Die Rollenwahl ist für die verknüpfte Veranstaltung eingeplant.',
         roleRenewalNeedsEvent:
           'Diese Rolle braucht eine neue Wahl, sobald ein passendes Event geplant ist.',
       },
       delegateDialog: {
         title: 'Wahl-Event für Delegiertenauftrag suchen',
         description:
-          'Wähle ein anstehendes oder laufendes Event von {{groupName}} aus, auf dem die Delegiertenwahl angelegt werden soll.',
+          'Wähle eine anstehende Veranstaltung von {{groupName}}, die vor der Delegiertenversammlung beginnt.',
         remainingSeats: '{{count}} Delegierte zu wählen',
         remainingSeats_one: '{{count}} Delegierter zu wählen',
         remainingSeats_other: '{{count}} Delegierte zu wählen',
         targetEvent: 'Ziel-Event der Delegiertenwahl:',
-        searchLabel: 'Suche anstehende oder laufende Events',
+        searchLabel: 'Anstehende Veranstaltungen suchen',
         searchPlaceholder: 'Suche nach Titel',
-        emptySearch:
-          'Für die aktuelle Suche wurden keine anstehenden oder laufenden Events gefunden.',
+        emptySearch: 'Die Suche findet keine passenden anstehenden Veranstaltungen.',
         cancel: 'Abbrechen',
         create: 'Wahl erstellen',
       },
@@ -624,6 +631,8 @@ export const groupsTranslations = {
     left: 'Gruppe verlassen',
     leaveFailed: 'Gruppe konnte nicht verlassen werden',
     invitationSent: 'Einladung gesendet',
+    invitationWithdrawn: 'Gruppeneinladung zurückgezogen',
+    invitationWithdrawFailed: 'Gruppeneinladung konnte nicht zurückgezogen werden',
     inviteFailed: 'Einladung konnte nicht gesendet werden',
     invitationAccepted: 'Einladung angenommen',
     acceptInvitationFailed: 'Einladung konnte nicht angenommen werden',

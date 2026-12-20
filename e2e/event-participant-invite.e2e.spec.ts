@@ -125,3 +125,77 @@ test('cancels the offline link dialog while the user suggestions are open @pr @m
   `;
   expect(entry?.connected_user_id).toBeNull();
 });
+
+test('previews and persists offline participants from a CSV with reordered columns @pr @mobile', async ({
+  page,
+  seed,
+}) => {
+  test.setTimeout(180_000);
+  const sql = db();
+  await sql`update public.event set attendance_mode = 'hybrid' where id = ${seed.eventId}::uuid`;
+  const route = `/event/${seed.eventId}/participants`;
+  await gotoReady(page, route);
+  await page.locator('[data-action-id="offline-roster.manage.open"]').click();
+  const dialog = page.getByRole('dialog');
+  await dialog.locator('[data-action-id="offline-roster.manage.tab.csv"]').click();
+  await dialog.locator('input[type="file"]').setInputFiles({
+    name: 'participants.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from(
+      [
+        'last_name,unused,reason_not_signed_up,first_name',
+        'Hopper,31,"Paper, please",Grace',
+        'Hopper,32,"Paper, please",Grace',
+        ',33,Incomplete,Ada',
+      ].join('\n')
+    ),
+  });
+  const preview = dialog.locator('[data-slot="offline-roster-csv-preview"]');
+  await expect(preview.getByRole('cell').nth(0)).toHaveText('Grace');
+  await expect(preview.getByRole('cell').nth(1)).toHaveText('Hopper');
+  await expect(preview.getByRole('cell').nth(2)).toHaveText('Paper, please');
+  await expect(preview.getByRole('cell')).toHaveCount(3);
+
+  await dialog.locator('[data-action-id="offline-roster.manage.submit"]').click();
+  await expect(dialog).toBeHidden({ timeout: 60_000 });
+  await expect
+    .poll(
+      () => sql`
+        select first_name, last_name, reason_not_signed_up, attendance_status
+        from public.event_offline_participant
+        where event_id = ${seed.eventId}::uuid and source_type = 'event_extra'
+      `,
+      { timeout: 60_000 }
+    )
+    .toMatchObject([
+      {
+        first_name: 'Grace',
+        last_name: 'Hopper',
+        reason_not_signed_up: 'Paper, please',
+        attendance_status: 'listed',
+      },
+    ]);
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  const rosterEntry = page
+    .getByRole('row')
+    .filter({ has: page.getByRole('cell', { name: 'Grace', exact: true }) })
+    .filter({ has: page.getByRole('cell', { name: 'Hopper', exact: true }) });
+  await expect(rosterEntry).toBeVisible({ timeout: 60_000 });
+  await rosterEntry.locator('[data-action-id="offline-roster.row.participation.confirm"]').click();
+  await expect
+    .poll(
+      async () => {
+        const [participant] = await sql`
+          select attendance_status from public.event_offline_participant
+          where event_id = ${seed.eventId}::uuid and first_name = 'Grace' and last_name = 'Hopper'
+        `;
+        return participant?.attendance_status;
+      },
+      { timeout: 30_000 }
+    )
+    .toBe('confirmed');
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await expect(
+    rosterEntry.locator('[data-action-id="offline-roster.row.participation.withdraw"]')
+  ).toBeVisible({ timeout: 60_000 });
+});

@@ -324,6 +324,7 @@ export function CityDesignTopBarView({
 }: CityDesignTopBarViewProps) {
   const { t } = useTranslation();
   const tutorialActive = isAppTutorialActiveInDocument();
+  const formattedTotalCost = formatMinorCurrency(costSummary.totalCostMinor, costSummary.currency);
   const hiddenObjectIdSet = useMemo(() => new Set(hiddenObjectIds), [hiddenObjectIds]);
   const hiddenCategorySet = useMemo(
     () => new Set(hiddenObjectCategories),
@@ -502,14 +503,12 @@ export function CityDesignTopBarView({
             <ToolbarButton
               data-action-id="amendments.city-topbar.open.cost-summary"
               type="button"
-              aria-label={t('features.amendments.cityDesign.cost.title')}
+              aria-label={`${formattedTotalCost}, ${t('features.amendments.cityDesign.cost.title')}`}
               pressed={costSummaryOpen}
-              tooltip={formatMinorCurrency(costSummary.totalCostMinor, costSummary.currency)}
+              tooltip={formattedTotalCost}
             >
               <Calculator className="size-4" />
-              <span className="text-xs tabular-nums">
-                {formatMinorCurrency(costSummary.totalCostMinor, costSummary.currency)}
-              </span>
+              <span className="text-xs tabular-nums">{formattedTotalCost}</span>
             </ToolbarButton>
           </PopoverTrigger>
           <PopoverContent

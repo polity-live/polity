@@ -460,6 +460,35 @@ describe('useGroupMembership actions', () => {
     expect(mocks.joinGroup).not.toHaveBeenCalled();
   });
 
+  it('allows a membership request after a guest grant was revoked', async () => {
+    mocks.overview.guestAccesses = [guest('guest-1', 'revoked')];
+    const { result } = renderHook(() => useGroupMembership('group-1'));
+
+    expect(result.current.canRequestJoin).toBe(true);
+    await act(() => result.current.requestJoin());
+    expect(mocks.joinGroup).toHaveBeenCalledWith(
+      expect.objectContaining({ group_id: 'group-1', user_id: 'user-1', status: 'requested' })
+    );
+  });
+
+  it('allows a new guest request in a guest-only group after revocation', async () => {
+    const { result } = renderHook(() =>
+      useGroupMembership(
+        'group-1',
+        projected({
+          group: { group_type: 'sibling', primary_sibling_membership_mode: 'role_members' },
+          guestAccesses: [guest('guest-1', 'revoked')],
+        })
+      )
+    );
+
+    expect(result.current.canRequestJoin).toBe(true);
+    await act(() => result.current.requestJoin());
+    expect(mocks.requestGuestAccess).toHaveBeenCalledWith(
+      expect.objectContaining({ group_id: 'group-1', user_id: 'user-1', status: 'requested' })
+    );
+  });
+
   it('reports a client-side join failure', async () => {
     mocks.waitForClientApply.mockRejectedValueOnce(new Error('client'));
     const { result } = renderHook(() => useGroupMembership('group-1', projected()));

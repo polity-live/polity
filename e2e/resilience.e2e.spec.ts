@@ -34,26 +34,29 @@ publicTest.describe('PWA offline resilience', () => {
   publicTest(
     'serves a previously warmed route while offline @nightly @resilience',
     async ({ context, page }) => {
-      await page.goto('/auth/sign-in');
-      await expect(
-        page.getByRole('heading', {
-          name: /Sign in to Polity|Bei Polity anmelden/,
-        })
-      ).toBeVisible();
-      await page.evaluate(async () => {
-        await navigator.serviceWorker.ready;
-      });
       await page.goto('/');
       await expect(page.locator('h1')).toBeVisible();
-
-      await context.setOffline(true);
-      await page.goto('/auth/sign-in');
-      await expect(
-        page.getByRole('heading', {
-          name: /Sign in to Polity|Bei Polity anmelden/,
+      await expect
+        .poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller)), {
+          timeout: 30_000,
         })
-      ).toBeVisible();
-      await context.setOffline(false);
+        .toBe(true);
+
+      const signIn = page.getByRole('heading', { name: /Sign in to Polity|Bei Polity anmelden/ });
+      const warmed = await page.goto('/auth/sign-in');
+      expect(warmed?.fromServiceWorker()).toBe(true);
+      await expect(signIn).toBeVisible();
+      await page.goto('/');
+
+      try {
+        await context.setOffline(true);
+        const cached = await page.goto('/auth/sign-in');
+        expect(cached?.fromServiceWorker()).toBe(true);
+        expect(cached?.ok()).toBe(true);
+        await expect(signIn).toBeVisible();
+      } finally {
+        await context.setOffline(false);
+      }
     }
   );
 });
@@ -116,7 +119,9 @@ test.describe('authenticated recovery boundaries', () => {
     await failedCatalogResponse;
     await waitForAppReady(page);
     expect(failedRequests).toBeGreaterThan(0);
-    await expect(aiCatalogErrorToast(page)).toBeVisible();
+    const catalogError = aiCatalogErrorToast(page);
+    await expect(catalogError).toHaveCount(1);
+    await expect(catalogError).toBeVisible();
 
     catalogAvailable = true;
     const recoveredResponse = page.waitForResponse(

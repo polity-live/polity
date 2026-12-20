@@ -282,6 +282,7 @@ export function EventPresentation({
     frames.find(f => f.id === show.state?.frame_id) ??
     frames.find(f => f.eventSource?.type === 'event') ??
     frames[0];
+  const frameIndex = frames.findIndex(item => item.id === frame?.id);
   const mode = initialMode ?? show.state?.mode ?? 'studio';
   const eventSource = show.eventSources.find(s => s.source_type === 'event');
   const hydratedSources = hydrateLiveSources([
@@ -428,7 +429,7 @@ export function EventPresentation({
           )}
         <div
           ref={buttons.toolbar}
-          className="polity-presentation-buttons flex gap-2"
+          className="polity-presentation-buttons text-foreground flex gap-2"
           data-visible={buttons.visible}
         >
           <Button
@@ -492,6 +493,7 @@ export function EventPresentation({
             <Button
               variant="outline"
               data-action-id="event.show.controls"
+              aria-expanded={controls}
               onClick={() => setControls(v => !v)}
             >
               {translateText('features.studio.eventLive.controls')}
@@ -499,7 +501,7 @@ export function EventPresentation({
           )}
         </div>
       </div>
-      <main
+      <section
         className="min-h-0 flex-1"
         aria-label={translateText('features.studio.eventLive.presentation')}
       >
@@ -590,7 +592,7 @@ export function EventPresentation({
             </div>
           </div>
         )}
-      </main>
+      </section>
       {controls && show.canManage && (
         <aside className="bg-background text-foreground z-20 max-h-[40dvh] overflow-auto border-t p-4">
           <div className="flex flex-wrap items-center gap-3">
@@ -648,20 +650,15 @@ export function EventPresentation({
                 </select>
                 <Button
                   data-action-id="event.show.previous"
-                  onClick={() => {
-                    const i = frames.findIndex(f => f.id === frame?.id);
-                    if (i > 0) act({ action: 'control', frameId: frames[i - 1].id });
-                  }}
+                  disabled={frameIndex <= 0}
+                  onClick={() => act({ action: 'control', frameId: frames[frameIndex - 1].id })}
                 >
                   {translateText('features.studio.eventLive.previous')}
                 </Button>
                 <Button
                   data-action-id="event.show.next"
-                  onClick={() => {
-                    const i = frames.findIndex(f => f.id === frame?.id);
-                    if (i < frames.length - 1)
-                      act({ action: 'control', frameId: frames[i + 1].id });
-                  }}
+                  disabled={frameIndex < 0 || frameIndex >= frames.length - 1}
+                  onClick={() => act({ action: 'control', frameId: frames[frameIndex + 1].id })}
                 >
                   {translateText('features.studio.eventLive.next')}
                 </Button>
@@ -731,6 +728,7 @@ export function EventPresentation({
               data-action-id="event.show.select3.change"
               aria-label={translateText('features.studio.eventLive.snapshotFormat')}
               value={exportFormat}
+              disabled={show.exportPending}
               className="bg-background rounded border p-2"
               onChange={e => setExportFormat(e.target.value as typeof exportFormat)}
             >
@@ -748,6 +746,7 @@ export function EventPresentation({
               data-action-id="event.show.export"
               disabled={
                 !frame ||
+                show.exportPending ||
                 show.exportJob?.status === 'queued' ||
                 show.exportJob?.status === 'running'
               }
@@ -755,7 +754,7 @@ export function EventPresentation({
             >
               {translateText('features.studio.eventLive.snapshot')}
             </Button>
-            {show.exportJob?.status === 'completed' && (
+            {!show.exportPending && show.exportJob?.status === 'completed' && (
               <a
                 className="underline"
                 data-action-id="event.show.export.download"
@@ -765,6 +764,11 @@ export function EventPresentation({
                 {translateText('features.studio.eventLive.download')}
               </a>
             )}
+            {show.exportPending &&
+              show.exportJob?.status !== 'queued' &&
+              show.exportJob?.status !== 'running' && (
+                <span role="status">{translateText('features.studio.preparingExport')}</span>
+              )}
             {show.exportJob && show.exportJob.status !== 'completed' && (
               <span role="status">
                 {show.exportJob.error || `${show.exportJob.status} · ${show.exportJob.progress}%`}

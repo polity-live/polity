@@ -26,6 +26,69 @@ async function selectCurrentTodoDeadline(
 }
 
 test.describe('create/todo', () => {
+  test('assigns and unassigns a group todo from the list @pr @mobile', async ({
+    e2eRun,
+    isMobile,
+    page,
+    seed,
+  }) => {
+    test.setTimeout(240_000);
+    if (isMobile) await page.setViewportSize({ width: 320, height: 740 });
+    const sql = db();
+    const todoId = deterministicE2EUuid(`${e2eRun.prefix}:assignable-todo`);
+    e2eRun.registerEntityId(todoId);
+    const title = `${e2eRun.prefix} Assignable Todo`;
+    const [member] = await sql`
+      select first_name, last_name from public."user" where id = ${seed.extraUserId}::uuid
+    `;
+    const assigneeName = `${member.first_name} ${member.last_name}`;
+    await sql`
+      insert into public.todo (id, title, status, creator_id, group_id)
+      values (${todoId}::uuid, ${title}, 'pending', ${seed.userId}::uuid, ${seed.groupId}::uuid)
+    `;
+
+    const assignmentCount = async () => {
+      const [row] = await sql`
+        select count(*)::integer as count from public.todo_assignment
+        where todo_id = ${todoId}::uuid and user_id = ${seed.extraUserId}::uuid
+      `;
+      return row.count;
+    };
+    const row = page.locator('[data-workspace-row]').filter({ hasText: title });
+    const assign = row.locator('[data-action-id="todos.compact.assignee.open"]');
+    const picker = page.locator('[data-slot="popover-content"]').filter({
+      has: page.getByPlaceholder('Search users by name or handle...'),
+    });
+    const search = picker.getByPlaceholder('Search users by name or handle...');
+    const remove = picker.getByRole('button', { name: `Remove ${assigneeName}`, exact: true });
+
+    await page.goto('/todos');
+    await waitForAppReady(page);
+    await page.locator('[data-action-id="todos.header.view.list"]').click();
+    await assign.click({ timeout: 30_000 });
+    await expect(picker).toBeInViewport({ ratio: 0.99 });
+    await search.fill(assigneeName);
+    await page
+      .locator(`[data-typeahead-result][data-typeahead-entity-id="${seed.extraUserId}"]`)
+      .click();
+    await expect.poll(assignmentCount, { timeout: 30_000 }).toBe(1);
+    await expect(remove).toBeVisible();
+
+    await page.reload();
+    await waitForAppReady(page);
+    await assign.click({ timeout: 30_000 });
+    await expect(remove).toBeVisible({ timeout: 30_000 });
+    await remove.click();
+    await expect.poll(assignmentCount, { timeout: 30_000 }).toBe(0);
+    await expect(remove).toHaveCount(0);
+
+    await page.reload();
+    await waitForAppReady(page);
+    await assign.click({ timeout: 30_000 });
+    await expect(search).toBeEnabled();
+    await expect(remove).toHaveCount(0);
+  });
+
   test('opens the event and amendment linked from a todo @pr', async ({ e2eRun, page, seed }) => {
     const todoId = deterministicE2EUuid(`linked-todo:${seed.eventId}`);
     e2eRun.registerEntityId(todoId);

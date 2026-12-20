@@ -5,9 +5,9 @@ import { useTranslation } from '@/features/shared/hooks/use-translation';
 import {
   computeVoteResultSummary,
   type ChoiceOfflineTally,
-  type MajorityType,
   type VoteResult,
 } from '@/features/vote-cast/logic/computeVoteResults';
+import { normalizeVoteMajorityType as normalizeMajorityType } from '@/features/votes/logic/computeVoteResult';
 import { getVoteResult } from '../hooks/useAgendaItemCRVoting';
 import { deriveChangeRequestVotePhase } from '../logic/changeRequestVotePhase';
 import { calculateVoteStats } from '../hooks/useAgendaItemVoting';
@@ -18,13 +18,6 @@ import type { SuggestionPreviewResolutionMap } from '@/features/change-requests/
 import type { EditingMode } from '@/zero/amendments/editing-mode-policy';
 import type { CityDesignPreviewSource } from '@/features/amendments/city-design/logic/cityDesignChangeRequests';
 import type { AmendmentForwardingPreviewModel } from '@/features/amendments/logic/amendmentForwardingPreview';
-function normalizeMajorityType(value?: string | null): MajorityType {
-  if (value === 'absolute' || value === 'two_thirds') {
-    return value;
-  }
-
-  return 'simple';
-}
 /** Optional text diff data to render inside the card. */
 export interface ChangeRequestDiffData {
   changeType?: string;

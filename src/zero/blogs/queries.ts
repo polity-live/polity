@@ -1,7 +1,11 @@
 import { whereAnyOf } from '../shared/query-conditions';
 import { defineQuery, type QueryRowType } from '@rocicorp/zero';
 import { z } from 'zod';
-import { applyBlogManagerQueryAccess, applyBlogQueryAccess } from '../rbac/query-access';
+import {
+  applyBlogEditorQueryAccess,
+  applyBlogManagerQueryAccess,
+  applyBlogQueryAccess,
+} from '../rbac/query-access';
 import { zql } from '../schema';
 import { virtualPageLimitSchema } from '../virtualization';
 
@@ -192,7 +196,7 @@ export const blogQueries = {
 
   // Blog for editor (with bloggers, roles, action_rights)
   byIdForEditor: defineQuery(z.object({ id: z.string() }), ({ args: { id }, ctx: { userID } }) =>
-    applyBlogManagerAccess(zql.blog.where('id', id), userID, true)
+    applyBlogEditorQueryAccess(zql.blog.where('id', id), userID)
       .related('bloggers', q =>
         q.related('user').related('role', q2 => q2.related('action_rights'))
       )

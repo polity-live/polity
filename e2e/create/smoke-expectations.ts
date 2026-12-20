@@ -6,6 +6,7 @@ import type {
 } from '../fixtures/create-flow-page';
 import { db } from '../fixtures/db';
 import type { SeedData } from '../fixtures/seed';
+import { richTextToPlainText } from '../../src/features/shared/logic/richText';
 
 export type CreateSmokeKind =
   | 'agendaItem'
@@ -192,17 +193,21 @@ function buildSmokeExpectation(
         expectedUrl: new RegExp(
           `/event/${escapeRegExp(seeded.eventId)}/agenda/${escapeRegExp(seeded.agendaItemId)}/?$`
         ),
-        expectTargetVisible: () => expectPageText(create, seeded.electionTitle),
+        expectTargetVisible: async () => {
+          await expectPageText(create, seeded.electionTitle);
+          await expect(create.page.getByLabel(statement, { exact: true })).toBeVisible({
+            timeout: 30_000,
+          });
+        },
         verifyCreatedRecord: () =>
           expectRow(async () => {
             const rows = await sql`
-              select id
+              select description
               from public.election_candidate
               where election_id = ${seeded.electionId}::uuid
-                and description = ${statement}
-              limit 1
+                and user_id = ${seeded.userId}::uuid
             `;
-            return rows.length;
+            return rows.filter(row => richTextToPlainText(row.description) === statement).length;
           }),
       };
     }

@@ -57,7 +57,11 @@ export function ModernTimelineView({
   const { t } = useTranslation();
   const filterTrigger = useRef<HTMLButtonElement>(null);
   const [localMapVisible, setLocalMapVisible] = useState(false);
+  const [selectedMapItemId, setSelectedMapItemId] = useState<string>();
   const showMap = mapVisible ?? localMapVisible;
+  const selectedMapItem = showMap
+    ? civicTimeline.mapItems.find(item => item.id === selectedMapItemId)
+    : undefined;
   // The paged feed supports types and dates. The civic sections also resolve topics and distance.
   const useFilteredSections =
     filters.topics.length > 0 || (radiusKm !== 'all' && !!civicTimeline.userCoordinates);
@@ -204,7 +208,11 @@ export function ModernTimelineView({
               items={civicTimeline.mapItems}
               activeItemId={activeItemId}
               onActiveItemChange={setActiveItemId}
-              onItemSelect={handleMapItemSelect}
+              onItemSelect={item => {
+                // Feed entries already have a permalink into the paged rail.
+                setSelectedMapItemId(item.id.startsWith('timeline-event:') ? undefined : item.id);
+                handleMapItemSelect(item);
+              }}
             />
             {!civicTimeline.userCoordinates ? (
               <div className="bg-muted/30 text-muted-foreground mt-2 rounded-lg border px-3 py-2 text-xs">
@@ -222,6 +230,7 @@ export function ModernTimelineView({
             <CivicTimelineRail
               sections={civicTimeline.sections}
               activeItemId={activeItemId}
+              selectedMapItem={selectedMapItem}
               isLoading={civicTimeline.isLoading}
               onActiveItemChange={setActiveItemId}
               onItemSelect={handleRailItemSelect}

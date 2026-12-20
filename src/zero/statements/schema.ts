@@ -86,6 +86,19 @@ export const createStatementSchema = baseStatementSchema
       'Statement must include text, title, image, or video, and cannot include both image and video.',
   });
 
+const statementSurveyEditSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('remove'), previousId: z.string() }),
+  z.object({ kind: z.literal('deadline'), previousId: z.string(), endsAt: z.number() }),
+  z.object({
+    kind: z.literal('replace'),
+    previousId: z.string().nullable(),
+    id: z.string(),
+    question: z.string().trim().min(1),
+    endsAt: z.number(),
+    options: z.array(z.object({ id: z.string(), label: z.string().trim().min(1) })).min(2),
+  }),
+]);
+
 export const updateStatementSchema = z.object({
   id: z.string(),
   ...statementContentFields,
@@ -94,6 +107,7 @@ export const updateStatementSchema = z.object({
   visibility: z.string().optional(),
   group_id: z.string().nullable().optional(),
   comment_count: z.number().optional(),
+  survey: statementSurveyEditSchema.optional(),
 });
 
 export const deleteStatementSchema = z.object({ id: z.string() });
@@ -169,6 +183,7 @@ export const deleteStatementSurveyVoteSchema = z.object({ id: z.string() });
 // ============================================
 
 export type Statement = z.infer<typeof selectStatementSchema>;
+export type StatementSurveyEdit = z.infer<typeof statementSurveyEditSchema>;
 export type StatementFullCreateInput = z.infer<typeof createStatementFullSchema>;
 export const createStatementFullMutatorSchema = createStatementFullSchema as StandardSchemaV1<
   StatementFullCreateInput,

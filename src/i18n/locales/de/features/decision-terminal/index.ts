@@ -1,5 +1,6 @@
 export const decisionTerminalTranslations = {
   title: 'Entscheidungsterminal',
+  moveWidget: '{{title}} verschieben',
   panels: {
     globalDecisionTimeline: 'Alle globalen Abstimmungen und Wahlen',
     activeVotes: 'Aktive Abstimmungen',

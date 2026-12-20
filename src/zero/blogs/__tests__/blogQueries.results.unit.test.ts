@@ -291,7 +291,7 @@ describe('blog query visible results with bounded planning', () => {
     }
   });
 
-  it('retains manager access and private votes on both comments and replies', () => {
+  it('retains private comment and reply votes for a blogger administrator', () => {
     const parent = blog('target', { bloggers: [{ user_id: 'manager', status: 'admin' }] });
     const thread: Row = { id: 'thread', blog_id: parent.id, blog: parent };
     const comment: Row = { id: 'comment', thread, user: user('author') };
@@ -310,7 +310,7 @@ describe('blog query visible results with bounded planning', () => {
     fixtures.tables.blog = [parent];
 
     expect(invoke(blogQueries.byIdForEditor, { id: parent.id }, 'viewer')).toBeUndefined();
-    expect(invoke(blogQueries.byIdForEditor, { id: parent.id }, 'manager').id).toBe(parent.id);
+    expect(invoke(blogQueries.byIdForEditor, { id: parent.id }, 'manager')).toBeUndefined();
     for (const [viewer, expected] of [
       ['viewer', ['viewer']],
       ['manager', ['viewer', 'other']],
@@ -323,24 +323,47 @@ describe('blog query visible results with bounded planning', () => {
   });
 
   it.each([
-    ['writer', 'manage', true],
-    ['writer', 'view', false],
-    ['invited', 'manage', false],
-  ] as const)('preserves editor access for a %s role with %s', (status, action, visible) => {
+    ['writer', 'blogs', 'manage', true],
+    ['writer', 'blogs', 'update', true],
+    ['writer', 'blogBloggers', 'manage', false],
+    ['writer', 'blogs', 'view', false],
+    ['invited', 'blogs', 'manage', false],
+  ] as const)(
+    'checks the editor permissions of a %s with %s:%s',
+    (status, resource, action, visible) => {
+      fixtures.tables.blog = [
+        blog('target', {
+          roles: [
+            {
+              scope: 'blog',
+              bloggers: [{ user_id: 'viewer', status }],
+              blog_action_rights: [{ resource, action }],
+            },
+          ],
+        }),
+      ];
+      expect(invoke(blogQueries.byIdForEditor, { id: 'target' })?.id).toBe(
+        visible ? 'target' : undefined
+      );
+    }
+  );
+
+  it('only inherits blog editing from the group that publishes the article', () => {
+    const membership = {
+      user_id: 'viewer',
+      status: 'active',
+      membership_roles: [
+        { role: { scope: 'group', action_rights: [{ resource: 'blogs', action: 'update' }] } },
+      ],
+    };
     fixtures.tables.blog = [
-      blog('target', {
-        roles: [
-          {
-            scope: 'blog',
-            bloggers: [{ user_id: 'viewer', status }],
-            blog_action_rights: [{ resource: 'blogBloggers', action }],
-          },
-        ],
-      }),
+      blog('managed', { group: { memberships: [membership] } }),
+      blog('other-group', { group: { memberships: [{ ...membership, user_id: 'other' }] } }),
+      blog('personal'),
     ];
-    expect(invoke(blogQueries.byIdForEditor, { id: 'target' })?.id).toBe(
-      visible ? 'target' : undefined
-    );
+    expect(invoke(blogQueries.byIdForEditor, { id: 'managed' })?.id).toBe('managed');
+    expect(invoke(blogQueries.byIdForEditor, { id: 'other-group' })).toBeUndefined();
+    expect(invoke(blogQueries.byIdForEditor, { id: 'personal' })).toBeUndefined();
   });
 
   it('does not return another viewer’s blogger memberships', () => {

@@ -62,8 +62,10 @@ import {
   createAmendmentSupportVoteSchema,
   updateAmendmentSupportVoteSchema,
   deleteAmendmentSupportVoteSchema,
+  setAmendmentSupportVoteSchema,
   createChangeRequestVoteSchema,
 } from '../votes/schema';
+import { applyAmendmentSupportVote } from './support-votes';
 import {
   completeProcessTaskWithEvent,
   initializeAmendmentProcessPath,
@@ -117,6 +119,33 @@ const TERMINAL_PROCESS_STEP_STATUSES = new Set([
 
 type AmendmentServerTx = Parameters<typeof mutators.amendments.create.fn>[0]['tx'];
 type AmendmentServerCtx = Parameters<typeof mutators.amendments.create.fn>[0]['ctx'];
+
+async function notifyAmendmentSupportVote(
+  tx: AmendmentServerTx,
+  userId: string,
+  amendment: Awaited<ReturnType<typeof assertCanViewAmendment>>,
+  vote: number
+) {
+  const [senderName, adminCollaborator] = await Promise.all([
+    userName(tx, userId),
+    tx.run(
+      zql.amendment_collaborator.where('amendment_id', amendment.id).where('status', 'admin').one()
+    ),
+  ]);
+  const recipientUserId = [adminCollaborator?.user_id, amendment.created_by_id].find(
+    id => id && id !== userId
+  );
+  if (recipientUserId) {
+    fireNotification('notifyAmendmentVoted', {
+      senderId: userId,
+      senderName,
+      recipientUserId,
+      amendmentId: amendment.id,
+      amendmentTitle: amendment.title ?? 'Amendment',
+      voteType: vote > 0 ? 'upvote' : 'downvote',
+    });
+  }
+}
 
 function getProcessTaskNotificationTitle(
   taskType: string | null | undefined,
@@ -2294,6 +2323,16 @@ export const amendmentServerMutators = {
     }
   ),
 
+  setSupportVote: defineMutator(setAmendmentSupportVoteSchema, async ({ tx, ctx, args }) => {
+    requireAuthenticated(tx, ctx, { action: 'vote', resource: 'amendments' });
+    const amendment = await assertCanViewAmendment(tx, ctx, args.amendment_id);
+    const previous = await applyAmendmentSupportVote(tx, ctx.userID, args);
+    await recomputeAmendmentCounters(tx, args.amendment_id);
+    if (previous === 0 && args.vote !== 0) {
+      await notifyAmendmentSupportVote(tx, ctx.userID, amendment, args.vote);
+    }
+  }),
+
   supportAmendment: defineMutator(createAmendmentSupportVoteSchema, async ({ tx, ctx, args }) => {
     requireAuthenticated(tx, ctx, { action: 'vote', resource: 'amendments' });
     const amendment = await assertCanViewAmendment(tx, ctx, args.amendment_id);
@@ -2301,28 +2340,7 @@ export const amendmentServerMutators = {
     await mutators.amendments.supportAmendment.fn({ tx, ctx, args });
     await recomputeAmendmentCounters(tx, args.amendment_id);
 
-    const [senderName, adminCollaborator] = await Promise.all([
-      userName(tx, ctx.userID),
-      tx.run(
-        zql.amendment_collaborator
-          .where('amendment_id', args.amendment_id)
-          .where('status', 'admin')
-          .one()
-      ),
-    ]);
-    const recipientUserId = [adminCollaborator?.user_id, amendment.created_by_id].find(
-      id => id && id !== ctx.userID
-    );
-    if (recipientUserId) {
-      fireNotification('notifyAmendmentVoted', {
-        senderId: ctx.userID,
-        senderName,
-        recipientUserId,
-        amendmentId: args.amendment_id,
-        amendmentTitle: amendment.title ?? 'Amendment',
-        voteType: (args.vote ?? 1) > 0 ? 'upvote' : 'downvote',
-      });
-    }
+    await notifyAmendmentSupportVote(tx, ctx.userID, amendment, args.vote ?? 1);
   }),
 
   updateSupportVote: defineMutator(updateAmendmentSupportVoteSchema, async ({ tx, ctx, args }) => {

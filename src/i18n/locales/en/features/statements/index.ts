@@ -121,6 +121,13 @@ export const statementsTranslations = {
     question: 'Survey question',
     option: 'Option',
     duration: 'Duration',
+    editDeadline: 'New duration in hours from now',
+    keepDeadline: 'Keep current deadline',
+    remove: 'Remove survey',
+    removedOnSave: 'The survey and its votes will be deleted when you save.',
+    undoRemoval: 'Keep survey',
+    votesReset: 'Changing the question or options will clear existing votes when you save.',
+    invalidEdit: 'Enter a question, at least two options, and a duration between 1 and 168 hours.',
   },
   story: {
     label: 'Story',

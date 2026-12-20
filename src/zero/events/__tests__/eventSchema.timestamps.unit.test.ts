@@ -1,7 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import { eventCreateSchema, eventUpdateSchema } from '../schema';
+import {
+  bookMeetingSchema,
+  cancelMeetingBookingSchema,
+  eventCreateSchema,
+  eventUpdateSchema,
+} from '../schema';
 
 describe('event schema nullable timestamps', () => {
+  it('keeps one-time meetings undated and preserves recurring instance timestamps', () => {
+    const occurrence = Date.UTC(2026, 6, 1, 10);
+    for (const schema of [bookMeetingSchema, cancelMeetingBookingSchema]) {
+      expect(schema.parse({ event_id: 'event-1', instance_date: null }).instance_date).toBeNull();
+      expect(schema.parse({ event_id: 'event-1', instance_date: 0 }).instance_date).toBeNull();
+      expect(schema.parse({ event_id: 'event-1', instance_date: occurrence }).instance_date).toBe(
+        occurrence
+      );
+    }
+  });
+
   it('preserves null schedule values when creating events', () => {
     const parsed = eventCreateSchema.parse({
       id: 'event-1',

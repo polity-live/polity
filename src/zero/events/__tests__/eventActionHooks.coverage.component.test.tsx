@@ -155,7 +155,39 @@ describe('event action hooks', () => {
       event_id: 'event-1',
       instance_date: 123,
     });
-    for (const callback of mocks.onServerError.mock.calls.map(call => call[1])) callback();
-    expect(mocks.toastError).toHaveBeenCalled();
+    expect(mocks.mutators.cancelMeetingBooking).toHaveBeenNthCalledWith(1, {
+      event_id: 'event-1',
+      instance_date: null,
+    });
+    expect(mocks.mutators.cancelMeetingBooking).toHaveBeenNthCalledWith(2, {
+      event_id: 'event-1',
+      instance_date: 456,
+    });
+  });
+
+  it.each([
+    ['bookMeeting', 'booked', 'bookFailed'],
+    ['cancelMeetingBooking', 'bookingCancelled', 'cancelFailed'],
+  ] as const)('reports %s after the server responds', async (action, successKey, errorKey) => {
+    const { result } = renderHook(() => useMeetingActions());
+    let respond!: (result: { type: 'success' | 'error' }) => void;
+    const server = new Promise<{ type: 'success' | 'error' }>(resolve => {
+      respond = resolve;
+    });
+    mocks.mutate.mockReturnValueOnce({ ...mocks.mutationResult, server });
+
+    expect(result.current[action]('event-1').server).toBe(server);
+    expect(mocks.toastSuccess).not.toHaveBeenCalled();
+    expect(mocks.toastError).not.toHaveBeenCalled();
+
+    respond({ type: 'error' });
+    await server;
+    expect(mocks.toastError).toHaveBeenCalledWith(`features.meet.toasts.${errorKey}`);
+    expect(mocks.toastSuccess).not.toHaveBeenCalled();
+
+    await result.current[action]('event-1').server;
+    expect(mocks.toastSuccess).toHaveBeenCalledExactlyOnceWith(
+      `features.meet.toasts.${successKey}`
+    );
   });
 });

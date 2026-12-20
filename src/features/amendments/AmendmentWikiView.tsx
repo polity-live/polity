@@ -179,6 +179,7 @@ export interface AmendmentWikiViewProps {
   downvotes: any;
   currentVoteValue: any;
   handleVote: any;
+  isVotePending?: boolean;
   cloneDialogOpen: any;
   setCloneDialogOpen: any;
   isCloning: any;
@@ -220,6 +221,7 @@ export function AmendmentWikiView({
   upvotes,
   downvotes,
   handleVote,
+  isVotePending,
   cloneDialogOpen,
   setCloneDialogOpen,
   isCloning,
@@ -445,6 +447,7 @@ export function AmendmentWikiView({
               downvotes={downvotes}
               userVote={normalizedVoteValue}
               onVote={handleVote}
+              isPending={isVotePending}
               orientation="horizontal"
               presentation="surface"
             />
