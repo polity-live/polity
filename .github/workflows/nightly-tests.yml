@@ -4,12 +4,18 @@ on:
   schedule:
     - cron: "17 1 * * *"
   workflow_dispatch:
+    inputs:
+      browser_only:
+        description: Run the browser journeys without the separate deep quality, performance and repetition jobs
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
   deep-code-quality:
+    if: github.event_name != 'workflow_dispatch' || inputs.browser_only != true
     name: Coverage, mutation and artifact contracts
     runs-on: ubuntu-latest
     timeout-minutes: 240
@@ -136,6 +142,7 @@ jobs:
         run: supabase stop --no-backup
 
   browser-performance:
+    if: github.event_name != 'workflow_dispatch' || inputs.browser_only != true
     name: Browser Performance
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -184,6 +191,7 @@ jobs:
         run: supabase stop --no-backup
 
   browser-stability:
+    if: github.event_name != 'workflow_dispatch' || inputs.browser_only != true
     name: Chromium PR journeys / 20 repetitions
     runs-on: ubuntu-latest
     timeout-minutes: 360

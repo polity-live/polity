@@ -1,6 +1,6 @@
 # Product journeys covered by Playwright
 
-Use this list to locate the browser tests for the main product workflows. Desktop PR tests use `@pr`. Mobile PR tests use both `@pr` and `@mobile`. The nightly Chromium projects also run the extended scenarios.
+Use this list to locate the browser tests for the main product workflows. Desktop PR tests use `@pr`. Mobile PR tests use both `@pr` and `@mobile`. The nightly Chromium projects also run the extended scenarios. To run the nightly browser matrix manually, select the browser-only input in Nightly Tests.
 
 | Main function                   | Browser evidence                                                                                                                                                                                                                                                                                                                                           |
 | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
