@@ -4,7 +4,7 @@ import type {
   DatasetSearchResult,
   EurostatDimension,
 } from '@/features/charts/types';
-import { MAX_DATASET_SNAPSHOT_BYTES } from '@/features/charts/types';
+import { MAX_DATASET_SNAPSHOT_BYTES, MAX_DATASET_SNAPSHOT_ROWS } from '@/features/charts/types';
 import { parseDatasetCsv } from './csv';
 import { genesisSemantics, normalizeGenesisTable, totalIdentity } from './semantics';
 export { normalizeGenesisTable } from './semantics';
@@ -346,7 +346,9 @@ export async function readGenesisTable(
         413
       );
     }
-    const table = normalizeGenesisTable(parseDatasetCsv(csvText, { maxRows: 1_000_000 }));
+    const table = normalizeGenesisTable(
+      parseDatasetCsv(csvText, { maxRows: MAX_DATASET_SNAPSHOT_ROWS })
+    );
     if (!table.columns.includes('value') || !table.columns.includes('time'))
       throw new DatasetProviderFailure(
         'GENESIS returned invalid FFCSV columns',
