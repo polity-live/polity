@@ -15,13 +15,26 @@ async function openSuggestionCard(trigger: Locator, action: Locator) {
   }).toPass({ timeout: 15_000 });
 }
 
-async function pasteSuggestion(editor: Locator, text: string) {
+async function moveToEndOfText(editor: Locator, text: string) {
+  await editor.press('ControlOrMeta+End');
+  await expect
+    .poll(() =>
+      editor.evaluate(element => {
+        const selection = element.ownerDocument.getSelection();
+        return [selection?.focusNode?.textContent, selection?.focusOffset];
+      })
+    )
+    .toEqual([text, text.length]);
+}
+
+async function pasteSuggestion(editor: Locator, text: string, after?: string) {
   await editor.page().context().grantPermissions(['clipboard-write']);
   await editor.evaluate(
     (element, value) => element.ownerDocument.defaultView!.navigator.clipboard.writeText(value),
     text
   );
-  await editor.press('ControlOrMeta+v');
+  if (after) await moveToEndOfText(editor, after);
+  await editor.page().keyboard.press('ControlOrMeta+v');
 }
 
 test('lets the event creator review a saved agenda note in the minutes @pr', async ({
@@ -55,12 +68,11 @@ test('lets the event creator review a saved agenda note in the minutes @pr', asy
   await page.getByRole('menuitemradio', { name: 'Heading 2' }).click();
   const plainHeading = editor.getByRole('heading', { name: note, level: 2 });
   await plainHeading.click();
-  await page.keyboard.press('End');
-  await page.keyboard.type(formatted);
-  for (let remaining = formatted.trim().length; remaining > 0; remaining -= 1) {
-    await page.keyboard.press('Shift+ArrowLeft');
-  }
-  await toolbar.getByRole('button', { name: 'Bold', exact: true }).click();
+  await moveToEndOfText(editor, note);
+  await page.keyboard.insertText(' ');
+  await page.keyboard.press('ControlOrMeta+b');
+  await page.keyboard.insertText(formatted.trim());
+  await page.keyboard.press('ControlOrMeta+b');
   const heading = editor.getByRole('heading', { name: note + formatted, level: 2 });
   await expect(heading).toBeVisible();
   await expect(heading.locator('strong, b')).toHaveText(formatted.trim());
@@ -166,16 +178,8 @@ test('votes on a proposed change and publishes the frozen minutes after the agen
       .getByTestId('agenda-protocol')
       .getByRole('textbox', { name: 'Minutes note' });
     await document.getByText(original, { exact: true }).click();
-    await document.press('Control+End');
-    await expect
-      .poll(() =>
-        document.evaluate(editor => {
-          const selection = editor.ownerDocument.getSelection();
-          return [selection?.focusNode?.textContent, selection?.focusOffset];
-        })
-      )
-      .toEqual([original, original.length]);
-    await pasteSuggestion(document, amendment);
+    await pasteSuggestion(document, amendment, original);
+    await expect(document).toContainText(amended);
     await expect(page.getByRole('textbox', { name: 'Minutes note' })).not.toContainText(
       amendment.trim()
     );

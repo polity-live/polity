@@ -58,6 +58,7 @@
     "e2e/account-security.e2e.spec.ts": "nightly",
     "e2e/offline-reconnect.e2e.spec.ts": "nightly",
     "e2e/group-document-collaboration.e2e.spec.ts": "pr",
+    "e2e/personal-document-privacy.e2e.spec.ts": "pr",
     "e2e/group-role-management.e2e.spec.ts": "pr",
     "e2e/membership-approval.e2e.spec.ts": "pr",
     "e2e/role-assignment.e2e.spec.ts": "pr",

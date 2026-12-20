@@ -52,26 +52,24 @@ test('persists profile media, biography, contact details and topics @pr', async 
     '#about[contenteditable="true"], #about [contenteditable="true"]'
   );
   await aboutEditor.fill(biography);
-  await page.getByRole('textbox', { name: 'Contact email', exact: true }).fill(contact);
+  await page.locator('form[data-action-id="users.profile.save"] input#email').fill(contact);
   const hashtags = page.getByRole('textbox', { name: /hashtags/i });
   await hashtags.fill(topic);
   await hashtags.press('Enter');
   await expect(page.getByRole('button', { name: 'Remove #' + topic, exact: true })).toBeVisible();
   await submit.click();
   await expect(page).toHaveURL(url => url.pathname === '/user/' + e2eUser.id);
-  await expect
-    .poll(profile, { timeout: 30_000 })
-    .toMatchObject({
-      avatar,
-      about: expect.stringContaining(biography),
-      contact_email: contact,
-      tagged: true,
-    });
+  await expect.poll(profile, { timeout: 30_000 }).toMatchObject({
+    avatar,
+    about: expect.stringContaining(biography),
+    contact_email: contact,
+    tagged: true,
+  });
 
   await gotoReady(page, settings);
   await expect(page.getByTestId('image-upload-preview')).toHaveAttribute('src', avatar);
   await expect(aboutEditor).toContainText(biography);
-  await expect(page.getByRole('textbox', { name: 'Contact email', exact: true })).toHaveValue(
+  await expect(page.locator('form[data-action-id="users.profile.save"] input#email')).toHaveValue(
     contact
   );
   await expect(page.getByRole('button', { name: 'Remove #' + topic, exact: true })).toBeVisible();

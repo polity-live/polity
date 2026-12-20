@@ -642,6 +642,16 @@
       "suggestedTestRefs": []
     },
     {
+      "path": "e2e/README.md",
+      "domain": "e2e",
+      "owner": "polity/e2e",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
       "path": "e2e/accessibility.e2e.spec.ts",
       "domain": "e2e",
       "owner": "polity/e2e",
@@ -1703,6 +1713,16 @@
     },
     {
       "path": "e2e/payment-checkout-portal.e2e.spec.ts",
+      "domain": "e2e",
+      "owner": "polity/e2e",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
+      "path": "e2e/personal-document-privacy.e2e.spec.ts",
       "domain": "e2e",
       "owner": "polity/e2e",
       "kind": "test-infrastructure",
@@ -24962,6 +24982,7 @@
       "suggestedTestRefs": [
         "e2e/editor-document-formats.e2e.spec.ts",
         "e2e/group-document-collaboration.e2e.spec.ts",
+        "e2e/personal-document-privacy.e2e.spec.ts",
         "e2e/visual.e2e.spec.ts-snapshots/authenticated-documentation-dialog-open-chromium-desktop-linux.png",
         "e2e/visual.e2e.spec.ts-snapshots/authenticated-documentation-dialog-open-chromium-desktop-win32.png",
         "src/features/agendas/hooks/__tests__/useAnimatedStudioDocument.component.test.tsx",
@@ -24970,8 +24991,7 @@
         "src/features/change-requests/logic/__tests__/filterDocumentToSingleSuggestion.unit.test.ts",
         "src/features/communication-studio/hooks/__tests__/document.component.test.tsx",
         "src/features/communication-studio/logic/__tests__/ai-design-coverage.unit.test.ts",
-        "src/features/communication-studio/logic/__tests__/ai-design.unit.test.ts",
-        "src/features/communication-studio/logic/__tests__/canvas-ancestry.unit.test.ts"
+        "src/features/communication-studio/logic/__tests__/ai-design.unit.test.ts"
       ]
     },
     {

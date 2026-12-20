@@ -35,9 +35,12 @@ test('creates a group document and shares live edits with a read-only member @pr
     `;
 
     await gotoReady(page, root);
-    await page.locator('[data-action-id="documents.create.open.empty-header"]').click();
-    const dialog = page.getByRole('dialog', { name: 'Create New Document' });
-    await dialog.getByRole('textbox', { name: 'Document Title' }).fill(title);
+    await page
+      .locator('[data-action-id="documents.create.open.empty-header"]')
+      .locator('[data-action-id="documents.create.open"]')
+      .click();
+    const dialog = page.getByRole('dialog');
+    await dialog.locator('input#title').fill(title);
     await dialog.locator('[data-action-id="documents.create.submit"]').click();
     await expect.poll(createdDocument, { timeout: 30_000 }).toMatchObject({
       id: expect.any(String),
@@ -52,7 +55,9 @@ test('creates a group document and shares live edits with a read-only member @pr
     await expect(editor).toContainText(title);
 
     await gotoReady(reader.page, root);
-    await reader.page.getByRole('link', { name: new RegExp(title, 'i') }).click();
+    const documentLink = reader.page.locator('a[href="' + documentPath + '"]');
+    await expect(documentLink).toContainText(title);
+    await documentLink.click();
     await expect(reader.page).toHaveURL(url => url.pathname === documentPath);
     const readOnlyEditor = reader.page.locator('[data-slate-editor="true"]');
     await expect(readOnlyEditor).toContainText(title);

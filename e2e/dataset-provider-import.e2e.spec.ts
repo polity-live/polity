@@ -65,11 +65,11 @@ async function importProviderDataset(
     await expect
       .poll(async () => {
         const [row] = await sql`
-          select status, row_count from public.dataset_snapshot where id = ${snapshotId}::uuid
+          select status, row_count::integer as row_count from public.dataset_snapshot where id = ${snapshotId}::uuid
         `;
         return row;
       })
-      .toMatchObject({ status: 'ready', row_count: expect.any(Number) });
+      .toMatchObject({ status: 'ready', row_count: 2 });
 
     await dialog.locator('[data-action-id="charts.data-view.view.table"]').click();
     await dialog.locator('[data-action-id="charts.data-view.save"]').click();
@@ -109,7 +109,7 @@ test('imports a GovData resource and reopens its data table in the saved documen
   });
 });
 
-test('imports an Eurostat dataset and reopens its data table in the saved document @pr', async ({
+test('imports a Eurostat dataset and reopens its data table in the saved document @pr', async ({
   e2eRun,
   page,
   seed,
