@@ -271,13 +271,20 @@ function totals(checks) {
   };
 }
 
+const attempt = Number(GITHUB_RUN_ATTEMPT);
+
+function durationCell(elapsed, summed) {
+  return `**${elapsed} elapsed**<br>${summed} summed`;
+}
+
 const groupTable = ['## By check group', '', ...columns];
 const checkTable = ['## All checks', '', ...columns];
 for (const [group, checks] of groupedChecks) {
   const groupTotal = totals(checks);
+  const groupElapsed = workflowDuration(checks, attempt);
   const requiredInGroup = groupTotal.requiredCount ? `${groupTotal.requiredCount} required` : '—';
   groupTable.push(
-    `| ${group} | ${checks.length} ${checks.length === 1 ? 'check' : 'checks'} | ${tally(checks)} | ${groupTotal.passed} | ${groupTotal.failed} | ${groupTotal.time} | ${requiredInGroup} |`
+    `| ${group} | ${checks.length} ${checks.length === 1 ? 'check' : 'checks'} | ${tally(checks)} | ${groupTotal.passed} | ${groupTotal.failed} | ${durationCell(groupElapsed, groupTotal.time)} | ${requiredInGroup} |`
   );
   for (const job of checks) {
     const result = results.get(job.id);
@@ -290,13 +297,13 @@ groupTable.push('');
 const total = totals(jobs);
 const elapsed = workflowDuration(
   jobs,
-  Number(GITHUB_RUN_ATTEMPT),
+  attempt,
   (await attemptTiming)?.run_started_at
 );
 checkTable.push(
-  `| **Total** | ${jobs.length} checks | ${tally(jobs)} | **${total.passed}** | **${total.failed}** | **${elapsed} elapsed**<br>${total.time} summed | — |`,
+  `| **Total** | ${jobs.length} checks | ${tally(jobs)} | **${total.passed}** | **${total.failed}** | ${durationCell(elapsed, total.time)} | — |`,
   '',
-  'Group and overall totals count reported test executions once per check and exclude gate rollups of the same results. Elapsed time runs from the start of this GitHub workflow attempt through its last reported check. Summed time adds the durations of the listed checks, including checks that ran in parallel.',
+  'Group and overall totals count reported test executions once per check and exclude gate rollups of the same results. A group’s elapsed time runs from its first check start through its last check completion in this attempt. Overall elapsed time runs from the start of the GitHub workflow attempt through its last reported check. Summed time adds the durations of the listed checks, including checks that ran in parallel.',
   '',
   '— indicates unavailable results or a check outside the required list GitHub returned.',
   ''
