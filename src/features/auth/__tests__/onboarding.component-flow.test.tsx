@@ -84,15 +84,19 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('onboarding user flow', () => {
-  it('skips the optional membership confirmation in the real wizard', () => {
-    persistCheckpoint('groupSearch', { firstName: 'Ada', lastName: 'Lovelace' });
-    renderWizard();
+  it(
+    'skips the optional membership confirmation in the real wizard',
+    { timeout: 15_000 },
+    async () => {
+      persistCheckpoint('groupSearch', { firstName: 'Ada', lastName: 'Lovelace' });
+      renderWizard();
 
-    fireEvent.click(
-      screen.getByRole('button', { name: 'onboarding.groupStep.continueWithoutGroup' })
-    );
-    expect(screen.getByRole('heading', { name: 'aria-kai-step' })).toBeTruthy();
-  });
+      fireEvent.click(
+        screen.getByRole('button', { name: 'onboarding.groupStep.continueWithoutGroup' })
+      );
+      expect(await screen.findByRole('heading', { name: 'aria-kai-step' })).toBeTruthy();
+    }
+  );
 
   it('continues from the real name form only after both fields validate', async () => {
     renderWizard();

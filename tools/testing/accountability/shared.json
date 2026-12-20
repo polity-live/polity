@@ -4699,9 +4699,6 @@
     "src/features/shared/ui/ui-platejs/TurnIntoToolbarButtonView.tsx#DropdownMenuRadioItem-6a0239afaa": {
       "actionId": "shared.turn-into-toolbar-button-view.activate.dropdown-menu-radio-item"
     },
-    "src/features/shared/ui/ui-platejs/TurnIntoToolbarButtonView.tsx#ToolbarButton-3442b76bda": {
-      "actionId": "shared.turn-into-toolbar-button-view.activate.toolbar-button"
-    },
     "src/features/shared/ui/ui/accordion.tsx#Trigger-026750c7eb": {
       "actionId": "shared.accordion.activate.accordion-primitive-trigger"
     },

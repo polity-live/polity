@@ -8,6 +8,11 @@ import { AccreditationSectionView } from '../AccreditationSectionView';
 import { CreateAgendaItemFormView } from '../CreateAgendaItemFormView';
 import { TransferAgendaItemDialogView } from '../TransferAgendaItemDialogView';
 
+vi.mock(
+  '@/features/shared/ui/form/DescriptionEditor',
+  () => import('@/test/__tests__/fixtures/description-editor')
+);
+
 vi.mock('@/features/shared/hooks/use-translation', () => ({
   translate: (key: string, fallback?: string) => fallback ?? key,
   useTranslation: () => ({ t: (key: string, fallback?: string) => fallback ?? key }),

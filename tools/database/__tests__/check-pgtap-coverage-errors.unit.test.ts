@@ -66,19 +66,23 @@ vi.mock('node:fs', () => ({
 
 describe('pgTAP coverage checker diagnostics', () => {
   const originalExitCode = process.exitCode;
-  const stderr = vi.spyOn(process.stderr, 'write').mockImplementation(() => true);
+  let output: string;
 
   beforeAll(async () => {
-    await import('../check-pgtap-coverage');
+    const stderr = vi.spyOn(process.stderr, 'write').mockImplementation(() => true);
+    try {
+      await import('../check-pgtap-coverage');
+      output = stderr.mock.calls.flat().join('');
+    } finally {
+      stderr.mockRestore();
+    }
   });
 
   afterAll(() => {
     process.exitCode = originalExitCode;
-    stderr.mockRestore();
   });
 
   it('reports every malformed matrix, inventory, marker, and assignment class', () => {
-    const output = stderr.mock.calls.flat().join('');
     expect(process.exitCode).toBe(1);
     expect(output).toContain('duplicate schema assignments');
     expect(output).toContain('Embedded cron test DDL differs');

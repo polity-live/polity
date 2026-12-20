@@ -7,11 +7,17 @@ import { pathToFileURL } from 'node:url';
 import { tmpdir } from 'node:os';
 import { afterEach, expect, it, vi } from 'vitest';
 
-const io = vi.hoisted(() => ({ supervise: vi.fn(), snapshot: vi.fn(), terminate: vi.fn() }));
+const io = vi.hoisted(() => ({
+  supervise: vi.fn(),
+  snapshot: vi.fn(),
+  snapshotAsync: vi.fn(),
+  terminate: vi.fn(),
+}));
 vi.mock('../run-e2e-cache.mjs', async original => ({
   ...(await original<typeof import('../run-e2e-cache.mjs')>()),
   superviseCache: io.supervise,
   readWindowsProcesses: io.snapshot,
+  readWindowsProcessesAsync: io.snapshotAsync,
   terminateWindowsTree: io.terminate,
 }));
 vi.mock('node:net', async original => ({ ...(await original<typeof import('node:net')>()) }));
@@ -27,6 +33,7 @@ afterEach(() => {
   vi.unstubAllEnvs();
   io.supervise.mockReset();
   io.snapshot.mockReset();
+  io.snapshotAsync.mockReset();
   io.terminate.mockReset();
 });
 
@@ -245,24 +252,32 @@ it('retains Linux detached-worker supervision', async () => {
   expect(io.supervise).toHaveBeenCalledWith(options);
 });
 it('uses the Windows descendant reaper and preserves original identities across PID reuse', async () => {
-  io.snapshot
-    .mockReturnValueOnce(new Map([[10, { parent: 1, born: '100', state: 'R' }]]))
-    .mockReturnValueOnce(new Map([[10, { parent: 1, born: '200', state: 'R' }]]));
+  vi.useFakeTimers();
+  io.snapshot.mockReturnValueOnce(new Map([[10, { parent: 1, born: '100', state: 'R' }]]));
+  io.snapshotAsync.mockResolvedValueOnce(new Map([[10, { parent: 1, born: '200', state: 'R' }]]));
   io.supervise.mockImplementation(async options => {
     expect(options.snapshot().get(10).born).toBe('100');
+    await vi.advanceTimersByTimeAsync(1000);
     expect(options.snapshot().get(10).born).toBe('200');
     options.signal(10, 'SIGTERM');
     return 0;
   });
   const state = new EventEmitter();
-  expect(
-    await superviseLocalCache(
-      { args: ['verified-cli'], processState: state },
-      { platform: 'win32' }
-    )
-  ).toBe(0);
-  expect(io.terminate).toHaveBeenCalledWith(10, '100');
-  expect(io.supervise.mock.calls[0][0].processState).toBe(state);
+  try {
+    expect(
+      await superviseLocalCache(
+        { args: ['verified-cli'], processState: state },
+        { platform: 'win32' }
+      )
+    ).toBe(0);
+    expect(io.terminate).toHaveBeenCalledWith(10, '100');
+    expect(io.supervise.mock.calls[0][0].processState).toBe(state);
+    expect(io.snapshot).toHaveBeenCalledOnce();
+    expect(io.snapshotAsync).toHaveBeenCalledOnce();
+    expect(vi.getTimerCount()).toBe(0);
+  } finally {
+    vi.useRealTimers();
+  }
 });
 it.each([{ uri: 'http://remote', mode: 'dedicated' }, { mode: 'external' }])(
   'fails closed for incompatible replica ownership %j',

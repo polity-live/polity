@@ -757,6 +757,22 @@ export default {
     table: 'event',
     anchor: '10000000-0000-4000-8000-000000000001',
   },
+  'events.cohostsForEventManagement': {
+    revision: 1,
+    reason: 'Event managers retrieve co-host assignments with their visible groups.',
+    args: { eventId: '10000000-0000-4000-8000-000000000001' },
+    noArgs: false,
+    table: 'event_cohost_group',
+    anchor: '10000000-0000-4000-8000-000000000001',
+  },
+  'events.cohostsForGroupManagement': {
+    revision: 1,
+    reason: 'Group managers retrieve invitations and accepted co-host assignments for their group.',
+    args: { groupId: '10000000-0000-4000-8000-000000000001' },
+    noArgs: false,
+    table: 'event_cohost_group',
+    anchor: '10000000-0000-4000-8000-000000000001',
+  },
   'events.upcoming': {
     revision: 1,
     reason: 'Initial minimal fixture; positive result and denied access are enforced at runtime.',
@@ -1283,6 +1299,14 @@ export default {
     args: {
       groupId: '10000000-0000-4000-8000-000000000001',
     },
+    noArgs: false,
+    table: 'event',
+    anchor: '10000000-0000-4000-8000-000000000001',
+  },
+  'events.byHostedGroupForCalendar': {
+    revision: 1,
+    reason: 'Group calendars include directly hosted and accepted co-hosted events.',
+    args: { groupId: '10000000-0000-4000-8000-000000000001' },
     noArgs: false,
     table: 'event',
     anchor: '10000000-0000-4000-8000-000000000001',

@@ -80,7 +80,10 @@ vi.mock('../../queries', () => ({
 vi.mock('@/features/network/logic/groupConnectionDerived', () => ({
   deriveNormalizedGroupRelationships: (rows: readonly unknown[]) => mocks.deriveRelationships(rows),
 }));
-vi.mock('@/features/elections/logic/electionAssignmentMetadata', () => ({
+vi.mock('@/features/elections/logic/electionAssignmentMetadata', async importOriginal => ({
+  ...(await importOriginal<
+    typeof import('@/features/elections/logic/electionAssignmentMetadata')
+  >()),
   parseDelegateElectionMetadata: (description?: string | null) => mocks.parseMetadata(description),
   stripDelegateElectionMetadata: (description?: string | null) => mocks.stripMetadata(description),
 }));

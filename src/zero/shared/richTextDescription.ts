@@ -40,7 +40,7 @@ export const richTextDescriptionSchema = jsonSchema.transform((input, ctx): Muta
     return plainDescriptionToRichText(input);
   }
   if (isRichTextArray(input)) return input;
-  ctx.addIssue({ code: 'custom', message: 'Expected a Plate document' });
+  ctx.addIssue({ code: 'custom' });
   return z.NEVER;
 });
 

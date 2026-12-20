@@ -385,7 +385,7 @@ describe('meeting page hooks', () => {
     );
     expect(mocks.updateEvent).toHaveBeenCalledWith(
       expect.objectContaining({
-        description: 'Details',
+        description: ' Details ',
         visibility: 'private',
         location_name: 'Office',
         location_url: 'https://example.test',

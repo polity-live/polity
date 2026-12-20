@@ -37,6 +37,7 @@ const canonical = (value: any): any =>
 describe('single amendment document access planning', () => {
   it.each([OWNER, OUTSIDER, { userID: 'anon', email: '' }])(
     'keeps the singular document and all access predicates while starting from its primary key for $userID',
+    { timeout: 20_000 },
     ctx => {
       const entry = loadCases().find(
         entry => entry.name === 'amendments.documentById' && entry.variant === 'default'

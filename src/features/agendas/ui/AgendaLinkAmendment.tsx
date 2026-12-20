@@ -37,7 +37,12 @@ export function AgendaLinkAmendment({ agendaItemId }: { agendaItemId: string }) 
 
   if (!open)
     return (
-      <Button type="button" variant="outline" onClick={() => setOpen(true)}>
+      <Button
+        type="button"
+        variant="outline"
+        data-action-id="agendas.link-amendment.open.picker"
+        onClick={() => setOpen(true)}
+      >
         {t('features.events.agendaBatch.linkAmendment')}
       </Button>
     );
@@ -62,12 +67,24 @@ export function AgendaLinkAmendment({ agendaItemId }: { agendaItemId: string }) 
         </p>
       )}
       <div className="flex gap-2">
-        <Button type="button" disabled={!selectedId || saving} onClick={save}>
+        <Button
+          type="button"
+          data-action-id="agendas.link-amendment.submit.selection"
+          disabled={!selectedId || saving}
+          onClick={save}
+        >
           {t(
             saving ? 'features.events.editPage.saving' : 'features.events.agendaBatch.linkAmendment'
           )}
         </Button>
-        <Button type="button" variant="outline" disabled={saving} onClick={() => setOpen(false)}>
+        <Button
+          type="button"
+          variant="outline"
+          data-action-id="agendas.link-amendment.cancel.picker"
+          data-action-kind="interaction"
+          disabled={saving}
+          onClick={() => setOpen(false)}
+        >
           {t('features.events.cancelLabel')}
         </Button>
       </div>

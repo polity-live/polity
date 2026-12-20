@@ -10,6 +10,7 @@ import {
   livingDescendants,
   readProcesses,
   readWindowsProcesses,
+  readWindowsProcessesAsync,
   terminateWindowsTree,
   runCacheCli,
   superviseCache,
@@ -321,6 +322,20 @@ describe('owned Windows Zero lifecycle', () => {
       expect.objectContaining({ windowsHide: true }),
     ]);
     expect(readWindowsProcesses((() => '[]') as never).size).toBe(0);
+  });
+  it('can refresh the Windows inventory asynchronously with a bounded lifetime', async () => {
+    const lifetime = new AbortController();
+    const execute = vi.fn(async () => ({
+      stdout: JSON.stringify([{ pid: 10, parent: 1, born: '12345' }]),
+    }));
+    await expect(readWindowsProcessesAsync(lifetime.signal, execute as never)).resolves.toEqual(
+      new Map([[10, { parent: 1, born: '12345', state: 'R' }]])
+    );
+    expect(execute).toHaveBeenCalledWith(
+      'powershell.exe',
+      expect.any(Array),
+      expect.objectContaining({ windowsHide: true, signal: lifetime.signal, timeout: 15_000 })
+    );
   });
   it.each([
     '{}',

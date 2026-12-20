@@ -175,7 +175,7 @@ it.each(['mouse', 'touch'] as const)(
     } else await userEvent.click(edit);
     const editor = screen.getByLabelText('Text');
     expect(window.document.activeElement).toBe(editor);
-    await userEvent.keyboard('Added text');
+    await userEvent.keyboard('{Control>}a{/Control}Added text');
     expect(editor).toHaveTextContent('Added text');
     expect(changeText).toHaveBeenCalled();
     await userEvent.click(screen.getByRole('button', { name: 'Done' }));

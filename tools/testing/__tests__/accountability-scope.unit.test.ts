@@ -23,6 +23,9 @@ describe('test accountability contracts', () => {
       test(\`template case\`, () => {});
       test(\`dynamic \${value}\`, () => {});
       it.each([1, 2])('matrix case %s', () => {});
+      test.describe.serial('suite title', () => {
+        test('nested case', () => {});
+      });
     `);
 
     expect(result.parseError).toBeUndefined();
@@ -30,6 +33,7 @@ describe('test accountability contracts', () => {
       'literal case',
       'template case',
       'matrix case %s',
+      'nested case',
     ]);
   });
 

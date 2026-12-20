@@ -1,0 +1,924 @@
+{
+  "version": 1,
+  "sourceReferences": {
+    "src/features/agendas/logic/agendaBatchDraft.ts": [
+      {
+        "file": "src/features/agendas/logic/__tests__/agendaBatchDraft.unit.test.ts",
+        "project": "unit",
+        "caseId": "keeps identifiers, durations and types attached to each row while reordering a long list"
+      }
+    ],
+    "src/features/agendas/ui/AgendaLeadUserField.tsx": [
+      {
+        "file": "src/features/agendas/ui/__tests__/EditElectionVoteDialog.browser-component.test.tsx",
+        "project": "browser-component",
+        "caseId": "saves the selected user for a %s"
+      }
+    ],
+    "src/features/agendas/ui/AgendaLinkAmendment.tsx": [
+      {
+        "file": "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx",
+        "project": "component",
+        "caseId": "keeps the amendment selected after a failed link and closes after confirmation"
+      }
+    ],
+    "src/features/agendas/ui/AgendaPersonAttribution.tsx": [
+      {
+        "file": "src/features/agendas/ui/__tests__/AgendaCard.branch.component.test.tsx",
+        "project": "component",
+        "caseId": "labels the assigned role and shows initials when the profile has no avatar"
+      }
+    ],
+    "src/features/change-requests/logic/mergeDocumentSuggestion.ts": [
+      {
+        "file": "src/features/events/ui/protocol/__tests__/protocol-editor-content.unit.test.ts",
+        "project": "unit",
+        "caseId": "merges different marks in one paragraph and filters by native ID"
+      }
+    ],
+    "src/features/communication-studio/logic/project-routes.ts": [
+      {
+        "file": "src/features/navigation/state/__tests__/useNavigation.component.test.tsx",
+        "project": "component",
+        "caseId": "opens the linked Studio in the event scope (%s)"
+      }
+    ],
+    "src/features/communication-studio/ui/StudioEventBack.tsx": [
+      {
+        "file": "src/features/communication-studio/ui/__tests__/StudioProjectAccess.component.test.tsx",
+        "project": "component",
+        "caseId": "provides a return link for a read-only event project and rejects it under another event"
+      }
+    ],
+    "src/features/create/ui/inputs/AgendaAmendmentModeInput.tsx": [
+      {
+        "file": "src/features/create/ui/inputs/__tests__/AgendaAmendmentModeInput.component.test.tsx",
+        "project": "component",
+        "caseId": "offers existing and quick amendments and describes the quick choice when selected"
+      }
+    ],
+    "src/features/create/ui/inputs/CreateDescriptionField.tsx": [
+      {
+        "file": "src/features/shared/ui/form/__tests__/DescriptionEditor.browser-component.test.tsx",
+        "project": "browser-component",
+        "caseId": "reopens formatted content with a compact keyboard-accessible toolbar"
+      }
+    ],
+    "src/features/editor/hooks/useAmendmentEventSuggestions.ts": [
+      {
+        "file": "src/features/editor/hooks/__tests__/useAmendmentEventSuggestions.component.test.tsx",
+        "project": "component",
+        "caseId": "keeps a failed event suggestion pending and acknowledges the same revision after a retry"
+      }
+    ],
+    "src/features/events/logic/eventAgendaDraft.ts": [
+      {
+        "file": "src/features/events/ui/__tests__/EventAgendaSettings.component.test.tsx",
+        "project": "component",
+        "caseId": "stages renaming, deleting and inserting in one table until Save"
+      }
+    ],
+    "src/features/events/ui/EventAgendaSettings.tsx": [
+      {
+        "file": "src/features/events/ui/__tests__/EventAgendaSettings.component.test.tsx",
+        "project": "component",
+        "caseId": "keeps unsaved rows on rejection and reuses their IDs for a retry"
+      }
+    ],
+    "src/features/events/ui/EventCohostGroupPicker.tsx": [
+      {
+        "file": "src/features/events/ui/__tests__/EventCohostSettings.component.test.tsx",
+        "project": "component",
+        "caseId": "filters existing host groups and keeps the selected groups until the batch succeeds"
+      }
+    ],
+    "src/features/events/ui/EventCohostSettings.tsx": [
+      {
+        "file": "src/features/events/ui/__tests__/EventCohostSettings.component.test.tsx",
+        "project": "component",
+        "caseId": "filters existing host groups and keeps the selected groups until the batch succeeds"
+      }
+    ],
+    "src/features/events/ui/protocol/ProtocolAgendaHeading.tsx": [
+      {
+        "file": "e2e/agenda-protocol.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "lets the event creator review a saved agenda note in the minutes @pr"
+      }
+    ],
+    "src/features/events/ui/protocol/ProtocolDocumentEditor.tsx": [
+      {
+        "file": "src/features/events/ui/protocol/__tests__/EventProtocolPage.component.test.tsx",
+        "project": "component",
+        "caseId": "opens only the selected minutes section for a participant and uses the frozen and published text"
+      }
+    ],
+    "src/features/events/ui/protocol/ProtocolWorkflow.tsx": [
+      {
+        "file": "src/features/events/ui/protocol/__tests__/EventProtocolPage.component.test.tsx",
+        "project": "component",
+        "caseId": "lets the organizer create, preview, and publish the reviewed draft"
+      }
+    ],
+    "src/features/events/ui/protocol/protocol-editor-content.ts": [
+      {
+        "file": "src/features/events/ui/protocol/__tests__/protocol-editor-content.unit.test.ts",
+        "project": "unit",
+        "caseId": "merges different marks in one paragraph and filters by native ID"
+      }
+    ],
+    "src/features/events/ui/protocol/useProtocolSuggestionDrafts.ts": [
+      {
+        "file": "e2e/agenda-protocol.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "recovers private drafts and keeps two suggestions inline in the same paragraph @pr"
+      }
+    ],
+    "src/features/events/ui/protocol/useProtocolWorkspace.ts": [
+      {
+        "file": "src/features/events/ui/protocol/__tests__/EventProtocolPage.component.test.tsx",
+        "project": "component",
+        "caseId": "protects typed notes from being overwritten after a concurrent edit"
+      }
+    ],
+    "src/features/groups/ui/GroupEventCohostManagement.tsx": [
+      {
+        "file": "src/features/groups/ui/__tests__/GroupEventCohostManagement.component.test.tsx",
+        "project": "component",
+        "caseId": "moves an accepted invitation to Co-hosted, handles declines and ends co-hosting"
+      }
+    ],
+    "src/features/shared/ui/form/DescriptionEditor.tsx": [
+      {
+        "file": "src/features/shared/ui/form/__tests__/DescriptionEditor.browser-component.test.tsx",
+        "project": "browser-component",
+        "caseId": "reopens formatted content with a compact keyboard-accessible toolbar"
+      }
+    ],
+    "src/features/shared/ui/form/compact-rich-text.tsx": [
+      {
+        "file": "src/features/shared/ui/form/__tests__/DescriptionEditor.browser-component.test.tsx",
+        "project": "browser-component",
+        "caseId": "reopens formatted content with a compact keyboard-accessible toolbar"
+      }
+    ],
+    "src/features/todos/logic/todoLinks.ts": [
+      {
+        "file": "src/features/todos/logic/__tests__/todoLinks.unit.test.ts",
+        "project": "unit",
+        "caseId": "keeps unspecified relationships and clears only an explicitly removed target"
+      }
+    ],
+    "src/features/todos/ui/TodoLinkEditor.tsx": [
+      {
+        "file": "src/features/todos/ui/__tests__/TodoLinkEditor.component.test.tsx",
+        "project": "component",
+        "caseId": "shows stored selections immediately and replaces or clears them independently"
+      }
+    ],
+    "src/features/todos/ui/TodoLinkedTargets.tsx": [
+      {
+        "file": "src/features/todos/ui/__tests__/TodoDetailView.branch-a09.component.test.tsx",
+        "project": "component",
+        "caseId": "links readable targets and leaves inaccessible targets out of the detail view"
+      }
+    ],
+    "src/routes/_authed/event/$id/protocol.tsx": [
+      {
+        "file": "e2e/agenda-protocol.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "lets the event creator review a saved agenda note in the minutes @pr",
+        "evidence": {
+          "relation": "direct"
+        }
+      }
+    ],
+    "src/routes/_authed/event/$id/studio/$projectId.tsx": [
+      {
+        "file": "src/routes/__tests__/collaboration-studio-routes.component.test.tsx",
+        "project": "component",
+        "caseId": "preserves the event on Studio navigation and retains workspace search when consuming focus",
+        "evidence": {
+          "relation": "direct"
+        }
+      }
+    ],
+    "src/server/event-cohost-invitation-previews.ts": [
+      {
+        "file": "src/server/__tests__/event-cohost-invitation-previews.unit.test.ts",
+        "project": "unit",
+        "caseId": "uses the group management query and returns only the details needed for an invitation"
+      }
+    ],
+    "src/server/event-protocol-preview.ts": [
+      {
+        "file": "src/server/__tests__/event-protocol-preview.unit.test.ts",
+        "project": "unit",
+        "caseId": "returns a private preview of the saved draft to an authenticated event manager"
+      }
+    ],
+    "src/server/todo-reminders.ts": [
+      {
+        "file": "src/server/__tests__/todo-reminders.database-integration.test.ts",
+        "project": "database-integration",
+        "caseId": "queues each enabled deadline once, tracks the current assignee, and stages push-only delivery"
+      }
+    ],
+    "src/zero/agendas/batch-schema.ts": [
+      {
+        "file": "src/zero/agendas/__tests__/agendaBatchMutators.unit.test.ts",
+        "project": "unit",
+        "caseId": "uses the current last position and creates one pending ballot for each votable item"
+      }
+    ],
+    "src/zero/event-protocols/change.server.ts": [
+      {
+        "file": "src/zero/event-protocols/__tests__/protocol-change.unit.test.ts",
+        "project": "unit",
+        "caseId": "verifies marks inserted in the middle of a Plate text leaf"
+      }
+    ],
+    "src/zero/event-protocols/editor.server.ts": [
+      {
+        "file": "src/zero/event-protocols/__tests__/protocol.database-integration.test.ts",
+        "project": "database-integration",
+        "caseId": "restricts protocol access and publishes immutable, aggregate-only versions"
+      }
+    ],
+    "src/zero/event-protocols/queries.ts": [
+      {
+        "file": "src/zero/event-protocols/__tests__/protocol.database-integration.test.ts",
+        "project": "database-integration",
+        "caseId": "restricts protocol access and publishes immutable, aggregate-only versions"
+      }
+    ],
+    "src/zero/event-protocols/relationships.ts": [
+      {
+        "file": "src/zero/event-protocols/__tests__/protocol.database-integration.test.ts",
+        "project": "database-integration",
+        "caseId": "restricts protocol access and publishes immutable, aggregate-only versions"
+      }
+    ],
+    "src/zero/event-protocols/schema.ts": [
+      {
+        "file": "src/zero/event-protocols/__tests__/protocol.database-integration.test.ts",
+        "project": "database-integration",
+        "caseId": "restricts protocol access and publishes immutable, aggregate-only versions"
+      }
+    ],
+    "src/zero/event-protocols/server-mutators.ts": [
+      {
+        "file": "src/zero/event-protocols/__tests__/protocol.database-integration.test.ts",
+        "project": "database-integration",
+        "caseId": "restricts protocol access and publishes immutable, aggregate-only versions"
+      }
+    ],
+    "src/zero/event-protocols/shared-mutators.ts": [
+      {
+        "file": "src/zero/event-protocols/__tests__/protocol.database-integration.test.ts",
+        "project": "database-integration",
+        "caseId": "restricts protocol access and publishes immutable, aggregate-only versions"
+      }
+    ],
+    "src/zero/event-protocols/snapshot.server.ts": [
+      {
+        "file": "src/zero/event-protocols/__tests__/protocol.database-integration.test.ts",
+        "project": "database-integration",
+        "caseId": "restricts protocol access and publishes immutable, aggregate-only versions"
+      }
+    ],
+    "src/zero/event-protocols/storage.server.ts": [
+      {
+        "file": "src/zero/event-protocols/__tests__/protocol.database-integration.test.ts",
+        "project": "database-integration",
+        "caseId": "restricts protocol access and publishes immutable, aggregate-only versions"
+      }
+    ],
+    "src/zero/event-protocols/table.ts": [
+      {
+        "file": "src/zero/event-protocols/__tests__/protocol.database-integration.test.ts",
+        "project": "database-integration",
+        "caseId": "restricts protocol access and publishes immutable, aggregate-only versions"
+      }
+    ],
+    "src/zero/event-protocols/workflow.server.ts": [
+      {
+        "file": "src/zero/event-protocols/__tests__/protocol.database-integration.test.ts",
+        "project": "database-integration",
+        "caseId": "restricts protocol access and publishes immutable, aggregate-only versions"
+      }
+    ],
+    "src/zero/events/cohosts.ts": [
+      {
+        "file": "src/zero/events/__tests__/group-invitations.database-integration.test.ts",
+        "project": "database-integration",
+        "caseId": "allows delegated event managers to read and act on cohost invitations for their group"
+      }
+    ],
+    "src/zero/events/notification-audience.server.ts": [
+      {
+        "file": "src/zero/events/__tests__/eventServerMutators.coverage.unit.test.ts",
+        "project": "unit",
+        "caseId": "notifies participants of an updated schedule only after commit"
+      }
+    ],
+    "src/zero/events/server-cohosts.ts": [
+      {
+        "file": "src/zero/events/__tests__/group-invitations.database-integration.test.ts",
+        "project": "database-integration",
+        "caseId": "allows delegated event managers to read and act on cohost invitations for their group"
+      }
+    ],
+    "src/zero/events/useEventCohostActions.ts": [
+      {
+        "file": "src/zero/events/__tests__/useEventCohost.component.test.tsx",
+        "project": "component",
+        "caseId": "preserves the co-host action identity and reports only confirmed changes"
+      }
+    ],
+    "src/zero/events/useEventCohostState.ts": [
+      {
+        "file": "src/zero/events/__tests__/useEventCohost.component.test.tsx",
+        "project": "component",
+        "caseId": "queries event and group co-hosts separately and waits for both group option results"
+      }
+    ],
+    "src/zero/shared/richTextDescription.ts": [
+      {
+        "file": "src/features/shared/logic/__tests__/descriptionRichText.unit.test.ts",
+        "project": "unit",
+        "caseId": "round-trips formatting through form state and the mutation schema"
+      }
+    ],
+    "src/zero/shared/todo-links.ts": [
+      {
+        "file": "src/zero/todos/__tests__/queries.branch-a09.unit.test.ts",
+        "project": "unit",
+        "caseId": "builds full relation graphs for authenticated and anonymous readers"
+      }
+    ],
+    "src/zero/todos/linked-notifications.server.ts": [
+      {
+        "file": "src/zero/todos/__tests__/linked-notifications.unit.test.ts",
+        "project": "unit",
+        "caseId": "sends one scoped notification per readable recipient only after commit"
+      }
+    ]
+  },
+  "actionReferences": {
+    "src/features/events/EventWikiContentView.tsx#events.wiki.open.cohost": [
+      {
+        "file": "e2e/event-cohost-navigation.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "opens the cohost group and returns to the hosted event @pr",
+        "scenarios": ["authorized", "redirect", "deep-link"]
+      },
+      {
+        "file": "src/features/groups/__tests__/GroupWiki.coverage.component.test.tsx",
+        "project": "component",
+        "caseId": "prioritizes recovery, then loading, then not-found when the group is absent",
+        "scenarios": ["loading", "error"]
+      }
+    ],
+    "src/features/groups/ui/GroupEventCohostManagement.tsx#groups.cohosts.open.event": [
+      {
+        "file": "e2e/event-cohost-navigation.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "opens the cohost group and returns to the hosted event @pr",
+        "scenarios": ["authorized", "redirect", "deep-link"]
+      },
+      {
+        "file": "src/features/events/__tests__/EventWiki.coverage.component.test.tsx",
+        "project": "component",
+        "caseId": "prioritizes recovery, loading, and not-found states",
+        "scenarios": ["loading", "error"]
+      }
+    ],
+    "src/features/todos/ui/TodoLinkedTargets.tsx#todos.linked-targets.open.target": [
+      {
+        "file": "e2e/create/todo.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "opens the event and amendment linked from a todo @pr",
+        "scenarios": ["authorized", "redirect", "deep-link"]
+      },
+      {
+        "file": "src/features/events/__tests__/EventWiki.coverage.component.test.tsx",
+        "project": "component",
+        "caseId": "prioritizes recovery, loading, and not-found states",
+        "scenarios": ["loading", "error"]
+      }
+    ],
+    "src/routes/_authed/group/$id/network.tsx#groups.network.workflows.show-all": [
+      {
+        "file": "e2e/critical/network-linking.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "opens all workflows from a focused workflow deep link @pr",
+        "scenarios": ["authorized", "redirect", "deep-link"]
+      },
+      {
+        "file": "src/features/network/__tests__/groupRelationshipRoutes.component.test.tsx",
+        "project": "component",
+        "caseId": "reveals the show-all link once the requested workflow loads",
+        "scenarios": ["loading"]
+      },
+      {
+        "file": "src/features/network/__tests__/groupRelationshipRoutes.component.test.tsx",
+        "project": "component",
+        "caseId": "opens the requested workflow or the available list for %s",
+        "scenarios": ["error"]
+      }
+    ],
+    "src/features/agendas/ui/AgendaLinkAmendment.tsx#agendas.link-amendment.open.picker": [
+      {
+        "file": "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx",
+        "project": "component",
+        "caseId": "opens and cancels the amendment picker with the keyboard",
+        "scenarios": ["idle", "success", "keyboard", "focus"]
+      }
+    ],
+    "src/features/agendas/ui/AgendaLinkAmendment.tsx#agendas.link-amendment.cancel.picker": [
+      {
+        "file": "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx",
+        "project": "component",
+        "caseId": "opens and cancels the amendment picker with the keyboard",
+        "scenarios": ["idle", "success", "keyboard", "focus"]
+      },
+      {
+        "file": "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx",
+        "project": "component",
+        "caseId": "keeps the amendment selected after a failed link and closes after confirmation",
+        "scenarios": ["disabled"]
+      }
+    ],
+    "src/features/agendas/ui/AgendaLinkAmendment.tsx#agendas.link-amendment.submit.selection": [
+      {
+        "file": "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx",
+        "project": "component",
+        "caseId": "keeps the amendment selected after a failed link and closes after confirmation",
+        "scenarios": ["idle", "loading", "success", "error", "disabled"]
+      },
+      {
+        "file": "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx",
+        "project": "component",
+        "caseId": "keeps the picker open when linking is denied",
+        "scenarios": ["unauthorized"]
+      }
+    ],
+    "src/features/create/ui/inputs/AgendaAmendmentModeInput.tsx#create.agenda-amendment-mode.select.option": [
+      {
+        "file": "src/features/create/ui/inputs/__tests__/AgendaAmendmentModeInput.component.test.tsx",
+        "project": "component",
+        "caseId": "offers existing and quick amendments and describes the quick choice when selected",
+        "scenarios": ["idle", "success", "keyboard", "focus"]
+      }
+    ],
+    "src/features/groups/ui/GroupEventCohostManagement.tsx#groups.cohosts.retry.invitation-details": [
+      {
+        "file": "src/features/groups/ui/__tests__/GroupEventCohostManagement.component.test.tsx",
+        "project": "component",
+        "caseId": "keeps rows visible with a retry when some invitation details are missing",
+        "scenarios": ["idle", "success", "keyboard", "focus"]
+      }
+    ],
+    "src/features/shared/ui/form/compact-rich-text.tsx#forms.compact-rich-text.toggle.bold": [
+      {
+        "file": "src/features/shared/ui/form/__tests__/DescriptionEditor.browser-component.test.tsx",
+        "project": "browser-component",
+        "caseId": "formats a description and opens the link editor using toolbar keys",
+        "scenarios": ["idle", "success", "keyboard", "focus"]
+      }
+    ],
+    "src/features/shared/ui/form/compact-rich-text.tsx#forms.compact-rich-text.toggle.italic": [
+      {
+        "file": "src/features/shared/ui/form/__tests__/DescriptionEditor.browser-component.test.tsx",
+        "project": "browser-component",
+        "caseId": "formats a description and opens the link editor using toolbar keys",
+        "scenarios": ["idle", "success", "keyboard", "focus"]
+      }
+    ],
+    "src/features/shared/ui/form/compact-rich-text.tsx#forms.compact-rich-text.open.link": [
+      {
+        "file": "src/features/shared/ui/form/__tests__/DescriptionEditor.browser-component.test.tsx",
+        "project": "browser-component",
+        "caseId": "formats a description and opens the link editor using toolbar keys",
+        "scenarios": ["idle", "success", "keyboard", "focus"]
+      }
+    ],
+    "src/features/shared/ui/ui-platejs/list-toolbar-button.tsx#forms.compact-rich-text.toggle.bulleted-list": [
+      {
+        "file": "src/features/shared/ui/form/__tests__/DescriptionEditor.browser-component.test.tsx",
+        "project": "browser-component",
+        "caseId": "formats a description and opens the link editor using toolbar keys",
+        "scenarios": ["idle", "success", "keyboard", "focus"]
+      }
+    ],
+    "src/features/shared/ui/ui-platejs/list-toolbar-button.tsx#forms.compact-rich-text.toggle.numbered-list": [
+      {
+        "file": "src/features/shared/ui/form/__tests__/DescriptionEditor.browser-component.test.tsx",
+        "project": "browser-component",
+        "caseId": "formats a description and opens the link editor using toolbar keys",
+        "scenarios": ["idle", "success", "keyboard", "focus"]
+      }
+    ],
+    "src/features/shared/ui/form/compact-rich-text.tsx#forms.compact-rich-text.toggle.bulleted-list": [
+      {
+        "file": "src/features/shared/ui/form/__tests__/DescriptionEditor.browser-component.test.tsx",
+        "project": "browser-component",
+        "caseId": "formats a description and opens the link editor using toolbar keys",
+        "scenarios": ["idle", "success", "keyboard", "focus"]
+      }
+    ],
+    "src/features/shared/ui/form/compact-rich-text.tsx#forms.compact-rich-text.toggle.numbered-list": [
+      {
+        "file": "src/features/shared/ui/form/__tests__/DescriptionEditor.browser-component.test.tsx",
+        "project": "browser-component",
+        "caseId": "formats a description and opens the link editor using toolbar keys",
+        "scenarios": ["idle", "success", "keyboard", "focus"]
+      }
+    ],
+    "src/features/agendas/ui/AgendaBatchEditor.tsx#agendas.agenda-batch.add.row": [
+      {
+        "file": "src/features/agendas/ui/__tests__/AgendaBatchEditor.component.test.tsx",
+        "project": "component",
+        "caseId": "adds a row with the default type",
+        "scenarios": ["idle", "success", "keyboard", "focus"]
+      },
+      {
+        "file": "src/features/agendas/ui/__tests__/AgendaBatchEditor.component.test.tsx",
+        "project": "component",
+        "caseId": "disables row editing and reordering while the agenda is being saved",
+        "scenarios": ["disabled"]
+      }
+    ],
+    "src/features/agendas/ui/AgendaBatchEditor.tsx#agendas.agenda-batch.move.up": [
+      {
+        "file": "src/features/agendas/ui/__tests__/AgendaBatchEditor.component.test.tsx",
+        "project": "component",
+        "caseId": "preserves the type and duration when a row is moved with drag and keyboard controls",
+        "scenarios": ["idle", "success", "keyboard", "focus"]
+      },
+      {
+        "file": "src/features/agendas/ui/__tests__/AgendaBatchEditor.component.test.tsx",
+        "project": "component",
+        "caseId": "disables row editing and reordering while the agenda is being saved",
+        "scenarios": ["disabled"]
+      }
+    ],
+    "src/features/agendas/ui/AgendaBatchEditor.tsx#agendas.agenda-batch.move.down": [
+      {
+        "file": "src/features/agendas/ui/__tests__/AgendaBatchEditor.component.test.tsx",
+        "project": "component",
+        "caseId": "preserves the type and duration when a row is moved with drag and keyboard controls",
+        "scenarios": ["idle", "success", "keyboard", "focus"]
+      },
+      {
+        "file": "src/features/agendas/ui/__tests__/AgendaBatchEditor.component.test.tsx",
+        "project": "component",
+        "caseId": "disables row editing and reordering while the agenda is being saved",
+        "scenarios": ["disabled"]
+      }
+    ],
+    "src/features/agendas/ui/AgendaBatchEditor.tsx#agendas.agenda-batch.remove.row": [
+      {
+        "file": "src/features/agendas/ui/__tests__/AgendaBatchEditor.component.test.tsx",
+        "project": "component",
+        "caseId": "preserves the type and duration when a row is moved with drag and keyboard controls",
+        "scenarios": ["idle", "success", "keyboard", "focus"]
+      },
+      {
+        "file": "src/features/agendas/ui/__tests__/AgendaBatchEditor.component.test.tsx",
+        "project": "component",
+        "caseId": "disables row editing and reordering while the agenda is being saved",
+        "scenarios": ["disabled"]
+      }
+    ],
+    "src/features/agendas/ui/AgendaBatchEditor.tsx#agendas.agenda-batch.open.types": [
+      {
+        "file": "src/features/events/ui/__tests__/EventAgendaSettings.browser-component.test.tsx",
+        "project": "browser-component",
+        "caseId": "shows and saves the reordered agenda type at %i px",
+        "scenarios": ["idle", "success", "keyboard", "focus"]
+      }
+    ],
+    "src/features/agendas/ui/AgendaBatchEditor.tsx#agendas.agenda-batch.select.type": [
+      {
+        "file": "src/features/events/ui/__tests__/EventAgendaSettings.browser-component.test.tsx",
+        "project": "browser-component",
+        "caseId": "shows and saves the reordered agenda type at %i px",
+        "scenarios": ["idle", "success", "disabled", "keyboard", "focus"]
+      }
+    ],
+    "src/features/agendas/ui/AgendaBatchEditor.tsx#agendas.agenda-batch.change.type": [
+      {
+        "file": "src/features/events/ui/__tests__/EventAgendaSettings.browser-component.test.tsx",
+        "project": "browser-component",
+        "caseId": "shows and saves the reordered agenda type at %i px",
+        "scenarios": ["selected", "unselected", "disabled", "keyboard", "focus"]
+      },
+      {
+        "file": "src/features/agendas/ui/__tests__/AgendaBatchEditor.component.test.tsx",
+        "project": "component",
+        "caseId": "disables row editing and reordering while the agenda is being saved",
+        "scenarios": ["disabled"]
+      }
+    ],
+    "src/features/events/ui/EventAgendaSettings.tsx#events.agenda-settings.discard.changes": [
+      {
+        "file": "src/features/events/ui/__tests__/EventAgendaSettings.component.test.tsx",
+        "project": "component",
+        "caseId": "disables discard while saving and discards a rejected draft with the keyboard",
+        "scenarios": ["idle", "success", "disabled", "keyboard", "focus"]
+      }
+    ],
+    "src/features/events/ui/EventAgendaSettings.tsx#events.agenda-settings.save.changes": [
+      {
+        "file": "src/features/events/ui/__tests__/EventAgendaSettings.component.test.tsx",
+        "project": "component",
+        "caseId": "disables discard while saving and discards a rejected draft with the keyboard",
+        "scenarios": ["idle", "loading", "disabled"]
+      },
+      {
+        "file": "src/features/events/ui/__tests__/EventAgendaSettings.component.test.tsx",
+        "project": "component",
+        "caseId": "keeps unsaved rows on rejection and reuses their IDs for a retry",
+        "scenarios": ["error", "success"]
+      },
+      {
+        "file": "src/features/events/ui/__tests__/EventAgendaSettings.component.test.tsx",
+        "project": "component",
+        "caseId": "withholds agenda changes from a viewer without management rights",
+        "scenarios": ["unauthorized"]
+      }
+    ],
+    "src/features/events/ui/protocol/EventProtocolPage.tsx#events.protocol.draft.open-suggestions": [
+      {
+        "file": "src/features/events/ui/protocol/__tests__/EventProtocolPage.component.test.tsx",
+        "project": "component",
+        "caseId": "handles failure and retry when advancing the %s workflow",
+        "scenarios": ["idle", "loading", "success", "error", "unauthorized", "disabled"]
+      }
+    ],
+    "src/features/events/ui/protocol/EventProtocolPage.tsx#events.protocol.draft.submit-final": [
+      {
+        "file": "src/features/events/ui/protocol/__tests__/EventProtocolPage.component.test.tsx",
+        "project": "component",
+        "caseId": "handles failure and retry when advancing the %s workflow",
+        "scenarios": ["idle", "loading", "success", "error", "unauthorized", "disabled"]
+      }
+    ],
+    "src/features/groups/ui/GroupEventCohostManagement.tsx#groups.cohosts.accept.invitation": [
+      {
+        "file": "src/features/groups/ui/__tests__/GroupEventCohostManagement.component.test.tsx",
+        "project": "component",
+        "caseId": "moves an accepted invitation to Co-hosted, handles declines and ends co-hosting",
+        "scenarios": ["idle", "success"]
+      },
+      {
+        "file": "src/features/groups/ui/__tests__/GroupEventCohostManagement.component.test.tsx",
+        "project": "component",
+        "caseId": "keeps the original row after an unsuccessful %s action",
+        "scenarios": ["loading", "error", "disabled"]
+      },
+      {
+        "file": "src/zero/events/__tests__/group-invitations.database-integration.test.ts",
+        "project": "database-integration",
+        "caseId": "allows delegated event managers to read and act on cohost invitations for their group",
+        "scenarios": ["unauthorized"]
+      }
+    ],
+    "src/features/groups/ui/GroupEventCohostManagement.tsx#groups.cohosts.decline.invitation": [
+      {
+        "file": "src/features/groups/ui/__tests__/GroupEventCohostManagement.component.test.tsx",
+        "project": "component",
+        "caseId": "moves an accepted invitation to Co-hosted, handles declines and ends co-hosting",
+        "scenarios": ["idle", "success"]
+      },
+      {
+        "file": "src/features/groups/ui/__tests__/GroupEventCohostManagement.component.test.tsx",
+        "project": "component",
+        "caseId": "keeps the original row after an unsuccessful %s action",
+        "scenarios": ["loading", "error", "disabled"]
+      },
+      {
+        "file": "src/zero/events/__tests__/group-invitations.database-integration.test.ts",
+        "project": "database-integration",
+        "caseId": "allows delegated event managers to read and act on cohost invitations for their group",
+        "scenarios": ["unauthorized"]
+      }
+    ],
+    "src/features/groups/ui/GroupEventCohostManagement.tsx#groups.cohosts.end.hosting": [
+      {
+        "file": "src/features/groups/ui/__tests__/GroupEventCohostManagement.component.test.tsx",
+        "project": "component",
+        "caseId": "moves an accepted invitation to Co-hosted, handles declines and ends co-hosting",
+        "scenarios": ["idle", "success"]
+      },
+      {
+        "file": "src/features/groups/ui/__tests__/GroupEventCohostManagement.component.test.tsx",
+        "project": "component",
+        "caseId": "keeps the original row after an unsuccessful %s action",
+        "scenarios": ["loading", "error", "disabled"]
+      },
+      {
+        "file": "src/zero/events/__tests__/group-invitations.database-integration.test.ts",
+        "project": "database-integration",
+        "caseId": "allows delegated event managers to read and act on cohost invitations for their group",
+        "scenarios": ["unauthorized"]
+      }
+    ],
+    "src/features/events/ui/EventCohostSettings.tsx#events.cohosts.choose.groups": [
+      {
+        "file": "src/features/events/ui/__tests__/EventCohostSettings.component.test.tsx",
+        "project": "component",
+        "caseId": "filters existing host groups and keeps the selected groups until the batch succeeds",
+        "scenarios": ["idle", "success", "disabled", "keyboard", "focus"]
+      }
+    ],
+    "src/features/events/ui/EventCohostSettings.tsx#events.cohosts.send.invitation": [
+      {
+        "file": "src/features/events/ui/__tests__/EventCohostSettings.component.test.tsx",
+        "project": "component",
+        "caseId": "filters existing host groups and keeps the selected groups until the batch succeeds",
+        "scenarios": ["idle", "loading", "success", "error", "disabled"]
+      },
+      {
+        "file": "src/features/events/ui/__tests__/EventCohostSettings.component.test.tsx",
+        "project": "component",
+        "caseId": "withholds the invitation controls without permission to create events",
+        "scenarios": ["unauthorized"]
+      }
+    ],
+    "src/features/events/ui/EventCohostSettings.tsx#events.cohosts.remove.group": [
+      {
+        "file": "src/features/events/ui/__tests__/EventCohostSettings.component.test.tsx",
+        "project": "component",
+        "caseId": "uses the group selection cards for saved cohosts with their own actions",
+        "scenarios": ["idle", "success"]
+      },
+      {
+        "file": "src/features/events/ui/__tests__/EventCohostSettings.component.test.tsx",
+        "project": "component",
+        "caseId": "keeps the existing co-host after an unsuccessful removal",
+        "scenarios": ["loading", "error", "disabled"]
+      },
+      {
+        "file": "src/zero/events/__tests__/group-invitations.database-integration.test.ts",
+        "project": "database-integration",
+        "caseId": "allows delegated event managers to read and act on cohost invitations for their group",
+        "scenarios": ["unauthorized"]
+      }
+    ],
+    "src/features/events/ui/protocol/ProtocolWorkflow.tsx#events.protocol.ballot.cast.choice": [
+      {
+        "file": "src/features/events/ui/protocol/__tests__/ProtocolWorkflow.component.test.tsx",
+        "project": "component",
+        "caseId": "preserves the choices after a rejected vote and lets the voter retry",
+        "scenarios": ["idle", "loading", "success", "error", "disabled"]
+      },
+      {
+        "file": "src/features/events/ui/protocol/__tests__/ProtocolWorkflow.component.test.tsx",
+        "project": "component",
+        "caseId": "keeps ballot controls hidden from a viewer without voting or management rights",
+        "scenarios": ["unauthorized"]
+      }
+    ],
+    "src/features/events/ui/protocol/ProtocolWorkflow.tsx#events.protocol.ballot.save.offline-tally": [
+      {
+        "file": "src/features/events/ui/protocol/__tests__/ProtocolWorkflow.component.test.tsx",
+        "project": "component",
+        "caseId": "blocks repeat requests during %s and lets the manager retry",
+        "scenarios": ["idle", "loading", "success", "error", "disabled"]
+      },
+      {
+        "file": "src/features/events/ui/protocol/__tests__/ProtocolWorkflow.component.test.tsx",
+        "project": "component",
+        "caseId": "keeps ballot controls hidden from a viewer without voting or management rights",
+        "scenarios": ["unauthorized"]
+      }
+    ],
+    "src/features/events/ui/protocol/ProtocolWorkflow.tsx#events.protocol.ballot.close.round": [
+      {
+        "file": "src/features/events/ui/protocol/__tests__/ProtocolWorkflow.component.test.tsx",
+        "project": "component",
+        "caseId": "blocks repeat requests during %s and lets the manager retry",
+        "scenarios": ["idle", "loading", "success", "error", "disabled"]
+      },
+      {
+        "file": "src/features/events/ui/protocol/__tests__/ProtocolWorkflow.component.test.tsx",
+        "project": "component",
+        "caseId": "keeps ballot controls hidden from a viewer without voting or management rights",
+        "scenarios": ["unauthorized"]
+      }
+    ],
+    "src/features/events/ui/protocol/EventProtocolPage.tsx#events.protocol.report.select-version": [
+      {
+        "file": "src/features/events/ui/protocol/__tests__/EventProtocolPage.component.test.tsx",
+        "project": "component",
+        "caseId": "displays and prints the chosen published version",
+        "scenarios": ["selected", "unselected", "keyboard", "focus"]
+      }
+    ],
+    "src/features/events/ui/protocol/ProtocolDocumentEditor.tsx#events.protocol.editor.open-share": [
+      {
+        "file": "e2e/agenda-protocol.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "lets the event creator review a saved agenda note in the minutes @pr",
+        "scenarios": ["idle", "success", "keyboard", "focus"]
+      }
+    ],
+    "src/features/events/ui/protocol/ProtocolDocumentEditor.tsx#events.protocol.editor.switch-mode": [
+      {
+        "file": "e2e/agenda-protocol.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "allows direct minutes editing in both views only with the explicit right @pr",
+        "scenarios": ["idle", "success", "keyboard", "focus"]
+      },
+      {
+        "file": "src/features/events/ui/protocol/__tests__/ProtocolDocumentEditor.component.test.tsx",
+        "project": "component",
+        "caseId": "keeps the edit mode switch disabled while busy and switches modes with the keyboard",
+        "scenarios": ["disabled"]
+      }
+    ],
+    "src/features/events/ui/protocol/ProtocolDocumentEditor.tsx#events.protocol.editor.retry.note": [
+      {
+        "file": "src/features/events/ui/protocol/__tests__/ProtocolDocumentEditor.component.test.tsx",
+        "project": "component",
+        "caseId": "retries a rejected note save and a rejected private draft with the keyboard",
+        "scenarios": ["idle", "success", "keyboard", "focus"]
+      }
+    ],
+    "src/features/events/ui/protocol/ProtocolDocumentEditor.tsx#events.protocol.editor.retry.private-drafts": [
+      {
+        "file": "src/features/events/ui/protocol/__tests__/ProtocolDocumentEditor.component.test.tsx",
+        "project": "component",
+        "caseId": "retries a rejected note save and a rejected private draft with the keyboard",
+        "scenarios": ["idle", "success", "keyboard", "focus"]
+      }
+    ],
+    "src/features/events/ui/protocol/ProtocolDocumentEditor.tsx#events.protocol.editor.cancel.private-draft": [
+      {
+        "file": "src/features/events/ui/protocol/__tests__/ProtocolDocumentEditor.component.test.tsx",
+        "project": "component",
+        "caseId": "can discard a private draft requiring review and disables discard while busy",
+        "scenarios": ["idle", "success", "disabled", "keyboard", "focus"]
+      }
+    ],
+    "src/features/events/ui/protocol/ProtocolDocumentEditor.tsx#events.protocol.editor.start.proposal-vote": [
+      {
+        "file": "src/features/events/ui/protocol/__tests__/ProtocolDocumentEditor.component.test.tsx",
+        "project": "component",
+        "caseId": "blocks repeat requests during %s and lets the manager try again",
+        "scenarios": ["idle", "loading", "success", "error", "unauthorized", "disabled"]
+      }
+    ],
+    "src/features/events/ui/protocol/ProtocolDocumentEditor.tsx#events.protocol.editor.withdraw.proposal": [
+      {
+        "file": "src/features/events/ui/protocol/__tests__/ProtocolDocumentEditor.component.test.tsx",
+        "project": "component",
+        "caseId": "blocks repeat requests during %s and lets the manager try again",
+        "scenarios": ["idle", "loading", "success", "error", "unauthorized", "disabled"]
+      }
+    ],
+    "src/features/events/ui/protocol/ProtocolDocumentEditor.tsx#events.protocol.editor.withdraw.stale-proposal": [
+      {
+        "file": "src/features/events/ui/protocol/__tests__/ProtocolDocumentEditor.component.test.tsx",
+        "project": "component",
+        "caseId": "blocks repeat requests during %s and lets the manager try again",
+        "scenarios": ["idle", "loading", "success", "error", "unauthorized", "disabled"]
+      }
+    ],
+    "src/features/events/ui/EventAgendaSettings.tsx#events.agenda-settings.open.item": [
+      {
+        "file": "e2e/agenda-reorder-persistence.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "reorders agenda items and persists the sequence after reload @pr",
+        "scenarios": ["authorized", "redirect", "deep-link"]
+      },
+      {
+        "file": "src/features/agendas/ui/__tests__/EventAgendaItemDetailView.component.test.tsx",
+        "project": "component",
+        "caseId": "renders loading and missing-record boundaries",
+        "scenarios": ["loading", "error"]
+      }
+    ],
+    "src/features/events/ui/protocol/ProtocolAgendaHeading.tsx#events.protocol.section.open.agenda-item": [
+      {
+        "file": "e2e/agenda-protocol.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "votes on a proposed change and publishes the frozen minutes after the agenda changes @pr",
+        "scenarios": ["authorized", "redirect", "deep-link"]
+      },
+      {
+        "file": "src/features/agendas/ui/__tests__/EventAgendaItemDetailView.component.test.tsx",
+        "project": "component",
+        "caseId": "renders loading and missing-record boundaries",
+        "scenarios": ["loading", "error"]
+      }
+    ]
+  },
+  "actionDeclarations": {
+    "src/features/shared/ui/form/compact-rich-text.tsx#BulletedListToolbarButton-e60d81ba17": "forms.compact-rich-text.toggle.bulleted-list",
+    "src/features/shared/ui/form/compact-rich-text.tsx#NumberedListToolbarButton-b65600a516": "forms.compact-rich-text.toggle.numbered-list"
+  }
+}

@@ -43,6 +43,8 @@ export function TurnIntoToolbarButtonView({
       <DropdownMenuTrigger asChild>
         <ToolbarButton
           className="min-w-[125px]"
+          aria-label={`${selectedItem.label}, ${labels.turnInto}`}
+          data-action-id="shared.turn-into-toolbar-button-view.activate.toolbar-button"
           pressed={open}
           tooltip={labels.turnInto}
           isDropdown

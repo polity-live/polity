@@ -17,7 +17,8 @@ const { saveDecisionTerminalDashboard, canVote, useQuery } = vi.hoisted(() => ({
   useQuery: vi.fn(),
 }));
 
-vi.mock('@/features/shared/hooks/use-translation', () => ({
+vi.mock('@/features/shared/hooks/use-translation', async importOriginal => ({
+  ...(await importOriginal<typeof import('@/features/shared/hooks/use-translation')>()),
   useTranslation: () => ({
     t: (_key: string, options?: { defaultValue?: string } | string) =>
       _key === 'common.entities.vote'

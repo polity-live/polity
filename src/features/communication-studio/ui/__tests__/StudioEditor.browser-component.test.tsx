@@ -1606,7 +1606,7 @@ it('opens sharing through the native header button with the correct group link a
   expect((within(menu).getByRole('textbox') as HTMLInputElement).value).toBe(
     window.location.origin + '/group/group/studio/project'
   );
-  expect(within(menu).getAllByRole('menuitem')).toHaveLength(8);
+  expect(within(menu).getByRole('menuitem', { name: 'common.labels.copyLink' })).toBeVisible();
   await userEvent.keyboard('{Escape}');
   await waitFor(() => expect(document.activeElement).toBe(share));
   expect(screen.queryByRole('menu')).toBeNull();

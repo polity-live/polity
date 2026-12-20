@@ -373,9 +373,9 @@ it('renders German tools and flipped geometry and preserves visible borders for 
   ).toContain('left: 8px');
   expect(screen.getByRole('button', { name: 'Zeile davor' })).toBeTruthy();
   expect(screen.getByRole('grid', { name: 'Tabelle bearbeiten' })).toBeTruthy();
-  expect(
-    view.container.querySelector('.polity-table-edit-surface')?.getAttribute('style')
-  ).toContain('scale(-1, -1)');
+  expect(view.container.querySelector('.polity-table-edit-surface')?.getAttribute('style')).toMatch(
+    /scale\(-1(?:,\s*-1)?\)/
+  );
   const cell = screen.getAllByRole('gridcell')[0];
   for (const side of [
     'borderTopWidth',

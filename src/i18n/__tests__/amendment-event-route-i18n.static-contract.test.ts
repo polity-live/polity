@@ -98,7 +98,11 @@ function getLocaleValue(locale: LocaleTree, key: string): unknown {
 }
 
 function hasKey(locale: LocaleTree, key: string): boolean {
-  return getLocaleValue(locale, key) !== undefined;
+  return (
+    getLocaleValue(locale, key) !== undefined ||
+    (getLocaleValue(locale, `${key}_one`) !== undefined &&
+      getLocaleValue(locale, `${key}_other`) !== undefined)
+  );
 }
 
 function extractTranslationKeys(source: string): string[] {

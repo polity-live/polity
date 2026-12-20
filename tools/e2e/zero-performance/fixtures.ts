@@ -257,9 +257,17 @@ export class Fixtures {
           const containsOwner = (c: any): boolean =>
             (c.type === 'simple' && ownFields.has(c.left?.name) && c.right?.value === OWNER_ID) ||
             (['and', 'or'].includes(c.type) && c.conditions.some(containsOwner));
-          const owner = where.conditions.find(containsOwner);
-          const alternatives = owner
-            ? [owner, ...where.conditions.filter((c: unknown) => c !== owner)]
+          const usesBoundParent = (c: any): boolean =>
+            (c.type === 'correlatedSubquery' &&
+              c.op === 'EXISTS' &&
+              c.related.correlation.parentField.some(
+                (parent: string) => parent !== 'id' && record.values[field(node.table, parent)] != null
+              )) ||
+            (['and', 'or'].includes(c.type) && c.conditions.some(usesBoundParent));
+          const preferred =
+            where.conditions.find(usesBoundParent) ?? where.conditions.find(containsOwner);
+          const alternatives = preferred
+            ? [preferred, ...where.conditions.filter((c: unknown) => c !== preferred)]
             : where.conditions;
           for (const alternative of alternatives) {
             const snapshot = [...records].map(
@@ -368,6 +376,12 @@ export class Fixtures {
       for (const [key, column] of columns) {
         if (!(key in record.values) && !column.nullable && column.default === null)
           record.values[key] = this.baseline(record.table, key, column);
+      }
+      if (
+        record.table === 'event_cohost_group' &&
+        record.values.inviting_group_id === record.values.group_id
+      ) {
+        record.values.inviting_group_id = id();
       }
       if (
         record.table === 'statement' &&

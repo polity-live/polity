@@ -8,6 +8,7 @@ import {
   superviseCache,
   runCacheCli,
   readWindowsProcesses,
+  readWindowsProcessesAsync,
   terminateWindowsTree,
 } from './run-e2e-cache.mjs';
 import { maintainSearchReplica } from './search-replica-statistics.mjs';
@@ -21,15 +22,36 @@ const cli = fileURLToPath(
 export async function superviseLocalCache(options, { platform = process.platform } = {}) {
   if (platform !== 'win32') return superviseCache(options);
   const identities = new Map();
-  return superviseCache({
-    ...options,
-    snapshot: () => {
-      const processes = readWindowsProcesses();
-      for (const [pid, info] of processes) if (!identities.has(pid)) identities.set(pid, info.born);
-      return processes;
-    },
-    signal: pid => terminateWindowsTree(pid, identities.get(pid)),
-  });
+  let latest;
+  const remember = processes => {
+    for (const [pid, info] of processes) if (!identities.has(pid)) identities.set(pid, info.born);
+    latest = processes;
+    return processes;
+  };
+  const lifetime = new AbortController();
+  let refreshing = false;
+  const refresh = setInterval(async () => {
+    if (refreshing) return;
+    refreshing = true;
+    try {
+      remember(await readWindowsProcessesAsync(lifetime.signal));
+    } catch {
+      // Retain the last inventory until the next sample. Tree termination
+      // independently verifies the current creation time before signaling.
+    } finally {
+      refreshing = false;
+    }
+  }, 1000);
+  try {
+    return await superviseCache({
+      ...options,
+      snapshot: () => latest ?? remember(readWindowsProcesses()),
+      signal: pid => terminateWindowsTree(pid, identities.get(pid)),
+    });
+  } finally {
+    clearInterval(refresh);
+    lifetime.abort();
+  }
 }
 
 export async function availablePort() {

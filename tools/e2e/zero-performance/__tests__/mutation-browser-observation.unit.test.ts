@@ -106,6 +106,7 @@ describe('shared vote success observation adapter', () => {
       'distributed-timing.ts',
       'ci-job-timings.ts',
       'absolute-confirmation.ts',
+      'mutation-cases-governance.ts',
       'shard-weights.json',
       'stage-artifacts.mjs',
     ];

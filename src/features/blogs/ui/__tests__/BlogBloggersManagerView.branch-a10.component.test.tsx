@@ -5,7 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const captures = vi.hoisted(() => ({ dataRows: [] as string[] }));
 
-vi.mock('@/features/shared/hooks/use-translation', () => ({
+vi.mock('@/features/shared/hooks/use-translation', async importOriginal => ({
+  ...(await importOriginal<typeof import('@/features/shared/hooks/use-translation')>()),
   translate: (key: string) => key,
 }));
 vi.mock('@/zero/rbac/constants', () => ({

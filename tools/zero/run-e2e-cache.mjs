@@ -1,6 +1,7 @@
-import { spawn, execFileSync } from 'node:child_process';
+import { execFile, spawn, execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
 import { runCliIfMain } from '../shared/run-cli-if-main.mjs';
 
 // Zero forks detached workers on Linux. Playwright's process-group kill cannot
@@ -25,17 +26,20 @@ export function readProcesses(procRoot = '/proc') {
   return processes;
 }
 
-export function readWindowsProcesses(execute = execFileSync) {
-  const output = execute(
-    'powershell.exe',
-    [
-      '-NoProfile',
-      '-NonInteractive',
-      '-Command',
-      '$ErrorActionPreference="Stop"; @((Get-CimInstance Win32_Process) | Where-Object {$null -ne $_.CreationDate} | ForEach-Object { @{pid=$_.ProcessId;parent=$_.ParentProcessId;born=$_.CreationDate.ToUniversalTime().Ticks.ToString()} }) | ConvertTo-Json -Compress',
-    ],
-    { encoding: 'utf8', windowsHide: true, maxBuffer: 8 * 1024 * 1024 }
-  );
+const windowsInventoryArguments = [
+  '-NoProfile',
+  '-NonInteractive',
+  '-Command',
+  '$ErrorActionPreference="Stop"; ConvertTo-Json -Compress -InputObject @((Get-CimInstance Win32_Process) | Where-Object {$null -ne $_.CreationDate} | ForEach-Object { @{pid=$_.ProcessId;parent=$_.ParentProcessId;born=$_.CreationDate.ToUniversalTime().Ticks.ToString()} })',
+];
+const windowsInventoryOptions = {
+  encoding: /** @type {const} */ ('utf8'),
+  windowsHide: true,
+  maxBuffer: 8 * 1024 * 1024,
+  timeout: 15_000,
+};
+
+function parseWindowsProcesses(output) {
   const rows = JSON.parse(output);
   if (!Array.isArray(rows)) throw new Error('Unavailable Windows process inventory');
   const processes = new Map();
@@ -52,6 +56,20 @@ export function readWindowsProcesses(execute = execFileSync) {
     processes.set(row.pid, { parent: row.parent, born: row.born, state: 'R' });
   }
   return processes;
+}
+
+export function readWindowsProcesses(execute = execFileSync) {
+  return parseWindowsProcesses(
+    execute('powershell.exe', windowsInventoryArguments, windowsInventoryOptions)
+  );
+}
+
+export async function readWindowsProcessesAsync(signal, execute = promisify(execFile)) {
+  const { stdout } = await execute('powershell.exe', windowsInventoryArguments, {
+    ...windowsInventoryOptions,
+    signal,
+  });
+  return parseWindowsProcesses(stdout);
 }
 
 export function terminateWindowsTree(

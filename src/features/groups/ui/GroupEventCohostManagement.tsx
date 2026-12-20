@@ -107,7 +107,12 @@ export function GroupEventCohostManagement({ groupId }: { groupId: string }) {
         },
       }) =>
         preview ? (
-          <Link to="/event/$id" params={{ id: eventId }} className="group block rounded-md">
+          <Link
+            to="/event/$id"
+            params={{ id: eventId }}
+            className="group block rounded-md"
+            data-action-id="groups.cohosts.open.event"
+          >
             <EntityCell
               title={
                 <span className="group-hover:underline group-focus-visible:underline">
@@ -153,7 +158,7 @@ export function GroupEventCohostManagement({ groupId }: { groupId: string }) {
     },
     {
       id: 'actions',
-      header: t('components.tableColumns.actions'),
+      header: t('components.membershipTables.actions'),
       cell: ({
         row: {
           original: { id, status, preview },
@@ -167,6 +172,7 @@ export function GroupEventCohostManagement({ groupId }: { groupId: string }) {
               <>
                 <Button
                   type="button"
+                  data-action-id="groups.cohosts.accept.invitation"
                   size="sm"
                   disabled={saving}
                   onClick={() => save(id, 'accept')}
@@ -175,6 +181,7 @@ export function GroupEventCohostManagement({ groupId }: { groupId: string }) {
                 </Button>
                 <Button
                   type="button"
+                  data-action-id="groups.cohosts.decline.invitation"
                   size="sm"
                   variant="outline"
                   disabled={saving}
@@ -186,6 +193,7 @@ export function GroupEventCohostManagement({ groupId }: { groupId: string }) {
             ) : (
               <Button
                 type="button"
+                data-action-id="groups.cohosts.end.hosting"
                 size="sm"
                 variant="outline"
                 disabled={saving}
@@ -221,6 +229,7 @@ export function GroupEventCohostManagement({ groupId }: { groupId: string }) {
             type="button"
             size="sm"
             variant="outline"
+            data-action-id="groups.cohosts.retry.invitation-details"
             onClick={() => setAttempt(value => value + 1)}
           >
             {t('features.events.cohosts.retry')}

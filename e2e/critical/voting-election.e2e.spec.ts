@@ -43,7 +43,7 @@ test('starts and casts a secret indicative election ballot @pr @critical', async
       id, election_id, user_id, name, description, status, order_index, created_at
     ) values (
       ${candidateId}::uuid, ${seed.electionId}::uuid, ${seed.extraUserId}::uuid,
-      ${candidateName}, ${candidateName}, 'nominated', 1, now()
+      ${candidateName}, ${sql.json(candidateName)}, 'nominated', 1, now()
     );
   `;
 

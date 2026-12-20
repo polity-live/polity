@@ -34,6 +34,7 @@ function ProtocolAgendaHeading(props: PlateElementProps) {
         <div contentEditable={false}>
           <h3 className="text-xl font-semibold">
             <Link
+              data-action-id="events.protocol.section.open.agenda-item"
               to="/event/$id/agenda/$agendaItemId"
               params={{ id: agenda.eventId, agendaItemId: row.item.id }}
             >

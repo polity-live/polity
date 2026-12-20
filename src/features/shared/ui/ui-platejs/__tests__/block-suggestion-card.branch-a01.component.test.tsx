@@ -56,9 +56,15 @@ vi.mock('platejs/react', () => ({
   },
 }));
 
-vi.mock('@/features/shared/ui/kit-platejs/suggestion-callbacks-context.tsx', () => ({
-  useSuggestionCallbacks: () => state.callbacks,
-}));
+vi.mock(
+  '@/features/shared/ui/kit-platejs/suggestion-callbacks-context.tsx',
+  async importOriginal => ({
+    ...(await importOriginal<
+      typeof import('@/features/shared/ui/kit-platejs/suggestion-callbacks-context.tsx')
+    >()),
+    useSuggestionCallbacks: () => state.callbacks,
+  })
+);
 
 vi.mock('@/features/shared/ui/kit-platejs/discussion-plugin', () => ({
   discussionPlugin: { key: 'discussion' },
@@ -423,7 +429,7 @@ describe('BlockSuggestionCard action matrices', () => {
     expect(state.callbacks.onSuggestionDeclined).toHaveBeenCalled();
   });
 
-  it('shows pending event descriptions for author/other and handles confirm/cancel success, absence, and rejection', async () => {
+  it('shows pending event descriptions and exposes confirmation only when both author actions are available', async () => {
     state.mode = 'suggest_event';
     state.currentUserId = 'author';
     let resolveConfirm: (() => void) | undefined;
@@ -433,34 +439,34 @@ describe('BlockSuggestionCard action matrices', () => {
           resolveConfirm = resolve;
         })
     );
+    const cancelSuggestion = vi.fn().mockResolvedValue(undefined);
+    state.callbacks.onEventSuggestionCancel = cancelSuggestion;
     const pending = suggestion({ confirmationStatus: 'pending', changeRequestStatus: 'draft' });
     const view = render(<BlockSuggestionCard idx={0} isLast suggestion={pending} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Einreichen' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
     expect(screen.getByText('Speichern...')).toBeDefined();
     resolveConfirm?.();
-    await vi.waitFor(() => expect(screen.getByText('Einreichen')).toBeDefined());
+    await vi.waitFor(() => expect(screen.getByText('Confirm')).toBeDefined());
 
-    state.callbacks.onEventSuggestionCancel = vi.fn().mockResolvedValue(undefined);
-    fireEvent.click(screen.getByRole('button', { name: 'Verwerfen' }));
-    await vi.waitFor(() => expect(state.rejectSuggestion).toHaveBeenCalled());
+    cancelSuggestion.mockRejectedValueOnce(new Error('cancel failed'));
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    await vi.waitFor(() => expect(screen.getByRole('button', { name: 'Cancel' })).toBeDefined());
+    expect(cancelSuggestion).toHaveBeenCalledExactlyOnceWith(pending);
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    await vi.waitFor(() => expect(screen.getByRole('button', { name: 'Cancel' })).toBeDefined());
+    expect(cancelSuggestion).toHaveBeenCalledTimes(2);
 
     state.currentUserId = 'other';
     view.rerender(<BlockSuggestionCard idx={0} isLast suggestion={pending} />);
     expect(document.body.textContent).toContain('Der Vorschlag ist sichtbar');
-    expect(screen.queryByRole('button', { name: 'Einreichen' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Confirm' })).toBeNull();
 
     state.currentUserId = 'author';
     state.callbacks.onEventSuggestionConfirm = undefined;
     state.callbacks.onEventSuggestionCancel = undefined;
     view.rerender(<BlockSuggestionCard idx={0} isLast suggestion={pending} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Einreichen' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Verwerfen' }));
-    await vi.waitFor(() => expect(state.rejectSuggestion).toHaveBeenCalledTimes(2));
-
-    state.callbacks.onEventSuggestionCancel = vi.fn().mockRejectedValue(new Error('cancel failed'));
-    view.rerender(<BlockSuggestionCard idx={0} isLast suggestion={pending} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Verwerfen' }));
-    await vi.waitFor(() => expect(state.callbacks.onEventSuggestionCancel).toHaveBeenCalled());
+    expect(screen.queryByRole('button', { name: 'Confirm' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Cancel' })).toBeNull();
   });
 
   it('covers confirmed/open event combinations', () => {

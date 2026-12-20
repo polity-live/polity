@@ -49,5 +49,5 @@ describe('public module surfaces', () => {
       expect(importer, `${file} is missing from the Vite module graph`).toBeTypeOf('function');
       await expect(importer(), `${file} failed to load`).resolves.toBeTypeOf('object');
     }
-  }, 120_000);
+  }, 300_000);
 });

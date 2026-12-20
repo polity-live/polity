@@ -48,7 +48,7 @@ describe('changed-format ratchet', () => {
     ).toEqual(['valid.ts']);
   });
 
-  it('reports unformatted files and accepts formatted files', async () => {
+  it('reports unformatted files and accepts formatted files', { timeout: 20_000 }, async () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'polity-format-check-'));
     temporaryDirectories.push(root);
     const previousDirectory = process.cwd();

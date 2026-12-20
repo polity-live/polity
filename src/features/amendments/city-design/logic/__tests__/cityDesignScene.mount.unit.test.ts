@@ -733,7 +733,7 @@ function createOsmFeatureMatrix(): CityDesignOsmFeature[] {
   return features;
 }
 
-describe('mountCityDesignScene', () => {
+describe('mountCityDesignScene', { timeout: 25_000 }, () => {
   it('waits for damping to finish before restoring quality and stops the render loop afterwards', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] });
     try {

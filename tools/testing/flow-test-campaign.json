@@ -12,7 +12,7 @@
     "src/features/pwa/__tests__/pwa-lifecycle.component-flow.test.tsx": 2,
     "src/features/groups/__tests__/group-editing.component-flow.test.tsx": 4,
     "src/features/groups/__tests__/membership-requests.component-flow.test.tsx": 3,
-    "src/features/groups/__tests__/role-assignment.component-flow.test.tsx": 3,
+    "src/features/groups/__tests__/role-assignment.component-flow.test.tsx": 4,
     "src/features/groups/__tests__/group-relationships.component-flow.test.tsx": 3,
     "src/features/events/__tests__/event-scheduling.component-flow.test.tsx": 3,
     "src/features/events/__tests__/event-participants.component-flow.test.tsx": 3,
@@ -76,6 +76,15 @@
     "e2e/push-subscription-lifecycle.e2e.spec.ts": "nightly",
     "e2e/payment-checkout-portal.e2e.spec.ts": "nightly",
     "e2e/assistant-tool-confirmation.e2e.spec.ts": "nightly"
+  },
+  "expandedE2eSuites": {
+    "e2e/auth-session.e2e.spec.ts": 2,
+    "e2e/role-assignment.e2e.spec.ts": 2,
+    "e2e/event-participant-invite.e2e.spec.ts": 3,
+    "e2e/event-reschedule.e2e.spec.ts": 2,
+    "e2e/agenda-reorder-persistence.e2e.spec.ts": 2,
+    "e2e/agenda-runtime.e2e.spec.ts": 2,
+    "e2e/dataset-upload-chart.e2e.spec.ts": 2
   },
   "acceptance": [
     "e2e/group-email-invitations.e2e.spec.ts",

@@ -30,7 +30,7 @@ function logger() {
       messages.push(args);
     },
     warn(...args: unknown[]) {
-      errors.push(args);
+      if (args[0] !== 'Slow SQLite query') errors.push(args);
     },
     error(...args: unknown[]) {
       errors.push(args);

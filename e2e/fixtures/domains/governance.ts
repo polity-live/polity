@@ -78,7 +78,7 @@ export async function seedAgendaSequence(
         order_index, duration, voting_phase, created_at, updated_at
       ) values (
         ${item.id}::uuid, ${seed.eventId}::uuid, ${seed.userId}::uuid,
-        ${item.title}, ${item.title}, 'discussion', 'pending',
+        ${item.title}, ${sql.json(item.title)}, 'discussion', 'pending',
         ${item.orderIndex}, 15, 'internal', now(), now()
       )
     `;
@@ -218,7 +218,7 @@ export async function inviteAmendmentCollaborator(
       id, name, description, scope, amendment_id, assignment_mode, visibility, created_at
     ) values (
       ${collaboratorRoleId}::uuid, ${`${e2eRun.prefix} Amendment editor`},
-      'Can edit the amendment document', 'amendment', ${seed.amendmentId}::uuid,
+      to_jsonb('Can edit the amendment document'::text), 'amendment', ${seed.amendmentId}::uuid,
       'assigned', 'public', now()
     );
     insert into public.action_right (

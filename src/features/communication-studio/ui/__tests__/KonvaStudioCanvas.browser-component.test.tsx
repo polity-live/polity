@@ -305,7 +305,7 @@ it('selects existing text with one click and lets a user type after a double cli
   await userEvent.dblClick(surface, { position: { x, y } } as never);
   const editor = await screen.findByLabelText('Text');
   await waitFor(() => expect(document.activeElement).toBe(editor));
-  await userEvent.keyboard('Hallo');
+  await userEvent.keyboard('{Control>}a{/Control}Hallo');
   await waitFor(() => expect(editor).toHaveTextContent('Hallo'));
 });
 

@@ -1,6 +1,7 @@
 /* @vitest-environment jsdom */
 
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import type { PropsWithChildren } from 'react';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { GroupEventCohostManagement } from '../GroupEventCohostManagement';
@@ -124,6 +125,34 @@ it('moves an accepted invitation to Co-hosted, handles declines and ends co-host
   expect(remove).toHaveBeenCalledWith('first', 'accepted');
 });
 
+it.each([
+  ['accept', 'First invitation', respond],
+  ['decline', 'First invitation', respond],
+  ['remove', 'Confirmed event', remove],
+] as const)(
+  'keeps the original row after an unsuccessful %s action',
+  async (action, name, mutate) => {
+    let settle: (success: boolean) => void = () => undefined;
+    mutate.mockReturnValueOnce(new Promise<boolean>(resolve => (settle = resolve)));
+    render(<GroupEventCohostManagement groupId="group" />);
+
+    const rowName = new RegExp(name);
+    await screen.findByRole('row', { name: rowName });
+    const button = () =>
+      within(screen.getByRole('row', { name: rowName })).getByRole<HTMLButtonElement>('button', {
+        name: `${keys}.${action}`,
+      });
+    expect(button().disabled).toBe(false);
+    fireEvent.click(button());
+    expect(button().disabled).toBe(true);
+    fireEvent.click(button());
+    expect(mutate).toHaveBeenCalledOnce();
+    settle(false);
+    await waitFor(() => expect(button().disabled).toBe(false));
+    expect(screen.getByRole('row', { name: rowName })).toBeTruthy();
+  }
+);
+
 it('links the avatar and title of events in both tables to their event pages', async () => {
   render(<GroupEventCohostManagement groupId="group" />);
 
@@ -137,6 +166,7 @@ it('links the avatar and title of events in both tables to their event pages', a
 });
 
 it('keeps rows visible with a retry when some invitation details are missing', async () => {
+  const user = userEvent.setup();
   loadPreviews.mockResolvedValueOnce([previews[1]]);
   render(<GroupEventCohostManagement groupId="group" />);
 
@@ -146,7 +176,10 @@ it('keeps rows visible with a retry when some invitation details are missing', a
   expect(screen.getAllByRole('link')).toHaveLength(1);
   expect(screen.getAllByRole('button', { name: `${keys}.accept` })).toHaveLength(1);
 
-  fireEvent.click(screen.getByRole('button', { name: `${keys}.retry` }));
+  const retry = screen.getByRole('button', { name: `${keys}.retry` });
+  await user.tab();
+  expect(document.activeElement).toBe(retry);
+  await user.keyboard('{Enter}');
   await screen.findByText('Second invitation');
   expect(screen.queryByRole('alert')).toBeNull();
   expect(screen.getAllByRole('button', { name: `${keys}.accept` })).toHaveLength(2);

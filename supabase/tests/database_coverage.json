@@ -1,17 +1,17 @@
 {
   "version": 1,
   "expectedInventory": {
-    "tables": 192,
-    "columns": 1985,
-    "primaryKeys": 192,
-    "checks": 184,
-    "foreignKeys": 476,
-    "uniqueConstraints": 75,
+    "tables": 194,
+    "columns": 1993,
+    "primaryKeys": 194,
+    "checks": 186,
+    "foreignKeys": 478,
+    "uniqueConstraints": 76,
     "uniqueIndexes": 32,
-    "uniqueRules": 107,
-    "indexes": 766,
-    "functions": 117,
-    "triggers": 121,
+    "uniqueRules": 108,
+    "indexes": 770,
+    "functions": 122,
+    "triggers": 124,
     "policies": 167,
     "cronBranches": 2
   },
@@ -67,7 +67,7 @@
     },
     {
       "source": "06_agenda.sql",
-      "behavior": ["events_agenda_delegation.sql"]
+      "behavior": ["events_agenda_delegation.sql", "agenda_item_lead.sql"]
     },
     {
       "source": "06_1_event_protocol.sql",
@@ -90,6 +90,7 @@
       "behavior": [
         "todo_discussion_thread.sql",
         "todo_activity_log.sql",
+        "todo_entity_links.sql",
         "content_collaboration.sql"
       ]
     },
@@ -144,7 +145,11 @@
     },
     {
       "source": "21_search_document.sql",
-      "behavior": ["search_document_projection.sql", "search_document_acl.sql"],
+      "behavior": [
+        "search_document_projection.sql",
+        "search_document_acl.sql",
+        "todo_entity_links.sql"
+      ],
       "securityBehavior": ["search_document_acl.sql"]
     },
     {
@@ -295,6 +300,8 @@
     {
       "source": "90_foreign_keys.sql",
       "behavior": [
+        "agenda_item_lead.sql",
+        "todo_entity_links.sql",
         "event_cohost_groups.sql",
         "ai_diagnostics.sql",
         "group_email_invitations.sql",

@@ -324,10 +324,12 @@ describe('BlogBloggersManager branch contract', () => {
     expect(mocks.toastError).toHaveBeenCalledTimes(2);
   });
 
-  it('deletes roles with success and failure notifications', async () => {
+  it('waits for role deletion and reports failures', async () => {
     render(<BlogBloggersManager blogId="blog-1" />);
     await act(async () => mocks.props?.handleDeleteRole('editor'));
-    expect(mocks.toastSuccess).toHaveBeenCalled();
+    expect(mocks.groupActions.deleteRole).toHaveBeenCalledExactlyOnceWith({ id: 'editor' });
+    expect(mocks.wait).toHaveBeenCalledOnce();
+    expect(mocks.toastError).not.toHaveBeenCalled();
     mocks.wait.mockRejectedValueOnce(new Error('delete-role'));
     await act(async () => mocks.props?.handleDeleteRole('editor'));
     expect(mocks.toastError).toHaveBeenCalled();

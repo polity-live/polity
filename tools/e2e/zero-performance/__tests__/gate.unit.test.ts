@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { PassThrough } from 'node:stream';
 import { spawnSync } from 'node:child_process';
+import { isDeepStrictEqual } from 'node:util';
 import {
   BUDGETS,
   REPETITIONS,
@@ -989,11 +990,13 @@ describe('Zero performance gate', () => {
       );
       expect(full.where?.type).toBe('and');
       expect(full.where.conditions).toHaveLength(2);
-      expect(nested.where).toEqual(full.where.conditions[1]);
+      expect(full.where.conditions).toContainEqual(nested.where);
       expect(nested.table).toEqual(full.table);
-      // The omitted scope is an OR containing the already-authorized agenda,
-      // not the independent visibility/elector/private-parent predicate.
-      expect(full.where.conditions[0].conditions[0].related.subquery.table).toBe('agenda_item');
+      // The already-authorized agenda satisfies the parent scope.
+      const scope = full.where.conditions.find(
+        (condition: unknown) => !isDeepStrictEqual(condition, nested.where)
+      );
+      expect(scope.conditions[0].related.subquery.table).toBe('agenda_item');
     }
   });
   it('retains the complete independent vote visibility predicate within an authorized agenda', () => {
@@ -1002,8 +1005,11 @@ describe('Zero performance gate', () => {
       const nested = queryAST(applyVoteQueryAccessFromAuthorizedAgendaItem(zql.vote, userID));
       expect(full.where?.type).toBe('and');
       expect(full.where.conditions).toHaveLength(2);
-      expect(nested.where).toEqual(full.where.conditions[1]);
-      expect(full.where.conditions[0].conditions[0].related.subquery.table).toBe('agenda_item');
+      expect(full.where.conditions).toContainEqual(nested.where);
+      const scope = full.where.conditions.find(
+        (condition: unknown) => !isDeepStrictEqual(condition, nested.where)
+      );
+      expect(scope.conditions[0].related.subquery.table).toBe('agenda_item');
     }
   });
   it('preserves every election access predicate when allowing automatic join planning', () => {

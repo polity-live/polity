@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { expect, it, vi } from 'vitest';
-import { page } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 import '@/styles.css';
 import { useLanguageStore } from '@/features/shared/global-state/language.store';
 import { EventAgendaSettings } from '../EventAgendaSettings';
@@ -37,7 +37,7 @@ it.each([375, 1024])('shows and saves the reordered agenda type at %i px', async
         canUpdate
         canDelete
         canReorder
-        canManageVotes
+        canManageVotes={false}
         agendaItems={[
           {
             id: openingId,
@@ -77,12 +77,20 @@ it.each([375, 1024])('shows and saves the reordered agenda type at %i px', async
   await addRow.click();
   await page.getByRole('textbox', { name: 'Überschrift' }).nth(1).fill('Einlass');
   const type = page.getByRole('combobox', { name: 'Typ' });
-  await type.click();
-  await page.getByRole('option', { name: 'Akkreditierung' }).click();
+  const trigger = screen.getByRole('combobox', { name: 'Typ' });
+  trigger.focus();
+  expect(document.activeElement).toBe(trigger);
+  await userEvent.keyboard('{Enter}');
+  expect(screen.getByRole('option', { name: 'Abstimmung' }).getAttribute('aria-disabled')).toBe(
+    'true'
+  );
+  const accreditation = screen.getByRole('option', { name: 'Akkreditierung' });
+  accreditation.focus();
+  expect(document.activeElement).toBe(accreditation);
+  await userEvent.keyboard('{Enter}');
   await expect.element(type).toHaveTextContent('Akkreditierung');
   await expect.element(type).toHaveAttribute('aria-expanded', 'false');
 
-  const trigger = screen.getByRole('combobox', { name: 'Typ' });
   const value = trigger.querySelector<HTMLElement>('[data-slot="form-control-select-value"]')!;
   expect(value.clientWidth).toBeGreaterThan(0);
   expect(value.scrollWidth).toBeLessThanOrEqual(value.clientWidth);

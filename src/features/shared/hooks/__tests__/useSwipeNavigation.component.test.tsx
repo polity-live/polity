@@ -175,6 +175,8 @@ describe('useSwipeNavigation', () => {
     });
     expect(onSwipeNext).toHaveBeenCalledTimes(1);
 
+    target.setPointerCapture = vi.fn();
+    target.releasePointerCapture = vi.fn();
     penSwipe(target, 1240, 1080);
     expect(onSwipeNext).toHaveBeenCalledTimes(2);
   });

@@ -6,6 +6,43 @@ import { db, e2eBaseUrl } from '../fixtures/db';
 import { waitForAppReady } from '../fixtures/readiness';
 import { deterministicE2EUuid } from '../fixtures/run';
 
+test('opens all workflows from a focused workflow deep link @pr', async ({
+  e2eRun,
+  page,
+  seed,
+}) => {
+  const sql = db();
+  const workflows = ['Focused workflow', 'Other workflow'];
+  const workflowIds = await Promise.all(
+    workflows.map(async name => {
+      const id = deterministicE2EUuid(`${e2eRun.prefix}:${name}`);
+      e2eRun.registerEntityId(id);
+      await sql`
+        insert into public.group_workflow (id, group_id, start_group_id, name, status, created_by_id)
+        values (${id}::uuid, ${seed.groupId}::uuid, ${seed.groupId}::uuid, ${name}, 'active', ${seed.userId}::uuid)
+        on conflict (id) do nothing
+      `;
+      await sql`
+        insert into public.group_workflow_approval (workflow_id, group_id, requested_by_group_id, status)
+        values (${id}::uuid, ${seed.groupId}::uuid, ${seed.groupId}::uuid, 'accepted')
+        on conflict (workflow_id, group_id) do nothing
+      `;
+      return id;
+    })
+  );
+
+  const listPath = `/group/${seed.groupId}/network?tab=manage-workflows`;
+  await page.goto(`${listPath}&workflowId=${workflowIds[0]}`);
+  await waitForAppReady(page);
+  const showAll = page.locator('[data-action-id="groups.network.workflows.show-all"]');
+  await expect(showAll).toHaveAttribute('href', listPath);
+  await expect(page.getByText(workflows[0]!, { exact: true })).toBeVisible();
+  await expect(page.getByText(workflows[1]!, { exact: true })).toBeHidden();
+  await showAll.press('Enter');
+  await expect(page).toHaveURL(url => url.search === '?tab=manage-workflows');
+  await expect(page.getByText(workflows[1]!, { exact: true })).toBeVisible();
+});
+
 test('links two groups after realtime approval by a second administrator @pr @critical', async ({
   browser,
   e2eRun,

@@ -116,7 +116,7 @@ function cancelProps(
 describe('event cancellation and participation action contracts', () => {
   it('selects reassignment items and target before cancelling through stable actions', () => {
     const props = cancelProps();
-    const { container } = render(<CancelEventDialogView {...props} />);
+    const { container, rerender } = render(<CancelEventDialogView {...props} />);
 
     fireEvent.click(container.querySelector('[data-action-id="events.cancel.select-all-items"]')!);
     expect(props.handleSelectAll).toHaveBeenCalledOnce();
@@ -129,6 +129,7 @@ describe('event cancellation and participation action contracts', () => {
     fireEvent.click(container.querySelector('[data-action-id="events.cancel.target.choose"]')!);
     expect(props.setTargetEventId).toHaveBeenCalledWith('event-2');
 
+    rerender(<CancelEventDialogView {...props} targetEventId="event-2" />);
     fireEvent.click(container.querySelector('[data-action-id="events.cancel.close"]')!);
     expect(props.onOpenChange).toHaveBeenCalledWith(false);
     fireEvent.click(container.querySelector('[data-action-id="events.cancel.confirm"]')!);

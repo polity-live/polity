@@ -61,6 +61,7 @@ export function EventCohostSettings({
             }}
           >
             <EventCohostGroupPicker
+              data-action-id="events.cohosts.choose.groups"
               primaryGroupId={primaryGroupId}
               excludedGroupIds={excludedGroupIds}
               values={selectedGroupIds}
@@ -69,6 +70,7 @@ export function EventCohostSettings({
             />
             <Button
               type="button"
+              data-action-id="events.cohosts.send.invitation"
               disabled={!selectedGroupIds.length || isLoading || saving}
               onClick={sendInvitation}
             >
@@ -96,6 +98,7 @@ export function EventCohostSettings({
                   action={
                     <Button
                       type="button"
+                      data-action-id="events.cohosts.remove.group"
                       size="sm"
                       variant="outline"
                       disabled={saving}

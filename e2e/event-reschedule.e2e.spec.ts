@@ -66,7 +66,8 @@ test('preserves event times and skips schedule alerts when only the title change
   );
   await sql`
     update public.event
-    set start_date = date_trunc('minute', start_date) + interval '47 seconds',
+    set location_type = 'physical',
+        start_date = date_trunc('minute', start_date) + interval '47 seconds',
         end_date = date_trunc('minute', end_date) + interval '47 seconds'
     where id = ${seed.eventId}::uuid
   `;

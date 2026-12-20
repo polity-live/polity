@@ -151,7 +151,7 @@
         "file": "src/features/events/ui/protocol/__tests__/EventProtocolPage.component.test.tsx",
         "project": "component",
         "caseId": "lets the organizer switch back to the published version with the keyboard",
-        "scenarios": ["idle", "success", "keyboard", "focus"]
+        "scenarios": ["idle", "success", "disabled", "keyboard", "focus"]
       }
     ],
     "src/features/events/ui/protocol/EventProtocolReport.tsx#events.protocol.report.open-agenda-item": [

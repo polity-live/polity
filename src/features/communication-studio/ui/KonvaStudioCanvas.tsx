@@ -228,7 +228,8 @@ function DirectText({ node }: { node: RichTextNode }) {
   useEffect(() => {
     if (!document.fonts) return;
     let cancelled = false;
-    void Promise.all(
+    // Keep drawing with fallback fonts when individual font files cannot load.
+    void Promise.allSettled(
       fontFamilies(node).flatMap(family => [
         document.fonts.load(`400 ${node.typography.fontSize}px "${family}"`),
         document.fonts.load(`700 ${node.typography.fontSize}px "${family}"`),

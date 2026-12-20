@@ -91,9 +91,10 @@ function fixture() {
   };
   const linked: Row = {
     id: 'linked',
-    user_id: null,
+    user_id: 'linked-owner',
     voter_id: 'linked-voter',
     voter,
+    vote,
     decisions: [{ id: 'linked-decision', voter_participation_id: 'linked', choice }],
   };
   vote.indicative_participations = [own, foreign, linked];

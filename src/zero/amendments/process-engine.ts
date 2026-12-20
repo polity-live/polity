@@ -747,7 +747,7 @@ async function syncBranchSchedulingState(tx: ZeroTransaction, branchId: string) 
             agendaItemId: agendaItem.id,
             eventId: agendaItem.event_id,
             senderId: agendaItem.creator_id,
-            title: agendaItem.title ?? 'Agenda Item',
+            title: agendaItem.title ?? translateText('common.entities.agendaItem'),
           });
         }
       }

@@ -6,6 +6,7 @@ import {
 import { pbkdf2Sync } from 'node:crypto';
 import type { ReadonlyJSONValue } from '@rocicorp/zero';
 import { queries } from '../../../src/zero/queries';
+import { createAgendaItemSchema, createSpeakerListSchema } from '../../../src/zero/agendas/schema';
 import type { MutationCase, MutationCaseContext } from './mutation-case-types';
 import { MutationFixtures, mutationFixtureID } from './mutation-fixtures';
 import {
@@ -311,16 +312,20 @@ function agendaCases(): MutationCase[] {
               ? null
               : isCreate
                 ? isSpeaker
-                  ? { ...speaker, start_time: 0, end_time: 0 }
+                  ? {
+                      ...speaker,
+                      start_time: createSpeakerListSchema.shape.start_time.parse(null),
+                      end_time: createSpeakerListSchema.shape.end_time.parse(null),
+                    }
                   : isCR
                     ? cr
                     : {
                         ...agendaData(agendaID, event.id),
                         creator_id: ctx.ownerID,
-                        start_time: 0,
-                        end_time: 0,
-                        activated_at: 0,
-                        completed_at: 0,
+                        start_time: createAgendaItemSchema.shape.start_time.parse(null),
+                        end_time: createAgendaItemSchema.shape.end_time.parse(null),
+                        activated_at: createAgendaItemSchema.shape.activated_at.parse(null),
+                        completed_at: createAgendaItemSchema.shape.completed_at.parse(null),
                       }
                 : {
                     ...(isReorder ? { order_index: 7 } : changed),

@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { governanceMutationCases, governanceSQLExpected } from '../mutation-cases-governance';
+import { eventManagementMutationCases } from '../mutation-cases-event-management';
 import { verifyRevokedGovernanceWriter } from '../mutation-cases-governance-revocation';
 import { groupSharedMutators } from '../../../../src/zero/groups/shared-mutators';
 import { eventSharedMutators } from '../../../../src/zero/events/shared-mutators';
@@ -512,7 +513,7 @@ describe('reviewed governance mutation catalog', () => {
       )
     ).toMatchObject({ outcome: 'server-error', error: 'permission_denied' });
   });
-  it('uses the actual public creation schema zero timestamps for agenda and speaker observation', () => {
+  it('preserves unscheduled timestamps in the public agenda and speaker creation schemas', () => {
     const agenda = createAgendaItemSchema.parse({
       id: 'agenda',
       event_id: 'event',
@@ -533,7 +534,12 @@ describe('reviewed governance mutation catalog', () => {
       time_limit: null,
       voting_phase: null,
     });
-    expect(agenda).toMatchObject({ start_time: 0, end_time: 0, activated_at: 0, completed_at: 0 });
+    expect(agenda).toMatchObject({
+      start_time: null,
+      end_time: null,
+      activated_at: null,
+      completed_at: null,
+    });
     const speaker = createSpeakerListSchema.parse({
       id: 'speaker',
       agenda_item_id: 'agenda',
@@ -545,7 +551,7 @@ describe('reviewed governance mutation catalog', () => {
       start_time: null,
       end_time: null,
     });
-    expect(speaker).toMatchObject({ start_time: 0, end_time: 0 });
+    expect(speaker).toMatchObject({ start_time: null, end_time: null });
   });
   it('initializes actual scoped delegated membership and separate read/write rights before subject snapshots', async () => {
     const inserted: { table: string; row: Record<string, unknown> }[] = [];
@@ -658,7 +664,7 @@ describe('reviewed governance mutation catalog', () => {
     }
   });
   it('covers every registered governance entry point with authorized behavior or an explicit immutable/server-only rejection', () => {
-    const cases = governanceMutationCases();
+    const cases = [...governanceMutationCases(), ...eventManagementMutationCases()];
     const serverOnly = new Set([
       'accreditation.deleteAccreditation',
       'votes.createVoter',

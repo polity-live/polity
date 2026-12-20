@@ -287,12 +287,16 @@ describe('GitHub workflow contracts', () => {
     );
 
     expect(componentFlow).toContain('shard: [1, 2, 3, 4]');
+    expect(componentFlow).toContain('pnpm run test:component-flow --shard=${{ matrix.shard }}/4');
     expect(componentFlow).toContain('fail-fast: false');
     expect(componentFlow).toContain('name: Component Flow Tests');
     expect(componentFlow).toContain('if: always()');
     expect(componentFlow).toContain('needs: [test-selection, component-flow-shards]');
     expect(componentFlow).toContain('markers=$marker_count/4');
     expect(serviceIntegration).toContain('shard: [1, 2]');
+    expect(serviceIntegration).toContain(
+      'pnpm run test:service-integration --shard=${{ matrix.shard }}/2'
+    );
     expect(serviceIntegration).toContain('fail-fast: false');
     expect(serviceIntegration).toContain('name: Service Integration Tests');
     expect(serviceIntegration).toContain('needs: [test-selection, service-integration-shards]');

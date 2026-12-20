@@ -40,6 +40,10 @@ function createQuery(table: string): TestQuery {
 }
 
 const transaction = {
+  location: 'server',
+  dbTransaction: {
+    query: vi.fn(async (_sql: string, _args: unknown[]) => [] as { id: string }[]),
+  },
   run: vi.fn(async (_query: TestQuery) => mocks.results.shift()),
 };
 
@@ -104,6 +108,11 @@ beforeEach(() => {
 
 describe('cross-entity AI search', () => {
   it('loads relationship sets and maps every searchable entity type', async () => {
+    transaction.dbTransaction.query.mockImplementation(async sql => {
+      const table = /FROM public\.(todo|election|vote)\b/.exec(sql)?.[1];
+      if (!table) throw new Error(`Unexpected search query: ${sql}`);
+      return [{ id: `${table}-1` }, { id: `${table}-2` }];
+    });
     queue(
       [{ group_id: 'group-1' }, { group_id: '' }],
       [{ event_id: 'event-1' }],
@@ -274,6 +283,7 @@ describe('cross-entity AI search', () => {
       limit: 12,
     });
     expect(result.attachments).toHaveLength(12);
+    expect(transaction.dbTransaction.query).toHaveBeenCalledTimes(3);
     expect(result.attachments.map((item: Row) => item.entityType)).toEqual(
       expect.arrayContaining(['user', 'group', 'statement', 'blog', 'amendment', 'event'])
     );

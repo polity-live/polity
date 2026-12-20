@@ -21,7 +21,9 @@ const mocks = vi.hoisted(() => ({
   rows: new Map<string, unknown>(),
   mutate: vi.fn(),
   preview: vi.fn(),
+  action: vi.fn(),
   saveDraft: vi.fn(),
+  onUnsavedChange: undefined as ((unsaved: boolean) => void) | undefined,
   participant: false,
   queryState: 'complete',
   auth: { session: null as { access_token: string } | null, loading: false },
@@ -66,7 +68,7 @@ vi.mock('@/features/shared/ui/rich-text', () => ({
 }));
 vi.mock('@/server/event-protocol-preview', () => ({
   eventProtocolWorkspaceFn: mocks.preview,
-  eventProtocolActionFn: vi.fn(),
+  eventProtocolActionFn: mocks.action,
   eventProtocolSuggestionDraftFn: mocks.saveDraft,
 }));
 vi.mock('../ProtocolWorkflow', () => ({
@@ -79,27 +81,32 @@ vi.mock('../ProtocolDocumentEditor', () => ({
     snapshot,
     agendaItemId,
     canEditText,
+    onUnsavedChange,
   }: {
     toolbar: ReactNode;
     snapshot: ProtocolSnapshot;
     agendaItemId?: string;
     canEditText?: boolean;
-  }) => (
-    <div data-testid="protocol-editor" data-can-edit-text={canEditText}>
-      {toolbar}
-      <h2>{snapshot.title}</h2>
-      {snapshot.items
-        .filter(item => !agendaItemId || item.id === agendaItemId)
-        .map((item, index) => (
-          <div key={item.id}>
-            <a href={`/event/${eventId}/agenda/${item.id}`}>
-              {index + 1}. {item.title}
-            </a>
-            <p>{String(item.note ?? '')}</p>
-          </div>
-        ))}
-    </div>
-  ),
+    onUnsavedChange?: (unsaved: boolean) => void;
+  }) => {
+    mocks.onUnsavedChange = onUnsavedChange;
+    return (
+      <div data-testid="protocol-editor" data-can-edit-text={canEditText}>
+        {toolbar}
+        <h2>{snapshot.title}</h2>
+        {snapshot.items
+          .filter(item => !agendaItemId || item.id === agendaItemId)
+          .map((item, index) => (
+            <div key={item.id}>
+              <a href={`/event/${eventId}/agenda/${item.id}`}>
+                {index + 1}. {item.title}
+              </a>
+              <p>{String(item.note ?? '')}</p>
+            </div>
+          ))}
+      </div>
+    );
+  },
 }));
 vi.mock('@/providers/auth-provider', () => ({ useAuth: () => mocks.auth }));
 vi.mock('@/zero/observed-query', () => ({
@@ -176,7 +183,9 @@ beforeEach(() => {
   mocks.auth.loading = false;
   mocks.mutate.mockReset().mockReturnValue({ server: Promise.resolve({ type: 'success' }) });
   mocks.preview.mockReset().mockResolvedValue(workspace());
+  mocks.action.mockReset().mockResolvedValue(undefined);
   mocks.saveDraft.mockReset();
+  mocks.onUnsavedChange = undefined;
   sessionStorage.clear();
 });
 
@@ -357,10 +366,19 @@ it('displays and prints the chosen published version', async () => {
   });
   const { container } = render(<EventProtocolPage eventId={eventId} />);
 
-  await userEvent.setup().selectOptions(screen.getByRole('combobox'), '1');
+  const user = userEvent.setup();
+  const versions = screen.getByRole<HTMLSelectElement>('combobox');
+  await user.tab();
+  expect(document.activeElement).toBe(versions);
+  expect(versions.value).toBe('');
+  await user.selectOptions(versions, '1');
 
   expect(container.querySelector('[data-event-protocol-print]')?.textContent).toContain(
     'First approved version'
+  );
+  await user.selectOptions(screen.getByRole('combobox'), '');
+  expect(container.querySelector('[data-event-protocol-print]')?.textContent).toContain(
+    'Board meeting'
   );
 });
 
@@ -377,6 +395,9 @@ it('lets the organizer switch back to the published version with the keyboard', 
   const showPublished = await screen.findByRole('button', {
     name: /Published version|Freigegebene Fassung/,
   });
+  act(() => mocks.onUnsavedChange?.(true));
+  expect((showPublished as HTMLButtonElement).disabled).toBe(true);
+  act(() => mocks.onUnsavedChange?.(false));
   showPublished.focus();
   expect(document.activeElement).toBe(showPublished);
   await userEvent.setup().keyboard('{Enter}');
@@ -387,6 +408,49 @@ it('lets the organizer switch back to the published version with the keyboard', 
   ).toBeTruthy();
   expect(screen.queryByRole('heading', { name: 'Board meeting' })).toBeNull();
 });
+
+it.each([
+  ['draft', 'beginSuggestions', /Open suggestions|Vorschlagsphase eröffnen/, 'suggestions'],
+  [
+    'suggestions',
+    'submitFinal',
+    /Submit version for final vote|Fassung zur Schlussabstimmung einreichen/,
+    'final_vote',
+  ],
+] as const)(
+  'handles failure and retry when advancing the %s workflow',
+  async (phase, action, label, nextPhase) => {
+    mocks.rows.set('managerAccess', { id: eventId });
+    mocks.rows.set('workspaceState', { draft_revision: 1 });
+    mocks.preview.mockResolvedValue(workspace(phase));
+    let rejectAction: (error: Error) => void = () => undefined;
+    mocks.action.mockReturnValueOnce(new Promise((_, reject) => (rejectAction = reject)));
+    render(<EventProtocolPage eventId={eventId} />);
+
+    const control = await screen.findByRole<HTMLButtonElement>('button', { name: label });
+    expect(control.disabled).toBe(false);
+    fireEvent.click(control);
+    expect(control.disabled).toBe(true);
+    fireEvent.click(control);
+    expect(mocks.action).toHaveBeenCalledOnce();
+    rejectAction(new Error('Permission denied'));
+    expect(await screen.findByRole('alert')).toBeTruthy();
+    expect(control.disabled).toBe(false);
+
+    mocks.preview.mockResolvedValue(workspace(nextPhase));
+    fireEvent.click(control);
+    await waitFor(() => expect(screen.queryByRole('button', { name: label })).toBeNull());
+    expect(mocks.action).toHaveBeenLastCalledWith({
+      data: {
+        eventId,
+        action,
+        ...(action === 'submitFinal' ? { revision: 1, previewHash: 'a'.repeat(64) } : {}),
+      },
+      headers: { Authorization: 'Bearer organizer-session' },
+    });
+    expect(screen.queryByRole('alert')).toBeNull();
+  }
+);
 
 it('blocks repeat requests during review and publication and reports a preview error', async () => {
   mocks.rows.set('managerAccess', { id: eventId });

@@ -157,19 +157,16 @@ describe('StreetSceneCanvasViewView LSF interaction wrappers', () => {
           changeRequests: [request],
           selectedChangeRequestId: 'cr-1',
           onChangeRequestSelect,
+          cameraPose: { position: { x: 0, y: 75, z: 85 }, target: { x: 0, y: 0, z: 0 } },
         })}
       />
     );
-    const marker = container.querySelector('[data-testid="city-design-cr-marker-cr-1"]');
-    if (marker) fireEvent.click(marker);
-    const popover = Array.from(container.querySelectorAll('div')).find(element =>
-      element.getAttribute('style')?.includes('translate')
+    fireEvent.click(container.querySelector('[data-testid="city-design-cr-marker-cr-1"]')!);
+    expect(onChangeRequestSelect).toHaveBeenLastCalledWith('cr-1');
+    fireEvent.click(
+      container.querySelector('[data-action-id="amendments.city-cr.close.selection"]')!
     );
-    expect(popover).toBeTruthy();
-    fireEvent.pointerDown(popover!);
-    fireEvent.click(popover!);
-    for (const button of container.querySelectorAll('button')) fireEvent.click(button);
-    expect(onChangeRequestSelect).toHaveBeenCalled();
+    expect(onChangeRequestSelect).toHaveBeenLastCalledWith(null);
   });
 
   it('forwards selected object and OSM popover close callbacks', () => {
