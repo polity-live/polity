@@ -1,7 +1,7 @@
 import { appendFileSync, existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
-import { duration, elapsedSeconds, formatDuration } from './ci-report-timing.mjs';
+import { duration, elapsedSeconds, formatDuration, workflowDuration } from './ci-report-timing.mjs';
 
 const {
   GITHUB_API_URL,
@@ -57,6 +57,12 @@ async function* pages(endpoint) {
     if (!response.headers.get('link')?.includes('rel="next"')) return;
   }
 }
+
+const attemptTiming = request(
+  `${repoApi}/actions/runs/${GITHUB_RUN_ID}/attempts/${GITHUB_RUN_ATTEMPT}`
+)
+  .then(response => response.json())
+  .catch(() => undefined);
 
 // A rerun of failed jobs omits suites that already passed. Keep the latest result for each job.
 const latest = new Map();
@@ -282,10 +288,15 @@ for (const [group, checks] of groupedChecks) {
 }
 groupTable.push('');
 const total = totals(jobs);
+const elapsed = workflowDuration(
+  jobs,
+  Number(GITHUB_RUN_ATTEMPT),
+  (await attemptTiming)?.run_started_at
+);
 checkTable.push(
-  `| **Total** | ${jobs.length} checks | ${tally(jobs)} | **${total.passed}** | **${total.failed}** | **${total.time}** | — |`,
+  `| **Total** | ${jobs.length} checks | ${tally(jobs)} | **${total.passed}** | **${total.failed}** | **${elapsed} elapsed**<br>${total.time} summed | — |`,
   '',
-  'Group and overall totals count reported test executions once per check and exclude gate rollups of the same results. Duration totals sum the time of all included checks, including checks that ran in parallel.',
+  'Group and overall totals count reported test executions once per check and exclude gate rollups of the same results. Elapsed time runs from the start of this GitHub workflow attempt through its last reported check. Summed time adds the durations of the listed checks, including checks that ran in parallel.',
   '',
   '— indicates unavailable results or a check outside the required list GitHub returned.',
   ''

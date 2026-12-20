@@ -4,7 +4,11 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { parse } from 'yaml';
-import { duration, formatDuration } from '../../../.github/scripts/ci-report-timing.mjs';
+import {
+  duration,
+  formatDuration,
+  workflowDuration,
+} from '../../../.github/scripts/ci-report-timing.mjs';
 import { CI_TEST_FLAGS, selectCITests } from '../ci-test-selection.mjs';
 
 describe('CI test selection', () => {
@@ -150,6 +154,18 @@ describe('CI test selection', () => {
     expect(duration({ started_at: null, completed_at: null })).toBe('—');
     expect(formatDuration(90_061)).toBe('25:01:01');
     expect(formatDuration(0)).toBe('00:00:00');
+  });
+
+  it('uses the elapsed time of the current attempt for checks that overlap or were rerun', () => {
+    const jobs = [
+      { run_attempt: 1, started_at: '2026-01-01T10:00:00Z', completed_at: '2026-01-01T10:20:00Z' },
+      { run_attempt: 2, started_at: '2026-01-01T11:01:00Z', completed_at: '2026-01-01T11:05:00Z' },
+      { run_attempt: 2, started_at: '2026-01-01T11:02:00Z', completed_at: '2026-01-01T11:07:00Z' },
+      { run_attempt: 2, started_at: '2026-01-01T11:02:00Z', completed_at: null },
+    ];
+    expect(workflowDuration(jobs, 2, '2026-01-01T11:00:00Z')).toBe('00:07:00');
+    expect(workflowDuration(jobs, 2)).toBe('00:06:00');
+    expect(workflowDuration(jobs, 3)).toBe('—');
   });
 
   it('runs every test by default', () => {

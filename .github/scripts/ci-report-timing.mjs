@@ -14,3 +14,17 @@ export function formatDuration(seconds) {
 export function duration(entry) {
   return formatDuration(elapsedSeconds(entry));
 }
+
+export function workflowDuration(jobs, attempt, runStartedAt) {
+  const thisAttempt = jobs.filter(job => Number(job.run_attempt) === attempt);
+  const candidates = thisAttempt.length || attempt !== 1 ? thisAttempt : jobs;
+  const completed = candidates.filter(job => elapsedSeconds(job) !== null);
+  if (!completed.length) return '—';
+
+  const reportedStart = Date.parse(runStartedAt);
+  const started = Number.isFinite(reportedStart)
+    ? reportedStart
+    : Math.min(...completed.map(job => Date.parse(job.started_at)));
+  const ended = Math.max(...completed.map(job => Date.parse(job.completed_at)));
+  return formatDuration(ended >= started ? Math.round((ended - started) / 1000) : null);
+}
