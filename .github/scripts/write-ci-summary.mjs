@@ -242,44 +242,50 @@ const overview = [
   '',
 ].filter((line, index, entries) => line || entries[index - 1]);
 
-const checkTable = [
-  '## All checks',
-  '',
+const columns = [
   '| Check group | Check | Status | Successful tests | Failed tests | Duration | Required |',
   '| --- | --- | --- | ---: | ---: | ---: | --- |',
 ];
+const groupedChecks = Object.entries(Object.groupBy(jobs, suite));
+const results = new Map(jobs.map(job => [job.id, jobResults(job)]));
 const aggregateOnly = new Set(['E2E Gate', 'Zero Query Performance']);
-let totalPassed = 0;
-let totalFailed = 0;
-let checksWithTestCounts = 0;
-let totalSeconds = 0;
-let checksWithDuration = 0;
-for (const [group, checks] of Object.entries(Object.groupBy(jobs, suite))) {
+
+function totals(checks) {
+  const reported = checks
+    .filter(job => !aggregateOnly.has(job.name))
+    .map(job => results.get(job.id))
+    .filter(result => Number.isSafeInteger(result.passed) && Number.isSafeInteger(result.failed));
+  const times = checks.map(elapsedSeconds).filter(seconds => seconds !== null);
+  const requiredCount = checks.filter(job => required.has(job.name)).length;
+  return {
+    passed: reported.length ? reported.reduce((sum, result) => sum + result.passed, 0) : '—',
+    failed: reported.length ? reported.reduce((sum, result) => sum + result.failed, 0) : '—',
+    time: formatDuration(times.length ? times.reduce((sum, seconds) => sum + seconds, 0) : null),
+    requiredCount,
+  };
+}
+
+const groupTable = ['## By check group', '', ...columns];
+const checkTable = ['## All checks', '', ...columns];
+for (const [group, checks] of groupedChecks) {
+  const groupTotal = totals(checks);
+  const requiredInGroup = groupTotal.requiredCount ? `${groupTotal.requiredCount} required` : '—';
+  groupTable.push(
+    `| ${group} | ${checks.length} ${checks.length === 1 ? 'check' : 'checks'} | ${tally(checks)} | ${groupTotal.passed} | ${groupTotal.failed} | ${groupTotal.time} | ${requiredInGroup} |`
+  );
   for (const job of checks) {
-    const result = jobResults(job);
+    const result = results.get(job.id);
     checkTable.push(
       `| ${group} | [${escape(job.name)}](${jobLink(job)}) | ${outcome(job)} | ${result.passed} | ${result.failed} | ${duration(job)} | ${required.has(job.name) ? 'Yes' : '—'} |`
     );
-    if (
-      !aggregateOnly.has(job.name) &&
-      Number.isSafeInteger(result.passed) &&
-      Number.isSafeInteger(result.failed)
-    ) {
-      totalPassed += result.passed;
-      totalFailed += result.failed;
-      checksWithTestCounts++;
-    }
-    const seconds = elapsedSeconds(job);
-    if (seconds !== null) {
-      totalSeconds += seconds;
-      checksWithDuration++;
-    }
   }
 }
+groupTable.push('');
+const total = totals(jobs);
 checkTable.push(
-  `| **Total** | ${jobs.length} checks | ${tally(jobs)} | **${checksWithTestCounts ? totalPassed : '—'}** | **${checksWithTestCounts ? totalFailed : '—'}** | **${formatDuration(checksWithDuration ? totalSeconds : null)}** | — |`,
+  `| **Total** | ${jobs.length} checks | ${tally(jobs)} | **${total.passed}** | **${total.failed}** | **${total.time}** | — |`,
   '',
-  'Total tests count reported executions once per check and exclude gate rollups of the same results. Total time sums the duration of all checks, including checks that ran in parallel.',
+  'Group and overall totals count reported test executions once per check and exclude gate rollups of the same results. Duration totals sum the time of all included checks, including checks that ran in parallel.',
   '',
   '— indicates unavailable results or a check outside the required list GitHub returned.',
   ''
@@ -291,7 +297,7 @@ function failureTables(limit = Infinity) {
   let shown = 0;
   let omitted = 0;
   for (const job of failedChecks) {
-    const { failures } = jobResults(job);
+    const { failures } = results.get(job.id);
     const failedSteps = (job.steps ?? []).filter(step =>
       ['failure', 'timed_out', 'action_required'].includes(step.conclusion)
     );
@@ -352,6 +358,7 @@ function runSummary(limit) {
     ...overview,
     `[Workflow run and artifacts](${runUrl})`,
     '',
+    ...groupTable,
     ...failureTables(limit),
     ...checkTable,
     ...stepTables,
@@ -361,7 +368,7 @@ function runSummary(limit) {
 const formattedSummary = overview.map(line => line.replaceAll('**', '')).filter(Boolean);
 console.log(formattedSummary.join('\n'));
 for (const job of failedChecks) {
-  const { failures } = jobResults(job);
+  const { failures } = results.get(job.id);
   const step = job.steps?.find(step => step.conclusion === 'failure');
   const first = failures[0];
   const cause = first ? `${first.test} · ${first.reason}` : (step?.name ?? outcome(job));
@@ -398,6 +405,7 @@ if (pr?.head?.repo?.full_name === GITHUB_REPOSITORY && current.head.sha === pr.h
         `Commit \`${pr.head.sha.slice(0, 7)}\` · Attempt ${GITHUB_RUN_ATTEMPT}`,
         '',
         ...overview,
+        ...groupTable,
         ...failureTables(limit),
         ...checkTable,
         `[Full report with step results and timings](${runUrl})`,
