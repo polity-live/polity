@@ -88,7 +88,7 @@ The weekly and manually dispatchable `E2E Stability Acceptance` workflow runs th
 
 ## E2E stack contract
 
-Each CI stack gets a fresh database, a production-built app, separate run IDs, auth state and artifacts, and an independent Zero replica. PR and acceptance stacks are reset without seed data; nightly golden journeys use the repository seed. Preconditions are inserted by fixture builders so that only the action under test is performed in the browser. Fixtures clean their exact test namespace, and teardown removes only the exact run namespace—never a global `E2E-%` pattern.
+Each CI stack gets a fresh database, a production-built app, separate run IDs, auth state and artifacts, and an independent Zero replica. PR stacks apply migrations to a fresh project at startup with seeding disabled. Acceptance stacks are reset without seed data, and nightly golden journeys use the repository seed. Preconditions are inserted by fixture builders so that only the action under test is performed in the browser. Fixtures clean their exact test namespace, and teardown removes only the exact run namespace—never a global `E2E-%` pattern.
 
 Local terminal, headed and UI runs all call the same stack preparation and production-build commands. Existing servers are reused only with `E2E_REUSE_SERVER=1`, `E2E_REUSE_COMMIT=<git sha>` and `E2E_REUSE_SCHEMA_HASH=<migration hash>`; the verifier rejects commit, schema, local-origin or Zero-readiness mismatches.
 

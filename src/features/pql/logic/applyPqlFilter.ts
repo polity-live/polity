@@ -1,4 +1,7 @@
-import { translate as translateText } from '@/features/shared/hooks/use-translation';
+import {
+  translate as translateText,
+  translateWithLanguage,
+} from '@/features/shared/hooks/use-translation';
 import { toLocalTimestamp } from '@/features/shared/logic/localDateTime';
 export type PqlScalar = string | number | boolean;
 
@@ -16,6 +19,21 @@ export interface PqlOption {
   value: string;
   label: string;
   keywords?: readonly string[];
+}
+
+export function createTranslatedPqlOption(
+  value: string,
+  labelKey: string,
+  translateLabel: (key: string) => string
+): PqlOption {
+  const label = translateLabel(labelKey);
+  // Saved queries may contain the label shown when the option was selected.
+  const keywords = [
+    translateWithLanguage('en', labelKey),
+    translateWithLanguage('de', labelKey),
+  ].filter(translation => translation !== label && translation !== labelKey);
+
+  return { value, label, keywords };
 }
 
 export interface PqlFieldDefinition<TItem, TFieldKey extends string = string> {
@@ -126,13 +144,13 @@ export function normalizePqlRuleScalar<TItem, TFieldKey extends string>(
   }
 
   const normalizedValue = trimmedValue.toLowerCase();
-  const matchingOption = field.options?.find(option => {
-    const optionTerms = [option.value, option.label, ...(option.keywords ?? [])].map(entry =>
-      entry.toLowerCase()
+  const matchingOption =
+    field.options?.find(option => option.value.toLowerCase() === normalizedValue) ??
+    field.options?.find(option =>
+      [option.label, ...(option.keywords ?? [])].some(
+        term => term.toLowerCase() === normalizedValue
+      )
     );
-
-    return optionTerms.includes(normalizedValue);
-  });
 
   return matchingOption?.value ?? trimmedValue;
 }

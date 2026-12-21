@@ -75,6 +75,8 @@ beforeEach(() => {
   vi.clearAllMocks();
   state.filters = [];
   state.isLoading = false;
+  state.createFilter.mockImplementation(() => ({ server: Promise.resolve({ type: 'success' }) }));
+  state.updateFilter.mockImplementation(() => ({ server: Promise.resolve({ type: 'success' }) }));
   localStorage.clear();
 });
 
@@ -172,14 +174,14 @@ describe('PQL collection remaining branches A09', () => {
     expect(localStorage.getItem('legacy')).toBeNull();
   });
 
-  it('guards persistence without storage, invalid data, missing toggles, and inactive clears', () => {
+  it('guards persistence without storage, invalid data, missing toggles, and inactive clears', async () => {
     state.filters = [
       { id: 'active', label: 'Active', query: 'status == open', is_active: true },
       { id: 'inactive', label: 'Inactive', query: 'status == closed', is_active: false },
       { id: 'invalid-expression', label: 'Invalid', query: '???', is_active: true },
     ];
     const noStorage = renderHook(() => usePqlCollection({ items, fields }));
-    act(() =>
+    await act(() =>
       noStorage.result.current.saveCustomFilter({
         id: 'new',
         label: 'New',
@@ -192,8 +194,8 @@ describe('PQL collection remaining branches A09', () => {
     const { result } = renderHook(() =>
       usePqlCollection({ items, fields, storageKey: 'persist', quickFilters: [] })
     );
-    act(() => result.current.saveCustomFilter({ id: 'bad-label', label: ' ', query: 'x' }));
-    act(() => result.current.saveCustomFilter({ id: 'bad-query', label: 'Good', query: '' }));
+    await act(() => result.current.saveCustomFilter({ id: 'bad-label', label: ' ', query: 'x' }));
+    await act(() => result.current.saveCustomFilter({ id: 'bad-query', label: 'Good', query: '' }));
     act(() => result.current.toggleCustomFilter('missing'));
     act(() => result.current.clearAllFilters());
     expect(state.updateFilter).toHaveBeenCalledWith({ id: 'active', is_active: false });
@@ -201,7 +203,7 @@ describe('PQL collection remaining branches A09', () => {
     expect(result.current.filteredItems.map(item => item.id)).toEqual(['one']);
   });
 
-  it('updates existing and creates new filters and toggles inactive filters on', () => {
+  it('updates existing and creates new filters and toggles inactive filters on', async () => {
     state.filters = [{ id: 'saved', label: 'Saved', query: 'status == open', is_active: false }];
     const { result } = renderHook(() =>
       usePqlCollection({ items, fields, storageKey: 'persist', groupId: 'group-1' })
@@ -211,8 +213,8 @@ describe('PQL collection remaining branches A09', () => {
       label: ' Updated ',
       query: 'status == closed',
     };
-    act(() => result.current.saveCustomFilter(filter));
-    act(() => result.current.saveCustomFilter({ ...filter, id: 'new' }));
+    await act(() => result.current.saveCustomFilter(filter));
+    await act(() => result.current.saveCustomFilter({ ...filter, id: 'new' }));
     act(() => result.current.toggleCustomFilter('saved'));
     act(() => result.current.deleteCustomFilter('saved'));
     expect(state.updateFilter).toHaveBeenCalledWith(
@@ -285,7 +287,7 @@ describe('PQL filter builder remaining branches A09', () => {
     expect(isSet.result.current.queryPlaceholder).toContain('tag IS SET');
   });
 
-  it('resets new filters, restores existing filters, validates input, and saves', () => {
+  it('resets new filters, restores existing filters, validates input, and saves', async () => {
     const existingFilter: PqlFilter<Field> = {
       id: 'saved',
       label: 'Saved',
@@ -298,20 +300,86 @@ describe('PQL filter builder remaining branches A09', () => {
       { initialProps: { filter: existingFilter as PqlFilter<Field> | null | undefined } }
     );
     expect(result.current.label).toBe('Saved');
-    act(() => result.current.onSave());
+    await act(() => result.current.onSave());
     expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ id: 'saved' }));
     expect(onOpenChange).toHaveBeenCalledWith(false);
 
     rerender({ filter: null });
     expect(result.current).toMatchObject({ label: '', query: '', isValid: false });
-    act(() => result.current.onSave());
+    await act(() => result.current.onSave());
     act(() => result.current.onLabelChange('New'));
     act(() => result.current.onQueryChange('invalid ???'));
     expect(result.current.isQueryValid).toBe(false);
     act(() => result.current.onQueryChange('status == closed'));
     expect(result.current.isValid).toBe(true);
-    act(() => result.current.onSave());
+    await act(() => result.current.onSave());
     expect(onSave).toHaveBeenLastCalledWith(expect.objectContaining({ label: 'New' }));
+  });
+
+  it('retains the draft after rejection and closes only after the retry is accepted', async () => {
+    let rejectSave!: (error: Error) => void;
+    const stored = new Promise<void>((_, reject) => {
+      rejectSave = reject;
+    });
+    const onSave = vi.fn().mockReturnValueOnce(stored).mockResolvedValueOnce(undefined);
+    const onOpenChange = vi.fn();
+    const { result } = renderHook(() =>
+      usePqlFilterBuilderDialogController({ open: true, fields, onOpenChange, onSave })
+    );
+    const draft = { label: 'In progress', query: 'status == open' };
+    let saveAttempt!: Promise<void>;
+    act(() => {
+      result.current.onLabelChange(draft.label);
+      result.current.onQueryChange(draft.query);
+    });
+    act(() => {
+      saveAttempt = result.current.onSave();
+      void result.current.onSave();
+    });
+    expect(result.current.isSaving).toBe(true);
+    expect(onSave).toHaveBeenCalledOnce();
+    expect(onOpenChange).not.toHaveBeenCalled();
+
+    await act(async () => {
+      rejectSave(new Error('Rejected'));
+      await saveAttempt;
+    });
+    expect(result.current).toMatchObject({ ...draft, isSaving: false, saveFailed: true });
+    expect(onOpenChange).not.toHaveBeenCalled();
+
+    await act(() => result.current.onSave());
+    expect(onSave).toHaveBeenLastCalledWith(expect.objectContaining(draft));
+    expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false);
+  });
+
+  it('leaves a newly opened filter alone when a dismissed save finishes', async () => {
+    let acceptSave!: () => void;
+    const stored = new Promise<void>(resolve => {
+      acceptSave = resolve;
+    });
+    const onSave = vi.fn().mockReturnValue(stored);
+    const onOpenChange = vi.fn();
+    const initialFilter = { id: 'first', label: 'First', query: 'status == open' };
+    const nextFilter = { id: 'second', label: 'Second', query: 'status == closed' };
+    const { result, rerender } = renderHook(
+      ({ open, filter }: { open: boolean; filter: PqlFilter<Field> }) =>
+        usePqlFilterBuilderDialogController({ open, fields, filter, onOpenChange, onSave }),
+      { initialProps: { open: true, filter: initialFilter } }
+    );
+    let saveAttempt!: Promise<void>;
+    act(() => {
+      saveAttempt = result.current.onSave();
+    });
+    act(() => result.current.onOpenChange(false));
+    rerender({ open: false, filter: initialFilter });
+    rerender({ open: true, filter: nextFilter });
+    await act(async () => {
+      acceptSave();
+      await saveAttempt;
+    });
+    expect(result.current.label).toBe('Second');
+    expect(result.current.isSaving).toBe(false);
+    expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false);
   });
 });
 

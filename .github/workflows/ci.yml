@@ -1085,18 +1085,29 @@ jobs:
           printf '%s\n' 'Acquire::http::Timeout "30";' 'Acquire::https::Timeout "30";' 'Acquire::Retries "2";' | sudo tee /etc/apt/apt.conf.d/99polity-ci-network
           pnpm exec playwright install --with-deps chromium
       - id: start-isolated-stack
-        name: Start and reset isolated Supabase stack
+        name: Start fresh migrated Supabase stack
         run: |
+          # A new project applies its migrations at startup. Playwright provides the test data.
+          project_id="polity-e2e-${E2E_RUN_ID}"
+          config_source="$RUNNER_TEMP/e2e-config.toml"
+          cp supabase/config.toml "$config_source"
+          {
+            printf 'project_id = "%s"\n' "$project_id"
+            sed -E -e '/^project_id[[:space:]]*=/d' \
+              -e '/^\[db.seed\]/,/^\[/ s/^enabled = true$/enabled = false/' \
+              "$config_source"
+          } > supabase/config.toml
+
           for attempt in 1 2 3; do
-            if supabase start && supabase db reset --no-seed; then
+            if supabase start; then
               break
             fi
             if [[ "$attempt" -eq 3 ]]; then
-              echo "Supabase start/reset failed after $attempt attempts"
+              echo "Supabase start failed after $attempt attempts"
               exit 1
             fi
             delay_seconds=$(( attempt * 10 ))
-            echo "Supabase start/reset attempt $attempt failed; retrying in ${delay_seconds}s"
+            echo "Supabase start attempt $attempt failed; retrying in ${delay_seconds}s"
             supabase stop --no-backup || true
             sleep "$delay_seconds"
           done

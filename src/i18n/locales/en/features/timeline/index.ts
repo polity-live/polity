@@ -392,6 +392,7 @@ export const timelineTranslations = {
     },
     radius: {
       title: 'Radius',
+      profileLocationRequired: 'Add a location to your profile to filter by distance.',
       all: 'All areas',
       km10: '10 km',
       km25: '25 km',
@@ -474,6 +475,7 @@ export const timelineTranslations = {
       failed: 'FAILED',
       tied: 'TIED',
       elected: 'ELECTED',
+      closed: 'CLOSED',
       unspecified: 'not specified',
     },
     empty: {

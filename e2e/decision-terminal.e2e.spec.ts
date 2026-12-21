@@ -101,6 +101,145 @@ test('casts an indicative vote from the decision terminal and restores the tally
   await expect(vote.getByText(/^1\/0\b/)).toHaveCount(0);
 });
 
+test('matches closed election winners and tallies between agenda and terminal @nightly @mobile', async ({
+  e2eRun,
+  isMobile,
+  page,
+  seed,
+}) => {
+  test.setTimeout(300_000);
+  if (isMobile) await page.setViewportSize({ width: 320, height: 740 });
+  const sql = db();
+  const elections = [
+    {
+      key: 'empty',
+      label: 'Election without ballots',
+      votes: [0, 0],
+      status: 'closed',
+      seats: 1,
+      badge: 'CLOSED',
+      winners: 0,
+    },
+    {
+      key: 'tied',
+      label: 'Election with equal votes',
+      votes: [1, 1],
+      status: 'closed',
+      seats: 1,
+      badge: 'TIED',
+      winners: 0,
+    },
+    {
+      key: 'runoff',
+      label: 'Election requiring a runoff',
+      votes: [1, 1],
+      status: 'runoff_required',
+      seats: 1,
+      badge: 'TIED',
+      winners: 0,
+    },
+    {
+      key: 'list',
+      label: 'Election with two filled seats',
+      votes: [2, 1],
+      status: 'closed',
+      seats: 2,
+      badge: 'ELECTED',
+      winners: 2,
+    },
+    {
+      key: 'threshold',
+      label: 'Election below the two-thirds threshold',
+      votes: [3, 2],
+      status: 'closed',
+      seats: 1,
+      badge: 'CLOSED',
+      winners: 0,
+    },
+  ].map(election => ({
+    ...election,
+    title: `${e2eRun.prefix} ${election.label}`,
+    agendaId: governanceEntityId(e2eRun, `${election.key}-terminal-agenda`),
+    electionId: governanceEntityId(e2eRun, `${election.key}-terminal-election`),
+    candidateIds: [
+      governanceEntityId(e2eRun, `${election.key}-terminal-first`),
+      governanceEntityId(e2eRun, `${election.key}-terminal-second`),
+    ],
+  }));
+
+  await sql.begin(async transaction => {
+    for (const [index, election] of elections.entries()) {
+      const { agendaId, electionId, title, status, seats, votes, candidateIds } = election;
+      await transaction`
+        insert into public.agenda_item (
+          id, event_id, creator_id, title, type, status, order_index, created_at, updated_at
+        ) values (
+          ${agendaId}, ${seed.eventId}, ${seed.userId}, ${title}, 'election', 'completed',
+          ${10 + index}, now(), now()
+        )
+      `;
+      await transaction`
+        insert into public.election (
+          id, agenda_item_id, title, status, majority_type, closing_type, ballot_visibility,
+          visibility, election_mode, seat_count, max_votes, created_at, updated_at
+        ) values (
+          ${electionId}, ${agendaId}, ${title}, ${status},
+          ${election.key === 'threshold' ? 'two_thirds' : 'relative'}, 'moderator',
+          'secret', 'public', ${seats === 1 ? 'single' : 'list'}, ${seats}, ${seats}, now(), now()
+        )
+      `;
+      await transaction`
+        insert into public.election_candidate (id, election_id, user_id, status, order_index)
+        values (${candidateIds[0]}, ${electionId}, ${seed.userId}, 'nominated', 0),
+               (${candidateIds[1]}, ${electionId}, ${seed.extraUserId}, 'nominated', 1)
+      `;
+      if (seats > 1) {
+        await transaction`
+          insert into public.election_offline_tally (election_id, candidate_id, phase, count)
+          values (${electionId}, ${candidateIds[0]}, 'final', ${votes[0]}),
+                 (${electionId}, ${candidateIds[1]}, 'final', ${votes[1]})
+        `;
+      } else if (votes[0] > 0) {
+        await transaction`
+          insert into public.final_candidate_selection (election_id, candidate_id)
+          select ${electionId}::uuid, ${candidateIds[0]}::uuid from generate_series(1, ${votes[0]}::int)
+          union all
+          select ${electionId}::uuid, ${candidateIds[1]}::uuid from generate_series(1, ${votes[1]}::int)
+        `;
+      }
+    }
+  });
+
+  const candidateSelector = '[data-election-candidate-row="true"]';
+  const winnerSelector = `${candidateSelector}[data-winner="true"]`;
+  for (const election of elections) {
+    await page.goto(`/event/${seed.eventId}/agenda/${election.agendaId}`, {
+      waitUntil: 'domcontentloaded',
+    });
+    await waitForAppReady(page);
+    const candidates = page.locator(candidateSelector);
+    await expect(candidates, election.title).toHaveCount(2, { timeout: 35_000 });
+    await expect(candidates).toContainText(election.votes.map(votes => `${votes} ·`));
+    await expect(page.locator(winnerSelector)).toHaveCount(election.winners);
+  }
+
+  await page.goto('/home', { waitUntil: 'domcontentloaded' });
+  await waitForAppReady(page);
+  await page.getByLabel('Decisions', { exact: true }).click();
+  const search = page.getByRole('textbox', { name: 'Search decisions' });
+  const widget = page.getByRole('region', { name: 'All global votes and elections' });
+  for (const election of elections) {
+    await search.fill(election.title);
+    const result = widget.locator(`[data-election-id="${election.electionId}"]`);
+    const candidates = result.locator(candidateSelector);
+    await expect(candidates, election.title).toHaveCount(2, { timeout: 60_000 });
+    await expect(candidates).toContainText(election.votes.map(votes => `${votes} ·`));
+    await expect(result.locator(winnerSelector)).toHaveCount(election.winners);
+    await expect(result.getByText(election.badge, { exact: true })).toBeVisible();
+    await expect(result.getByRole('button', { name: 'Vote', exact: true })).toHaveCount(0);
+  }
+});
+
 test('finds decisions, toggles event roles and restores the keyboard layout after reload @nightly @mobile', async ({
   page,
   seed,

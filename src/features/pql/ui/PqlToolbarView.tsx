@@ -62,7 +62,7 @@ interface PqlToolbarViewProps<TItem, TFieldKey extends string> {
   fields: readonly PqlFieldDefinition<TItem, TFieldKey>[];
   onBuilderOpenChange: (open: boolean) => void;
   onCustomFilterDelete: (filterId: string) => void;
-  onCustomFilterSave: (filter: PqlFilter<TFieldKey>) => void;
+  onCustomFilterSave: (filter: PqlFilter<TFieldKey>) => void | Promise<void>;
   onCustomFilterToggle: (filterId: string) => void;
   onCustomFiltersOpenChange: (open: boolean) => void;
   onEditFilter: (filter: PqlFilter<TFieldKey> | null) => void;

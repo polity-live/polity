@@ -329,7 +329,12 @@ describe('useDecisionTerminal', () => {
     expect(result.current.decisions).toHaveLength(12);
     expect(result.current.decisions.find(item => item.sourceId === 'e-full')).toMatchObject({
       status: 'elected',
-      winnerName: 'Ada Lovelace',
+      winnerName: undefined,
+      candidates: [
+        expect.objectContaining({ name: 'Ada Lovelace', isWinner: true }),
+        expect.objectContaining({ name: 'Grace', isWinner: true }),
+        expect.objectContaining({ isWinner: false }),
+      ],
       href: '/event/event-1/agenda/agenda-election',
       electionMode: 'list',
       seatCount: 2,

@@ -6,7 +6,10 @@ import {
   DecisionStatusBadge as StatusBadge,
   type DecisionStatus,
 } from '@/features/shared/ui/status';
-import { DecisionResultCompact as ResultCompact } from '@/features/shared/ui/voting';
+import {
+  DecisionResultCompact as ResultCompact,
+  type DecisionResultType,
+} from '@/features/shared/ui/voting';
 import { TrendIndicator } from './TrendIndicator';
 import { CountdownTimer, EndedAgo } from './CountdownTimer';
 import { CandidateBarCompact, VoteBarCompact } from './VoteProgressBar';
@@ -157,7 +160,7 @@ export function DecisionRowView({
       <div className="flex min-w-0 items-center">
         {decision.isClosed ? (
           <ResultCompact
-            result={decision.status as 'passed' | 'failed' | 'tied' | 'elected'}
+            result={decision.status as DecisionResultType}
             winnerName={decision.winnerName}
           />
         ) : (

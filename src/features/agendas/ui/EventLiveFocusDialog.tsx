@@ -678,6 +678,7 @@ export function EventLiveFocusDialog({
                         : null
                     }
                     seatCount={streamElection.seat_count ?? null}
+                    majorityType={streamElection.majority_type}
                     candidates={streamElection.candidates ?? []}
                     indicativeSelections={indicativeSelections}
                     finalSelections={finalSelections}

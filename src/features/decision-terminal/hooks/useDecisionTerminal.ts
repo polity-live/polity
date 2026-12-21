@@ -12,6 +12,8 @@ import type {
   ElectionWithDetailsRow,
 } from '@/zero/elections/queries';
 import { queries } from '@/zero/queries';
+import { calculateElectionStats } from '@/features/agendas/hooks/useAgendaItemVoting';
+import { getElectionResult } from '@/features/agendas/logic/getWinningCandidateIds';
 import { computeVoteResultSummary } from '@/features/vote-cast/logic/computeVoteResults';
 import { normalizeVoteMajorityType as normalizeMajorityType } from '@/features/votes/logic/computeVoteResult';
 import type {
@@ -385,59 +387,23 @@ export function useDecisionTerminal(
       });
       const { startsAt, endsAt, sortStartsAt, sortEndsAt, hasExplicitClosingEnd } = decisionTimes;
 
-      const candidates = election.candidates || [];
-      const indicativeSelections = election.indicative_selections;
-      const finalSelections = election.final_selections;
-
-      // Count indicative selections per candidate
-      const indicationCounts = new Map<string, number>();
-      for (const sel of indicativeSelections) {
-        const candidateId = sel.candidate_id;
-        indicationCounts.set(candidateId, (indicationCounts.get(candidateId) || 0) + 1);
-      }
-
-      // Count final selections per candidate
-      const voteCounts = new Map<string, number>();
-      for (const sel of finalSelections) {
-        const candidateId = sel.candidate_id;
-        voteCounts.set(candidateId, (voteCounts.get(candidateId) || 0) + 1);
-      }
-
       const phase = normalizeDecisionVotingPhase(election.status);
       const isIndicationPhase = phase === 'indication';
       const totalElectors = election.electors?.length;
-      const totalFinalSelections = finalSelections.length;
-      const totalIndicationSelections = indicativeSelections.length;
-
-      const candidateSummaries: {
-        id: string;
-        name: string;
-        avatarUrl?: string;
-        votes: number;
-        isWinner: boolean;
-        indicationVotes?: number;
-        indicationPercentage?: number;
-        actualPercentage?: number;
-      }[] = candidates.map(candidate => {
-        const finalVoteCount = voteCounts.get(candidate.id) || 0;
-        const indicationVoteCount = indicationCounts.get(candidate.id) || 0;
-        return {
-          id: candidate.id,
-          name: getCandidateDisplayName(candidate),
-          avatarUrl: candidate.image_url ?? candidate.user?.avatar ?? undefined,
-          votes: finalVoteCount,
-          isWinner: false,
-          indicationVotes: indicationVoteCount > 0 ? indicationVoteCount : undefined,
-          indicationPercentage:
-            totalIndicationSelections > 0
-              ? (indicationVoteCount / totalIndicationSelections) * 100
-              : undefined,
-          actualPercentage:
-            totalFinalSelections > 0 ? (finalVoteCount / totalFinalSelections) * 100 : undefined,
-        };
-      });
-
-      const winner = [...candidateSummaries].sort((a, b) => (b.votes || 0) - (a.votes || 0))[0];
+      const {
+        candidates: candidateStats,
+        totalFinal,
+        totalIndicative,
+      } = calculateElectionStats(
+        (election.candidates ?? []).filter(candidate => candidate.status !== 'withdrawn'),
+        election.indicative_selections,
+        election.final_selections,
+        election.offline_tallies
+      );
+      const electionMode =
+        election.election_mode === 'list' || election.election_mode === 'single'
+          ? election.election_mode
+          : null;
       const timing = resolveDecisionTiming({
         phase,
         startsAt,
@@ -445,19 +411,43 @@ export function useDecisionTerminal(
         hasExplicitClosingEnd,
       });
       const { isActiveDecision, isFutureDecision, isEnded, temporalBucket } = timing;
-      const currentSelectionCount =
-        isEnded || !isIndicationPhase ? totalFinalSelections : totalIndicationSelections;
+      const currentSelectionCount = isEnded || !isIndicationPhase ? totalFinal : totalIndicative;
       const turnout = totalElectors
         ? calculateTurnout(currentSelectionCount, totalElectors)
         : undefined;
 
-      if (winner && isEnded) {
-        candidateSummaries.forEach((candidate: { id: string; isWinner: boolean }) => {
-          candidate.isWinner = candidate.id === winner.id;
+      let winnerIds: string[] = [];
+      let closedStatus: 'elected' | 'tied' | 'closed' = 'closed';
+      if (election.status === 'runoff_required') {
+        closedStatus = 'tied';
+      } else if (phase === 'closed' && election.status !== 'no_winner') {
+        const result = getElectionResult({
+          candidateStats,
+          electionMode,
+          seatCount: election.seat_count,
+          majorityType: election.majority_type,
+          totalFinalVotes: totalFinal,
         });
+        winnerIds = result.winnerIds;
+        if (result.tied) closedStatus = 'tied';
+        else if (winnerIds.length > 0) closedStatus = 'elected';
       }
 
-      const status = isEnded ? 'elected' : getDecisionStatus(endsAt);
+      const candidateSummaries = candidateStats.map(stats => ({
+        id: stats.candidate.id,
+        name: getCandidateDisplayName(stats.candidate),
+        avatarUrl: stats.candidate.image_url ?? stats.candidate.user?.avatar ?? undefined,
+        votes: stats.finalCount,
+        isWinner: winnerIds.includes(stats.candidate.id),
+        indicationVotes: stats.indicativeCount || undefined,
+        indicationPercentage: totalIndicative > 0 ? stats.indicativePercentage : undefined,
+        actualPercentage: totalFinal > 0 ? stats.finalPercentage : undefined,
+      }));
+      const winner =
+        winnerIds.length === 1
+          ? candidateSummaries.find(candidate => candidate.id === winnerIds[0])
+          : undefined;
+      const status = isEnded ? closedStatus : getDecisionStatus(endsAt);
       const agendaItemId = election.agenda_item?.id;
       const agendaEventId = election.agenda_item?.event?.id;
       const confirmedEventRole = hasConfirmedEventRole(election.agenda_item?.event, user?.id);
@@ -492,7 +482,7 @@ export function useDecisionTerminal(
         votedCount: currentSelectionCount,
         totalMembers: totalElectors,
         turnout,
-        winnerName: isEnded ? winner?.name : undefined,
+        winnerName: winner?.name,
         href: electionHref,
         summary: stripDelegateElectionMetadata(election.description) || undefined,
         eventId: agendaEventId,
@@ -505,10 +495,7 @@ export function useDecisionTerminal(
         eventRoleFilterApplies: Boolean(agendaEventId),
         hasConfirmedEventRole: confirmedEventRole,
         maxVotes: election.max_votes ?? 1,
-        electionMode:
-          election.election_mode === 'list' || election.election_mode === 'single'
-            ? election.election_mode
-            : null,
+        electionMode,
         seatCount: election.seat_count ?? null,
         candidates: candidateSummaries,
         // Indication phase data

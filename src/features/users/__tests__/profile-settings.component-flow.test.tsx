@@ -11,7 +11,6 @@ const profile = vi.hoisted(() => ({
   storageUpload: vi.fn(),
   toastError: vi.fn(),
   updateCompleteProfile: vi.fn(),
-  updateProfileClientApplied: vi.fn(),
 }));
 
 const user = {
@@ -35,9 +34,6 @@ vi.mock('../hooks/useUserMutations', () => ({
 }));
 vi.mock('@/zero/common/useCommonState', () => ({
   useCommonState: () => ({ userHashtags: [], allHashtags: [] }),
-}));
-vi.mock('@/zero/users/useUserActions', () => ({
-  useUserActions: () => ({ updateProfileClientApplied: profile.updateProfileClientApplied }),
 }));
 vi.mock('@/features/payments/hooks/useSubscriptionManagement', () => ({
   useSubscriptionManagement: () => ({
@@ -69,12 +65,21 @@ vi.mock('@/lib/supabase/client', () => ({
   }),
 }));
 vi.mock('@/features/file-upload/ui/MediaUpload', () => ({
-  MediaUpload: ({ onImageFileUpload }: { onImageFileUpload: (file: File) => Promise<string> }) => (
+  MediaUpload: ({
+    currentImage,
+    onImageFileUpload,
+    onImageChange,
+  }: {
+    currentImage?: string;
+    onImageFileUpload: (file: File) => Promise<string>;
+    onImageChange: (avatar: string) => void;
+  }) => (
     <button
+      data-preview={currentImage}
       type="button"
       onClick={() =>
-        void onImageFileUpload(new File(['avatar'], 'avatar.png', { type: 'image/png' })).catch(
-          () => undefined
+        void onImageFileUpload(new File(['avatar'], 'avatar.png', { type: 'image/png' })).then(
+          onImageChange
         )
       }
     >
@@ -110,10 +115,19 @@ beforeEach(() => {
   vi.clearAllMocks();
   profile.updateCompleteProfile.mockResolvedValue({ success: true });
   profile.storageUpload.mockResolvedValue({ error: null });
-  profile.updateProfileClientApplied.mockResolvedValue(undefined);
+  vi.stubGlobal(
+    'URL',
+    class extends URL {
+      static createObjectURL = () => 'blob:avatar';
+      static revokeObjectURL = () => undefined;
+    }
+  );
 });
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
 describe('profile settings flow', () => {
   it('edits profile data through the actual settings form and navigates after persistence', async () => {
@@ -138,14 +152,18 @@ describe('profile settings flow', () => {
     profile.storageUpload.mockResolvedValue({ error: new Error('storage unavailable') });
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     renderComponentFlow(<UserEdit userId={user.id} activeTab="basic-info" onCancel={vi.fn()} />);
-    fireEvent.click(await screen.findByRole('button', { name: 'upload-avatar' }));
+    const avatar = await screen.findByRole('button', { name: 'upload-avatar' });
+    fireEvent.click(avatar);
+    await waitFor(() => expect(avatar.getAttribute('data-preview')).toBe('blob:avatar'));
+    expect(profile.storageUpload).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'pages.user.settingsTabs.saveProfile' }));
 
     await waitFor(() =>
       expect(profile.toastError).toHaveBeenCalledWith(
         'generated.inline.1180_failed_to_upload_avatar_65dabbbc'
       )
     );
-    expect(profile.updateProfileClientApplied).not.toHaveBeenCalled();
+    expect(profile.updateCompleteProfile).not.toHaveBeenCalled();
   });
 
   it('persists visibility with the other profile fields in one save operation', async () => {

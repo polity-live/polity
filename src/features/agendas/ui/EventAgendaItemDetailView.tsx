@@ -663,6 +663,7 @@ export function EventAgendaItemDetailView({
         roleName={displayedElection?.title ?? t('features.events.agenda.role')}
         electionMode={election.election_mode ? normalizeElectionMode(election.election_mode) : null}
         seatCount={election.seat_count}
+        majorityType={election.majority_type}
         candidates={[...candidates] as CandidatesByElectionRow[]}
         indicativeSelections={indicativeSelections}
         finalSelections={finalSelections}

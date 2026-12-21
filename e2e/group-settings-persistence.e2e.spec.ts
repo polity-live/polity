@@ -7,7 +7,7 @@ import {
   seedActiveMembership,
 } from './fixtures/domains/groups';
 
-test('group settings and visibility persist and are visible to a second actor @nightly', async ({
+test('group settings and visibility persist and are visible to a second actor @pr', async ({
   browser,
   e2eRun,
   page,

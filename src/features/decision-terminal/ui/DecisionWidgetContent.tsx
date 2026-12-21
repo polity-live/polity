@@ -13,7 +13,10 @@ import {
   DecisionStatusBadge as StatusBadge,
   type DecisionStatus,
 } from '@/features/shared/ui/status';
-import { DecisionResultCompact as ResultCompact } from '@/features/shared/ui/voting';
+import {
+  DecisionResultCompact as ResultCompact,
+  type DecisionResultType,
+} from '@/features/shared/ui/voting';
 import { SmartLink } from '@/features/shared/ui/navigation/SmartLink';
 import { cn } from '@/features/shared/utils/utils';
 import type { DecisionTerminalWidgetConfig } from '@/zero/preferences';
@@ -433,7 +436,7 @@ export function getElectionCandidateRows(decision: DecisionItem) {
     const indicationValue = candidate.indicationVotes ?? 0;
     const value = decision.isIndicationPhase ? indicationValue : finalValue;
     const isWinner =
-      Boolean(candidate.isWinner) ||
+      candidate.isWinner ??
       (decision.isClosed && Boolean(decision.winnerName) && decision.winnerName === candidate.name);
 
     return {
@@ -576,7 +579,7 @@ function DecisionStateBadge({ decision }: { decision: DecisionItem }) {
   if (decision.isClosed) {
     return (
       <ResultCompact
-        result={decision.status as 'passed' | 'failed' | 'tied' | 'elected'}
+        result={decision.status as DecisionResultType}
         winnerName={decision.type === 'election' ? undefined : decision.winnerName}
       />
     );

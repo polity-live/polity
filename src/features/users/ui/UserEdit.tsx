@@ -1,6 +1,5 @@
 import { useUserData } from '../hooks/useUserData';
 import { useUserProfileForm } from '../hooks/useUserProfileForm';
-import { useAvatarUpload } from '../hooks/useAvatarUpload';
 import { useSubscriptionManagement } from '@/features/payments/hooks/useSubscriptionManagement';
 import { useStripeCheckout } from '@/features/payments/hooks/useStripeCheckout';
 
@@ -14,16 +13,11 @@ import { UserEditView } from './UserEditView';
 export function UserEdit({ userId, activeTab, onTabChange, onCancel }: UserEditProps) {
   const { user, isLoading } = useUserData(userId);
 
-  const { formData, isSubmitting, handleSubmit, updateAboutContent, updateField } =
+  const { formData, isSubmitting, handleSubmit, stageAvatar, updateAboutContent, updateField } =
     useUserProfileForm({
       userId,
       user,
     });
-
-  const { uploadAvatar } = useAvatarUpload({
-    userId,
-    onSuccess: avatarUrl => updateField('avatar', avatarUrl),
-  });
 
   const {
     activeSubscription,
@@ -63,7 +57,7 @@ export function UserEdit({ userId, activeTab, onTabChange, onCancel }: UserEditP
       handleSubmit={handleSubmit}
       updateAboutContent={updateAboutContent}
       updateField={updateField}
-      uploadAvatar={uploadAvatar}
+      uploadAvatar={stageAvatar}
       activeSubscription={activeSubscription}
       pendingChange={pendingChange}
       hasStripeCustomer={hasStripeCustomer}

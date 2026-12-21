@@ -1,11 +1,18 @@
-export function getWinningCandidateIds(args: {
-  candidateStats: {
+interface ElectionResultInput {
+  candidateStats: readonly {
     candidate: { id: string; order_index?: number | null };
     finalCount: number;
   }[];
   electionMode?: 'single' | 'list' | null;
   seatCount?: number | null;
-}): string[] {
+  majorityType?: string | null;
+  totalFinalVotes?: number;
+}
+
+export function getElectionResult(args: ElectionResultInput): {
+  winnerIds: string[];
+  tied: boolean;
+} {
   const positiveVoteCandidates = [...args.candidateStats]
     .filter(candidate => candidate.finalCount > 0)
     .sort((left, right) => {
@@ -25,7 +32,7 @@ export function getWinningCandidateIds(args: {
     });
 
   if (positiveVoteCandidates.length === 0) {
-    return [];
+    return { winnerIds: [], tied: false };
   }
 
   if (args.electionMode !== 'list') {
@@ -34,10 +41,18 @@ export function getWinningCandidateIds(args: {
     const runnerUp = positiveVoteCandidates[1];
 
     if (runnerUp && winner.finalCount === runnerUp.finalCount) {
-      return [];
+      return { winnerIds: [], tied: true };
     }
 
-    return [winner.candidate.id];
+    const totalVotes = args.totalFinalVotes ?? 0;
+    if (
+      (args.majorityType === 'absolute' && winner.finalCount <= totalVotes / 2) ||
+      (args.majorityType === 'two_thirds' && winner.finalCount < (totalVotes * 2) / 3)
+    ) {
+      return { winnerIds: [], tied: false };
+    }
+
+    return { winnerIds: [winner.candidate.id], tied: false };
   }
 
   const resolvedSeatCount = Math.max(1, args.seatCount ?? 1);
@@ -51,8 +66,12 @@ export function getWinningCandidateIds(args: {
     boundaryWinner.finalCount > 0 &&
     boundaryWinner.finalCount === nextCandidate.finalCount
   ) {
-    return [];
+    return { winnerIds: [], tied: true };
   }
 
-  return winners.map(candidate => candidate.candidate.id);
+  return { winnerIds: winners.map(candidate => candidate.candidate.id), tied: false };
+}
+
+export function getWinningCandidateIds(args: ElectionResultInput): string[] {
+  return getElectionResult(args).winnerIds;
 }

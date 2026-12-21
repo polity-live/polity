@@ -60,7 +60,11 @@ vi.mock('@/features/pql/hooks/usePqlCollection', () => ({
 vi.mock('@/features/shared/theme', () => ({
   featureThemeClassName: (key: string) => `theme:${key}`,
 }));
-vi.mock('@/features/shared/hooks/use-translation', () => ({ translate: (key: string) => key }));
+vi.mock('@/features/shared/hooks/use-translation', async importOriginal => ({
+  ...(await importOriginal<typeof import('@/features/shared/hooks/use-translation')>()),
+  translate: (key: string) => key,
+  useTranslation: () => ({ t: (key: string) => key }),
+}));
 
 import { PaymentsSection, paymentsSectionInternals as helpers } from '../PaymentsSection';
 

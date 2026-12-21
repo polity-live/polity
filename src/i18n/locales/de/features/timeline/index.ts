@@ -393,6 +393,8 @@ export const timelineTranslations = {
     },
     radius: {
       title: 'Radius',
+      profileLocationRequired:
+        'Füge deinem Profil einen Standort hinzu, um nach Entfernung zu filtern.',
       all: 'Alle Orte',
       km10: '10 km',
       km25: '25 km',
@@ -475,6 +477,7 @@ export const timelineTranslations = {
       failed: 'ABGELEHNT',
       tied: 'UNENTSCHIEDEN',
       elected: 'GEWÄHLT',
+      closed: 'ABGESCHLOSSEN',
       unspecified: 'nicht angegeben',
     },
     empty: {
