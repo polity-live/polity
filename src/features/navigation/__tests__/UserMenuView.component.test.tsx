@@ -93,7 +93,7 @@ describe('UserMenuView', () => {
     expect(onLogout).toHaveBeenCalledOnce();
   });
 
-  it('renders role-based groups, events, and amendments in accordion sections', () => {
+  it('renders role-based groups, events, and amendments in expandable menu sections', () => {
     render(
       <UserMenuView
         open
@@ -169,14 +169,14 @@ describe('UserMenuView', () => {
       />
     );
 
-    const groupsTrigger = screen.getByRole('button', { name: 'Groups' });
-    const eventsTrigger = screen.getByRole('button', { name: 'Events' });
-    const amendmentsTrigger = screen.getByRole('button', { name: 'Amendments' });
+    const groupsTrigger = screen.getByRole('menuitem', { name: 'Groups' });
+    const eventsTrigger = screen.getByRole('menuitem', { name: 'Events' });
+    const amendmentsTrigger = screen.getByRole('menuitem', { name: 'Amendments' });
     const sections = screen.getByTestId('user-menu-navigation-sections');
 
-    expect(screen.getByTestId('user-menu-groups-accordion')).toBeTruthy();
-    expect(screen.getByTestId('user-menu-events-accordion')).toBeTruthy();
-    expect(screen.getByTestId('user-menu-amendments-accordion')).toBeTruthy();
+    expect(screen.getByTestId('user-menu-groups-section')).toBeTruthy();
+    expect(screen.getByTestId('user-menu-events-section')).toBeTruthy();
+    expect(screen.getByTestId('user-menu-amendments-section')).toBeTruthy();
     expect(sections.className).toContain('overflow-x-hidden');
     expect(groupsTrigger.getAttribute('data-state')).toBe('open');
     expect(eventsTrigger.getAttribute('data-state')).toBe('closed');
@@ -286,7 +286,7 @@ describe('UserMenuView', () => {
     fireEvent.pointerDown(groupInput);
     expect(onGroupSearchChange).toHaveBeenCalledWith('group');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Events' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Events' }));
     const eventInput = screen.getByPlaceholderText('Search events...');
     fireEvent.change(eventInput, { target: { value: 'event' } });
     fireEvent.keyDown(eventInput, { key: 'x' });
@@ -294,7 +294,7 @@ describe('UserMenuView', () => {
     expect(onEventSearchChange).toHaveBeenCalledWith('event');
     expect(screen.getByText('Event')).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Amendments' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Amendments' }));
     const amendmentInput = screen.getByPlaceholderText('Search amendments...');
     fireEvent.change(amendmentInput, { target: { value: 'amendment' } });
     fireEvent.keyDown(amendmentInput, { key: 'x' });
@@ -349,8 +349,8 @@ describe('UserMenuView', () => {
         events={[{ id: 'event-only', key: 'event-only:key', start_date: 0, title: 'Event only' }]}
       />
     );
-    expect(screen.queryByTestId('user-menu-groups-accordion')).toBeNull();
-    expect(screen.queryByTestId('user-menu-amendments-accordion')).toBeNull();
+    expect(screen.queryByTestId('user-menu-groups-section')).toBeNull();
+    expect(screen.queryByTestId('user-menu-amendments-section')).toBeNull();
 
     view.rerender(
       <UserMenuView {...base} amendments={[{ id: 'amendment-only', title: 'Amendment only' }]} />

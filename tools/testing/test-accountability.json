@@ -41539,25 +41539,25 @@
     ],
     "src/features/navigation/UserMenuView.tsx#navigation.user-menu.groups.toggle": [
       {
-        "file": "src/features/navigation/__tests__/UserMenuView.component.test.tsx",
-        "project": "component",
-        "caseId": "dispatches menu, search, documentation, and logout actions through stable intents",
+        "file": "e2e/profile-persistence.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "keeps user menu shortcuts usable as navigation data loads @nightly @a11y @mobile",
         "scenarios": ["idle", "success", "keyboard", "focus"]
       }
     ],
     "src/features/navigation/UserMenuView.tsx#navigation.user-menu.events.toggle": [
       {
-        "file": "src/features/navigation/__tests__/UserMenuView.component.test.tsx",
-        "project": "component",
-        "caseId": "dispatches menu, search, documentation, and logout actions through stable intents",
+        "file": "e2e/profile-persistence.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "keeps user menu shortcuts usable as navigation data loads @nightly @a11y @mobile",
         "scenarios": ["idle", "success", "keyboard", "focus"]
       }
     ],
     "src/features/navigation/UserMenuView.tsx#navigation.user-menu.amendments.toggle": [
       {
-        "file": "src/features/navigation/__tests__/UserMenuView.component.test.tsx",
-        "project": "component",
-        "caseId": "dispatches menu, search, documentation, and logout actions through stable intents",
+        "file": "e2e/profile-persistence.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "keeps user menu shortcuts usable as navigation data loads @nightly @a11y @mobile",
         "scenarios": ["idle", "success", "keyboard", "focus"]
       }
     ],
