@@ -413,8 +413,7 @@ test('keeps legacy German task and payment filters applied after switching to En
   await checkMatches('de');
   await gotoReady(page, `/user/${seed.userId}/settings?tab=preferences`);
   const languagePicker = action(page, 'navigation.language.popover.open');
-  await languagePicker.evaluate(element => element.scrollIntoView({ block: 'center' }));
-  await expect(languagePicker).toBeInViewport();
+  await expect(languagePicker).toBeEnabled();
   await activate(languagePicker, isMobile);
   await activate(action(page, 'navigation.language.popover.english'), isMobile);
   await expect(page.locator('html')).toHaveAttribute('lang', 'en', { timeout: 30_000 });
