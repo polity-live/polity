@@ -42045,7 +42045,7 @@
       "actionId": "docs.search-page.result.open",
       "identifierSource": "data-action-id",
       "tag": "Link",
-      "line": 65,
+      "line": 63,
       "column": 16,
       "kind": "navigation",
       "classification": "canonical-action",
@@ -42603,7 +42603,7 @@
       "actionId": "docs.docs-search.pages-docs-hub-search-label",
       "identifierSource": "action-id-prop",
       "tag": "button",
-      "line": 187,
+      "line": 191,
       "column": 4,
       "kind": "interaction",
       "classification": "transparent-wrapper",
@@ -42645,19 +42645,19 @@
       "actionId": "docs.search-field.clear",
       "identifierSource": "data-action-id",
       "tag": "Button",
-      "line": 247,
+      "line": 255,
       "column": 8,
       "kind": "interaction",
       "classification": "canonical-action",
       "accessibilityIssues": [],
-      "handler": "setQuery",
+      "handler": "focus",
       "scenarios": ["idle", "success", "keyboard", "focus"],
       "roles": ["anonymous", "authenticated"],
       "testRefs": [
         {
-          "file": "src/features/docs/ui/__tests__/DocsSearch.actions.component.test.tsx",
-          "project": "component",
-          "caseId": "changes, submits, and clears the standalone docs query through stable intents",
+          "file": "e2e/docs.e2e.spec.ts",
+          "project": "playwright",
+          "caseId": "clears full results and returns focus to the search field @nightly @mobile",
           "scenarios": ["idle", "success", "keyboard", "focus"]
         }
       ],
@@ -42678,7 +42678,7 @@
       "actionId": "docs.search-field.query.change",
       "identifierSource": "data-action-id",
       "tag": "input",
-      "line": 235,
+      "line": 242,
       "column": 6,
       "kind": "selection",
       "classification": "canonical-action",
@@ -42710,7 +42710,7 @@
       "actionId": "docs.search-field.submit",
       "identifierSource": "data-action-id",
       "tag": "form",
-      "line": 228,
+      "line": 235,
       "column": 4,
       "kind": "async-action",
       "classification": "canonical-action",
@@ -42786,9 +42786,9 @@
       "roles": ["anonymous", "authenticated"],
       "testRefs": [
         {
-          "file": "src/features/docs/ui/__tests__/DocsSearch.actions.component.test.tsx",
-          "project": "component",
-          "caseId": "selects a result and opens all results through stable search intents",
+          "file": "e2e/docs.e2e.spec.ts",
+          "project": "playwright",
+          "caseId": "keeps full results in sync with a new search and preserves the section link @nightly @mobile",
           "scenarios": ["idle", "success", "keyboard", "focus"]
         }
       ],

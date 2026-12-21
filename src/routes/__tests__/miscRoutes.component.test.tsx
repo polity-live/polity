@@ -415,12 +415,16 @@ describe('docs and redirect routes', () => {
 
   it('normalizes and renders docs search', () => {
     const validate = (DocsSearchRoute as any).validateSearch;
-    expect(validate({ q: 'climate' })).toEqual({ q: 'climate' });
-    expect(validate({ q: 3 })).toEqual({ q: '' });
+    expect(validate({ q: ' climate ' })).toEqual({ q: 'climate' });
+    expect(validate({ q: ' ' })).toEqual({ q: undefined });
+    expect(validate({ q: 3 })).toEqual({ q: undefined });
     mocks.search = { q: 'climate' };
     const Component = component(DocsSearchRoute);
-    render(<Component />);
-    expect(mocks.docsSearch).toHaveBeenCalledWith({ initialQuery: 'climate' });
+    const { rerender } = render(<Component />);
+    expect(mocks.docsSearch).toHaveBeenLastCalledWith({ initialQuery: 'climate' });
+    mocks.search = {};
+    rerender(<Component />);
+    expect(mocks.docsSearch).toHaveBeenLastCalledWith({ initialQuery: '' });
   });
 
   it.each([NotificationsRoute, NotificationSettingsRoute])(

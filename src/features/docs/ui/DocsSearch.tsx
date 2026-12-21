@@ -155,6 +155,10 @@ export function DocsSearchProvider({ children }: { children: ReactNode }) {
               className="w-full justify-between"
               data-action-id="docs.search.results.open-all"
               onClick={openAllResults}
+              onKeyDown={event => {
+                // Leave Enter to the button instead of cmdk's selected option.
+                if (event.key === 'Enter') event.stopPropagation();
+              }}
             >
               <span className="shrink-0">{t('pages.docs.hub.searchResults')}</span>
               <span className="text-muted-foreground min-w-0 truncate text-xs">{query.trim()}</span>
@@ -216,8 +220,11 @@ export function DocsSearchField({
 }) {
   const { t } = useTranslation();
   const [query, setQuery] = useState(initialQuery);
+  const inputRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => setQuery(initialQuery), [initialQuery]);
+  useEffect(() => {
+    setQuery(current => (current.trim() === initialQuery ? current : initialQuery));
+  }, [initialQuery]);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -233,6 +240,7 @@ export function DocsSearchField({
     >
       <Search className="text-muted-foreground absolute top-1/2 left-4 size-5 -translate-y-1/2" />
       <input
+        ref={inputRef}
         data-action-id="docs.search-field.query.change"
         value={query}
         onChange={event => {
@@ -250,6 +258,7 @@ export function DocsSearchField({
           variant="ghost"
           size="icon"
           onClick={() => {
+            inputRef.current?.focus();
             setQuery('');
             onSearch?.('');
           }}

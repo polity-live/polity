@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { ArrowRight, BookOpen, SearchX } from 'lucide-react';
 
@@ -7,17 +7,15 @@ import { useTranslation } from '@/features/shared/hooks/use-translation';
 import { searchDocs } from './logic/docsSearch';
 import { DocsSearchField } from './ui/DocsSearch';
 
-export function DocsSearchPage({ initialQuery }: { initialQuery: string }) {
+export function DocsSearchPage({ initialQuery: query }: { initialQuery: string }) {
   const { t, language } = useTranslation();
   const navigate = useNavigate();
-  const [query, setQuery] = useState(initialQuery);
   const matches = useMemo(
     () => (query.trim() ? searchDocs({ language, query, limit: 50 }) : []),
     [language, query]
   );
 
   const updateSearch = (value: string) => {
-    setQuery(value);
     void navigate({
       to: '/docs/search',
       search: { q: value.trim() || undefined },
@@ -40,7 +38,7 @@ export function DocsSearchPage({ initialQuery }: { initialQuery: string }) {
         </p>
       </header>
 
-      <DocsSearchField initialQuery={initialQuery} onSearch={updateSearch} />
+      <DocsSearchField initialQuery={query} onSearch={updateSearch} />
 
       <section aria-live="polite" className="mt-9">
         {query.trim() && (

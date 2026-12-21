@@ -3,12 +3,12 @@ import { DocsSearchPage } from '@/features/docs/DocsSearchPage';
 
 export const Route = createFileRoute('/docs/search')({
   validateSearch: (search: Record<string, unknown>) => ({
-    q: typeof search.q === 'string' ? search.q : '',
+    q: typeof search.q === 'string' ? search.q.trim() || undefined : undefined,
   }),
   component: DocsSearchRoute,
 });
 
 function DocsSearchRoute() {
   const { q } = Route.useSearch();
-  return <DocsSearchPage initialQuery={q} />;
+  return <DocsSearchPage initialQuery={q ?? ''} />;
 }

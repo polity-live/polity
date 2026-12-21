@@ -40125,9 +40125,9 @@
     ],
     "src/features/docs/ui/DocsSearch.tsx#docs.search.results.open-all": [
       {
-        "file": "src/features/docs/ui/__tests__/DocsSearch.actions.component.test.tsx",
-        "project": "component",
-        "caseId": "selects a result and opens all results through stable search intents",
+        "file": "e2e/docs.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "keeps full results in sync with a new search and preserves the section link @nightly @mobile",
         "scenarios": ["idle", "success", "keyboard", "focus"]
       }
     ],
@@ -40149,9 +40149,9 @@
     ],
     "src/features/docs/ui/DocsSearch.tsx#docs.search-field.clear": [
       {
-        "file": "src/features/docs/ui/__tests__/DocsSearch.actions.component.test.tsx",
-        "project": "component",
-        "caseId": "changes, submits, and clears the standalone docs query through stable intents",
+        "file": "e2e/docs.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "clears full results and returns focus to the search field @nightly @mobile",
         "scenarios": ["idle", "success", "keyboard", "focus"]
       }
     ],

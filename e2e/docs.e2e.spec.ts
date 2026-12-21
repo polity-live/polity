@@ -6,7 +6,9 @@ const openNavigationLabel = /Open docs navigation|Docs-Navigation öffnen/;
 
 async function gotoDocs(page: Page, path: string) {
   const response = await page.goto(path);
-  await expect(page.getByTestId('app-hydration')).toBeAttached({ timeout: 45_000 });
+  await expect(page.getByTestId('app-hydration')).toHaveAttribute('data-state', 'hydrated', {
+    timeout: 45_000,
+  });
   return response;
 }
 
@@ -80,6 +82,91 @@ test.describe('public documentation', () => {
     await expect(page).toHaveURL(/\/docs\/guides\/groups#troubleshooting$/);
   });
 
+  test('keeps full results in sync with a new search and preserves the section link @nightly @mobile', async ({
+    isMobile,
+    page,
+  }) => {
+    if (isMobile) await page.setViewportSize({ width: 320, height: 720 });
+    await gotoDocs(page, '/docs/guides/groups');
+
+    const trigger = page.getByRole('button', { name: searchLabel });
+    const dialog = page.getByRole('dialog');
+    const openAll = async (query: string) => {
+      if (isMobile) await trigger.tap();
+      else await trigger.press('Enter');
+      const input = dialog.getByRole('combobox', { name: searchLabel });
+      await input.fill(query);
+      const allResults = dialog.getByRole('button', { name: /^Search results/ });
+      if (isMobile) await allResults.tap();
+      else {
+        await input.press('Tab');
+        await expect(allResults).toBeFocused();
+        await allResults.press('Enter');
+      }
+      await expect(dialog).toBeHidden();
+      await expect(page).toHaveURL(
+        url => url.pathname === '/docs/search' && url.searchParams.get('q') === query
+      );
+    };
+
+    const query = 'groups membership';
+    const noMatch = 'qanoresultsxyz';
+    const field = page.getByRole('search').getByRole('textbox', { name: searchLabel });
+    const links = page.locator('[data-action-id="docs.search-page.result.open"]');
+    const sectionResult = links
+      .filter({ hasText: 'Common issues and guidance' })
+      .and(page.locator('a[href="/docs/guides/groups#troubleshooting"]'));
+
+    await openAll(query);
+    await expect(field).toHaveValue(query);
+    await expect(sectionResult).toBeVisible();
+
+    await openAll(noMatch);
+    await expect(field).toHaveValue(noMatch);
+    await expect(links).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'No matching content found.' })).toBeVisible();
+
+    await page.goBack();
+    await expect(field).toHaveValue(query);
+    await expect(sectionResult).toBeVisible();
+    if (isMobile) await sectionResult.tap();
+    else await sectionResult.press('Enter');
+    await expect(page).toHaveURL(/\/docs\/guides\/groups#troubleshooting$/);
+    await expect(page.locator('section#troubleshooting')).toBeInViewport();
+  });
+
+  test('clears full results and returns focus to the search field @nightly @mobile', async ({
+    isMobile,
+    page,
+  }) => {
+    if (isMobile) await page.setViewportSize({ width: 320, height: 720 });
+    await gotoDocs(page, '/docs/search?q=groups');
+
+    const form = page.getByRole('search');
+    const field = form.getByRole('textbox', { name: searchLabel });
+    const clear = form.getByRole('button', { name: 'Clear search' });
+    await expect(field).toHaveValue('groups');
+    await expect(clear).toBeVisible();
+    if (isMobile) await clear.tap();
+    else {
+      await field.press('Tab');
+      await expect(clear).toBeFocused();
+      await clear.press('Enter');
+    }
+    await expect(clear).toBeHidden();
+    await expect(field).toBeFocused();
+    await expect(field).toHaveValue('');
+    await expect(page).toHaveURL(url => !url.searchParams.has('q'));
+    await expect(page.locator('[data-action-id="docs.search-page.result.open"]')).toHaveCount(0);
+
+    await field.fill('  ballot ');
+    await expect(page).toHaveURL(url => url.searchParams.get('q') === 'ballot');
+    await expect(field).toHaveValue('  ballot ');
+    await expect(
+      page.locator('[data-action-id="docs.search-page.result.open"]').first()
+    ).toContainText('Votes');
+  });
+
   test('renders the article navigation and redirects legacy links @nightly @mobile', async ({
     page,
     isMobile,
@@ -100,6 +187,10 @@ test.describe('public documentation', () => {
     await contents.getByRole('link', { name: /Typical workflow|Typischer Ablauf/ }).click();
     await expect(page).toHaveURL(/\/docs\/guides\/groups#workflow$/);
     await expect(page.locator('section#workflow')).toBeInViewport();
+
+    await gotoDocs(page, '/docs/groups#troubleshooting');
+    await expect(page).toHaveURL(/\/docs\/guides\/groups#troubleshooting$/);
+    await expect(page.locator('section#troubleshooting')).toBeInViewport();
   });
 
   test('uses a drawer and collapsible page overview on mobile @nightly @mobile', async ({
