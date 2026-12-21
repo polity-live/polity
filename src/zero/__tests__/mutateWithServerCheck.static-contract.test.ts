@@ -170,6 +170,8 @@ describe('mutate-with-server-check', () => {
       // Shared project chats wait for server authorization of creation, membership and runs.
       'features/project-chat/ui/ProjectChatPanel.tsx',
       'features/project-chat/ui/ProjectConversation.tsx',
+      // The filter editor keeps the draft until its save is accepted.
+      'features/pql/hooks/usePqlCollection.ts',
       // The assignment dialog stays open until the atomic incumbent change is accepted.
       'features/roles/hooks/useGroupRoles.ts',
       // Support votes and edits that change a survey wait for their stored result.

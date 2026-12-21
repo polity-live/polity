@@ -57,7 +57,7 @@ test('validates, saves, applies, restores, and deletes a task query @nightly @mo
   await query.fill('title contains "Council draft"');
   await expect(query).not.toHaveAttribute('aria-invalid', 'true');
   await save.click();
-  await expect(builder).toBeHidden();
+  await expect(builder).toBeHidden({ timeout: 30_000 });
   await expect.poll(savedQuery, { timeout: 30_000 }).toMatchObject({
     query: expect.stringContaining('Council draft'),
     is_active: false,
@@ -105,8 +105,118 @@ async function saveFilter(page: Page, mobile: boolean, label: string, query: str
   const save = action(dialog, 'pql.filter-builder.save');
   await expect(save).toBeEnabled();
   await activate(save, mobile);
-  await expect(dialog).toBeHidden();
+  await expect(dialog).toBeHidden({ timeout: 30_000 });
 }
+
+test('keeps a task filter draft visible until saving finishes after reconnecting @nightly @mobile', async ({
+  context,
+  isMobile,
+  page,
+  seed,
+}) => {
+  test.setTimeout(180_000);
+  if (isMobile) await page.setViewportSize({ width: 320, height: 740 });
+  await gotoReady(page, '/todos');
+  const taskToolbar = toolbar(page);
+  await openSavedFilters(taskToolbar, isMobile);
+  await activate(action(taskToolbar, 'pql.toolbar.custom-filter.add'), isMobile);
+  const dialog = page.getByRole('dialog');
+  const name = dialog.getByLabel('Name', { exact: true });
+  const query = dialog.getByLabel('Query', { exact: true });
+  const save = action(dialog, 'pql.filter-builder.save');
+  const label = 'Save filter after reconnect';
+  const source = 'status == pending';
+  await name.fill(label);
+  await query.fill(source);
+  await expect(save).toBeEnabled();
+
+  await context.setOffline(true);
+  try {
+    await expect(page.getByTestId('connection-status')).toHaveAttribute(
+      'data-connection-state',
+      'disconnected'
+    );
+    await activate(save, isMobile);
+    await expect(dialog).toBeVisible();
+    await expect(save).toBeDisabled();
+    await expect(name).toHaveValue(label);
+    await expect(query).toHaveValue(source);
+  } finally {
+    await context.setOffline(false);
+  }
+
+  await expect(dialog).toBeHidden({ timeout: 45_000 });
+  await expect
+    .poll(
+      () =>
+        db()`select query from public.pql_filter where user_id = ${seed.userId}::uuid and label = ${label}`,
+      { timeout: 30_000 }
+    )
+    .toEqual([{ query: source }]);
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await waitForAppReady(page);
+  await openSavedFilters(taskToolbar, isMobile);
+  await expect(taskToolbar.getByRole('button', { name: new RegExp(label) })).toBeVisible();
+});
+
+test('saves and restores a group task filter within the group workspace @nightly @mobile', async ({
+  e2eRun,
+  isMobile,
+  page,
+  seed,
+}) => {
+  test.setTimeout(180_000);
+  if (isMobile) await page.setViewportSize({ width: 320, height: 740 });
+  const sql = db();
+  const pending = `${e2eRun.prefix} Pending group task`;
+  const completed = `${e2eRun.prefix} Completed group task`;
+  for (const [status, title] of [
+    ['pending', pending],
+    ['completed', completed],
+  ] as const) {
+    const id = deterministicE2EUuid(`${e2eRun.prefix}:group-task:${status}`);
+    e2eRun.registerEntityId(id);
+    await sql`insert into public.todo (id, title, status, creator_id, group_id, visibility)
+      values (${id}::uuid, ${title}, ${status}, ${seed.userId}::uuid, ${seed.groupId}::uuid, 'public')`;
+  }
+
+  const route = `/group/${seed.groupId}/operation#todos`;
+  const groupTasks = page.locator('#todos');
+  const groupToolbar = toolbar(groupTasks);
+  const pendingCard = groupTasks.getByText(pending, { exact: true });
+  const completedCard = groupTasks.getByText(completed, { exact: true });
+  const label = 'Pending group work';
+  const query = 'status == pending';
+  await gotoReady(page, route);
+  await expect(pendingCard).toBeVisible({ timeout: 45_000 });
+  await expect(completedCard).toBeVisible();
+  await openSavedFilters(groupToolbar, isMobile);
+  await activate(action(groupToolbar, 'pql.toolbar.custom-filter.add'), isMobile);
+  await saveFilter(page, isMobile, label, query);
+  await activate(action(groupToolbar, 'pql.toolbar.custom-filter.apply.toggle'), isMobile);
+  await expect(pendingCard).toBeVisible();
+  await expect(completedCard).toHaveCount(0);
+
+  const readStoredFilter = () => sql`
+    select group_id, storage_key, query, is_active from public.pql_filter
+    where user_id = ${seed.userId}::uuid and label = ${label}
+  `;
+  await expect.poll(readStoredFilter, { timeout: 30_000 }).toEqual([
+    {
+      group_id: seed.groupId,
+      storage_key: `group-${seed.groupId}-todos`,
+      query,
+      is_active: true,
+    },
+  ]);
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await waitForAppReady(page);
+  await expect(groupToolbar.getByRole('button', { name: `Remove ${label}` })).toBeVisible({
+    timeout: 30_000,
+  });
+  await expect(pendingCard).toBeVisible();
+  await expect(completedCard).toHaveCount(0);
+});
 
 test('completes German task queries in place and retains their meaning in English @nightly @mobile', async ({
   e2eRun,
@@ -177,7 +287,7 @@ test('completes German task queries in place and retains their meaning in Englis
   const label = 'Pending dated tasks';
   await dialog.getByLabel('Name', { exact: true }).fill(label);
   await activate(action(dialog, 'pql.filter-builder.save'), isMobile);
-  await expect(dialog).toBeHidden();
+  await expect(dialog).toBeHidden({ timeout: 30_000 });
   await activate(action(taskToolbar, 'pql.toolbar.custom-filter.apply.toggle'), isMobile);
   await expect(result(matching.title)).toBeVisible();
   await expect(result(noDate.title)).toHaveCount(0);
