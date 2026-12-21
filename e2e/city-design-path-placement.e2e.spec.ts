@@ -81,3 +81,128 @@ test('cancels a partly drawn path and finishes and saves a distinct planned wate
   await activate(action(page, 'objects.open.menu'), isMobile);
   await expect(action(page, 'objects.select.object')).toHaveCount(1);
 });
+
+test('measures a map cross-section, moves its endpoint and clears the line @nightly @mobile', async ({
+  e2eRun,
+  isMobile,
+  page,
+  seed,
+}) => {
+  test.setTimeout(155_000);
+  if (isMobile) await page.setViewportSize({ width: 320, height: 740 });
+  const designId = governanceEntityId(e2eRun, 'city-qa-measurement');
+  const sql = db();
+  await sql`insert into public.amendment_city_design (id,amendment_id,created_by_id,title,design_state)
+    values (${designId},${seed.amendmentId},${seed.userId},'QA map measurement',${sql.json(createEmptyCityDesignState())})`;
+  const route = `/amendment/${seed.amendmentId}/citydesign`;
+  await gotoReady(page, route);
+  const canvas = page.locator('[data-tutorial-anchor="city-design-map-canvas"] canvas').first();
+  const tool = page.getByRole('button', { name: 'Measure cross-section' });
+  const measurement = page.getByRole('region', { name: 'Cross-section measurement' });
+  const length = measurement.getByText('Measuring line', { exact: true }).locator('+ dd');
+  const end = page.getByRole('button', { name: 'Move the end of the measuring line' });
+  await expect(tool).toBeVisible({ timeout: 25_000 });
+  await activate(tool, isMobile);
+  await expect(tool).toHaveAttribute('aria-pressed', 'true');
+  await expect(measurement.getByText(/Place two points/)).toBeVisible();
+
+  const bounds = (await canvas.boundingBox())!;
+  const y = Math.round(bounds.height * 0.72);
+  const place = async (position: { x: number; y: number }) => {
+    if (isMobile) await canvas.tap({ position, timeout: 8_000 });
+    else await canvas.click({ position, timeout: 8_000 });
+  };
+  await place({ x: Math.round(bounds.width * 0.37), y });
+  await expect(measurement.getByText(/Place the second point/)).toBeVisible();
+  await expect(length).toBeHidden();
+  await place({ x: Math.round(bounds.width * 0.59), y });
+  await expect(length).toHaveText(/^[\d.]+ m$/);
+  const initialLength = await length.innerText();
+  expect(Number.parseFloat(initialLength)).toBeGreaterThan(0);
+  await expect(measurement.getByText(/does not intersect any traffic surfaces/)).toBeVisible();
+
+  if (isMobile) {
+    const handle = (await end.boundingBox())!;
+    const x = handle.x + handle.width / 2;
+    const y = handle.y + handle.height / 2;
+    const touch = await page.context().newCDPSession(page);
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+    await touch.send('Input.dispatchTouchEvent', {
+      type: 'touchMove',
+      touchPoints: [{ x: x + 24, y }],
+    });
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await touch.detach();
+  } else {
+    await end.press('Shift+ArrowRight');
+  }
+  await expect(length).not.toHaveText(initialLength);
+
+  await activate(page.getByRole('button', { name: 'Remove measuring line' }), isMobile);
+  await expect(end).toBeHidden();
+  await expect(length).toBeHidden();
+  await expect(measurement.getByText(/Place two points/)).toBeVisible();
+  await gotoReady(page, route);
+  await expect(tool).toHaveAttribute('aria-pressed', 'false');
+  await expect(measurement).toBeHidden();
+});
+
+test('places street furniture and retains its edited seating capacity after reload @nightly @mobile', async ({
+  e2eRun,
+  isMobile,
+  page,
+  seed,
+}) => {
+  test.setTimeout(155_000);
+  if (isMobile) await page.setViewportSize({ width: 320, height: 740 });
+  const designId = governanceEntityId(e2eRun, 'city-qa-street-furniture');
+  const sql = db();
+  await sql`insert into public.amendment_city_design (id,amendment_id,created_by_id,title,design_state)
+    values (${designId},${seed.amendmentId},${seed.userId},'QA street furniture',${sql.json(createEmptyCityDesignState())})`;
+  const route = `/amendment/${seed.amendmentId}/citydesign`;
+  await gotoReady(page, route);
+  const furniture = action(page, 'topbar.open.placement-section').and(
+    page.getByRole('button', { name: /furniture/i })
+  );
+  await expect(furniture).toBeVisible({ timeout: 25_000 });
+  await activate(furniture, isMobile);
+  const bench = action(page, 'topbar.select.placement-tool').filter({ hasText: /^Bench$/ });
+  if (isMobile) await bench.tap({ timeout: 10_000 });
+  else await bench.click({ timeout: 10_000 });
+  await expect(furniture).toHaveAttribute('aria-expanded', 'false');
+
+  const canvas = page.locator('[data-tutorial-anchor="city-design-map-canvas"] canvas').first();
+  const bounds = (await canvas.boundingBox())!;
+  const position = { x: Math.round(bounds.width * 0.48), y: Math.round(bounds.height * 0.65) };
+  if (isMobile) await canvas.tap({ position, timeout: 8_000 });
+  else await canvas.click({ position, timeout: 8_000 });
+
+  const objects = action(page, 'objects.open.menu');
+  const savedBench = action(page, 'objects.select.object').filter({ hasText: /Bench/ });
+  await activate(objects, isMobile);
+  await activate(savedBench, isMobile);
+  const seats = page.getByRole('textbox', { name: 'Seats' });
+  await expect(seats).toHaveValue('3');
+  await seats.fill('5');
+  await seats.press('Tab');
+  await expect(seats).toHaveValue('5');
+  await activate(action(page, 'inspector.close.window'), isMobile);
+  await activate(action(page, 'topbar.save.design'), isMobile);
+  await expect
+    .poll(
+      async () => {
+        const [row] =
+          await sql`select design_state from public.amendment_city_design where id=${designId}`;
+        return row?.design_state?.objects;
+      },
+      { timeout: 25_000 }
+    )
+    .toEqual([
+      expect.objectContaining({ type: 'bank', properties: expect.objectContaining({ seats: 5 }) }),
+    ]);
+
+  await gotoReady(page, route);
+  await activate(objects, isMobile);
+  await activate(savedBench, isMobile);
+  await expect(seats).toHaveValue('5');
+});

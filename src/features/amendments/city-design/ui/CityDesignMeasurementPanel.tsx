@@ -92,10 +92,18 @@ export function CityDesignMeasurementPanel({
             <h3 className="font-semibold">{tr('title')}</h3>
             {m.measurement && (
               <Button
+                type="button"
                 variant="ghost"
                 size="icon"
+                className="touch-manipulation max-sm:size-11"
                 aria-label={tr('clear')}
                 data-action-id="amendments.city-measurement.clear.line"
+                onPointerUp={event => {
+                  // A touch after dragging a map handle can end without a browser click.
+                  if (event.pointerType !== 'touch') return;
+                  const target = document.elementFromPoint(event.clientX, event.clientY);
+                  if (event.currentTarget.contains(target)) m.clearMeasurement();
+                }}
                 onClick={m.clearMeasurement}
               >
                 <X className="size-4" />
