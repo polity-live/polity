@@ -757,7 +757,7 @@ export const commonTranslations = {
           'On iPhone and iPad, use the browser share menu to add Polity to your home screen.',
       },
       installedTitle: 'Polity is installed',
-      installedDescription: 'You are already using Polity as an installed app on this device.',
+      installedDescription: 'Open Polity from your home screen or app launcher.',
       checkingTitle: 'Checking app installation',
       checkingDescription:
         'Polity is preparing app installation. Chrome may need a moment after the app worker is ready.',

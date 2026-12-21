@@ -27867,6 +27867,13 @@
         }
       }
     ],
+    "src/server/pwa/manifest.ts": [
+      {
+        "file": "src/server/pwa/__tests__/manifest.unit.test.ts",
+        "project": "unit",
+        "caseId": "serves localized manifests with the same app identity for native browser requests"
+      }
+    ],
     "src/server/resend-template-deployment.ts": [
       {
         "file": "src/server/__tests__/resend-template-deployment.unit.test.ts",

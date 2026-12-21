@@ -34,7 +34,7 @@ beforeEach(async () => {
   document.querySelector('link[rel="manifest"]')?.remove();
   const manifestLink = document.createElement('link');
   manifestLink.rel = 'manifest';
-  manifestLink.href = '/manifest.en.json';
+  manifestLink.href = '/api/pwa/manifest?lang=en';
   document.head.append(manifestLink);
 });
 
@@ -71,7 +71,7 @@ describe('language hydration', () => {
     expect(document.documentElement.lang).toBe('de');
     expect(
       document.querySelector<HTMLLinkElement>('link[rel="manifest"]')?.getAttribute('href')
-    ).toBe('/manifest.de.json');
+    ).toBe('/api/pwa/manifest?lang=de');
     expect(consoleError).not.toHaveBeenCalled();
 
     await act(async () => root?.unmount());

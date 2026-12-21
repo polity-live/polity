@@ -790,7 +790,7 @@ export const commonTranslations = {
           'Auf iPhone und iPad fügst du Polity über das Teilen-Menü deines Browsers zum Home-Bildschirm hinzu.',
       },
       installedTitle: 'Polity ist installiert',
-      installedDescription: 'Du nutzt Polity auf diesem Gerät bereits als installierte App.',
+      installedDescription: 'Öffne Polity über den Startbildschirm oder das App-Menü.',
       checkingTitle: 'App-Installation wird geprüft',
       checkingDescription:
         'Polity bereitet die App-Installation vor. Chrome braucht nach dem App-Worker manchmal einen Moment.',

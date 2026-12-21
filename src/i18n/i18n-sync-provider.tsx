@@ -10,7 +10,7 @@ import i18n from '@/i18n/i18n.ts';
 function syncPwaLanguage(language: 'en' | 'de') {
   const manifestLink = document.querySelector<HTMLLinkElement>('link[rel="manifest"]');
   if (manifestLink) {
-    manifestLink.href = `/manifest.${language}.json`;
+    manifestLink.href = `/api/pwa/manifest?lang=${language}`;
   }
 
   if (!('serviceWorker' in navigator)) return;

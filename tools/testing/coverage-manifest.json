@@ -118515,6 +118515,39 @@
       "suggestedTestRefs": ["src/server/__tests__/push-subscription-service.unit.test.ts"]
     },
     {
+      "path": "src/server/pwa/__tests__/manifest.unit.test.ts",
+      "domain": "server:pwa",
+      "owner": "polity/server:pwa",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
+      "path": "src/server/pwa/manifest.ts",
+      "domain": "server:pwa",
+      "owner": "polity/server:pwa",
+      "kind": "production-code",
+      "verification": "instrument",
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/server/pwa/__tests__/manifest.unit.test.ts",
+          "project": "unit",
+          "caseId": "serves localized manifests with the same app identity for native browser requests"
+        }
+      ],
+      "suggestedTestRefs": [
+        "src/features/pwa/__tests__/manifestAssets.static-contract.test.ts",
+        "src/server/pwa/__tests__/manifest.unit.test.ts",
+        "src/zero/preloads/__tests__/route-manifests.unit.test.ts",
+        "tools/testing/check-coverage-manifest.mjs",
+        "tools/testing/coverage-manifest.json",
+        "tools/testing/generate-coverage-manifest.mjs"
+      ]
+    },
+    {
       "path": "src/server/resend-template-deployment.ts",
       "domain": "server:resend-template-deployment.ts",
       "owner": "polity/server:resend-template-deployment.ts",
