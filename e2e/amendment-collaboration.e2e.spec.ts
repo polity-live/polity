@@ -151,7 +151,7 @@ test('invites a collaborator through the directory and removes private amendment
 
     await gotoReady(page, amendmentPath + '/collaborators');
     await page.locator('[data-action-id="amendments.collaborators.open.invite-dialog"]').click();
-    const inviteDialog = page.getByRole('dialog');
+    const inviteDialog = page.locator('[data-slot="management-dialog-content"]');
     await inviteDialog.getByRole('textbox', { name: /search/i }).fill(handle);
     await inviteDialog.locator(`[data-typeahead-entity-id="${member.id}"]:visible`).click();
     await inviteDialog.locator('[data-action-id="amendments.collaborators.submit.invite"]').click();

@@ -260,10 +260,16 @@ test('completes German task queries in place and retains their meaning in Englis
 
   await editor.fill('due_date ');
   await choose('IS SET');
-  await expect.soft(editor).toHaveValue('due_date IS SET ');
+  const completedDueDate = 'due_date IS SET ';
+  await expect(editor).toHaveValue(completedDueDate);
+  await expect
+    .poll(() => editor.evaluate((input: HTMLTextAreaElement) => input.selectionStart))
+    .toBe(completedDueDate.length);
   await editor.fill('due_date IS');
-  await expect.soft(suggestions).toContainText('SET');
-  if (isMobile) await suggestions.tap();
+  await expect(editor).toHaveValue('due_date IS');
+  await expect(suggestions).toHaveCount(1);
+  await expect(suggestions.getByText('SET', { exact: true })).toBeVisible();
+  if (isMobile) await choose('SET');
   else await editor.press('Enter');
   await expect(editor).toHaveValue('due_date IS SET ');
 
