@@ -1,4 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
+import { createCorridorCityDesignObject } from '@/features/amendments/city-design/logic/cityDesignPlacement';
 import { createEmptyCityDesignState } from '@/features/amendments/city-design/state/cityDesignReducer';
 import { db } from './fixtures/db';
 import { governanceEntityId } from './fixtures/domains/governance';
@@ -194,6 +195,9 @@ test('places street furniture and retains its edited seating capacity after relo
   await activate(savedBench, isMobile);
   const seats = page.getByRole('textbox', { name: 'Seats' });
   await expect(seats).toHaveValue('3');
+  await seats.fill('4.5');
+  await seats.press('Tab');
+  await expect(seats).toHaveAttribute('aria-invalid', 'true');
   await seats.fill('5');
   await seats.press('Tab');
   await expect(seats).toHaveValue('5');
@@ -216,4 +220,82 @@ test('places street furniture and retains its edited seating capacity after relo
   await activate(objects, isMobile);
   await activate(savedBench, isMobile);
   await expect(seats).toHaveValue('5');
+});
+
+test('validates whole lane counts and preserves edited street dimensions after reload @nightly @mobile', async ({
+  e2eRun,
+  isMobile,
+  page,
+  seed,
+}) => {
+  test.setTimeout(155_000);
+  if (isMobile) await page.setViewportSize({ width: 320, height: 740 });
+  const designId = governanceEntityId(e2eRun, 'city-qa-street-dimensions');
+  const road = createCorridorCityDesignObject({
+    id: 'qa-street',
+    type: 'street',
+    start: { x: -25, z: 0 },
+    end: { x: 25, z: 0 },
+    width: 6,
+  });
+  const sql = db();
+  await sql`insert into public.amendment_city_design (id,amendment_id,created_by_id,title,design_state)
+    values (${designId},${seed.amendmentId},${seed.userId},'QA street dimensions',${sql.json({ ...createEmptyCityDesignState(), objects: [road] })})`;
+  const route = `/amendment/${seed.amendmentId}/citydesign`;
+  await gotoReady(page, route);
+  const objects = action(page, 'objects.open.menu');
+  const street = page.getByRole('menuitem', { name: 'Residential street qa-str', exact: true });
+  const width = page.getByRole('textbox', { name: 'Width', exact: true });
+  const length = page.getByRole('textbox', { name: 'Length', exact: true });
+  const lanes = page.getByRole('textbox', { name: 'Lanes', exact: true });
+  await expect(objects).toBeVisible({ timeout: 25_000 });
+  await activate(objects, isMobile);
+  await activate(street, isMobile);
+  await expect(width).toHaveValue('6');
+  await expect(length).toHaveValue('50');
+  await expect(lanes).toHaveValue('2');
+
+  await lanes.fill('2.5');
+  await lanes.press('Tab');
+  await expect(lanes).toHaveAttribute('aria-invalid', 'true');
+  await expect(lanes).toHaveAccessibleDescription(/enter a whole number/i);
+  await lanes.press('Escape');
+  await expect(lanes).toHaveValue('2');
+  await expect(lanes).not.toHaveAttribute('aria-invalid');
+
+  await width.fill('7,5');
+  await width.press('Tab');
+  await length.fill('40');
+  await length.press('Tab');
+  await lanes.fill('3');
+  await lanes.press('Tab');
+  await activate(action(page, 'inspector.close.window'), isMobile);
+  await activate(action(page, 'topbar.save.design'), isMobile);
+  await expect
+    .poll(
+      async () => {
+        const [row] =
+          await sql`select design_state from public.amendment_city_design where id=${designId}`;
+        return row?.design_state?.objects;
+      },
+      { timeout: 25_000 }
+    )
+    .toMatchObject([
+      { id: road.id, geometry: { width: 7.5, length: 40 }, properties: { lanes: 3 } },
+    ]);
+
+  await gotoReady(page, route);
+  await activate(objects, isMobile);
+  await activate(street, isMobile);
+  await expect(width).toHaveValue('7.5');
+  await expect(length).toHaveValue('40');
+  await expect(lanes).toHaveValue('3');
+
+  await sql`update public.amendment_city_design
+    set design_state = jsonb_set(design_state, '{objects,0,properties,lanes}', '4'::jsonb),
+        content_revision = content_revision + 1
+    where id = ${designId}`;
+  await expect(lanes).toHaveValue('4', { timeout: 25_000 });
+  await expect(width).toHaveValue('7.5');
+  await expect(length).toHaveValue('40');
 });

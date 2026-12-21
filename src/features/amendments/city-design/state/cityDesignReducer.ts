@@ -58,7 +58,12 @@ export interface CityDesignEditorState {
 }
 
 export type CityDesignEditorAction =
-  | { type: 'replace_design'; design: CityDesignStateV1; dirty?: boolean }
+  | {
+      type: 'replace_design';
+      design: CityDesignStateV1;
+      dirty?: boolean;
+      preserveSelection?: boolean;
+    }
   | {
       type: 'set_map_context';
       mapSelection: CityDesignMapSelection;
@@ -400,13 +405,32 @@ export function cityDesignReducer(
   action: CityDesignEditorAction
 ): CityDesignEditorState {
   switch (action.type) {
-    case 'replace_design':
+    case 'replace_design': {
+      const next = createInitialCityDesignEditorState(action.design);
+      const selectedObjectId =
+        action.preserveSelection &&
+        next.design.objects.some(object => object.id === state.selectedObjectId)
+          ? state.selectedObjectId
+          : null;
+      const selectedOsmWayId =
+        action.preserveSelection &&
+        state.selectedOsmWayId &&
+        getCityDesignOsmFeatures(next.design.osmSnapshot).some(
+          feature => feature.id === state.selectedOsmWayId
+        )
+          ? state.selectedOsmWayId
+          : null;
       return {
-        ...createInitialCityDesignEditorState(normalizeCityDesignStateV1(action.design)),
+        ...next,
         selectedTool: state.selectedTool,
+        selectedObjectId,
+        selectedOsmWayId,
+        selectedObjectFocusRequestKey: selectedObjectId ? state.selectedObjectFocusRequestKey : 0,
+        selectedOsmFocusRequestKey: selectedOsmWayId ? state.selectedOsmFocusRequestKey : 0,
         placementSettings: createPlacementSettings(state.selectedTool),
         isDirty: action.dirty ?? false,
       };
+    }
 
     case 'set_map_context':
       return {
@@ -900,6 +924,7 @@ export function cityDesignReducer(
           item => item.key === action.key
         );
       if (!object || object.properties[action.key] === action.value) return state;
+      if (field?.integer && !Number.isInteger(action.value)) return state;
       if (
         typeof action.value === 'number' &&
         (!Number.isFinite(action.value) ||

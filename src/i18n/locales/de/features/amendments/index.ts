@@ -691,6 +691,7 @@ export const amendmentsTranslations = {
       objectProperties: 'Objekteigenschaften',
       costs: 'Kosten',
       invalidValue: 'Bitte eine gültige Zahl innerhalb des erlaubten Bereichs eingeben.',
+      invalidInteger: 'Bitte eine ganze Zahl innerhalb des erlaubten Bereichs eingeben.',
       meterUnit: '(m)',
       squareMeterUnit: '(m²)',
       invalidDimension: 'Bitte ein gültiges Maß innerhalb des erlaubten Bereichs eingeben.',

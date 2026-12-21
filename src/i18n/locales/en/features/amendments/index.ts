@@ -679,6 +679,7 @@ export const amendmentsTranslations = {
       objectProperties: 'Object properties',
       costs: 'Costs',
       invalidValue: 'Enter a valid number within the allowed range.',
+      invalidInteger: 'Enter a whole number within the allowed range.',
       meterUnit: '(m)',
       squareMeterUnit: '(m²)',
       invalidDimension: 'Enter a valid dimension within the allowed range.',

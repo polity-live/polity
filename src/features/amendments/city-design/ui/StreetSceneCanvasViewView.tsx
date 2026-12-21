@@ -896,6 +896,7 @@ export function CityDesignObjectPopover({
                     min={field.min}
                     max={field.max}
                     step={field.step}
+                    integer={field.integer}
                     value={asInputValue(value)}
                     disabled={readOnly}
                     onCommit={next => onPropertyChange(object.id, field.key, next)}

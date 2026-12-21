@@ -291,9 +291,35 @@ describe('live City Design properties', () => {
         value: corridor.properties.lanes,
       },
       { type: 'update_object_property', objectId: id, key: 'lanes', value: -1 },
+      { type: 'update_object_property', objectId: id, key: 'lanes', value: 2.5 },
       { type: 'update_object_position', objectId: 'missing', position: { x: 5, z: 5 } },
     ] as const;
     for (const action of actions) expect(cityDesignReducer(initial, action)).toBe(initial);
+  });
+
+  it('keeps a selected street through passive updates until it is removed', () => {
+    const selected = cityDesignReducer(state(corridor), {
+      type: 'select_object',
+      objectId: corridor.id,
+    });
+    const design = {
+      ...selected.design,
+      objects: [{ ...corridor, properties: { ...corridor.properties, lanes: 4 } }],
+    };
+    const synced = cityDesignReducer(selected, {
+      type: 'replace_design',
+      design,
+      preserveSelection: true,
+    });
+    expect(synced.selectedObjectId).toBe(corridor.id);
+    expect(synced.design.objects[0].properties.lanes).toBe(4);
+    expect(
+      cityDesignReducer(synced, {
+        type: 'replace_design',
+        design: { ...design, objects: [] },
+        preserveSelection: true,
+      }).selectedObjectId
+    ).toBeNull();
   });
 
   it('round-trips edited geometry, properties and minor-unit cost through the existing stored format', () => {

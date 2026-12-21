@@ -197,6 +197,7 @@ export interface CityDesignPropertySchemaField {
   min?: number;
   max?: number;
   step?: number;
+  integer?: boolean;
   options?: { labelKey: string; value: string }[];
 }
 

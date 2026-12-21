@@ -51,9 +51,17 @@ export function useCityDesignEditorState(initialDesign: CityDesignStateV1) {
     [selectedObject]
   );
 
-  const replaceDesign = useCallback((design: CityDesignStateV1, dirty = false) => {
-    dispatch({ type: 'replace_design', design, dirty });
-  }, []);
+  const replaceDesign = useCallback(
+    (design: CityDesignStateV1, dirty = false, options?: { preserveSelection?: boolean }) => {
+      dispatch({
+        type: 'replace_design',
+        design,
+        dirty,
+        preserveSelection: options?.preserveSelection,
+      });
+    },
+    []
+  );
 
   const updateMapContext = useCallback(
     (

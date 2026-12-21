@@ -147,6 +147,7 @@ export function useCityDesignPageController(amendmentId: string, requestedBranch
   );
   const editor = useCityDesignEditorState(persistedDesign);
   const cityBaseRevision = useRef(primaryCityDesign?.content_revision ?? 0);
+  const lastSyncedDesignId = useRef(primaryCityDesign?.id);
   const [isLoadingOsm, setIsLoadingOsm] = useState(false);
   const [osmError, setOsmError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -156,11 +157,15 @@ export function useCityDesignPageController(amendmentId: string, requestedBranch
 
   useEffect(() => {
     if (editor.state.isDirty) return;
+    const designId = primaryCityDesign?.id;
+    const preserveSelection = Boolean(designId && lastSyncedDesignId.current === designId);
+    lastSyncedDesignId.current = designId;
     cityBaseRevision.current = primaryCityDesign?.content_revision ?? 0;
-    editor.replaceDesign(persistedDesign, false);
+    editor.replaceDesign(persistedDesign, false, { preserveSelection });
   }, [
     editor.replaceDesign,
     persistedDesign,
+    primaryCityDesign?.id,
     primaryCityDesign?.content_revision,
     editor.state.isDirty,
   ]);
