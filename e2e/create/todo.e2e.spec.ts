@@ -12,19 +12,6 @@ async function advanceCarousel(createFlowPage: Parameters<typeof gotoTodo>[0], c
   }
 }
 
-async function selectCurrentTodoDeadline(
-  createFlowPage: Parameters<typeof gotoTodo>[0],
-  options: { optional?: boolean } = {}
-) {
-  if (!options.optional) await createFlowPage.form.revealField('due-date-time');
-  const field = createFlowPage.form.field('due-date-time');
-  if (options.optional && (!(await field.count()) || !(await field.isVisible()))) return false;
-
-  const localDateKey = await createFlowPage.page.evaluate(() => new Date().toLocaleDateString());
-  await field.locator(`[data-day="${localDateKey}"]`).click();
-  return true;
-}
-
 test.describe('create/todo', () => {
   test('assigns and unassigns a group todo from the list @pr @mobile', async ({
     e2eRun,
@@ -152,31 +139,73 @@ test.describe('create/todo', () => {
     });
   });
 
-  test('creates a todo with an explicit local deadline time @nightly', async ({
+  test('creates a todo with an explicit local deadline time @nightly @mobile', async ({
     createFlowPage,
     e2eRun,
+    isMobile,
+    page,
+    seed,
   }) => {
-    await gotoTodo(createFlowPage, 'one_page');
-    await fillMinimalTodo(createFlowPage, `${e2eRun.prefix} Timed`);
-    await selectCurrentTodoDeadline(createFlowPage);
-    await createFlowPage.form.field('due-date-time').locator('input[type="time"]').fill('14:30');
-    await submitSmokeAndExpectCreated(createFlowPage, {
-      kind: 'todo',
-      prefix: `${e2eRun.prefix} Timed`,
+    test.setTimeout(240_000);
+    if (isMobile) await page.setViewportSize({ width: 320, height: 740 });
+    const prefix = `${e2eRun.prefix} Timed`;
+    const deadline = await page.evaluate(() => {
+      const time = new Date();
+      time.setHours(14, 30, 0, 0);
+      return {
+        dateKey: time.toLocaleDateString(),
+        timestamp: time.getTime(),
+        displayTime: time.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }),
+      };
     });
+    await gotoTodo(createFlowPage, 'one_page');
+    await fillMinimalTodo(createFlowPage, prefix);
+    await createFlowPage.form.revealField('due-date-time');
+    const field = createFlowPage.form.field('due-date-time');
+    await expect
+      .poll(() =>
+        field.locator('[data-slot="calendar"]').evaluate(calendar => {
+          const { left, right } = calendar.getBoundingClientRect();
+          return Math.max(-left, right - document.documentElement.clientWidth, 0);
+        })
+      )
+      .toBeLessThanOrEqual(1);
+    const day = field.locator(`[data-day="${deadline.dateKey}"]`);
+    if (isMobile) await day.tap({ timeout: 30_000 });
+    else await day.click();
+    await field.locator('input[type="time"]').fill('14:30');
+    await submitSmokeAndExpectCreated(createFlowPage, { kind: 'todo', prefix });
 
-    await createFlowPage.page.goBack({ waitUntil: 'domcontentloaded' });
-    await expect(createFlowPage.page).toHaveURL(/\/todos\/[0-9a-f-]+\/?$/);
+    await expect
+      .poll(
+        async () => {
+          const [todo] = await db()`
+          select (extract(epoch from due_date) * 1000)::float8 as deadline
+          from public.todo
+          where creator_id = ${seed.userId}::uuid and title = ${`${prefix} Created Todo`}
+        `;
+          return todo?.deadline;
+        },
+        { timeout: 30_000 }
+      )
+      .toBe(deadline.timestamp);
+
+    await page.goBack({ waitUntil: 'domcontentloaded' });
+    await expect(page).toHaveURL(/\/todos\/[0-9a-f-]+\/?$/);
+    await waitForAppReady(page);
+    await expect(page.getByText(deadline.displayTime)).toBeVisible({ timeout: 30_000 });
 
     const comment = `${e2eRun.prefix} Todo comment`;
-    await createFlowPage.page.getByRole('button', { name: 'Add Comment', exact: true }).click();
-    const commentInput = createFlowPage.page
-      .getByPlaceholder('Add a comment...')
-      .filter({ visible: true });
+    await page.getByRole('button', { name: 'Add Comment', exact: true }).click();
+    const commentInput = page.getByPlaceholder('Add a comment...').filter({ visible: true });
     await expect(commentInput).toHaveCount(1, { timeout: 60_000 });
     await commentInput.fill(comment);
-    await commentInput.press('Control+Enter');
-    await expect(createFlowPage.page.getByText(comment, { exact: true })).toBeVisible();
+    if (isMobile) await page.getByRole('button', { name: 'Post Comment', exact: true }).tap();
+    else await commentInput.press('Control+Enter');
+    await expect(page.getByText(comment, { exact: true })).toBeVisible();
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await waitForAppReady(page);
+    await expect(page.getByText(comment, { exact: true })).toBeVisible({ timeout: 30_000 });
   });
 
   test('archives and restores a completed todo @nightly', async ({ createFlowPage, e2eRun }) => {

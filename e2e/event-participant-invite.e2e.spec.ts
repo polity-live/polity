@@ -4,15 +4,23 @@ import { eventActors, resetEventParticipant } from './fixtures/domains/events';
 import { governanceEntityId } from './fixtures/domains/governance';
 import { gotoReady, openGroupActorPage } from './fixtures/domains/groups';
 
-test('participant opens a private event while invited, accepts, and remains listed @pr', async ({
+test('participant opens a private event while invited, accepts, and remains listed @pr @mobile', async ({
   browser,
   e2eRun,
+  isMobile,
   page,
   seed,
 }) => {
+  test.setTimeout(240_000);
+  const viewport = { width: 320, height: 740 };
+  if (isMobile) await page.setViewportSize(viewport);
   const participant = e2eRun.actor(eventActors.participant);
   const participantHandle = `e2e-${participant.id.slice(0, 8)}`;
-  const actorPage = await openGroupActorPage(browser, participant);
+  const actorPage = await openGroupActorPage(
+    browser,
+    participant,
+    isMobile ? { hasTouch: true, isMobile: true, viewport } : undefined
+  );
   await resetEventParticipant(seed.eventId, participant.id);
   await db()`
     update public.event
@@ -30,13 +38,16 @@ test('participant opens a private event while invited, accepts, and remains list
     await result.click();
     await dialog.locator('[data-action-id="groups.invitations.dialog.submit"]').click();
     await expect
-      .poll(async () => {
-        const rows = await db()`
+      .poll(
+        async () => {
+          const rows = await db()`
           select status from public.event_participant
           where event_id = ${seed.eventId}::uuid and user_id = ${participant.id}::uuid
         `;
-        return rows[0]?.status ?? null;
-      })
+          return rows[0]?.status ?? null;
+        },
+        { timeout: 30_000 }
+      )
       .toBe('invited');
 
     // The invited participant's default event role includes events:view, so the
@@ -46,16 +57,24 @@ test('participant opens a private event while invited, accepts, and remains list
       name: /Accept Invitation|Einladung annehmen/i,
     });
     await expect(acceptInvitation).toBeVisible({ timeout: 30_000 });
-    await acceptInvitation.click();
+    if (isMobile) await acceptInvitation.tap();
+    else await acceptInvitation.press('Enter');
     await expect
-      .poll(async () => {
-        const rows = await db()`
+      .poll(
+        async () => {
+          const rows = await db()`
           select status from public.event_participant
           where event_id = ${seed.eventId}::uuid and user_id = ${participant.id}::uuid
         `;
-        return rows[0]?.status ?? null;
-      })
+          return rows[0]?.status ?? null;
+        },
+        { timeout: 30_000 }
+      )
       .toMatch(/^(active|confirmed)$/);
+    await gotoReady(actorPage.page, `/event/${seed.eventId}`);
+    await expect(
+      actorPage.page.getByRole('button', { name: /^(Leave Event|Veranstaltung verlassen)$/i })
+    ).toBeVisible({ timeout: 30_000 });
     await gotoReady(page, `/event/${seed.eventId}/participants`);
     const participantRow = page.locator('tr').filter({ hasText: `@${participantHandle}` });
     await expect(participantRow).toBeVisible({ timeout: 30_000 });
