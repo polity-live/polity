@@ -45341,7 +45341,7 @@
       "actionId": "events.month.select-date",
       "identifierSource": "data-action-id",
       "tag": "button",
-      "line": 123,
+      "line": 122,
       "column": 20,
       "kind": "interaction",
       "classification": "canonical-action",
@@ -45366,13 +45366,13 @@
     },
     {
       "key": "src/features/events/ui/calendar/SharedMonthView.tsx#events.month.select-event",
-      "debtKey": "src/features/events/ui/calendar/SharedMonthView.tsx#button-d67d313aed",
+      "debtKey": "src/features/events/ui/calendar/SharedMonthView.tsx#button-88a5e7315e",
       "file": "src/features/events/ui/calendar/SharedMonthView.tsx",
       "actionId": "events.month.select-event",
       "identifierSource": "data-action-id",
       "tag": "button",
-      "line": 142,
-      "column": 24,
+      "line": 140,
+      "column": 22,
       "kind": "interaction",
       "classification": "canonical-action",
       "accessibilityIssues": [],
@@ -45380,6 +45380,12 @@
       "scenarios": ["idle", "success", "keyboard", "focus"],
       "roles": ["anonymous", "authenticated"],
       "testRefs": [
+        {
+          "file": "e2e/calendar-filter-subscription.e2e.spec.ts",
+          "project": "playwright",
+          "caseId": "opens the selected filter date in month and week views @nightly @mobile",
+          "scenarios": ["success", "keyboard"]
+        },
         {
           "file": "src/features/events/ui/calendar/__tests__/calendar-actions.contract.component.test.tsx",
           "project": "component",
@@ -57224,7 +57230,7 @@
       "actionId": "meet.month.day.select",
       "identifierSource": "data-action-id",
       "tag": "button",
-      "line": 308,
+      "line": 307,
       "column": 18,
       "kind": "interaction",
       "classification": "canonical-action",
@@ -57250,12 +57256,12 @@
     },
     {
       "key": "src/features/meet/ui/MeetingCalendarViews.tsx#meet.month.instance.select",
-      "debtKey": "src/features/meet/ui/MeetingCalendarViews.tsx#div-c4b32ff1a9",
+      "debtKey": "src/features/meet/ui/MeetingCalendarViews.tsx#div-e38145b682",
       "file": "src/features/meet/ui/MeetingCalendarViews.tsx",
       "actionId": "meet.month.instance.select",
       "identifierSource": "data-action-id",
       "tag": "div",
-      "line": 109,
+      "line": 108,
       "column": 4,
       "kind": "interaction",
       "classification": "canonical-action",
@@ -57263,6 +57269,12 @@
       "scenarios": ["idle", "success", "keyboard", "focus"],
       "roles": ["anonymous", "authenticated"],
       "testRefs": [
+        {
+          "file": "e2e/meeting-booking.e2e.spec.ts",
+          "project": "playwright",
+          "caseId": "opens a late meeting on the final day of a shorter month @nightly @mobile",
+          "scenarios": ["success", "keyboard"]
+        },
         {
           "file": "src/features/meet/ui/__tests__/MeetingCalendarViews.actions.component.test.tsx",
           "project": "component",

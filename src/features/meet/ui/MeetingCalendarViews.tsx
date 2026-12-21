@@ -1,6 +1,5 @@
 import { featureThemeClassName } from '@/features/shared/theme';
 import { Card, CardContent } from '@/features/shared/ui/ui/card';
-import { ScrollArea } from '@/features/shared/ui/ui/scroll-area';
 import { useTranslation } from '@/features/shared/hooks/use-translation';
 import { cn } from '@/features/shared/utils/utils';
 import { MapPin, Video } from 'lucide-react';
@@ -112,7 +111,7 @@ function CompactMeetingCard({
       tabIndex={onClick ? 0 : undefined}
       aria-label={onClick ? instance.title : undefined}
       className={cn(
-        'bg-card hover:bg-accent pointer-events-auto rounded-md border p-1.5 text-xs shadow-sm transition-colors',
+        'bg-card hover:bg-accent min-w-0 rounded-md border p-1.5 text-xs shadow-sm transition-colors',
         onClick && 'cursor-pointer',
         getCompactCardClassName(instance),
         isPast && 'opacity-50',
@@ -301,7 +300,7 @@ export function MeetingMonthView({
                 <div
                   key={`${weekIndex}-${dayIndex}`}
                   className={cn(
-                    'hover:bg-accent/30 relative min-h-[120px] border-r border-b p-1 transition-colors',
+                    'hover:bg-accent/30 relative min-h-[120px] min-w-0 border-r border-b p-1 transition-colors',
                     isSelected && 'bg-accent/50'
                   )}
                 >
@@ -325,18 +324,16 @@ export function MeetingMonthView({
                     </span>
                   </div>
 
-                  <ScrollArea className="pointer-events-none relative z-10 h-[90px]">
-                    <div className="space-y-0.5">
-                      {dayInstances.map(instance => (
-                        <CompactMeetingCard
-                          data-action-scope="presentation"
-                          key={instance.id}
-                          instance={instance}
-                          onClick={onSelectInstance}
-                        />
-                      ))}
-                    </div>
-                  </ScrollArea>
+                  <div className="relative z-10 max-h-[90px] min-w-0 space-y-0.5 overflow-x-hidden overflow-y-auto">
+                    {dayInstances.map(instance => (
+                      <CompactMeetingCard
+                        data-action-scope="presentation"
+                        key={instance.id}
+                        instance={instance}
+                        onClick={onSelectInstance}
+                      />
+                    ))}
+                  </div>
                 </div>
               );
             })

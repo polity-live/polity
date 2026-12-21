@@ -1,6 +1,5 @@
 import { featureThemeClassName } from '@/features/shared/theme';
 import { Card, CardContent } from '@/features/shared/ui/ui/card';
-import { ScrollArea } from '@/features/shared/ui/ui/scroll-area';
 import { cn } from '@/features/shared/utils/utils';
 import { useTranslation } from '@/features/shared/hooks/use-translation';
 import type { CalendarEvent } from '@/features/events/hooks/useCalendarView';
@@ -115,7 +114,7 @@ export function SharedMonthView({
                 <div
                   key={`${weekIndex}-${dayIndex}`}
                   className={cn(
-                    'min-h-[120px] border-r border-b p-1 transition-colors',
+                    'min-h-[120px] min-w-0 border-r border-b p-1 transition-colors',
                     isSelected && 'bg-accent/50'
                   )}
                 >
@@ -136,47 +135,46 @@ export function SharedMonthView({
                       {day.getDate()}
                     </button>
                   </div>
-                  <ScrollArea className="h-[90px]">
-                    <div className="space-y-0.5">
-                      {dayEvents.map((event: any) => (
-                        <button
-                          data-action-id="events.month.select-event"
-                          type="button"
-                          key={event.id}
-                          data-tutorial-anchor={
-                            event.tutorial_run_id ? 'tutorial-first-event' : undefined
-                          }
-                          className={cn(
-                            featureThemeClassName('eventSharedMonthThemedText'),
-                            getCompactCalendarEventClassName(event)
-                          )}
-                          onClick={() => onEventSelect(event)}
-                        >
-                          <p className="flex items-center gap-1 truncate font-medium">
-                            {!event.isMeeting && <CalendarIcon className="h-2.5 w-2.5 shrink-0" />}
-                            <span className="truncate">
-                              {event.isMeeting && '📅 '}
-                              {event.title}
-                            </span>
+                  <div className="max-h-[90px] min-w-0 space-y-0.5 overflow-x-hidden overflow-y-auto">
+                    {dayEvents.map((event: any) => (
+                      <button
+                        data-action-id="events.month.select-event"
+                        type="button"
+                        key={event.id}
+                        data-tutorial-anchor={
+                          event.tutorial_run_id ? 'tutorial-first-event' : undefined
+                        }
+                        className={cn(
+                          'block min-h-6 w-full min-w-0 overflow-hidden text-left',
+                          featureThemeClassName('eventSharedMonthThemedText'),
+                          getCompactCalendarEventClassName(event)
+                        )}
+                        onClick={() => onEventSelect(event)}
+                      >
+                        <p className="flex items-center gap-1 truncate font-medium">
+                          {!event.isMeeting && <CalendarIcon className="h-2.5 w-2.5 shrink-0" />}
+                          <span className="truncate">
+                            {event.isMeeting && '📅 '}
+                            {event.title}
+                          </span>
+                        </p>
+                        <p className={getCompactCalendarEventMetaClassName(event)}>
+                          {timeFormatter.format(event.start_date)}
+                        </p>
+                        {event.location && (
+                          <p
+                            className={cn(
+                              'flex items-center gap-0.5 truncate',
+                              getCompactCalendarEventMetaClassName(event)
+                            )}
+                          >
+                            <MapPin className="h-2 w-2 shrink-0" />
+                            {event.location}
                           </p>
-                          <p className={getCompactCalendarEventMetaClassName(event)}>
-                            {timeFormatter.format(event.start_date)}
-                          </p>
-                          {event.location && (
-                            <p
-                              className={cn(
-                                'flex items-center gap-0.5 truncate',
-                                getCompactCalendarEventMetaClassName(event)
-                              )}
-                            >
-                              <MapPin className="h-2 w-2 shrink-0" />
-                              {event.location}
-                            </p>
-                          )}
-                        </button>
-                      ))}
-                    </div>
-                  </ScrollArea>
+                        )}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               );
             })

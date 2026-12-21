@@ -9,6 +9,7 @@ test('opens a late meeting on the final day of a shorter month @nightly @mobile'
   page,
   seed,
 }) => {
+  if (isMobile) await page.setViewportSize({ width: 320, height: 720 });
   const month = await page.evaluate(() => {
     const now = new Date();
     return { year: now.getFullYear(), index: now.getMonth() };
@@ -48,7 +49,7 @@ test('opens a late meeting on the final day of a shorter month @nightly @mobile'
 
   const offer = page.getByRole('button', { name: title, exact: true });
   await expect(offer).toBeVisible({ timeout: 30_000 });
-  if (isMobile) await offer.tap();
+  if (isMobile) await offer.tap({ timeout: 15_000 });
   else await offer.press('Enter');
   await expect(
     page.getByRole('dialog', { name: 'Book meeting offer' }).getByRole('heading', { name: title })

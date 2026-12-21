@@ -38,10 +38,12 @@ test('moves to adjacent months from the last day of a longer month @nightly @mob
 });
 
 test('opens the selected filter date in month and week views @nightly @mobile', async ({
+  isMobile,
   page,
   seed,
 }) => {
   test.setTimeout(180_000);
+  if (isMobile) await page.setViewportSize({ width: 320, height: 720 });
   const eventDate = await page.evaluate(() => {
     const now = new Date();
     const date = new Date(now.getFullYear(), now.getMonth() + 2, 14, 11);
@@ -84,7 +86,11 @@ test('opens the selected filter date in month and week views @nightly @mobile', 
   await controls.getByRole('button', { name: 'Month', exact: true }).click();
   await page.getByLabel('Date', { exact: true }).fill(eventDate.date);
   await expect(controls.getByRole('heading', { level: 2 })).toHaveText(eventDate.heading);
-  await expect(page.getByRole('button', { name: new RegExp(seed.eventTitle) })).toBeVisible();
+  const groupEvent = page.getByRole('button', { name: new RegExp(seed.eventTitle) });
+  await expect(groupEvent).toBeVisible();
+  if (isMobile) await groupEvent.tap({ timeout: 15_000 });
+  else await groupEvent.press('Enter');
+  await expect(page).toHaveURL(new RegExp(`/event/${seed.eventId}$`));
 });
 
 test('keeps the calendar search usable at narrow widths and restores the compact view @nightly @mobile', async ({

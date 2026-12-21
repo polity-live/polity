@@ -36680,6 +36680,12 @@
     ],
     "src/features/events/ui/calendar/SharedMonthView.tsx#events.month.select-event": [
       {
+        "file": "e2e/calendar-filter-subscription.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "opens the selected filter date in month and week views @nightly @mobile",
+        "scenarios": ["success", "keyboard"]
+      },
+      {
         "file": "src/features/events/ui/calendar/__tests__/calendar-actions.contract.component.test.tsx",
         "project": "component",
         "caseId": "selects month dates and events through separate semantic controls",
@@ -37851,6 +37857,12 @@
       }
     ],
     "src/features/meet/ui/MeetingCalendarViews.tsx#meet.month.instance.select": [
+      {
+        "file": "e2e/meeting-booking.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "opens a late meeting on the final day of a shorter month @nightly @mobile",
+        "scenarios": ["success", "keyboard"]
+      },
       {
         "file": "src/features/meet/ui/__tests__/MeetingCalendarViews.actions.component.test.tsx",
         "project": "component",
