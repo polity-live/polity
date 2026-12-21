@@ -85,7 +85,7 @@ test('embeds a stream, shares the live speaker queue and advances both participa
     return row?.current ?? null;
   };
   await gotoReady(page, `${agenda}/${discussion!.id}`);
-  await page.locator('[data-action-id="agendas.toolbar.item.start"]').press('Enter');
+  await page.locator('[data-action-id="agendas.toolbar.item.start"]').click();
   await expect.poll(current, { timeout: 25_000 }).toBe(discussion!.id);
   await gotoReady(page, agenda);
   await openLiveFocus(page);
