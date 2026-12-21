@@ -80,7 +80,9 @@ test('shares an amendment and persists support, changing and withdrawing a vote 
     await expect(score(page)).toHaveText('1', { timeout: 35_000 });
     await expect(upvote(reader.page)).toHaveAttribute('aria-pressed', 'true');
 
-    await activate(downvote(reader.page));
+    const changeVote = downvote(reader.page);
+    await expect(changeVote).toBeEnabled();
+    await activate(changeVote);
     await assertStored(0, 1, [{ vote: -1 }]);
     await expect(score(page)).toHaveText('-1', { timeout: 35_000 });
     await gotoReady(reader.page, route);
