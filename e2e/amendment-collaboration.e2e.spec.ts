@@ -1,10 +1,12 @@
 import { expect, test } from './fixtures/test';
+import { gotoReady, openGroupActorPage } from './fixtures/domains/groups';
 import { db } from './fixtures/db';
 import { removeActorAuthState } from './fixtures/auth';
 import { waitForAppReady } from './fixtures/readiness';
 import {
   authenticateGovernanceActor,
   governanceActors,
+  governanceEntityId,
   inviteAmendmentCollaborator,
   seedAmendmentDocument,
 } from './fixtures/domains/governance';
@@ -96,5 +98,88 @@ test('invites a collaborator, edits as the second actor, and shares the change @
   } finally {
     await collaboratorContext.close();
     await removeActorAuthState(collaborator);
+  }
+});
+
+test('invites a collaborator through the directory and removes private amendment access @pr @mobile', async ({
+  browser,
+  e2eRun,
+  isMobile,
+  page,
+  seed,
+}) => {
+  test.setTimeout(240_000);
+  const sql = db();
+  const member = e2eRun.actor('amendment-invitee');
+  const handle = 'e2e-' + member.id.slice(0, 8);
+  const roleId = governanceEntityId(e2eRun, 'invitable-collaborator-role');
+  const viewId = governanceEntityId(e2eRun, 'invited-amendment-view-right');
+  const editId = governanceEntityId(e2eRun, 'invited-amendment-edit-right');
+  const secretText = 'Members-only amendment drafting notes.';
+  await seedAmendmentDocument(sql, e2eRun, seed, [secretText]);
+  await sql`
+    update public.amendment set visibility = 'private' where id = ${seed.amendmentId}::uuid;
+    insert into public.role (id, name, scope, amendment_id, assignment_mode, visibility)
+    values (${roleId}::uuid, 'Collaborator', 'amendment', ${seed.amendmentId}::uuid, 'assigned', 'public');
+    insert into public.action_right (id, resource, action, role_id, amendment_id)
+    values
+      (${viewId}::uuid, 'amendments', 'view', ${roleId}::uuid, ${seed.amendmentId}::uuid),
+      (${editId}::uuid, 'documents', 'update', ${roleId}::uuid, ${seed.amendmentId}::uuid);
+  `;
+  const actor = await openGroupActorPage(
+    browser,
+    member,
+    isMobile ? { hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } } : undefined
+  );
+  const amendmentPath = `/amendment/${seed.amendmentId}`;
+  const textPath = amendmentPath + '/text';
+  const collaboration = async () => {
+    const [row] = await sql`
+      select status, role_id from public.amendment_collaborator
+      where amendment_id = ${seed.amendmentId}::uuid and user_id = ${member.id}::uuid
+    `;
+    return row ?? null;
+  };
+  const unavailable = actor.page
+    .locator('[data-action-id="auth.access-denied.history.back"]')
+    .or(actor.page.getByRole('heading', { name: /amendment not found/i }));
+  try {
+    await gotoReady(actor.page, textPath);
+    await expect(unavailable).toBeVisible();
+
+    await gotoReady(page, amendmentPath + '/collaborators');
+    await page.locator('[data-action-id="amendments.collaborators.open.invite-dialog"]').click();
+    const inviteDialog = page.getByRole('dialog');
+    await inviteDialog.getByRole('textbox', { name: /search/i }).fill(handle);
+    await inviteDialog.locator(`[data-typeahead-entity-id="${member.id}"]:visible`).click();
+    await inviteDialog.locator('[data-action-id="amendments.collaborators.submit.invite"]').click();
+    await expect.poll(collaboration, { timeout: 30_000 }).toMatchObject({
+      status: 'invited',
+      role_id: roleId,
+    });
+    await expect(inviteDialog).toBeHidden();
+
+    await gotoReady(actor.page, amendmentPath);
+    const accept = actor.page.locator('[data-action-id="amendments.wiki.manage.collaboration"]');
+    await expect(accept).toHaveAccessibleName(/accept.*invitation/i);
+    await accept.click();
+    await expect
+      .poll(async () => (await collaboration())?.status, { timeout: 30_000 })
+      .toMatch(/^(active|collaborator|member)$/);
+    await gotoReady(actor.page, textPath);
+    const editor = actor.page.locator('[data-slate-editor="true"]');
+    await expect(editor).toContainText(secretText);
+    await expect(editor).toBeEditable();
+
+    const row = page.getByRole('row').filter({ hasText: handle });
+    await row.locator('[data-action-id="groups.members.active.remove"]').click();
+    await expect.poll(collaboration, { timeout: 30_000 }).toBeNull();
+    await expect(row).toHaveCount(0);
+    await gotoReady(actor.page, textPath);
+    await expect(unavailable).toBeVisible();
+    await expect(editor).toHaveCount(0);
+    await expect(actor.page.getByText(secretText, { exact: true })).toHaveCount(0);
+  } finally {
+    await actor.close();
   }
 });

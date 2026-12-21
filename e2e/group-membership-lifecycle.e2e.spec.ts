@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 import { db } from './fixtures/db';
-import { gotoReady, openGroupActorPage } from './fixtures/domains/groups';
+import { gotoReady, openGroupActorPage, seedActiveMembership } from './fixtures/domains/groups';
 import { expect, test } from './fixtures/test';
 
 async function inviteMember(
@@ -206,5 +206,61 @@ test('withdraws a join request, declines a group invitation and accepts a renewe
     await expect(accept).toHaveCount(0);
   } finally {
     await other.close();
+  }
+});
+
+test('removing an active member closes access to a private group before and after reload @pr @mobile', async ({
+  browser,
+  e2eRun,
+  isMobile,
+  page,
+  seed,
+}) => {
+  test.setTimeout(180_000);
+  const sql = db();
+  const member = e2eRun.actor('removed-group-member');
+  const handle = 'e2e-' + member.id.slice(0, 8);
+  const actor = await openGroupActorPage(
+    browser,
+    member,
+    isMobile ? { hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } } : undefined
+  );
+  const groupPath = `/group/${seed.groupId}`;
+  try {
+    await sql`update public."group" set visibility = 'private' where id = ${seed.groupId}::uuid`;
+    const assertUnavailable = () =>
+      expect(
+        actor.page
+          .getByRole('heading', { name: /group not found|this page is private/i })
+          .or(actor.page.locator('[data-action-id="auth.access-denied.history.back"]'))
+      ).toBeVisible({ timeout: 30_000 });
+
+    await gotoReady(actor.page, groupPath);
+    await assertUnavailable();
+    const membership = await seedActiveMembership(e2eRun.prefix, seed.groupId, member.id);
+    await gotoReady(actor.page, groupPath);
+    const groupTitle = actor.page.getByRole('heading', { name: seed.groupName, exact: true });
+    await expect(groupTitle).toBeVisible({ timeout: 30_000 });
+
+    await gotoReady(page, `${groupPath}/memberships`);
+    const row = page.getByRole('row').filter({ hasText: handle });
+    await row.locator('[data-action-id="groups.members.active.remove"]').click();
+    await expect
+      .poll(
+        async () =>
+          Array.from(
+            await sql`select id from public.group_membership
+        where id = ${membership}::uuid`
+          ),
+        { timeout: 30_000 }
+      )
+      .toEqual([]);
+    await expect(row).toHaveCount(0);
+    await assertUnavailable();
+    await expect(groupTitle).toHaveCount(0);
+    await gotoReady(actor.page, groupPath);
+    await assertUnavailable();
+  } finally {
+    await actor.close();
   }
 });
