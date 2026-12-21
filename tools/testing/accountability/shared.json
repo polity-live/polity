@@ -1148,6 +1148,14 @@
         "scenarios": ["idle", "success", "keyboard", "focus"]
       }
     ],
+    "src/features/shared/ui/ui-platejs/block-discussion.tsx#shared.block-discussion.dialog.close": [
+      {
+        "file": "src/features/shared/ui/ui-platejs/__tests__/ResponsiveDiscussionOverlay.component.test.tsx",
+        "project": "component",
+        "caseId": "lets the reader close the mobile change request dialog directly",
+        "scenarios": ["idle", "success", "keyboard", "focus"]
+      }
+    ],
     "src/features/shared/ui/ui-platejs/block-draggable.tsx#shared.block-draggable.select.block": [
       {
         "file": "src/features/shared/ui/ui-platejs/__tests__/block-draggable.branch-a02.component.test.tsx",

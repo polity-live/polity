@@ -1,6 +1,7 @@
 /* @vitest-environment jsdom */
 
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ResponsiveDiscussionOverlay } from '../block-discussion';
 
@@ -62,6 +63,18 @@ describe('ResponsiveDiscussionOverlay', () => {
     expect(triggerRail?.className).toContain('w-12');
     expect(triggerRail?.className).toContain('shrink-0');
     expect(triggerRail?.childElementCount).toBe(0);
+  });
+
+  it('lets the reader close the mobile change request dialog directly', async () => {
+    const { onOpenChange } = renderOverlay(true);
+    const user = userEvent.setup();
+    const close = within(screen.getByRole('dialog')).getByRole('button', { name: 'Close' });
+
+    await user.click(close);
+    expect(document.activeElement).toBe(close);
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+    await user.keyboard('{Enter}');
+    expect(onOpenChange).toHaveBeenCalledTimes(2);
   });
 
   it('stays open when the user interacts with the global tutorial instruction', () => {

@@ -35,7 +35,9 @@ import {
 } from '@/features/shared/ui/ui/popover.tsx';
 import {
   Dialog,
+  DialogClose,
   DialogContent,
+  DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from '@/features/shared/ui/ui/dialog.tsx';
@@ -146,7 +148,7 @@ export function ResponsiveDiscussionOverlay({
 
         <DialogContent
           aria-describedby={undefined}
-          className="bg-popover text-popover-foreground max-h-[min(50dvh,calc(100dvh-24px))] w-[380px] max-w-[calc(100vw-24px)] min-w-[130px] overflow-y-auto rounded-md p-0"
+          className="bg-popover text-popover-foreground max-h-[min(50dvh,calc(100dvh-24px))] w-[380px] max-w-[calc(100vw-24px)] min-w-[130px] gap-0 overflow-y-auto rounded-md p-0"
           showCloseButton={false}
           showOverlay={false}
           onCloseAutoFocus={event => event.preventDefault()}
@@ -161,9 +163,26 @@ export function ResponsiveDiscussionOverlay({
             }
           }}
         >
-          <DialogTitle className="sr-only">
-            {translateText('components.changeRequests.openChangeRequests', 'Change requests')}
-          </DialogTitle>
+          <DialogHeader
+            separator
+            className="bg-popover sticky top-0 z-10 flex-row items-center justify-between py-1 ps-4 pe-2 text-start"
+          >
+            <DialogTitle className="text-sm">
+              {translateText('components.changeRequests.openChangeRequests', 'Change requests')}
+            </DialogTitle>
+            <DialogClose asChild>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="size-11 shrink-0"
+                aria-label={translateText('common.actions.close')}
+                data-action-id="shared.block-discussion.dialog.close"
+              >
+                <X aria-hidden="true" />
+              </Button>
+            </DialogClose>
+          </DialogHeader>
           {overlayContent}
         </DialogContent>
       </Dialog>

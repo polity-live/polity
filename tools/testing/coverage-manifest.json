@@ -45357,7 +45357,7 @@
         {
           "file": "e2e/agenda-protocol.e2e.spec.ts",
           "project": "playwright",
-          "caseId": "recovers private drafts and keeps two suggestions inline in the same paragraph @pr"
+          "caseId": "recovers private drafts and keeps two suggestions inline in the same paragraph @pr @mobile"
         }
       ],
       "suggestedTestRefs": [
