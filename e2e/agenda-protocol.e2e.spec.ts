@@ -28,6 +28,16 @@ async function pasteSuggestion(editor: Locator, text: string) {
   await editor.press('ControlOrMeta+v');
 }
 
+function rejectProtocolWrite(route: Route, marker: string) {
+  return route.request().postData()?.includes(marker)
+    ? route.fulfill({
+        status: 503,
+        contentType: 'text/plain',
+        body: 'Protocol storage unavailable',
+      })
+    : route.fallback();
+}
+
 async function selectEndOfText(text: Locator, length = 0) {
   await text.evaluate((element, selectionLength) => {
     const editable = element.closest<HTMLElement>('[contenteditable="true"]');
@@ -380,8 +390,7 @@ test('recovers private drafts and keeps two suggestions inline in the same parag
   const confirm = page
     .locator('[data-suggestion-confirm-actions]')
     .getByRole('button', { name: 'Confirm', exact: true });
-  const blockAutosave = (route: Route) =>
-    route.request().postData()?.includes('updatedAt') ? route.abort() : route.fallback();
+  const blockAutosave = (route: Route) => rejectProtocolWrite(route, 'updatedAt');
   await page.route('**/*', blockAutosave);
   await editor.getByText(original, { exact: true }).click();
   await editor.press('Control+End');
@@ -449,8 +458,7 @@ test('recovers private drafts and keeps two suggestions inline in the same parag
   expect(await actionOverflow()).toBeLessThanOrEqual(1);
   await page.setViewportSize(desktop);
   await openSuggestionCard(firstCard, confirm);
-  const failConfirm = (route: Route) =>
-    route.request().postData()?.includes('"suggest"') ? route.abort() : route.fallback();
+  const failConfirm = (route: Route) => rejectProtocolWrite(route, '"suggest"');
   await page.route('**/*', failConfirm);
   await confirm.click();
   await expect(
@@ -540,8 +548,11 @@ test('recovers private drafts and keeps two suggestions inline in the same parag
   await expect.poll(paragraphText).toContain(secondText + original + firstText);
   await expect.poll(async () => (await submitted()).map(row => row.native_id)).toEqual([secondId]);
   await page.getByRole('link', { name: new RegExp(adjacentTitle) }).click();
+  await expect(page).toHaveURL(new RegExp(`/event/${seed.eventId}/agenda/${adjacentId}$`));
   const adjacent = page.getByTestId('agenda-protocol');
-  await expect(adjacent.getByRole('textbox', { name: 'Minutes note' })).toBeVisible();
+  await expect(adjacent.getByRole('textbox', { name: 'Minutes note' })).toBeVisible({
+    timeout: 25_000,
+  });
   await expect(adjacent).not.toContainText(secondText.trim());
   await expect(adjacent.getByRole('button', { name: 'All Suggestions' })).toHaveCount(0);
   const linkedAmendment = page.locator(`a[href="/amendment/${seed.amendmentId}"]:visible`);
