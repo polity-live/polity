@@ -244,10 +244,15 @@ test('reviews a text suggestion, changes a vote and preserves the text after rej
     await expect(choice('accept')).toHaveAttribute('aria-pressed', 'false');
     await expect(choice('abstain')).toHaveAttribute('aria-pressed', 'false');
     await expect(ownerCard.getByText('Vote recorded', { exact: true })).toHaveCount(0);
-    await expect(action(ownerCard, 'agendas.change-request.internal-vote.reject')).toHaveAttribute(
-      'aria-pressed',
-      'false'
-    );
+    await expect(
+      ownerCard.locator(
+        '[data-action-id^="agendas.change-request.internal-vote."][aria-pressed="true"]'
+      )
+    ).toHaveCount(0);
+    expect(
+      await sql`select vote from public.change_request_vote
+        where change_request_id=${request.id} and user_id=${seed.userId}`
+    ).toHaveLength(0);
     await activate(close(page));
     const dialog = page.getByRole('alertdialog');
     await expect(dialog).toContainText(/0 accept, 1 reject, 0 abstain/i);

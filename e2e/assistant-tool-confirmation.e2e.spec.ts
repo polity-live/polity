@@ -99,10 +99,7 @@ test('sends an assistant prompt, retries a failed stream and renders the answer 
   const reviewer = page.getByRole('option', { name: /Local QA reviewer/ });
   await expect(reviewer).toBeVisible();
   if (isMobile) await reviewer.tap();
-  else {
-    await page.keyboard.press('End');
-    await page.keyboard.press('Enter');
-  }
+  else await reviewer.click();
   await expect(modelSelect).toContainText('Local QA reviewer');
   await page.locator('[data-action-id="messages.assistant.prompt.change"]').fill(prompt);
   await page.locator('[data-action-id="messages.assistant.send"]').click({ timeout: 45_000 });

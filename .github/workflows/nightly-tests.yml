@@ -4,12 +4,18 @@ on:
   schedule:
     - cron: "17 1 * * *"
   workflow_dispatch:
+    inputs:
+      browser_only:
+        description: Run the browser journeys without the separate deep quality, performance and repetition jobs
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
   deep-code-quality:
+    if: github.event_name != 'workflow_dispatch' || inputs.browser_only != true
     name: Coverage, mutation and artifact contracts
     runs-on: ubuntu-latest
     timeout-minutes: 240
@@ -98,7 +104,19 @@ jobs:
         run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
       - name: Start seeded isolated stack
         run: |
-          supabase start
+          for attempt in 1 2 3; do
+            if supabase start; then
+              break
+            fi
+            if [[ "$attempt" -eq 3 ]]; then
+              echo "Supabase start failed after $attempt attempts"
+              exit 1
+            fi
+            delay_seconds=$(( attempt * 10 ))
+            echo "Supabase start attempt $attempt failed; retrying in ${delay_seconds}s"
+            supabase stop --no-backup || true
+            sleep "$delay_seconds"
+          done
           supabase db reset
       - name: Export isolated stack environment
         run: |
@@ -111,15 +129,47 @@ jobs:
             echo "SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY"
             echo "E2E_DATABASE_URL=$DB_URL"
           } >> "$GITHUB_ENV"
+      - name: Configure the push settings browser fixture
+        if: matrix.browser == 'chromium'
+        run: |
+          public_key=$(node -p "require('web-push').generateVAPIDKeys().publicKey")
+          {
+            echo "VITE_VAPID_PUBLIC_KEY=$public_key"
+            echo 'E2E_LOCAL_PUSH_BROWSER=1'
+          } >> "$GITHUB_ENV"
       - run: pnpm run build:e2e
       - run: node tools/zero/clean-dev-cache.mjs
+      - name: Install Studio export dependency
+        if: matrix.browser == 'chromium'
+        run: |
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
       - name: Run golden journeys
         env:
           PROJECT: ${{ matrix.project }}
           EXTRA: ${{ matrix.extra }}
+          BROWSER: ${{ matrix.browser }}
         run: |
           set -o pipefail
           mkdir -p e2e-diagnostics
+          if [[ "$BROWSER" == chromium ]]; then
+            health_file="$RUNNER_TEMP/studio-worker-health.json"
+            STUDIO_DATABASE_URL="$E2E_DATABASE_URL" node --import tsx tools/studio/launch.ts worker \
+              --health-file="$health_file" > e2e-diagnostics/studio-worker.log 2>&1 &
+            studio_worker_pid=$!
+            trap 'kill "$studio_worker_pid" 2>/dev/null || true; wait "$studio_worker_pid" || true' EXIT
+            for _ in {1..30}; do
+              kill -0 "$studio_worker_pid" 2>/dev/null || break
+              [[ -s "$health_file" ]] && break
+              sleep 1
+            done
+            if ! kill -0 "$studio_worker_pid" 2>/dev/null || [[ ! -s "$health_file" ]]; then
+              echo 'Studio export worker did not become ready. See studio-worker.log in the diagnostics.' >&2
+              exit 1
+            fi
+          fi
           pnpm exec playwright test --config=playwright.nightly.config.ts --project="$PROJECT" $EXTRA 2>&1 | tee "e2e-diagnostics/${PROJECT}.log"
       - name: Upload diagnostics
         if: always()
@@ -136,6 +186,7 @@ jobs:
         run: supabase stop --no-backup
 
   browser-performance:
+    if: github.event_name != 'workflow_dispatch' || inputs.browser_only != true
     name: Browser Performance
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -184,6 +235,7 @@ jobs:
         run: supabase stop --no-backup
 
   browser-stability:
+    if: github.event_name != 'workflow_dispatch' || inputs.browser_only != true
     name: Chromium PR journeys / 20 repetitions
     runs-on: ubuntu-latest
     timeout-minutes: 360

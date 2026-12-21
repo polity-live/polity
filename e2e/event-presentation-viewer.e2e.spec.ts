@@ -24,7 +24,9 @@ test('opens the Studio, agenda and speaker audience screens @nightly @mobile', a
   );
   if (isMobile) await page.setViewportSize({ width: 320, height: 740 });
   await gotoReady(page, `/event/${seed.eventId}/agenda/${seed.agendaItemId}`);
-  await activate(page.locator('[data-action-id="agendas.toolbar.item.start"]'), isMobile);
+  const start = page.locator('[data-action-id="agendas.toolbar.item.start"]');
+  if (isMobile) await start.tap();
+  else await start.click();
   await expect
     .poll(
       async () => {

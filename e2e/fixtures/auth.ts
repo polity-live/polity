@@ -267,9 +267,10 @@ export async function authenticateActor(browser: Browser, user: E2EActorUser) {
   await expect(submit).toBeEnabled();
   await form.evaluate(element => (element as HTMLFormElement).requestSubmit());
   try {
-    await expect
-      .poll(() => new URL(page.url()).pathname, { timeout: authTimeoutMs() })
-      .toBe('/home');
+    await page.waitForURL(url => url.pathname === '/home', {
+      waitUntil: 'domcontentloaded',
+      timeout: authTimeoutMs(),
+    });
   } catch (error) {
     const visibleError = await page
       .getByRole('alert')
@@ -291,7 +292,6 @@ export async function authenticateActor(browser: Browser, user: E2EActorUser) {
     );
   }
 
-  await page.goto('/create', { waitUntil: 'domcontentloaded' });
   await waitForAppReady(page, 120_000);
 
   await context.storageState({ path: user.storageStatePath });

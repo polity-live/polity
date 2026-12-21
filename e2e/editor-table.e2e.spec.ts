@@ -147,12 +147,18 @@ test('merges and splits adjacent cells from both toolbars and persists their tex
   const item = (text: string) =>
     page.getByRole('menuitem', { name: text, exact: true }).filter({ visible: true });
   const pairs = async () => {
-    const entry = first()
-      .getByText(/^QA merge 1\.[12]$/)
-      .last();
-    await activate(entry, isMobile);
-    await page.keyboard.press('End');
-    await page.keyboard.press('Shift+ArrowRight');
+    await activate(first().getByText('QA merge 1.1', { exact: true }), isMobile);
+    await first()
+      .locator('..')
+      .evaluate(row => {
+        const [left, right] = Array.from(
+          row.querySelectorAll(':scope > td[data-slate-node], :scope > th[data-slate-node]')
+        );
+        const start = left.querySelector('[data-slate-string]')?.firstChild;
+        const end = right.querySelector('[data-slate-string], [data-slate-zero-width]')?.firstChild;
+        if (!start || !end) throw new Error('Could not select the two adjacent table cells');
+        row.ownerDocument.getSelection()!.setBaseAndExtent(start, 0, end, end.textContent!.length);
+      });
     await expect(button('Merge cells')).toBeVisible({ timeout: 10_000 });
   };
   const verifyMerge = async () => {
@@ -261,6 +267,7 @@ test('styles table cells, selects a row and keeps the rendered borders after rel
     const item = page.getByRole('menuitemcheckbox', { name: label, exact: true });
     const before = JSON.stringify(await stored());
     await activate(item, isMobile);
+    await expect(item).toBeHidden();
     await expect
       .poll(async () => JSON.stringify(await stored()), { timeout: 30_000 })
       .not.toBe(before);
@@ -284,12 +291,15 @@ test('styles table cells, selects a row and keeps the rendered borders after rel
       .first();
     await expect.soft(swatch).toHaveAccessibleName(/black/i, { timeout: 3500 });
     await activate(swatch, isMobile);
+    await expect(swatch).toBeHidden();
     await expect
       .poll(async () => (await stored())?.children[0].children[0].background, { timeout: 20_000 })
       .toBe('#000000');
     await placeCaretInCorner();
     await enable('Background color');
-    await activate(page.getByRole('menuitem', { name: 'Clear', exact: true }), isMobile);
+    const clearColor = page.getByRole('menuitem', { name: 'Clear', exact: true });
+    await activate(clearColor, isMobile);
+    await expect(clearColor).toBeHidden();
     await expect
       .poll(async () => (await stored())?.children[0].children[0].background ?? null, {
         timeout: 20_000,

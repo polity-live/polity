@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useState, useMemo } from 'react';
 import { useNavigate, useSearch } from '@tanstack/react-router';
 import { useAuth } from '@/providers/auth-provider';
 import {
@@ -49,7 +49,7 @@ export function useCreatePaymentForm(): CreateFormConfig {
   const searchParams = useSearch({ strict: false }) as CreatePaymentSearch;
   const { user } = useAuth();
   const { createPayment } = usePaymentActions();
-  const { displayCurrency, isLoading: isPreferenceLoading } = usePreferenceState();
+  const { displayCurrency } = usePreferenceState();
   const { allUsers } = useUserState({ includeAllUsers: true });
   const { groups: activeGroups, isLoading: isActiveGroupsLoading } = useCurrentUserActiveGroups();
   const activeGroupItems = useMemo(
@@ -77,8 +77,8 @@ export function useCreatePaymentForm(): CreateFormConfig {
     'membership_fee' | 'donation' | 'subsidies' | 'campaign' | 'material' | 'events' | 'others'
   >('donation');
   const [amount, setAmount] = useState('');
-  const [currency, setCurrency] = useState<CurrencyCode>(displayCurrency);
-  const hasInitializedCurrency = useRef(false);
+  const [selectedCurrency, setCurrency] = useState<CurrencyCode>();
+  const currency = selectedCurrency ?? displayCurrency;
   const [entityId, setEntityId] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { members: assignableGroupMembers, isLoading: isAssignableGroupMembersLoading } =
@@ -121,16 +121,9 @@ export function useCreatePaymentForm(): CreateFormConfig {
     setLabel(restoreDraft.formState.label ?? '');
     setType(restoreDraft.formState.type ?? 'donation');
     setAmount(restoreDraft.formState.amount ?? '');
-    setCurrency(restoreDraft.formState.currency ?? displayCurrency);
-    hasInitializedCurrency.current = true;
+    setCurrency(restoreDraft.formState.currency);
     setEntityId(restoreDraft.formState.entityId ?? '');
   }, []);
-
-  useEffect(() => {
-    if (isPreferenceLoading || hasInitializedCurrency.current) return;
-    hasInitializedCurrency.current = true;
-    setCurrency(displayCurrency);
-  }, [displayCurrency, isPreferenceLoading]);
 
   const syncGroupSearch = useCallback(
     (nextGroupId: string) => {

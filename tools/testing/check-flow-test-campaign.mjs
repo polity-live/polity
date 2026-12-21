@@ -79,7 +79,7 @@ for (const [file, schedule] of Object.entries(manifest.e2e)) {
     failUnless(!pattern.test(source), `${file}: forbidden flaky primitive ${label}`);
   }
 }
-failUnless(Object.keys(manifest.e2e).length === 30, 'campaign must contain 30 E2E files');
+failUnless(Object.keys(manifest.e2e).length >= 38, 'campaign must contain at least 38 E2E files');
 for (const file of Object.keys(manifest.expandedE2eSuites)) {
   failUnless(Object.hasOwn(manifest.e2e, file), `${file}: expanded suite is outside the campaign`);
 }
