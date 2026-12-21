@@ -42087,9 +42087,9 @@
     ],
     "src/features/messages/ui/MessageListView.tsx#messages.assistant.activity.toggle": [
       {
-        "file": "src/features/messages/ui/__tests__/MessageListActions.component.test.tsx",
-        "project": "component",
-        "caseId": "toggles assistant activity and retries a failed stream through stable controls",
+        "file": "e2e/assistant-tool-confirmation.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "announces assistant activity and exposes real tool details during the stream @nightly @mobile",
         "scenarios": ["idle", "success", "keyboard", "focus"]
       }
     ],

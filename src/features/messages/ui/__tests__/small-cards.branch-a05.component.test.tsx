@@ -94,6 +94,7 @@ describe('small message-card branch coverage', () => {
   beforeEach(() => {
     mocks.assistant = {
       streamingText: '',
+      isCompressing: false,
       isThinking: false,
       isToolCalling: false,
       streamError: null,
@@ -119,14 +120,16 @@ describe('small message-card branch coverage', () => {
       />
     );
     expect(mocks.assistantViewProps.streamingAssistantMessage).toBeUndefined();
+    const idleAssistant = mocks.assistant;
 
     for (const state of [
       { streamingText: 'stream' },
+      { isCompressing: true },
       { isThinking: true },
       { isToolCalling: true, activeToolCall: { preview: 'preview' } },
       { streamError: 'failed', activeToolCall: {} },
     ]) {
-      mocks.assistant = { ...mocks.assistant, ...state };
+      mocks.assistant = { ...idleAssistant, ...state };
       rendered.rerender(
         <AssistantMessageView
           conversation={conversation}

@@ -131,6 +131,7 @@ export const messagesTranslations = {
     openResult: 'Open',
     showMoreResults: 'Show {{count}} more',
     showFewerResults: 'Show fewer',
+    toolCallingNamed: 'Using {{tool}}…',
     compressingHistory: 'Assistent Aria & Kai is compressing the chat history...',
     defaultConversationName: 'Assistent Aria & Kai',
     renameConversation: 'Rename AI conversation',

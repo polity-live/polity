@@ -43,6 +43,7 @@ export function AssistantMessageView({
   const assistantChat = useAssistantChat(conversation, currentUserId);
   const streamingAssistantMessage =
     assistantChat.streamingText ||
+    assistantChat.isCompressing ||
     assistantChat.isThinking ||
     assistantChat.isToolCalling ||
     assistantChat.streamError
