@@ -102,11 +102,21 @@ test('measures a map cross-section, moves its endpoint and clears the line @nigh
   const length = measurement.getByText('Measuring line', { exact: true }).locator('+ dd');
   const end = page.getByRole('button', { name: 'Move the end of the measuring line' });
   await expect(tool).toBeVisible({ timeout: 25_000 });
+  if (isMobile) {
+    const multiSelect = page.getByRole('button', { name: 'Multiple selection' });
+    const toolbarButton = (await multiSelect.boundingBox())!;
+    expect(toolbarButton.x).toBeGreaterThanOrEqual(0);
+    await multiSelect.tap({ trial: true, timeout: 8_000 });
+  }
   await activate(tool, isMobile);
   await expect(tool).toHaveAttribute('aria-pressed', 'true');
   await expect(measurement.getByText(/Place two points/)).toBeVisible();
+  if (isMobile) await tool.tap({ trial: true, timeout: 8_000 });
 
   const bounds = (await canvas.boundingBox())!;
+  const measureButton = (await tool.boundingBox())!;
+  if (isMobile) expect(measureButton.y + measureButton.height).toBeLessThan(bounds.y);
+  else if (bounds.width >= 768) expect(measureButton.y).toBeGreaterThan(bounds.y);
   const y = Math.round(bounds.height * 0.72);
   const place = async (position: { x: number; y: number }) => {
     if (isMobile) await canvas.tap({ position, timeout: 8_000 });
@@ -122,6 +132,7 @@ test('measures a map cross-section, moves its endpoint and clears the line @nigh
   await expect(measurement.getByText(/does not intersect any traffic surfaces/)).toBeVisible();
 
   if (isMobile) {
+    await end.tap({ trial: true, timeout: 8_000 });
     const handle = (await end.boundingBox())!;
     const x = handle.x + handle.width / 2;
     const y = handle.y + handle.height / 2;

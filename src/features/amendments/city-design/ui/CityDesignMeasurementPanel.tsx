@@ -13,13 +13,15 @@ export function CityDesignMeasurementTools({
 }) {
   const { t } = useTranslation();
   const tr = (key: string) => t(`features.amendments.cityDesign.measurement.${key}`);
+  const toolClassName = 'h-auto min-h-8 min-w-0 shrink py-1 whitespace-normal max-sm:min-h-11';
   return (
     <div
-      className="bg-background/95 absolute top-3 right-3 z-20 flex gap-1 rounded-lg border p-1 shadow-sm"
+      className="bg-background/95 z-20 mx-3 mt-3 mb-2 flex w-fit max-w-[calc(100%-1.5rem)] gap-1 self-end rounded-lg border p-1 shadow-sm @3xl:absolute @3xl:top-3 @3xl:right-3 @3xl:m-0"
       data-canvas-focus-occluder
     >
       <Button
         size="sm"
+        className={toolClassName}
         variant={measurements.multiSelectActive ? 'secondary' : 'ghost'}
         data-action-id="amendments.city-measurement.toggle.multiselect"
         aria-pressed={measurements.multiSelectActive}
@@ -30,6 +32,7 @@ export function CityDesignMeasurementTools({
       </Button>
       <Button
         size="sm"
+        className={toolClassName}
         variant={measurements.measurementActive ? 'secondary' : 'ghost'}
         data-action-id="amendments.city-measurement.toggle.tool"
         aria-pressed={measurements.measurementActive}

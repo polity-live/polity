@@ -245,7 +245,7 @@ export function StreetSceneCanvasViewView({
   return (
     <div
       className={cn(
-        'bg-background relative overflow-hidden',
+        'bg-background @container relative flex flex-col overflow-hidden',
         fillContainer
           ? 'h-full min-h-0'
           : embeddedWorkspace
@@ -257,11 +257,14 @@ export function StreetSceneCanvasViewView({
       data-swipe-lock
       data-tutorial-anchor="city-design-map-canvas"
     >
+      {!embeddedPreview && measurements && (
+        <CityDesignMeasurementTools measurements={measurements} />
+      )}
       <div
         className={cn(
           'bg-muted/10 relative overflow-hidden',
           fillContainer
-            ? 'h-full min-h-0'
+            ? 'min-h-0 flex-1'
             : embeddedWorkspace
               ? 'min-h-[34rem]'
               : embeddedPreview
@@ -289,9 +292,6 @@ export function StreetSceneCanvasViewView({
                   : 'cursor-crosshair'
           )}
         />
-        {!embeddedPreview && measurements && (
-          <CityDesignMeasurementTools measurements={measurements} />
-        )}
         <StreetSceneCameraOverlay
           measurements={measurements}
           design={design}
