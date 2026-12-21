@@ -196,6 +196,7 @@ function PresentationResults({
         roleName={result.title}
         electionMode={normalizeElectionMode(result.election_mode)}
         seatCount={result.seat_count}
+        majorityType={result.majority_type}
         candidates={
           result.options.map((option, order_index) => ({
             id: option.id,

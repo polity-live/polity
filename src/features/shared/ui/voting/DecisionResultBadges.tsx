@@ -3,7 +3,7 @@ import { Check, Minus, Trophy, X } from 'lucide-react';
 import { useTranslation } from '@/features/shared/hooks/use-translation';
 import { VotingResultBadge, VotingResultCompact } from './VotingControls';
 
-export type DecisionResultType = 'passed' | 'failed' | 'tied' | 'elected';
+export type DecisionResultType = 'passed' | 'failed' | 'tied' | 'elected' | 'closed';
 
 export interface DecisionResultBadgeProps {
   result: DecisionResultType;
@@ -38,6 +38,12 @@ export function getDecisionResultConfig(result: DecisionResultType) {
         labelKey: 'features.timeline.terminal.results.elected',
         Icon: Trophy,
         tone: 'success' as const,
+      };
+    case 'closed':
+      return {
+        labelKey: 'features.timeline.terminal.results.closed',
+        Icon: Minus,
+        tone: 'neutral' as const,
       };
     default:
       return {

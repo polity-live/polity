@@ -269,6 +269,7 @@ export function EventStreamSectionView({
                     : null
                 }
                 seatCount={(election as { seat_count?: number | null }).seat_count ?? null}
+                majorityType={election.majority_type}
                 candidates={candidates}
                 indicativeSelections={indicativeSelections}
                 finalSelections={finalSelections}

@@ -31,7 +31,8 @@ export type DecisionDisplayStatus =
   | 'passed'
   | 'failed'
   | 'tied'
-  | 'elected';
+  | 'elected'
+  | 'closed';
 
 /**
  * Decision item for the terminal

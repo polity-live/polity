@@ -579,6 +579,7 @@ export function EventAgendaView({
               : null
           }
           seatCount={streamElection.seat_count ?? null}
+          majorityType={streamElection.majority_type}
           candidates={streamElection.candidates as CandidatesByElectionRow[]}
           indicativeSelections={indicativeSelections}
           finalSelections={finalSelections}

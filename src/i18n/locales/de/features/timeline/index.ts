@@ -477,6 +477,7 @@ export const timelineTranslations = {
       failed: 'ABGELEHNT',
       tied: 'UNENTSCHIEDEN',
       elected: 'GEWÄHLT',
+      closed: 'ABGESCHLOSSEN',
       unspecified: 'nicht angegeben',
     },
     empty: {

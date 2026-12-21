@@ -62,6 +62,7 @@ interface AgendaElectionSectionProps {
   roleName: string;
   electionMode?: ElectionMode | null;
   seatCount?: number | null;
+  majorityType?: string | null;
   candidates: CandidatesByElectionRow[];
   indicativeSelections: readonly CandidateSelection[];
   finalSelections: readonly CandidateSelection[];
@@ -126,6 +127,7 @@ export function AgendaElectionSection({
   roleName,
   electionMode,
   seatCount,
+  majorityType,
   candidates,
   indicativeSelections,
   finalSelections,
@@ -172,7 +174,7 @@ export function AgendaElectionSection({
   }, [finalSelections, indicativeSelections, offlineTallies, visibleCandidates]);
 
   const winningCandidateIds = useMemo(() => {
-    if (!isClosed) {
+    if (!isClosed || electionStatus === 'runoff_required' || electionStatus === 'no_winner') {
       return [];
     }
 
@@ -180,8 +182,10 @@ export function AgendaElectionSection({
       candidateStats,
       electionMode,
       seatCount,
+      majorityType,
+      totalFinalVotes: totalFinal,
     });
-  }, [candidateStats, electionMode, isClosed, seatCount]);
+  }, [candidateStats, electionMode, electionStatus, isClosed, majorityType, seatCount, totalFinal]);
 
   const isInteractive = Boolean(onOpenNamedResults);
   const openNamedResultsLabel = translateText(
