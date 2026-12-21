@@ -8,7 +8,7 @@ import type { RecurrenceFormState } from '@/features/events/logic/rruleHelpers';
 import type { CalendarViewMode } from '@/features/events/hooks/useCalendarView';
 import { buildRecurringEventFields } from '@/features/events/logic/buildRecurringEventFields';
 import { waitForClientApply } from '@/zero/mutate-with-server-check';
-import { addHours } from 'date-fns';
+import { addHours, addMonths, addWeeks, addYears } from 'date-fns';
 import {
   isSameDay,
   isDateInRange,
@@ -105,16 +105,9 @@ export function useMeetPage(userId: string) {
 
   // Expand all meetings (recurring + one-time) into instances within a generous window
   const allInstances = useMemo(() => {
-    const rangeStart = view === 'list' ? new Date() : new Date(selectedDate);
-    const rangeEnd = view === 'list' ? new Date() : new Date(selectedDate);
-
-    if (view === 'list') {
-      rangeStart.setFullYear(rangeStart.getFullYear() - 1);
-      rangeEnd.setFullYear(rangeEnd.getFullYear() + 1);
-    } else {
-      rangeStart.setMonth(rangeStart.getMonth() - 1);
-      rangeEnd.setMonth(rangeEnd.getMonth() + 3);
-    }
+    const anchor = view === 'list' ? new Date() : selectedDate;
+    const rangeStart = view === 'list' ? addYears(anchor, -1) : addMonths(anchor, -1);
+    const rangeEnd = view === 'list' ? addYears(anchor, 1) : addMonths(anchor, 3);
 
     const instances: MeetingInstance[] = [];
 
@@ -184,10 +177,7 @@ export function useMeetPage(userId: string) {
     setSelectedDate(prev => {
       if (view === 'list') return prev;
 
-      const d = new Date(prev);
-      if (view === 'week') d.setDate(d.getDate() - 7);
-      else d.setMonth(d.getMonth() - 1);
-      return d;
+      return view === 'week' ? addWeeks(prev, -1) : addMonths(prev, -1);
     });
   }, [view]);
 
@@ -195,10 +185,7 @@ export function useMeetPage(userId: string) {
     setSelectedDate(prev => {
       if (view === 'list') return prev;
 
-      const d = new Date(prev);
-      if (view === 'week') d.setDate(d.getDate() + 7);
-      else d.setMonth(d.getMonth() + 1);
-      return d;
+      return view === 'week' ? addWeeks(prev, 1) : addMonths(prev, 1);
     });
   }, [view]);
 

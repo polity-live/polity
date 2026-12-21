@@ -326,6 +326,38 @@ describe('meeting page hooks', () => {
     ]);
   });
 
+  it('shows meetings at both ends of a week and through the last day of the month', () => {
+    mocks.meetings = [
+      meeting({
+        id: 'early-sunday',
+        start_date: new Date(2026, 0, 25, 8).getTime(),
+        end_date: new Date(2026, 0, 25, 9).getTime(),
+      }),
+      meeting({
+        id: 'late-saturday',
+        start_date: new Date(2026, 0, 31, 18).getTime(),
+        end_date: new Date(2026, 0, 31, 19).getTime(),
+      }),
+    ];
+    const { result } = renderHook(() => useMeetPage('user-1'));
+    act(() => result.current.setSelectedDate(new Date(2026, 0, 31, 12)));
+    act(() => result.current.setView('month'));
+    expect(result.current.filteredInstances.map(instance => instance.id)).toEqual([
+      'early-sunday',
+      'late-saturday',
+    ]);
+
+    act(() => result.current.setView('week'));
+    expect(result.current.filteredInstances.map(instance => instance.id)).toEqual([
+      'early-sunday',
+      'late-saturday',
+    ]);
+
+    act(() => result.current.setView('month'));
+    act(() => result.current.goToNext());
+    expect(result.current.selectedDate).toEqual(new Date(2026, 1, 28, 12));
+  });
+
   it('covers list, month, and week navigation and public/private mutation payload fallbacks', async () => {
     mocks.meetings = [meeting()];
     const { result } = renderHook(() => useMeetPage('user-1'));

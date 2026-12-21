@@ -5,6 +5,118 @@ import { db } from './fixtures/db';
 import { gotoReady } from './fixtures/domains/groups';
 import { waitForAppReady } from './fixtures/readiness';
 
+test('moves to adjacent months from the last day of a longer month @nightly @mobile', async ({
+  page,
+}) => {
+  await gotoReady(page, '/calendar');
+  const controls = page.locator('[data-slot="calendar-controls"]');
+  await controls.getByRole('button', { name: 'Month', exact: true }).click();
+  const month = await page.evaluate(() => {
+    const now = new Date();
+    return { year: now.getFullYear(), index: now.getMonth() };
+  });
+  const shortMonthIndex = [1, 3, 5, 8, 10].find(index => index > month.index) ?? 13;
+  const longMonthIndex = shortMonthIndex - 1;
+
+  const selectDate = (date: Date) =>
+    page.getByRole('button', { name: date.toLocaleDateString('en-US'), exact: true }).click();
+  await selectDate(new Date(month.year, month.index, 1));
+  for (let index = month.index; index < longMonthIndex; index += 1) {
+    await controls.getByRole('button', { name: 'Next', exact: true }).click();
+  }
+  const lastDay = new Date(month.year, shortMonthIndex, 0);
+  await selectDate(lastDay);
+  await controls.getByRole('button', { name: 'Next', exact: true }).click();
+  const title = (date: Date) =>
+    date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  await expect(controls.getByRole('heading', { level: 2 })).toHaveText(
+    title(new Date(month.year, shortMonthIndex, 1))
+  );
+
+  await controls.getByRole('button', { name: 'Previous', exact: true }).click();
+  await expect(controls.getByRole('heading', { level: 2 })).toHaveText(title(lastDay));
+});
+
+test('opens the selected filter date in month and week views @nightly @mobile', async ({
+  page,
+  seed,
+}) => {
+  test.setTimeout(180_000);
+  const eventDate = await page.evaluate(() => {
+    const now = new Date();
+    const date = new Date(now.getFullYear(), now.getMonth() + 2, 14, 11);
+    return {
+      start: date.getTime(),
+      date: `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-14`,
+      label: date.toLocaleDateString('en-US'),
+      heading: date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' }),
+    };
+  });
+  await db()`
+    update public.event
+    set start_date = to_timestamp(${eventDate.start / 1000}),
+        end_date = to_timestamp(${eventDate.start / 1000}) + interval '1 hour'
+    where id = ${seed.eventId}::uuid
+  `;
+
+  await gotoReady(page, '/calendar');
+  const controls = page.locator('[data-slot="calendar-controls"]');
+  await controls.getByRole('button', { name: 'Month', exact: true }).click();
+  await expect(controls.getByRole('heading', { level: 2 })).not.toHaveText(eventDate.heading);
+  await page.getByRole('button', { name: 'Filters', exact: true }).click();
+  const date = page.getByLabel('Date', { exact: true });
+  await date.fill(eventDate.date);
+  await expect(controls.getByRole('heading', { level: 2 })).toHaveText(eventDate.heading);
+  await expect(page.getByRole('button', { name: eventDate.label, exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true'
+  );
+  await expect(page.getByRole('button', { name: new RegExp(seed.eventTitle) })).toBeVisible();
+
+  await controls.getByRole('button', { name: 'Week', exact: true }).click();
+  await expect(date).toHaveValue(eventDate.date);
+  await expect(page.getByRole('button', { name: new RegExp(seed.eventTitle) })).toBeVisible();
+  await page.getByRole('button', { name: 'Clear date', exact: true }).click();
+  await expect(date).toHaveValue('');
+  await expect(page.getByRole('button', { name: new RegExp(seed.eventTitle) })).toBeVisible();
+
+  await gotoReady(page, `/group/${seed.groupId}/events`);
+  await controls.getByRole('button', { name: 'Month', exact: true }).click();
+  await page.getByLabel('Date', { exact: true }).fill(eventDate.date);
+  await expect(controls.getByRole('heading', { level: 2 })).toHaveText(eventDate.heading);
+  await expect(page.getByRole('button', { name: new RegExp(seed.eventTitle) })).toBeVisible();
+});
+
+test('keeps the calendar search usable at narrow widths and restores the compact view @nightly @mobile', async ({
+  page,
+  seed,
+  isMobile,
+}) => {
+  if (isMobile) await page.setViewportSize({ width: 320, height: 720 });
+  await gotoReady(page, '/calendar');
+  const controls = page.locator('[data-slot="calendar-controls"]');
+  const search = controls.getByRole('searchbox');
+  await expect(search).toBeVisible();
+  const bounds = await search.boundingBox();
+  expect(bounds?.width).toBeGreaterThanOrEqual(120);
+  await search.fill(seed.eventTitle);
+  const compact = controls.getByRole('button', { name: 'Compact view', exact: true });
+  await compact.click();
+  await expect(compact).toHaveAttribute('aria-pressed', 'true');
+  await expect
+    .poll(async () => {
+      const [preference] = await db()`
+        select workspace_preferences #>> '{display,collectionViews,calendar}' as view
+        from public.user_preference where user_id = ${seed.userId}::uuid
+      `;
+      return preference?.view;
+    })
+    .toBe('compact');
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await waitForAppReady(page);
+  await expect(compact).toHaveAttribute('aria-pressed', 'true');
+});
+
 test('exports filtered calendar occurrences and disables export without matches @nightly @mobile', async ({
   page,
   seed,

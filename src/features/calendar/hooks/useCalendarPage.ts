@@ -52,7 +52,10 @@ export function useCalendarPage() {
       group => `/group/${group.id}`
     );
   }, [events]);
-  const filter = useCalendarEventFilter(events, { selectedGroupId });
+  const filter = useCalendarEventFilter(events, {
+    selectedGroupId,
+    onDateSelect: calendar.setSelectedDate,
+  });
   const firstTutorialEventStart = useMemo(() => getFirstTutorialEventStart(events), [events]);
 
   useEffect(() => {

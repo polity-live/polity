@@ -26,10 +26,6 @@ function isSameDay(d1: Date | string | number, d2: Date): boolean {
   );
 }
 
-function formatTime(date: string | number | Date): string {
-  return new Date(date).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
-}
-
 function getMonthGrid(selectedDate: Date): (Date | null)[][] {
   const year = selectedDate.getFullYear();
   const month = selectedDate.getMonth();
@@ -79,6 +75,10 @@ export function SharedMonthView({
   const weeks = getMonthGrid(selectedDate);
   const today = new Date();
   const weekdayLabels = language === 'de' ? WEEKDAY_LABELS_DE : WEEKDAY_LABELS_EN;
+  const timeFormatter = new Intl.DateTimeFormat(language === 'de' ? 'de-DE' : 'en-US', {
+    hour: '2-digit',
+    minute: '2-digit',
+  });
 
   const getEventsForDate = (date: Date) =>
     events
@@ -124,6 +124,8 @@ export function SharedMonthView({
                       data-action-id="events.month.select-date"
                       type="button"
                       aria-label={day.toLocaleDateString(language)}
+                      aria-pressed={isSelected}
+                      aria-current={isCurrentDay ? 'date' : undefined}
                       onClick={() => onDateSelect(day)}
                       className={cn(
                         'hover:bg-accent inline-flex h-6 w-6 items-center justify-center rounded-md text-xs font-medium',
@@ -158,7 +160,7 @@ export function SharedMonthView({
                             </span>
                           </p>
                           <p className={getCompactCalendarEventMetaClassName(event)}>
-                            {formatTime(event.start_date)}
+                            {timeFormatter.format(event.start_date)}
                           </p>
                           {event.location && (
                             <p

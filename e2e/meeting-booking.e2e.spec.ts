@@ -3,6 +3,58 @@ import { waitForAppReady } from './fixtures/readiness';
 import { deterministicE2EUuid } from './fixtures/run';
 import { expect, test } from './fixtures/test';
 
+test('opens a late meeting on the final day of a shorter month @nightly @mobile', async ({
+  e2eRun,
+  isMobile,
+  page,
+  seed,
+}) => {
+  const month = await page.evaluate(() => {
+    const now = new Date();
+    return { year: now.getFullYear(), index: now.getMonth() };
+  });
+  const shortMonthIndex = [1, 3, 5, 8, 10].find(index => index > month.index) ?? 13;
+  const start = new Date(month.year, shortMonthIndex + 1, 0, 18);
+  const title = `${e2eRun.prefix} Last-day consultation`;
+  const meetingId = deterministicE2EUuid(`${e2eRun.prefix}:month-end-meeting`);
+  e2eRun.registerEntityId(meetingId);
+  await db()`
+    insert into public.event (
+      id, title, status, event_type, meeting_type, is_bookable, max_bookings, attendance_mode,
+      visibility, start_date, end_date, timezone, creator_id
+    ) values (
+      ${meetingId}::uuid, ${title}, 'published', 'meeting', 'public-meeting', true, 1, 'offline',
+      'public', to_timestamp(${start.getTime() / 1000}),
+      to_timestamp(${start.getTime() / 1000}) + interval '30 minutes', 'Europe/Berlin',
+      ${seed.extraUserId}::uuid
+    )
+  `;
+
+  await page.goto(`/user/${seed.extraUserId}/meet`, { waitUntil: 'domcontentloaded' });
+  await waitForAppReady(page);
+  const controls = page.locator('[data-slot="calendar-controls"]');
+  await controls.getByRole('tab', { name: 'Month', exact: true }).click();
+  const selectDate = (date: Date) =>
+    page.getByRole('button', { name: date.toLocaleDateString('en-US', { dateStyle: 'full' }) });
+  await selectDate(new Date(month.year, month.index, 1)).click();
+  for (let index = month.index; index < shortMonthIndex - 1; index += 1) {
+    await controls.getByRole('button', { name: 'Next', exact: true }).click();
+  }
+  await selectDate(new Date(month.year, shortMonthIndex, 0)).click();
+  await controls.getByRole('button', { name: 'Next', exact: true }).click();
+  await expect(controls.getByRole('heading', { level: 2 })).toHaveText(
+    start.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
+  );
+
+  const offer = page.getByRole('button', { name: title, exact: true });
+  await expect(offer).toBeVisible({ timeout: 30_000 });
+  if (isMobile) await offer.tap();
+  else await offer.press('Enter');
+  await expect(
+    page.getByRole('dialog', { name: 'Book meeting offer' }).getByRole('heading', { name: title })
+  ).toBeVisible();
+});
+
 test('shows an empty meeting calendar for a profile with unrelated events @nightly @mobile', async ({
   page,
   seed,

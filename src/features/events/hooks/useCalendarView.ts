@@ -1,5 +1,7 @@
 import { useState, useCallback, useMemo } from 'react';
+import { addMonths, addWeeks } from 'date-fns';
 import type { CalendarEvent } from '@/features/calendar/types/calendar.types';
+import { useLanguageStore } from '@/features/shared/global-state/language.store';
 
 export type { CalendarEvent } from '@/features/calendar/types/calendar.types';
 
@@ -59,6 +61,7 @@ function isSameDay(date1: Date | string | number, date2: Date): boolean {
 }
 
 export function useCalendarView(initialView: CalendarViewMode = 'list') {
+  const locale = useLanguageStore(state => (state.language === 'de' ? 'de-DE' : 'en-US'));
   const [viewMode, setViewMode] = useState<CalendarViewMode>(initialView);
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
 
@@ -68,27 +71,11 @@ export function useCalendarView(initialView: CalendarViewMode = 'list') {
   );
 
   const goToPrevious = useCallback(() => {
-    setSelectedDate(prev => {
-      const d = new Date(prev);
-      if (viewMode === 'week') {
-        d.setDate(d.getDate() - 7);
-      } else {
-        d.setMonth(d.getMonth() - 1);
-      }
-      return d;
-    });
+    setSelectedDate(date => (viewMode === 'week' ? addWeeks(date, -1) : addMonths(date, -1)));
   }, [viewMode]);
 
   const goToNext = useCallback(() => {
-    setSelectedDate(prev => {
-      const d = new Date(prev);
-      if (viewMode === 'week') {
-        d.setDate(d.getDate() + 7);
-      } else {
-        d.setMonth(d.getMonth() + 1);
-      }
-      return d;
-    });
+    setSelectedDate(date => (viewMode === 'week' ? addWeeks(date, 1) : addMonths(date, 1)));
   }, [viewMode]);
 
   const goToToday = useCallback(() => {
@@ -110,10 +97,10 @@ export function useCalendarView(initialView: CalendarViewMode = 'list') {
     if (viewMode === 'week') {
       const start = startOfWeek(selectedDate);
       const end = endOfWeek(selectedDate);
-      return `${start.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} – ${end.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`;
+      return `${start.toLocaleDateString(locale, { month: 'short', day: 'numeric' })} – ${end.toLocaleDateString(locale, { month: 'short', day: 'numeric', year: 'numeric' })}`;
     }
-    return selectedDate.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
-  }, [viewMode, selectedDate]);
+    return selectedDate.toLocaleDateString(locale, { month: 'long', year: 'numeric' });
+  }, [locale, viewMode, selectedDate]);
 
   return {
     viewMode,

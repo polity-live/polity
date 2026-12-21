@@ -1,4 +1,5 @@
 import { useCallback } from 'react';
+import { addDays, addMonths, addWeeks } from 'date-fns';
 import { CalendarView } from '../types/calendar.types';
 
 export const useCalendarNavigation = (
@@ -6,29 +7,16 @@ export const useCalendarNavigation = (
   selectedDate: Date,
   setSelectedDate: (date: Date) => void
 ) => {
-  const goToPrevious = useCallback(() => {
-    const newDate = new Date(selectedDate);
-    if (view === 'day') {
-      newDate.setDate(newDate.getDate() - 1);
-    } else if (view === 'week') {
-      newDate.setDate(newDate.getDate() - 7);
-    } else {
-      newDate.setMonth(newDate.getMonth() - 1);
-    }
-    setSelectedDate(newDate);
-  }, [view, selectedDate, setSelectedDate]);
+  const shift = view === 'day' ? addDays : view === 'week' ? addWeeks : addMonths;
+  const goToPrevious = useCallback(
+    () => setSelectedDate(shift(selectedDate, -1)),
+    [selectedDate, setSelectedDate, shift]
+  );
 
-  const goToNext = useCallback(() => {
-    const newDate = new Date(selectedDate);
-    if (view === 'day') {
-      newDate.setDate(newDate.getDate() + 1);
-    } else if (view === 'week') {
-      newDate.setDate(newDate.getDate() + 7);
-    } else {
-      newDate.setMonth(newDate.getMonth() + 1);
-    }
-    setSelectedDate(newDate);
-  }, [view, selectedDate, setSelectedDate]);
+  const goToNext = useCallback(
+    () => setSelectedDate(shift(selectedDate, 1)),
+    [selectedDate, setSelectedDate, shift]
+  );
 
   const goToToday = useCallback(() => {
     setSelectedDate(new Date());
