@@ -392,3 +392,126 @@ test('validates whole lane counts and preserves edited street dimensions after r
   await expect(width).toHaveValue('7.5');
   await expect(length).toHaveValue('40');
 });
+
+test('navigates the map by keyboard and touch without consuming shortcuts outside the canvas @nightly @mobile', async ({
+  e2eRun,
+  isMobile,
+  page,
+  seed,
+}) => {
+  test.setTimeout(155_000);
+  if (isMobile) await page.setViewportSize({ width: 320, height: 740 });
+  const designId = governanceEntityId(e2eRun, 'city-qa-camera-navigation');
+  const road = createCorridorCityDesignObject({
+    id: 'qa-camera-road',
+    type: 'street',
+    start: { x: 21, z: 0 },
+    end: { x: 39, z: 0 },
+    width: 6,
+  });
+  const sql = db();
+  await sql`insert into public.amendment_city_design (id,amendment_id,created_by_id,title,design_state)
+    values (${designId},${seed.amendmentId},${seed.userId},'QA camera navigation',${sql.json({ ...createEmptyCityDesignState(), comparisonMode: 'new_design', objects: [road] })})`;
+  await gotoReady(page, `/amendment/${seed.amendmentId}/citydesign`);
+
+  const canvas = page.locator('[data-tutorial-anchor="city-design-map-canvas"] canvas').first();
+  const measure = page.getByRole('button', { name: 'Measure cross-section', exact: true });
+  const camera = action(page, 'topbar.select.mode-camera');
+  const start = page.getByRole('button', { name: 'Move the start of the measuring line' });
+  const end = page.getByRole('button', { name: 'Move the end of the measuring line' });
+  const coordinate = () => end.evaluate(node => node.style.left);
+  const distance = async () => {
+    const first = (await start.boundingBox())!;
+    const second = (await end.boundingBox())!;
+    return Math.hypot(second.x - first.x, second.y - first.y);
+  };
+
+  await expect(canvas).toHaveAttribute('data-engine', /three\.js/, { timeout: 25_000 });
+  await activate(measure, isMobile);
+  const bounds = (await canvas.boundingBox())!;
+  for (const x of [0.35, 0.6]) {
+    const position = { x: Math.round(bounds.width * x), y: Math.round(bounds.height * 0.74) };
+    if (isMobile) await canvas.tap({ position });
+    else await canvas.click({ position });
+  }
+  await expect(end).toBeVisible();
+  await activate(camera, isMobile);
+  await expect(camera).toHaveAttribute('aria-pressed', 'true');
+  const before = await coordinate();
+
+  if (!isMobile) {
+    // Observe the camera shortcut after it has bubbled past the map controls.
+    await page.evaluate(() => {
+      window.addEventListener('keydown', event => {
+        if (event.key === 'd' || event.key === 'ArrowRight') {
+          document.documentElement.dataset.qaCameraKey = `${event.key}:${event.ctrlKey}:${event.defaultPrevented}`;
+        }
+      });
+    });
+    await camera.blur();
+    await expect(page.locator('body')).toBeFocused();
+    await page.keyboard.press('d');
+    await expect(page.locator('html')).toHaveAttribute('data-qa-camera-key', 'd:false:false');
+    expect(await coordinate()).toBe(before);
+
+    await measure.press('Tab');
+    await expect(canvas).toBeFocused();
+    await expect(canvas).toHaveAccessibleName('City Design map');
+    await page.keyboard.press('Control+ArrowRight');
+    await expect(page.locator('html')).toHaveAttribute(
+      'data-qa-camera-key',
+      'ArrowRight:true:false'
+    );
+    expect(await coordinate()).toBe(before);
+    await page.keyboard.press('ArrowRight');
+    await expect(page.locator('html')).toHaveAttribute(
+      'data-qa-camera-key',
+      'ArrowRight:false:true'
+    );
+    await expect.poll(coordinate).not.toBe(before);
+    const beforeZoom = await distance();
+    await page.keyboard.press('=');
+    await expect.poll(distance).toBeGreaterThan(beforeZoom);
+  } else {
+    await expect(canvas).toHaveAccessibleName('City Design map');
+    const x = Math.round(bounds.x + bounds.width * 0.48);
+    const y = Math.round(bounds.y + bounds.height * 0.7);
+    const touch = await page.context().newCDPSession(page);
+    try {
+      await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+      await touch.send('Input.dispatchTouchEvent', {
+        type: 'touchMove',
+        touchPoints: [{ x: x + 24, y }],
+      });
+      await touch.send('Input.dispatchTouchEvent', {
+        type: 'touchMove',
+        touchPoints: [{ x: x + 48, y }],
+      });
+      await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await expect.poll(coordinate).not.toBe(before);
+
+      const beforeZoom = await distance();
+      const points = (offset: number) => [
+        { x: x - offset, y, id: 0 },
+        { x: x + offset, y, id: 1 },
+      ];
+      await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: points(18) });
+      await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: points(25) });
+      await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: points(34) });
+      await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await expect.poll(distance).toBeGreaterThan(beforeZoom);
+    } finally {
+      await touch.detach();
+    }
+  }
+
+  await activate(action(page, 'objects.open.menu'), isMobile);
+  await activate(
+    page.getByRole('menuitem', { name: 'Residential street qa-cam', exact: true }),
+    isMobile
+  );
+  const afterNavigation = await coordinate();
+  await activate(action(page, 'object-popover.focus.object'), isMobile);
+  await expect.poll(coordinate).not.toBe(afterNavigation);
+  await expect(action(page, 'topbar.save.design')).toBeDisabled();
+});

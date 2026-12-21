@@ -621,7 +621,7 @@ export const amendmentsTranslations = {
         panSideways: 'Pan left / right: A / D or Left / Right arrow.',
         zoom: 'Zoom in: + or =. Zoom out: − (minus key).',
         turn: 'Rotate left / right: Q / E.',
-        focus: 'These keys work while no input field or button has focus.',
+        focus: 'Press Tab or click the map to focus it before using the keyboard shortcuts.',
       },
     },
     osmLayers: {
@@ -802,6 +802,8 @@ export const amendmentsTranslations = {
       rotateHandleTitle: 'Rotate section',
     },
     canvas: {
+      mapLabel: 'City Design map',
+      previewLabel: 'City Design map preview',
       drawPath: 'Draw curve',
       legend: 'Legend',
       legendExisting: 'Existing',

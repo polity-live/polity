@@ -6136,6 +6136,8 @@ export async function mountCityDesignScene(
   function handlePointerDownCapture(event: PointerEvent) {
     if (event.pointerType === 'touch') {
       activeTouchPointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    } else if (canvas.tabIndex >= 0 && canvas.ownerDocument.activeElement !== canvas) {
+      canvas.focus({ preventScroll: true });
     }
 
     const action = getPointerAction(event);
@@ -6312,16 +6314,15 @@ export async function mountCityDesignScene(
     event.preventDefault();
   }
 
-  function isEditableKeyboardTarget(target: EventTarget | null) {
-    if (!(target instanceof HTMLElement)) return false;
-
-    return Boolean(
-      target.closest('input, textarea, select, button, [contenteditable="true"], [role="textbox"]')
-    );
-  }
-
   function handleKeyDown(event: KeyboardEvent) {
-    if (event.defaultPrevented || isEditableKeyboardTarget(event.target)) return;
+    if (
+      event.defaultPrevented ||
+      event.isComposing ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey
+    )
+      return;
 
     if (event.code === 'Space') {
       isSpacePressed = true;
@@ -6356,16 +6357,17 @@ export async function mountCityDesignScene(
   }
 
   function handleKeyUp(event: KeyboardEvent) {
-    if (event.code === 'Space') {
-      isSpacePressed = false;
-      setPrimaryPointerNavigationControls(options.interactionMode === 'camera' ? 'move' : 'none');
-    }
+    if (event.code === 'Space') resetKeyboardNavigation();
+  }
+
+  function resetKeyboardNavigation() {
+    isSpacePressed = false;
+    setPrimaryPointerNavigationControls(options.interactionMode === 'camera' ? 'move' : 'none');
   }
 
   function handleWindowBlur() {
     pendingPointerMove = null;
-    isSpacePressed = false;
-    setPrimaryPointerNavigationControls(options.interactionMode === 'camera' ? 'move' : 'none');
+    resetKeyboardNavigation();
     options.onPointerHover(null, 'design');
   }
 
@@ -6525,8 +6527,9 @@ export async function mountCityDesignScene(
   canvas.addEventListener('pointerup', handlePointerUp);
   canvas.addEventListener('pointercancel', handlePointerCancel);
   canvas.addEventListener('contextmenu', handleContextMenu);
-  document.addEventListener('keydown', handleKeyDown);
-  document.addEventListener('keyup', handleKeyUp);
+  canvas.addEventListener('keydown', handleKeyDown);
+  canvas.addEventListener('keyup', handleKeyUp);
+  canvas.addEventListener('blur', resetKeyboardNavigation);
   controls.addEventListener('change', handleControlsChange);
   controls.addEventListener('start', handleControlsStart);
   controls.addEventListener('end', handleControlsEnd);
@@ -6560,8 +6563,9 @@ export async function mountCityDesignScene(
     canvas.removeEventListener('pointerup', handlePointerUp);
     canvas.removeEventListener('pointercancel', handlePointerCancel);
     canvas.removeEventListener('contextmenu', handleContextMenu);
-    document.removeEventListener('keydown', handleKeyDown);
-    document.removeEventListener('keyup', handleKeyUp);
+    canvas.removeEventListener('keydown', handleKeyDown);
+    canvas.removeEventListener('keyup', handleKeyUp);
+    canvas.removeEventListener('blur', resetKeyboardNavigation);
     clearSceneGroup(originalGroup);
     clearSceneGroup(designGroup);
     disposeObjectTree(ground);
@@ -6571,10 +6575,35 @@ export async function mountCityDesignScene(
     renderer.dispose();
   }
 
+  function preserveComparisonCamera(previousMode: CityDesignComparisonMode) {
+    const nextMode = options.design.comparisonMode;
+    if (previousMode === nextMode) return;
+
+    const layer =
+      previousMode === 'overlay' && options.selectedOsmWayId
+        ? 'original'
+        : getCityDesignPointerLayer(previousMode, focusAnimation?.endTarget.x ?? controls.target.x);
+    const delta =
+      getCityDesignComparisonLayerOffsetX(nextMode, layer) -
+      getCityDesignComparisonLayerOffsetX(previousMode, layer);
+    if (!delta) return;
+
+    camera.position.x += delta;
+    controls.target.x += delta;
+    if (focusAnimation) {
+      focusAnimation.startPosition.x += delta;
+      focusAnimation.startTarget.x += delta;
+      focusAnimation.endPosition.x += delta;
+      focusAnimation.endTarget.x += delta;
+    }
+    controls.update();
+  }
+
   return {
     updateDesign(nextOptions) {
       const previousOptions = options;
       mergeSceneOptions(nextOptions);
+      preserveComparisonCamera(previousOptions.design.comparisonMode);
       if (hasOsmRenderInputsChanged(previousOptions, options)) {
         rebuildOriginalLayer(
           previousOptions.design.origin !== options.design.origin ||

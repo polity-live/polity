@@ -274,8 +274,11 @@ export function StreetSceneCanvasViewView({
       >
         <canvas
           ref={canvasRef}
+          tabIndex={0}
+          role="region"
+          aria-label={t('features.amendments.cityDesign.canvas.mapLabel')}
           className={cn(
-            'w-full',
+            'focus-visible:ring-ring w-full focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset',
             fillContainer
               ? 'block h-full min-h-0'
               : embeddedWorkspace

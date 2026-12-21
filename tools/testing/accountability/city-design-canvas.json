@@ -23,6 +23,12 @@
   "actionReferences": {
     "src/features/amendments/city-design/ui/StreetSceneCanvasViewView.tsx#amendments.city-object-popover.focus.object": [
       {
+        "file": "e2e/city-design-path-placement.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "navigates the map by keyboard and touch without consuming shortcuts outside the canvas @nightly @mobile",
+        "scenarios": ["idle", "success", "keyboard", "focus"]
+      },
+      {
         "file": "src/features/amendments/city-design/ui/__tests__/StreetSceneCanvasViewView.component.test.tsx",
         "project": "component",
         "caseId": "focuses the selected design object explicitly in the read-only inspector",
