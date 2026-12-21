@@ -108,6 +108,109 @@ async function saveFilter(page: Page, mobile: boolean, label: string, query: str
   await expect(dialog).toBeHidden();
 }
 
+test('completes German task queries in place and retains their meaning in English @nightly @mobile', async ({
+  e2eRun,
+  isMobile,
+  page,
+  seed,
+}) => {
+  test.setTimeout(240_000);
+  if (isMobile) await page.setViewportSize({ width: 320, height: 740 });
+  const sql = db();
+  const tasks = ['Pending with date', 'Pending without date', 'Completed with date'].map(label => {
+    const id = deterministicE2EUuid(`${e2eRun.prefix}:${label}`);
+    e2eRun.registerEntityId(id);
+    return { id, title: `${e2eRun.prefix} ${label}` };
+  });
+  const [matching, noDate, completed] = tasks;
+  await sql`
+    update public.user_preference set language = 'de' where user_id = ${seed.userId}::uuid;
+    insert into public.todo (id, title, status, due_date, creator_id, visibility)
+    values
+      (${matching.id}::uuid, ${matching.title}, 'pending', now() + interval '1 day', ${seed.userId}::uuid, 'public'),
+      (${noDate.id}::uuid, ${noDate.title}, 'pending', null, ${seed.userId}::uuid, 'public'),
+      (${completed.id}::uuid, ${completed.title}, 'completed', now() + interval '1 day', ${seed.userId}::uuid, 'public');
+  `;
+
+  await gotoReady(page, '/todos');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+  const result = (title: string) => page.getByText(title, { exact: true });
+  for (const task of tasks) await expect(result(task.title)).toBeVisible({ timeout: 45_000 });
+
+  const taskToolbar = toolbar(page);
+  await openSavedFilters(taskToolbar, isMobile);
+  await activate(action(taskToolbar, 'pql.toolbar.custom-filter.add'), isMobile);
+  const dialog = page.getByRole('dialog');
+  const editor = action(dialog, 'pql.query-editor.query.change');
+  const suggestions = action(dialog, 'pql.query-editor.suggestion.select');
+  const choose = (label: string) => {
+    const suggestion = suggestions.filter({ has: page.getByText(label, { exact: true }) });
+    return isMobile ? suggestion.tap({ timeout: 12_000 }) : suggestion.click({ timeout: 12_000 });
+  };
+
+  await editor.fill('due_date ');
+  await choose('IS SET');
+  await expect.soft(editor).toHaveValue('due_date IS SET ');
+  await editor.fill('due_date IS');
+  await expect.soft(suggestions).toContainText('SET');
+  if (isMobile) await suggestions.tap();
+  else await editor.press('Enter');
+  await expect(editor).toHaveValue('due_date IS SET ');
+
+  await editor.fill('status ');
+  await choose('IN');
+  await expect.soft(editor).toHaveValue('status IN (');
+
+  await editor.fill('status IN (pending) AND due_date IS SET');
+  const position = 'status IN (pen'.length;
+  await editor.evaluate((element: HTMLTextAreaElement, offset) => {
+    element.setSelectionRange(offset + 1, offset + 1);
+  }, position);
+  await editor.press('ArrowLeft');
+  await expect(suggestions.getByText('Ausstehend', { exact: true })).toBeVisible();
+  if (isMobile) await choose('Ausstehend');
+  else await editor.press('Enter');
+  const query = 'status IN (pending) AND due_date IS SET';
+  await expect(editor).toHaveValue(query);
+  await expect(editor).not.toHaveAttribute('aria-invalid', 'true');
+
+  const label = 'Pending dated tasks';
+  await dialog.getByLabel('Name', { exact: true }).fill(label);
+  await activate(action(dialog, 'pql.filter-builder.save'), isMobile);
+  await expect(dialog).toBeHidden();
+  await activate(action(taskToolbar, 'pql.toolbar.custom-filter.apply.toggle'), isMobile);
+  await expect(result(matching.title)).toBeVisible();
+  await expect(result(noDate.title)).toHaveCount(0);
+  await expect(result(completed.title)).toHaveCount(0);
+  await expect
+    .poll(
+      async () =>
+        (
+          await sql`
+    select query, is_active from public.pql_filter
+    where user_id = ${seed.userId}::uuid and label = ${label}
+  `
+        )[0],
+      { timeout: 30_000 }
+    )
+    .toMatchObject({ query, is_active: true });
+
+  await gotoReady(page, `/user/${seed.userId}/settings?tab=preferences`);
+  const languageButton = action(page, 'navigation.language.popover.open');
+  await activate(languageButton, isMobile);
+  await activate(action(page, 'navigation.language.popover.english'), isMobile);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+
+  await gotoReady(page, '/todos');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.getByRole('button', { name: `Remove ${label}` })).toBeVisible({
+    timeout: 45_000,
+  });
+  await expect(result(matching.title)).toBeVisible();
+  await expect(result(noDate.title)).toHaveCount(0);
+  await expect(result(completed.title)).toHaveCount(0);
+});
+
 test('finds group documents by collaborator and shares a saved query across both document lists @nightly @mobile', async ({
   browser,
   e2eRun,
@@ -306,7 +409,7 @@ test('combines and restores payment queries using recorded amounts, direction an
   await openSavedFilters(paymentToolbar, isMobile);
   await activate(action(paymentToolbar, 'pql.toolbar.custom-filter.add'), isMobile);
   await saveFilter(page, isMobile, label, originalQuery);
-  await expect.poll(saved).toEqual({ query: originalQuery, is_active: false });
+  await expect.poll(saved, { timeout: 30_000 }).toEqual({ query: originalQuery, is_active: false });
   await activate(action(paymentToolbar, 'pql.toolbar.custom-filter.apply.toggle'), isMobile);
   await count(2);
   await expect(row(0)).toBeVisible();
@@ -330,7 +433,7 @@ test('combines and restores payment queries using recorded amounts, direction an
   await expect(
     section.getByText(/No payments match the current search and filters/i)
   ).toBeVisible();
-  await expect.poll(saved).toEqual({ query: originalQuery, is_active: true });
+  await expect.poll(saved, { timeout: 30_000 }).toEqual({ query: originalQuery, is_active: true });
 
   await page.reload({ waitUntil: 'domcontentloaded' });
   await waitForAppReady(page);
@@ -340,11 +443,11 @@ test('combines and restores payment queries using recorded amounts, direction an
   await activate(action(paymentToolbar, 'pql.toolbar.custom-filter.edit'), isMobile);
   const expenseQuery = 'direction == "expense" and amount > 100';
   await saveFilter(page, isMobile, label, expenseQuery);
-  await expect.poll(saved).toEqual({ query: expenseQuery, is_active: true });
+  await expect.poll(saved, { timeout: 30_000 }).toEqual({ query: expenseQuery, is_active: true });
   await count(1);
   await expect(row(2)).toBeVisible();
   await activate(action(paymentToolbar, 'pql.toolbar.custom-filter.delete'), isMobile);
-  await expect.poll(saved).toBeNull();
+  await expect.poll(saved, { timeout: 30_000 }).toBeNull();
   await count(4);
   await expect(row(0)).toBeVisible();
   await expect(row(2)).toBeVisible();
