@@ -5,7 +5,10 @@ import {
   usePqlCollection,
   type PqlQuickFilterDefinition,
 } from '@/features/pql/hooks/usePqlCollection';
-import type { PqlFieldDefinition } from '@/features/pql/logic/applyPqlFilter';
+import {
+  createTranslatedPqlOption,
+  type PqlFieldDefinition,
+} from '@/features/pql/logic/applyPqlFilter';
 import { Todo, TodoTab } from '../types/todo.types';
 import { toLocalDayTimestamp, toLocalTimestamp } from '@/features/shared/logic/localDateTime';
 
@@ -238,10 +241,10 @@ export function useTodoFilters(
         kind: 'enum',
         operators: ['eq', 'in'],
         options: [
-          { value: 'pending', label: t('features.todos.status.pending') },
-          { value: 'in_progress', label: t('features.todos.status.in_progress') },
-          { value: 'completed', label: t('features.todos.status.completed') },
-          { value: 'cancelled', label: t('features.todos.status.cancelled') },
+          createTranslatedPqlOption('pending', 'features.todos.status.pending', t),
+          createTranslatedPqlOption('in_progress', 'features.todos.status.in_progress', t),
+          createTranslatedPqlOption('completed', 'features.todos.status.completed', t),
+          createTranslatedPqlOption('cancelled', 'features.todos.status.cancelled', t),
         ],
         getValue: todo => todo.status,
       },
@@ -251,10 +254,10 @@ export function useTodoFilters(
         kind: 'enum',
         operators: ['eq', 'in'],
         options: [
-          { value: 'urgent', label: t('features.todos.priority.urgent') },
-          { value: 'high', label: t('features.todos.priority.high') },
-          { value: 'medium', label: t('features.todos.priority.medium') },
-          { value: 'low', label: t('features.todos.priority.low') },
+          createTranslatedPqlOption('urgent', 'features.todos.priority.urgent', t),
+          createTranslatedPqlOption('high', 'features.todos.priority.high', t),
+          createTranslatedPqlOption('medium', 'features.todos.priority.medium', t),
+          createTranslatedPqlOption('low', 'features.todos.priority.low', t),
         ],
         getValue: todo => todo.priority,
       },
@@ -264,10 +267,10 @@ export function useTodoFilters(
         kind: 'enum',
         operators: ['eq', 'in'],
         options: [
-          { value: 'yesterday', label: t('features.todos.dueDate.yesterday') },
-          { value: 'today', label: t('features.todos.dueDate.today') },
-          { value: 'tomorrow', label: t('features.todos.dueDate.tomorrow') },
-          { value: 'next_week', label: t('features.todos.dueDate.nextWeek') },
+          createTranslatedPqlOption('yesterday', 'features.todos.dueDate.yesterday', t),
+          createTranslatedPqlOption('today', 'features.todos.dueDate.today', t),
+          createTranslatedPqlOption('tomorrow', 'features.todos.dueDate.tomorrow', t),
+          createTranslatedPqlOption('next_week', 'features.todos.dueDate.nextWeek', t),
         ],
         getValue: todo => getTodoDueDatePreset(todo),
       },

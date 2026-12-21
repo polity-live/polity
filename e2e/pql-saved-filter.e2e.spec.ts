@@ -321,6 +321,121 @@ test('completes German task queries in place and retains their meaning in Englis
   await expect(result(completed.title)).toHaveCount(0);
 });
 
+test('keeps legacy German task and payment filters applied after switching to English @nightly @mobile', async ({
+  e2eRun,
+  isMobile,
+  page,
+  seed,
+}) => {
+  test.setTimeout(300_000);
+  if (isMobile) await page.setViewportSize({ width: 320, height: 740 });
+  const sql = db();
+  const fixtureId = (name: string) => {
+    const id = deterministicE2EUuid(`${e2eRun.prefix}:${name}`);
+    e2eRun.registerEntityId(id);
+    return id;
+  };
+  const taskTitle = (name: string) => `${e2eRun.prefix} ${name}`;
+  const tasks = [
+    { title: taskTitle('Pending tomorrow'), status: 'pending', priority: 'high', dated: true },
+    {
+      title: taskTitle('In progress tomorrow'),
+      status: 'in_progress',
+      priority: 'high',
+      dated: true,
+    },
+    { title: taskTitle('Completed tomorrow'), status: 'completed', priority: 'high', dated: true },
+    { title: taskTitle('Low priority tomorrow'), status: 'pending', priority: 'low', dated: true },
+    { title: taskTitle('Pending without date'), status: 'pending', priority: 'high', dated: false },
+  ];
+  const payments = [
+    { title: 'Membership dues received', type: 'membership_fee', income: true },
+    { title: 'Donation received', type: 'donation', income: true },
+    { title: 'Membership dues paid', type: 'membership_fee', income: false },
+  ];
+  const taskLabel = 'Saved German tasks';
+  const paymentLabel = 'Saved German dues';
+  const taskQuery =
+    'status IN ("Ausstehend", "In Bearbeitung") AND priority == "Hoch" AND due_date_preset == "Morgen"';
+  const paymentQuery = 'direction == "Einkommen" AND type == "Mitgliedsbeitrag"';
+  await sql`update public.user_preference set language = 'de' where user_id = ${seed.userId}::uuid`;
+  for (const task of tasks) {
+    await sql`insert into public.todo (id, title, status, priority, due_date, creator_id, visibility)
+      values (${fixtureId(task.title)}::uuid, ${task.title}, ${task.status}, ${task.priority},
+        case when ${task.dated}::boolean then
+          ((now() at time zone 'Europe/Berlin')::date + interval '1 day 12 hours') at time zone 'Europe/Berlin'
+        else null end, ${seed.userId}::uuid, 'public')`;
+  }
+  for (const payment of payments) {
+    await sql`insert into public.payment (id, label, amount, currency, type,
+      payer_user_id, payer_group_id, receiver_user_id, receiver_group_id)
+      values (${fixtureId(payment.title)}::uuid, ${payment.title}, 25, 'EUR', ${payment.type},
+        ${payment.income ? seed.userId : null}, ${payment.income ? null : seed.groupId},
+        ${payment.income ? null : seed.userId}, ${payment.income ? seed.groupId : null})`;
+  }
+  await sql`insert into public.pql_filter (id, user_id, storage_key, group_id, label, query, is_active)
+    values (${fixtureId('legacy-task-filter')}::uuid, ${seed.userId}::uuid,
+      'todos-page', null, ${taskLabel}, ${taskQuery}, true),
+      (${fixtureId('legacy-payment-filter')}::uuid, ${seed.userId}::uuid,
+        ${`group-${seed.groupId}-payments`}, ${seed.groupId}::uuid, ${paymentLabel}, ${paymentQuery}, true)`;
+
+  const paymentRoute = `/group/${seed.groupId}/operation#payments`;
+  const paymentSection = page.locator('#payments');
+  const checkMatches = async (language: 'de' | 'en') => {
+    await gotoReady(page, '/todos');
+    await expect(page.locator('html')).toHaveAttribute('lang', language, { timeout: 30_000 });
+    await expect(page.getByRole('button', { name: new RegExp(taskLabel) })).toBeVisible({
+      timeout: 35_000,
+    });
+    for (const [index, task] of tasks.entries()) {
+      await expect.soft(page.getByText(task.title, { exact: true })).toHaveCount(index < 2 ? 1 : 0);
+    }
+
+    await gotoReady(page, paymentRoute);
+    await expect(
+      paymentSection.getByRole('button', { name: new RegExp(paymentLabel) })
+    ).toBeVisible({
+      timeout: 35_000,
+    });
+    for (const [index, payment] of payments.entries()) {
+      await expect
+        .soft(paymentSection.getByText(payment.title, { exact: true }))
+        .toHaveCount(index === 0 ? 1 : 0);
+    }
+  };
+
+  await checkMatches('de');
+  await gotoReady(page, `/user/${seed.userId}/settings?tab=preferences`);
+  const languagePicker = action(page, 'navigation.language.popover.open');
+  await languagePicker.evaluate(element => element.scrollIntoView({ block: 'center' }));
+  await expect(languagePicker).toBeInViewport();
+  await activate(languagePicker, isMobile);
+  await activate(action(page, 'navigation.language.popover.english'), isMobile);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en', { timeout: 30_000 });
+  await expect
+    .poll(
+      async () =>
+        (
+          await sql`
+    select language from public.user_preference where user_id = ${seed.userId}::uuid
+  `
+        )[0]?.language,
+      { timeout: 30_000 }
+    )
+    .toBe('en');
+
+  await checkMatches('en');
+  expect(
+    await sql`
+    select query, is_active from public.pql_filter
+    where user_id = ${seed.userId}::uuid order by storage_key
+  `
+  ).toEqual([
+    { query: paymentQuery, is_active: true },
+    { query: taskQuery, is_active: true },
+  ]);
+});
+
 test('finds group documents by collaborator and shares a saved query across both document lists @nightly @mobile', async ({
   browser,
   e2eRun,

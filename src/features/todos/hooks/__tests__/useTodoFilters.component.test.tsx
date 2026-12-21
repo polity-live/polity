@@ -16,7 +16,8 @@ vi.mock('@/features/pql/hooks/usePqlCollection', () => ({
   usePqlCollection: mocks.collection,
 }));
 
-vi.mock('@/features/shared/hooks/use-translation', () => ({
+vi.mock('@/features/shared/hooks/use-translation', async importOriginal => ({
+  ...(await importOriginal<typeof import('@/features/shared/hooks/use-translation')>()),
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 
