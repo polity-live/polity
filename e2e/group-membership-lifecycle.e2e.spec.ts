@@ -229,13 +229,12 @@ test('removing an active member closes access to a private group before and afte
   try {
     await sql`update public."group" set visibility = 'private' where id = ${seed.groupId}::uuid`;
     const assertUnavailable = () =>
-      expect(
-        actor.page
-          .getByRole('heading', { name: /group not found|this page is private/i })
-          .or(actor.page.locator('[data-action-id="auth.access-denied.history.back"]'))
-      ).toBeVisible({ timeout: 30_000 });
+      expect(actor.page).toHaveURL(
+        url => url.pathname === '/unauthorized' && url.searchParams.get('reason') === 'private',
+        { timeout: 30_000 }
+      );
 
-    await gotoReady(actor.page, groupPath);
+    await actor.page.goto(groupPath, { waitUntil: 'domcontentloaded' });
     await assertUnavailable();
     const membership = await seedActiveMembership(e2eRun.prefix, seed.groupId, member.id);
     await gotoReady(actor.page, groupPath);
@@ -258,7 +257,7 @@ test('removing an active member closes access to a private group before and afte
     await expect(row).toHaveCount(0);
     await assertUnavailable();
     await expect(groupTitle).toHaveCount(0);
-    await gotoReady(actor.page, groupPath);
+    await actor.page.goto(groupPath, { waitUntil: 'domcontentloaded' });
     await assertUnavailable();
   } finally {
     await actor.close();

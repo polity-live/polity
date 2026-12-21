@@ -140,12 +140,14 @@ test('invites a collaborator through the directory and removes private amendment
     `;
     return row ?? null;
   };
-  const unavailable = actor.page
-    .locator('[data-action-id="auth.access-denied.history.back"]')
-    .or(actor.page.getByRole('heading', { name: /amendment not found/i }));
+  const assertPrivateAmendment = () =>
+    expect(actor.page).toHaveURL(
+      url => url.pathname === '/unauthorized' && url.searchParams.get('reason') === 'private',
+      { timeout: 30_000 }
+    );
   try {
-    await gotoReady(actor.page, textPath);
-    await expect(unavailable).toBeVisible();
+    await actor.page.goto(textPath, { waitUntil: 'domcontentloaded' });
+    await assertPrivateAmendment();
 
     await gotoReady(page, amendmentPath + '/collaborators');
     await page.locator('[data-action-id="amendments.collaborators.open.invite-dialog"]').click();
@@ -175,8 +177,8 @@ test('invites a collaborator through the directory and removes private amendment
     await row.locator('[data-action-id="groups.members.active.remove"]').click();
     await expect.poll(collaboration, { timeout: 30_000 }).toBeNull();
     await expect(row).toHaveCount(0);
-    await gotoReady(actor.page, textPath);
-    await expect(unavailable).toBeVisible();
+    await actor.page.goto(textPath, { waitUntil: 'domcontentloaded' });
+    await assertPrivateAmendment();
     await expect(editor).toHaveCount(0);
     await expect(actor.page.getByText(secretText, { exact: true })).toHaveCount(0);
   } finally {

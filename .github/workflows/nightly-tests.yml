@@ -104,7 +104,19 @@ jobs:
         run: pnpm exec playwright install --with-deps ${{ matrix.browser }}
       - name: Start seeded isolated stack
         run: |
-          supabase start
+          for attempt in 1 2 3; do
+            if supabase start; then
+              break
+            fi
+            if [[ "$attempt" -eq 3 ]]; then
+              echo "Supabase start failed after $attempt attempts"
+              exit 1
+            fi
+            delay_seconds=$(( attempt * 10 ))
+            echo "Supabase start attempt $attempt failed; retrying in ${delay_seconds}s"
+            supabase stop --no-backup || true
+            sleep "$delay_seconds"
+          done
           supabase db reset
       - name: Export isolated stack environment
         run: |

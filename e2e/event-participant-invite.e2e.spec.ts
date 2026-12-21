@@ -10,6 +10,7 @@ test('invites a participant to a private event and revokes access after removal 
   page,
   seed,
 }) => {
+  test.setTimeout(180_000);
   const participant = e2eRun.actor(eventActors.participant);
   const participantHandle = `e2e-${participant.id.slice(0, 8)}`;
   const actorPage = await openGroupActorPage(browser, participant);
@@ -26,9 +27,13 @@ test('invites a participant to a private event and revokes access after removal 
   `;
   try {
     const eventPath = `/event/${seed.eventId}`;
-    const unavailable = actorPage.page.getByRole('heading', { name: /event not found/i });
-    await gotoReady(actorPage.page, eventPath);
-    await expect(unavailable).toBeVisible();
+    const assertPrivateEvent = () =>
+      expect(actorPage.page).toHaveURL(
+        url => url.pathname === '/unauthorized' && url.searchParams.get('reason') === 'private',
+        { timeout: 30_000 }
+      );
+    await actorPage.page.goto(eventPath, { waitUntil: 'domcontentloaded' });
+    await assertPrivateEvent();
 
     await gotoReady(page, `${eventPath}/participants`);
     await page.locator('[data-action-id="groups.invitations.open.members-dialog"]').click();
@@ -72,9 +77,9 @@ test('invites a participant to a private event and revokes access after removal 
     await participantRow.locator('[data-action-id="groups.members.active.remove"]').click();
     await expect.poll(sqlParticipantCount, { timeout: 30_000 }).toBe(0);
     await expect(participantRow).toHaveCount(0, { timeout: 30_000 });
-    await expect(unavailable).toBeVisible({ timeout: 30_000 });
-    await gotoReady(actorPage.page, eventPath);
-    await expect(unavailable).toBeVisible();
+    await assertPrivateEvent();
+    await actorPage.page.goto(eventPath, { waitUntil: 'domcontentloaded' });
+    await assertPrivateEvent();
   } finally {
     await actorPage.close();
   }
