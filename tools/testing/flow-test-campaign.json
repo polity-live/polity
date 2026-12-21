@@ -49,7 +49,7 @@
     "e2e/auth-session.e2e.spec.ts": { "pr": 2, "nightly": 2 },
     "e2e/protected-deep-link.e2e.spec.ts": "pr",
     "e2e/onboarding-resume.e2e.spec.ts": "pr",
-    "e2e/profile-persistence.e2e.spec.ts": "pr",
+    "e2e/profile-persistence.e2e.spec.ts": { "pr": 1, "nightly": 2 },
     "e2e/preference-persistence.e2e.spec.ts": "pr",
     "e2e/account-security.e2e.spec.ts": "nightly",
     "e2e/offline-reconnect.e2e.spec.ts": "nightly",

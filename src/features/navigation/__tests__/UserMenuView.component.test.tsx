@@ -151,6 +151,7 @@ describe('UserMenuView', () => {
           searchGroupsPlaceholder: 'Search groups...',
           searchEventsPlaceholder: 'Search events...',
           searchAmendmentsPlaceholder: 'Search amendments...',
+          searchNoResults: 'No results found',
           clear: 'Clear',
           loading: 'Loading...',
           logout: 'Log out',
@@ -169,9 +170,9 @@ describe('UserMenuView', () => {
       />
     );
 
-    const groupsTrigger = screen.getByRole('menuitem', { name: 'Groups' });
-    const eventsTrigger = screen.getByRole('menuitem', { name: 'Events' });
-    const amendmentsTrigger = screen.getByRole('menuitem', { name: 'Amendments' });
+    const groupsTrigger = screen.getByRole('button', { name: 'Groups' });
+    const eventsTrigger = screen.getByRole('button', { name: 'Events' });
+    const amendmentsTrigger = screen.getByRole('button', { name: 'Amendments' });
     const sections = screen.getByTestId('user-menu-navigation-sections');
 
     expect(screen.getByTestId('user-menu-groups-section')).toBeTruthy();
@@ -190,7 +191,7 @@ describe('UserMenuView', () => {
     expect(screen.getByPlaceholderText('Search amendments...')).toBeTruthy();
     expect(screen.getByText('Open Motion')).toBeTruthy();
     expect(screen.getByText(/Policy Board/)).toBeTruthy();
-    const hrefs = screen.getAllByRole('menuitem').map(item => item.getAttribute('href'));
+    const hrefs = screen.getAllByRole('link').map(item => item.getAttribute('href'));
 
     expect(hrefs).toEqual(
       expect.arrayContaining(['/group/group-1', '/event/event-1', '/amendment/amendment-1'])
@@ -216,7 +217,7 @@ describe('UserMenuView', () => {
     render(<UserMenuView {...buildMinimalProps(onOpenChange)} />);
 
     fireEvent.click(
-      screen.getByRole('menuitem', {
+      screen.getByRole('button', {
         name: 'Documentation & Feedback',
       })
     );
@@ -286,7 +287,7 @@ describe('UserMenuView', () => {
     fireEvent.pointerDown(groupInput);
     expect(onGroupSearchChange).toHaveBeenCalledWith('group');
 
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Events' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Events' }));
     const eventInput = screen.getByPlaceholderText('Search events...');
     fireEvent.change(eventInput, { target: { value: 'event' } });
     fireEvent.keyDown(eventInput, { key: 'x' });
@@ -294,7 +295,7 @@ describe('UserMenuView', () => {
     expect(onEventSearchChange).toHaveBeenCalledWith('event');
     expect(screen.getByText('Event')).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Amendments' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Amendments' }));
     const amendmentInput = screen.getByPlaceholderText('Search amendments...');
     fireEvent.change(amendmentInput, { target: { value: 'amendment' } });
     fireEvent.keyDown(amendmentInput, { key: 'x' });
@@ -308,7 +309,7 @@ describe('UserMenuView', () => {
       'Documentation',
       'Feedback, Feature Requests & Bugs',
     ]) {
-      fireEvent.click(screen.getByRole('menuitem', { name: 'Documentation & Feedback' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Documentation & Feedback' }));
       fireEvent.click(screen.getByRole('link', { name: label }));
     }
   });
@@ -317,12 +318,8 @@ describe('UserMenuView', () => {
     render(<UserMenuView {...buildMinimalProps(vi.fn())} navigationEntitiesLoading />);
     const loading = screen.getByTestId('user-menu-navigation-loading');
     expect(loading.textContent).toBe('Loading...');
-    expect(loading.getAttribute('aria-live')).toBe('polite');
-    expect(loading.getAttribute('role')).toBe('menuitem');
-    expect(loading.getAttribute('aria-disabled')).toBe('true');
     expect(loading.closest('[aria-hidden="true"]')).toBeNull();
-    expect(screen.getByRole('menu').querySelector('[role="status"]')).toBeNull();
-    expect(screen.getByRole('menuitem', { name: 'Loading...' })).toBe(loading);
+    expect(screen.getByRole('status')).toBe(loading);
     expect(screen.queryByTestId('user-menu-navigation-sections')).toBeNull();
   });
 
@@ -335,8 +332,8 @@ describe('UserMenuView', () => {
       />
     );
 
-    expect(screen.getByRole('menuitem', { name: 'Loading...' })).toBeTruthy();
-    expect(screen.getByRole('menuitem', { name: /Ready group/ }).getAttribute('href')).toBe(
+    expect(screen.getByRole('status').textContent).toBe('Loading...');
+    expect(screen.getByRole('link', { name: /Ready group/ }).getAttribute('href')).toBe(
       '/group/group-ready'
     );
   });
@@ -355,7 +352,7 @@ describe('UserMenuView', () => {
     view.rerender(
       <UserMenuView {...base} amendments={[{ id: 'amendment-only', title: 'Amendment only' }]} />
     );
-    expect(screen.queryByTestId('user-menu-events-accordion')).toBeNull();
+    expect(screen.queryByTestId('user-menu-events-section')).toBeNull();
 
     view.rerender(
       <UserMenuView
@@ -363,8 +360,8 @@ describe('UserMenuView', () => {
         groups={[{ id: 'group-only', name: 'Group only', image_url: null }]}
       />
     );
-    expect(screen.queryByTestId('user-menu-events-accordion')).toBeNull();
-    expect(screen.queryByTestId('user-menu-amendments-accordion')).toBeNull();
+    expect(screen.queryByTestId('user-menu-events-section')).toBeNull();
+    expect(screen.queryByTestId('user-menu-amendments-section')).toBeNull();
   });
 });
 
@@ -407,6 +404,7 @@ function buildMinimalProps(onOpenChange: (open: boolean) => void) {
       searchGroupsPlaceholder: 'Search groups...',
       searchEventsPlaceholder: 'Search events...',
       searchAmendmentsPlaceholder: 'Search amendments...',
+      searchNoResults: 'No results found',
       clear: 'Clear',
       loading: 'Loading...',
       logout: 'Log out',

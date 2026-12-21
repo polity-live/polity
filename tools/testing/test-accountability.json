@@ -41505,14 +41505,6 @@
         "scenarios": ["idle", "success", "keyboard", "focus"]
       }
     ],
-    "src/features/navigation/UserMenuView.tsx#navigation.user-menu.display.loading": [
-      {
-        "file": "src/features/navigation/__tests__/UserMenuView.component.test.tsx",
-        "project": "component",
-        "caseId": "shows the navigation loading state independently of empty entity sections",
-        "scenarios": ["idle", "success", "disabled", "keyboard", "focus"]
-      }
-    ],
     "src/features/navigation/UserMenuView.tsx#navigation.user-menu.profile.open": [
       {
         "file": "src/features/navigation/__tests__/UserMenuView.component.test.tsx",
@@ -41531,10 +41523,10 @@
     ],
     "src/features/navigation/UserMenuView.tsx#navigation.user-menu.docs-dialog.open": [
       {
-        "file": "src/features/navigation/__tests__/UserMenuView.component.test.tsx",
-        "project": "component",
-        "caseId": "dispatches menu, search, documentation, and logout actions through stable intents",
-        "scenarios": ["selected", "unselected", "keyboard", "focus"]
+        "file": "e2e/accessibility.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "opens and closes the authenticated user menu by keyboard @nightly @a11y",
+        "scenarios": ["idle", "success", "keyboard", "focus"]
       }
     ],
     "src/features/navigation/UserMenuView.tsx#navigation.user-menu.groups.toggle": [
@@ -41563,25 +41555,25 @@
     ],
     "src/features/navigation/UserMenuView.tsx#navigation.user-menu.groups-search.clear": [
       {
-        "file": "src/features/navigation/__tests__/UserMenuView.component.test.tsx",
-        "project": "component",
-        "caseId": "dispatches menu, search, documentation, and logout actions through stable intents",
+        "file": "e2e/profile-persistence.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "filters and clears profile menu searches and opens a matching result @nightly @a11y @mobile",
         "scenarios": ["idle", "success", "keyboard", "focus"]
       }
     ],
     "src/features/navigation/UserMenuView.tsx#navigation.user-menu.events-search.clear": [
       {
-        "file": "src/features/navigation/__tests__/UserMenuView.component.test.tsx",
-        "project": "component",
-        "caseId": "dispatches menu, search, documentation, and logout actions through stable intents",
+        "file": "e2e/profile-persistence.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "filters and clears profile menu searches and opens a matching result @nightly @a11y @mobile",
         "scenarios": ["idle", "success", "keyboard", "focus"]
       }
     ],
     "src/features/navigation/UserMenuView.tsx#navigation.user-menu.amendments-search.clear": [
       {
-        "file": "src/features/navigation/__tests__/UserMenuView.component.test.tsx",
-        "project": "component",
-        "caseId": "dispatches menu, search, documentation, and logout actions through stable intents",
+        "file": "e2e/profile-persistence.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "filters and clears profile menu searches and opens a matching result @nightly @a11y @mobile",
         "scenarios": ["idle", "success", "keyboard", "focus"]
       }
     ],
@@ -48144,9 +48136,5 @@
       }
     ]
   },
-  "actionDeclarations": {
-    "src/features/navigation/UserMenuView.tsx#DropdownMenuItem-ecf4da4c58": {
-      "actionId": "navigation.user-menu.display.loading"
-    }
-  }
+  "actionDeclarations": {}
 }

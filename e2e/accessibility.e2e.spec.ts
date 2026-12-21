@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test as publicTest } from '@playwright/test';
 
-import { test as authenticatedTest } from './fixtures/test';
+import { test } from './fixtures/test';
 import { waitForAppReady } from './fixtures/readiness';
 
 async function expectNoSeriousAccessibilityViolations(page: import('@playwright/test').Page) {
@@ -75,82 +75,106 @@ publicTest.describe('public accessibility', () => {
   );
 });
 
-authenticatedTest(
-  'has no serious violations in the authenticated shell @nightly @a11y',
-  async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/home');
-    await waitForAppReady(page);
-    await expectNoSeriousAccessibilityViolations(page);
-  }
-);
+test('has no serious violations in the authenticated shell @nightly @a11y', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/home');
+  await waitForAppReady(page);
+  await expectNoSeriousAccessibilityViolations(page);
+});
 
-authenticatedTest(
-  'opens and closes the authenticated user menu by keyboard @nightly @a11y',
-  async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/home');
-    await waitForAppReady(page);
+test('opens and closes the authenticated user menu by keyboard @nightly @a11y', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/home');
+  await waitForAppReady(page);
 
-    const trigger = page
-      .locator('[data-action-id="navigation.user-menu.open"]')
-      .and(page.getByRole('button', { name: /\S+/ }));
-    await expect(trigger).toHaveCount(1);
-    await expect(trigger).toHaveAccessibleName(/.+/);
-    await trigger.focus();
-    await expect(trigger).toBeFocused();
-    await page.keyboard.press('Enter');
+  const trigger = page
+    .locator('[data-action-id="navigation.user-menu.open"]')
+    .and(page.getByRole('button', { name: /\S+/ }));
+  await expect(trigger).toHaveCount(1);
+  await expect(trigger).toHaveAccessibleName(/.+/);
+  await trigger.focus();
+  await expect(trigger).toBeFocused();
+  await page.keyboard.press('Enter');
 
-    const menu = page.getByRole('menu');
-    await expect(menu).toBeVisible();
-    await expect(menu.locator(':focus')).toBeVisible();
-    await expectNoSeriousAccessibilityViolations(page);
+  const menu = page.getByRole('dialog', { name: 'Profile', exact: true });
+  await expect(menu).toBeVisible();
+  await expect(menu.locator(':focus')).toBeVisible();
+  await expectNoSeriousAccessibilityViolations(page);
 
-    await page.keyboard.press('Escape');
-    await expect(menu).toBeHidden();
-    await expect(trigger).toBeFocused();
-  }
-);
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeHidden();
+  await expect(trigger).toBeFocused();
 
-authenticatedTest(
-  'keeps focus inside the invite-members dialog and restores its trigger @nightly @a11y',
-  async ({ page, seed }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto(`/group/${seed.groupId}/memberships`);
-    await waitForAppReady(page);
+  await page.keyboard.press('ArrowDown');
+  await expect(menu.getByRole('link', { name: 'Profile', exact: true })).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowDown');
+  await expect(menu.getByRole('button', { name: 'Documentation & Feedback' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  const docsDialog = page.getByRole('dialog', { name: 'Documentation & Feedback' });
+  await expect(menu).toBeHidden();
+  await expect(docsDialog.getByRole('button', { name: 'Close', exact: true })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(docsDialog.getByRole('link', { name: 'Tutorial', exact: true })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(docsDialog).toBeHidden();
+  await expect(trigger).toBeFocused();
 
-    const trigger = page.locator('[data-action-id="groups.invitations.open.members-dialog"]');
-    await expect(trigger).toHaveAccessibleName(/.+/);
-    await trigger.focus();
-    await page.keyboard.press('Enter');
+  await page.keyboard.press('Space');
+  await expect(menu.getByRole('link', { name: 'Profile', exact: true })).toBeFocused();
+  const signOut = menu.getByRole('button', { name: 'Sign out', exact: true });
+  await expect(signOut).toBeVisible();
+  await signOut.press('Enter');
+  const logoutDialog = page.getByRole('alertdialog', { name: 'Sign out', exact: true });
+  await expect(menu).toBeHidden();
+  await expect(logoutDialog.getByRole('button', { name: 'Cancel', exact: true })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(logoutDialog).toBeHidden();
+  await expect(trigger).toBeFocused();
+});
 
-    const dialog = page.getByRole('dialog');
-    await expect(dialog).toBeVisible();
-    await expect(dialog).toHaveAccessibleName(/.+/);
-    await expect(dialog.locator(':focus')).toBeVisible();
-    await expectNoSeriousAccessibilityViolations(page);
+test('keeps focus inside the invite-members dialog and restores its trigger @nightly @a11y', async ({
+  page,
+  seed,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(`/group/${seed.groupId}/memberships`);
+  await waitForAppReady(page);
 
-    await page.keyboard.press('Escape');
-    await expect(dialog).toBeHidden();
-    await expect(trigger).toBeFocused();
-  }
-);
+  const trigger = page.locator('[data-action-id="groups.invitations.open.members-dialog"]');
+  await expect(trigger).toHaveAccessibleName(/.+/);
+  await trigger.focus();
+  await page.keyboard.press('Enter');
 
-authenticatedTest(
-  'supports focused keyboard input in a fixture-backed create form @nightly @a11y',
-  async ({ createFlowPage, e2eRun, page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await createFlowPage.goto('/create/group', 'one_page');
-    await createFlowPage.expectLoaded('group');
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toHaveAccessibleName(/.+/);
+  await expect(dialog.locator(':focus')).toBeVisible();
+  await expectNoSeriousAccessibilityViolations(page);
 
-    const name = createFlowPage.form.field('name').getByRole('textbox');
-    await expect(name).toHaveAccessibleName(/.+/);
-    await name.focus();
-    await expect(name).toBeFocused();
-    await page.keyboard.type(`${e2eRun.prefix} Accessible Group`);
-    await expect(name).toHaveValue(`${e2eRun.prefix} Accessible Group`);
-    await page.keyboard.press('Tab');
-    await expect(name).not.toBeFocused();
-    await expectNoSeriousAccessibilityViolations(page);
-  }
-);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(trigger).toBeFocused();
+});
+
+test('supports focused keyboard input in a fixture-backed create form @nightly @a11y', async ({
+  createFlowPage,
+  e2eRun,
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await createFlowPage.goto('/create/group', 'one_page');
+  await createFlowPage.expectLoaded('group');
+
+  const name = createFlowPage.form.field('name').getByRole('textbox');
+  await expect(name).toHaveAccessibleName(/.+/);
+  await name.focus();
+  await expect(name).toBeFocused();
+  await page.keyboard.type(`${e2eRun.prefix} Accessible Group`);
+  await expect(name).toHaveValue(`${e2eRun.prefix} Accessible Group`);
+  await page.keyboard.press('Tab');
+  await expect(name).not.toBeFocused();
+  await expectNoSeriousAccessibilityViolations(page);
+});
