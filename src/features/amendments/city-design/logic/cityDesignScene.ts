@@ -6,7 +6,7 @@ import type {
   CityDesignCameraPose,
   CityDesignComparisonLayer,
   CityDesignComparisonMode,
-  CityDesignInteractionMode,
+  CityDesignSceneInteractionMode,
   CityDesignLocalPoint,
   CityDesignObject,
   CityDesignObjectCategory,
@@ -75,7 +75,7 @@ export interface CityDesignSceneMountOptions {
   changeRequestColorMode?: CityDesignChangeRequestColorMode;
   focusObjectId: string | null;
   focusOsmWayId: string | null;
-  interactionMode: CityDesignInteractionMode;
+  interactionMode: CityDesignSceneInteractionMode;
   readOnly: boolean;
   initialCameraPose: CityDesignCameraPose | null;
   onPointerDown: (point: CityDesignLocalPoint) => void;

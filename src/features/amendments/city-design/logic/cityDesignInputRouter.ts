@@ -1,10 +1,10 @@
-import type { CityDesignInteractionMode } from '../types';
+import type { CityDesignSceneInteractionMode } from '../types';
 
 export type CityDesignInputAction =
   'move' | 'zoom' | 'turn' | 'select' | 'place' | 'objectRotate' | 'none';
 
 export interface CityDesignPointerActionInput {
-  mode: CityDesignInteractionMode;
+  mode: CityDesignSceneInteractionMode;
   button: number;
   pointerType?: string;
   isSpacePressed?: boolean;

@@ -2,7 +2,9 @@ export type CityDesignComparisonMode = 'original' | 'new_design' | 'overlay' | '
 
 export type CityDesignComparisonLayer = 'original' | 'design';
 
-export type CityDesignInteractionMode = 'place' | 'select' | 'camera';
+export type CityDesignSceneInteractionMode = 'place' | 'select' | 'camera';
+export type CityDesignInteractionMode =
+  CityDesignSceneInteractionMode | 'multiple-selection' | 'measure';
 
 export type CityDesignGeometryKind = 'point' | 'line' | 'polygon' | 'corridor';
 

@@ -818,7 +818,8 @@ export function cityDesignReducer(
         selectedOsmWayId: null,
         placementDraft: null,
         placementSettings: resetPlacementSettings(state),
-        interactionMode: 'select',
+        interactionMode:
+          state.interactionMode === 'multiple-selection' ? 'multiple-selection' : 'select',
       };
 
     case 'select_osm_way':
@@ -828,7 +829,8 @@ export function cityDesignReducer(
         selectedOsmWayId: action.osmWayId,
         placementDraft: null,
         placementSettings: resetPlacementSettings(state),
-        interactionMode: 'select',
+        interactionMode:
+          state.interactionMode === 'multiple-selection' ? 'multiple-selection' : 'select',
       };
 
     case 'set_object_visibility':

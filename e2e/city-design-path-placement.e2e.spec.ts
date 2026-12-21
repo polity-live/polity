@@ -222,6 +222,99 @@ test('places street furniture and retains its edited seating capacity after relo
   await expect(seats).toHaveValue('5');
 });
 
+test('switches from placement to multiple selection and measures the selected streets without edits @nightly @mobile', async ({
+  e2eRun,
+  isMobile,
+  page,
+  seed,
+}) => {
+  test.setTimeout(155_000);
+  if (isMobile) await page.setViewportSize({ width: 320, height: 740 });
+  const designId = governanceEntityId(e2eRun, 'city-qa-measurement-modes');
+  const streets = [
+    createCorridorCityDesignObject({
+      id: 'qa-upper-street',
+      type: 'street',
+      start: { x: -44, z: 27 },
+      end: { x: 44, z: 27 },
+      width: 6,
+    }),
+    createCorridorCityDesignObject({
+      id: 'qa-lower-street',
+      type: 'street',
+      start: { x: -44, z: 38 },
+      end: { x: 44, z: 38 },
+      width: 8,
+    }),
+  ];
+  const sql = db();
+  await sql`insert into public.amendment_city_design (id,amendment_id,created_by_id,title,design_state)
+    values (${designId},${seed.amendmentId},${seed.userId},'QA measurement modes',${sql.json({ ...createEmptyCityDesignState(), comparisonMode: 'new_design', objects: streets })})`;
+  await gotoReady(page, `/amendment/${seed.amendmentId}/citydesign`);
+
+  const canvas = page.locator('[data-tutorial-anchor="city-design-map-canvas"] canvas').first();
+  const placeMode = action(page, 'topbar.select.mode-place');
+  const selectMode = action(page, 'topbar.select.mode-select');
+  const multiSelect = page.getByRole('button', { name: 'Multiple selection', exact: true });
+  const measure = page.getByRole('button', { name: 'Measure cross-section', exact: true });
+  const panel = page.getByRole('region', { name: 'Cross-section measurement' });
+  const widths = panel.getByRole('heading', { name: 'Sum of element widths' });
+  const inspectorWidth = page.getByRole('textbox', { name: 'Width', exact: true });
+  const save = action(page, 'topbar.save.design');
+  await expect(canvas).toHaveAttribute('data-engine', /three\.js/, { timeout: 25_000 });
+  await expect(save).toBeDisabled();
+
+  const pickAt = async (relativeY: number) => {
+    const bounds = (await canvas.boundingBox())!;
+    // The sample streets span this line, which stays clear of the mobile inspector and legend.
+    const position = {
+      x: Math.round(bounds.width * (isMobile ? 0.03 : 0.4)),
+      y: Math.round(bounds.height * relativeY),
+    };
+    if (isMobile) await canvas.tap({ position, timeout: 8_000 });
+    else await canvas.click({ position, timeout: 8_000 });
+  };
+
+  await activate(placeMode, isMobile);
+  await expect(placeMode).toHaveAttribute('aria-pressed', 'true');
+  await activate(multiSelect, isMobile);
+  await expect(multiSelect).toHaveAttribute('aria-pressed', 'true');
+  await pickAt(0.86);
+  await expect(inspectorWidth).toHaveValue('8');
+  await expect(placeMode).toHaveAttribute('aria-pressed', 'false');
+  await expect(save).toBeDisabled();
+
+  await pickAt(0.73);
+  await expect(widths).toBeVisible();
+  await expect(panel.getByText('14.00 m', { exact: true })).toBeVisible();
+  await pickAt(0.73);
+  await expect(widths).toBeHidden();
+  await expect(inspectorWidth).toHaveValue('8');
+
+  await activate(measure, isMobile);
+  await expect(measure).toHaveAttribute('aria-pressed', 'true');
+  await expect(multiSelect).toHaveAttribute('aria-pressed', 'false');
+  await pickAt(0.64);
+  await pickAt(0.94);
+  const covered = panel.getByText('Covered width', { exact: true }).locator('+ dd');
+  await expect(covered).toBeVisible();
+  const width = Number.parseFloat(await covered.innerText());
+  expect(width).toBeGreaterThanOrEqual(14);
+  expect(width).toBeLessThan(15.5);
+  if (!isMobile) await page.keyboard.press('Delete');
+  await expect(save).toBeDisabled();
+
+  await activate(selectMode, isMobile);
+  await expect(selectMode).toHaveAttribute('aria-pressed', 'true');
+  await expect(measure).toHaveAttribute('aria-pressed', 'false');
+  await activate(measure, isMobile);
+  await expect(measure).toHaveAttribute('aria-pressed', 'true');
+  await activate(placeMode, isMobile);
+  await expect(placeMode).toHaveAttribute('aria-pressed', 'true');
+  await expect(measure).toHaveAttribute('aria-pressed', 'false');
+  await expect(multiSelect).toHaveAttribute('aria-pressed', 'false');
+});
+
 test('validates whole lane counts and preserves edited street dimensions after reload @nightly @mobile', async ({
   e2eRun,
   isMobile,

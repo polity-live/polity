@@ -10,6 +10,7 @@ import {
 import { createEmptyCityDesignState } from '../../state/cityDesignReducer';
 import { createCorridorCityDesignObject } from '../../logic/cityDesignPlacement';
 import type { CityDesignSceneController } from '../../logic/cityDesignScene';
+import type { CityDesignInteractionMode } from '../../types';
 vi.mock('@/features/shared/hooks/use-translation', () => ({
   useTranslation: () => ({ t: (key: string) => key.split('.').pop() }),
 }));
@@ -43,10 +44,13 @@ const design = {
   ],
 };
 function Harness({ split = false }: { split?: boolean }) {
+  const [interactionMode, onInteractionModeChange] = useState<CityDesignInteractionMode>('select');
   const [selectedObjectId, onObjectSelect] = useState<string | null>(null);
   const [selectedOsmWayId, onOsmWaySelect] = useState<string | null>(null);
   const m = useCityDesignMeasurements({
     design: split ? { ...design, comparisonMode: 'split' } : design,
+    interactionMode,
+    onInteractionModeChange,
     selectedObjectId,
     selectedOsmWayId,
     onObjectSelect,

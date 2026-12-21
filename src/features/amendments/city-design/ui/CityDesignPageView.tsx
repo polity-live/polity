@@ -549,6 +549,7 @@ export function CityDesignPageView({
           selectedOsmWay={selectedOsmWay}
           selectedOsmFocusRequestKey={selectedOsmFocusRequestKey}
           interactionMode={interactionMode}
+          onInteractionModeChange={onInteractionModeChange}
           readOnly={readOnly}
           mapContextReadOnly={!canEditMapContext}
           changeRequests={streetChangeRequests}

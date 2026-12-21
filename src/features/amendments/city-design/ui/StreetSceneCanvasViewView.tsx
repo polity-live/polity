@@ -351,7 +351,7 @@ export function StreetSceneCanvasViewView({
           onClose={() => {
             closeSelection();
             measurements?.clearMeasurement();
-            measurements?.setMeasurementActive(false);
+            if (measurements?.measurementActive) measurements.setMeasurementActive(false);
           }}
         >
           {measurements && (

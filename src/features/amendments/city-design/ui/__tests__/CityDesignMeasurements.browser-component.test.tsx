@@ -104,6 +104,7 @@ function Harness({
           hiddenObjectIds={editor.state.hiddenObjectIds}
           hiddenObjectCategories={editor.state.hiddenObjectCategories}
           interactionMode={editor.interactionMode}
+          onInteractionModeChange={editor.setInteractionMode}
           readOnly={readOnly}
           onPointerDown={editor.handleScenePointerDown}
           onPointerMove={editor.handleScenePointerMove}
