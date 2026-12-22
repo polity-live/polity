@@ -70,12 +70,10 @@ test('casts an indicative vote from the decision terminal and restores the tally
   const dialog = page.getByRole('dialog', { name: 'Cast Vote' });
   await dialog.getByRole('button', { name: 'Support', exact: true }).click({ timeout: 15_000 });
   await dialog.getByRole('button', { name: 'Confirm', exact: true }).click({ timeout: 15_000 });
-  const pin = page
-    .getByRole('dialog', { name: 'Confirm with PIN' })
-    .locator('input[inputmode="numeric"]');
-  await expect(pin).toHaveCount(E2E_VOTING_PIN.length);
+  const pin = page.getByRole('dialog', { name: 'Confirm with PIN' });
+  await expect(pin.getByRole('textbox')).toHaveCount(E2E_VOTING_PIN.length);
   for (const [index, digit] of Array.from(E2E_VOTING_PIN).entries()) {
-    await pin.nth(index).fill(digit);
+    await pin.getByRole('textbox', { name: `Digit ${index + 1}`, exact: true }).fill(digit);
   }
   const submissionStatus = page
     .locator('[data-slot="vote-submission-overlay"]')

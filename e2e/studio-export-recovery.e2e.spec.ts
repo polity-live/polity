@@ -125,11 +125,13 @@ test('shows an incompatible video selection error and recovers after selecting a
     await expect(dialog.getByRole('alert').filter({ hasText: /same format/i })).toBeVisible();
     await expect(dialog.getByRole('button', { name: 'Download', exact: true })).toHaveCount(0);
 
-    const second = choices.nth(1);
-    if (isMobile) await second.tap();
-    else await second.press('Space');
-    await expect(choices.first()).toBeChecked();
-    await expect(second).not.toBeChecked();
+    const addedFrame = choices.and(
+      dialog.getByRole('checkbox', { name: 'Neuer Frame', exact: true })
+    );
+    if (isMobile) await addedFrame.tap();
+    else await addedFrame.press('Space');
+    await expect(choices.and(dialog.locator('input:checked'))).toHaveCount(1);
+    await expect(addedFrame).not.toBeChecked();
     await activate(start);
     await expect
       .poll(async () => Array.from(await jobs()), { timeout: 100_000 })

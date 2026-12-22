@@ -159,11 +159,15 @@ test.describe('user profile media', () => {
     expect(avatarUploads).toHaveLength(1);
 
     await page.reload();
-    const publicAvatar = page.locator(`main img[src="${storedAvatar}"]`).last();
-    await expect(publicAvatar).toBeVisible({ timeout: 25_000 });
+    const publicAvatar = page.locator(`main img[src="${storedAvatar}"]:visible`);
+    await expect(publicAvatar).not.toHaveCount(0, { timeout: 25_000 });
     await expect
-      .poll(() => publicAvatar.evaluate((image: HTMLImageElement) => image.naturalWidth))
-      .toBe(32);
+      .poll(() =>
+        publicAvatar.evaluateAll(images =>
+          images.map(image => (image as HTMLImageElement).naturalWidth)
+        )
+      )
+      .toContain(32);
     await expect(page.locator('main video')).toHaveCount(0);
   });
 });

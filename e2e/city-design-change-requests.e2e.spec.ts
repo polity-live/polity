@@ -49,7 +49,7 @@ test('keeps the focused street centered when changing the 3D comparison @nightly
     );
   `;
   await gotoReady(page, `/amendment/${seed.amendmentId}/citydesign?branch=${process.mainBranchId}`);
-  const canvas = page.locator('[data-tutorial-anchor="city-design-map-canvas"] canvas').first();
+  const canvas = page.locator('[data-tutorial-anchor="city-design-map-canvas"] canvas:visible');
   await expect(canvas).toHaveAttribute('data-engine', /three\.js/, { timeout: 25_000 });
   const activate = (item: Locator) =>
     isMobile ? item.tap({ timeout: 12_000 }) : item.click({ timeout: 12_000 });
@@ -133,7 +133,7 @@ test('proposes a tree from the map and applies it only after approval @nightly @
   await activate(page.locator('[data-tutorial-anchor="city-design-tree-deciduous"]:visible'));
   await expect(trees).toHaveAttribute('aria-expanded', 'false');
 
-  const canvas = page.locator('[data-tutorial-anchor="city-design-map-canvas"] canvas').first();
+  const canvas = page.locator('[data-tutorial-anchor="city-design-map-canvas"] canvas:visible');
   await expect(canvas).toBeVisible();
   const bounds = (await canvas.boundingBox())!;
   for (const [x, y] of [
@@ -333,7 +333,7 @@ test('selects, edits, comments on and finalizes city design change requests @nig
     await activate(diff);
     await expect(diff).toHaveAttribute('aria-expanded', 'true');
     await activate(action(page, 'edit.title'));
-    const name = card(page).getByRole('textbox').first();
+    const name = card(page).locator('input:visible');
     await name.fill('QA abandoned change request title');
     await name.press('Escape');
     await expect(card(page).getByRole('heading', { name: names[0], exact: true })).toBeVisible();

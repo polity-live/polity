@@ -89,8 +89,8 @@ test('shares the live agenda and switches playback to and from an audience devic
     await stateMatches({ mode: 'agenda' });
     const audienceSurface = audience.page.getByRole('region', { name: 'Event presentation' });
     await expect(
-      audienceSurface.getByText(seed.agendaItemTitle, { exact: true }).first()
-    ).toBeVisible({ timeout: 25_000 });
+      audienceSurface.getByText(seed.agendaItemTitle, { exact: true }).filter({ visible: true })
+    ).not.toHaveCount(0, { timeout: 25_000 });
 
     await expect
       .poll(() => readDevice(recipient.id), { timeout: 30_000 })

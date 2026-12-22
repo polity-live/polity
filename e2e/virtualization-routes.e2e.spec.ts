@@ -68,7 +68,9 @@ test.describe('virtualized routes', () => {
           search.locator('[data-action-id="search.header.view.spatial"]')
         ).toHaveAttribute('aria-pressed', String(route.includes('view=spatial')));
       } else {
-        await expect(page.getByRole('heading', { name: marker, exact: true }).first()).toBeVisible({
+        await expect(
+          page.getByRole('heading', { name: marker, exact: true }).filter({ visible: true })
+        ).not.toHaveCount(0, {
           timeout: 30_000,
         });
       }

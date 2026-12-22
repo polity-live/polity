@@ -116,8 +116,8 @@
         {
           "file": "e2e/create/amendment.e2e.spec.ts",
           "project": "playwright",
-          "caseId": "creates a targeted amendment @pr @critical",
-          "tags": ["@pr", "@critical"],
+          "caseId": "creates a targeted amendment @pr @critical @mobile",
+          "tags": ["@pr", "@critical", "@mobile"],
           "coversActions": [
             "select-target-and-validate-eligibility",
             "initialize-amendment-document"
@@ -212,8 +212,8 @@
         {
           "file": "e2e/critical/agenda-event-start.e2e.spec.ts",
           "project": "playwright",
-          "caseId": "starts an event and its first agenda item and restores both after reload @pr @critical",
-          "tags": ["@pr", "@critical"],
+          "caseId": "starts an event and its first agenda item and restores both after reload @pr @mobile @critical",
+          "tags": ["@pr", "@mobile", "@critical"],
           "coversActions": ["order-start-and-resume-agenda", "initialize-agenda-voting"]
         }
       ]

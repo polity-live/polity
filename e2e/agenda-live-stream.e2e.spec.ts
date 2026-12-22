@@ -118,10 +118,10 @@ test('embeds a stream, shares the live speaker queue and advances both participa
       await expect(queueTitle).toBeHidden();
       const expand = action(page, 'speakers.expand').filter({ visible: true });
       await expect(expand).toHaveCount(2);
-      await expand.first().press('Enter');
+      await expand.and(page.locator('[data-slot="button"]')).press('Enter');
       await expect(queueTitle).toBeVisible();
       await action(page, 'speakers.collapse').click();
-      await expand.last().click();
+      await expand.and(page.locator('button:not([data-slot])')).click();
       await expect(queueTitle).toBeVisible();
     } else {
       await expect(action(page, 'speakers.collapse')).toBeHidden();
@@ -162,14 +162,14 @@ test('embeds a stream, shares the live speaker queue and advances both participa
     await expect(action(page, 'item.next')).toBeEnabled({ timeout: 12_000 });
     await action(page, 'item.next').click();
     await expect.poll(current, { timeout: 25_000 }).toBe(following!.id);
-    await expect(
-      peer.page.getByRole('dialog').getByText(following!.title, { exact: true }).first()
-    ).toBeVisible({ timeout: 25_000 });
+    const followingTitle = peer.page
+      .getByRole('dialog')
+      .getByText(following!.title, { exact: true })
+      .filter({ visible: true });
+    await expect(followingTitle).not.toHaveCount(0, { timeout: 25_000 });
     await peer.page.reload({ waitUntil: 'domcontentloaded' });
     await openLiveFocus(peer.page);
-    await expect(
-      peer.page.getByRole('dialog').getByText(following!.title, { exact: true }).first()
-    ).toBeVisible();
+    await expect(followingTitle).not.toHaveCount(0);
     await expectLiveStream(peer.page);
   } finally {
     await peer.close();

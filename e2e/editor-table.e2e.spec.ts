@@ -53,7 +53,7 @@ test('inserts a native editor table, changes row and column structure and reload
     }
   };
   const inCell = async () => {
-    const cell = cells(page).first();
+    const cell = editor.locator('table tbody > tr:first-child > :is(td, th):first-child');
     await activate(cell, isMobile);
     await expect(cell).toBeVisible();
   };
@@ -147,9 +147,10 @@ test('merges and splits adjacent cells from both toolbars and persists their tex
   const item = (text: string) =>
     page.getByRole('menuitem', { name: text, exact: true }).filter({ visible: true });
   const pairs = async () => {
-    const entry = first()
-      .getByText(/^QA merge 1\.[12]$/)
-      .last();
+    const retainedParagraph = first().getByText('QA merge 1.2', { exact: true });
+    const entry = (await retainedParagraph.count())
+      ? retainedParagraph
+      : first().getByText('QA merge 1.1', { exact: true });
     await activate(entry, isMobile);
     await page.keyboard.press('End');
     await page.keyboard.press('Shift+ArrowRight');
@@ -269,7 +270,9 @@ test('styles table cells, selects a row and keeps the rendered borders after rel
   try {
     await gotoReady(page, `/user/${seed.userId}/editor/${documentId}`);
     await expect(corner()).toBeVisible({ timeout: 25_000 });
-    const row = page.locator('[data-slate-editor="true"] tbody tr').first();
+    const row = page.locator('[data-slate-editor="true"] tbody tr').filter({
+      has: page.getByText('QA cell 1.1', { exact: true }),
+    });
     const handle = row.getByRole('button', { name: 'Select table row', exact: true });
     if (isMobile) await handle.tap();
     else await handle.press('Enter');
@@ -277,12 +280,8 @@ test('styles table cells, selects a row and keeps the rendered borders after rel
 
     await placeCaretInCorner();
     await enable('Background color');
-    const swatch = page
-      .getByRole('menu')
-      .getByRole('menuitem')
-      .filter({ hasNotText: /clear/i })
-      .first();
-    await expect.soft(swatch).toHaveAccessibleName(/black/i, { timeout: 3500 });
+    const swatch = page.getByRole('menu').getByRole('menuitem', { name: /^black$/i });
+    await expect(swatch).toBeVisible();
     await activate(swatch, isMobile);
     await expect
       .poll(async () => (await stored())?.children[0].children[0].background, { timeout: 20_000 })

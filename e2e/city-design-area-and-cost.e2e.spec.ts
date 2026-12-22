@@ -105,7 +105,7 @@ test('collapses the city area picker, clears a location draft and opens the cost
   ).toBeVisible();
   await expect(header).toContainText(quote!.rateDate);
   await expect(action(page, 'city-cost.select.comparison-mode')).toHaveCount(0);
-  const source = costs.getByRole('link', { name: 'Frankfurter', exact: true }).first();
+  const source = header.getByRole('link', { name: 'Frankfurter', exact: true });
   await expect(source).toHaveAttribute('href', 'https://frankfurter.dev/', { timeout: 25_000 });
   await expect(source.locator('..')).toContainText('€');
   const popup = context.waitForEvent('page');

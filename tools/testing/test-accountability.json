@@ -25904,7 +25904,8 @@
       {
         "file": "src/routes/__tests__/editorRoutes.component.test.tsx",
         "project": "component",
-        "caseId": "handles loading, denial, defaults and tab navigation"
+        "caseId": "handles loading, denial, defaults and tab navigation",
+        "evidence": { "relation": "direct" }
       }
     ],
     "src/routes/_authed/group/$id/blog/$entryId/editor.tsx": [

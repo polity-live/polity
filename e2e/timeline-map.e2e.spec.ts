@@ -51,10 +51,9 @@ test('shows accessible timeline map markers and applies the same filters to the 
     const map = page.getByTestId('civic-timeline-map');
     const marker = map.getByRole('button', { name: seed.groupName, exact: true });
     await expect(marker).toBeVisible({ timeout: 60_000 });
-    await expect(map.locator('.leaflet-tile-loaded').first()).toHaveAttribute(
-      'src',
-      /^https:\/\/tile\.openstreetmap\.org\//
-    );
+    await expect(
+      map.locator('img.leaflet-tile-loaded[src^="https://tile.openstreetmap.org/"]:visible')
+    ).not.toHaveCount(0);
     const attribution = map.getByRole('link', { name: 'OpenStreetMap', exact: true });
     await expect(attribution).toBeVisible();
     await expect(attribution).toHaveAttribute('href', 'https://www.openstreetmap.org/copyright');

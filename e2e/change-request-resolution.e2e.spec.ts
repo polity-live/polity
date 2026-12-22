@@ -275,7 +275,9 @@ test('reviews a text suggestion, changes a vote and preserves the text after rej
     });
     await expect(choice('reject')).toHaveCount(0);
     await gotoReady(reviewer.page, editorRoute);
-    const reviewedDocument = reviewer.page.locator('[data-slate-editor="true"]').first();
+    const reviewedDocument = reviewer.page
+      .locator('[data-slate-editor="true"]:visible')
+      .filter({ hasText: baseText });
     await expect(reviewedDocument).toContainText(baseText);
     await expect(reviewedDocument).not.toContainText(suggestion);
   } finally {

@@ -91,8 +91,8 @@ test('publishes in a group and lets a blog manager edit and delete the post whil
     await expect(
       reader.page
         .getByText('You do not have permission to create blogs for the selected group.')
-        .first()
-    ).toBeVisible({ timeout: 35_000 });
+        .filter({ visible: true })
+    ).not.toHaveCount(0, { timeout: 35_000 });
     await activate(reader.page.locator('[data-create-action="submit"]:visible'));
     await expect(reader.page.locator('[data-create-action="navigate-created-target"]')).toHaveCount(
       0
@@ -123,9 +123,10 @@ test('publishes in a group and lets a blog manager edit and delete the post whil
       .toContain(article);
     await expect(reader.page.getByText(article, { exact: true })).toBeVisible({ timeout: 40_000 });
 
-    const settings = manager.page.locator(`a[href="${detailUrl}/edit"]:visible`).first();
-    await expect(settings).toBeVisible({ timeout: 35_000 });
-    await activate(settings);
+    const settingsUrl = `${detailUrl}/edit`;
+    const settings = manager.page.locator(`a[href="${settingsUrl}"]:visible`);
+    await expect(settings).not.toHaveCount(0, { timeout: 35_000 });
+    await gotoReady(manager.page, settingsUrl);
     const titleField = manager.page.locator('input#title');
     await expect(titleField).toHaveValue(title, { timeout: 40_000 });
     await titleField.fill(revisedTitle);

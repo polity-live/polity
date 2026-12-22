@@ -170,10 +170,7 @@ test('previews and persists offline participants from a CSV with reordered colum
     ),
   });
   const preview = dialog.locator('[data-slot="offline-roster-csv-preview"]');
-  await expect(preview.getByRole('cell').nth(0)).toHaveText('Grace');
-  await expect(preview.getByRole('cell').nth(1)).toHaveText('Hopper');
-  await expect(preview.getByRole('cell').nth(2)).toHaveText('Paper, please');
-  await expect(preview.getByRole('cell')).toHaveCount(3);
+  await expect(preview.getByRole('cell')).toHaveText(['Grace', 'Hopper', 'Paper, please']);
 
   await dialog.locator('[data-action-id="offline-roster.manage.submit"]').click();
   await expect(dialog).toBeHidden({ timeout: 60_000 });

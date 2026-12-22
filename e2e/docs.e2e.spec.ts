@@ -162,9 +162,13 @@ test.describe('public documentation', () => {
     await field.fill('  ballot ');
     await expect(page).toHaveURL(url => url.searchParams.get('q') === 'ballot');
     await expect(field).toHaveValue('  ballot ');
-    await expect(
-      page.locator('[data-action-id="docs.search-page.result.open"]').first()
-    ).toContainText('Votes');
+    const results = page.locator('[data-action-id="docs.search-page.result.open"]:visible');
+    await expect
+      .poll(async () => {
+        const [highestRanked] = await results.allTextContents();
+        return highestRanked;
+      })
+      .toContain('Votes');
   });
 
   test('renders the article navigation and redirects legacy links @nightly @mobile', async ({

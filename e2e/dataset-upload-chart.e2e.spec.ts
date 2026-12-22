@@ -353,7 +353,7 @@ async function openDatasetSearch({
     activate,
     dialog,
     documentId,
-    sample: dialog.getByRole('region', { name: 'Data sample', exact: true }).first(),
+    sample: dialog.locator('section[aria-label="Data sample"]'),
   };
 }
 
@@ -463,14 +463,14 @@ test.describe('public catalogue', () => {
     await dialog.getByRole('textbox', { name: 'Search datasets' }).fill('E2E cycle counts');
     await activate(dialog.getByTestId('dataset-result').filter({ hasText: 'E2E cycle counts' }));
     await expect(
-      sample.getByRole('table').getByRole('cell', { name: '2024', exact: true }).first()
-    ).toBeVisible({ timeout: 36_000 });
+      sample.getByRole('table').getByRole('cell', { name: '2024', exact: true })
+    ).not.toHaveCount(0, { timeout: 36_000 });
 
     const table = await importTable({ ...search, page, provider, rowCount: 5_001 });
     await expect(table.getByRole('columnheader', { name: 'Count', exact: true })).toBeVisible({
       timeout: 36_000,
     });
-    await expect(table.getByRole('cell', { name: '2024', exact: true }).first()).toBeVisible();
+    await expect(table.getByRole('cell', { name: '2024', exact: true })).not.toHaveCount(0);
   });
 
   test('keeps the download and source selection available when a GovData file is too large @pr @mobile', async ({

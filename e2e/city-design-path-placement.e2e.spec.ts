@@ -24,7 +24,7 @@ test('cancels a partly drawn path and finishes and saves a distinct planned wate
     values (${designId},${seed.amendmentId},${seed.userId},'QA path placement',${sql.json(createEmptyCityDesignState())})`;
   const route = `/amendment/${seed.amendmentId}/citydesign`;
   await gotoReady(page, route);
-  const canvas = page.locator('[data-tutorial-anchor="city-design-map-canvas"] canvas').first();
+  const canvas = page.locator('[data-tutorial-anchor="city-design-map-canvas"] canvas:visible');
   const section = action(page, 'topbar.open.placement-section').and(
     page.getByRole('button', { name: /water/i })
   );
@@ -97,7 +97,7 @@ test('measures a map cross-section, moves its endpoint and clears the line @nigh
     values (${designId},${seed.amendmentId},${seed.userId},'QA map measurement',${sql.json(createEmptyCityDesignState())})`;
   const route = `/amendment/${seed.amendmentId}/citydesign`;
   await gotoReady(page, route);
-  const canvas = page.locator('[data-tutorial-anchor="city-design-map-canvas"] canvas').first();
+  const canvas = page.locator('[data-tutorial-anchor="city-design-map-canvas"] canvas:visible');
   const tool = page.getByRole('button', { name: 'Measure cross-section' });
   const measurement = page.getByRole('region', { name: 'Cross-section measurement' });
   const length = measurement.getByText('Measuring line', { exact: true }).locator('+ dd');
@@ -183,7 +183,7 @@ test('places street furniture and retains its edited seating capacity after relo
   else await bench.click({ timeout: 10_000 });
   await expect(furniture).toHaveAttribute('aria-expanded', 'false');
 
-  const canvas = page.locator('[data-tutorial-anchor="city-design-map-canvas"] canvas').first();
+  const canvas = page.locator('[data-tutorial-anchor="city-design-map-canvas"] canvas:visible');
   const bounds = (await canvas.boundingBox())!;
   const position = { x: Math.round(bounds.width * 0.48), y: Math.round(bounds.height * 0.65) };
   if (isMobile) await canvas.tap({ position, timeout: 8_000 });
@@ -252,7 +252,7 @@ test('switches from placement to multiple selection and measures the selected st
     values (${designId},${seed.amendmentId},${seed.userId},'QA measurement modes',${sql.json({ ...createEmptyCityDesignState(), comparisonMode: 'new_design', objects: streets })})`;
   await gotoReady(page, `/amendment/${seed.amendmentId}/citydesign`);
 
-  const canvas = page.locator('[data-tutorial-anchor="city-design-map-canvas"] canvas').first();
+  const canvas = page.locator('[data-tutorial-anchor="city-design-map-canvas"] canvas:visible');
   const placeMode = action(page, 'topbar.select.mode-place');
   const selectMode = action(page, 'topbar.select.mode-select');
   const multiSelect = page.getByRole('button', { name: 'Multiple selection', exact: true });
@@ -414,7 +414,7 @@ test('navigates the map by keyboard and touch without consuming shortcuts outsid
     values (${designId},${seed.amendmentId},${seed.userId},'QA camera navigation',${sql.json({ ...createEmptyCityDesignState(), comparisonMode: 'new_design', objects: [road] })})`;
   await gotoReady(page, `/amendment/${seed.amendmentId}/citydesign`);
 
-  const canvas = page.locator('[data-tutorial-anchor="city-design-map-canvas"] canvas').first();
+  const canvas = page.locator('[data-tutorial-anchor="city-design-map-canvas"] canvas:visible');
   const measure = page.getByRole('button', { name: 'Measure cross-section', exact: true });
   const camera = action(page, 'topbar.select.mode-camera');
   const start = page.getByRole('button', { name: 'Move the start of the measuring line' });

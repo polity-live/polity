@@ -4,7 +4,7 @@ import { governanceEntityId } from './fixtures/domains/governance';
 import { gotoReady, openGroupActorPage } from './fixtures/domains/groups';
 import { expect, test } from './fixtures/test';
 
-const voteBar = (page: Page) => page.locator('[data-slot="vote-buttons"]').first();
+const voteBar = (page: Page) => page.locator('main [data-slot="vote-buttons"]:visible');
 const score = (page: Page) => voteBar(page).locator('[data-slot="vote-score"]');
 
 test('a reader can vote, switch and retract while the author sees the stored score @nightly @mobile', async ({
@@ -25,7 +25,11 @@ test('a reader can vote, switch and retract while the author sees the stored sco
   const sql = db();
   const observer = await openGroupActorPage(browser, author);
   observer.page.setDefaultNavigationTimeout(65_000);
-  const activate = (item: Locator) => (isMobile ? item.tap() : item.press('Enter'));
+  const activate = async (item: Locator) => {
+    await expect(item).toBeEnabled({ timeout: 35_000 });
+    if (isMobile) await item.tap();
+    else await item.press('Enter');
+  };
   const upvote = voteBar(page).getByRole('button', { name: 'Upvote', exact: true });
   const downvote = voteBar(page).getByRole('button', { name: 'Downvote', exact: true });
 

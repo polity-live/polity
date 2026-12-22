@@ -4,7 +4,8 @@ import { db } from './fixtures/db';
 import { gotoReady, openGroupActorPage } from './fixtures/domains/groups';
 import { expect, test } from './fixtures/test';
 
-const voteBar = (page: Page) => page.locator('[data-slot="vote-buttons"]').first();
+const voteBar = (page: Page) =>
+  page.locator('[data-slot="vote-buttons"][data-presentation="surface"]:visible');
 const score = (page: Page) => voteBar(page).locator('[data-slot="vote-score"]');
 const upvote = (page: Page) => voteBar(page).getByRole('button', { name: 'Upvote', exact: true });
 const downvote = (page: Page) =>
@@ -29,7 +30,11 @@ test('shares an amendment and persists support, changing and withdrawing a vote 
     isMobile ? { hasTouch: true, isMobile: true, viewport: { width: 320, height: 740 } } : undefined
   );
   reader.page.setDefaultNavigationTimeout(65_000);
-  const activate = (item: Locator) => (isMobile ? item.tap() : item.press('Enter'));
+  const activate = async (item: Locator) => {
+    await expect(item).toBeEnabled({ timeout: 35_000 });
+    if (isMobile) await item.tap();
+    else await item.press('Enter');
+  };
   const route = `/amendment/${seed.amendmentId}`;
   const sql = db();
   const [amendment] = await sql`select title from public.amendment where id=${seed.amendmentId}`;

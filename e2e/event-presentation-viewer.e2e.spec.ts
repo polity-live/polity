@@ -63,14 +63,16 @@ test('opens the Studio, agenda and speaker audience screens @nightly @mobile', a
       await expect(presentation).toBeVisible({ timeout: 40_000 });
       if (view === 'agenda') {
         await expect(
-          presentation.getByText(seed.agendaItemTitle, { exact: true }).first()
-        ).toBeVisible({ timeout: 35_000 });
+          presentation.getByText(seed.agendaItemTitle, { exact: true }).filter({ visible: true })
+        ).not.toHaveCount(0, { timeout: 35_000 });
       } else if (view === 'speakers') {
         await expect(
           presentation.getByRole('heading', { name: 'Speaker list', exact: true })
         ).toBeVisible({ timeout: 35_000 });
       } else {
-        await expect(presentation.locator('canvas').first()).toBeVisible({ timeout: 40_000 });
+        await expect(presentation.locator('canvas:visible')).not.toHaveCount(0, {
+          timeout: 40_000,
+        });
       }
     } finally {
       await screen.close();
@@ -87,7 +89,7 @@ test('keeps the presentation toolbar controls readable against the slide @nightl
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await gotoReady(page, `/event/${seed.eventId}/presentation`);
   const presentation = page.getByRole('region', { name: 'Event presentation' });
-  await expect(presentation.locator('canvas').first()).toBeVisible({ timeout: 40_000 });
+  await expect(presentation.locator('canvas:visible')).not.toHaveCount(0, { timeout: 40_000 });
   const controls = action(page, 'controls');
   await expect(controls).toBeVisible();
   await controls.focus();

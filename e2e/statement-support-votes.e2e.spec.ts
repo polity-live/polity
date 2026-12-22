@@ -4,7 +4,7 @@ import { governanceEntityId } from './fixtures/domains/governance';
 import { gotoReady, openGroupActorPage } from './fixtures/domains/groups';
 import { expect, test } from './fixtures/test';
 
-const voteBar = (page: Page) => page.locator('[data-slot="vote-buttons"]').first();
+const voteBar = (page: Page) => page.locator('main [data-slot="vote-buttons"]:visible');
 const score = (page: Page) => voteBar(page).locator('[data-slot="vote-score"]');
 const vote = (page: Page, name: 'Upvote' | 'Downvote') =>
   voteBar(page).getByRole('button', { name, exact: true });
