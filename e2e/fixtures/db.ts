@@ -94,6 +94,34 @@ export async function checkDatabase() {
   }
 }
 
+export async function rejectFixtureWrites(
+  table: 'message' | 'accreditation',
+  fixtureId: string,
+  [first, second]: readonly [{ column: string; value: string }, { column: string; value: string }]
+) {
+  const sql = db();
+  const name = `e2e_reject_${fixtureId.replaceAll('-', '')}`;
+  // Match exactly two columns of the test fixture. Keep existing rows valid.
+  const [rejection] = await sql<{ add: string; drop: string }[]>`
+    select
+      format(
+        'alter table public.%I add constraint %I check (%I::text <> %L or %I::text <> %L) not valid',
+        ${table}::text, ${name}::text,
+        ${first.column}::text, ${first.value}::text, ${second.column}::text, ${second.value}::text
+      ) as add,
+      format('alter table public.%I drop constraint if exists %I', ${table}::text, ${name}::text) as drop
+  `;
+  const applySchemaChange = (statement: string) =>
+    sql.begin(async transaction => {
+      // Zero's replication can hold locks while processing the constraint change.
+      await transaction`set local lock_timeout = '15s'`;
+      await transaction`set local statement_timeout = '45s'`;
+      await transaction.unsafe(statement);
+    });
+  await applySchemaChange(rejection.add);
+  return () => applySchemaChange(rejection.drop);
+}
+
 export async function runCleanupStep(name: string, action: () => Promise<unknown>) {
   try {
     await action();

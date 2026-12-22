@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures/test';
-import { db } from './fixtures/db';
+import { db, rejectFixtureWrites } from './fixtures/db';
 import { waitForAppReady } from './fixtures/readiness';
 import {
   cleanupCommunicationFlow,
@@ -60,6 +60,115 @@ test('finds older messages after sending a reply and reloading @pr @mobile @acce
     await expect(persistedReply).toBeVisible();
   } finally {
     await cleanupCommunicationFlow({ conversationId: fixture.conversationId });
+  }
+});
+
+test('keeps the message and attachment after a rejected send and saves them once on retry @pr @mobile', async ({
+  context,
+  e2eRun,
+  isMobile,
+  page,
+  seed,
+}) => {
+  test.setTimeout(240_000);
+  if (isMobile) await page.setViewportSize({ width: 320, height: 740 });
+  const { conversationId, content } = await seedMessageFlow(
+    e2eRun.prefix,
+    seed.extraUserId,
+    seed.userId
+  );
+  const sql = db();
+  let removeRejection: Awaited<ReturnType<typeof rejectFixtureWrites>> | undefined;
+  const readReplies = () => sql`
+    select id, content, context_json
+    from public.message
+    where conversation_id = ${conversationId}::uuid and sender_id = ${seed.userId}::uuid
+  `;
+  const draft = 'A message that needs a second send attempt';
+  const filename = 'decision-note.txt';
+  const history = page.getByRole('region', { name: 'Message history' });
+  const composer = page.locator('[data-action-id="messages.composer.text.change"]');
+  const send = page.locator('[data-action-id="messages.composer.send"]');
+  const removeAttachment = page.getByRole('button', { name: `Remove ${filename}`, exact: true });
+  const activate = () => (isMobile ? send.tap() : send.press('Enter'));
+
+  try {
+    await page.route(`**/storage/v1/object/uploads/editor-uploads/*-${filename}`, route => {
+      const path = new URL(route.request().url()).pathname.split('/object/')[1];
+      return route.fulfill({
+        headers: { 'access-control-allow-origin': '*' },
+        json: { Id: filename, Key: path },
+      });
+    });
+    await page.goto(`/messages?conversationId=${conversationId}`);
+    await waitForAppReady(page);
+    await expect(history.getByText(content, { exact: true })).toBeVisible();
+    const upload = page.getByRole('button', { name: 'Upload files' });
+    const chooser = page.waitForEvent('filechooser');
+    if (isMobile) await upload.tap();
+    else await upload.press('Enter');
+    await (
+      await chooser
+    ).setFiles({
+      name: filename,
+      mimeType: 'text/plain',
+      buffer: Buffer.from('A note attached to the draft'),
+    });
+    await expect(removeAttachment).toBeVisible();
+    await composer.fill(draft);
+
+    removeRejection = await rejectFixtureWrites('message', conversationId, [
+      { column: 'conversation_id', value: conversationId },
+      { column: 'sender_id', value: seed.userId },
+    ]);
+
+    await context.setOffline(true);
+    try {
+      await expect(page.getByTestId('connection-status')).toHaveAttribute(
+        'data-connection-state',
+        'disconnected'
+      );
+      await activate();
+      await expect(send).toBeDisabled();
+      await expect(composer).toHaveValue(draft);
+      await expect(removeAttachment).toBeVisible();
+      expect(await readReplies()).toEqual([]);
+    } finally {
+      await context.setOffline(false);
+    }
+
+    await expect(page.getByText('Failed to send message', { exact: true })).toBeVisible({
+      timeout: 45_000,
+    });
+    await expect(send).toBeEnabled();
+    await expect(composer).toHaveValue(draft);
+    await expect(removeAttachment).toBeEnabled();
+    await expect(history.getByText(draft, { exact: true })).toHaveCount(0);
+    expect(await readReplies()).toEqual([]);
+
+    await removeRejection();
+    removeRejection = undefined;
+    await activate();
+    await expect(composer).toHaveValue('', { timeout: 45_000 });
+    await expect(removeAttachment).toHaveCount(0);
+    await expect
+      .poll(readReplies, { timeout: 30_000 })
+      .toEqual([{ id: expect.any(String), content: draft, context_json: expect.any(String) }]);
+    const [stored] = await readReplies();
+    expect(JSON.parse(stored.context_json)).toEqual([
+      expect.objectContaining({ title: filename, entityType: 'document' }),
+    ]);
+
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await waitForAppReady(page);
+    await expect(history.getByText(draft, { exact: true })).toBeVisible();
+    await expect(history.getByRole('link', { name: `Download ${filename}` })).toBeVisible();
+  } finally {
+    try {
+      await removeRejection?.();
+    } finally {
+      await cleanupCommunicationFlow({ conversationId });
+    }
   }
 });
 

@@ -1,6 +1,8 @@
 import { expect, test } from './fixtures/test';
 import { db } from './fixtures/db';
 import { waitForAppReady } from './fixtures/readiness';
+import { cleanupCommunicationFlow, seedMessageFlow } from './fixtures/domains/communications';
+import { ARIA_KAI_USER_ID } from '../src/features/assistant/constants';
 
 test.use({ serviceWorkers: 'block' });
 
@@ -209,4 +211,88 @@ test('sends an assistant prompt, retries a failed stream and renders the answer 
     where sender_id = ${seed.userId}::uuid and content = ${prompt}
   `;
   expect(persisted?.count).toBe(1);
+});
+
+test('isolates pending assistant attachments when switching conversations @pr @mobile', async ({
+  e2eRun,
+  isMobile,
+  page,
+  seed,
+}) => {
+  test.setTimeout(180_000);
+  if (isMobile) await page.setViewportSize({ width: 320, height: 740 });
+
+  const first = await seedMessageFlow(e2eRun.prefix, ARIA_KAI_USER_ID, seed.userId);
+  const second = await seedMessageFlow(`${e2eRun.prefix}-second`, ARIA_KAI_USER_ID, seed.userId);
+  const previousFile = 'previous-assistant-draft.txt';
+  const currentFile = 'current-assistant-draft.txt';
+  let releasePreviousUpload!: () => void;
+  const previousUpload = new Promise<void>(resolve => {
+    releasePreviousUpload = resolve;
+  });
+  const uploadPath = (file: string) => `**/storage/v1/object/uploads/editor-uploads/*-${file}`;
+
+  await page.route('**/api/ai/catalog', route => route.fulfill({ json: { models: [] } }));
+  for (const file of [previousFile, currentFile]) {
+    await page.route(uploadPath(file), async route => {
+      if (file === previousFile) await previousUpload;
+      const path = new URL(route.request().url()).pathname.split('/object/')[1];
+      await route.fulfill({
+        status: 200,
+        headers: { 'access-control-allow-origin': '*' },
+        json: { Id: file, Key: path },
+      });
+    });
+  }
+
+  const action = (id: string) => page.locator(`[data-action-id="${id}"]`);
+  const history = page.getByRole('region', { name: 'Message history' });
+  const upload = action('messages.assistant.file.upload');
+  const selectFile = async (name: string) => {
+    const chooser = page.waitForEvent('filechooser');
+    if (isMobile) await upload.tap();
+    else await upload.press('Enter');
+    await (
+      await chooser
+    ).setFiles({
+      name,
+      mimeType: 'text/plain',
+      buffer: Buffer.from('Unsent test attachment'),
+    });
+  };
+
+  try {
+    await page.goto(`/messages?conversationId=${first.conversationId}`);
+    await waitForAppReady(page);
+    await expect(history.getByText(first.content, { exact: true })).toBeVisible();
+    const pending = page.waitForRequest(uploadPath(previousFile));
+    await selectFile(previousFile);
+    await pending;
+    await expect(upload).toBeDisabled();
+    await expect(page.getByText(previousFile)).toBeVisible();
+
+    if (isMobile) await action('messages.conversation.back').tap();
+    await action('messages.conversation.search.change').fill(second.content);
+    const result = action('messages.conversation.select');
+    await expect(result).toHaveCount(1);
+    if (isMobile) await result.tap();
+    else await result.press('Enter');
+    await expect(history.getByText(second.content, { exact: true })).toBeVisible();
+    await expect(upload).toBeEnabled();
+    await expect(page.getByText(previousFile)).toHaveCount(0);
+
+    const previousResponse = page.waitForResponse(uploadPath(previousFile));
+    releasePreviousUpload();
+    expect(await (await previousResponse).finished()).toBeNull();
+    await selectFile(currentFile);
+    const removeAttachment = action('messages.assistant.attachment.remove');
+    await expect(removeAttachment).toHaveCount(1);
+    await expect(removeAttachment).toHaveAccessibleName(`Remove ${currentFile}`);
+    await expect(page.getByText(previousFile)).toHaveCount(0);
+    await expect(upload).toBeEnabled();
+  } finally {
+    releasePreviousUpload();
+    await cleanupCommunicationFlow({ conversationId: first.conversationId });
+    await cleanupCommunicationFlow({ conversationId: second.conversationId });
+  }
 });

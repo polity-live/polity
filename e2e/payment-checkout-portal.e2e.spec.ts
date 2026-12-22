@@ -149,6 +149,34 @@ test('returns from a canceled checkout to the subscriptions tab @nightly @mobile
   await expect(page).toHaveURL(url => url.search === '?tab=subscriptions');
 });
 
+test('reports a failed synchronization after returning from the billing portal @pr @mobile', async ({
+  baseURL,
+  e2eUser,
+  page,
+}) => {
+  const settings = new URL(`/user/${e2eUser.id}/settings?tab=subscriptions`, baseURL);
+  const billing = await installPaymentBoundaryFakes(page, settings);
+  billing.failNextReconciliation();
+  const portalReturn = new URL(settings);
+  portalReturn.searchParams.set('billing_return', 'true');
+  await page.goto(portalReturn.href);
+
+  const notifications = page.getByRole('region', { name: /Notifications/i });
+  const failure = notifications.getByText('Billing data could not be updated.', { exact: true });
+  const success = notifications.getByText('Billing data has been updated.', { exact: true });
+  await expect(failure).toBeVisible({ timeout: 30_000 });
+  await expect(success).toHaveCount(0);
+  await expect(page.getByRole('tab', { name: 'Subscriptions', selected: true })).toBeVisible();
+  await expect(page).toHaveURL(settings.href);
+  expect(billing.calls.get('stripe-reconcile-customer')).toEqual([{ userId: e2eUser.id }]);
+
+  await page.goto(portalReturn.href);
+  await expect(success).toBeVisible({ timeout: 30_000 });
+  await expect(failure).toHaveCount(0);
+  await expect(page).toHaveURL(settings.href);
+  expect(billing.calls.get('stripe-reconcile-customer')).toHaveLength(2);
+});
+
 test('shows a synchronization failure after checkout and preserves the subscriptions tab @nightly @mobile', async ({
   page,
   e2eUser,

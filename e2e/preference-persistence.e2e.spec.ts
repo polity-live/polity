@@ -6,6 +6,60 @@ import { signInThroughUi } from './fixtures/auth-flow-page';
 import { db } from './fixtures/db';
 import { waitForAppReady } from './fixtures/readiness';
 
+test('refreshes the app installation status in the browser tab @pr @mobile', async ({
+  e2eUser,
+  isMobile,
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'getInstalledRelatedApps', {
+      configurable: true,
+      value: async () =>
+        document.documentElement.dataset.qaPolityUninstalled ? [] : [{ platform: 'webapp' }],
+    });
+  });
+
+  await page.goto(`/user/${e2eUser.id}/settings?tab=preferences`);
+  await waitForAppReady(page);
+  const manifestLink = page.locator('link[rel="manifest"]');
+  await expect(manifestLink).toHaveAttribute('href', '/api/pwa/manifest?lang=en');
+  const manifestResponse = await page.request.get('/api/pwa/manifest?lang=en');
+  expect(manifestResponse.ok()).toBe(true);
+  expect(manifestResponse.headers()['content-type']).toContain('application/manifest+json');
+  const manifest = await manifestResponse.json();
+  expect(manifest.related_applications).toContainEqual({
+    platform: 'webapp',
+    id: new URL(manifest.id, manifestResponse.url()).href,
+    url: '/api/pwa/manifest?lang=en',
+  });
+
+  const installed = page.getByText('Polity is installed', { exact: true });
+  const install = page.getByRole('button', { name: 'Install Polity', exact: true });
+  await expect(installed).toBeVisible();
+  await expect(install).toHaveCount(0);
+
+  await page.evaluate(() => {
+    document.documentElement.dataset.qaPolityUninstalled = 'true';
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await expect(installed).toHaveCount(0);
+
+  // Headless Chromium does not expose a system install dialog in CI.
+  await page.evaluate(() => {
+    const prompt = new Event('beforeinstallprompt', { cancelable: true });
+    Object.defineProperty(prompt, 'prompt', { value: async () => ({ outcome: 'accepted' }) });
+    Object.defineProperty(prompt, 'userChoice', {
+      value: Promise.resolve({ outcome: 'accepted' }),
+    });
+    window.dispatchEvent(prompt);
+  });
+  await expect(install).toBeEnabled();
+  if (isMobile) await install.tap();
+  else await install.press('Enter');
+  await expect(installed).toBeVisible();
+  await expect(install).toHaveCount(0);
+});
+
 async function closeContextWithin(context: BrowserContext | undefined, timeoutMs = 5_000) {
   if (!context) return;
 
