@@ -53,7 +53,9 @@ test('inserts a native editor table, changes row and column structure and reload
     }
   };
   const inCell = async () => {
-    const cell = editor.locator('table tbody > tr:first-child > :is(td, th):first-child');
+    const cell = editor.locator(
+      'table tbody > tr:first-child > :nth-child(1 of [data-slate-node])'
+    );
     await activate(cell, isMobile);
     await expect(cell).toBeVisible();
   };
@@ -280,7 +282,7 @@ test('styles table cells, selects a row and keeps the rendered borders after rel
 
     await placeCaretInCorner();
     await enable('Background color');
-    const swatch = page.getByRole('menu').getByRole('menuitem', { name: /^black$/i });
+    const swatch = page.getByRole('menu').getByRole('menuitem', { name: /^black\b/i });
     await expect(swatch).toBeVisible();
     await activate(swatch, isMobile);
     await expect

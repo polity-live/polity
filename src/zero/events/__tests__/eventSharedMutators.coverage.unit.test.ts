@@ -712,6 +712,7 @@ describe('shared event CRUD and offline roster mutators', () => {
   });
 
   it('imports distinct offline participants', async () => {
+    const importId = 'c67b1604-1651-4c7e-93cc-626d1b3d3f57';
     const tx = createTx();
     tx.run.mockResolvedValueOnce({ id: 'event', attendance_mode: 'hybrid' }).mockResolvedValueOnce([
       {
@@ -734,12 +735,20 @@ describe('shared event CRUD and offline roster mutators', () => {
         event_id: 'event',
         entries: [
           { first_name: 'existing', last_name: 'person', reason_not_signed_up: null },
-          { first_name: 'New', last_name: 'Person', reason_not_signed_up: ' Reason ' },
+          {
+            id: importId,
+            first_name: 'New',
+            last_name: 'Person',
+            reason_not_signed_up: ' Reason ',
+          },
           { first_name: ' new ', last_name: ' person ', reason_not_signed_up: 'reason' },
         ],
       } as never,
     });
     expect(tx.mutate.event_offline_participant.insert).toHaveBeenCalledOnce();
+    expect(tx.mutate.event_offline_participant.insert).toHaveBeenCalledWith(
+      expect.objectContaining({ id: importId, first_name: 'New', last_name: 'Person' })
+    );
 
     const offline = createTx();
     offline.run

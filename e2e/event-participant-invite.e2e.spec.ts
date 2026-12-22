@@ -3,6 +3,7 @@ import { db } from './fixtures/db';
 import { eventActors, resetEventParticipant } from './fixtures/domains/events';
 import { governanceEntityId } from './fixtures/domains/governance';
 import { gotoReady, openGroupActorPage } from './fixtures/domains/groups';
+import { waitForAppReady } from './fixtures/readiness';
 
 test('participant opens a private event while invited, accepts, and remains listed @pr @mobile', async ({
   browser,
@@ -174,6 +175,12 @@ test('previews and persists offline participants from a CSV with reordered colum
 
   await dialog.locator('[data-action-id="offline-roster.manage.submit"]').click();
   await expect(dialog).toBeHidden({ timeout: 60_000 });
+  const rosterEntry = page
+    .getByRole('row')
+    .filter({ has: page.getByRole('cell', { name: 'Grace', exact: true }) })
+    .filter({ has: page.getByRole('cell', { name: 'Hopper', exact: true }) });
+  await expect(rosterEntry).toBeVisible({ timeout: 60_000 });
+  await rosterEntry.locator('[data-action-id="offline-roster.row.participation.confirm"]').click();
   await expect
     .poll(
       () => sql`
@@ -188,29 +195,11 @@ test('previews and persists offline participants from a CSV with reordered colum
         first_name: 'Grace',
         last_name: 'Hopper',
         reason_not_signed_up: 'Paper, please',
-        attendance_status: 'listed',
+        attendance_status: 'confirmed',
       },
     ]);
   await page.reload({ waitUntil: 'domcontentloaded' });
-  const rosterEntry = page
-    .getByRole('row')
-    .filter({ has: page.getByRole('cell', { name: 'Grace', exact: true }) })
-    .filter({ has: page.getByRole('cell', { name: 'Hopper', exact: true }) });
-  await expect(rosterEntry).toBeVisible({ timeout: 60_000 });
-  await rosterEntry.locator('[data-action-id="offline-roster.row.participation.confirm"]').click();
-  await expect
-    .poll(
-      async () => {
-        const [participant] = await sql`
-          select attendance_status from public.event_offline_participant
-          where event_id = ${seed.eventId}::uuid and first_name = 'Grace' and last_name = 'Hopper'
-        `;
-        return participant?.attendance_status;
-      },
-      { timeout: 30_000 }
-    )
-    .toBe('confirmed');
-  await page.reload({ waitUntil: 'domcontentloaded' });
+  await waitForAppReady(page);
   await expect(
     rosterEntry.locator('[data-action-id="offline-roster.row.participation.withdraw"]')
   ).toBeVisible({ timeout: 60_000 });

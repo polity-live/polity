@@ -126,7 +126,7 @@ test('shows an incompatible video selection error and recovers after selecting a
     await expect(dialog.getByRole('button', { name: 'Download', exact: true })).toHaveCount(0);
 
     const addedFrame = choices.and(
-      dialog.getByRole('checkbox', { name: 'Neuer Frame', exact: true })
+      dialog.getByRole('checkbox', { name: /^(New Frame|Neuer Frame)$/i })
     );
     if (isMobile) await addedFrame.tap();
     else await addedFrame.press('Space');

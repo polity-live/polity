@@ -344,6 +344,7 @@ export const eventOfflineParticipantBulkImportSchema = z.object({
   event_id: z.string(),
   entries: z.array(
     z.object({
+      id: z.uuid().optional(),
       first_name: z.string(),
       last_name: z.string(),
       reason_not_signed_up: z.string().nullable().optional(),
