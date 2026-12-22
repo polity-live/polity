@@ -55714,7 +55714,7 @@
         {
           "file": "src/features/messages/ui/__tests__/useMessageListController.branch-a05.component.test.tsx",
           "project": "component",
-          "caseId": "handles missing and present scroll elements plus near-bottom thresholds"
+          "caseId": "handles missing and present scroll elements plus near-bottom thresholds in an empty thread"
         },
         {
           "file": "src/features/messages/ui/__tests__/useMessageListController.branch-a05.component.test.tsx",
