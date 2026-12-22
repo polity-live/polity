@@ -94,7 +94,7 @@
     "e2e/agenda-runtime.e2e.spec.ts": 2,
     "e2e/named-vote.e2e.spec.ts": 3,
     "e2e/version-comparison.e2e.spec.ts": 3,
-    "e2e/message-search-reload.e2e.spec.ts": 4,
+    "e2e/message-search-reload.e2e.spec.ts": 5,
     "e2e/notification-deep-link.e2e.spec.ts": 2,
     "e2e/dataset-upload-chart.e2e.spec.ts": 6,
     "e2e/push-subscription-lifecycle.e2e.spec.ts": 2

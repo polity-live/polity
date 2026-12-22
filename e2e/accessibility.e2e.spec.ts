@@ -1,6 +1,8 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test as publicTest } from '@playwright/test';
 
+import { db } from './fixtures/db';
+import { createStudioProject } from './fixtures/studio';
 import { test } from './fixtures/test';
 import { waitForAppReady } from './fixtures/readiness';
 
@@ -206,5 +208,40 @@ test('links Studio project filters to their project panels @nightly @a11y @mobil
     await expect(panel.getByRole('region', { name: 'Projects', exact: true })).toBeVisible();
     await expect(panel).toHaveAttribute('id', (await tab.getAttribute('aria-controls'))!);
     await expect(panel).toHaveAttribute('aria-labelledby', (await tab.getAttribute('id'))!);
+  }
+});
+
+test('includes visible initials in the Studio presence control name and keeps them legible @nightly @a11y @mobile', async ({
+  e2eRun,
+  isMobile,
+  page,
+  seed,
+}) => {
+  test.setTimeout(150_000);
+  if (isMobile) await page.setViewportSize({ width: 320, height: 740 });
+  const sql = db();
+  const title = `${e2eRun.prefix} Studio presence accessibility`;
+  const [actor] = await sql<{ first_name: string; last_name: string }[]>`
+    select first_name, last_name from public."user" where id = ${seed.userId}::uuid
+  `;
+  const initials = `${actor.first_name[0]}${actor.last_name[0]}`.toUpperCase();
+  const name = `${actor.first_name} ${actor.last_name}`;
+  try {
+    const id = await createStudioProject(page, title);
+    e2eRun.registerEntityId(id);
+    const selector = '[data-action-id="editor.presence.collaborator.open"]';
+    const collaborator = page.locator(selector);
+    const visibleInitials = collaborator.getByText(initials, { exact: true });
+    await visibleInitials.scrollIntoViewIfNeeded();
+    await expect(visibleInitials).toBeInViewport();
+    await expect(collaborator).toHaveAccessibleName(`${initials} ${name}`);
+    const contrast = await new AxeBuilder({ page })
+      .include(selector)
+      .withRules(['color-contrast'])
+      .analyze();
+    expect(contrast.violations).toEqual([]);
+    expect(contrast.passes.map(result => result.id)).toContain('color-contrast');
+  } finally {
+    await sql`delete from public.studio_project where owner_id = ${seed.userId}::uuid and title = ${title}`;
   }
 });

@@ -231,6 +231,94 @@ test('keeps the message and attachment after a rejected send and saves them once
   }
 });
 
+test('keeps in-flight uploads out of another direct-message draft @pr @mobile', async ({
+  e2eRun,
+  isMobile,
+  page,
+  seed,
+}) => {
+  test.setTimeout(180_000);
+  if (isMobile) await page.setViewportSize({ width: 320, height: 740 });
+  const first = await seedMessageFlow(e2eRun.prefix, seed.extraUserId, seed.userId);
+  const second = await seedMessageFlow(`${e2eRun.prefix}-second`, seed.extraUserId, seed.userId);
+  const oldFile = 'previous-direct-draft.txt';
+  const newFile = 'current-direct-draft.txt';
+  const pauseUpload = () => {
+    let release!: () => void;
+    const pending = new Promise<void>(resolve => {
+      release = resolve;
+    });
+    return { pending, release };
+  };
+  const oldUpload = pauseUpload();
+  const newUpload = pauseUpload();
+  const uploadPath = (file: string) => `**/storage/v1/object/uploads/editor-uploads/*-${file}`;
+  const upload = page.getByRole('button', { name: 'Upload files', exact: true });
+  const history = page.getByRole('region', { name: 'Message history' });
+  const removeAttachment = page.locator('[data-action-id="messages.composer.attachment.remove"]');
+
+  const startUpload = async (name: string) => {
+    const pending = page.waitForRequest(uploadPath(name));
+    const chooser = page.waitForEvent('filechooser');
+    if (isMobile) await upload.tap();
+    else await upload.press('Enter');
+    await (await chooser).setFiles({ name, mimeType: 'text/plain', buffer: Buffer.from(name) });
+    await pending;
+    await expect(upload).toBeDisabled();
+  };
+
+  try {
+    for (const [file, response] of [
+      [oldFile, oldUpload],
+      [newFile, newUpload],
+    ] as const) {
+      await page.route(uploadPath(file), async route => {
+        await response.pending;
+        const key = new URL(route.request().url()).pathname.split('/object/')[1];
+        await route.fulfill({
+          headers: { 'access-control-allow-origin': '*' },
+          json: { Id: file, Key: key },
+        });
+      });
+    }
+    await page.goto(`/messages?conversationId=${first.conversationId}`);
+    await waitForAppReady(page);
+    await expect(history.getByText(first.content, { exact: true })).toBeVisible({
+      timeout: 45_000,
+    });
+    await startUpload(oldFile);
+
+    if (isMobile) await page.locator('[data-action-id="messages.conversation.back"]').tap();
+    await page
+      .locator('[data-action-id="messages.conversation.search.change"]')
+      .fill(second.content);
+    const match = page.locator('[data-action-id="messages.conversation.select"]');
+    await expect(match).toHaveCount(1);
+    if (isMobile) await match.tap();
+    else await match.press('Enter');
+    await expect(history.getByText(second.content, { exact: true })).toBeVisible({
+      timeout: 45_000,
+    });
+    await expect(upload).toBeEnabled();
+    await startUpload(newFile);
+
+    const oldResponse = page.waitForResponse(uploadPath(oldFile));
+    oldUpload.release();
+    expect(await (await oldResponse).finished()).toBeNull();
+    await expect(page.getByText(new RegExp(`Uploading.*${newFile}`))).toBeVisible();
+    await expect(upload).toBeDisabled();
+    newUpload.release();
+    await expect(removeAttachment).toHaveCount(1);
+    await expect(removeAttachment).toHaveAccessibleName(`Remove ${newFile}`);
+    await expect(upload).toBeEnabled();
+  } finally {
+    oldUpload.release();
+    newUpload.release();
+    await cleanupCommunicationFlow({ conversationId: first.conversationId });
+    await cleanupCommunicationFlow({ conversationId: second.conversationId });
+  }
+});
+
 test('reads paginated history and follows new messages without carrying the indicator between chats @pr @mobile', async ({
   e2eRun,
   page,
