@@ -3,7 +3,41 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from './fixtures/test';
 import { db } from './fixtures/db';
 import { gotoReady } from './fixtures/domains/groups';
-import { waitForAppReady } from './fixtures/readiness';
+import { holdZeroSubscription, waitForAppReady } from './fixtures/readiness';
+
+test('fits the calendar loading placeholders within the viewport @pr @mobile', async ({
+  isMobile,
+  page,
+}) => {
+  test.setTimeout(155_000);
+  if (isMobile) await page.setViewportSize({ width: 320, height: 720 });
+  const calendarQuery = await holdZeroSubscription(page, 'events.forCalendarWithExceptions');
+  const skeleton = page.locator('[data-slot="calendar-page-skeleton"]');
+  const controls = page.locator('[data-slot="calendar-controls"]');
+  try {
+    await page.goto('/calendar');
+    await expect.poll(calendarQuery.pending, { timeout: 45_000 }).toBeGreaterThan(0);
+    await expect(skeleton).toBeVisible({ timeout: 45_000 });
+    await expect(skeleton).toHaveAttribute('aria-busy', 'true');
+    await expect(skeleton.getByText('Loading calendar...', { exact: true })).toHaveCount(1);
+    await expect(controls).toHaveCount(0);
+    const layout = await skeleton.evaluate(element => ({
+      viewportWidth: document.documentElement.clientWidth,
+      pageWidth: document.documentElement.scrollWidth,
+      placeholderRight: Math.max(
+        ...[...element.querySelectorAll('[data-slot="skeleton"]')].map(
+          placeholder => placeholder.getBoundingClientRect().right
+        )
+      ),
+    }));
+    expect(layout.pageWidth).toBe(layout.viewportWidth);
+    expect(layout.placeholderRight).toBeLessThanOrEqual(layout.viewportWidth);
+  } finally {
+    calendarQuery.release();
+  }
+  await expect(skeleton).toHaveCount(0, { timeout: 45_000 });
+  await expect(controls.getByRole('searchbox')).toBeVisible();
+});
 
 test('moves to adjacent months from the last day of a longer month @nightly @mobile', async ({
   page,
