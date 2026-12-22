@@ -268,6 +268,7 @@ export function getVoteResult(item: ChangeRequestTimelineRow): VoteResult {
   return computeVoteResultSummary(
     choices.map((choice, idx) => ({
       id: choice.id,
+      semantic_key: choice.semantic_key,
       label:
         choice.label ||
         translateText('features.events.agenda.defaultChoiceLabels.choiceWithNumber', {

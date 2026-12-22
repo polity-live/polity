@@ -705,16 +705,18 @@ export function DecisionWidgetContent({
   isLoading = false,
   onVoteDecision,
 }: DecisionWidgetContentProps) {
-  const stableDecisions = useMemo(() => decisions, [decisions]);
-  const deltasByDecisionId = useDecisionLiveDeltas(stableDecisions);
+  const visibleDecisions = useMemo(
+    () => (isLoading ? decisions.filter(decision => decision.isClosed) : decisions),
+    [decisions, isLoading]
+  );
+  const deltasByDecisionId = useDecisionLiveDeltas(visibleDecisions);
 
-  if (isLoading) return <WidgetLoading />;
-  if (decisions.length === 0) return <WidgetEmpty />;
+  if (visibleDecisions.length === 0) return isLoading ? <WidgetLoading /> : <WidgetEmpty />;
 
   return (
     <VirtualDecisionList
       widget={widget}
-      decisions={decisions}
+      decisions={visibleDecisions}
       deltasByDecisionId={deltasByDecisionId}
       onVoteDecision={onVoteDecision}
     />

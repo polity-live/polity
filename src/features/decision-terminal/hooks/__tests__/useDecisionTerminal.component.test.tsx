@@ -96,7 +96,8 @@ vi.mock('../../logic/trend-calculation', () => ({
   calculateTurnout: (voted: number, total: number) => (voted / total) * 100,
 }));
 
-vi.mock('@/features/vote-cast/logic/computeVoteResults', () => ({
+vi.mock('@/features/vote-cast/logic/computeVoteResults', async importOriginal => ({
+  ...(await importOriginal<typeof import('@/features/vote-cast/logic/computeVoteResults')>()),
   computeVoteResultSummary: (choices: any[]) => ({ result: choices[0]?.label ?? 'passed' }),
 }));
 

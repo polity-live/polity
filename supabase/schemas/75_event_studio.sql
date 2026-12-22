@@ -514,7 +514,7 @@ CREATE FUNCTION public.studio_vote_payload(vid uuid) RETURNS jsonb
     AS $$
  SELECT jsonb_build_object('id',v.id,'title',v.title,'status',v.status,'majority_type',v.majority_type,
  'eligible',(SELECT count(*) FROM voter WHERE vote_id=vid AND participation_channel='online')+v.offline_electorate_size,
- 'options',coalesce((SELECT jsonb_agg(jsonb_build_object('id',c.id,'label',c.label,
+ 'options',coalesce((SELECT jsonb_agg(jsonb_build_object('id',c.id,'label',c.label,'semantic_key',c.semantic_key,
  'indicative',(SELECT count(*) FROM indicative_choice_decision WHERE vote_id=vid AND choice_id=c.id)+coalesce((SELECT sum(count) FROM vote_offline_tally WHERE vote_id=vid AND choice_id=c.id AND phase='indicative'),0),
  'final',(SELECT count(*) FROM final_choice_decision WHERE vote_id=vid AND choice_id=c.id)+coalesce((SELECT sum(count) FROM vote_offline_tally WHERE vote_id=vid AND choice_id=c.id AND phase='final'),0)) ORDER BY c.order_index,c.id) FROM vote_choice c WHERE c.vote_id=vid),'[]')) FROM vote v WHERE v.id=vid;
 $$;

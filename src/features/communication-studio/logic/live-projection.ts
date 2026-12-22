@@ -90,7 +90,12 @@ export function resultSummary(result: LiveResult) {
     });
   }
   const summary = computeVoteResultSummary(
-    result.options.map((o, i) => ({ id: o.id, label: o.label, order_index: i })),
+    result.options.map((option, index) => ({
+      id: option.id,
+      label: option.label,
+      semantic_key: option.semantic_key,
+      order_index: index,
+    })),
     [],
     result.eligible,
     normalizeVoteMajorityType(result.majority_type),

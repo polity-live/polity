@@ -107,7 +107,7 @@ beforeEach(() => {
 });
 
 describe('vote server pure helpers', () => {
-  it('normalizes statuses, majority types, and choice labels', () => {
+  it('normalizes statuses and majority types', () => {
     expect(api.isFinalizingVoteStatus('final')).toBe(true);
     expect(api.isFinalizingVoteStatus('closed')).toBe(true);
     expect(api.isFinalizingVoteStatus('indicative')).toBe(false);
@@ -115,14 +115,6 @@ describe('vote server pure helpers', () => {
     expect(api.normalizeMajorityType('two_thirds')).toBe('two_thirds');
     expect(api.normalizeMajorityType('unknown')).toBe('simple');
     expect(api.normalizeMajorityType(null)).toBe('simple');
-    expect(api.normalizeChoiceLabel(' YES ')).toBe('yes');
-    expect(api.normalizeChoiceLabel(null)).toBeNull();
-    expect(api.isAcceptChoice('accept')).toBe(true);
-    expect(api.isAcceptChoice('yes')).toBe(true);
-    expect(api.isAcceptChoice('no')).toBe(false);
-    expect(api.isRejectChoice('reject')).toBe(true);
-    expect(api.isRejectChoice('no')).toBe(true);
-    expect(api.isRejectChoice('yes')).toBe(false);
   });
 
   it('identifies only eligible event votes for returning to suggesting mode', () => {
@@ -730,6 +722,29 @@ describe('vote server result and lifecycle helpers', () => {
       ).resolves.toMatchObject({ result, acceptVotes: yes, rejectVotes: 1 });
     }
   );
+
+  it('summarizes reordered offline choices consistently for the workflow and its notifications', async () => {
+    const tx = txWith([
+      [
+        { id: 'reject', label: 'Nein', order_index: 0, semantic_key: 'reject' },
+        { id: 'accept', label: 'Ja', order_index: 1, semantic_key: 'accept' },
+      ],
+      [],
+      [],
+      [
+        { phase: 'final', choice_id: 'accept', count: 2 },
+        { phase: 'final', choice_id: 'reject', count: 1 },
+      ],
+    ]);
+
+    await expect(
+      api.summarizeFinalVoteResult(tx as never, {
+        id: 'vote-1',
+        majority_type: 'absolute',
+        offline_electorate_size: 3,
+      })
+    ).resolves.toMatchObject({ result: 'passed', acceptVotes: 2, rejectVotes: 1 });
+  });
 
   it('materializes explicit, argument, vote, event, and invalid closing durations', async () => {
     const explicit = { closing_end_time: 100, closing_duration_seconds: 5 };

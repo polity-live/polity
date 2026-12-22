@@ -238,6 +238,7 @@ export function useChangeRequestTimelineCardController({
     return computeVoteResultSummary(
       choices.map((choice, idx) => ({
         id: choice.id,
+        semantic_key: choice.semantic_key,
         label:
           choice.label ||
           t('features.events.agenda.defaultChoiceLabels.choiceWithNumber', { count: idx + 1 }),

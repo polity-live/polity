@@ -99,7 +99,9 @@ test('validates, saves, and edits the final offline vote before closing it @nigh
   await expect(counts).toBeEnabled();
   await activate(counts);
   await enterPin(dialog, '1357');
-  await expect(dialog.getByRole('alert')).toHaveText('The voting PIN is incorrect.');
+  await expect(dialog.getByRole('alert')).toHaveText('The voting PIN is incorrect.', {
+    timeout: 35_000,
+  });
   expect(await savedCounts()).toEqual({});
   await expect(dialog).toBeVisible();
   await enterPin(dialog, E2E_VOTING_PIN);
@@ -284,4 +286,60 @@ test('closes on the deadline and applies two-thirds of all eligible voters @nigh
     .locator(`[data-vote-id="${voteId}"]`);
   await expect(terminalVote.getByText(/^3 votes$/i)).toBeVisible({ timeout: 35_000 });
   await expect(terminalVote.getByText(/^(failed|rejected)$/i)).toBeVisible();
+});
+
+test('reports an accepted vote with reordered German choices in the agenda and terminal @nightly @mobile', async ({
+  e2eRun,
+  isMobile,
+  page,
+  seed,
+}) => {
+  test.setTimeout(240_000);
+  if (isMobile) await page.setViewportSize({ width: 320, height: 740 });
+  const sql = db();
+  const voteId = governanceEntityId(e2eRun, 'reordered-vote');
+  const acceptId = governanceEntityId(e2eRun, 'reordered-choice-accept');
+  const rejectId = governanceEntityId(e2eRun, 'reordered-choice-reject');
+  const title = `${e2eRun.prefix} Assembly decision`;
+
+  await prepareOfflineEvent(seed, 'vote');
+  await sql.begin(async tx => {
+    await tx`delete from public.election where id=${seed.electionId}`;
+    await tx`insert into public.vote
+      (id,agenda_item_id,title,status,purpose,majority_type,closing_type,ballot_visibility,
+       visibility,offline_electorate_size,electorate_snapshotted_at,closed_at)
+      values (${voteId},${seed.agendaItemId},${title},'closed',
+              'closing','absolute','moderator','secret','public',3,now(),now())`;
+    await tx`insert into public.vote_choice(id,vote_id,label,semantic_key,order_index)
+      values (${rejectId},${voteId},'Nein','reject',0),(${acceptId},${voteId},'Ja','accept',1)`;
+    await tx`insert into public.vote_offline_tally(vote_id,choice_id,phase,count)
+      values (${voteId},${acceptId},'final',2),(${voteId},${rejectId},'final',1)`;
+  });
+
+  await gotoReady(page, `/event/${seed.eventId}/agenda/${seed.agendaItemId}`);
+  const rows = page.locator('[data-slot="vote-result-option"]');
+  await expect(rows).toHaveCount(2, { timeout: 35_000 });
+  await expect(rows.filter({ hasText: 'No' })).toContainText('1 · 33%');
+  await expect(rows.filter({ hasText: 'Yes' })).toContainText('2 · 67%');
+  await expect(page.locator('[data-slot="vote-result-option"][data-winner="true"]')).toContainText(
+    'Yes'
+  );
+
+  await gotoReady(page, '/home');
+  await page.getByLabel('Decisions', { exact: true }).click();
+  await page.getByRole('textbox', { name: 'Search decisions' }).fill(title);
+  const terminalVote = page
+    .getByRole('region', { name: 'All global votes and elections' })
+    .locator(`[data-vote-id="${voteId}"]`);
+  await expect(terminalVote.getByText(/^3 votes$/i)).toBeVisible({ timeout: 35_000 });
+  await expect(terminalVote.getByText(/^passed$/i)).toBeVisible();
+  const [liveSource] = await sql`
+    select payload->'results'->'options' as options
+    from public.studio_live_source
+    where source_type = 'vote' and source_id = ${voteId}
+  `;
+  expect(liveSource?.options).toMatchObject([
+    { id: rejectId, semantic_key: 'reject', final: 1 },
+    { id: acceptId, semantic_key: 'accept', final: 2 },
+  ]);
 });

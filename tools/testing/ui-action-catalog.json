@@ -2848,7 +2848,7 @@
       "actionId": "agendas.vote.named-results.open",
       "identifierSource": "data-action-id",
       "tag": "button",
-      "line": 232,
+      "line": 233,
       "column": 16,
       "kind": "interaction",
       "classification": "canonical-action",

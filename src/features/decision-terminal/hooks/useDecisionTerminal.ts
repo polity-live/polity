@@ -14,7 +14,10 @@ import type {
 import { queries } from '@/zero/queries';
 import { calculateElectionStats } from '@/features/agendas/hooks/useAgendaItemVoting';
 import { getElectionResult } from '@/features/agendas/logic/getWinningCandidateIds';
-import { computeVoteResultSummary } from '@/features/vote-cast/logic/computeVoteResults';
+import {
+  computeVoteResultSummary,
+  resolveVoteChoices,
+} from '@/features/vote-cast/logic/computeVoteResults';
 import { normalizeVoteMajorityType as normalizeMajorityType } from '@/features/votes/logic/computeVoteResult';
 import type {
   VoteDecisionManagerRow,
@@ -67,9 +70,7 @@ export function mapClosedVoteResult(
 export function countVoteChoices(vote: VoteWithDetailsRow, decisionType: 'indicative' | 'final') {
   const decisions =
     decisionType === 'indicative' ? vote.indicative_decisions || [] : vote.final_decisions || [];
-  const sortedChoices = [...(vote.choices || [])].sort(
-    (left, right) => (left.order_index ?? 0) - (right.order_index ?? 0)
-  );
+  const { accept, reject, abstain } = resolveVoteChoices(vote.choices ?? []);
   const choiceCounts = new Map<string, number>();
 
   for (const decision of decisions) {
@@ -83,9 +84,9 @@ export function countVoteChoices(vote: VoteWithDetailsRow, decisionType: 'indica
   }
 
   return {
-    support: sortedChoices[0] ? choiceCounts.get(sortedChoices[0].id) || 0 : 0,
-    oppose: sortedChoices[1] ? choiceCounts.get(sortedChoices[1].id) || 0 : 0,
-    abstain: sortedChoices[2] ? choiceCounts.get(sortedChoices[2].id) || 0 : 0,
+    support: accept ? (choiceCounts.get(accept.id) ?? 0) : 0,
+    oppose: reject ? (choiceCounts.get(reject.id) ?? 0) : 0,
+    abstain: abstain ? (choiceCounts.get(abstain.id) ?? 0) : 0,
   };
 }
 
@@ -575,6 +576,7 @@ export function useDecisionTerminal(
           ? computeVoteResultSummary(
               vote.choices.map((choice, choiceIndex) => ({
                 id: choice.id,
+                semantic_key: choice.semantic_key,
                 label:
                   choice.label ||
                   translateText('common.formats.numberedChoice', {

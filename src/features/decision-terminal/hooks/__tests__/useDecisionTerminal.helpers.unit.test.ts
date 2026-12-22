@@ -76,6 +76,23 @@ describe('useDecisionTerminal helpers', () => {
     expect(getCandidateDisplayName({ user: null, name: '   ' } as any)).toBe('Candidate');
   });
 
+  it('counts roles by their saved meaning after options have been reordered', () => {
+    const vote = {
+      choices: [
+        { id: 'no', semantic_key: 'reject', label: 'Nein', order_index: 0 },
+        { id: 'abstention', semantic_key: 'abstain', label: 'Enthaltung', order_index: 1 },
+        { id: 'yes', semantic_key: 'accept', label: 'Ja', order_index: 2 },
+      ],
+      final_decisions: [{ choice_id: 'yes' }],
+      offline_tallies: [
+        { phase: 'final', choice_id: 'yes', count: 1 },
+        { phase: 'final', choice_id: 'no', count: 1 },
+      ],
+    } as Parameters<typeof countVoteChoices>[0];
+
+    expect(countVoteChoices(vote, 'final')).toEqual({ support: 2, oppose: 1, abstain: 0 });
+  });
+
   it('requires a confirmed matching participant role', () => {
     expect(hasConfirmedEventRole(null, 'user-1')).toBe(false);
     expect(hasConfirmedEventRole({ participants: [] }, undefined)).toBe(false);
