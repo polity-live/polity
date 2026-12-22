@@ -78,7 +78,11 @@ test('collapses the city area picker, clears a location draft and opens the cost
     response => new URL(response.url()).pathname === '/api/currency/rates' && response.ok(),
     { timeout: 35_000 }
   );
-  await activate(action(page, 'city-topbar.open.cost-summary'), isMobile);
+  const costSummary = action(page, 'city-topbar.open.cost-summary');
+  const visibleCost = (await costSummary.innerText()).trim();
+  expect(visibleCost).not.toBe('');
+  await expect(costSummary).toHaveAccessibleName(`${visibleCost}, Costs`);
+  await activate(costSummary, isMobile);
   const costs = page
     .locator('[data-slot="popover-content"]:visible')
     .filter({ has: page.getByRole('heading', { name: /cost/i }) });

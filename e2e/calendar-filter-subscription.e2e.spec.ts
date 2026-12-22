@@ -228,7 +228,7 @@ test('opens a calendar card by title with independent accessible controls @night
   await expect(card).not.toHaveAttribute('role', 'button');
   const { violations } = await new AxeBuilder({ page })
     .include('[data-action-id="timeline.event.open"]')
-    .withRules(['nested-interactive'])
+    .withRules(['nested-interactive', 'color-contrast'])
     .analyze();
   expect(violations).toEqual([]);
 

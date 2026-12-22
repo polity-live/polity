@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import AxeBuilder from '@axe-core/playwright';
 import type { Locator, Page } from '@playwright/test';
 import { unzipSync } from 'fflate';
 import { PDFDocument } from 'pdf-lib';
@@ -24,7 +25,9 @@ test('opens the Studio, agenda and speaker audience screens @nightly @mobile', a
   );
   if (isMobile) await page.setViewportSize({ width: 320, height: 740 });
   await gotoReady(page, `/event/${seed.eventId}/agenda/${seed.agendaItemId}`);
-  await activate(page.locator('[data-action-id="agendas.toolbar.item.start"]'), isMobile);
+  const start = page.locator('[data-action-id="agendas.toolbar.item.start"]');
+  await expect(start).toBeEnabled();
+  await activate(start, isMobile);
   await expect
     .poll(
       async () => {
@@ -73,6 +76,32 @@ test('opens the Studio, agenda and speaker audience screens @nightly @mobile', a
       await screen.close();
     }
   }
+});
+
+test('keeps the presentation toolbar controls readable against the slide @nightly @a11y @mobile', async ({
+  isMobile,
+  page,
+  seed,
+}) => {
+  if (isMobile) await page.setViewportSize({ width: 320, height: 740 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await gotoReady(page, `/event/${seed.eventId}/presentation`);
+  const presentation = page.getByRole('region', { name: 'Event presentation' });
+  await expect(presentation.locator('canvas').first()).toBeVisible({ timeout: 40_000 });
+  const controls = action(page, 'controls');
+  await expect(controls).toBeVisible();
+  await controls.focus();
+  await expect(page.locator('.polity-presentation-buttons')).toHaveAttribute(
+    'data-visible',
+    'true'
+  );
+  await expect(action(page, 'fullscreen')).toBeVisible();
+  const { violations } = await new AxeBuilder({ page })
+    .include('[data-action-id="event.show.fullscreen"]')
+    .include('[data-action-id="event.show.controls"]')
+    .withRules(['color-contrast'])
+    .analyze();
+  expect(violations).toEqual([]);
 });
 
 test('toggles fullscreen and downloads real PNG, PDF and PowerPoint snapshots @nightly @mobile', async ({

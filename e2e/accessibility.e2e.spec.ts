@@ -178,3 +178,33 @@ test('supports focused keyboard input in a fixture-backed create form @nightly @
   await expect(name).not.toBeFocused();
   await expectNoSeriousAccessibilityViolations(page);
 });
+
+test('links Studio project filters to their project panels @nightly @a11y @mobile', async ({
+  isMobile,
+  page,
+}) => {
+  if (isMobile) await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto('/studio', { waitUntil: 'domcontentloaded' });
+  await waitForAppReady(page);
+  const names = ['All', 'Mine', 'Shared with me'];
+  const filters = page
+    .getByRole('tablist')
+    .filter({ has: page.getByRole('tab', { name: names[0], exact: true }) });
+  const all = filters.getByRole('tab', { name: names[0], exact: true });
+  await expect(all).toHaveAttribute('aria-selected', 'true');
+  for (const [index, name] of names.entries()) {
+    const tab = filters.getByRole('tab', { name, exact: true });
+    if (index > 0) {
+      if (isMobile) await tab.tap();
+      else await page.keyboard.press('ArrowRight');
+    } else if (!isMobile) {
+      await all.focus();
+    }
+    await expect(tab).toHaveAttribute('aria-selected', 'true');
+    const panel = page.getByRole('tabpanel', { name, exact: true });
+    await expect(panel).toBeVisible();
+    await expect(panel.getByRole('region', { name: 'Projects', exact: true })).toBeVisible();
+    await expect(panel).toHaveAttribute('id', (await tab.getAttribute('aria-controls'))!);
+    await expect(panel).toHaveAttribute('aria-labelledby', (await tab.getAttribute('id'))!);
+  }
+});

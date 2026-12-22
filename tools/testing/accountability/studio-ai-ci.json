@@ -3084,6 +3084,11 @@
     ],
     "src/features/communication-studio/ui/StudioProjectOverview.tsx": [
       {
+        "file": "e2e/accessibility.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "links Studio project filters to their project panels @nightly @a11y @mobile"
+      },
+      {
         "file": "src/features/communication-studio/ui/__tests__/StudioProjectOverview.browser-component.test.tsx",
         "project": "browser-component",
         "caseId": "moves focus and selection through Studio ownership tabs with the keyboard"
