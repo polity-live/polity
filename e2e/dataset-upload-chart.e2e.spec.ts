@@ -128,7 +128,12 @@ test('recovers from a malformed upload and inserts the corrected data as a chart
     expect(await datasets()).toEqual([]);
 
     const accepted = await uploadStatus(
-      '\uFEFFArea;Amount\r\n"North, East";12\r\nSouth;8\r\n"North, East";6'
+      [
+        '\uFEFFArea;Amount;Amount;Amount_1;Amount',
+        '"North, East";12;14;16;18',
+        'South;8;24;26;28',
+        '"North, East";6;34;36;38',
+      ].join('\r\n')
     );
     expect(accepted.ok()).toBe(true);
     const { datasetId, snapshotId } = (await accepted.json()) as {
@@ -157,7 +162,22 @@ test('recovers from a malformed upload and inserts the corrected data as a chart
     await search.fill(title);
     const result = dialog.getByText(title, { exact: true });
     await expect(result).toBeVisible({ timeout: 35_000 });
+    const sampleResponse = page.waitForResponse(
+      response =>
+        response.ok() &&
+        new URL(response.url()).pathname === '/api/datasets/preview' &&
+        response.request().postDataJSON()?.snapshotId === snapshotId,
+      { timeout: 45_000 }
+    );
     await activate(result);
+    const sample = await (await sampleResponse).json();
+    expect(sample.rows).toContainEqual({
+      Area: 'North, East',
+      Amount: '12',
+      Amount_2: '14',
+      Amount_1: '16',
+      Amount_3: '18',
+    });
     await activate(dialog.locator('[data-action-id="charts.data-view.use-dataset"]'));
     await expect(dialog.getByRole('heading', { name: 'Explore and select data' })).toBeVisible();
     await expect(dialog.getByRole('cell', { name: 'North, East', exact: true })).toHaveCount(2, {

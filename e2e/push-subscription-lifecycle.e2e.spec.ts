@@ -1,3 +1,4 @@
+import { appErrorHttpBody } from '@/features/shared/errors/app-error';
 import { expect, test } from './fixtures/test';
 import { installCommunicationBoundaryFakes } from './fixtures/domains/communications';
 import { waitForAppReady } from './fixtures/readiness';
@@ -39,7 +40,7 @@ test.describe('push subscription settings with local delivery', () => {
   }) => {
     const subscriptionCalls: { method: string; deviceId?: string }[] = [];
     const scheduledDevices: string[] = [];
-    let deliveryChecks = 0;
+    const deliveryChecks = new Map<string, number>();
     await page.route('**/api/push/subscription', route => {
       const request = route.request();
       const { deviceId } = request.postDataJSON() as { deviceId?: string };
@@ -49,12 +50,19 @@ test.describe('push subscription settings with local delivery', () => {
     await page.route('**/api/push/test', route => {
       const { deviceId } = route.request().postDataJSON() as { deviceId: string };
       scheduledDevices.push(deviceId);
-      return route.fulfill({ json: { jobId: '42', status: 'pending' } });
+      return route.fulfill({ json: { jobId: String(scheduledDevices.length), status: 'pending' } });
     });
-    await page.route('**/api/push/test/42', route => {
-      if (route.request().method() === 'POST') deliveryChecks += 1;
+    await page.route('**/api/push/test/*', route => {
+      const request = route.request();
+      const jobId = new URL(request.url()).pathname.split('/').at(-1)!;
+      const isDeliveryCheck = request.method() === 'POST';
+      const count = (deliveryChecks.get(jobId) ?? 0) + Number(isDeliveryCheck);
+      if (isDeliveryCheck) deliveryChecks.set(jobId, count);
+      if (jobId === '2' && count >= 2) {
+        return route.fulfill({ status: 503, json: appErrorHttpBody('push_operation_failed') });
+      }
       return route.fulfill({
-        json: { jobId: '42', status: deliveryChecks >= 3 ? 'sent' : 'processing' },
+        json: { jobId, status: count >= 3 ? 'sent' : 'processing' },
       });
     });
     await page.addInitScript(() => {
@@ -112,10 +120,31 @@ test.describe('push subscription settings with local delivery', () => {
     await send.click();
     await expect(send).toBeDisabled();
     await expect(page.getByText('Test is waiting to be sent')).toBeVisible();
+    await expect(
+      page.getByRole('status').filter({ hasText: 'Test is being processed' })
+    ).toBeVisible({ timeout: 15_000 });
+    await expect(send).toBeDisabled();
     await expect(page.getByText('Test sent successfully')).toBeVisible({ timeout: 20_000 });
     await expect(send).toBeEnabled();
     expect(scheduledDevices).toEqual([registeredDevice]);
-    expect(deliveryChecks).toBe(3);
+    expect(deliveryChecks.get('1')).toBe(3);
+
+    await send.click();
+    await expect(
+      page.getByRole('status').filter({ hasText: 'Test is being processed' })
+    ).toBeVisible({ timeout: 15_000 });
+    await expect(send).toBeDisabled();
+    await expect(page.getByRole('status').filter({ hasText: 'Test failed' })).toContainText(
+      'The push notification operation could not be completed.',
+      { timeout: 15_000 }
+    );
+    await expect(send).toBeEnabled();
+    expect(deliveryChecks.get('2')).toBe(2);
+
+    await send.click();
+    await expect(page.getByText('Test sent successfully')).toBeVisible({ timeout: 20_000 });
+    expect(scheduledDevices).toEqual([registeredDevice, registeredDevice, registeredDevice]);
+    expect(deliveryChecks.get('3')).toBe(3);
 
     const callsBeforeDisable = subscriptionCalls.length;
     await toggle.click();
