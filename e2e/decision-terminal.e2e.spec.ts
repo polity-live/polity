@@ -5,7 +5,7 @@ import {
   fixtureVotingPasswordHash,
   governanceEntityId,
 } from './fixtures/domains/governance';
-import { waitForAppReady } from './fixtures/readiness';
+import { holdZeroSubscription, waitForAppReady } from './fixtures/readiness';
 
 async function readDashboardLayout(userId: string) {
   const [row] = await db()`
@@ -58,14 +58,22 @@ test('casts an indicative vote from the decision terminal and restores the tally
     `;
   });
 
-  await page.goto('/home', { waitUntil: 'domcontentloaded' });
-  await waitForAppReady(page);
+  const permissions = await holdZeroSubscription(page, 'rbac.viewerBloggerRelations');
   const openTerminal = page.getByLabel('Decisions', { exact: true });
-  await openTerminal.click();
   const widget = page.getByRole('region', { name: 'All global votes and elections' });
   const vote = widget.locator(`[data-vote-id="${voteId}"]`);
-  await page.getByRole('textbox', { name: 'Search decisions' }).fill(title);
-  await vote.getByRole('button', { name: 'Vote', exact: true }).click({ timeout: 60_000 });
+  const castVote = vote.getByRole('button', { name: 'Vote', exact: true });
+  try {
+    await page.goto('/home', { waitUntil: 'domcontentloaded' });
+    await waitForAppReady(page);
+    await openTerminal.click();
+    await page.getByRole('textbox', { name: 'Search decisions' }).fill(title);
+    await expect(castVote).toHaveAttribute('aria-busy', 'true', { timeout: 60_000 });
+    await expect(castVote).toBeDisabled();
+  } finally {
+    permissions.release();
+  }
+  await castVote.click({ timeout: 60_000 });
 
   const dialog = page.getByRole('dialog', { name: 'Cast Vote' });
   await dialog.getByRole('button', { name: 'Support', exact: true }).click({ timeout: 15_000 });
@@ -231,9 +239,18 @@ test('matches closed election winners and tallies between agenda and terminal @n
     const result = widget.locator(`[data-election-id="${election.electionId}"]`);
     const candidates = result.locator(candidateSelector);
     await expect(candidates, election.title).toHaveCount(2, { timeout: 60_000 });
-    await expect(candidates).toContainText(election.votes.map(votes => `${votes} ·`));
+    await expect(candidates).toContainText(
+      election.votes.map(votes => `${votes} ·`),
+      {
+        timeout: 35_000,
+      }
+    );
     await expect(result.locator(winnerSelector)).toHaveCount(election.winners);
     await expect(result.getByText(election.badge, { exact: true })).toBeVisible();
+    await expect(result.getByRole('link', { name: election.title, exact: true })).toHaveAttribute(
+      'href',
+      `/event/${seed.eventId}/agenda/${election.agendaId}`
+    );
     await expect(result.getByRole('button', { name: 'Vote', exact: true })).toHaveCount(0);
   }
 });
