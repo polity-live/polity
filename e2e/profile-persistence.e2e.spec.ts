@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 
 import { expect, test, type E2ERunFixture } from './fixtures/test';
 import { db } from './fixtures/db';
-import { waitForAppReady } from './fixtures/readiness';
+import { holdZeroSubscription, waitForAppReady } from './fixtures/readiness';
 import { seedActiveMembership } from './fixtures/domains/groups';
 import { governanceEntityId } from './fixtures/domains/governance';
 import { seedOrganizedEvent, type SeedData } from './fixtures/seed';
@@ -57,43 +57,10 @@ test('keeps user menu shortcuts usable as navigation data loads @nightly @a11y @
   if (isMobile) await page.setViewportSize({ width: 320, height: 740 });
   await seedActiveMembership(e2eRun.prefix, seed.groupId, seed.userId);
 
-  const amendmentQuery = 'amendments.currentUserOpenNavigationAmendments';
-  const delayedSubscriptions: (() => void)[] = [];
-  let holdAmendments = true;
-  await page.routeWebSocket(/\/sync\/v\d+\/connect(?:\?|$)/, socket => {
-    const server = socket.connectToServer();
-    socket.onMessage(message => {
-      if (!holdAmendments || typeof message !== 'string' || !message.includes(amendmentQuery)) {
-        server.send(message);
-        return;
-      }
-
-      const [type, body] = JSON.parse(message) as [
-        string,
-        { desiredQueriesPatch?: { op: string; name?: string }[] },
-      ];
-      if (type !== 'changeDesiredQueries' || !body.desiredQueriesPatch) {
-        server.send(message);
-        return;
-      }
-
-      const patches = body.desiredQueriesPatch;
-      const isAmendmentSubscription = (patch: (typeof patches)[number]) =>
-        patch.op === 'put' && patch.name === amendmentQuery;
-      const delayed = patches.filter(isAmendmentSubscription);
-      if (delayed.length === 0) {
-        server.send(message);
-        return;
-      }
-      delayedSubscriptions.push(() =>
-        server.send(JSON.stringify([type, { ...body, desiredQueriesPatch: delayed }]))
-      );
-      const ready = patches.filter(patch => !isAmendmentSubscription(patch));
-      if (ready.length > 0) {
-        server.send(JSON.stringify([type, { ...body, desiredQueriesPatch: ready }]));
-      }
-    });
-  });
+  const amendmentsSubscription = await holdZeroSubscription(
+    page,
+    'amendments.currentUserOpenNavigationAmendments'
+  );
 
   await page.goto(`/user/${seed.userId}/settings?tab=basic-info`);
   await waitForAppReady(page);
@@ -111,7 +78,7 @@ test('keeps user menu shortcuts usable as navigation data loads @nightly @a11y @
   const events = menu.locator('[data-action-id="navigation.user-menu.events.toggle"]');
   const event = menu.locator(`a[href="/event/${seed.eventId}"]`);
   const amendments = menu.locator('[data-action-id="navigation.user-menu.amendments.toggle"]');
-  await expect.poll(() => delayedSubscriptions.length).toBeGreaterThan(0);
+  await expect.poll(amendmentsSubscription.pending).toBeGreaterThan(0);
   await expect(loading).toBeVisible();
   await expect(profile).toHaveAttribute('href', `/user/${seed.userId}`);
   await expect(settings).toHaveAttribute('href', `/user/${seed.userId}/settings`);
@@ -128,8 +95,7 @@ test('keeps user menu shortcuts usable as navigation data loads @nightly @a11y @
     await expect(docs).toBeFocused();
   }
 
-  holdAmendments = false;
-  for (const release of delayedSubscriptions) release();
+  amendmentsSubscription.release();
   await expect(loading).toHaveCount(0, { timeout: 25_000 });
   await expect(amendments).toBeVisible();
 

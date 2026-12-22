@@ -1,6 +1,8 @@
+import AxeBuilder from '@axe-core/playwright';
+import { ARIA_KAI_USER_ID } from '../src/features/assistant/constants';
 import { expect, test } from './fixtures/test';
 import { db, rejectFixtureWrites } from './fixtures/db';
-import { waitForAppReady } from './fixtures/readiness';
+import { holdZeroSubscription, waitForAppReady } from './fixtures/readiness';
 import {
   cleanupCommunicationFlow,
   installCommunicationBoundaryFakes,
@@ -60,6 +62,63 @@ test('finds older messages after sending a reply and reloading @pr @mobile @acce
     await expect(persistedReply).toBeVisible();
   } finally {
     await cleanupCommunicationFlow({ conversationId: fixture.conversationId });
+  }
+});
+
+test('keeps the loading conversation list keyboard-accessible and names assistant images @pr @mobile', async ({
+  e2eRun,
+  isMobile,
+  page,
+  seed,
+}) => {
+  test.setTimeout(155_000);
+  if (isMobile) await page.setViewportSize({ width: 320, height: 740 });
+  const { conversationId, content } = await seedMessageFlow(
+    e2eRun.prefix,
+    ARIA_KAI_USER_ID,
+    seed.userId
+  );
+  const subscription = await holdZeroSubscription(page, 'messages.conversationsWithRelations');
+  const list = page.getByRole('region', { name: 'Conversations' });
+  const history = page.getByRole('region', { name: 'Message history' });
+  try {
+    await page.goto('/messages');
+    await expect.poll(subscription.pending, { timeout: 45_000 }).toBeGreaterThan(0);
+    await expect(list.locator('[data-slot="conversation-list-skeleton"]')).toBeVisible({
+      timeout: 45_000,
+    });
+    const all = page.getByRole('button', { name: 'All', exact: true });
+    const ai = page.getByRole('button', { name: 'AI', exact: true });
+    await expect(all).toHaveAttribute('aria-pressed', 'true');
+    await ai.press('Tab');
+    await expect(list).toBeFocused();
+
+    subscription.release();
+    await expect(list.locator('[data-slot="conversation-list-skeleton"]')).toHaveCount(0, {
+      timeout: 45_000,
+    });
+    if (isMobile) await ai.tap();
+    else await ai.press('Enter');
+    await expect(ai).toHaveAttribute('aria-pressed', 'true');
+    await expect(all).toHaveAttribute('aria-pressed', 'false');
+    await page.locator('[data-action-id="messages.conversation.search.change"]').fill(content);
+    const result = list.locator('[data-action-id="messages.conversation.select"]');
+    await expect(result).toHaveCount(1);
+    await expect(result.getByRole('img')).toHaveCount(0);
+    if (isMobile) await result.tap();
+    else await result.press('Enter');
+
+    await expect(history.getByText(content, { exact: true })).toBeVisible();
+    await expect(history.getByRole('img', { name: /Aria.*Kai/ })).toBeVisible();
+    await expect(history).toHaveAttribute('tabindex', '0');
+    const { violations } = await new AxeBuilder({ page })
+      .include('[role="region"][aria-label="Message history"]')
+      .withRules(['image-alt'])
+      .analyze();
+    expect(violations).toEqual([]);
+  } finally {
+    subscription.release();
+    await cleanupCommunicationFlow({ conversationId });
   }
 });
 
