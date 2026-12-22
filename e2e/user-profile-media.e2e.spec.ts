@@ -14,6 +14,82 @@ test.describe('user profile media', () => {
     await expect(videoUrl).toHaveValue('https://example.test/profile-video.mp4');
   });
 
+  test('restarts video upload progress after a network failure @pr @mobile', async ({
+    e2eUser,
+    isMobile,
+    page,
+  }) => {
+    if (isMobile) await page.setViewportSize({ width: 320, height: 740 });
+    const uploadRoute = '**/storage/v1/object/uploads/editor-uploads/*-upload-retry.mp4';
+    let rejectFirst!: () => void;
+    let finishRetry!: () => void;
+    const firstUpload = new Promise<void>(resolve => {
+      rejectFirst = resolve;
+    });
+    const retryUpload = new Promise<void>(resolve => {
+      finishRetry = resolve;
+    });
+    let attempts = 0;
+    await page.route(uploadRoute, async route => {
+      attempts++;
+      if (attempts === 1) {
+        await firstUpload;
+        await route.abort('failed');
+        return;
+      }
+
+      await retryUpload;
+      const path = new URL(route.request().url()).pathname.split('/object/')[1];
+      await route.fulfill({
+        headers: { 'access-control-allow-origin': '*' },
+        json: { Id: 'qa-upload-retry', Key: path },
+      });
+    });
+
+    await gotoReady(page, `/user/${e2eUser.id}/settings?tab=basic-info`);
+    await page.getByRole('tab', { name: /video/i }).click();
+    const video = page.getByTestId('video-upload');
+    const input = video.getByTestId('video-upload-input');
+    const url = video.getByTestId('video-upload-url-input');
+    await expect(url).toBeVisible();
+    const file = {
+      name: 'upload-retry.mp4',
+      mimeType: 'video/mp4',
+      buffer: Buffer.from('Test upload'),
+    };
+    const startUpload = async () => {
+      const request = page.waitForRequest(uploadRoute);
+      await input.setInputFiles(file);
+      await request;
+    };
+
+    try {
+      await page.clock.install();
+      await page.clock.pauseAt(new Date(Date.now() + 10_000));
+      await startUpload();
+      await expect(video.getByText('Uploading... 0%', { exact: true })).toBeVisible();
+      await page.clock.runFor(100);
+      await expect(video.getByText('Uploading... 10%', { exact: true })).toBeVisible();
+      rejectFirst();
+      await expect(url).toBeEnabled();
+      await expect(url).toHaveValue('');
+      await page.clock.runFor(50);
+      await expect(page.getByText('Video upload failed.', { exact: true })).toBeVisible();
+
+      await startUpload();
+      await expect(video.getByText('Uploading... 0%', { exact: true })).toBeVisible();
+      await page.clock.runFor(100);
+      await expect(video.getByText('Uploading... 10%', { exact: true })).toBeVisible();
+      finishRetry();
+      await expect(url).toHaveValue(/\/editor-uploads\/\d+-upload-retry\.mp4$/);
+      await expect(url).toBeEnabled();
+      expect(attempts).toBe(2);
+    } finally {
+      rejectFirst();
+      finishRetry();
+    }
+  });
+
   test('discards an uploaded avatar on cancel and publishes it only after saving @nightly @mobile', async ({
     e2eRun,
     e2eUser,

@@ -48,6 +48,7 @@ export async function installPaymentBoundaryFakes(page: Page, settingsUrl: URL) 
   let statusRequests = 0;
   let checkoutShouldFail = false;
   let portalShouldFail = false;
+  let reconciliationShouldFail = false;
   let statusResponse: Promise<boolean> | undefined;
   const status = (): SubscriptionData => {
     if (!plan) {
@@ -122,6 +123,10 @@ export async function installPaymentBoundaryFakes(page: Page, settingsUrl: URL) 
         }
         return respond(route, { url: portal });
       case 'stripe-reconcile-customer':
+        if (reconciliationShouldFail) {
+          reconciliationShouldFail = false;
+          return route.abort('failed');
+        }
         return respond(route, status());
       case 'stripe-cancel-subscription':
         scheduled = true;
@@ -156,6 +161,9 @@ export async function installPaymentBoundaryFakes(page: Page, settingsUrl: URL) 
     },
     failNextPortal: () => {
       portalShouldFail = true;
+    },
+    failNextReconciliation: () => {
+      reconciliationShouldFail = true;
     },
   };
 }

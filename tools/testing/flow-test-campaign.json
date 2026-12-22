@@ -80,12 +80,13 @@
     "e2e/dataset-upload-chart.e2e.spec.ts": "pr",
     "e2e/dataset-archive.e2e.spec.ts": "pr",
     "e2e/push-subscription-lifecycle.e2e.spec.ts": "nightly",
-    "e2e/payment-checkout-portal.e2e.spec.ts": "nightly",
-    "e2e/assistant-tool-confirmation.e2e.spec.ts": "nightly"
+    "e2e/payment-checkout-portal.e2e.spec.ts": { "pr": 1, "nightly": 4 },
+    "e2e/assistant-tool-confirmation.e2e.spec.ts": { "pr": 1, "nightly": 2 }
   },
   "expandedE2eSuites": {
     "e2e/account-security.e2e.spec.ts": 3,
     "e2e/auth-session.e2e.spec.ts": 2,
+    "e2e/preference-persistence.e2e.spec.ts": 2,
     "e2e/role-assignment.e2e.spec.ts": 2,
     "e2e/event-participant-invite.e2e.spec.ts": 4,
     "e2e/event-reschedule.e2e.spec.ts": 2,
@@ -95,9 +96,7 @@
     "e2e/message-search-reload.e2e.spec.ts": 2,
     "e2e/notification-deep-link.e2e.spec.ts": 2,
     "e2e/dataset-upload-chart.e2e.spec.ts": 3,
-    "e2e/push-subscription-lifecycle.e2e.spec.ts": 2,
-    "e2e/payment-checkout-portal.e2e.spec.ts": 4,
-    "e2e/assistant-tool-confirmation.e2e.spec.ts": 2
+    "e2e/push-subscription-lifecycle.e2e.spec.ts": 2
   },
   "acceptance": [
     "e2e/group-email-invitations.e2e.spec.ts",
