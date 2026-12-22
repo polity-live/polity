@@ -1,5 +1,8 @@
 import type { Locator, Page } from '@playwright/test';
-import { createPointCityDesignObject } from '@/features/amendments/city-design/logic/cityDesignPlacement';
+import {
+  createCorridorCityDesignObject,
+  createPointCityDesignObject,
+} from '@/features/amendments/city-design/logic/cityDesignPlacement';
 import { createEmptyCityDesignState } from '@/features/amendments/city-design/state/cityDesignReducer';
 import { db } from './fixtures/db';
 import { governanceEntityId, seedProcessBranches } from './fixtures/domains/governance';
@@ -8,6 +11,83 @@ import { expect, test } from './fixtures/test';
 
 const action = (page: Page, id: string) =>
   page.locator(`[data-action-id="amendments.city-cr.${id}"]:visible`);
+
+test('keeps the focused street centered when changing the 3D comparison @nightly @mobile', async ({
+  e2eRun,
+  isMobile,
+  page,
+  seed,
+}) => {
+  test.setTimeout(155_000);
+  if (isMobile) await page.setViewportSize({ width: 320, height: 740 });
+  const sql = db();
+  const process = await seedProcessBranches(sql, e2eRun, seed);
+  const designId = governanceEntityId(e2eRun, 'city-qa-comparison-design');
+  const requestId = governanceEntityId(e2eRun, 'city-qa-comparison-marker');
+  const street = createCorridorCityDesignObject({
+    id: governanceEntityId(e2eRun, 'city-qa-comparison-street'),
+    type: 'street',
+    start: { x: 21, z: -10 },
+    end: { x: 39, z: -10 },
+    width: 6,
+  });
+  await sql`
+    insert into public.amendment_city_design (id, amendment_id, created_by_id, title, design_state)
+    values (${designId}, ${seed.amendmentId}, ${seed.userId}, 'QA comparison',
+      ${sql.json({ ...createEmptyCityDesignState(), comparisonMode: 'new_design', objects: [street] })})
+  `;
+  await sql`
+    insert into public.change_request (
+      id, amendment_id, process_branch_id, user_id, title, status, voting_status,
+      source_type, source_id, change_type, original_properties, new_properties, visibility_scope
+    ) values (
+      ${requestId}, ${seed.amendmentId}, ${process.mainBranchId}, ${seed.userId}, 'Widen the street',
+      'open', 'open', 'city_design_object', ${street.id}, 'update',
+      ${sql.json({ cityDesignId: designId, object: street })},
+      ${sql.json({ cityDesignId: designId, object: { ...street, geometry: { ...street.geometry, width: 7 } } })},
+      'public'
+    );
+  `;
+  await gotoReady(page, `/amendment/${seed.amendmentId}/citydesign?branch=${process.mainBranchId}`);
+  const canvas = page.locator('[data-tutorial-anchor="city-design-map-canvas"] canvas').first();
+  await expect(canvas).toHaveAttribute('data-engine', /three\.js/, { timeout: 25_000 });
+  const activate = (item: Locator) =>
+    isMobile ? item.tap({ timeout: 12_000 }) : item.click({ timeout: 12_000 });
+  const cityAction = (id: string) =>
+    page.locator(`[data-action-id="amendments.city-${id}"]:visible`);
+  const marker = page.getByTestId(`city-design-cr-marker-${requestId}`);
+  const distanceFromCenter = () =>
+    marker.evaluateAll(([element]) =>
+      element instanceof HTMLElement
+        ? Math.hypot(
+            Number.parseFloat(element.style.left) - 50,
+            Number.parseFloat(element.style.top) - 50
+          )
+        : Number.POSITIVE_INFINITY
+    );
+  await activate(cityAction('objects.open.menu'));
+  await activate(
+    page.getByRole('menuitem', { name: `Residential street ${street.id.slice(0, 6)}`, exact: true })
+  );
+  await activate(cityAction('object-popover.focus.object'));
+  await expect.poll(distanceFromCenter, { timeout: 15_000 }).toBeLessThan(3);
+
+  const comparison = cityAction('comparison.open.menu');
+  const chooseComparison = async (current: string, label: string) => {
+    await activate(comparison);
+    await expect(page.getByRole('menuitemradio', { name: current, exact: true })).toBeChecked();
+    await activate(page.getByRole('menuitemradio', { name: label, exact: true }));
+    await expect(comparison).toHaveAttribute('aria-expanded', 'false');
+  };
+  await chooseComparison('New design', 'Split');
+  await expect.poll(distanceFromCenter, { timeout: 15_000 }).toBeLessThan(3);
+  await chooseComparison('Split', 'Overlay');
+  await expect.poll(distanceFromCenter, { timeout: 15_000 }).toBeLessThan(3);
+  await chooseComparison('Overlay', 'Original');
+  await expect(marker).toHaveCount(0);
+  await chooseComparison('Original', 'New design');
+  await expect.poll(distanceFromCenter, { timeout: 15_000 }).toBeLessThan(3);
+});
 
 async function seedCityVoteRole(
   sql: ReturnType<typeof db>,

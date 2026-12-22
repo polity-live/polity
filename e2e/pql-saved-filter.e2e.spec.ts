@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 import { ensureE2EAuthUser } from './fixtures/auth';
-import { db } from './fixtures/db';
+import { db, rejectFixtureWrites } from './fixtures/db';
 import { gotoReady, openGroupActorPage, seedActiveMembership } from './fixtures/domains/groups';
 import { waitForAppReady } from './fixtures/readiness';
 import { deterministicE2EUuid } from './fixtures/run';
@@ -157,6 +157,118 @@ test('keeps a task filter draft visible until saving finishes after reconnecting
   await waitForAppReady(page);
   await openSavedFilters(taskToolbar, isMobile);
   await expect(taskToolbar.getByRole('button', { name: new RegExp(label) })).toBeVisible();
+});
+
+test('preserves new and edited task filters after a rejected save and allows retry @pr @mobile', async ({
+  isMobile,
+  page,
+  seed,
+}) => {
+  test.setTimeout(240_000);
+  if (isMobile) await page.setViewportSize({ width: 320, height: 740 });
+  const sql = db();
+  const rejectedLabel = 'Rejected task filter';
+  const label = 'Saved task filter';
+  const original = 'status == pending';
+  const edited = 'status == completed';
+  const readRows = () =>
+    sql`select id, label, query from public.pql_filter where user_id = ${seed.userId}::uuid`;
+  const dialog = page.getByRole('dialog');
+  const name = dialog.getByLabel('Name', { exact: true });
+  const query = dialog.getByLabel('Query', { exact: true });
+  const save = action(dialog, 'pql.filter-builder.save');
+  const failure = dialog.getByRole('alert').filter({ hasText: /could not be saved/i });
+  const submitRejectedDraft = async (draft: string) => {
+    await name.fill(rejectedLabel);
+    await query.fill(draft);
+    await activate(save, isMobile);
+    await expect(failure).toBeVisible({ timeout: 35_000 });
+    await expect(name).toHaveValue(rejectedLabel);
+    await expect(query).toHaveValue(draft);
+    await expect(save).toBeEnabled();
+  };
+  const retryWithValidName = async () => {
+    await name.fill(label);
+    await activate(save, isMobile);
+    await expect(dialog).toBeHidden({ timeout: 35_000 });
+  };
+  const clearRejection = await rejectFixtureWrites('pql_filter', seed.userId, [
+    { column: 'user_id', value: seed.userId },
+    { column: 'label', value: rejectedLabel },
+  ]);
+  try {
+    await gotoReady(page, '/todos');
+    const taskToolbar = toolbar(page);
+    await openSavedFilters(taskToolbar, isMobile);
+    await activate(action(taskToolbar, 'pql.toolbar.custom-filter.add'), isMobile);
+    await submitRejectedDraft(original);
+    expect(await readRows()).toEqual([]);
+    await retryWithValidName();
+    const [persisted] = await readRows();
+    expect(persisted).toMatchObject({ label, query: original });
+
+    await activate(action(taskToolbar, 'pql.toolbar.custom-filter.edit'), isMobile);
+    await expect(query).toHaveValue(original);
+    await submitRejectedDraft(edited);
+    expect(await readRows()).toEqual([persisted]);
+    await retryWithValidName();
+    expect(await readRows()).toEqual([{ ...persisted, query: edited }]);
+  } finally {
+    await page.close();
+    await clearRejection();
+  }
+});
+
+test('keeps a reopened filter dialog open when an earlier save finishes @nightly @mobile', async ({
+  context,
+  isMobile,
+  page,
+  seed,
+}) => {
+  test.setTimeout(180_000);
+  if (isMobile) await page.setViewportSize({ width: 320, height: 740 });
+  await gotoReady(page, '/todos');
+  const taskToolbar = toolbar(page);
+  const newFilter = action(taskToolbar, 'pql.toolbar.custom-filter.add');
+  const dialog = page.getByRole('dialog');
+  const name = dialog.getByLabel('Name', { exact: true });
+  const query = dialog.getByLabel('Query', { exact: true });
+  const save = action(dialog, 'pql.filter-builder.save');
+  await openSavedFilters(taskToolbar, isMobile);
+  await activate(newFilter, isMobile);
+  await name.fill('First filter');
+  await query.fill('status == pending');
+  await expect(save).toBeEnabled();
+
+  await context.setOffline(true);
+  try {
+    await expect(page.getByTestId('connection-status')).toHaveAttribute(
+      'data-connection-state',
+      'disconnected'
+    );
+    await activate(save, isMobile);
+    await expect(save).toBeDisabled();
+    await activate(action(dialog, 'pql.filter-builder.cancel'), isMobile);
+    await expect(dialog).toBeHidden();
+    await activate(newFilter, isMobile);
+    await expect(dialog).toBeVisible();
+    await expect(name).toHaveValue('');
+  } finally {
+    await context.setOffline(false);
+  }
+  const sql = db();
+  await expect
+    .poll(
+      () => sql`select label, query from public.pql_filter where user_id = ${seed.userId}::uuid`,
+      { timeout: 45_000 }
+    )
+    .toEqual([{ label: 'First filter', query: 'status == pending' }]);
+  await expect(dialog).toBeVisible();
+  await expect(name).toBeEnabled();
+  await name.fill('Second filter');
+  await query.fill('status == completed');
+  await expect(name).toHaveValue('Second filter');
+  await expect(query).toHaveValue('status == completed');
 });
 
 test('saves and restores a group task filter within the group workspace @nightly @mobile', async ({

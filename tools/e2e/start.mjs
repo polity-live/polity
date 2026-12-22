@@ -26,7 +26,13 @@ if (regressions.length) {
 
 const child = spawn(
   process.execPath,
-  ['tools/e2e/run-with-env.mjs', 'node', '.output/server/index.mjs'],
+  [
+    'tools/e2e/run-with-env.mjs',
+    'node',
+    '--import',
+    './tools/e2e/dataset-providers.mjs',
+    '.output/server/index.mjs',
+  ],
   { cwd: root, env: process.env, stdio: 'inherit', shell: false }
 );
 

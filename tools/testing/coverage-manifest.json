@@ -138441,6 +138441,16 @@
       "suggestedTestRefs": []
     },
     {
+      "path": "tools/e2e/dataset-providers.mjs",
+      "domain": "tools:e2e",
+      "owner": "polity/tools:e2e",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
       "path": "tools/e2e/prepare-stack.mjs",
       "domain": "tools:e2e",
       "owner": "polity/tools:e2e",

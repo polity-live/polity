@@ -1,5 +1,7 @@
-import type { Locator } from '@playwright/test';
-import { expect, test } from './fixtures/test';
+import type { Locator, Page } from '@playwright/test';
+import { createClient } from '@supabase/supabase-js';
+import { appErrorHttpBody } from '@/features/shared/errors/app-error';
+import { expect, test, type E2ERunFixture } from './fixtures/test';
 import { db } from './fixtures/db';
 import {
   cleanupDatasetFlow,
@@ -9,6 +11,8 @@ import {
 } from './fixtures/domains/datasets';
 import { gotoReady } from './fixtures/domains/groups';
 import { seedAmendmentDocument } from './fixtures/domains/governance';
+import { waitForAppReady } from './fixtures/readiness';
+import type { SeedData } from './fixtures/seed';
 
 test('uploads CSV, creates a projection, and exposes chart points @pr @critical @acceptance', async ({
   e2eUser,
@@ -283,5 +287,273 @@ test.describe('dataset response ordering', () => {
       await cleanupDatasetFlow(oldDataset.datasetId);
       await cleanupDatasetFlow(newDataset.datasetId);
     }
+  });
+});
+
+const opening = 'The public data source is documented below.';
+const action = (scope: Locator | Page, id: string) => scope.locator(`[data-action-id="${id}"]`);
+const editorLocator = (page: Page) =>
+  page.locator('[data-slate-editor="true"][contenteditable="true"]');
+
+async function openDatasetSearch({
+  e2eRun,
+  isMobile,
+  page,
+  provider,
+  seed,
+}: {
+  e2eRun: E2ERunFixture;
+  isMobile: boolean;
+  page: Page;
+  provider: 'EUROSTAT' | 'GOVDATA';
+  seed: SeedData;
+}) {
+  if (isMobile) await page.setViewportSize({ width: 320, height: 740 });
+  const activate = async (control: Locator) => {
+    await expect(control).toBeEnabled({ timeout: 36_000 });
+    if (isMobile) await control.tap();
+    else await control.click();
+  };
+  const sql = db();
+  const { documentId } = await seedAmendmentDocument(sql, e2eRun, seed, [opening]);
+  await gotoReady(page, `/amendment/${seed.amendmentId}/text`);
+  await activate(editorLocator(page).getByText(opening, { exact: true }));
+  await activate(
+    page.getByRole('toolbar').getByRole('button', { name: 'Insert data', exact: true })
+  );
+  const dialog = page.getByRole('dialog');
+  await activate(action(dialog, 'charts.data-view.sources.open'));
+  await activate(action(page, 'charts.data-view.sources.clear'));
+  const source = page.locator(`#data-view-provider-${provider}`);
+  await activate(source);
+  await expect(source).toBeChecked();
+  await activate(action(dialog, 'charts.data-view.sources.open'));
+
+  return {
+    activate,
+    dialog,
+    documentId,
+    sample: dialog.getByRole('region', { name: 'Data sample', exact: true }).first(),
+  };
+}
+
+async function importTable({
+  activate,
+  dialog,
+  documentId,
+  page,
+  provider,
+  rowCount,
+}: {
+  activate: (control: Locator) => Promise<void>;
+  dialog: Locator;
+  documentId: string;
+  page: Page;
+  provider: 'EUROSTAT' | 'GOVDATA';
+  rowCount: number;
+}) {
+  await activate(action(dialog, 'charts.data-view.use-dataset'));
+  await expect(dialog.getByRole('heading', { name: 'Explore and select data' })).toBeVisible();
+  const importResponse = page.waitForResponse(
+    response =>
+      new URL(response.url()).pathname === '/api/datasets/snapshots' &&
+      response.request().postDataJSON()?.provider === provider,
+    { timeout: 70_000 }
+  );
+  await activate(action(dialog, 'charts.dataset-explorer.apply'));
+  const imported = await importResponse;
+  const snapshot = await imported.json();
+  expect(imported.ok(), JSON.stringify(snapshot.error)).toBe(true);
+  expect(snapshot).toMatchObject({ provider, rowCount });
+  const sql = db();
+  const [persisted] =
+    await sql`select status, row_count from public.dataset_snapshot where id = ${snapshot.snapshotId}::uuid`;
+  expect(persisted?.status).toBe('ready');
+  expect(Number(persisted?.row_count)).toBe(rowCount);
+
+  await activate(action(dialog, 'charts.data-view.view.table'));
+  await activate(action(dialog, 'charts.data-view.save'));
+  await expect(dialog).toHaveCount(0);
+  await expect
+    .poll(
+      async () => {
+        const [row] = await sql`select content from public.document where id = ${documentId}::uuid`;
+        return row?.content;
+      },
+      { timeout: 36_000 }
+    )
+    .toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          type: 'p',
+          children: [expect.objectContaining({ text: opening })],
+        }),
+        expect.objectContaining({
+          type: 'data_view',
+          view: 'table',
+          source: expect.objectContaining({ provider, snapshotId: snapshot.snapshotId }),
+        }),
+      ])
+    );
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await waitForAppReady(page, 60_000);
+  const editor = editorLocator(page);
+  await expect(editor).toContainText(opening, { timeout: 36_000 });
+  return editor.getByRole('table');
+}
+
+test.describe('public catalogue', () => {
+  test.afterEach(async ({ seed }) => {
+    const sql = db();
+    const fixtures = await sql<{ id: string }[]>`
+      select id from public.dataset
+      where owner_user_id = ${seed.userId}::uuid and (
+        (provider = 'GOVDATA' and provider_dataset_id = 'polity-e2e-cycle-counts')
+        or (provider = 'EUROSTAT' and provider_dataset_id = 'POLITY_E2E_POPULATION')
+      )
+    `;
+    for (const { id } of fixtures) {
+      const files = await sql<{ storage_path: string }[]>`
+        select storage_path from public.dataset_snapshot where dataset_id = ${id}::uuid
+      `;
+      if (files.length) {
+        const client = createClient(
+          process.env.SUPABASE_URL!,
+          process.env.SUPABASE_SERVICE_ROLE_KEY!
+        );
+        const { error } = await client.storage
+          .from('dataset-snapshots')
+          .remove(files.map(file => file.storage_path));
+        expect(error).toBeNull();
+      }
+      await cleanupDatasetFlow(id);
+    }
+  });
+
+  test('imports and renders a GovData CSV above the manual upload row limit @pr @mobile', async ({
+    e2eRun,
+    isMobile,
+    page,
+    seed,
+  }) => {
+    test.setTimeout(240_000);
+    const provider = 'GOVDATA';
+    const search = await openDatasetSearch({ e2eRun, isMobile, page, provider, seed });
+    const { activate, dialog, sample } = search;
+    await dialog.getByRole('textbox', { name: 'Search datasets' }).fill('E2E cycle counts');
+    await activate(dialog.getByTestId('dataset-result').filter({ hasText: 'E2E cycle counts' }));
+    await expect(
+      sample.getByRole('table').getByRole('cell', { name: '2024', exact: true }).first()
+    ).toBeVisible({ timeout: 36_000 });
+
+    const table = await importTable({ ...search, page, provider, rowCount: 5_001 });
+    await expect(table.getByRole('columnheader', { name: 'Count', exact: true })).toBeVisible({
+      timeout: 36_000,
+    });
+    await expect(table.getByRole('cell', { name: '2024', exact: true }).first()).toBeVisible();
+  });
+
+  test('keeps the download and source selection available when a GovData file is too large @pr @mobile', async ({
+    e2eRun,
+    isMobile,
+    page,
+    seed,
+  }) => {
+    test.setTimeout(180_000);
+    const { activate, dialog, sample } = await openDatasetSearch({
+      e2eRun,
+      isMobile,
+      page,
+      provider: 'GOVDATA',
+      seed,
+    });
+    const search = dialog.getByRole('textbox', { name: 'Search datasets' });
+    await search.fill('E2E cycle counts');
+    await activate(dialog.getByTestId('dataset-result').filter({ hasText: 'E2E cycle counts' }));
+    await expect(sample.getByRole('table')).toBeVisible({ timeout: 36_000 });
+    await page.route(
+      '**/api/datasets/snapshots',
+      route => route.fulfill({ status: 413, json: appErrorHttpBody('dataset_scope_too_large') }),
+      { times: 1 }
+    );
+    await activate(action(dialog, 'charts.data-view.use-dataset'));
+    await activate(action(dialog, 'charts.dataset-explorer.apply'));
+
+    const failure = dialog.getByRole('alert').filter({ hasText: 'This GovData file is too large' });
+    await expect(failure).toContainText('Download the original file or select a smaller dataset.');
+    await expect(failure.getByRole('button', { name: 'Download complete raw data' })).toBeEnabled();
+    await expect(dialog.getByRole('heading', { name: 'E2E cycle counts' })).toBeVisible();
+    await expect(action(dialog, 'charts.data-view.use-dataset')).toBeEnabled();
+  });
+
+  test('retries Eurostat preview and imports the exact country and year without duplicate titles @pr @mobile', async ({
+    e2eRun,
+    isMobile,
+    page,
+    seed,
+  }) => {
+    test.setTimeout(240_000);
+    const provider = 'EUROSTAT';
+    const search = await openDatasetSearch({ e2eRun, isMobile, page, provider, seed });
+    const { activate, dialog, sample } = search;
+    await activate(action(dialog, 'charts.data-view.search.edit-area'));
+    const area = page.getByRole('textbox', { name: 'Area', exact: true });
+    await area.fill('Germany');
+    await activate(
+      action(area.locator('xpath=ancestor::form'), 'charts.data-view.search.apply-filter')
+    );
+    await activate(action(dialog, 'charts.data-view.search.edit-period'));
+    const year = page.getByRole('spinbutton', { name: 'From year', exact: true });
+    await year.fill('2024');
+    await activate(
+      action(year.locator('xpath=ancestor::form'), 'charts.data-view.search.apply-filter')
+    );
+    await expect(dialog.getByRole('button', { name: 'Area: Germany', exact: true })).toBeVisible();
+    await expect(
+      dialog.getByRole('button', { name: 'Data period: 2024', exact: true })
+    ).toBeVisible();
+
+    const code = 'POLITY_E2E_POPULATION';
+    const title = 'E2E population by area';
+    await dialog.getByRole('textbox', { name: 'Search datasets' }).fill(code);
+    const result = dialog.getByTestId('dataset-result').filter({ hasText: title });
+    await expect(result.getByText(title, { exact: true })).toHaveCount(1, { timeout: 36_000 });
+    await expect(dialog.getByRole('heading', { name: 'Matching datasets (1)' })).toBeVisible();
+    await expect(result.getByText('Germany · Period includes 2024')).toBeVisible();
+
+    const previewEndpoint = '**/api/datasets/preview';
+    await page.route(
+      previewEndpoint,
+      route => route.fulfill({ status: 504, json: appErrorHttpBody('dataset_provider_timeout') }),
+      { times: 1 }
+    );
+    await activate(result);
+    const details = dialog
+      .getByRole('heading', { name: title, exact: true })
+      .locator('xpath=../..');
+    await expect(details.getByText(title, { exact: true })).toHaveCount(1);
+    await expect(sample.getByRole('alert')).toContainText(
+      'The data source is taking too long to respond.',
+      {
+        timeout: 36_000,
+      }
+    );
+    const retryResponse = page.waitForResponse(
+      response => response.ok() && response.url().endsWith('/api/datasets/preview'),
+      { timeout: 45_000 }
+    );
+    await activate(sample.getByRole('button', { name: 'Search again', exact: true }));
+    const preview = await (await retryResponse).json();
+    expect(preview.appliedFilters).toMatchObject({
+      area: 'Germany',
+      period: { start: 2024, end: 2024 },
+    });
+    expect(preview.rows).toEqual([{ geo: 'DE', TIME_PERIOD: '2024', OBS_VALUE: '1350' }]);
+    await expect(
+      sample.getByRole('table').getByRole('cell', { name: '1350', exact: true })
+    ).toBeVisible();
+
+    const table = await importTable({ ...search, page, provider, rowCount: 1 });
+    await expect(table.getByRole('cell', { name: /^(1,?350)$/ })).toBeVisible({ timeout: 36_000 });
   });
 });

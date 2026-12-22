@@ -95,7 +95,7 @@ export async function checkDatabase() {
 }
 
 export async function rejectFixtureWrites(
-  table: 'message' | 'accreditation',
+  table: 'message' | 'accreditation' | 'pql_filter',
   fixtureId: string,
   [first, second]: readonly [{ column: string; value: string }, { column: string; value: string }]
 ) {
