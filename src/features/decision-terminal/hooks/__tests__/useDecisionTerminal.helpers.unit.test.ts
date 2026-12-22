@@ -42,21 +42,21 @@ describe('useDecisionTerminal helpers', () => {
         { phase: 'indicative', choice_id: 'oppose', count: 2 },
         { phase: 'final', choice_id: 'support', count: 3 },
       ],
-    } as any;
+    };
     expect(countVoteChoices(vote, 'indicative')).toEqual({ support: 2, oppose: 3, abstain: 0 });
     expect(countVoteChoices(vote, 'final')).toEqual({ support: 3, oppose: 0, abstain: 1 });
 
-    expect(countVoteChoices({} as any, 'indicative')).toEqual({
+    expect(countVoteChoices({}, 'indicative')).toEqual({
       support: 0,
       oppose: 0,
       abstain: 0,
     });
-    expect(countVoteChoices({ choices: [], final_decisions: [] } as any, 'final')).toEqual({
+    expect(countVoteChoices({ choices: [], final_decisions: [] }, 'final')).toEqual({
       support: 0,
       oppose: 0,
       abstain: 0,
     });
-    expect(countVoteChoices({ choices: [] } as any, 'final')).toEqual({
+    expect(countVoteChoices({ choices: [] }, 'final')).toEqual({
       support: 0,
       oppose: 0,
       abstain: 0,
@@ -88,7 +88,7 @@ describe('useDecisionTerminal helpers', () => {
         { phase: 'final', choice_id: 'yes', count: 1 },
         { phase: 'final', choice_id: 'no', count: 1 },
       ],
-    } as Parameters<typeof countVoteChoices>[0];
+    };
 
     expect(countVoteChoices(vote, 'final')).toEqual({ support: 2, oppose: 1, abstain: 0 });
   });

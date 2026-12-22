@@ -67,7 +67,19 @@ export function mapClosedVoteResult(
   }
 }
 
-export function countVoteChoices(vote: VoteWithDetailsRow, decisionType: 'indicative' | 'final') {
+interface VoteChoiceCountInput {
+  choices?: readonly {
+    id: string;
+    label?: string | null;
+    semantic_key?: string | null;
+    order_index?: number | null;
+  }[];
+  indicative_decisions?: readonly { choice_id: string }[];
+  final_decisions?: readonly { choice_id: string }[];
+  offline_tallies?: readonly { phase: string; choice_id: string | null; count: number }[];
+}
+
+export function countVoteChoices(vote: VoteChoiceCountInput, decisionType: 'indicative' | 'final') {
   const decisions =
     decisionType === 'indicative' ? vote.indicative_decisions || [] : vote.final_decisions || [];
   const { accept, reject, abstain } = resolveVoteChoices(vote.choices ?? []);
