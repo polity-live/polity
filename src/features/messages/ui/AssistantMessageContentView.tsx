@@ -81,6 +81,7 @@ export function AssistantMessageContentView({
         {contextActions ? <div className="border-b px-4 py-2 text-sm">{contextActions}</div> : null}
 
         <MessageList
+          key={conversation.id}
           active={active}
           conversation={conversation}
           messages={messages}

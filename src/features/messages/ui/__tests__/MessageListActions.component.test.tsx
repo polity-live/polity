@@ -68,10 +68,11 @@ describe('message list action contracts', () => {
     const scroll = document.querySelector(
       '[data-action-id="messages.conversation.new-messages.scroll"]'
     ) as HTMLElement;
-    expect(screen.getByRole('region', { name: 'features.messages.messageHistory' }).tabIndex).toBe(
-      0
-    );
+    const history = screen.getByRole('region', { name: 'features.messages.messageHistory' });
+    expect(history.tabIndex).toBe(0);
+    scroll.focus();
     fireEvent.click(scroll);
     expect(scrollToBottom).toHaveBeenCalledOnce();
+    expect(document.activeElement).toBe(history);
   });
 });

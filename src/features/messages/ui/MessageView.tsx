@@ -124,6 +124,7 @@ export function MessageView({
             <MessageThreadSkeleton />
           ) : (
             <MessageList
+              key={`history-${conversation.id}`}
               conversation={conversation}
               messages={messages}
               hasMoreOlderMessages={hasMoreOlderMessages}

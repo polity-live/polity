@@ -210,7 +210,10 @@ export function MessageListView({
             presentation="floatingShadow"
             className="pointer-events-auto"
             size="sm"
-            onClick={scrollToBottom}
+            onClick={() => {
+              scrollRef.current?.focus({ preventScroll: true });
+              scrollToBottom();
+            }}
           >
             {translateText('generated.inline.0753_neue_nachrichten_df7c6ff1')}
           </Button>

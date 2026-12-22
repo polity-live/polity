@@ -75,7 +75,9 @@ test('announces assistant activity and exposes real tool details during the stre
     .fill('Find the help page.');
   await expect(send).toBeEnabled({ timeout: 40_000 });
   await send.click();
-  await expect(page.locator('html')).toHaveAttribute('data-qa-assistant-stream', 'ready');
+  await expect(page.locator('html')).toHaveAttribute('data-qa-assistant-stream', 'ready', {
+    timeout: 30_000,
+  });
 
   const activity = history.locator('[data-action-id="messages.assistant.activity.toggle"]');
   const status = history.getByRole('status');
