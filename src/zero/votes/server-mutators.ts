@@ -7,6 +7,7 @@ import {
   type VoteResult,
 } from '@/features/vote-cast/logic/computeVoteResults';
 import { normalizeVoteMajorityType as normalizeMajorityType } from '@/features/votes/logic/computeVoteResult';
+import { getFinalVoteElectorateSize } from '@/features/votes/logic/computeEligibleVoters';
 import { mutators } from '../mutators';
 import {
   eventAllowsOnlineVoting,
@@ -535,6 +536,7 @@ export async function summarizeFinalVoteResult(
     id: string;
     majority_type?: string | null;
     offline_electorate_size?: number | null;
+    electorate_snapshotted_at?: number | null;
   }
 ) {
   const [choices, finalDecisions, voters, offlineTallies] = await Promise.all([
@@ -567,10 +569,7 @@ export async function summarizeFinalVoteResult(
     finalDecisions
       .map(decision => ({ choice_id: decision.choice_id ?? '' }))
       .filter(decision => Boolean(decision.choice_id)),
-    vote.offline_electorate_size == null
-      ? Math.max(voters.length, finalDecisions.length + offlineFinalCount)
-      : voters.filter(voter => voter.participation_channel !== 'offline').length +
-          vote.offline_electorate_size,
+    getFinalVoteElectorateSize({ ...vote, voters }, finalDecisions.length + offlineFinalCount),
     normalizeMajorityType(vote.majority_type),
     offlineTallies
   );
@@ -685,6 +684,8 @@ async function closeFinalVoteAutomatically(
     status?: string | null;
     purpose?: string | null;
     majority_type?: string | null;
+    offline_electorate_size?: number | null;
+    electorate_snapshotted_at?: number | null;
   },
   now: number,
   reason: 'time_elapsed' | 'all_voters' = 'time_elapsed'

@@ -8,6 +8,26 @@ export interface EligibleVoter {
   hasVoted: boolean;
 }
 
+export interface FinalVoteElectorate {
+  voters?: readonly { participation_channel?: string | null }[] | null;
+  offline_electorate_size?: number | null;
+  electorate_snapshotted_at?: number | null;
+}
+
+export function getFinalVoteElectorateSize(
+  { voters, offline_electorate_size, electorate_snapshotted_at }: FinalVoteElectorate,
+  recordedFinalVoteCount: number
+) {
+  const offlineElectorate = offline_electorate_size ?? 0;
+  if (electorate_snapshotted_at != null || offlineElectorate > 0) {
+    const onlineElectorate = voters?.filter(voter => voter.participation_channel !== 'offline');
+    return (onlineElectorate?.length ?? 0) + offlineElectorate;
+  }
+
+  // An older ballot can have the default offline size of zero without an electorate snapshot.
+  return Math.max(voters?.length ?? 0, recordedFinalVoteCount);
+}
+
 export const ACTIVE_EVENT_PARTICIPANT_STATUSES = new Set([
   'active',
   'confirmed',

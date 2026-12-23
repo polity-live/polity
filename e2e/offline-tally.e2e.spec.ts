@@ -343,3 +343,101 @@ test('reports an accepted vote with reordered German choices in the agenda and t
     { id: acceptId, semantic_key: 'accept', final: 2 },
   ]);
 });
+
+test('matches majority boundaries and abstentions in the agenda and terminal @nightly @mobile', async ({
+  e2eRun,
+  isMobile,
+  page,
+  seed,
+}) => {
+  test.setTimeout(300_000);
+  if (isMobile) await page.setViewportSize({ width: 320, height: 740 });
+  const sql = db();
+  const cases = [
+    { key: 'half', rule: 'absolute', snapshot: null, counts: [3, 0, 3], passed: false },
+    { key: 'above-half', rule: 'absolute', snapshot: 6, counts: [4, 0, 2], passed: true },
+    {
+      key: 'exact-two-thirds',
+      rule: 'two_thirds_absolute',
+      snapshot: 6,
+      counts: [4, 0, 2],
+      passed: true,
+    },
+    {
+      key: 'below-two-thirds',
+      rule: 'two_thirds_absolute',
+      snapshot: 6,
+      counts: [3, 0, 3],
+      passed: false,
+    },
+    { key: 'relative', rule: 'relative', snapshot: 6, counts: [2, 1, 3], passed: true },
+  ].map(item => ({
+    ...item,
+    agendaId: governanceEntityId(e2eRun, `${item.key}-majority-agenda`),
+    voteId: governanceEntityId(e2eRun, `${item.key}-majority-vote`),
+    title: `${e2eRun.prefix} Majority ${item.key}`,
+  }));
+
+  await prepareOfflineEvent(seed, 'vote');
+  await sql.begin(async tx => {
+    await tx`insert into public.event_offline_participant
+      (event_id,source_type,first_name,last_name,attendance_status,participation_channel)
+      select ${seed.eventId}::uuid,'event_extra','Offline',participant::text,'confirmed','offline'
+      from generate_series(4, 6) participant`;
+    for (const [index, item] of cases.entries()) {
+      await tx`insert into public.agenda_item
+        (id,event_id,creator_id,title,type,status,voting_phase,order_index,created_at,updated_at)
+        values (${item.agendaId},${seed.eventId},${seed.userId},${item.title},'vote','completed','closed',
+          ${index + 10},now(),now())`;
+      await tx`insert into public.vote
+        (id,agenda_item_id,title,status,purpose,majority_type,closing_type,ballot_visibility,
+         visibility,offline_electorate_size,electorate_snapshotted_at,closed_at)
+        values (${item.voteId},${item.agendaId},${item.title},'closed','closing',${item.rule},
+          'moderator','secret','public',${item.snapshot ?? 0},
+          case when ${item.snapshot}::int is null then null else now() end,now())`;
+      for (const [choiceIndex, { label, semantic }] of [
+        { label: 'Yes', semantic: 'accept' },
+        { label: 'No', semantic: 'reject' },
+        { label: 'Abstain', semantic: 'abstain' },
+      ].entries()) {
+        const choiceId = governanceEntityId(e2eRun, `${item.key}-majority-${semantic}`);
+        await tx`insert into public.vote_choice(id,vote_id,label,semantic_key,order_index)
+          values (${choiceId},${item.voteId},${label},${semantic},${choiceIndex})`;
+        await tx`insert into public.vote_offline_tally(vote_id,choice_id,phase,count)
+          values (${item.voteId},${choiceId},'final',${item.counts[choiceIndex]})`;
+      }
+    }
+  });
+
+  for (const item of cases) {
+    const [stored] = await sql`
+      select array_agg(tally.count order by choice.order_index) as counts
+      from public.vote_offline_tally tally join public.vote_choice choice on choice.id=tally.choice_id
+      where tally.vote_id=${item.voteId} and tally.phase='final'`;
+    expect(stored?.counts).toEqual(item.counts);
+    const [studio] = await sql`
+      select (payload #>> '{results,eligible}')::int as eligible
+      from public.studio_live_source where source_type='vote' and source_id=${item.voteId}`;
+    expect(studio?.eligible, item.title).toBe(6);
+    await gotoReady(page, `/event/${seed.eventId}/agenda/${item.agendaId}`);
+    const rows = page.locator('[data-slot="vote-result-option"]');
+    await expect(rows).toHaveCount(3, { timeout: 35_000 });
+    await expect(rows).toContainText(item.counts.map(count => `${count} ·`));
+    await expect(
+      page.locator('[data-slot="vote-result-option"][data-winner="true"]')
+    ).toContainText(item.passed ? 'Yes' : 'No');
+  }
+
+  await gotoReady(page, '/home');
+  await page.getByLabel('Decisions', { exact: true }).click();
+  const search = page.getByRole('textbox', { name: 'Search decisions' });
+  const widget = page.getByRole('region', { name: 'All global votes and elections' });
+  for (const item of cases) {
+    await search.fill(item.title);
+    const terminalVote = widget.locator(`[data-vote-id="${item.voteId}"]`);
+    await expect(terminalVote.getByText(/^6 votes$/i)).toBeVisible({ timeout: 35_000 });
+    await expect(
+      terminalVote.getByText(item.passed ? /^passed$/i : /^(failed|rejected)$/i)
+    ).toBeVisible();
+  }
+});

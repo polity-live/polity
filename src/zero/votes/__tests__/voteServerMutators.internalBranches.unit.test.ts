@@ -695,6 +695,26 @@ describe('vote server result and lifecycle helpers', () => {
     expect(empty).toEqual(expect.objectContaining({ acceptVotes: 0, rejectVotes: 0 }));
   });
 
+  it('includes abstentions in the denominator of a legacy vote with the default offline size', async () => {
+    const outcome = await api.summarizeFinalVoteResult(
+      txWith([
+        [
+          { id: 'accept', label: 'Yes', semantic_key: 'accept' },
+          { id: 'reject', label: 'No', semantic_key: 'reject' },
+          { id: 'abstain', label: 'Abstain', semantic_key: 'abstain' },
+        ],
+        [],
+        [],
+        [
+          { phase: 'final', choice_id: 'accept', count: 3 },
+          { phase: 'final', choice_id: 'abstain', count: 3 },
+        ],
+      ]) as never,
+      { id: 'vote-1', majority_type: 'absolute', offline_electorate_size: 0 }
+    );
+    expect(outcome).toMatchObject({ result: 'rejected', acceptVotes: 3, rejectVotes: 0 });
+  });
+
   it.each([
     [2, 'rejected'],
     [3, 'passed'],

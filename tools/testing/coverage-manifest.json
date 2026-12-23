@@ -137005,6 +137005,16 @@
       "suggestedTestRefs": []
     },
     {
+      "path": "supabase/migrations/20261223153000_studio_vote_legacy_electorate.sql",
+      "domain": "database",
+      "owner": "polity/database",
+      "kind": "declarative",
+      "verification": "database-contract",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
       "path": "supabase/schemas/00_extensions.sql",
       "domain": "database",
       "owner": "polity/database",

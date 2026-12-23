@@ -15,6 +15,10 @@ import {
   type VoteResult,
 } from '@/features/vote-cast/logic/computeVoteResults';
 import { normalizeVoteMajorityType as normalizeMajorityType } from '@/features/votes/logic/computeVoteResult';
+import {
+  getFinalVoteElectorateSize,
+  type FinalVoteElectorate,
+} from '@/features/votes/logic/computeEligibleVoters';
 import { calculateVoteStats, getVotingPhase } from '@/features/agendas/hooks/useAgendaItemVoting';
 import type { ChoicesByVoteRow } from '@/zero/votes/queries';
 import { AmendmentForwardingNotice } from '@/features/amendments/ui/AmendmentForwardingNotice';
@@ -66,6 +70,7 @@ interface AgendaVoteSectionProps {
   voteSharePercent?: number;
   majorityType?: string | null;
   totalEligibleVoters?: number;
+  electorate?: FinalVoteElectorate;
   voteId?: string;
   attendanceMode?: 'online' | 'hybrid' | 'offline' | null;
   offlineTallies?: readonly VoteOfflineTallyLike[];
@@ -93,6 +98,7 @@ export function AgendaVoteSection({
   voteResult,
   majorityType,
   totalEligibleVoters,
+  electorate,
   attendanceMode = 'online',
   offlineTallies = [],
   forwardingPreview = null,
@@ -128,13 +134,16 @@ export function AgendaVoteSection({
         order_index: choice.order_index ?? idx,
       })),
       finalDecisions,
-      totalEligibleVoters ?? totalFinal,
+      electorate
+        ? getFinalVoteElectorateSize(electorate, totalFinal)
+        : (totalEligibleVoters ?? totalFinal),
       normalizeMajorityType(majorityType),
       offlineTallies
     );
   }, [
     choiceStats.length,
     choices,
+    electorate,
     finalDecisions,
     isClosed,
     majorityType,

@@ -710,7 +710,7 @@ export function EventAgendaItemDetailView({
           userSelectedChoiceIds={userSelectedChoiceIds}
           voteStatus={vote.status}
           majorityType={vote.majority_type}
-          totalEligibleVoters={eligibleFinalVoterCount}
+          electorate={vote}
           canManageOfflineResults={canManageAgenda}
           offlineEligibleCount={confirmedOfflineParticipantCount}
           forwardingPreview={agendaForwardingPreview}

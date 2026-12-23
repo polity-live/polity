@@ -8,6 +8,7 @@ import {
   type VoteResult,
 } from '@/features/vote-cast/logic/computeVoteResults';
 import { normalizeVoteMajorityType as normalizeMajorityType } from '@/features/votes/logic/computeVoteResult';
+import { getFinalVoteElectorateSize } from '@/features/votes/logic/computeEligibleVoters';
 import { getVoteResult } from '../hooks/useAgendaItemCRVoting';
 import { deriveChangeRequestVotePhase } from '../logic/changeRequestVotePhase';
 import { calculateVoteStats } from '../hooks/useAgendaItemVoting';
@@ -216,19 +217,13 @@ export function useChangeRequestTimelineCardController({
     [choices, finalDecisions, indicativeDecisions, offlineTallies]
   );
 
-  const lazyVoterCount =
-    vote?.offline_electorate_size == null
-      ? (vote?.voters?.length ?? 0)
-      : (vote.voters ?? []).filter(
-          (voter: { participation_channel?: string | null }) =>
-            voter.participation_channel !== 'offline'
-        ).length + vote.offline_electorate_size;
+  const storedVoterCount = getFinalVoteElectorateSize(vote ?? {}, isClosed ? totalFinal : 0);
   const totalVoters =
-    vote?.electorate_snapshotted_at != null
-      ? lazyVoterCount
-      : (isFinal || isClosed) && eligibleFinalVoterCount !== undefined
+    isClosed || vote?.electorate_snapshotted_at != null
+      ? storedVoterCount
+      : isFinal && eligibleFinalVoterCount !== undefined
         ? eligibleFinalVoterCount
-        : lazyVoterCount;
+        : storedVoterCount;
 
   const computedVoteSummary = useMemo(() => {
     if (!isClosed || choiceStats.length === 0) {
@@ -245,7 +240,7 @@ export function useChangeRequestTimelineCardController({
         order_index: choice.order_index ?? idx,
       })),
       finalDecisions,
-      totalVoters || totalFinal,
+      totalVoters,
       normalizeMajorityType(vote?.majority_type),
       offlineTallies
     );
@@ -256,7 +251,6 @@ export function useChangeRequestTimelineCardController({
     isClosed,
     offlineTallies,
     t,
-    totalFinal,
     totalVoters,
     vote?.majority_type,
   ]);

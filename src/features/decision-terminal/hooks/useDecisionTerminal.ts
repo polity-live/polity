@@ -19,6 +19,7 @@ import {
   resolveVoteChoices,
 } from '@/features/vote-cast/logic/computeVoteResults';
 import { normalizeVoteMajorityType as normalizeMajorityType } from '@/features/votes/logic/computeVoteResult';
+import { getFinalVoteElectorateSize } from '@/features/votes/logic/computeEligibleVoters';
 import type {
   VoteDecisionManagerRow,
   VoteDecisionOverviewRow,
@@ -568,14 +569,9 @@ export function useDecisionTerminal(
       const indicativeCount = (vote.indicative_decisions?.length ?? 0) + offlineCounts.indicative;
       const hasIndicationData = isIndicationPhase || indicativeCount > 0;
       const currentVotes = isIndicationPhase ? indicationVotes : finalVotes;
-      const totalMembers =
-        vote.offline_electorate_size == null
-          ? vote.voters?.length
-          : (vote.voters ?? []).filter(voter => voter.participation_channel !== 'offline').length +
-            vote.offline_electorate_size;
-      const votedCount = isIndicationPhase
-        ? indicativeCount
-        : (vote.final_decisions?.length ?? 0) + offlineCounts.final;
+      const finalVoteCount = (vote.final_decisions?.length ?? 0) + offlineCounts.final;
+      const totalMembers = getFinalVoteElectorateSize(vote, finalVoteCount);
+      const votedCount = isIndicationPhase ? indicativeCount : finalVoteCount;
       const turnout = totalMembers ? calculateTurnout(votedCount, totalMembers) : undefined;
       const supportPercentage = calculateSupportPercentage(
         isEnded || !isIndicationPhase ? finalVotes : currentVotes

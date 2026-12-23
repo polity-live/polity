@@ -2,6 +2,10 @@ import {
   computeVoteResult,
   normalizeVoteMajorityType as normalizeMajorityType,
 } from '@/features/votes/logic/computeVoteResult';
+import {
+  getFinalVoteElectorateSize,
+  type FinalVoteElectorate,
+} from '@/features/votes/logic/computeEligibleVoters';
 
 export type AmendmentProcessStatus =
   | 'pending_event'
@@ -240,7 +244,7 @@ export function resolveConcreteEvaluationDate(args: {
   return null;
 }
 
-export interface ProcessVoteDetails {
+export interface ProcessVoteDetails extends FinalVoteElectorate {
   majority_type?: string | null;
   choices?: readonly {
     id: string;
@@ -253,7 +257,6 @@ export interface ProcessVoteDetails {
     phase?: string | null;
     count: number;
   }[];
-  voters?: readonly unknown[];
   final_participations?: readonly unknown[];
   final_decisions?: readonly { choice_id: string }[];
 }
@@ -297,12 +300,16 @@ export function resolveDecisionVoteOutcome(vote: ProcessVoteDetails): VoteOutcom
   const tallyByChoiceId = buildTallyByChoiceId(vote);
   const acceptCount = acceptChoice ? Number(tallyByChoiceId.get(acceptChoice.id)) : 0;
   const rejectCount = rejectChoice ? Number(tallyByChoiceId.get(rejectChoice.id)) : 0;
-  const totalEligible = Math.max(
-    vote.voters?.length ?? 0,
-    (vote.final_participations?.length ?? 0) +
-      (vote.offline_tallies ?? [])
-        .filter(tally => tally.phase === 'final')
-        .reduce((sum, tally) => sum + tally.count, 0)
+  const recordedOnlineVotes = Math.max(
+    vote.final_participations?.length ?? 0,
+    vote.final_decisions?.length ?? 0
+  );
+  const recordedOfflineVotes = (vote.offline_tallies ?? [])
+    .filter(tally => tally.phase === 'final')
+    .reduce((sum, tally) => sum + tally.count, 0);
+  const totalEligible = getFinalVoteElectorateSize(
+    vote,
+    recordedOnlineVotes + recordedOfflineVotes
   );
 
   return {
