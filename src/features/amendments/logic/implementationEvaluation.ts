@@ -1,4 +1,7 @@
-import { computeVoteResult, type MajorityType } from '@/features/votes/logic/computeVoteResult';
+import {
+  computeVoteResult,
+  normalizeVoteMajorityType as normalizeMajorityType,
+} from '@/features/votes/logic/computeVoteResult';
 import { parseLocalDateInput } from '@/features/shared/logic/localDateTime';
 
 export type AmendmentProcessStatus =
@@ -50,14 +53,6 @@ interface ImplementationReviewVoteLike {
         choice_id: string;
       }[]
     | null;
-}
-
-function normalizeMajorityType(value?: string | null): MajorityType {
-  if (value === 'absolute' || value === 'two_thirds') {
-    return value;
-  }
-
-  return 'simple';
 }
 
 function normalizeDateInput(value: number | string) {

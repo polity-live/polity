@@ -34,7 +34,7 @@ export function useMeetingData(eventId: string) {
     const bookingCount = getInstanceBookingCount(participants, event.creator_id, null);
     const isPast = new Date(event.end_date ?? event.start_date ?? 0) < new Date();
     const isFull = bookingCount >= (event.max_bookings ?? 1);
-    const isAvailable = event.is_bookable && !isPast && !isFull;
+    const isAvailable = event.is_bookable && event.status !== 'cancelled' && !isPast && !isFull;
 
     return {
       isOwner,

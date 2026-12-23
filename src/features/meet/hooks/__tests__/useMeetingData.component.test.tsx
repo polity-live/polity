@@ -132,4 +132,19 @@ describe('useMeetingData', () => {
     ];
     expect(renderHook(() => useMeetingData('event-1')).result.current.isAvailable).toBe(true);
   });
+
+  it('does not make a cancelled future meeting available even with free capacity', () => {
+    mocks.bookingCount.mockReturnValue(0);
+    mocks.events = [
+      {
+        id: 'event-1',
+        status: 'cancelled',
+        end_date: Date.now() + 60_000,
+        is_bookable: true,
+        max_bookings: 2,
+      },
+    ];
+
+    expect(renderHook(() => useMeetingData('event-1')).result.current.isAvailable).toBe(false);
+  });
 });

@@ -22,8 +22,15 @@ it('prepares and resets statement edit snapshots with defaults and explicit valu
       videoUrl: 'V',
       isStory: true,
       visibility: 'private',
-      surveyQuestion: 'Q',
-      surveyOptions: [{ label: 'A' }, { label: 'B' }],
+      survey: {
+        id: 'survey',
+        ends_at: 1_000,
+        question: 'Q',
+        options: [
+          { label: 'B', position: 1 },
+          { label: 'A', position: 0 },
+        ],
+      },
     })
   );
   expect(result.current).toMatchObject({
@@ -34,6 +41,9 @@ it('prepares and resets statement edit snapshots with defaults and explicit valu
     editSurveyQuestion: 'Q',
     editSurveyOptions: ['A', 'B'],
   });
-  act(() => result.current.resetSurvey());
-  expect(result.current.editSurveyOptions).toEqual(['', '']);
+  act(() => result.current.setSurveyRemoved(true));
+  expect(result.current.surveyRemoved).toBe(true);
+  expect(result.current.editSurveyOptions).toEqual(['A', 'B']);
+  act(() => result.current.prepareEdit({}));
+  expect(result.current.surveyRemoved).toBe(false);
 });

@@ -18,7 +18,7 @@ function GroupBlogEditPage() {
   const { id, entryId } = Route.useParams();
   const { tab } = Route.useSearch();
   const navigate = Route.useNavigate();
-  const { canEdit, isLoading } = useBlogPermissions(entryId);
+  const { canEdit, isLoading } = useBlogPermissions(entryId, id);
 
   if (isLoading) {
     return <PageSkeleton />;

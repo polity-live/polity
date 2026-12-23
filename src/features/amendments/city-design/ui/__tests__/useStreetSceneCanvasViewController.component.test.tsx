@@ -95,6 +95,7 @@ function ControllerHarness({
     selectedOsmWay: null,
     selectedOsmFocusRequestKey,
     interactionMode,
+    onInteractionModeChange: vi.fn(),
     readOnly,
     selectedChangeRequestId,
     showChangeRequests,

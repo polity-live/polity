@@ -21,13 +21,30 @@ import {
   createBlogSupportVoteSchema,
   updateBlogSupportVoteSchema,
   deleteBlogSupportVoteSchema,
+  setBlogSupportVoteSchema,
+  type SetBlogSupportVote,
 } from '../votes/schema';
 import { roleCreateSchema, actionRightCreateSchema } from '../groups/schema';
 import { DEFAULT_BLOG_ROLES } from '../rbac/constants';
 import { creatorActionRightId, creatorRbacId, creatorRoleId } from '../rbac/creator-bootstrap';
+import { blogSupportChoice } from './support-votes';
+import { latestSupportVotesByUser } from '../votes/support-votes';
 
 /** Shared mutators — run on both client and server. Server mutators may override these. */
 const ACTIVE_BLOGGER_STATUSES = new Set(['owner', 'admin', 'member', 'writer']);
+
+async function getBlogWriterRoleId(tx: Parameters<typeof can>[0], blogId: string) {
+  const blogRoles = zql.role
+    .where('scope', 'blog')
+    .where('blog_id', blogId)
+    .where('assignment_mode', 'assigned');
+  const canonicalId = await creatorRoleId('blog', blogId, 'Writer');
+  const writer =
+    (await tx.run(blogRoles.where('id', canonicalId).one())) ??
+    (await tx.run(blogRoles.where('name', 'Writer').orderBy('id', 'asc').one()));
+  if (!writer) throw new Error('Writer role not found');
+  return writer.id;
+}
 
 async function bootstrapBlogCreatorRbac(
   tx: Parameters<typeof can>[0],
@@ -159,6 +176,62 @@ async function assertCanManageBlog(
   await can(tx, ctx, { action, resource, blogId });
 }
 
+export async function setBlogSupportVote(
+  tx: Parameters<typeof can>[0],
+  ctx: Parameters<typeof can>[1],
+  args: SetBlogSupportVote
+) {
+  requireAuthenticated(tx, ctx, { action: 'vote', resource: 'blogs' });
+  await assertCanViewBlog(tx, ctx, args.blog_id);
+
+  const votes = await tx.run(
+    zql.blog_support_vote.where('blog_id', args.blog_id).where('user_id', ctx.userID)
+  );
+  const latest = latestSupportVotesByUser(votes).get(ctx.userID);
+  const previous = blogSupportChoice(latest?.vote);
+
+  // The target is a choice, so a replay cannot toggle it or add another ballot.
+  for (const vote of votes) {
+    if (args.vote === 0 || vote.id !== latest?.id) {
+      await tx.mutate.blog_support_vote.delete({ id: vote.id });
+    }
+  }
+  if (args.vote !== 0) {
+    if (!latest) {
+      await tx.mutate.blog_support_vote.insert({
+        ...args,
+        user_id: ctx.userID,
+        created_at: Date.now(),
+      });
+    } else if (latest.vote !== args.vote) {
+      await tx.mutate.blog_support_vote.update({ id: latest.id, vote: args.vote });
+    }
+  }
+
+  if (tx.location === 'client' && previous !== args.vote) {
+    const blog = await tx.run(zql.blog.where('id', args.blog_id).one());
+    if (blog) {
+      const upvotes = Math.max(
+        0,
+        (blog.upvotes ?? 0) + Number(args.vote === 1) - Number(previous === 1)
+      );
+      const downvotes = Math.max(
+        0,
+        (blog.downvotes ?? 0) + Number(args.vote === -1) - Number(previous === -1)
+      );
+      await tx.mutate.blog.update({
+        id: args.blog_id,
+        upvotes,
+        downvotes,
+        supporter_count: upvotes,
+        like_count: upvotes,
+      });
+    }
+  }
+
+  return previous;
+}
+
 export const blogSharedMutators = {
   // Create a blog
   create: defineMutator(createBlogSchema, async ({ tx, ctx, args }) => {
@@ -216,26 +289,38 @@ export const blogSharedMutators = {
       await assertCanManageBlog(tx, ctx, args.blog_id, 'manage', 'blogBloggers');
     }
 
-    const now = Date.now();
+    const roleId =
+      tx.location === 'server' && args.status === 'invited' && args.role_id == null
+        ? await getBlogWriterRoleId(tx, args.blog_id)
+        : args.role_id;
     await tx.mutate.blog_blogger.insert({
       ...args,
-      created_at: now,
+      role_id: roleId,
+      created_at: Date.now(),
     });
   }),
 
   // Update a blog_blogger entry
   updateEntry: defineMutator(updateBlogBloggerSchema, async ({ tx, ctx, args }) => {
+    let update = args;
     if (tx.location !== 'client') {
       const entry = await tx.run(zql.blog_blogger.where('id', args.id).one());
       if (!entry) throw new Error('Blog relation not found');
       const isSelfStatusUpdate =
         entry.user_id === ctx.userID && args.role_id === undefined && args.visibility === undefined;
-      if (!isSelfStatusUpdate) {
+      if (isSelfStatusUpdate && (args.status === undefined || args.status === entry.status)) return;
+      const acceptsOwnInvitation =
+        isSelfStatusUpdate && entry.status === 'invited' && args.status === 'writer';
+      if (acceptsOwnInvitation) {
+        if (entry.role_id == null) {
+          update = { ...args, role_id: await getBlogWriterRoleId(tx, entry.blog_id) };
+        }
+      } else {
         await assertCanManageBlog(tx, ctx, entry.blog_id, 'manage', 'blogBloggers');
       }
     }
 
-    await tx.mutate.blog_blogger.update(args);
+    await tx.mutate.blog_blogger.update(update);
   }),
 
   // Delete a blog_blogger entry
@@ -252,6 +337,10 @@ export const blogSharedMutators = {
   }),
 
   // Blog Support Vote mutators
+  setSupportVote: defineMutator(setBlogSupportVoteSchema, async ({ tx, ctx, args }) => {
+    await setBlogSupportVote(tx, ctx, args);
+  }),
+
   createSupportVote: defineMutator(createBlogSupportVoteSchema, async ({ tx, ctx, args }) => {
     const { userID } = ctx;
     requireAuthenticated(tx, ctx, { action: 'vote', resource: 'blogs' });

@@ -632,7 +632,8 @@ export const amendmentsTranslations = {
         panSideways: 'Nach links / rechts verschieben: A / D oder Pfeil nach links / rechts.',
         zoom: 'Vergrößern: + oder =. Verkleinern: − (Minustaste).',
         turn: 'Nach links / rechts drehen: Q / E.',
-        focus: 'Die Tasten gelten, solange kein Eingabefeld oder Button fokussiert ist.',
+        focus:
+          'Drücke die Tabulatortaste oder klicke auf die Karte, um sie für die Tastenkürzel zu fokussieren.',
       },
     },
     osmLayers: {
@@ -691,6 +692,7 @@ export const amendmentsTranslations = {
       objectProperties: 'Objekteigenschaften',
       costs: 'Kosten',
       invalidValue: 'Bitte eine gültige Zahl innerhalb des erlaubten Bereichs eingeben.',
+      invalidInteger: 'Bitte eine ganze Zahl innerhalb des erlaubten Bereichs eingeben.',
       meterUnit: '(m)',
       squareMeterUnit: '(m²)',
       invalidDimension: 'Bitte ein gültiges Maß innerhalb des erlaubten Bereichs eingeben.',
@@ -814,6 +816,8 @@ export const amendmentsTranslations = {
       rotateHandleTitle: 'Ausschnitt drehen',
     },
     canvas: {
+      mapLabel: 'Stadtplanungskarte',
+      previewLabel: 'Vorschau der Stadtplanungskarte',
       drawPath: 'Kurve zeichnen',
       legend: 'Legende',
       legendExisting: 'Bestand',

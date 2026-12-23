@@ -2345,7 +2345,7 @@ const generatedInlineTranslations: Record<string, string> = {
   '0752_angenommen_187cf380': 'Assumed',
   '0752_free_75f52718': 'Free',
   '0753_amendment_wurde_angenommen_ee1c7af2': 'Amendment was accepted',
-  '0753_neue_nachrichten_df7c6ff1': 'New news',
+  '0753_neue_nachrichten_df7c6ff1': 'New messages',
   '0754_abgelehnt_110d6fe7': 'Rejected',
   '0754_asbutton_0e7e9874': ': asButton',
   '0755_amendment_wurde_abgelehnt_6d6cc595': 'Amendment was rejected',

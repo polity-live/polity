@@ -53,10 +53,17 @@ export function CommentInputView({
           onKeyDown={onKeyDown}
           placeholder={placeholder}
           rows={2}
-          className="flex-1 resize-none"
+          className="min-w-0 flex-1 resize-none"
         />
-        <Button size="sm" onClick={onSubmit} disabled={!text.trim() || isBusy} className="self-end">
-          <Send className="h-4 w-4" />
+        <Button
+          type="button"
+          size="sm"
+          onClick={onSubmit}
+          disabled={!text.trim() || isBusy}
+          className="shrink-0 self-end max-sm:size-11"
+          aria-label={translateText('generated.inline.0398_post_comment_54cc0b90')}
+        >
+          <Send aria-hidden="true" className="h-4 w-4" />
         </Button>
       </div>
       <div className="flex items-center justify-between gap-2">

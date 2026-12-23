@@ -82,7 +82,7 @@ export function useGroupEventsPage(groupId: string) {
     });
   }, [eventsData, language, user]);
 
-  const filter = useCalendarEventFilter(events);
+  const filter = useCalendarEventFilter(events, { onDateSelect: calendar.setSelectedDate });
   const filteredEvents = getCalendarEventsForView(
     calendar.viewMode,
     filter.filteredBySearch,

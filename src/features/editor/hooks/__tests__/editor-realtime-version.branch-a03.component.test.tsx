@@ -486,7 +486,7 @@ describe('useVersionControlModel branch campaign A03', () => {
     expect(result.current.versionCount).toBe(3);
     expect(result.current.filteredVersions).toHaveLength(3);
     expect(result.current.isLoading).toBe(true);
-    act(() => result.current.setSearchQuery('budget'));
+    act(() => result.current.setSearchQuery('  BUDGET  '));
     expect(result.current.filteredVersions.map(item => item.id)).toEqual(['summary']);
     act(() => result.current.setSearchQuery('22'));
     expect(result.current.filteredVersions.map(item => item.id)).toEqual(['number']);

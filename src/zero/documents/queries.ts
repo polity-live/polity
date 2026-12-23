@@ -1,7 +1,7 @@
-import { defineQuery, type QueryRowType } from '@rocicorp/zero';
+import { defineQuery, type Query, type QueryRowType } from '@rocicorp/zero';
 import { z } from 'zod';
-import { applyDocumentQueryAccess } from '../rbac/query-access';
-import { zql } from '../schema';
+import { applyDocumentQueryAccess, applyUserQueryAccess } from '../rbac/query-access';
+import { type Schema, zql } from '../schema';
 import { virtualPageLimitSchema } from '../virtualization';
 
 const documentStartSchema = z.object({ updated_at: z.number(), id: z.string() }).nullable();
@@ -13,6 +13,15 @@ const DOCUMENT_CHILD_ACCESS_PROFILE = {
   collaboratorFlip: true,
   amendmentFlip: true,
 } as const;
+
+export function applyDocumentListCollaboratorAccess<TRow>(
+  collaborators: Query<'document_collaborator', Schema, TRow>,
+  userID: string | null | undefined
+) {
+  return collaborators.whereExists('user', user => applyUserQueryAccess(user, userID), {
+    flip: false,
+  });
+}
 
 export const documentQueries = {
   pageByGroup: defineQuery(
@@ -27,35 +36,41 @@ export const documentQueries = {
     }),
     ({ args: { groupId, query, collaboratorId, status, limit, start, dir }, ctx: { userID } }) => {
       const direction = dir === 'forward' ? 'desc' : 'asc';
-      let q: any = applyDocumentQueryAccess(zql.document, userID, DOCUMENT_ROOT_ACCESS_PROFILE)
-        .whereExists('amendment', (amendment: any) => amendment.where('group_id', groupId), {
-          flip: true,
-        })
+      let q = applyDocumentQueryAccess(zql.document, userID, DOCUMENT_ROOT_ACCESS_PROFILE)
+        .whereExists(
+          'amendment',
+          amendment => amendment.where('group_id', groupId).where('document_id', 'IS', null),
+          { flip: true }
+        )
         .related('amendment')
-        .related('collaborators', (collaborator: any) => collaborator.related('user'));
+        .related('collaborators', collaborators =>
+          applyDocumentListCollaboratorAccess(collaborators, userID).related('user')
+        );
       const normalizedQuery = query.trim();
       if (normalizedQuery) {
         q = q.whereExists(
           'amendment',
-          (amendment: any) => amendment.where('title', 'ILIKE', `%${normalizedQuery}%`),
+          amendment => amendment.where('title', 'ILIKE', `%${normalizedQuery}%`),
           { flip: true }
         );
       }
       if (collaboratorId)
         q = q.whereExists(
           'collaborators',
-          (collaborator: any) => collaborator.where('user_id', collaboratorId),
+          collaborators =>
+            applyDocumentListCollaboratorAccess(collaborators, userID).where(
+              'user_id',
+              collaboratorId
+            ),
           { flip: true }
         );
       if (status)
         q = q.whereExists(
           'amendment',
-          (amendment: any) =>
-            amendment.whereExists(
-              'current_process_run',
-              (run: any) => run.where('status', status),
-              { flip: false }
-            ),
+          amendment =>
+            amendment.whereExists('current_process_run', run => run.where('status', status), {
+              flip: false,
+            }),
           { flip: true }
         );
       q = q.orderBy('updated_at', direction).orderBy('id', direction);

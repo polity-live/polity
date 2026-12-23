@@ -84,14 +84,12 @@ function DocumentsEmptyState({
 
 function VirtualGroupDocumentsGrid({
   groupId,
-  query,
   canManageDocuments,
 }: {
   groupId: string;
-  query: string;
   canManageDocuments: boolean;
 }) {
-  const context = useMemo(() => ({ groupId, query: query.trim() }), [groupId, query]);
+  const context = useMemo(() => ({ groupId }), [groupId]);
   const getPageQuery = useCallback(
     ({ limit, start, dir, settled }: any) => ({
       query: queries.documents.pageByGroup({ ...context, limit, start, dir }) as any,
@@ -125,10 +123,7 @@ function VirtualGroupDocumentsGrid({
       )}
       renderSkeleton={() => <Skeleton className="h-40 w-full rounded-xl" />}
       renderEmpty={() => (
-        <DocumentsEmptyState
-          canManageDocuments={canManageDocuments}
-          hasActiveFilters={Boolean(query)}
-        />
+        <DocumentsEmptyState canManageDocuments={canManageDocuments} hasActiveFilters={false} />
       )}
     />
   );
@@ -228,15 +223,11 @@ function GroupDocumentsListViewContent({
           canManageDocuments={canManageDocuments}
           hasActiveFilters={pql.hasActiveFilters}
         />
-      ) : pql.activeCustomFilterIds.length === 0 ? (
-        <VirtualGroupDocumentsGrid
-          groupId={groupId}
-          query={pql.searchQuery}
-          canManageDocuments={canManageDocuments}
-        />
+      ) : !pql.hasActiveFilters ? (
+        <VirtualGroupDocumentsGrid groupId={groupId} canManageDocuments={canManageDocuments} />
       ) : (
         <div className={compact ? 'space-y-0' : 'grid gap-4 md:grid-cols-2 lg:grid-cols-3'}>
-          {pql.filteredItems.map((document: any) => (
+          {pql.filteredItems.map(document => (
             <GroupDocumentCard
               key={document.id}
               document={document}

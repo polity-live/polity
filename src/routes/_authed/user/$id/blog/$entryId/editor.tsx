@@ -15,7 +15,7 @@ function UserBlogEditorPage() {
   const { entryId } = Route.useParams();
   const { user } = useAuth();
   const { currentUser } = useUserState();
-  const { canEdit, isLoading } = useBlogPermissions(entryId);
+  const { canEdit, canManageMembers, isLoading } = useBlogPermissions(entryId);
 
   if (isLoading) {
     return <PageSkeleton />;
@@ -28,6 +28,12 @@ function UserBlogEditorPage() {
   const userRecord = mapEditorUserRecord(currentUser, user?.email);
 
   return (
-    <EditorView entityType="blog" entityId={entryId} userId={user?.id} userRecord={userRecord} />
+    <EditorView
+      entityType="blog"
+      entityId={entryId}
+      userId={user.id}
+      userRecord={userRecord}
+      capabilities={{ invites: canManageMembers }}
+    />
   );
 }

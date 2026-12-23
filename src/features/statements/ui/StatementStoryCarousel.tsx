@@ -285,6 +285,7 @@ function StatementStoryViewerContent({
                   downvotes={detail.computedDownvotes}
                   userVote={detail.currentVoteValue}
                   onVote={detail.handleVote}
+                  isPending={detail.isVotePending}
                 />
                 <div className="text-muted-foreground flex items-center gap-1 text-sm">
                   <MessageSquare className="h-4 w-4" />

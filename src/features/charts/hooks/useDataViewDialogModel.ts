@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { PathApi } from 'platejs';
 import { useEditorRef } from 'platejs/react';
 import { useTranslation } from 'react-i18next';
 import { useDataViewBuilderModel } from './useDataViewBuilderModel';
@@ -15,7 +16,12 @@ export function useDataViewDialogModel() {
         const path = editor.api.findPath(editingElement);
         if (!path) throw new DataViewInsertionError(t('plateJs.dataView.elementMissing'));
         editor.tf.setNodes(node, { at: path });
-      } else editor.tf.insertNodes(node);
+      } else if (editor.selection) {
+        const blockPath = editor.selection.focus.path.slice(0, 1);
+        editor.tf.insertNodes(node, { at: PathApi.next(blockPath) });
+      } else {
+        editor.tf.insertNodes(node);
+      }
       window.setTimeout(() => editor.tf.focus(), 0);
     },
   });

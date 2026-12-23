@@ -1,5 +1,5 @@
 import { featureThemeClassName } from '@/features/shared/theme';
-import type { ChangeEvent, KeyboardEvent, RefObject } from 'react';
+import { useId, type ChangeEvent, type KeyboardEvent, type RefObject } from 'react';
 
 import { BadgeControl } from '@/features/shared/ui/status/StatusBadges';
 import { FormControlTextarea } from '@/features/shared/ui/form';
@@ -55,6 +55,8 @@ export function PqlQueryEditorView<TItem, TFieldKey extends string>({
   value,
 }: PqlQueryEditorViewProps<TItem, TFieldKey>) {
   const visibleFields = fields.slice(0, 10);
+  const issuesId = useId();
+  const hasIssues = issues.length > 0;
 
   return (
     <div className={cn('space-y-3', className)}>
@@ -62,6 +64,8 @@ export function PqlQueryEditorView<TItem, TFieldKey extends string>({
         <FormControlTextarea
           id={id}
           data-action-id="pql.query-editor.query.change"
+          aria-invalid={hasIssues || undefined}
+          aria-describedby={hasIssues ? issuesId : undefined}
           ref={textareaRef}
           value={value}
           placeholder={placeholder}
@@ -90,10 +94,8 @@ export function PqlQueryEditorView<TItem, TFieldKey extends string>({
                     ? 'bg-accent text-accent-foreground'
                     : 'hover:bg-accent/50'
                 )}
-                onMouseDown={event => {
-                  event.preventDefault();
-                  onSuggestionSelect(suggestion);
-                }}
+                onMouseDown={event => event.preventDefault()}
+                onClick={() => onSuggestionSelect(suggestion)}
                 onMouseEnter={() => onSuggestionHover(index)}
               >
                 <BadgeControl
@@ -136,8 +138,11 @@ export function PqlQueryEditorView<TItem, TFieldKey extends string>({
         )}
       </p>
 
-      {issues.length > 0 ? (
-        <div className="border-destructive/40 bg-destructive/5 text-destructive rounded-md border px-3 py-2 text-sm">
+      {hasIssues ? (
+        <div
+          id={issuesId}
+          className="border-destructive/40 bg-destructive/5 text-destructive rounded-md border px-3 py-2 text-sm"
+        >
           {issues.slice(0, 3).map((issue: any) => (
             <p key={`${issue.start}-${issue.end}-${issue.message}`}>{issue.message}</p>
           ))}

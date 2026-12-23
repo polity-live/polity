@@ -663,6 +663,7 @@ export function EventAgendaItemDetailView({
         roleName={displayedElection?.title ?? t('features.events.agenda.role')}
         electionMode={election.election_mode ? normalizeElectionMode(election.election_mode) : null}
         seatCount={election.seat_count}
+        majorityType={election.majority_type}
         candidates={[...candidates] as CandidatesByElectionRow[]}
         indicativeSelections={indicativeSelections}
         finalSelections={finalSelections}
@@ -709,7 +710,7 @@ export function EventAgendaItemDetailView({
           userSelectedChoiceIds={userSelectedChoiceIds}
           voteStatus={vote.status}
           majorityType={vote.majority_type}
-          totalEligibleVoters={eligibleFinalVoterCount}
+          electorate={vote}
           canManageOfflineResults={canManageAgenda}
           offlineEligibleCount={confirmedOfflineParticipantCount}
           forwardingPreview={agendaForwardingPreview}

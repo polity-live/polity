@@ -5,6 +5,9 @@ import { useTranslation } from '@/features/shared/hooks/use-translation';
 import { formatLocalDateInput, parseLocalDateInput } from '@/features/shared/logic/localDateTime';
 import { CreateInputField } from '@/features/shared/ui/form';
 
+const calendarClassName =
+  'max-w-full rounded-lg border p-1 [--cell-size:min(2rem,calc((100cqw_-_0.625rem)/7))] sm:p-3 sm:[--cell-size:min(2rem,calc((100cqw_-_1.625rem)/7))]';
+
 interface DateTimeRangeInputProps {
   startDate: string;
   startTime: string;
@@ -78,8 +81,8 @@ export function DateTimeRangeInput({
           {hint ?? t('pages.create.event.tips.dateTime')}
         </p>
       </div>
-      <div className={showEnd ? 'grid gap-4 lg:grid-cols-2' : 'grid gap-4'}>
-        <div className="border-border/70 bg-background/70 space-y-3 rounded-xl border p-4">
+      <div className={showEnd ? 'grid grid-cols-1 gap-4 lg:grid-cols-2' : 'grid grid-cols-1 gap-4'}>
+        <div className="border-border/70 bg-background/70 @container min-w-0 space-y-3 rounded-xl border p-4">
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-2">
               <FormControlLabel>
@@ -102,7 +105,7 @@ export function DateTimeRangeInput({
               selected={selectedStartDate}
               defaultMonth={selectedStartDate}
               onSelect={value => onChange('startDate', formatLocalDateInput(value))}
-              className="rounded-lg border"
+              className={calendarClassName}
               disabled={date => isOutsideSchedulingWindow(date)}
             />
           </div>
@@ -119,7 +122,7 @@ export function DateTimeRangeInput({
           />
         </div>
         {showEnd ? (
-          <div className="border-border/70 bg-background/70 space-y-3 rounded-xl border p-4">
+          <div className="border-border/70 bg-background/70 @container min-w-0 space-y-3 rounded-xl border p-4">
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
                 <FormControlLabel>
@@ -142,7 +145,7 @@ export function DateTimeRangeInput({
                 selected={selectedEndDate}
                 defaultMonth={selectedEndDate}
                 onSelect={value => onChange('endDate', formatLocalDateInput(value))}
-                className="rounded-lg border"
+                className={calendarClassName}
                 disabled={date =>
                   isOutsideSchedulingWindow(date) ||
                   (selectedStartDate ? date.getTime() < selectedStartDate.getTime() : false)

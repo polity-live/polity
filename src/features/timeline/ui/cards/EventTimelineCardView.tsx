@@ -193,8 +193,7 @@ export function EventTimelineCardView({
             data-slot="event-date-chip"
             className={cn(
               'min-w-20 rounded-xl border px-3 py-2 text-center shadow-sm',
-              eventTone.softSurface,
-              eventTimeStatus === 'past' && 'opacity-60'
+              eventTone.softSurface
             )}
           >
             <span className="text-muted-foreground text-xs font-medium uppercase">{month}</span>

@@ -26,6 +26,7 @@ const mocks = vi.hoisted(() => ({
   },
   groups: [{ id: 'group-1', name: 'Group One' }] as any[],
   groupsLoading: false,
+  selection: null as { focus: { path: number[]; offset: number } } | null,
   findPath: vi.fn((): number[] | undefined => [0]),
   focus: vi.fn(),
   insertNodes: vi.fn(),
@@ -50,6 +51,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock('platejs/react', () => ({
   useEditorRef: () => ({
     api: { findPath: mocks.findPath },
+    selection: mocks.selection,
     tf: { focus: mocks.focus, insertNodes: mocks.insertNodes, setNodes: mocks.setNodes },
   }),
 }));
@@ -199,6 +201,7 @@ beforeEach(() => {
   mocks.context.canUploadDatasets = true;
   mocks.groups = [{ id: 'group-1', name: 'Group One' }];
   mocks.groupsLoading = false;
+  mocks.selection = null;
   mocks.findPath.mockReturnValue([0]);
   mocks.searchDatasetCatalog.mockResolvedValue({ results: [], errors: [] });
   mocks.loadDatasetDetails.mockImplementation(async (id, _token, snapshotId) => ({
@@ -591,9 +594,7 @@ describe('useDataViewDialogModel boundaries', () => {
     }
   );
   it('returns an oversized import to preparation without broadening the selection', async () => {
-    const failure = Object.assign(new Error('selection too large'), {
-      payload: { code: 'dataset_scope_too_large' },
-    });
+    const failure = new AppError({ version: 1, code: 'dataset_scope_too_large' });
     mocks.createProviderSnapshot.mockRejectedValueOnce(failure);
     const { result } = renderHook(() => useDataViewDialogModel());
     act(() => {
@@ -602,8 +603,29 @@ describe('useDataViewDialogModel boundaries', () => {
     });
     await act(async () => result.current.useSelectedDataset());
     expect(result.current.stage).toBe('prepare');
-    expect(result.current.error).toBe('localized:selection too large');
+    expect(result.current.error).toBe(`localized:${failure.message}`);
     expect(result.current.preparing).toBe(false);
+  });
+  it('keeps an oversized GovData file in the finder with a download option', async () => {
+    const { result } = renderHook(() => useDataViewDialogModel());
+    const selected = searchResult({ provider: 'GOVDATA', providerResourceId: 'resource-1' });
+    act(() => {
+      openDialog();
+      result.current.setSelectedResult(selected);
+    });
+    mocks.createProviderSnapshot.mockRejectedValueOnce(
+      new AppError({ version: 1, code: 'dataset_scope_too_large' })
+    );
+    await act(async () => result.current.useSelectedDataset());
+    expect(result.current.stage).toBe('find');
+    expect(result.current.selectedResult).toEqual(selected);
+    expect(result.current.error).toBe('plateJs.dataView.govDataImportTooLarge');
+    expect(result.current.errorDownloadAvailable).toBe(true);
+    expect(result.current.preparing).toBe(false);
+
+    act(() => result.current.setSelectedResult(null));
+    expect(result.current.error).toBeNull();
+    expect(result.current.errorDownloadAvailable).toBe(false);
   });
   it('ignores obsolete editing-detail failures and accepts empty profile metadata', async () => {
     const pending = deferred<any>();
@@ -1679,6 +1701,7 @@ describe('useDataViewDialogModel boundaries', () => {
   });
 
   it('guards saves, inserts and edits nodes, reports missing paths, and catches editor failures', async () => {
+    mocks.selection = { focus: { path: [2, 0, 0], offset: 5 } };
     const { result } = renderHook(() => useDataViewDialogModel());
     act(() => result.current.save());
     expect(mocks.insertNodes).not.toHaveBeenCalled();
@@ -1689,7 +1712,8 @@ describe('useDataViewDialogModel boundaries', () => {
     await flushTimers(250);
     act(() => result.current.save());
     expect(mocks.insertNodes).toHaveBeenCalledWith(
-      expect.objectContaining({ type: 'data_view', chartType: 'line' })
+      expect.objectContaining({ type: 'data_view', chartType: 'line' }),
+      { at: [3] }
     );
     await flushTimers(0);
     expect(mocks.focus).toHaveBeenCalled();

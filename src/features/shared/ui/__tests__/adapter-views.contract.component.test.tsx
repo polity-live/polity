@@ -206,6 +206,8 @@ describe('small adapter views', () => {
   it('maps group content permissions and callbacks', () => {
     const onDelete = vi.fn();
     const getEditorUrl = vi.fn();
+    const canEditBlog = vi.fn();
+    const canDeleteBlog = vi.fn();
     const props = {
       groupId: 'group-1',
       t: vi.fn(),
@@ -217,7 +219,8 @@ describe('small adapter views', () => {
       setSearchQuery: vi.fn(),
       canCreate: true,
       canManage: true,
-      canManageBlogs: true,
+      canEditBlog,
+      canDeleteBlog,
       canCreateBlogs: false,
       canCreateStatements: true,
       deleteBlog: vi.fn(),
@@ -227,7 +230,8 @@ describe('small adapter views', () => {
     render(<GroupBlogsAndStatementsPageView {...props} />);
     expect(captured('BlogsAndStatementsView')).toMatchObject({
       groupId: 'group-1',
-      canManage: true,
+      canEditBlog,
+      canDeleteBlog,
       canCreateBlog: false,
       canCreateStatement: true,
       onDeleteBlog: onDelete,

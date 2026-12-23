@@ -44,6 +44,7 @@ export type NotificationType =
   | 'group_candidate_added'
   | 'group_invitation_accepted' // 1.23: Invitation accepted
   | 'group_invitation_declined' // 1.24: Invitation declined
+  | 'group_invitation_withdrawn'
   | 'group_request_withdrawn' // 1.25: Request withdrawn
   // Event Notifications (2.x)
   | 'participation_request' // 2.1: User requests participation

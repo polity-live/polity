@@ -28,32 +28,100 @@ function aiCredentialToast(page: Page, type: 'error' | 'success', text: string) 
   return page.locator(`[data-sonner-toast][data-type="${type}"]`).filter({ hasText: text });
 }
 
+async function waitForPwaController(page: Page) {
+  await expect
+    .poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller)), {
+      timeout: 30_000,
+    })
+    .toBe(true);
+}
+
 publicTest.describe('PWA offline resilience', () => {
   publicTest.use({ storageState: { cookies: [], origins: [] } });
 
   publicTest(
-    'serves a previously warmed route while offline @nightly @resilience',
+    'serves a previously warmed route while offline @nightly @resilience @mobile',
     async ({ context, page }) => {
-      await page.goto('/auth/sign-in');
-      await expect(
-        page.getByRole('heading', {
-          name: /Sign in to Polity|Bei Polity anmelden/,
-        })
-      ).toBeVisible();
-      await page.evaluate(async () => {
-        await navigator.serviceWorker.ready;
-      });
       await page.goto('/');
       await expect(page.locator('h1')).toBeVisible();
+      await waitForPwaController(page);
 
+      const signIn = page.getByRole('heading', { name: /Sign in to Polity|Bei Polity anmelden/ });
+      const warmed = await page.goto('/auth/sign-in');
+      expect(warmed?.fromServiceWorker()).toBe(true);
+      await expect(signIn).toBeVisible();
+      await page.goto('/');
+
+      try {
+        await context.setOffline(true);
+        const cached = await page.goto('/auth/sign-in');
+        expect(cached?.fromServiceWorker()).toBe(true);
+        expect(cached?.ok()).toBe(true);
+        await expect(signIn).toBeVisible();
+      } finally {
+        await context.setOffline(false);
+      }
+    }
+  );
+
+  publicTest(
+    'explains an uncached offline route and retries the same address @nightly @resilience @mobile',
+    async ({ context, page, isMobile }) => {
+      const language = isMobile ? 'de' : 'en';
+      if (isMobile) await page.setViewportSize({ width: 320, height: 640 });
+      await page.addInitScript(preferredLanguage => {
+        localStorage.setItem(
+          'language-storage',
+          JSON.stringify({ state: { language: preferredLanguage }, version: 1 })
+        );
+      }, language);
+
+      await page.goto('/');
+      await waitForPwaController(page);
+      const home = await page.reload();
+      expect(home?.fromServiceWorker()).toBe(true);
+      await expect
+        .poll(() =>
+          page.evaluate(async () => {
+            const settings = await caches.open('polity-settings-v1');
+            return (await settings.match('/__polity/settings/language'))?.text();
+          })
+        )
+        .toBe(language);
+
+      const target = '/auth/sign-in?offline-retry=1#offline-retry';
       await context.setOffline(true);
-      await page.goto('/auth/sign-in');
-      await expect(
-        page.getByRole('heading', {
-          name: /Sign in to Polity|Bei Polity anmelden/,
-        })
-      ).toBeVisible();
-      await context.setOffline(false);
+      try {
+        const offline = await page.goto(target);
+        expect(offline?.fromServiceWorker()).toBe(true);
+        expect(offline?.status()).toBe(503);
+        await expect(page.locator('html')).toHaveAttribute('lang', language);
+        await expect(
+          page.getByRole('heading', {
+            name: isMobile ? 'Polity ist derzeit offline.' : 'Polity is currently offline.',
+          })
+        ).toBeVisible();
+        const retry = page.getByRole('link', { name: isMobile ? 'Erneut versuchen' : 'Try again' });
+        await expect(retry).toBeVisible();
+        if (isMobile) {
+          expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+        } else {
+          await page.keyboard.press('Tab');
+          await expect(retry).toBeFocused();
+        }
+
+        await context.setOffline(false);
+        if (isMobile) await retry.tap();
+        else await page.keyboard.press('Enter');
+        await expect(page).toHaveURL(url => `${url.pathname}${url.search}${url.hash}` === target);
+        await expect(
+          page.getByRole('heading', {
+            name: isMobile ? 'Bei Polity anmelden' : 'Sign in to Polity',
+          })
+        ).toBeVisible();
+      } finally {
+        await context.setOffline(false);
+      }
     }
   );
 });
@@ -116,7 +184,9 @@ test.describe('authenticated recovery boundaries', () => {
     await failedCatalogResponse;
     await waitForAppReady(page);
     expect(failedRequests).toBeGreaterThan(0);
-    await expect(aiCatalogErrorToast(page)).toBeVisible();
+    const catalogError = aiCatalogErrorToast(page);
+    await expect(catalogError).toHaveCount(1);
+    await expect(catalogError).toBeVisible();
 
     catalogAvailable = true;
     const recoveredResponse = page.waitForResponse(

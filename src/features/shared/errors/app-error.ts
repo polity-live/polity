@@ -36,6 +36,7 @@ export const APP_ERROR_CODES = [
   'gender_quota_expected_female',
   'gender_quota_blocked',
   'dataset_operation_failed',
+  'dataset_csv_invalid',
   'dataset_provider_authentication',
   'dataset_provider_timeout',
   'dataset_provider_unavailable',

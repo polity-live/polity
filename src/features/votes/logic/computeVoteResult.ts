@@ -5,6 +5,11 @@
 export type MajorityType = 'simple' | 'absolute' | 'two_thirds';
 export type VoteResult = 'passed' | 'rejected' | 'tie';
 
+export function normalizeVoteMajorityType(value?: string | null): MajorityType {
+  if (value === 'two_thirds_absolute' || value === 'two_thirds') return 'two_thirds';
+  return value === 'absolute' ? 'absolute' : 'simple';
+}
+
 export function computeVoteResult(
   accept: number,
   reject: number,

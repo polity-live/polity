@@ -118,6 +118,7 @@ export function ConversationListView({
                 type="button"
                 size="sm"
                 variant={conversationFilter === filter ? 'default' : 'outline'}
+                aria-pressed={conversationFilter === filter}
                 className="civic-motion-selectable"
                 onClick={() => onConversationFilterChange(filter)}
               >
@@ -128,7 +129,13 @@ export function ConversationListView({
         </div>
       </CardHeader>
       <Separator />
-      <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto">
+      <div
+        ref={scrollRef}
+        role="region"
+        aria-label={t('features.messages.conversationList')}
+        tabIndex={0}
+        className="focus-visible:ring-ring min-h-0 flex-1 overflow-y-auto focus-visible:ring-2 focus-visible:ring-inset"
+      >
         <div className="py-4 md:p-4">
           {showSkeletons ? (
             <div className="space-y-3" data-slot="conversation-list-skeleton">

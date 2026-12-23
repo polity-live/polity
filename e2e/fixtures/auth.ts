@@ -260,11 +260,12 @@ export async function authenticateActor(browser: Browser, user: E2EActorUser) {
       }
     );
   }
-  await page.locator('#email').fill(user.email);
-  await page.locator('#password').fill(user.password);
-  const submit = page.locator('form button[type="submit"]');
+  const form = page.locator('form[data-action-id="auth.sign-in.submit.password"]:visible');
+  await form.locator('#email').fill(user.email);
+  await form.locator('#password').fill(user.password);
+  const submit = form.locator('button[type="submit"]');
   await expect(submit).toBeEnabled();
-  await page.locator('form').evaluate(form => (form as HTMLFormElement).requestSubmit());
+  await form.evaluate(element => (element as HTMLFormElement).requestSubmit());
   try {
     await expect
       .poll(() => new URL(page.url()).pathname, { timeout: authTimeoutMs() })
@@ -274,15 +275,14 @@ export async function authenticateActor(browser: Browser, user: E2EActorUser) {
       .getByRole('alert')
       .allTextContents()
       .catch(() => []);
-    const formState = await page
-      .locator('form')
-      .evaluate(form => ({
-        valid: (form as HTMLFormElement).checkValidity(),
+    const formState = await form
+      .evaluate(element => ({
+        valid: (element as HTMLFormElement).checkValidity(),
         submitDisabled: Boolean(
-          form.querySelector<HTMLButtonElement>('button[type="submit"]')?.disabled
+          element.querySelector<HTMLButtonElement>('button[type="submit"]')?.disabled
         ),
-        emailLength: form.querySelector<HTMLInputElement>('#email')?.value.length ?? -1,
-        passwordLength: form.querySelector<HTMLInputElement>('#password')?.value.length ?? -1,
+        emailLength: element.querySelector<HTMLInputElement>('#email')?.value.length ?? -1,
+        passwordLength: element.querySelector<HTMLInputElement>('#password')?.value.length ?? -1,
       }))
       .catch(() => null);
     throw new Error(

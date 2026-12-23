@@ -42,7 +42,7 @@ export const Route = createRootRoute({
     ],
     links: [
       { rel: 'stylesheet', href: stylesHref },
-      { rel: 'manifest', href: '/manifest.en.json' },
+      { rel: 'manifest', href: '/api/pwa/manifest?lang=en' },
       { rel: 'icon', href: '/favicon.ico', sizes: 'any' },
       {
         rel: 'icon',

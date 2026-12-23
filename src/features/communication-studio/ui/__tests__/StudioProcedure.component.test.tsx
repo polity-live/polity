@@ -1,10 +1,11 @@
 import { studioClientFixture } from '@/test/studio-client.fixture';
 /* @vitest-environment jsdom */
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { useStudioProcedure, proposalNodeIds } from '../useStudioProcedure';
 import type { CanvasSession } from '../../logic/governance';
 import { StudioPlateDiff } from '../StudioPlateDiff';
+import { StudioProcedureComments } from '../StudioProcedureTools';
 import { Toolbar } from '@/features/shared/ui/layout';
 import { defaultBrand } from '../../logic/document';
 import { createStudioTemplateDocumentV5 } from '../../logic/templates-v5';
@@ -39,6 +40,37 @@ function procedureSession(overrides: Partial<CanvasSession> = {}): CanvasSession
     ...overrides,
   };
 }
+
+it('keeps new comment text typed while the previous comment is being saved', async () => {
+  let finishSave: (success: boolean) => void = () => undefined;
+  const run = vi.fn(
+    () =>
+      new Promise<boolean>(resolve => {
+        finishSave = resolve;
+      })
+  );
+  render(
+    <StudioProcedureComments
+      session={procedureSession()}
+      c={{ selected: [] } as never}
+      busy={false}
+      run={run}
+      tr={(_de, en) => en}
+    />
+  );
+
+  const comment = screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Comment' });
+  fireEvent.change(comment, { target: { value: 'Save this comment.' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Comment' }));
+  expect(run).toHaveBeenCalledWith(
+    'comment',
+    expect.objectContaining({ body: 'Save this comment.' })
+  );
+
+  fireEvent.change(comment, { target: { value: 'My next comment.' } });
+  await act(async () => finishSave(true));
+  expect(comment.value).toBe('My next comment.');
+});
 
 it.each(['00000000-0000-4000-a000-000000000004', null])(
   'uses the same mode and change-request controls for project group %s',

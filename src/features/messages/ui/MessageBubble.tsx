@@ -47,6 +47,9 @@ export function MessageBubble({
   const hasContent = Boolean(content.trim());
   const isAssistantError = isAssistantErrorContext(message.context_json);
   const useFlatAssistantLayout = isAssistantConversation && !isOwnMessage && !isAssistantError;
+  const senderName = [message.sender?.first_name, message.sender?.last_name]
+    .filter(Boolean)
+    .join(' ');
 
   return (
     <div
@@ -57,9 +60,14 @@ export function MessageBubble({
         isOwnMessage && 'flex-row-reverse'
       )}
     >
-      <Avatar className="h-8 w-8 flex-shrink-0">
+      <Avatar
+        role="img"
+        aria-label={senderName || t('features.messages.fallbacks.someone')}
+        className="h-8 w-8 flex-shrink-0"
+      >
         <AvatarImage
           src={resolveAssistantAvatar(message.sender?.id, message.sender?.avatar) ?? undefined}
+          alt=""
         />
         <AvatarFallback>{message.sender?.first_name?.[0]?.toUpperCase() || 'U'}</AvatarFallback>
       </Avatar>

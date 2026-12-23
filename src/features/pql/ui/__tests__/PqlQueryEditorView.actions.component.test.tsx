@@ -57,6 +57,8 @@ describe('PqlQueryEditorView actions', () => {
     fireEvent.change(query, { target: { value: 'status' } });
     fireEvent.keyDown(query, { key: 'ArrowDown' });
     fireEvent.mouseDown(suggestion);
+    expect(onSuggestionSelect).not.toHaveBeenCalled();
+    fireEvent.click(suggestion);
 
     expect(document.activeElement).toBe(query);
     expect(onFocus).toHaveBeenCalledTimes(1);

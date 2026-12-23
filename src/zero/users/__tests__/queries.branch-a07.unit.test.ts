@@ -24,7 +24,7 @@ vi.mock('../../rbac/query-access', () => {
 vi.mock('../../schema', () => {
   function query(label: string): any {
     const api: Record<string, any> = {};
-    for (const method of ['where', 'orderBy']) {
+    for (const method of ['where', 'orderBy', 'limit']) {
       api[method] = (...args: unknown[]) => {
         mocks.calls.push([`${label}.${method}`, args]);
         return api;
@@ -55,6 +55,23 @@ const run = (
 ) => (userQueries[entry] as any).fn({ args, ctx: { userID } });
 
 describe('user query branches A07', () => {
+  it('scopes mention suggestions to visible profiles, matches every term, and caps the results', () => {
+    const requestStart = mocks.calls.length;
+    run('mentionSuggestions', { query: '  Anika Fixture  ' }, 'editor-user');
+    expect(mocks.access).toHaveBeenCalledWith('user', 'editor-user');
+    const operations = mocks.calls.slice(requestStart);
+    const termConditions = operations.filter(([name]) => name === 'user.where');
+    expect(termConditions).toHaveLength(2);
+    const cmp = vi.fn();
+    const or = vi.fn();
+    for (const [, [condition]] of termConditions) {
+      (condition as (builder: { cmp: typeof cmp; or: typeof or }) => void)({ cmp, or });
+    }
+    expect(cmp).toHaveBeenCalledWith('first_name', 'ILIKE', '%Anika%');
+    expect(cmp).toHaveBeenCalledWith('last_name', 'ILIKE', '%Fixture%');
+    expect(operations).toContainEqual(['user.limit', [12]]);
+  });
+
   it('executes every simple and list query', () => {
     run('current');
     run('byId', { id: 'u2' });

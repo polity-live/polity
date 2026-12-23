@@ -1,4 +1,4 @@
-import type { ClipboardEvent, KeyboardEvent, RefObject } from 'react';
+import { useId, type ClipboardEvent, type KeyboardEvent, type RefObject } from 'react';
 
 import { Link } from '@tanstack/react-router';
 import { localizeAppError, parseAppError } from '@/features/shared/errors';
@@ -34,6 +34,8 @@ export function VotePasswordInputView({
   className,
 }: VotePasswordInputViewProps) {
   const { t } = useTranslation();
+  const promptId = useId();
+  const errorId = useId();
   const parsedError = parseAppError(error);
   const visibleError = parsedError ? localizeAppError(parsedError) : error;
   const showNoVotingPasswordLink =
@@ -42,10 +44,16 @@ export function VotePasswordInputView({
 
   return (
     <div data-action-id={actionId} className={cn('space-y-3', className)}>
-      <p className="text-muted-foreground text-center text-sm">
+      <p id={promptId} className="text-muted-foreground text-center text-sm">
         {t('features.events.voting.enterPin')}
       </p>
-      <div className="flex justify-center gap-3" onPaste={onPaste}>
+      <div
+        role="group"
+        aria-labelledby={promptId}
+        aria-describedby={visibleError ? errorId : undefined}
+        className="flex justify-center gap-2 sm:gap-3"
+        onPaste={onPaste}
+      >
         {digits.map((digit: any, index: number) => (
           <FormControlInput
             key={index}
@@ -53,19 +61,21 @@ export function VotePasswordInputView({
               inputRefs.current[index] = element;
             }}
             type="password"
+            aria-label={t('auth.verify.digitLabel', { position: index + 1 })}
+            aria-invalid={Boolean(visibleError) || undefined}
             inputMode="numeric"
             maxLength={1}
             value={digit}
             onChange={event => onChange(index, event.target.value)}
             onKeyDown={event => onKeyDown(index, event)}
             disabled={isLoading}
-            className={cn('h-14 w-14 text-center text-2xl', error && 'border-destructive')}
+            className="h-14 max-w-14 min-w-0 flex-1 text-center text-2xl"
             autoComplete="off"
           />
         ))}
       </div>
       {visibleError ? (
-        <p role="alert" className="text-destructive text-center text-sm">
+        <p id={errorId} role="alert" className="text-destructive text-center text-sm">
           {visibleError}
           {showNoVotingPasswordLink ? (
             <>

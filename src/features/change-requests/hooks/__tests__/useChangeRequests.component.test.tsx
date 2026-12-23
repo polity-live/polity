@@ -323,7 +323,7 @@ describe('useChangeRequests', () => {
       resolvedBy: 'author-handle',
       createdAt: 40,
       userId: 'author-handle',
-      userVote: 'abstain',
+      userVote: null,
       confirmationStatus: 'confirmed',
     });
     expect(result.current.changeRequests[2]).toMatchObject({
@@ -358,7 +358,7 @@ describe('useChangeRequests', () => {
     });
   });
 
-  it('falls back to unjoined rows, snapshot content, the first vote, and default metadata', () => {
+  it('uses unjoined rows and snapshot content without attributing another account’s vote', () => {
     mocks.primary = emptyPrimary({
       amendment: { discussions: [], internal_cr_voting_close_trigger: 'unexpected' },
       changeRequests: [
@@ -403,7 +403,8 @@ describe('useChangeRequests', () => {
       userId: 'creator-from-user',
       closeTrigger: 'all_collaborators_voted',
       eligibleVoterCount: 0,
-      userVote: 'reject',
+      userVote: null,
+      votes: [{ id: 'vote-1', user_id: 'someone', vote: 'reject' }],
     });
   });
 

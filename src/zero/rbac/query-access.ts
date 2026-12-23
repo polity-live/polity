@@ -764,20 +764,52 @@ export function applyBlogManagerQueryAccess<T>(
       exists(
         'roles',
         (role: any) =>
-          role
-            .where('scope', 'blog')
-            .whereExists(
-              'bloggers',
-              (blogger: any) =>
-                whereAnyOf(blogger.where('user_id', userID), 'status', ACTIVE_BLOGGER_STATUSES),
-              plan
-            )
-            .whereExists(
-              'blog_action_rights',
-              (right: any) =>
-                whereAnyOf(right, 'resource', ['blogs', 'blogBloggers']).where('action', 'manage'),
-              plan
-            ),
+          blogRolesWithActiveRight(role, userID, ['blogs', 'blogBloggers'], ['manage'], plan),
+        plan
+      )
+    )
+  ) as T;
+}
+
+function blogRolesWithActiveRight<T>(
+  q: T,
+  userID: string,
+  resources: readonly string[],
+  actions: readonly string[],
+  plan: { flip: boolean } | undefined
+): T {
+  return (q as any)
+    .where('scope', 'blog')
+    .whereExists(
+      'bloggers',
+      (blogger: any) =>
+        whereAnyOf(blogger.where('user_id', userID), 'status', ACTIVE_BLOGGER_STATUSES),
+      plan
+    )
+    .whereExists(
+      'blog_action_rights',
+      (right: any) => whereAnyOf(whereAnyOf(right, 'resource', resources), 'action', actions),
+      plan
+    ) as T;
+}
+
+export function applyBlogEditorQueryAccess<T>(q: T, userID: string | undefined | null): T {
+  if (!isAuthenticatedUserId(userID)) return denyAllRows(q);
+  const query = applyTutorialRunOwnerQueryAccess(q, userID) as any;
+  const actions = ['update', 'manage'];
+  const resources = ['blogs'];
+  const plan = { flip: false };
+
+  return query.where(({ or, exists }: any) =>
+    or(
+      exists(
+        'roles',
+        (role: any) => blogRolesWithActiveRight(role, userID, resources, actions, plan),
+        plan
+      ),
+      exists(
+        'group',
+        (group: any) => applyGroupRoleRightAccess(group, userID, actions, resources),
         plan
       )
     )

@@ -322,7 +322,7 @@ describe('custom service worker foreground push delivery', () => {
     const response = await worker.dispatchNavigation();
 
     expect(response.status).toBe(503);
-    expect(await response.text()).toBe('Polity ist derzeit offline.');
+    expect(await response.text()).toContain('<h1>Polity ist derzeit offline.</h1>');
   });
 
   it('sends a toast event to exactly the focused window and suppresses after acknowledgement', async () => {
@@ -657,6 +657,16 @@ describe('custom service worker navigation caching', () => {
     expect(worker.cachePut).toHaveBeenCalledWith(request, expect.any(Response));
   });
 
+  it('still returns a successful live navigation when the cache write fails', async () => {
+    const worker = createServiceWorkerHarness();
+    const response = { ok: true, type: 'basic', clone: () => new Response('online') };
+    worker.fetchMock.mockResolvedValue(response);
+    worker.cachePut.mockRejectedValueOnce(new Error('Cache write failed'));
+
+    await expect(worker.dispatchNavigation()).resolves.toBe(response);
+    expect(worker.cachePut).toHaveBeenCalledOnce();
+  });
+
   it.each([
     ['an unsuccessful response', { ok: false, type: 'basic' }],
     ['a non-basic response', { ok: true, type: 'cors' }],
@@ -669,7 +679,7 @@ describe('custom service worker navigation caching', () => {
     expect(worker.cachePut).not.toHaveBeenCalled();
   });
 
-  it('returns an exact cached navigation before the cached root', async () => {
+  it('returns an exact cached navigation when the network is unavailable', async () => {
     const worker = createServiceWorkerHarness();
     const request = { method: 'GET', mode: 'navigate' };
     const cached = new Response('exact');
@@ -679,13 +689,28 @@ describe('custom service worker navigation caching', () => {
     await expect(worker.dispatchNavigation(request)).resolves.toBe(cached);
   });
 
-  it('returns the cached root when the exact navigation is absent', async () => {
+  it('returns an offline document for an uncached navigation even with a cached home page', async () => {
     const worker = createServiceWorkerHarness();
     const cachedRoot = new Response('root');
     worker.fetchMock.mockRejectedValue(new Error('Offline'));
     worker.cacheMatch.mockImplementation(async key => (key === '/' ? cachedRoot : undefined));
 
-    await expect(worker.dispatchNavigation()).resolves.toBe(cachedRoot);
+    const response = await worker.dispatchNavigation();
+    expect(response.status).toBe(503);
+    expect(response.headers.get('Content-Type')).toBe('text/html; charset=utf-8');
+    expect(response.headers.get('Cache-Control')).toBe('no-store');
+    expect(await response.text()).toContain('<a href="">Try again</a>');
+    expect(worker.cacheMatch).not.toHaveBeenCalledWith('/');
+  });
+
+  it('still returns offline guidance when the navigation cache cannot be opened', async () => {
+    const worker = createServiceWorkerHarness();
+    worker.fetchMock.mockRejectedValue(new Error('Offline'));
+    worker.openCache.mockRejectedValueOnce(new Error('Cache unavailable'));
+
+    const response = await worker.dispatchNavigation();
+    expect(response.status).toBe(503);
+    expect(await response.text()).toContain('<h1>Polity is currently offline.</h1>');
   });
 
   it('uses English offline copy for an unsupported cached language', async () => {
@@ -698,6 +723,6 @@ describe('custom service worker navigation caching', () => {
     const response = await worker.dispatchNavigation();
 
     expect(response.status).toBe(503);
-    expect(await response.text()).toBe('Polity is currently offline.');
+    expect(await response.text()).toContain('<html lang="en">');
   });
 });

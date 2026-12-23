@@ -344,6 +344,7 @@ export const eventOfflineParticipantBulkImportSchema = z.object({
   event_id: z.string(),
   entries: z.array(
     z.object({
+      id: z.uuid().optional(),
       first_name: z.string(),
       last_name: z.string(),
       reason_not_signed_up: z.string().nullable().optional(),
@@ -522,11 +523,15 @@ export const eventExceptionDeleteSchema = z.object({ id: z.string() });
 export type EventException = z.infer<typeof eventExceptionSelectSchema>;
 
 // ── meeting booking ───────────────────────────────────────────────────
+const meetingInstanceDateSchema = timestampSchema
+  .nullable()
+  .transform(value => (value === 0 ? null : value));
+
 export const bookMeetingSchema = z.object({
   event_id: z.string(),
-  instance_date: nullableTimestampSchema,
+  instance_date: meetingInstanceDateSchema,
 });
 export const cancelMeetingBookingSchema = z.object({
   event_id: z.string(),
-  instance_date: nullableTimestampSchema,
+  instance_date: meetingInstanceDateSchema,
 });

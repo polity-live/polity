@@ -4,10 +4,12 @@ import { waitForAppReady } from './fixtures/readiness';
 import { expect, test } from './fixtures/test';
 
 test.describe('appearance themes', () => {
-  test('applies and persists a builtin theme without reloading the app', async ({
+  test('applies and persists a builtin theme without reloading the app @mobile', async ({
+    isMobile,
     page,
     e2eUser,
   }) => {
+    if (isMobile) await page.setViewportSize({ width: 320, height: 740 });
     const polityTheme = page.getByRole('button', { name: /^Polity\b/i });
     const spdTheme = page.getByRole('button', { name: /^SPD\b/i });
     const readPersistedTheme = async () => {

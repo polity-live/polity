@@ -111,7 +111,9 @@ describe('buildUserWikiContentItems', () => {
       group_id: 'group-1',
       group: { name: 'Greens', image_url: 'group.png' },
       comment_count: 4,
-      support_votes: [{ vote: 1 }, { vote: -1 }, { vote: 0 }],
+      upvotes: 1,
+      downvotes: 1,
+      support_votes: [{ vote: 1 }],
       surveys: [
         {
           question: 'Choose?',
@@ -248,7 +250,7 @@ describe('buildUserWikiContentItems', () => {
         { label: 'One', voteCount: 1 },
         { label: 'Two', voteCount: 0 },
       ],
-      stats: { reactions: 3, comments: 4 },
+      stats: { reactions: 2, comments: 4 },
     });
     expect(items.find(item => item.id === 'statement-2')).toMatchObject({
       surveyQuestion: undefined,

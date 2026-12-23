@@ -91,7 +91,7 @@ export function getMeetupStateClassName(options: {
   }
 
   if (options.isPast) {
-    return 'opacity-70';
+    return 'border-border';
   }
 
   return undefined;
@@ -175,8 +175,7 @@ export function MeetupTimelineCard({
           <div
             className={cn(
               'min-w-20 rounded-xl border px-3 py-2 text-center shadow-sm',
-              eventTone.softSurface,
-              isPast && 'opacity-60'
+              eventTone.softSurface
             )}
           >
             <span className="text-muted-foreground text-xs font-medium uppercase">

@@ -63,6 +63,7 @@ vi.mock('@/features/shared/hooks/use-translation', () => ({
     typeof paramsOrFallback === 'string' ? paramsOrFallback : key,
   useTranslation: () => ({
     t: (key: string) => key,
+    i18n: { language: 'en' },
   }),
 }));
 
@@ -158,6 +159,31 @@ it('shows the event description as readable context', () => {
   renderEventWikiContent({ eventDescription: 'Tagesordnung gemeinsam besprechen.' });
   expect(screen.getByText('Tagesordnung gemeinsam besprechen.')).toBeTruthy();
 });
+
+it('shows the cancellation reason and omits participation and candidacy actions', () => {
+  renderEventWikiContent({
+    event: {
+      id: 'event-1',
+      title: 'Civic Night',
+      status: 'cancelled',
+      cancel_reason: 'The venue is unavailable',
+      cancelled_at: Date.now(),
+      location_url: 'https://example.test/meeting',
+      stream_url: 'https://example.test/stream',
+      participants: [],
+    },
+    user: { id: 'user-1' },
+    elections: [{ id: 'election-1', title: 'Council' }],
+  });
+  expect(screen.getByRole('alert').textContent).toContain('The venue is unavailable');
+  expect(screen.queryByRole('button', { name: 'participate' })).toBeNull();
+  expect(document.querySelector('[data-action-id="events.wiki.candidacy.open"]')).toBeNull();
+  expect(infoTabsMock.mock.lastCall?.[0].eventDetails).toMatchObject({
+    meetingHref: undefined,
+    livestreamHref: undefined,
+  });
+});
+
 function renderEventWikiContent(overrides: Partial<EventWikiContentViewProps> = {}) {
   const defaultProps: EventWikiContentViewProps = {
     agendaStats: {},

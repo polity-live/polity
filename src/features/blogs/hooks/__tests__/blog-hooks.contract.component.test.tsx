@@ -36,6 +36,7 @@ vi.mock('@/zero/blogs/useBlogState', () => ({ useBlogState: () => mocks.blogStat
 vi.mock('@/zero/blogs/useBlogActions', () => ({
   useBlogActions: () => ({
     updateBlog: mocks.updateBlog,
+    updateBlogSilent: mocks.updateBlog,
     subscribeToBlog: mocks.subscribeToBlog,
     unsubscribeFromBlog: mocks.unsubscribeFromBlog,
   }),
@@ -49,6 +50,7 @@ vi.mock('@/features/timeline/utils/createTimelineEvent', () => ({
   createTimelineEvent: mocks.createTimelineEvent,
 }));
 vi.mock('@/zero/mutate-with-server-check', () => ({
+  serverConfirmed: mocks.waitForClientApply,
   waitForClientApply: mocks.waitForClientApply,
 }));
 vi.mock('@/providers/auth-provider', () => ({ useAuth: () => ({ user: mocks.authUser }) }));
@@ -56,7 +58,11 @@ vi.mock('@/features/create/logic/createFinalization', () => ({
   useCreateRecoveryDraft: () => mocks.recoveryDraft,
 }));
 vi.mock('@/zero/rbac/usePermissions', () => ({
-  usePermissions: () => ({ can: mocks.can, isABlogger: mocks.isABlogger, isLoading: true }),
+  usePermissions: ({ groupId }: { groupId?: string }) => ({
+    can: (action: string, resource: string) => mocks.can(action, resource, groupId),
+    isABlogger: mocks.isABlogger,
+    isLoading: true,
+  }),
 }));
 vi.mock('@/features/shared/ui/ui/sonner', () => ({ toast: mocks.toast }));
 vi.mock('@/features/shared/hooks/use-translation', () => ({
@@ -201,6 +207,19 @@ describe('blog controller hooks', () => {
       status: 'user',
       to: '/user/$id/blog/$entryId/edit',
       params: { id: 'owner-1', entryId: 'blog-1' },
+    });
+  });
+
+  it('inherits blog editing permissions from the group while leaving blogger management scoped to the article', () => {
+    mocks.can.mockImplementation(
+      (action: string, resource: string, groupId?: string) =>
+        action === 'update' && resource === 'blogs' && groupId === 'group-1'
+    );
+    const permissions = renderHook(() => useBlogPermissions('blog-1', 'group-1'));
+    expect(permissions.result.current).toMatchObject({
+      canEdit: true,
+      canDelete: false,
+      canManageMembers: false,
     });
   });
 

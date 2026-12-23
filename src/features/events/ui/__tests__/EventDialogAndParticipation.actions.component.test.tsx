@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import { cleanup, fireEvent, render } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -38,7 +38,9 @@ vi.mock('@/features/shared/ui/form', async () => {
       'data-action-id'?: string;
       'aria-label'?: string;
     }) => <input type="checkbox" checked={checked} onChange={onCheckedChange} {...props} />,
-    FormControlLabel: ({ children }: { children: ReactNode }) => <span>{children}</span>,
+    FormControlLabel: ({ children, htmlFor }: { children: ReactNode; htmlFor?: string }) => (
+      <label htmlFor={htmlFor}>{children}</label>
+    ),
     FormControlSelect: ({
       children,
       onValueChange,
@@ -126,6 +128,9 @@ describe('event cancellation and participation action contracts', () => {
       container.querySelector('[data-action-id="events.cancel.target.select"]')
     ).not.toBeNull();
     expect(container.querySelector('[data-action-id="events.cancel.target.open"]')).not.toBeNull();
+    expect(screen.getByLabelText('features.events.cancel.reassign.targetEvent')).toBe(
+      container.querySelector('[data-action-id="events.cancel.target.open"]')
+    );
     fireEvent.click(container.querySelector('[data-action-id="events.cancel.target.choose"]')!);
     expect(props.setTargetEventId).toHaveBeenCalledWith('event-2');
 

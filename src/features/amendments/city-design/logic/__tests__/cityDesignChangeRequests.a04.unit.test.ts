@@ -65,6 +65,16 @@ describe('cityDesignChangeRequests A04 alternatives', () => {
     expect(getCityDesignChangeRequestDiscussionId(request())).toContain('city-design-cr:');
   });
 
+  it('uses the saved request number and displays the object name for generated titles', () => {
+    const proposedTree = request({ title: 'CR-2', source_title: 'tree 12345678' });
+
+    expect(formatCityDesignChangeRequestIdentifier(proposedTree)).toBe('CR-2');
+    expect(formatCityDesignChangeRequestTitle(proposedTree)).toBe('tree 12345678');
+    const renamed = { ...proposedTree, title: 'Trees by the entrance', branch_sequence_number: 2 };
+    expect(formatCityDesignChangeRequestIdentifier(renamed)).toBe('CR-2');
+    expect(formatCityDesignChangeRequestTitle(renamed)).toBe('Trees by the entrance');
+  });
+
   it('sorts nullable request collections by open state and every timestamp form', () => {
     expect(getCityDesignChangeRequests(null)).toEqual([]);
     const sorted = getCityDesignChangeRequests([

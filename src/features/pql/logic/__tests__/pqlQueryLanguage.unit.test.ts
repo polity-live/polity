@@ -151,4 +151,38 @@ describe('getPqlSuggestions', () => {
     expect(result.value).toBe('status ');
     expect(result.caretPosition).toBe('status '.length);
   });
+
+  it('replaces a token suffix without changing the following clause or spacing', () => {
+    const query = 'status  == pending AND title CONTAINS "budget"';
+    const [suggestion] = getPqlSuggestions(query, 3, TODO_FIELDS);
+    expect(applyPqlSuggestion(query, 3, suggestion)).toEqual({ value: query, caretPosition: 7 });
+  });
+
+  it('keeps the option label visible and inserts the stable value into a quoted list entry', () => {
+    const query = 'status IN ("Pendi", completed)';
+    const cursor = 'status IN ("Pen'.length;
+    const suggestion = getPqlSuggestions(query, cursor, TODO_FIELDS).find(
+      entry => entry.label === 'Pending'
+    );
+
+    expect(suggestion).toBeDefined();
+    expect(applyPqlSuggestion(query, cursor, suggestion!)).toEqual({
+      value: 'status IN (pending, completed)',
+      caretPosition: 'status IN (pending'.length,
+    });
+  });
+
+  it('keeps the existing opening parenthesis when completing an IN operator in place', () => {
+    const query = 'status IN (pending)';
+    const cursor = 'status I'.length;
+    const suggestion = getPqlSuggestions(query, cursor, TODO_FIELDS).find(
+      entry => entry.label === 'IN'
+    );
+
+    expect(suggestion).toBeDefined();
+    expect(applyPqlSuggestion(query, cursor, suggestion!)).toEqual({
+      value: query,
+      caretPosition: 'status IN '.length,
+    });
+  });
 });

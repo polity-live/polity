@@ -61,7 +61,8 @@ vi.mock('@/features/app-tutorial/events', () => ({
 vi.mock('@/features/notifications/utils/gated-toast', () => ({
   gatedToast: { error: mocks.toastError },
 }));
-vi.mock('@/features/shared/errors/app-error', () => ({
+vi.mock('@/features/shared/errors/app-error', async importOriginal => ({
+  ...(await importOriginal<typeof import('@/features/shared/errors/app-error')>()),
   localizeAppError: mocks.localize,
 }));
 vi.mock('@/features/elections/logic/electionFlowLogging', () => ({
@@ -254,6 +255,30 @@ describe('useVoteCasting submission progress', () => {
     await act(() => missingIds.result.current.castAmendmentVote('choice-1'));
     expect(mocks.electionActions.castIndicativeVote).not.toHaveBeenCalled();
     expect(mocks.voteActions.castIndicativeVote).not.toHaveBeenCalled();
+  });
+
+  it('reports an invalid submission to the ballot dialog without starting a mutation', async () => {
+    const { context } = createProgressRecorder();
+    const denied = renderHook(() =>
+      useVoteCasting({ agendaItemId: 'agenda-1', voteId: 'vote-1', status: 'final' })
+    );
+    mocks.can.mockReturnValue(false);
+    denied.rerender();
+    await expect(
+      denied.result.current.castAmendmentVote('choice-1', context)
+    ).rejects.toMatchObject({
+      payload: { code: 'vote_not_eligible' },
+    });
+
+    mocks.can.mockReturnValue(true);
+    const missing = renderHook(() => useVoteCasting({ agendaItemId: 'agenda-1', status: 'final' }));
+    await expect(
+      missing.result.current.castElectionVote(['candidate-1'], context)
+    ).rejects.toMatchObject({
+      payload: { code: 'resource_not_found' },
+    });
+    expect(mocks.voteActions.castFinalVote).not.toHaveBeenCalled();
+    expect(mocks.electionActions.castFinalVote).not.toHaveBeenCalled();
   });
 
   it('records named participation and tracks server-confirmed election and vote mutations', async () => {

@@ -291,6 +291,14 @@ export const updateAmendmentSupportVoteSchema = baseAmendmentSupportVoteSchema
 
 export const deleteAmendmentSupportVoteSchema = z.object({ id: z.string() });
 
+export const setAmendmentSupportVoteSchema = z.object({
+  id: z.string(),
+  amendment_id: z.string(),
+  vote: z.union([z.literal(-1), z.literal(0), z.literal(1)]),
+});
+
+export type SetAmendmentSupportVote = z.infer<typeof setAmendmentSupportVoteSchema>;
+
 // ============================================
 // Change Request Vote Schemas
 // ============================================
@@ -333,6 +341,14 @@ export const updateBlogSupportVoteSchema = baseBlogSupportVoteSchema
 
 export const deleteBlogSupportVoteSchema = z.object({ id: z.string() });
 
+export const setBlogSupportVoteSchema = z.object({
+  id: z.string(),
+  blog_id: z.string(),
+  vote: z.union([z.literal(-1), z.literal(0), z.literal(1)]),
+});
+
+export type SetBlogSupportVote = z.infer<typeof setBlogSupportVoteSchema>;
+
 // ============================================
 // Statement Support Vote Schemas
 // ============================================
@@ -356,6 +372,12 @@ export const updateStatementSupportVoteSchema = baseStatementSupportVoteSchema
   .extend({ id: z.string() });
 
 export const deleteStatementSupportVoteSchema = z.object({ id: z.string() });
+
+export const setStatementSupportVoteSchema = z.object({
+  id: z.string(),
+  statement_id: z.string(),
+  vote: z.union([z.literal(-1), z.literal(0), z.literal(1)]),
+});
 
 // ============================================
 // Thread Vote Schemas

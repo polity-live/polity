@@ -279,16 +279,22 @@ export class TutorialFlowPage {
   async completeAllCheckpoints() {
     for (let index = 0; index < APP_TUTORIAL_CHECKPOINTS.length; index += 1) {
       const checkpoint = APP_TUTORIAL_CHECKPOINTS[index];
-      const nextCheckpoint = APP_TUTORIAL_CHECKPOINTS[index + 1] ?? null;
-      this.activeCheckpointId = checkpoint.id;
       console.log(`[tutorial] ${index + 1}/${APP_TUTORIAL_CHECKPOINTS.length} ${checkpoint.id}`);
-
-      await this.expectCheckpoint(checkpoint);
-      await this.performCheckpoint(checkpoint);
-      await this.waitForNextCheckpoint(nextCheckpoint);
-      await this.expectNoBrowserErrors(checkpoint.id);
+      await this.completeCheckpoint(checkpoint.id);
       console.log(`[tutorial] completed ${checkpoint.id}`);
     }
+  }
+
+  async completeCheckpoint(id: AppTutorialCheckpointId) {
+    const index = APP_TUTORIAL_CHECKPOINTS.findIndex(checkpoint => checkpoint.id === id);
+    const checkpoint = APP_TUTORIAL_CHECKPOINTS[index];
+    if (!checkpoint) throw new Error(`Unknown tutorial checkpoint ${id}`);
+    this.activeCheckpointId = id;
+
+    await this.expectCheckpoint(checkpoint);
+    await this.performCheckpoint(checkpoint);
+    await this.waitForNextCheckpoint(APP_TUTORIAL_CHECKPOINTS[index + 1] ?? null);
+    await this.expectNoBrowserErrors(id);
   }
 
   private overlay(id: AppTutorialCheckpointId) {

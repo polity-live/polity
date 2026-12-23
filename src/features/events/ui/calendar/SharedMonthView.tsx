@@ -1,6 +1,5 @@
 import { featureThemeClassName } from '@/features/shared/theme';
 import { Card, CardContent } from '@/features/shared/ui/ui/card';
-import { ScrollArea } from '@/features/shared/ui/ui/scroll-area';
 import { cn } from '@/features/shared/utils/utils';
 import { useTranslation } from '@/features/shared/hooks/use-translation';
 import type { CalendarEvent } from '@/features/events/hooks/useCalendarView';
@@ -24,10 +23,6 @@ function isSameDay(d1: Date | string | number, d2: Date): boolean {
     date1.getMonth() === d2.getMonth() &&
     date1.getDate() === d2.getDate()
   );
-}
-
-function formatTime(date: string | number | Date): string {
-  return new Date(date).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
 }
 
 function getMonthGrid(selectedDate: Date): (Date | null)[][] {
@@ -79,6 +74,10 @@ export function SharedMonthView({
   const weeks = getMonthGrid(selectedDate);
   const today = new Date();
   const weekdayLabels = language === 'de' ? WEEKDAY_LABELS_DE : WEEKDAY_LABELS_EN;
+  const timeFormatter = new Intl.DateTimeFormat(language === 'de' ? 'de-DE' : 'en-US', {
+    hour: '2-digit',
+    minute: '2-digit',
+  });
 
   const getEventsForDate = (date: Date) =>
     events
@@ -115,7 +114,7 @@ export function SharedMonthView({
                 <div
                   key={`${weekIndex}-${dayIndex}`}
                   className={cn(
-                    'min-h-[120px] border-r border-b p-1 transition-colors',
+                    'min-h-[120px] min-w-0 border-r border-b p-1 transition-colors',
                     isSelected && 'bg-accent/50'
                   )}
                 >
@@ -124,6 +123,8 @@ export function SharedMonthView({
                       data-action-id="events.month.select-date"
                       type="button"
                       aria-label={day.toLocaleDateString(language)}
+                      aria-pressed={isSelected}
+                      aria-current={isCurrentDay ? 'date' : undefined}
                       onClick={() => onDateSelect(day)}
                       className={cn(
                         'hover:bg-accent inline-flex h-6 w-6 items-center justify-center rounded-md text-xs font-medium',
@@ -134,47 +135,46 @@ export function SharedMonthView({
                       {day.getDate()}
                     </button>
                   </div>
-                  <ScrollArea className="h-[90px]">
-                    <div className="space-y-0.5">
-                      {dayEvents.map((event: any) => (
-                        <button
-                          data-action-id="events.month.select-event"
-                          type="button"
-                          key={event.id}
-                          data-tutorial-anchor={
-                            event.tutorial_run_id ? 'tutorial-first-event' : undefined
-                          }
-                          className={cn(
-                            featureThemeClassName('eventSharedMonthThemedText'),
-                            getCompactCalendarEventClassName(event)
-                          )}
-                          onClick={() => onEventSelect(event)}
-                        >
-                          <p className="flex items-center gap-1 truncate font-medium">
-                            {!event.isMeeting && <CalendarIcon className="h-2.5 w-2.5 shrink-0" />}
-                            <span className="truncate">
-                              {event.isMeeting && '📅 '}
-                              {event.title}
-                            </span>
+                  <div className="max-h-[90px] min-w-0 space-y-0.5 overflow-x-hidden overflow-y-auto">
+                    {dayEvents.map((event: any) => (
+                      <button
+                        data-action-id="events.month.select-event"
+                        type="button"
+                        key={event.id}
+                        data-tutorial-anchor={
+                          event.tutorial_run_id ? 'tutorial-first-event' : undefined
+                        }
+                        className={cn(
+                          'block min-h-6 w-full min-w-0 overflow-hidden text-left',
+                          featureThemeClassName('eventSharedMonthThemedText'),
+                          getCompactCalendarEventClassName(event)
+                        )}
+                        onClick={() => onEventSelect(event)}
+                      >
+                        <p className="flex items-center gap-1 truncate font-medium">
+                          {!event.isMeeting && <CalendarIcon className="h-2.5 w-2.5 shrink-0" />}
+                          <span className="truncate">
+                            {event.isMeeting && '📅 '}
+                            {event.title}
+                          </span>
+                        </p>
+                        <p className={getCompactCalendarEventMetaClassName(event)}>
+                          {timeFormatter.format(event.start_date)}
+                        </p>
+                        {event.location && (
+                          <p
+                            className={cn(
+                              'flex items-center gap-0.5 truncate',
+                              getCompactCalendarEventMetaClassName(event)
+                            )}
+                          >
+                            <MapPin className="h-2 w-2 shrink-0" />
+                            {event.location}
                           </p>
-                          <p className={getCompactCalendarEventMetaClassName(event)}>
-                            {formatTime(event.start_date)}
-                          </p>
-                          {event.location && (
-                            <p
-                              className={cn(
-                                'flex items-center gap-0.5 truncate',
-                                getCompactCalendarEventMetaClassName(event)
-                              )}
-                            >
-                              <MapPin className="h-2 w-2 shrink-0" />
-                              {event.location}
-                            </p>
-                          )}
-                        </button>
-                      ))}
-                    </div>
-                  </ScrollArea>
+                        )}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               );
             })

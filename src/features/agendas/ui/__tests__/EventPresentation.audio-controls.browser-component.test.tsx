@@ -77,6 +77,13 @@ it.each([
   async ({ width, height, name }) => {
     await page.viewport(width, height);
     render(<Harness />);
+    const fullscreen = screen.getByRole('button', { name: 'Fullscreen' });
+    const presentation = fullscreen.closest('.polity-event-screen')!;
+    expect(getComputedStyle(fullscreen).color).toBe(
+      getComputedStyle(presentation.parentElement!).color
+    );
+    const controls = screen.getByRole('button', { name: 'Show controls' });
+    expect(controls).toHaveAttribute('aria-expanded', 'true');
     const loop = screen.getByRole('checkbox', { name: 'Loop' });
     expect(loop.tagName).toBe('BUTTON');
     expect(loop).toBeChecked();
@@ -104,8 +111,9 @@ it.each([
     await page.screenshot({
       path: `../../../../../output/playwright/director-sequence-controls-${name}.png`,
     });
-    await userEvent.click(screen.getByRole('button', { name: 'Show controls' }));
-    await userEvent.hover(screen.getByRole('main', { name: 'Event presentation' }));
+    await userEvent.click(controls);
+    expect(controls).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.hover(screen.getByRole('region', { name: 'Event presentation' }));
     await waitFor(
       () =>
         expect(document.querySelector('.polity-presentation-buttons')).toHaveAttribute(

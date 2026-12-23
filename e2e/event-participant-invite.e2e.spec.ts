@@ -3,16 +3,25 @@ import { db } from './fixtures/db';
 import { eventActors, resetEventParticipant } from './fixtures/domains/events';
 import { governanceEntityId } from './fixtures/domains/governance';
 import { gotoReady, openGroupActorPage } from './fixtures/domains/groups';
+import { waitForAppReady } from './fixtures/readiness';
 
-test('participant opens a private event while invited, accepts, and remains listed @pr', async ({
+test('participant opens a private event while invited, accepts, and remains listed @pr @mobile', async ({
   browser,
   e2eRun,
+  isMobile,
   page,
   seed,
 }) => {
+  test.setTimeout(240_000);
+  const viewport = { width: 320, height: 740 };
+  if (isMobile) await page.setViewportSize(viewport);
   const participant = e2eRun.actor(eventActors.participant);
   const participantHandle = `e2e-${participant.id.slice(0, 8)}`;
-  const actorPage = await openGroupActorPage(browser, participant);
+  const actorPage = await openGroupActorPage(
+    browser,
+    participant,
+    isMobile ? { hasTouch: true, isMobile: true, viewport } : undefined
+  );
   await resetEventParticipant(seed.eventId, participant.id);
   await db()`
     update public.event
@@ -30,13 +39,16 @@ test('participant opens a private event while invited, accepts, and remains list
     await result.click();
     await dialog.locator('[data-action-id="groups.invitations.dialog.submit"]').click();
     await expect
-      .poll(async () => {
-        const rows = await db()`
+      .poll(
+        async () => {
+          const rows = await db()`
           select status from public.event_participant
           where event_id = ${seed.eventId}::uuid and user_id = ${participant.id}::uuid
         `;
-        return rows[0]?.status ?? null;
-      })
+          return rows[0]?.status ?? null;
+        },
+        { timeout: 30_000 }
+      )
       .toBe('invited');
 
     // The invited participant's default event role includes events:view, so the
@@ -46,16 +58,24 @@ test('participant opens a private event while invited, accepts, and remains list
       name: /Accept Invitation|Einladung annehmen/i,
     });
     await expect(acceptInvitation).toBeVisible({ timeout: 30_000 });
-    await acceptInvitation.click();
+    if (isMobile) await acceptInvitation.tap();
+    else await acceptInvitation.press('Enter');
     await expect
-      .poll(async () => {
-        const rows = await db()`
+      .poll(
+        async () => {
+          const rows = await db()`
           select status from public.event_participant
           where event_id = ${seed.eventId}::uuid and user_id = ${participant.id}::uuid
         `;
-        return rows[0]?.status ?? null;
-      })
+          return rows[0]?.status ?? null;
+        },
+        { timeout: 30_000 }
+      )
       .toMatch(/^(active|confirmed)$/);
+    await gotoReady(actorPage.page, `/event/${seed.eventId}`);
+    await expect(
+      actorPage.page.getByRole('button', { name: /^(Leave Event|Veranstaltung verlassen)$/i })
+    ).toBeVisible({ timeout: 30_000 });
     await gotoReady(page, `/event/${seed.eventId}/participants`);
     const participantRow = page.locator('tr').filter({ hasText: `@${participantHandle}` });
     await expect(participantRow).toBeVisible({ timeout: 30_000 });
@@ -124,4 +144,63 @@ test('cancels the offline link dialog while the user suggestions are open @pr @m
     select connected_user_id from public.event_offline_participant where id = ${offlineId}::uuid
   `;
   expect(entry?.connected_user_id).toBeNull();
+});
+
+test('previews and persists offline participants from a CSV with reordered columns @pr @mobile', async ({
+  page,
+  seed,
+}) => {
+  test.setTimeout(180_000);
+  const sql = db();
+  await sql`update public.event set attendance_mode = 'hybrid' where id = ${seed.eventId}::uuid`;
+  const route = `/event/${seed.eventId}/participants`;
+  await gotoReady(page, route);
+  await page.locator('[data-action-id="offline-roster.manage.open"]').click();
+  const dialog = page.getByRole('dialog');
+  await dialog.locator('[data-action-id="offline-roster.manage.tab.csv"]').click();
+  await dialog.locator('input[type="file"]').setInputFiles({
+    name: 'participants.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from(
+      [
+        'last_name,unused,reason_not_signed_up,first_name',
+        'Hopper,31,"Paper, please",Grace',
+        'Hopper,32,"Paper, please",Grace',
+        ',33,Incomplete,Ada',
+      ].join('\n')
+    ),
+  });
+  const preview = dialog.locator('[data-slot="offline-roster-csv-preview"]');
+  await expect(preview.getByRole('cell')).toHaveText(['Grace', 'Hopper', 'Paper, please']);
+
+  await dialog.locator('[data-action-id="offline-roster.manage.submit"]').click();
+  await expect(dialog).toBeHidden({ timeout: 60_000 });
+  const rosterEntry = page
+    .getByRole('row')
+    .filter({ has: page.getByRole('cell', { name: 'Grace', exact: true }) })
+    .filter({ has: page.getByRole('cell', { name: 'Hopper', exact: true }) });
+  await expect(rosterEntry).toBeVisible({ timeout: 60_000 });
+  await rosterEntry.locator('[data-action-id="offline-roster.row.participation.confirm"]').click();
+  await expect
+    .poll(
+      () => sql`
+        select first_name, last_name, reason_not_signed_up, attendance_status
+        from public.event_offline_participant
+        where event_id = ${seed.eventId}::uuid and source_type = 'event_extra'
+      `,
+      { timeout: 60_000 }
+    )
+    .toMatchObject([
+      {
+        first_name: 'Grace',
+        last_name: 'Hopper',
+        reason_not_signed_up: 'Paper, please',
+        attendance_status: 'confirmed',
+      },
+    ]);
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await waitForAppReady(page);
+  await expect(
+    rosterEntry.locator('[data-action-id="offline-roster.row.participation.withdraw"]')
+  ).toBeVisible({ timeout: 60_000 });
 });

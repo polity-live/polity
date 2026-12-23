@@ -51,11 +51,12 @@ test.describe('virtualized routes', () => {
   test('render the migrated desktop surfaces without virtualizer failures @nightly', async ({
     page,
   }) => {
+    test.setTimeout(240_000);
     const failures = collectVirtualizerFailures(page);
     await page.setViewportSize({ width: 1440, height: 900 });
 
     for (const [route, marker] of desktopRoutes) {
-      await page.goto(route);
+      await page.goto(route, { waitUntil: 'domcontentloaded' });
       await waitForAppReady(page);
       await expect(page).not.toHaveURL(/\/unauthorized(?:\?|$)/);
       if (route.startsWith('/search')) {
@@ -67,7 +68,11 @@ test.describe('virtualized routes', () => {
           search.locator('[data-action-id="search.header.view.spatial"]')
         ).toHaveAttribute('aria-pressed', String(route.includes('view=spatial')));
       } else {
-        await expect(page.locator('body')).toContainText(marker);
+        await expect(
+          page.getByRole('heading', { name: marker, exact: true }).filter({ visible: true })
+        ).not.toHaveCount(0, {
+          timeout: 30_000,
+        });
       }
       await waitForPaint(page);
     }

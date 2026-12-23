@@ -58,7 +58,7 @@ describe('PqlQueryEditorView remaining branches A09', () => {
       '[data-action-id="pql.query-editor.suggestion.select"]'
     );
     fireEvent.mouseEnter(suggestions[0]);
-    fireEvent.mouseDown(suggestions[1]);
+    fireEvent.click(suggestions[1]);
     expect(props.onSuggestionHover).toHaveBeenCalledWith(0);
     expect(props.onSuggestionSelect).toHaveBeenCalledWith(props.suggestions[1]);
     expect(screen.getByText('Description')).toBeTruthy();

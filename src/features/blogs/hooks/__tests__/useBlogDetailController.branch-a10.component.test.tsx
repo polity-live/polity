@@ -7,15 +7,11 @@ const mocks = vi.hoisted(() => ({
   user: { id: 'user-1' } as null | { id: string },
   state: {} as Record<string, unknown>,
   localPermissions: { canEdit: false, canDelete: false, isBlogger: false },
-  groupCan: vi.fn(),
   recoveryDraft: { id: 'recovery-1' },
   navigate: vi.fn(),
   zeroMutate: vi.fn(),
   createThread: vi.fn((input: unknown) => input),
-  updateBlog: vi.fn(),
-  createSupportVote: vi.fn(),
-  updateSupportVote: vi.fn(),
-  deleteSupportVote: vi.fn(),
+  setSupportVote: vi.fn(),
   deleteBlog: vi.fn(),
   addComment: vi.fn(),
   voteComment: vi.fn(),
@@ -42,15 +38,9 @@ vi.mock('../useSubscribeBlog', () => ({
     isLoading: true,
   }),
 }));
-vi.mock('@/zero/rbac/usePermissions', () => ({
-  usePermissions: () => ({ can: mocks.groupCan }),
-}));
 vi.mock('@/zero/blogs/useBlogActions', () => ({
   useBlogActions: () => ({
-    updateBlog: mocks.updateBlog,
-    createSupportVote: mocks.createSupportVote,
-    updateSupportVote: mocks.updateSupportVote,
-    deleteSupportVote: mocks.deleteSupportVote,
+    setSupportVote: mocks.setSupportVote,
     deleteBlog: mocks.deleteBlog,
   }),
 }));
@@ -101,12 +91,8 @@ beforeEach(() => {
   mocks.user = { id: 'user-1' };
   mocks.state = { blogWithDetails: blog(), comments: [], blogThread: { id: 'blog-1' } };
   mocks.localPermissions = { canEdit: false, canDelete: false, isBlogger: false };
-  mocks.groupCan.mockReturnValue(false);
   for (const action of [
-    mocks.updateBlog,
-    mocks.createSupportVote,
-    mocks.updateSupportVote,
-    mocks.deleteSupportVote,
+    mocks.setSupportVote,
     mocks.deleteBlog,
     mocks.addComment,
     mocks.voteComment,
@@ -209,7 +195,7 @@ describe('useBlogDetailController A10 branch contracts', () => {
     expect(result.current.editorUrl).toBe('/user/user-1/blog/missing-blog/editor');
     expect(result.current.viewUrl).toBe('/user/user-1/blog/missing-blog');
     await act(async () => result.current.onVote(1));
-    expect(mocks.createSupportVote).not.toHaveBeenCalled();
+    expect(mocks.setSupportVote).not.toHaveBeenCalled();
 
     mocks.user = null;
     rerender();
@@ -220,57 +206,23 @@ describe('useBlogDetailController A10 branch contracts', () => {
     expect(result.current.editorUrl).toBe('/user/undefined/blog/missing-blog/editor');
   });
 
-  it('covers remove, switch and create vote counter directions with zero fallbacks', async () => {
+  it('treats a persisted zero as a withdrawal, even when an older ballot exists', async () => {
     mocks.state.blogWithDetails = blog({
-      support_votes: [{ id: 'downvote', vote: -1, user: { id: 'user-1' } }],
+      support_votes: [
+        { id: 'previous', vote: 1, user_id: 'user-1', created_at: 1 },
+        { id: 'withdrawn', vote: 0, user_id: 'user-1', created_at: 2 },
+      ],
     });
-    const { result, rerender } = renderHook(() => useBlogDetailController({ blogId: 'blog-1' }));
-    expect(result.current.currentVoteValue).toBe(-1);
-
+    const { result } = renderHook(() => useBlogDetailController({ blogId: 'blog-1' }));
+    expect(result.current.currentVoteValue).toBe(0);
     await act(async () => result.current.onVote(-1));
-    expect(mocks.updateBlog).toHaveBeenLastCalledWith({
-      id: 'blog-1',
-      upvotes: 0,
-      downvotes: 0,
-    });
-
-    await act(async () => result.current.onVote(1));
-    expect(mocks.updateBlog).toHaveBeenLastCalledWith({
-      id: 'blog-1',
-      upvotes: 1,
-      downvotes: 0,
-    });
-
-    mocks.state.blogWithDetails = blog({
-      support_votes: [{ id: 'upvote', vote: 1, user: { id: 'user-1' } }],
-    });
-    rerender();
-    await act(async () => result.current.onVote(1));
-    expect(mocks.updateBlog).toHaveBeenLastCalledWith({
-      id: 'blog-1',
-      upvotes: 0,
-      downvotes: 0,
-    });
-
-    await act(async () => result.current.onVote(-1));
-    expect(mocks.updateBlog).toHaveBeenLastCalledWith({
-      id: 'blog-1',
-      upvotes: 0,
-      downvotes: 1,
-    });
-
-    mocks.state.blogWithDetails = blog({ support_votes: [] });
-    rerender();
-    await act(async () => result.current.onVote(-1));
-    expect(mocks.updateBlog).toHaveBeenLastCalledWith({
-      id: 'blog-1',
-      upvotes: 0,
-      downvotes: 1,
-    });
+    expect(mocks.setSupportVote).toHaveBeenCalledWith(
+      expect.objectContaining({ blog_id: 'blog-1', vote: -1 })
+    );
   });
 
   it('reports vote mutation failures without leaking a rejected action', async () => {
-    mocks.createSupportVote.mockRejectedValueOnce(new Error('vote failed'));
+    mocks.setSupportVote.mockRejectedValueOnce(new Error('vote failed'));
     const { result } = renderHook(() => useBlogDetailController({ blogId: 'blog-1' }));
     await act(async () => result.current.onVote(1));
     expect(console.error).toHaveBeenCalledWith('Error voting:', expect.any(Error));

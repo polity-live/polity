@@ -253,6 +253,24 @@ vi.mock('@/features/shared/ui/ui/tabs', async () => {
   };
 });
 
+it('displays the dataset title once per panel and keeps distinct descriptions', () => {
+  const dataset = {
+    id: 'eurostat:demo_pjan',
+    provider: 'EUROSTAT',
+    title: 'Population on 1 January',
+    description: 'Population on 1 January',
+  };
+  const finder = model({ searchResults: [dataset], selectedResult: dataset });
+  const view = render(<DataViewDialogView model={finder} />);
+  expect(view.getAllByText(dataset.title, { exact: true })).toHaveLength(2);
+
+  const described = { ...dataset, description: 'Population estimates by age and sex.' };
+  view.rerender(
+    <DataViewDialogView model={model({ searchResults: [described], selectedResult: described })} />
+  );
+  expect(view.getAllByText(described.description, { exact: true })).toHaveLength(2);
+});
+
 it('activates search recovery and time-range removal from focused native buttons', async () => {
   const user = userEvent.setup();
   const finder = model({

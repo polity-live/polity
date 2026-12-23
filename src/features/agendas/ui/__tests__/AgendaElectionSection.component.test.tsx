@@ -637,6 +637,34 @@ describe('AgendaElectionSection', () => {
       />
     );
     expect(container.querySelectorAll('[data-winner="true"]')).toHaveLength(0);
+
+    const equalToHalf = [
+      { candidate_id: 'a' },
+      { candidate_id: 'a' },
+      { candidate_id: 'b' },
+      { candidate_id: 'c' },
+    ];
+    rerender(
+      <AgendaElectionSection
+        {...props}
+        electionMode="single"
+        majorityType="absolute"
+        finalSelections={equalToHalf}
+      />
+    );
+    expect(container.querySelectorAll('[data-winner="true"]')).toHaveLength(0);
+
+    rerender(
+      <AgendaElectionSection
+        {...props}
+        electionMode="single"
+        majorityType="absolute"
+        finalSelections={[...equalToHalf, { candidate_id: 'a' }]}
+      />
+    );
+    const winners = container.querySelectorAll('[data-winner="true"]');
+    expect(winners).toHaveLength(1);
+    expect(winners[0]?.textContent).toContain('A');
   });
 
   it('defaults list elections to one seat and shows candidate loading', () => {

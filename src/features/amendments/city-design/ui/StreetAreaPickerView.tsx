@@ -1,6 +1,6 @@
 import type { DivIcon, LatLngBounds } from 'leaflet';
 import { ChevronDown, MapPinned, Search, X } from 'lucide-react';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Button } from '@/features/shared/ui/ui/button';
 import {
   Collapsible,
@@ -122,6 +122,7 @@ export function StreetAreaPickerView({
   mapUnavailable,
 }: StreetAreaPickerViewProps) {
   const { t } = useTranslation();
+  const dimensionsId = useId();
   const [internalMapSectionOpen, setInternalMapSectionOpen] = useState(true);
   const mapSectionOpen = open ?? internalMapSectionOpen;
   const setMapSectionOpen = onOpenChange ?? setInternalMapSectionOpen;
@@ -183,10 +184,14 @@ export function StreetAreaPickerView({
           <div className="border-b px-4 py-3">
             <div className="flex flex-wrap items-end justify-end gap-2">
               <div className="w-24 space-y-1">
-                <Label className="text-muted-foreground text-[11px]">
+                <Label
+                  htmlFor={`${dimensionsId}-width`}
+                  className="text-muted-foreground text-[11px]"
+                >
                   {t('features.amendments.cityDesign.areaPicker.widthMeters')}
                 </Label>
                 <Input
+                  id={`${dimensionsId}-width`}
                   type="number"
                   min={20}
                   step={10}
@@ -196,10 +201,14 @@ export function StreetAreaPickerView({
                 />
               </div>
               <div className="w-24 space-y-1">
-                <Label className="text-muted-foreground text-[11px]">
+                <Label
+                  htmlFor={`${dimensionsId}-height`}
+                  className="text-muted-foreground text-[11px]"
+                >
                   {t('features.amendments.cityDesign.areaPicker.heightMeters')}
                 </Label>
                 <Input
+                  id={`${dimensionsId}-height`}
                   type="number"
                   min={20}
                   step={10}
@@ -209,10 +218,14 @@ export function StreetAreaPickerView({
                 />
               </div>
               <div className="w-24 space-y-1">
-                <Label className="text-muted-foreground text-[11px]">
+                <Label
+                  htmlFor={`${dimensionsId}-rotation`}
+                  className="text-muted-foreground text-[11px]"
+                >
                   {t('features.amendments.cityDesign.areaPicker.rotationDegrees')}
                 </Label>
                 <Input
+                  id={`${dimensionsId}-rotation`}
                   type="number"
                   step={5}
                   value={rotationDeg}

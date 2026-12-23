@@ -302,9 +302,9 @@ export function useChangeRequests(amendmentId: string, currentUserId?: string) {
     );
 
     const getUserVote = (changeRequest?: (typeof savedChangeRequests)[number]) =>
-      changeRequest?.votes?.find(vote => vote.user_id === currentUserId)?.vote ??
-      changeRequest?.votes?.[0]?.vote ??
-      null;
+      currentUserId
+        ? (changeRequest?.votes?.find(vote => vote.user_id === currentUserId)?.vote ?? null)
+        : null;
 
     return buildCanonicalChangeRequestRecords({
       discussions: amendment?.discussions as readonly DiscussionEntry[] | null | undefined,

@@ -104,6 +104,7 @@ function Harness({
           hiddenObjectIds={editor.state.hiddenObjectIds}
           hiddenObjectCategories={editor.state.hiddenObjectCategories}
           interactionMode={editor.interactionMode}
+          onInteractionModeChange={editor.setInteractionMode}
           readOnly={readOnly}
           onPointerDown={editor.handleScenePointerDown}
           onPointerMove={editor.handleScenePointerMove}
@@ -178,7 +179,7 @@ it('selects multiple real surfaces, measures without dirtying the document and c
   await userEvent.keyboard('{ArrowRight}');
   expect(screen.getByTestId('dirty').textContent).toBe('false');
   const leftBeforePan = endpoint.style.left;
-  endpoint.blur();
+  canvas.focus();
   await userEvent.keyboard('{ArrowRight}');
   await waitFor(() => expect(endpoint.style.left).not.toBe(leftBeforePan));
   expect(screen.getByText('Covered width').nextElementSibling?.textContent).toBe('11.00 m');
@@ -362,7 +363,7 @@ it('updates position, rotation, dimensions, object properties and price live wit
   await userEvent.click(rotation);
   await userEvent.keyboard('{ArrowRight}{ArrowDown}');
   expect(reference.style.cssText).toBe(currentAnchor);
-  (rotation as HTMLInputElement).blur();
+  canvas.focus();
   await userEvent.keyboard('{ArrowRight}');
   await waitFor(() => expect(reference.style.cssText).not.toBe(currentAnchor));
   expect(screen.getByTestId('selected').textContent).toBe('building');

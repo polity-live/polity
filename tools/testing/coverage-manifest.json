@@ -662,6 +662,26 @@
       "suggestedTestRefs": []
     },
     {
+      "path": "e2e/agenda-accreditation.e2e.spec.ts",
+      "domain": "e2e",
+      "owner": "polity/e2e",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
+      "path": "e2e/agenda-live-stream.e2e.spec.ts",
+      "domain": "e2e",
+      "owner": "polity/e2e",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
       "path": "e2e/agenda-protocol.e2e.spec.ts",
       "domain": "e2e",
       "owner": "polity/e2e",
@@ -702,6 +722,36 @@
       "suggestedTestRefs": []
     },
     {
+      "path": "e2e/ai-credential-settings.e2e.spec.ts",
+      "domain": "e2e",
+      "owner": "polity/e2e",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
+      "path": "e2e/ai-editor-suggestion.e2e.spec.ts",
+      "domain": "e2e",
+      "owner": "polity/e2e",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
+      "path": "e2e/ai-skill-lifecycle.e2e.spec.ts",
+      "domain": "e2e",
+      "owner": "polity/e2e",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
       "path": "e2e/amendment-branch-merge.e2e.spec.ts",
       "domain": "e2e",
       "owner": "polity/e2e",
@@ -713,6 +763,16 @@
     },
     {
       "path": "e2e/amendment-collaboration.e2e.spec.ts",
+      "domain": "e2e",
+      "owner": "polity/e2e",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
+      "path": "e2e/amendment-support-share.e2e.spec.ts",
       "domain": "e2e",
       "owner": "polity/e2e",
       "kind": "test-infrastructure",
@@ -762,7 +822,27 @@
       "suggestedTestRefs": []
     },
     {
+      "path": "e2e/blog-detail-workflow.e2e.spec.ts",
+      "domain": "e2e",
+      "owner": "polity/e2e",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
       "path": "e2e/blog-invitation.e2e.spec.ts",
+      "domain": "e2e",
+      "owner": "polity/e2e",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
+      "path": "e2e/blog-support-votes.e2e.spec.ts",
       "domain": "e2e",
       "owner": "polity/e2e",
       "kind": "test-infrastructure",
@@ -783,6 +863,36 @@
     },
     {
       "path": "e2e/change-request-resolution.e2e.spec.ts",
+      "domain": "e2e",
+      "owner": "polity/e2e",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
+      "path": "e2e/city-design-area-and-cost.e2e.spec.ts",
+      "domain": "e2e",
+      "owner": "polity/e2e",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
+      "path": "e2e/city-design-change-requests.e2e.spec.ts",
+      "domain": "e2e",
+      "owner": "polity/e2e",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
+      "path": "e2e/city-design-path-placement.e2e.spec.ts",
       "domain": "e2e",
       "owner": "polity/e2e",
       "kind": "test-infrastructure",
@@ -992,7 +1102,47 @@
       "suggestedTestRefs": []
     },
     {
+      "path": "e2e/decision-terminal.e2e.spec.ts",
+      "domain": "e2e",
+      "owner": "polity/e2e",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
       "path": "e2e/docs.e2e.spec.ts",
+      "domain": "e2e",
+      "owner": "polity/e2e",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
+      "path": "e2e/editor-document-formats.e2e.spec.ts",
+      "domain": "e2e",
+      "owner": "polity/e2e",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
+      "path": "e2e/editor-table.e2e.spec.ts",
+      "domain": "e2e",
+      "owner": "polity/e2e",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
+      "path": "e2e/event-cancellation.e2e.spec.ts",
       "domain": "e2e",
       "owner": "polity/e2e",
       "kind": "test-infrastructure",
@@ -1013,6 +1163,26 @@
     },
     {
       "path": "e2e/event-participant-invite.e2e.spec.ts",
+      "domain": "e2e",
+      "owner": "polity/e2e",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
+      "path": "e2e/event-presentation-live.e2e.spec.ts",
+      "domain": "e2e",
+      "owner": "polity/e2e",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
+      "path": "e2e/event-presentation-viewer.e2e.spec.ts",
       "domain": "e2e",
       "owner": "polity/e2e",
       "kind": "test-infrastructure",
@@ -1262,7 +1432,37 @@
       "suggestedTestRefs": []
     },
     {
+      "path": "e2e/group-blog-permissions.e2e.spec.ts",
+      "domain": "e2e",
+      "owner": "polity/e2e",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
       "path": "e2e/group-email-invitations.e2e.spec.ts",
+      "domain": "e2e",
+      "owner": "polity/e2e",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
+      "path": "e2e/group-guest-access.e2e.spec.ts",
+      "domain": "e2e",
+      "owner": "polity/e2e",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
+      "path": "e2e/group-membership-lifecycle.e2e.spec.ts",
       "domain": "e2e",
       "owner": "polity/e2e",
       "kind": "test-infrastructure",
@@ -1282,6 +1482,16 @@
       "suggestedTestRefs": []
     },
     {
+      "path": "e2e/group-open-assignments.e2e.spec.ts",
+      "domain": "e2e",
+      "owner": "polity/e2e",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
       "path": "e2e/group-settings-persistence.e2e.spec.ts",
       "domain": "e2e",
       "owner": "polity/e2e",
@@ -1292,7 +1502,47 @@
       "suggestedTestRefs": []
     },
     {
+      "path": "e2e/group-subscription-lifecycle.e2e.spec.ts",
+      "domain": "e2e",
+      "owner": "polity/e2e",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
+      "path": "e2e/meeting-booking.e2e.spec.ts",
+      "domain": "e2e",
+      "owner": "polity/e2e",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
       "path": "e2e/membership-approval.e2e.spec.ts",
+      "domain": "e2e",
+      "owner": "polity/e2e",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
+      "path": "e2e/message-attachments.e2e.spec.ts",
+      "domain": "e2e",
+      "owner": "polity/e2e",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
+      "path": "e2e/message-request-lifecycle.e2e.spec.ts",
       "domain": "e2e",
       "owner": "polity/e2e",
       "kind": "test-infrastructure",
@@ -1372,6 +1622,16 @@
       "suggestedTestRefs": []
     },
     {
+      "path": "e2e/offline-tally.e2e.spec.ts",
+      "domain": "e2e",
+      "owner": "polity/e2e",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
       "path": "e2e/onboarding-resume.e2e.spec.ts",
       "domain": "e2e",
       "owner": "polity/e2e",
@@ -1393,6 +1653,16 @@
     },
     {
       "path": "e2e/payment-checkout-portal.e2e.spec.ts",
+      "domain": "e2e",
+      "owner": "polity/e2e",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
+      "path": "e2e/pql-saved-filter.e2e.spec.ts",
       "domain": "e2e",
       "owner": "polity/e2e",
       "kind": "test-infrastructure",
@@ -1512,6 +1782,26 @@
       "suggestedTestRefs": []
     },
     {
+      "path": "e2e/statement-support-votes.e2e.spec.ts",
+      "domain": "e2e",
+      "owner": "polity/e2e",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
+      "path": "e2e/statement-survey-lifecycle.e2e.spec.ts",
+      "domain": "e2e",
+      "owner": "polity/e2e",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
       "path": "e2e/studio-change-requests.e2e.spec.ts",
       "domain": "e2e",
       "owner": "polity/e2e",
@@ -1552,6 +1842,26 @@
       "suggestedTestRefs": []
     },
     {
+      "path": "e2e/studio-export-files.e2e.spec.ts",
+      "domain": "e2e",
+      "owner": "polity/e2e",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
+      "path": "e2e/studio-export-recovery.e2e.spec.ts",
+      "domain": "e2e",
+      "owner": "polity/e2e",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
       "path": "e2e/studio-media.e2e.spec.ts",
       "domain": "e2e",
       "owner": "polity/e2e",
@@ -1572,7 +1882,47 @@
       "suggestedTestRefs": []
     },
     {
+      "path": "e2e/studio-preview-navigation.e2e.spec.ts",
+      "domain": "e2e",
+      "owner": "polity/e2e",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
       "path": "e2e/studio-project-chat.e2e.spec.ts",
+      "domain": "e2e",
+      "owner": "polity/e2e",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
+      "path": "e2e/timeline-map.e2e.spec.ts",
+      "domain": "e2e",
+      "owner": "polity/e2e",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
+      "path": "e2e/todo-lifecycle.e2e.spec.ts",
+      "domain": "e2e",
+      "owner": "polity/e2e",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
+      "path": "e2e/user-network.e2e.spec.ts",
       "domain": "e2e",
       "owner": "polity/e2e",
       "kind": "test-infrastructure",
@@ -5829,6 +6179,8 @@
         }
       ],
       "suggestedTestRefs": [
+        "e2e/event-presentation-live.e2e.spec.ts",
+        "e2e/event-presentation-viewer.e2e.spec.ts",
         "src/features/agendas/ui/__tests__/AgendaActionBar.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaActionBarController.branch.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaActiveItemHeader.component.test.tsx",
@@ -5838,9 +6190,7 @@
         "src/features/agendas/ui/__tests__/AgendaElectionSection.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaElectionSection.typefix.branch-a02.component.test.tsx",
         "src/features/agendas/ui/__tests__/AgendaItemContextCardController.branch.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaItemContextCardView.branch.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx"
+        "src/features/agendas/ui/__tests__/AgendaItemContextCardView.branch.component.test.tsx"
       ]
     },
     {
@@ -8023,6 +8373,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "e2e/city-design-change-requests.e2e.spec.ts",
         "src/features/amendments/city-design/logic/__tests__/cityDesignAmendmentLocation.a04.unit.test.ts",
         "src/features/amendments/city-design/logic/__tests__/cityDesignAmendmentLocation.unit.test.ts",
         "src/features/amendments/city-design/logic/__tests__/cityDesignBbox.a04.unit.test.ts",
@@ -8033,8 +8384,7 @@
         "src/features/amendments/city-design/logic/__tests__/cityDesignChangeRequests.a04.unit.test.ts",
         "src/features/amendments/city-design/logic/__tests__/cityDesignChangeRequests.unit.test.ts",
         "src/features/amendments/city-design/logic/__tests__/cityDesignCosting.a04.unit.test.ts",
-        "src/features/amendments/city-design/logic/__tests__/cityDesignCosting.unit.test.ts",
-        "src/features/amendments/city-design/logic/__tests__/cityDesignElementSections.unit.test.ts"
+        "src/features/amendments/city-design/logic/__tests__/cityDesignCosting.unit.test.ts"
       ]
     },
     {
@@ -17474,7 +17824,7 @@
         {
           "file": "src/features/blogs/hooks/__tests__/useBlogDetailController.component.test.tsx",
           "project": "component",
-          "caseId": "creates, removes, or switches support votes and recalculates counters"
+          "caseId": "sends the selected choice, including withdrawal, as a single mutation"
         },
         {
           "file": "src/features/blogs/hooks/__tests__/useBlogDetailController.component.test.tsx",
@@ -17764,6 +18114,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "e2e/blog-detail-workflow.e2e.spec.ts",
         "src/features/blogs/hooks/__tests__/useBlogDetailController.branch-a10.component.test.tsx",
         "src/features/blogs/hooks/__tests__/useBlogDetailController.component.test.tsx",
         "src/features/blogs/ui/__tests__/BlogBloggersManager.actions.component.test.tsx",
@@ -17774,8 +18125,7 @@
         "src/features/blogs/ui/__tests__/BlogDetailView.actions.component.test.tsx",
         "src/features/blogs/ui/__tests__/BlogDetailView.branch-a10.component.test.tsx",
         "src/features/blogs/ui/__tests__/BlogDetailView.loading.component.test.tsx",
-        "src/features/blogs/ui/__tests__/BlogEditingViews.actions.component.test.tsx",
-        "src/features/blogs/ui/__tests__/blog-rest-views.branch-a10.component.test.tsx"
+        "src/features/blogs/ui/__tests__/BlogEditingViews.actions.component.test.tsx"
       ]
     },
     {
@@ -20026,7 +20376,7 @@
         {
           "file": "src/features/change-requests/ui/__tests__/useChangeRequestsPageContainerController.component.test.tsx",
           "project": "component",
-          "caseId": "bases internal vote management on amendment manage permission",
+          "caseId": "lets the creator manage and vote on internal change requests from the amendment row",
           "evidence": {
             "kind": "instrumented-full-suite",
             "relation": "direct",
@@ -20392,6 +20742,34 @@
           "project": "unit",
           "caseId": "uses the shared theme colors for every chart series",
           "scenarios": []
+        }
+      ],
+      "suggestedTestRefs": [
+        "src/features/charts/logic/__tests__/chartData.parse-error.unit.test.ts",
+        "src/features/charts/logic/__tests__/chartData.unit.test.ts",
+        "src/features/charts/logic/__tests__/chartPalette.unit.test.ts",
+        "src/features/charts/logic/__tests__/dataView.unit.test.ts",
+        "src/features/charts/logic/__tests__/datasetRawDownload.unit.test.ts",
+        "src/features/charts/logic/__tests__/datasetSearch.unit.test.ts",
+        "src/features/charts/logic/__tests__/datasetSelection.unit.test.ts",
+        "src/features/charts/logic/__tests__/datasetTableSelection.unit.test.ts",
+        "src/features/charts/logic/__tests__/eurostatChartPreview.unit.test.ts",
+        "src/features/charts/logic/__tests__/groupDatasetRights.unit.test.ts",
+        "src/features/charts/logic/__tests__/providerDataView.unit.test.ts"
+      ]
+    },
+    {
+      "path": "src/features/charts/logic/csvHeaders.ts",
+      "domain": "features:charts",
+      "owner": "polity/features:charts",
+      "kind": "production-code",
+      "verification": "instrument",
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/server/datasets/__tests__/csv.contract.unit.test.ts",
+          "project": "unit",
+          "caseId": "keeps values when a generated header suffix is already present in the file"
         }
       ],
       "suggestedTestRefs": [
@@ -24522,6 +24900,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "e2e/editor-document-formats.e2e.spec.ts",
         "e2e/visual.e2e.spec.ts-snapshots/authenticated-documentation-dialog-open-chromium-desktop-linux.png",
         "e2e/visual.e2e.spec.ts-snapshots/authenticated-documentation-dialog-open-chromium-desktop-win32.png",
         "src/features/agendas/hooks/__tests__/useAnimatedStudioDocument.component.test.tsx",
@@ -24532,8 +24911,7 @@
         "src/features/communication-studio/logic/__tests__/ai-design-coverage.unit.test.ts",
         "src/features/communication-studio/logic/__tests__/ai-design.unit.test.ts",
         "src/features/communication-studio/logic/__tests__/canvas-ancestry.unit.test.ts",
-        "src/features/communication-studio/logic/__tests__/canvas-content.browser-component.test.tsx",
-        "src/features/communication-studio/logic/__tests__/canvas-crop-gesture.browser-component.test.tsx"
+        "src/features/communication-studio/logic/__tests__/canvas-content.browser-component.test.tsx"
       ]
     },
     {
@@ -29823,6 +30201,11 @@
       "verification": "instrument",
       "coverageStatus": "referenced",
       "testRefs": [
+        {
+          "file": "e2e/accessibility.e2e.spec.ts",
+          "project": "playwright",
+          "caseId": "links Studio project filters to their project panels @nightly @a11y @mobile"
+        },
         {
           "file": "src/features/communication-studio/ui/__tests__/StudioProjectOverview.browser-component.test.tsx",
           "project": "browser-component",
@@ -37083,6 +37466,7 @@
       "suggestedTestRefs": [
         "src/features/decision-terminal/hooks/__tests__/useCountdownTimerController.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionResultHelpers.unit.test.ts",
+        "src/features/decision-terminal/ui/__tests__/DecisionResultsNotice.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalDashboard.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalUtilities.branch.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalViews.actions.component.test.tsx",
@@ -37113,6 +37497,7 @@
       ],
       "suggestedTestRefs": [
         "src/features/decision-terminal/ui/__tests__/DecisionResultHelpers.unit.test.ts",
+        "src/features/decision-terminal/ui/__tests__/DecisionResultsNotice.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalDashboard.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalUtilities.branch.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalViews.actions.component.test.tsx",
@@ -37143,6 +37528,7 @@
       ],
       "suggestedTestRefs": [
         "src/features/decision-terminal/ui/__tests__/DecisionResultHelpers.unit.test.ts",
+        "src/features/decision-terminal/ui/__tests__/DecisionResultsNotice.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalDashboard.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalUtilities.branch.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalViews.actions.component.test.tsx",
@@ -37173,6 +37559,7 @@
       ],
       "suggestedTestRefs": [
         "src/features/decision-terminal/ui/__tests__/DecisionResultHelpers.unit.test.ts",
+        "src/features/decision-terminal/ui/__tests__/DecisionResultsNotice.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalDashboard.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalUtilities.branch.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalViews.actions.component.test.tsx",
@@ -37203,6 +37590,34 @@
       ],
       "suggestedTestRefs": [
         "src/features/decision-terminal/ui/__tests__/DecisionResultHelpers.unit.test.ts",
+        "src/features/decision-terminal/ui/__tests__/DecisionResultsNotice.component.test.tsx",
+        "src/features/decision-terminal/ui/__tests__/DecisionTerminalDashboard.component.test.tsx",
+        "src/features/decision-terminal/ui/__tests__/DecisionTerminalUtilities.branch.component.test.tsx",
+        "src/features/decision-terminal/ui/__tests__/DecisionTerminalViews.actions.component.test.tsx",
+        "src/features/decision-terminal/ui/__tests__/DecisionTerminalViews.branches.component.test.tsx",
+        "src/features/decision-terminal/ui/__tests__/MobileDecisionCard.component.test.tsx"
+      ]
+    },
+    {
+      "path": "src/features/decision-terminal/ui/DecisionResultsNotice.tsx",
+      "domain": "features:decision-terminal",
+      "owner": "polity/features:decision-terminal",
+      "kind": "production-code",
+      "verification": "instrument",
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/features/decision-terminal/ui/__tests__/DecisionResultsNotice.component.test.tsx",
+          "project": "component",
+          "caseId": "announces loading and shows a localized notice when results are unavailable",
+          "evidence": {
+            "relation": "direct"
+          }
+        }
+      ],
+      "suggestedTestRefs": [
+        "src/features/decision-terminal/ui/__tests__/DecisionResultHelpers.unit.test.ts",
+        "src/features/decision-terminal/ui/__tests__/DecisionResultsNotice.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalDashboard.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalUtilities.branch.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalViews.actions.component.test.tsx",
@@ -37233,6 +37648,7 @@
       ],
       "suggestedTestRefs": [
         "src/features/decision-terminal/ui/__tests__/DecisionResultHelpers.unit.test.ts",
+        "src/features/decision-terminal/ui/__tests__/DecisionResultsNotice.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalDashboard.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalUtilities.branch.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalViews.actions.component.test.tsx",
@@ -37263,6 +37679,7 @@
       ],
       "suggestedTestRefs": [
         "src/features/decision-terminal/ui/__tests__/DecisionResultHelpers.unit.test.ts",
+        "src/features/decision-terminal/ui/__tests__/DecisionResultsNotice.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalDashboard.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalUtilities.branch.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalViews.actions.component.test.tsx",
@@ -37293,6 +37710,7 @@
       ],
       "suggestedTestRefs": [
         "src/features/decision-terminal/ui/__tests__/DecisionResultHelpers.unit.test.ts",
+        "src/features/decision-terminal/ui/__tests__/DecisionResultsNotice.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalDashboard.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalUtilities.branch.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalViews.actions.component.test.tsx",
@@ -37323,6 +37741,7 @@
       ],
       "suggestedTestRefs": [
         "src/features/decision-terminal/ui/__tests__/DecisionResultHelpers.unit.test.ts",
+        "src/features/decision-terminal/ui/__tests__/DecisionResultsNotice.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalDashboard.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalUtilities.branch.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalViews.actions.component.test.tsx",
@@ -37353,6 +37772,7 @@
       ],
       "suggestedTestRefs": [
         "src/features/decision-terminal/ui/__tests__/DecisionResultHelpers.unit.test.ts",
+        "src/features/decision-terminal/ui/__tests__/DecisionResultsNotice.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalDashboard.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalUtilities.branch.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalViews.actions.component.test.tsx",
@@ -37384,10 +37804,12 @@
         }
       ],
       "suggestedTestRefs": [
+        "e2e/decision-terminal.e2e.spec.ts",
         "src/features/decision-terminal/hooks/__tests__/useDecisionTerminal.component.test.tsx",
         "src/features/decision-terminal/hooks/__tests__/useDecisionTerminal.helpers.unit.test.ts",
         "src/features/decision-terminal/hooks/__tests__/useDecisionTerminalDashboardController.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionResultHelpers.unit.test.ts",
+        "src/features/decision-terminal/ui/__tests__/DecisionResultsNotice.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalDashboard.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalUtilities.branch.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalViews.actions.component.test.tsx",
@@ -37418,6 +37840,7 @@
       ],
       "suggestedTestRefs": [
         "src/features/decision-terminal/ui/__tests__/DecisionResultHelpers.unit.test.ts",
+        "src/features/decision-terminal/ui/__tests__/DecisionResultsNotice.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalDashboard.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalUtilities.branch.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalViews.actions.component.test.tsx",
@@ -37448,6 +37871,7 @@
       ],
       "suggestedTestRefs": [
         "src/features/decision-terminal/ui/__tests__/DecisionResultHelpers.unit.test.ts",
+        "src/features/decision-terminal/ui/__tests__/DecisionResultsNotice.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalDashboard.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalUtilities.branch.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalViews.actions.component.test.tsx",
@@ -37478,6 +37902,7 @@
       ],
       "suggestedTestRefs": [
         "src/features/decision-terminal/ui/__tests__/DecisionResultHelpers.unit.test.ts",
+        "src/features/decision-terminal/ui/__tests__/DecisionResultsNotice.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalDashboard.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalUtilities.branch.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalViews.actions.component.test.tsx",
@@ -37509,6 +37934,7 @@
       "suggestedTestRefs": [
         "src/features/decision-terminal/hooks/__tests__/useDecisionVoteDialogController.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionResultHelpers.unit.test.ts",
+        "src/features/decision-terminal/ui/__tests__/DecisionResultsNotice.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalDashboard.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalUtilities.branch.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalViews.actions.component.test.tsx",
@@ -37539,6 +37965,7 @@
       ],
       "suggestedTestRefs": [
         "src/features/decision-terminal/ui/__tests__/DecisionResultHelpers.unit.test.ts",
+        "src/features/decision-terminal/ui/__tests__/DecisionResultsNotice.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalDashboard.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalUtilities.branch.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalViews.actions.component.test.tsx",
@@ -37569,6 +37996,7 @@
       ],
       "suggestedTestRefs": [
         "src/features/decision-terminal/ui/__tests__/DecisionResultHelpers.unit.test.ts",
+        "src/features/decision-terminal/ui/__tests__/DecisionResultsNotice.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalDashboard.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalUtilities.branch.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalViews.actions.component.test.tsx",
@@ -37599,6 +38027,7 @@
       ],
       "suggestedTestRefs": [
         "src/features/decision-terminal/ui/__tests__/DecisionResultHelpers.unit.test.ts",
+        "src/features/decision-terminal/ui/__tests__/DecisionResultsNotice.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalDashboard.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalUtilities.branch.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalViews.actions.component.test.tsx",
@@ -37629,6 +38058,7 @@
       ],
       "suggestedTestRefs": [
         "src/features/decision-terminal/ui/__tests__/DecisionResultHelpers.unit.test.ts",
+        "src/features/decision-terminal/ui/__tests__/DecisionResultsNotice.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalDashboard.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalUtilities.branch.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalViews.actions.component.test.tsx",
@@ -37659,6 +38089,7 @@
       ],
       "suggestedTestRefs": [
         "src/features/decision-terminal/ui/__tests__/DecisionResultHelpers.unit.test.ts",
+        "src/features/decision-terminal/ui/__tests__/DecisionResultsNotice.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalDashboard.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalUtilities.branch.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalViews.actions.component.test.tsx",
@@ -37690,6 +38121,7 @@
       "suggestedTestRefs": [
         "src/features/decision-terminal/hooks/__tests__/useTerminalHeaderController.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionResultHelpers.unit.test.ts",
+        "src/features/decision-terminal/ui/__tests__/DecisionResultsNotice.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalDashboard.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalUtilities.branch.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalViews.actions.component.test.tsx",
@@ -37720,6 +38152,7 @@
       ],
       "suggestedTestRefs": [
         "src/features/decision-terminal/ui/__tests__/DecisionResultHelpers.unit.test.ts",
+        "src/features/decision-terminal/ui/__tests__/DecisionResultsNotice.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalDashboard.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalUtilities.branch.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalViews.actions.component.test.tsx",
@@ -37750,6 +38183,7 @@
       ],
       "suggestedTestRefs": [
         "src/features/decision-terminal/ui/__tests__/DecisionResultHelpers.unit.test.ts",
+        "src/features/decision-terminal/ui/__tests__/DecisionResultsNotice.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalDashboard.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalUtilities.branch.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalViews.actions.component.test.tsx",
@@ -37778,6 +38212,7 @@
       ],
       "suggestedTestRefs": [
         "src/features/decision-terminal/ui/__tests__/DecisionResultHelpers.unit.test.ts",
+        "src/features/decision-terminal/ui/__tests__/DecisionResultsNotice.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalDashboard.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalUtilities.branch.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalViews.actions.component.test.tsx",
@@ -37788,6 +38223,16 @@
     },
     {
       "path": "src/features/decision-terminal/ui/__tests__/DecisionResultHelpers.unit.test.ts",
+      "domain": "features:decision-terminal",
+      "owner": "polity/features:decision-terminal",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
+      "path": "src/features/decision-terminal/ui/__tests__/DecisionResultsNotice.component.test.tsx",
       "domain": "features:decision-terminal",
       "owner": "polity/features:decision-terminal",
       "kind": "test-infrastructure",
@@ -37868,6 +38313,7 @@
       "suggestedTestRefs": [
         "src/features/amendments/collaborators/ui/__tests__/collaboratorsUiIndex.unit.test.ts",
         "src/features/decision-terminal/ui/__tests__/DecisionResultHelpers.unit.test.ts",
+        "src/features/decision-terminal/ui/__tests__/DecisionResultsNotice.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalDashboard.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalUtilities.branch.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalViews.actions.component.test.tsx",
@@ -37876,8 +38322,7 @@
         "src/features/docs/logic/__tests__/aiDocsIndex.branch-a04.unit.test.ts",
         "src/features/docs/logic/__tests__/aiDocsIndex.unit.test.ts",
         "src/features/messages/logic/__tests__/buildAttachmentCardDataIndex.branch-a06.unit.test.ts",
-        "src/features/messages/logic/__tests__/buildAttachmentCardDataIndex.unit.test.ts",
-        "tools/testing/performance/city-design/index.html"
+        "src/features/messages/logic/__tests__/buildAttachmentCardDataIndex.unit.test.ts"
       ]
     },
     {
@@ -37904,6 +38349,7 @@
       "suggestedTestRefs": [
         "src/features/charts/ui/__tests__/ChartTypeSelector.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionResultHelpers.unit.test.ts",
+        "src/features/decision-terminal/ui/__tests__/DecisionResultsNotice.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalDashboard.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalUtilities.branch.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalViews.actions.component.test.tsx",
@@ -37938,6 +38384,7 @@
       ],
       "suggestedTestRefs": [
         "src/features/decision-terminal/ui/__tests__/DecisionResultHelpers.unit.test.ts",
+        "src/features/decision-terminal/ui/__tests__/DecisionResultsNotice.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalDashboard.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalUtilities.branch.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalViews.actions.component.test.tsx",
@@ -37968,6 +38415,7 @@
       ],
       "suggestedTestRefs": [
         "src/features/decision-terminal/ui/__tests__/DecisionResultHelpers.unit.test.ts",
+        "src/features/decision-terminal/ui/__tests__/DecisionResultsNotice.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalDashboard.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalUtilities.branch.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalViews.actions.component.test.tsx",
@@ -44978,7 +45426,7 @@
         {
           "file": "e2e/agenda-protocol.e2e.spec.ts",
           "project": "playwright",
-          "caseId": "recovers private drafts and keeps two suggestions inline in the same paragraph @pr"
+          "caseId": "recovers private drafts and keeps two suggestions inline in the same paragraph @pr @mobile"
         }
       ],
       "suggestedTestRefs": [
@@ -48174,6 +48622,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "e2e/group-open-assignments.e2e.spec.ts",
         "src/features/groups/hooks/__tests__/useGroupOpenAssignments.component.test.tsx",
         "src/features/groups/hooks/__tests__/useGroupOpenAssignments.contract.component.test.tsx",
         "src/features/groups/logic/__tests__/actionRightSections.unit.test.ts",
@@ -48184,8 +48633,7 @@
         "src/features/groups/logic/__tests__/emailInvitations.unit.test.ts",
         "src/features/groups/logic/__tests__/groupAmendmentStatus.unit.test.ts",
         "src/features/groups/logic/__tests__/groupConflict.unit.test.ts",
-        "src/features/groups/logic/__tests__/groupConflictPreflight.coverage.unit.test.ts",
-        "src/features/groups/logic/__tests__/groupTypeFlags.unit.test.ts"
+        "src/features/groups/logic/__tests__/groupConflictPreflight.coverage.unit.test.ts"
       ]
     },
     {
@@ -55335,7 +55783,7 @@
         {
           "file": "src/features/messages/ui/__tests__/useMessageListController.branch-a05.component.test.tsx",
           "project": "component",
-          "caseId": "handles missing and present scroll elements plus near-bottom thresholds"
+          "caseId": "handles missing and present scroll elements plus near-bottom thresholds in an empty thread"
         },
         {
           "file": "src/features/messages/ui/__tests__/useMessageListController.branch-a05.component.test.tsx",
@@ -86304,6 +86752,9 @@
         }
       ],
       "suggestedTestRefs": [
+        "e2e/ai-editor-suggestion.e2e.spec.ts",
+        "e2e/editor-document-formats.e2e.spec.ts",
+        "e2e/editor-table.e2e.spec.ts",
         "src/features/agendas/ui/__tests__/AgendaBatchEditor.component.test.tsx",
         "src/features/amendments/city-design/hooks/__tests__/useCityDesignEditorState.a04.component.test.tsx",
         "src/features/amendments/city-design/hooks/__tests__/useCityDesignEditorState.lsf-a04.component.test.tsx",
@@ -86312,10 +86763,7 @@
         "src/features/charts/ui/__tests__/ManualChartTableEditor.component.test.tsx",
         "src/features/communication-studio/hooks/__tests__/editor-tools.component.test.tsx",
         "src/features/communication-studio/logic/__tests__/studio-editor-commands.unit.test.ts",
-        "src/features/communication-studio/ui/__tests__/StudioEditor.boundaries.component.test.tsx",
-        "src/features/communication-studio/ui/__tests__/StudioEditor.browser-component.test.tsx",
-        "src/features/communication-studio/ui/__tests__/StudioEditor.canvas-events.browser-component.test.tsx",
-        "src/features/communication-studio/ui/__tests__/StudioEditor.live-data.component.test.tsx"
+        "src/features/communication-studio/ui/__tests__/StudioEditor.boundaries.component.test.tsx"
       ]
     },
     {
@@ -91700,6 +92148,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "e2e/editor-table.e2e.spec.ts",
         "src/features/agendas/logic/__tests__/selectableAgendaBranches.unit.test.ts",
         "src/features/charts/logic/__tests__/datasetTableSelection.unit.test.ts",
         "src/features/charts/ui/__tests__/EurostatObservationPreviewTable.component.test.tsx",
@@ -91710,8 +92159,7 @@
         "src/features/groups/ui/__tests__/GuestsTable.coverage.component.test.tsx",
         "src/features/groups/ui/__tests__/MembershipsByRoleTables.component.test.tsx",
         "src/features/groups/ui/__tests__/RoleDetailsTable.component.test.tsx",
-        "src/features/groups/ui/__tests__/RoleDetailsTable.coverage.component.test.tsx",
-        "src/features/groups/ui/__tests__/RolesPermissionsTable.component.test.tsx"
+        "src/features/groups/ui/__tests__/RoleDetailsTable.coverage.component.test.tsx"
       ]
     },
     {
@@ -93724,7 +94172,7 @@
         {
           "file": "src/features/statements/hooks/__tests__/useStatementDetail.component.test.tsx",
           "project": "component",
-          "caseId": "replaces surveys, trims valid options, and supports vote change, retract, and removal"
+          "caseId": "supports changing and retracting a survey vote"
         },
         {
           "file": "src/features/statements/hooks/__tests__/useStatementDetail.component.test.tsx",
@@ -94000,6 +94448,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "e2e/statement-survey-lifecycle.e2e.spec.ts",
         "src/features/statements/ui/__tests__/StatementCard.branch-a10.component.test.tsx",
         "src/features/statements/ui/__tests__/StatementDetail.actions.component.test.tsx",
         "src/features/statements/ui/__tests__/StatementDetail.branch-a10.component.test.tsx",
@@ -99797,7 +100246,7 @@
         {
           "file": "src/features/users/ui/__tests__/user-surfaces-rest.branch-a07.component.test.tsx",
           "project": "component",
-          "caseId": "builds pending subscription changes, avatar updates, and refresh callbacks",
+          "caseId": "builds pending subscription changes, avatar selection, and refresh callbacks",
           "evidence": {
             "kind": "instrumented-full-suite",
             "relation": "direct",
@@ -100921,7 +101370,7 @@
         {
           "file": "src/features/users/ui/__tests__/user-surfaces-rest.branch-a07.component.test.tsx",
           "project": "component",
-          "caseId": "builds pending subscription changes, avatar updates, and refresh callbacks",
+          "caseId": "builds pending subscription changes, avatar selection, and refresh callbacks",
           "evidence": {
             "kind": "instrumented-full-suite",
             "relation": "direct",
@@ -101489,7 +101938,7 @@
         {
           "file": "src/features/users/ui/__tests__/user-surfaces-rest.branch-a07.component.test.tsx",
           "project": "component",
-          "caseId": "builds pending subscription changes, avatar updates, and refresh callbacks",
+          "caseId": "builds pending subscription changes, avatar selection, and refresh callbacks",
           "evidence": {
             "kind": "instrumented-full-suite",
             "relation": "direct",
@@ -104033,13 +104482,13 @@
         "e2e/studio-collaboration.e2e.spec.ts",
         "e2e/studio-context.e2e.spec.ts",
         "e2e/studio-event-navigation.e2e.spec.ts",
+        "e2e/studio-export-files.e2e.spec.ts",
+        "e2e/studio-export-recovery.e2e.spec.ts",
         "e2e/studio-media.e2e.spec.ts",
         "e2e/studio-personal-invitation.e2e.spec.ts",
+        "e2e/studio-preview-navigation.e2e.spec.ts",
         "e2e/studio-project-chat.e2e.spec.ts",
-        "src/features/agendas/hooks/__tests__/useAnimatedStudioDocument.component.test.tsx",
-        "src/features/communication-studio/logic/__tests__/patch-studio-node.unit.test.ts",
-        "src/features/communication-studio/logic/__tests__/rename-studio-node.unit.test.ts",
-        "src/features/communication-studio/logic/__tests__/studio-canvas-clipboard.unit.test.ts"
+        "src/features/agendas/hooks/__tests__/useAnimatedStudioDocument.component.test.tsx"
       ]
     },
     {
@@ -104263,6 +104712,7 @@
         "e2e/event-cohost-navigation.e2e.spec.ts",
         "e2e/navigation-responsive-reload.e2e.spec.ts",
         "e2e/studio-event-navigation.e2e.spec.ts",
+        "e2e/studio-preview-navigation.e2e.spec.ts",
         "src/features/agendas/hooks/__tests__/useAgendaArrowNavigation.component.test.tsx",
         "src/features/agendas/hooks/__tests__/useAgendaNavigation.component.test.tsx",
         "src/features/amendments/city-design/logic/__tests__/cityDesignNavigationQuality.unit.test.ts",
@@ -104270,8 +104720,7 @@
         "src/features/calendar/logic/__tests__/calendarEventNavigation.unit.test.ts",
         "src/features/communication-studio/ui/__tests__/StudioCreateNavigation.component.test.tsx",
         "src/features/navigation/__tests__/NavigationCommandDialogView.component.test.tsx",
-        "src/features/navigation/__tests__/NavigationFoundationViews.actions.component.test.tsx",
-        "src/features/navigation/__tests__/navigation-surfaces.lsf-a02.component.test.tsx"
+        "src/features/navigation/__tests__/NavigationFoundationViews.actions.component.test.tsx"
       ]
     },
     {
@@ -105979,13 +106428,13 @@
         "e2e/studio-collaboration.e2e.spec.ts",
         "e2e/studio-context.e2e.spec.ts",
         "e2e/studio-event-navigation.e2e.spec.ts",
+        "e2e/studio-export-files.e2e.spec.ts",
+        "e2e/studio-export-recovery.e2e.spec.ts",
         "e2e/studio-media.e2e.spec.ts",
         "e2e/studio-personal-invitation.e2e.spec.ts",
+        "e2e/studio-preview-navigation.e2e.spec.ts",
         "e2e/studio-project-chat.e2e.spec.ts",
-        "src/features/agendas/hooks/__tests__/useAnimatedStudioDocument.component.test.tsx",
-        "src/features/communication-studio/logic/__tests__/patch-studio-node.unit.test.ts",
-        "src/features/communication-studio/logic/__tests__/rename-studio-node.unit.test.ts",
-        "src/features/communication-studio/logic/__tests__/studio-canvas-clipboard.unit.test.ts"
+        "src/features/agendas/hooks/__tests__/useAnimatedStudioDocument.component.test.tsx"
       ]
     },
     {
@@ -106209,6 +106658,7 @@
         "e2e/event-cohost-navigation.e2e.spec.ts",
         "e2e/navigation-responsive-reload.e2e.spec.ts",
         "e2e/studio-event-navigation.e2e.spec.ts",
+        "e2e/studio-preview-navigation.e2e.spec.ts",
         "src/features/agendas/hooks/__tests__/useAgendaArrowNavigation.component.test.tsx",
         "src/features/agendas/hooks/__tests__/useAgendaNavigation.component.test.tsx",
         "src/features/amendments/city-design/logic/__tests__/cityDesignNavigationQuality.unit.test.ts",
@@ -106216,8 +106666,7 @@
         "src/features/calendar/logic/__tests__/calendarEventNavigation.unit.test.ts",
         "src/features/communication-studio/ui/__tests__/StudioCreateNavigation.component.test.tsx",
         "src/features/navigation/__tests__/NavigationCommandDialogView.component.test.tsx",
-        "src/features/navigation/__tests__/NavigationFoundationViews.actions.component.test.tsx",
-        "src/features/navigation/__tests__/navigation-surfaces.lsf-a02.component.test.tsx"
+        "src/features/navigation/__tests__/NavigationFoundationViews.actions.component.test.tsx"
       ]
     },
     {
@@ -107403,6 +107852,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "e2e/message-attachments.e2e.spec.ts",
         "src/features/messages/__tests__/contextAttachments.unit.test.ts",
         "src/features/messages/hooks/__tests__/useMessageAttachments.branch-a06.component.test.tsx",
         "src/features/messages/hooks/__tests__/useMessageAttachments.empty-reset.browser-component.test.tsx",
@@ -107413,8 +107863,7 @@
         "src/lib/ai/__tests__/messageContext.unit.test.ts",
         "src/lib/ai/__tests__/models.unit.test.ts",
         "src/lib/ai/__tests__/prompts.unit.test.ts",
-        "src/lib/ai/__tests__/schemas.unit.test.ts",
-        "src/server/project-chat/__tests__/attachments.unit.test.ts"
+        "src/lib/ai/__tests__/schemas.unit.test.ts"
       ]
     },
     {
@@ -109839,13 +110288,9 @@
         {
           "file": "src/routes/__tests__/editorRoutes.component.test.tsx",
           "project": "component",
-          "caseId": "requires either direct edit or group-management permission for group blogs",
+          "caseId": "handles loading, denial, defaults and tab navigation",
           "evidence": {
-            "kind": "instrumented-full-suite",
-            "relation": "direct",
-            "report": "coverage/coverage-final.json",
-            "coveredStatements": 13,
-            "totalStatements": 13
+            "relation": "direct"
           }
         }
       ],
@@ -115417,6 +115862,7 @@
       ],
       "suggestedTestRefs": [
         "e2e/accessibility.e2e.spec.ts",
+        "e2e/group-guest-access.e2e.spec.ts",
         "src/features/auth/hooks/__tests__/useEntityRouteAccess.component.test.tsx",
         "src/features/auth/logic/__tests__/checkEntityAccess.unit.test.ts",
         "src/features/auth/logic/__tests__/guestEntityRouteAccess.unit.test.ts",
@@ -115426,8 +115872,7 @@
         "src/features/auth/ui/__tests__/ChatGptAccess.component.test.tsx",
         "src/features/communication-studio/ui/__tests__/StudioProjectAccess.browser-component.test.tsx",
         "src/features/communication-studio/ui/__tests__/StudioProjectAccess.component.test.tsx",
-        "src/features/communication-studio/ui/__tests__/StudioProjectAccess.lifecycle.component.test.tsx",
-        "src/features/groups/logic/__tests__/hasGroupOperationAccess.unit.test.ts"
+        "src/features/communication-studio/ui/__tests__/StudioProjectAccess.lifecycle.component.test.tsx"
       ]
     },
     {
@@ -115611,6 +116056,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "e2e/studio-preview-navigation.e2e.spec.ts",
         "src/features/agendas/logic/__tests__/changeRequestDocumentPreview.unit.test.ts",
         "src/features/agendas/ui/__tests__/ChangeRequestCardsListView.cityDesignPreview.component.test.tsx",
         "src/features/amendments/city-design/ui/__tests__/CityDesignChangeRequestPreview.a04.component.test.tsx",
@@ -115621,8 +116067,7 @@
         "src/features/change-requests/hooks/__tests__/change-request-preview-hooks.component.test.tsx",
         "src/features/change-requests/ui/__tests__/CREditorPreviewView.spacing.component.test.tsx",
         "src/features/charts/logic/__tests__/eurostatChartPreview.unit.test.ts",
-        "src/features/charts/ui/__tests__/DatasetSamplePreview.component.test.tsx",
-        "src/features/charts/ui/__tests__/EurostatObservationPreviewTable.component.test.tsx"
+        "src/features/charts/ui/__tests__/DatasetSamplePreview.component.test.tsx"
       ]
     },
     {
@@ -117031,6 +117476,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "e2e/message-attachments.e2e.spec.ts",
         "src/features/messages/__tests__/contextAttachments.unit.test.ts",
         "src/features/messages/hooks/__tests__/useMessageAttachments.branch-a06.component.test.tsx",
         "src/features/messages/hooks/__tests__/useMessageAttachments.empty-reset.browser-component.test.tsx",
@@ -117041,8 +117487,7 @@
         "src/server/project-chat/__tests__/project-chat.database-integration.test.ts",
         "src/server/project-chat/__tests__/revisions.unit.test.ts",
         "src/server/project-chat/__tests__/run-boundaries.database-integration.test.ts",
-        "src/server/project-chat/__tests__/run.database-integration.test.ts",
-        "src/server/project-chat/__tests__/starter-ai-access.unit.test.ts"
+        "src/server/project-chat/__tests__/run.database-integration.test.ts"
       ]
     },
     {
@@ -118140,6 +118585,39 @@
         }
       ],
       "suggestedTestRefs": ["src/server/__tests__/push-subscription-service.unit.test.ts"]
+    },
+    {
+      "path": "src/server/pwa/__tests__/manifest.unit.test.ts",
+      "domain": "server:pwa",
+      "owner": "polity/server:pwa",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
+      "path": "src/server/pwa/manifest.ts",
+      "domain": "server:pwa",
+      "owner": "polity/server:pwa",
+      "kind": "production-code",
+      "verification": "instrument",
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/server/pwa/__tests__/manifest.unit.test.ts",
+          "project": "unit",
+          "caseId": "serves localized manifests with the same app identity for native browser requests"
+        }
+      ],
+      "suggestedTestRefs": [
+        "src/features/pwa/__tests__/manifestAssets.static-contract.test.ts",
+        "src/server/pwa/__tests__/manifest.unit.test.ts",
+        "src/zero/preloads/__tests__/route-manifests.unit.test.ts",
+        "tools/testing/check-coverage-manifest.mjs",
+        "tools/testing/coverage-manifest.json",
+        "tools/testing/generate-coverage-manifest.mjs"
+      ]
     },
     {
       "path": "src/server/resend-template-deployment.ts",
@@ -119642,6 +120120,8 @@
         }
       ],
       "suggestedTestRefs": [
+        "e2e/studio-export-files.e2e.spec.ts",
+        "e2e/studio-export-recovery.e2e.spec.ts",
         "src/features/events/logic/__tests__/icalExport.unit.test.ts",
         "src/features/shared/hooks/__tests__/useExportToolbarButtonController.component.test.tsx",
         "src/features/shared/ui/calendar/__tests__/CalendarExportButton.component.test.tsx",
@@ -119651,9 +120131,7 @@
         "src/server/studio/__tests__/ai-suggestions.database-integration.test.ts",
         "src/server/studio/__tests__/ai-suggestions.unit.test.ts",
         "src/server/studio/__tests__/canvas-workflow.database-integration.test.ts",
-        "src/server/studio/__tests__/chat-media.unit.test.ts",
-        "src/server/studio/__tests__/cleanup.unit.test.ts",
-        "src/server/studio/__tests__/collaborators.unit.test.ts"
+        "src/server/studio/__tests__/chat-media.unit.test.ts"
       ]
     },
     {
@@ -120033,6 +120511,8 @@
         }
       ],
       "suggestedTestRefs": [
+        "e2e/event-presentation-live.e2e.spec.ts",
+        "e2e/event-presentation-viewer.e2e.spec.ts",
         "src/features/agendas/hooks/__tests__/usePresentationAudio.browser-component.test.tsx",
         "src/features/agendas/hooks/__tests__/usePresentationAudio.callbacks.component.test.tsx",
         "src/features/agendas/hooks/__tests__/usePresentationAudio.component.test.tsx",
@@ -120042,9 +120522,7 @@
         "src/features/communication-studio/logic/__tests__/presentation-audio-player.component.test.tsx",
         "src/features/communication-studio/logic/__tests__/presentation-audio.unit.test.ts",
         "src/features/communication-studio/ui/__tests__/KonvaStudioCanvas.presentation.browser-component.test.tsx",
-        "src/routes/__tests__/event-presentation-route.component.test.tsx",
-        "src/server/studio/__tests__/after-commit.unit.test.ts",
-        "src/server/studio/__tests__/ai-sources.unit.test.ts"
+        "src/routes/__tests__/event-presentation-route.component.test.tsx"
       ]
     },
     {
@@ -121502,6 +121980,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "e2e/editor-table.e2e.spec.ts",
         "src/features/agendas/logic/__tests__/selectableAgendaBranches.unit.test.ts",
         "src/features/charts/logic/__tests__/datasetTableSelection.unit.test.ts",
         "src/features/charts/ui/__tests__/EurostatObservationPreviewTable.component.test.tsx",
@@ -121512,8 +121991,7 @@
         "src/features/groups/ui/__tests__/GuestsTable.coverage.component.test.tsx",
         "src/features/groups/ui/__tests__/MembershipsByRoleTables.component.test.tsx",
         "src/features/groups/ui/__tests__/RoleDetailsTable.component.test.tsx",
-        "src/features/groups/ui/__tests__/RoleDetailsTable.coverage.component.test.tsx",
-        "src/features/groups/ui/__tests__/RolesPermissionsTable.component.test.tsx"
+        "src/features/groups/ui/__tests__/RoleDetailsTable.coverage.component.test.tsx"
       ]
     },
     {
@@ -122096,6 +122574,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "e2e/editor-table.e2e.spec.ts",
         "src/features/agendas/logic/__tests__/selectableAgendaBranches.unit.test.ts",
         "src/features/charts/logic/__tests__/datasetTableSelection.unit.test.ts",
         "src/features/charts/ui/__tests__/EurostatObservationPreviewTable.component.test.tsx",
@@ -122106,8 +122585,7 @@
         "src/features/groups/ui/__tests__/GuestsTable.coverage.component.test.tsx",
         "src/features/groups/ui/__tests__/MembershipsByRoleTables.component.test.tsx",
         "src/features/groups/ui/__tests__/RoleDetailsTable.component.test.tsx",
-        "src/features/groups/ui/__tests__/RoleDetailsTable.coverage.component.test.tsx",
-        "src/features/groups/ui/__tests__/RolesPermissionsTable.component.test.tsx"
+        "src/features/groups/ui/__tests__/RoleDetailsTable.coverage.component.test.tsx"
       ]
     },
     {
@@ -122372,6 +122850,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "e2e/editor-table.e2e.spec.ts",
         "src/features/agendas/logic/__tests__/selectableAgendaBranches.unit.test.ts",
         "src/features/charts/logic/__tests__/datasetTableSelection.unit.test.ts",
         "src/features/charts/ui/__tests__/EurostatObservationPreviewTable.component.test.tsx",
@@ -122382,8 +122861,7 @@
         "src/features/groups/ui/__tests__/GuestsTable.coverage.component.test.tsx",
         "src/features/groups/ui/__tests__/MembershipsByRoleTables.component.test.tsx",
         "src/features/groups/ui/__tests__/RoleDetailsTable.component.test.tsx",
-        "src/features/groups/ui/__tests__/RoleDetailsTable.coverage.component.test.tsx",
-        "src/features/groups/ui/__tests__/RolesPermissionsTable.component.test.tsx"
+        "src/features/groups/ui/__tests__/RoleDetailsTable.coverage.component.test.tsx"
       ]
     },
     {
@@ -123369,6 +123847,35 @@
       ]
     },
     {
+      "path": "src/zero/amendments/support-votes.ts",
+      "domain": "zero:amendments",
+      "owner": "polity/zero:amendments",
+      "kind": "production-code",
+      "verification": "instrument",
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "e2e/amendment-support-share.e2e.spec.ts",
+          "project": "playwright",
+          "caseId": "withdrawing the latest vote removes older ballots for the same amendment @nightly @mobile"
+        }
+      ],
+      "suggestedTestRefs": [
+        "e2e/blog-support-votes.e2e.spec.ts",
+        "e2e/statement-support-votes.e2e.spec.ts",
+        "src/zero/amendments/__tests__/amendmentQueries.authorization.unit.test.ts",
+        "src/zero/amendments/__tests__/amendmentServerMutators.authorization.unit.test.ts",
+        "src/zero/amendments/__tests__/amendmentServerMutators.cityDesignBatch.unit.test.ts",
+        "src/zero/amendments/__tests__/amendmentSharedMutators.changeRequestNumbering.unit.test.ts",
+        "src/zero/amendments/__tests__/amendmentSharedMutators.cityDesignBatch.unit.test.ts",
+        "src/zero/amendments/__tests__/amendmentSharedMutators.documentChangeRequest.unit.test.ts",
+        "src/zero/amendments/__tests__/amendmentSharedMutators.formatFallback.unit.test.ts",
+        "src/zero/amendments/__tests__/amendmentSharedMutators.processAuthorization.unit.test.ts",
+        "src/zero/amendments/__tests__/amendmentSharedMutators.runtime-defaults.unit.test.ts",
+        "src/zero/amendments/__tests__/changeRequestVoting.unit.test.ts"
+      ]
+    },
+    {
       "path": "src/zero/amendments/table.ts",
       "domain": "zero:amendments",
       "owner": "polity/zero:amendments",
@@ -123390,6 +123897,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "e2e/editor-table.e2e.spec.ts",
         "src/features/agendas/logic/__tests__/selectableAgendaBranches.unit.test.ts",
         "src/features/charts/logic/__tests__/datasetTableSelection.unit.test.ts",
         "src/features/charts/ui/__tests__/EurostatObservationPreviewTable.component.test.tsx",
@@ -123400,8 +123908,7 @@
         "src/features/groups/ui/__tests__/GuestsTable.coverage.component.test.tsx",
         "src/features/groups/ui/__tests__/MembershipsByRoleTables.component.test.tsx",
         "src/features/groups/ui/__tests__/RoleDetailsTable.component.test.tsx",
-        "src/features/groups/ui/__tests__/RoleDetailsTable.coverage.component.test.tsx",
-        "src/features/groups/ui/__tests__/RolesPermissionsTable.component.test.tsx"
+        "src/features/groups/ui/__tests__/RoleDetailsTable.coverage.component.test.tsx"
       ]
     },
     {
@@ -123537,6 +124044,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "e2e/editor-table.e2e.spec.ts",
         "src/features/agendas/logic/__tests__/selectableAgendaBranches.unit.test.ts",
         "src/features/charts/logic/__tests__/datasetTableSelection.unit.test.ts",
         "src/features/charts/ui/__tests__/EurostatObservationPreviewTable.component.test.tsx",
@@ -123547,8 +124055,7 @@
         "src/features/groups/ui/__tests__/GuestsTable.coverage.component.test.tsx",
         "src/features/groups/ui/__tests__/MembershipsByRoleTables.component.test.tsx",
         "src/features/groups/ui/__tests__/RoleDetailsTable.component.test.tsx",
-        "src/features/groups/ui/__tests__/RoleDetailsTable.coverage.component.test.tsx",
-        "src/features/groups/ui/__tests__/RolesPermissionsTable.component.test.tsx"
+        "src/features/groups/ui/__tests__/RoleDetailsTable.coverage.component.test.tsx"
       ]
     },
     {
@@ -123829,6 +124336,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "e2e/editor-table.e2e.spec.ts",
         "src/features/agendas/logic/__tests__/selectableAgendaBranches.unit.test.ts",
         "src/features/charts/logic/__tests__/datasetTableSelection.unit.test.ts",
         "src/features/charts/ui/__tests__/EurostatObservationPreviewTable.component.test.tsx",
@@ -123839,8 +124347,7 @@
         "src/features/groups/ui/__tests__/GuestsTable.coverage.component.test.tsx",
         "src/features/groups/ui/__tests__/MembershipsByRoleTables.component.test.tsx",
         "src/features/groups/ui/__tests__/RoleDetailsTable.component.test.tsx",
-        "src/features/groups/ui/__tests__/RoleDetailsTable.coverage.component.test.tsx",
-        "src/features/groups/ui/__tests__/RolesPermissionsTable.component.test.tsx"
+        "src/features/groups/ui/__tests__/RoleDetailsTable.coverage.component.test.tsx"
       ]
     },
     {
@@ -124105,6 +124612,31 @@
       ]
     },
     {
+      "path": "src/zero/blogs/support-votes.ts",
+      "domain": "zero:blogs",
+      "owner": "polity/zero:blogs",
+      "kind": "production-code",
+      "verification": "instrument",
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/zero/blogs/__tests__/blogSharedMutators.branch-a10.unit.test.ts",
+          "project": "unit",
+          "caseId": "optimistically retracts every actor ballot and reduces the score once"
+        }
+      ],
+      "suggestedTestRefs": [
+        "e2e/blog-support-votes.e2e.spec.ts",
+        "e2e/statement-support-votes.e2e.spec.ts",
+        "src/zero/blogs/__tests__/blogQueries.authorization.unit.test.ts",
+        "src/zero/blogs/__tests__/blogQueries.results.unit.test.ts",
+        "src/zero/blogs/__tests__/blogServerMutators.branch-a10.unit.test.ts",
+        "src/zero/blogs/__tests__/blogSharedMutators.branch-a10.unit.test.ts",
+        "src/zero/blogs/__tests__/useBlogActions.lsf-a10.component.test.tsx",
+        "src/zero/blogs/__tests__/useBlogState.component.test.tsx"
+      ]
+    },
+    {
       "path": "src/zero/blogs/table.ts",
       "domain": "zero:blogs",
       "owner": "polity/zero:blogs",
@@ -124126,6 +124658,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "e2e/editor-table.e2e.spec.ts",
         "src/features/agendas/logic/__tests__/selectableAgendaBranches.unit.test.ts",
         "src/features/charts/logic/__tests__/datasetTableSelection.unit.test.ts",
         "src/features/charts/ui/__tests__/EurostatObservationPreviewTable.component.test.tsx",
@@ -124136,8 +124669,7 @@
         "src/features/groups/ui/__tests__/GuestsTable.coverage.component.test.tsx",
         "src/features/groups/ui/__tests__/MembershipsByRoleTables.component.test.tsx",
         "src/features/groups/ui/__tests__/RoleDetailsTable.component.test.tsx",
-        "src/features/groups/ui/__tests__/RoleDetailsTable.coverage.component.test.tsx",
-        "src/features/groups/ui/__tests__/RolesPermissionsTable.component.test.tsx"
+        "src/features/groups/ui/__tests__/RoleDetailsTable.coverage.component.test.tsx"
       ]
     },
     {
@@ -124369,6 +124901,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "e2e/editor-table.e2e.spec.ts",
         "src/features/agendas/logic/__tests__/selectableAgendaBranches.unit.test.ts",
         "src/features/charts/logic/__tests__/datasetTableSelection.unit.test.ts",
         "src/features/charts/ui/__tests__/EurostatObservationPreviewTable.component.test.tsx",
@@ -124379,8 +124912,7 @@
         "src/features/groups/ui/__tests__/GuestsTable.coverage.component.test.tsx",
         "src/features/groups/ui/__tests__/MembershipsByRoleTables.component.test.tsx",
         "src/features/groups/ui/__tests__/RoleDetailsTable.component.test.tsx",
-        "src/features/groups/ui/__tests__/RoleDetailsTable.coverage.component.test.tsx",
-        "src/features/groups/ui/__tests__/RolesPermissionsTable.component.test.tsx"
+        "src/features/groups/ui/__tests__/RoleDetailsTable.coverage.component.test.tsx"
       ]
     },
     {
@@ -124699,6 +125231,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "e2e/editor-table.e2e.spec.ts",
         "src/features/agendas/logic/__tests__/selectableAgendaBranches.unit.test.ts",
         "src/features/charts/logic/__tests__/datasetTableSelection.unit.test.ts",
         "src/features/charts/ui/__tests__/EurostatObservationPreviewTable.component.test.tsx",
@@ -124709,8 +125242,7 @@
         "src/features/groups/ui/__tests__/GuestsTable.coverage.component.test.tsx",
         "src/features/groups/ui/__tests__/MembershipsByRoleTables.component.test.tsx",
         "src/features/groups/ui/__tests__/RoleDetailsTable.component.test.tsx",
-        "src/features/groups/ui/__tests__/RoleDetailsTable.coverage.component.test.tsx",
-        "src/features/groups/ui/__tests__/RolesPermissionsTable.component.test.tsx"
+        "src/features/groups/ui/__tests__/RoleDetailsTable.coverage.component.test.tsx"
       ]
     },
     {
@@ -125305,6 +125837,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "e2e/editor-table.e2e.spec.ts",
         "src/features/agendas/logic/__tests__/selectableAgendaBranches.unit.test.ts",
         "src/features/charts/logic/__tests__/datasetTableSelection.unit.test.ts",
         "src/features/charts/ui/__tests__/EurostatObservationPreviewTable.component.test.tsx",
@@ -125315,8 +125848,7 @@
         "src/features/groups/ui/__tests__/GuestsTable.coverage.component.test.tsx",
         "src/features/groups/ui/__tests__/MembershipsByRoleTables.component.test.tsx",
         "src/features/groups/ui/__tests__/RoleDetailsTable.component.test.tsx",
-        "src/features/groups/ui/__tests__/RoleDetailsTable.coverage.component.test.tsx",
-        "src/features/groups/ui/__tests__/RolesPermissionsTable.component.test.tsx"
+        "src/features/groups/ui/__tests__/RoleDetailsTable.coverage.component.test.tsx"
       ]
     },
     {
@@ -125573,6 +126105,7 @@
       ],
       "suggestedTestRefs": [
         "e2e/accessibility.e2e.spec.ts",
+        "e2e/group-guest-access.e2e.spec.ts",
         "src/features/auth/hooks/__tests__/useEntityRouteAccess.component.test.tsx",
         "src/features/auth/logic/__tests__/checkEntityAccess.unit.test.ts",
         "src/features/auth/logic/__tests__/guestEntityRouteAccess.unit.test.ts",
@@ -125582,8 +126115,7 @@
         "src/features/auth/ui/__tests__/ChatGptAccess.component.test.tsx",
         "src/features/communication-studio/ui/__tests__/StudioProjectAccess.browser-component.test.tsx",
         "src/features/communication-studio/ui/__tests__/StudioProjectAccess.component.test.tsx",
-        "src/features/communication-studio/ui/__tests__/StudioProjectAccess.lifecycle.component.test.tsx",
-        "src/features/groups/logic/__tests__/hasGroupOperationAccess.unit.test.ts"
+        "src/features/communication-studio/ui/__tests__/StudioProjectAccess.lifecycle.component.test.tsx"
       ]
     },
     {
@@ -126136,6 +126668,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "e2e/editor-table.e2e.spec.ts",
         "src/features/agendas/logic/__tests__/selectableAgendaBranches.unit.test.ts",
         "src/features/charts/logic/__tests__/datasetTableSelection.unit.test.ts",
         "src/features/charts/ui/__tests__/EurostatObservationPreviewTable.component.test.tsx",
@@ -126146,8 +126679,7 @@
         "src/features/groups/ui/__tests__/GuestsTable.coverage.component.test.tsx",
         "src/features/groups/ui/__tests__/MembershipsByRoleTables.component.test.tsx",
         "src/features/groups/ui/__tests__/RoleDetailsTable.component.test.tsx",
-        "src/features/groups/ui/__tests__/RoleDetailsTable.coverage.component.test.tsx",
-        "src/features/groups/ui/__tests__/RolesPermissionsTable.component.test.tsx"
+        "src/features/groups/ui/__tests__/RoleDetailsTable.coverage.component.test.tsx"
       ]
     },
     {
@@ -126361,6 +126893,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "e2e/editor-table.e2e.spec.ts",
         "src/features/agendas/logic/__tests__/selectableAgendaBranches.unit.test.ts",
         "src/features/charts/logic/__tests__/datasetTableSelection.unit.test.ts",
         "src/features/charts/ui/__tests__/EurostatObservationPreviewTable.component.test.tsx",
@@ -126371,8 +126904,7 @@
         "src/features/groups/ui/__tests__/GuestsTable.coverage.component.test.tsx",
         "src/features/groups/ui/__tests__/MembershipsByRoleTables.component.test.tsx",
         "src/features/groups/ui/__tests__/RoleDetailsTable.component.test.tsx",
-        "src/features/groups/ui/__tests__/RoleDetailsTable.coverage.component.test.tsx",
-        "src/features/groups/ui/__tests__/RolesPermissionsTable.component.test.tsx"
+        "src/features/groups/ui/__tests__/RoleDetailsTable.coverage.component.test.tsx"
       ]
     },
     {
@@ -126488,6 +127020,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "e2e/editor-table.e2e.spec.ts",
         "src/features/agendas/logic/__tests__/selectableAgendaBranches.unit.test.ts",
         "src/features/charts/logic/__tests__/datasetTableSelection.unit.test.ts",
         "src/features/charts/ui/__tests__/EurostatObservationPreviewTable.component.test.tsx",
@@ -126498,8 +127031,7 @@
         "src/features/groups/ui/__tests__/GuestsTable.coverage.component.test.tsx",
         "src/features/groups/ui/__tests__/MembershipsByRoleTables.component.test.tsx",
         "src/features/groups/ui/__tests__/RoleDetailsTable.component.test.tsx",
-        "src/features/groups/ui/__tests__/RoleDetailsTable.coverage.component.test.tsx",
-        "src/features/groups/ui/__tests__/RolesPermissionsTable.component.test.tsx"
+        "src/features/groups/ui/__tests__/RoleDetailsTable.coverage.component.test.tsx"
       ]
     },
     {
@@ -126587,6 +127119,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "e2e/editor-table.e2e.spec.ts",
         "src/features/agendas/logic/__tests__/selectableAgendaBranches.unit.test.ts",
         "src/features/charts/logic/__tests__/datasetTableSelection.unit.test.ts",
         "src/features/charts/ui/__tests__/EurostatObservationPreviewTable.component.test.tsx",
@@ -126597,8 +127130,7 @@
         "src/features/groups/ui/__tests__/GuestsTable.coverage.component.test.tsx",
         "src/features/groups/ui/__tests__/MembershipsByRoleTables.component.test.tsx",
         "src/features/groups/ui/__tests__/RoleDetailsTable.component.test.tsx",
-        "src/features/groups/ui/__tests__/RoleDetailsTable.coverage.component.test.tsx",
-        "src/features/groups/ui/__tests__/RolesPermissionsTable.component.test.tsx"
+        "src/features/groups/ui/__tests__/RoleDetailsTable.coverage.component.test.tsx"
       ]
     },
     {
@@ -126891,6 +127423,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "e2e/editor-table.e2e.spec.ts",
         "src/features/agendas/logic/__tests__/selectableAgendaBranches.unit.test.ts",
         "src/features/charts/logic/__tests__/datasetTableSelection.unit.test.ts",
         "src/features/charts/ui/__tests__/EurostatObservationPreviewTable.component.test.tsx",
@@ -126901,8 +127434,7 @@
         "src/features/groups/ui/__tests__/GuestsTable.coverage.component.test.tsx",
         "src/features/groups/ui/__tests__/MembershipsByRoleTables.component.test.tsx",
         "src/features/groups/ui/__tests__/RoleDetailsTable.component.test.tsx",
-        "src/features/groups/ui/__tests__/RoleDetailsTable.coverage.component.test.tsx",
-        "src/features/groups/ui/__tests__/RolesPermissionsTable.component.test.tsx"
+        "src/features/groups/ui/__tests__/RoleDetailsTable.coverage.component.test.tsx"
       ]
     },
     {
@@ -127277,6 +127809,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "e2e/editor-table.e2e.spec.ts",
         "src/features/agendas/logic/__tests__/selectableAgendaBranches.unit.test.ts",
         "src/features/charts/logic/__tests__/datasetTableSelection.unit.test.ts",
         "src/features/charts/ui/__tests__/EurostatObservationPreviewTable.component.test.tsx",
@@ -127287,8 +127820,7 @@
         "src/features/groups/ui/__tests__/GuestsTable.coverage.component.test.tsx",
         "src/features/groups/ui/__tests__/MembershipsByRoleTables.component.test.tsx",
         "src/features/groups/ui/__tests__/RoleDetailsTable.component.test.tsx",
-        "src/features/groups/ui/__tests__/RoleDetailsTable.coverage.component.test.tsx",
-        "src/features/groups/ui/__tests__/RolesPermissionsTable.component.test.tsx"
+        "src/features/groups/ui/__tests__/RoleDetailsTable.coverage.component.test.tsx"
       ]
     },
     {
@@ -127611,6 +128143,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "e2e/editor-table.e2e.spec.ts",
         "src/features/agendas/logic/__tests__/selectableAgendaBranches.unit.test.ts",
         "src/features/charts/logic/__tests__/datasetTableSelection.unit.test.ts",
         "src/features/charts/ui/__tests__/EurostatObservationPreviewTable.component.test.tsx",
@@ -127621,8 +128154,7 @@
         "src/features/groups/ui/__tests__/GuestsTable.coverage.component.test.tsx",
         "src/features/groups/ui/__tests__/MembershipsByRoleTables.component.test.tsx",
         "src/features/groups/ui/__tests__/RoleDetailsTable.component.test.tsx",
-        "src/features/groups/ui/__tests__/RoleDetailsTable.coverage.component.test.tsx",
-        "src/features/groups/ui/__tests__/RolesPermissionsTable.component.test.tsx"
+        "src/features/groups/ui/__tests__/RoleDetailsTable.coverage.component.test.tsx"
       ]
     },
     {
@@ -128244,6 +128776,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "e2e/editor-table.e2e.spec.ts",
         "src/features/agendas/logic/__tests__/selectableAgendaBranches.unit.test.ts",
         "src/features/charts/logic/__tests__/datasetTableSelection.unit.test.ts",
         "src/features/charts/ui/__tests__/EurostatObservationPreviewTable.component.test.tsx",
@@ -128254,8 +128787,7 @@
         "src/features/groups/ui/__tests__/GuestsTable.coverage.component.test.tsx",
         "src/features/groups/ui/__tests__/MembershipsByRoleTables.component.test.tsx",
         "src/features/groups/ui/__tests__/RoleDetailsTable.component.test.tsx",
-        "src/features/groups/ui/__tests__/RoleDetailsTable.coverage.component.test.tsx",
-        "src/features/groups/ui/__tests__/RolesPermissionsTable.component.test.tsx"
+        "src/features/groups/ui/__tests__/RoleDetailsTable.coverage.component.test.tsx"
       ]
     },
     {
@@ -129013,6 +129545,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "e2e/editor-table.e2e.spec.ts",
         "src/features/agendas/logic/__tests__/selectableAgendaBranches.unit.test.ts",
         "src/features/charts/logic/__tests__/datasetTableSelection.unit.test.ts",
         "src/features/charts/ui/__tests__/EurostatObservationPreviewTable.component.test.tsx",
@@ -129023,8 +129556,7 @@
         "src/features/groups/ui/__tests__/GuestsTable.coverage.component.test.tsx",
         "src/features/groups/ui/__tests__/MembershipsByRoleTables.component.test.tsx",
         "src/features/groups/ui/__tests__/RoleDetailsTable.component.test.tsx",
-        "src/features/groups/ui/__tests__/RoleDetailsTable.coverage.component.test.tsx",
-        "src/features/groups/ui/__tests__/RolesPermissionsTable.component.test.tsx"
+        "src/features/groups/ui/__tests__/RoleDetailsTable.coverage.component.test.tsx"
       ]
     },
     {
@@ -129494,6 +130026,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "e2e/editor-table.e2e.spec.ts",
         "src/features/agendas/logic/__tests__/selectableAgendaBranches.unit.test.ts",
         "src/features/charts/logic/__tests__/datasetTableSelection.unit.test.ts",
         "src/features/charts/ui/__tests__/EurostatObservationPreviewTable.component.test.tsx",
@@ -129504,8 +130037,7 @@
         "src/features/groups/ui/__tests__/GuestsTable.coverage.component.test.tsx",
         "src/features/groups/ui/__tests__/MembershipsByRoleTables.component.test.tsx",
         "src/features/groups/ui/__tests__/RoleDetailsTable.component.test.tsx",
-        "src/features/groups/ui/__tests__/RoleDetailsTable.coverage.component.test.tsx",
-        "src/features/groups/ui/__tests__/RolesPermissionsTable.component.test.tsx"
+        "src/features/groups/ui/__tests__/RoleDetailsTable.coverage.component.test.tsx"
       ]
     },
     {
@@ -130244,6 +130776,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "e2e/editor-table.e2e.spec.ts",
         "src/features/agendas/logic/__tests__/selectableAgendaBranches.unit.test.ts",
         "src/features/charts/logic/__tests__/datasetTableSelection.unit.test.ts",
         "src/features/charts/ui/__tests__/EurostatObservationPreviewTable.component.test.tsx",
@@ -130254,8 +130787,7 @@
         "src/features/groups/ui/__tests__/GuestsTable.coverage.component.test.tsx",
         "src/features/groups/ui/__tests__/MembershipsByRoleTables.component.test.tsx",
         "src/features/groups/ui/__tests__/RoleDetailsTable.component.test.tsx",
-        "src/features/groups/ui/__tests__/RoleDetailsTable.coverage.component.test.tsx",
-        "src/features/groups/ui/__tests__/RolesPermissionsTable.component.test.tsx"
+        "src/features/groups/ui/__tests__/RoleDetailsTable.coverage.component.test.tsx"
       ]
     },
     {
@@ -130794,6 +131326,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "e2e/editor-table.e2e.spec.ts",
         "src/features/agendas/logic/__tests__/selectableAgendaBranches.unit.test.ts",
         "src/features/charts/logic/__tests__/datasetTableSelection.unit.test.ts",
         "src/features/charts/ui/__tests__/EurostatObservationPreviewTable.component.test.tsx",
@@ -130804,8 +131337,7 @@
         "src/features/groups/ui/__tests__/GuestsTable.coverage.component.test.tsx",
         "src/features/groups/ui/__tests__/MembershipsByRoleTables.component.test.tsx",
         "src/features/groups/ui/__tests__/RoleDetailsTable.component.test.tsx",
-        "src/features/groups/ui/__tests__/RoleDetailsTable.coverage.component.test.tsx",
-        "src/features/groups/ui/__tests__/RolesPermissionsTable.component.test.tsx"
+        "src/features/groups/ui/__tests__/RoleDetailsTable.coverage.component.test.tsx"
       ]
     },
     {
@@ -131320,6 +131852,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "e2e/editor-table.e2e.spec.ts",
         "src/features/agendas/logic/__tests__/selectableAgendaBranches.unit.test.ts",
         "src/features/charts/logic/__tests__/datasetTableSelection.unit.test.ts",
         "src/features/charts/ui/__tests__/EurostatObservationPreviewTable.component.test.tsx",
@@ -131330,8 +131863,7 @@
         "src/features/groups/ui/__tests__/GuestsTable.coverage.component.test.tsx",
         "src/features/groups/ui/__tests__/MembershipsByRoleTables.component.test.tsx",
         "src/features/groups/ui/__tests__/RoleDetailsTable.component.test.tsx",
-        "src/features/groups/ui/__tests__/RoleDetailsTable.coverage.component.test.tsx",
-        "src/features/groups/ui/__tests__/RolesPermissionsTable.component.test.tsx"
+        "src/features/groups/ui/__tests__/RoleDetailsTable.coverage.component.test.tsx"
       ]
     },
     {
@@ -131561,6 +132093,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "e2e/editor-table.e2e.spec.ts",
         "src/features/agendas/logic/__tests__/selectableAgendaBranches.unit.test.ts",
         "src/features/charts/logic/__tests__/datasetTableSelection.unit.test.ts",
         "src/features/charts/ui/__tests__/EurostatObservationPreviewTable.component.test.tsx",
@@ -131571,8 +132104,7 @@
         "src/features/groups/ui/__tests__/GuestsTable.coverage.component.test.tsx",
         "src/features/groups/ui/__tests__/MembershipsByRoleTables.component.test.tsx",
         "src/features/groups/ui/__tests__/RoleDetailsTable.component.test.tsx",
-        "src/features/groups/ui/__tests__/RoleDetailsTable.coverage.component.test.tsx",
-        "src/features/groups/ui/__tests__/RolesPermissionsTable.component.test.tsx"
+        "src/features/groups/ui/__tests__/RoleDetailsTable.coverage.component.test.tsx"
       ]
     },
     {
@@ -131823,6 +132355,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "e2e/editor-table.e2e.spec.ts",
         "src/features/agendas/logic/__tests__/selectableAgendaBranches.unit.test.ts",
         "src/features/charts/logic/__tests__/datasetTableSelection.unit.test.ts",
         "src/features/charts/ui/__tests__/EurostatObservationPreviewTable.component.test.tsx",
@@ -131833,8 +132366,7 @@
         "src/features/groups/ui/__tests__/GuestsTable.coverage.component.test.tsx",
         "src/features/groups/ui/__tests__/MembershipsByRoleTables.component.test.tsx",
         "src/features/groups/ui/__tests__/RoleDetailsTable.component.test.tsx",
-        "src/features/groups/ui/__tests__/RoleDetailsTable.coverage.component.test.tsx",
-        "src/features/groups/ui/__tests__/RolesPermissionsTable.component.test.tsx"
+        "src/features/groups/ui/__tests__/RoleDetailsTable.coverage.component.test.tsx"
       ]
     },
     {
@@ -132683,6 +133215,7 @@
       ],
       "suggestedTestRefs": [
         "e2e/accessibility.e2e.spec.ts",
+        "e2e/group-guest-access.e2e.spec.ts",
         "src/features/auth/hooks/__tests__/useEntityRouteAccess.component.test.tsx",
         "src/features/auth/logic/__tests__/checkEntityAccess.unit.test.ts",
         "src/features/auth/logic/__tests__/guestEntityRouteAccess.unit.test.ts",
@@ -132692,8 +133225,7 @@
         "src/features/auth/ui/__tests__/ChatGptAccess.component.test.tsx",
         "src/features/communication-studio/ui/__tests__/StudioProjectAccess.browser-component.test.tsx",
         "src/features/communication-studio/ui/__tests__/StudioProjectAccess.component.test.tsx",
-        "src/features/communication-studio/ui/__tests__/StudioProjectAccess.lifecycle.component.test.tsx",
-        "src/features/groups/logic/__tests__/hasGroupOperationAccess.unit.test.ts"
+        "src/features/communication-studio/ui/__tests__/StudioProjectAccess.lifecycle.component.test.tsx"
       ]
     },
     {
@@ -132978,6 +133510,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "e2e/editor-table.e2e.spec.ts",
         "src/features/agendas/logic/__tests__/selectableAgendaBranches.unit.test.ts",
         "src/features/charts/logic/__tests__/datasetTableSelection.unit.test.ts",
         "src/features/charts/ui/__tests__/EurostatObservationPreviewTable.component.test.tsx",
@@ -132988,8 +133521,7 @@
         "src/features/groups/ui/__tests__/GuestsTable.coverage.component.test.tsx",
         "src/features/groups/ui/__tests__/MembershipsByRoleTables.component.test.tsx",
         "src/features/groups/ui/__tests__/RoleDetailsTable.component.test.tsx",
-        "src/features/groups/ui/__tests__/RoleDetailsTable.coverage.component.test.tsx",
-        "src/features/groups/ui/__tests__/RolesPermissionsTable.component.test.tsx"
+        "src/features/groups/ui/__tests__/RoleDetailsTable.coverage.component.test.tsx"
       ]
     },
     {
@@ -133842,6 +134374,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "e2e/editor-table.e2e.spec.ts",
         "src/features/agendas/logic/__tests__/selectableAgendaBranches.unit.test.ts",
         "src/features/charts/logic/__tests__/datasetTableSelection.unit.test.ts",
         "src/features/charts/ui/__tests__/EurostatObservationPreviewTable.component.test.tsx",
@@ -133852,8 +134385,7 @@
         "src/features/groups/ui/__tests__/GuestsTable.coverage.component.test.tsx",
         "src/features/groups/ui/__tests__/MembershipsByRoleTables.component.test.tsx",
         "src/features/groups/ui/__tests__/RoleDetailsTable.component.test.tsx",
-        "src/features/groups/ui/__tests__/RoleDetailsTable.coverage.component.test.tsx",
-        "src/features/groups/ui/__tests__/RolesPermissionsTable.component.test.tsx"
+        "src/features/groups/ui/__tests__/RoleDetailsTable.coverage.component.test.tsx"
       ]
     },
     {
@@ -134616,6 +135148,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "e2e/editor-table.e2e.spec.ts",
         "src/features/agendas/logic/__tests__/selectableAgendaBranches.unit.test.ts",
         "src/features/charts/logic/__tests__/datasetTableSelection.unit.test.ts",
         "src/features/charts/ui/__tests__/EurostatObservationPreviewTable.component.test.tsx",
@@ -134626,8 +135159,7 @@
         "src/features/groups/ui/__tests__/GuestsTable.coverage.component.test.tsx",
         "src/features/groups/ui/__tests__/MembershipsByRoleTables.component.test.tsx",
         "src/features/groups/ui/__tests__/RoleDetailsTable.component.test.tsx",
-        "src/features/groups/ui/__tests__/RoleDetailsTable.coverage.component.test.tsx",
-        "src/features/groups/ui/__tests__/RolesPermissionsTable.component.test.tsx"
+        "src/features/groups/ui/__tests__/RoleDetailsTable.coverage.component.test.tsx"
       ]
     },
     {
@@ -135025,6 +135557,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "e2e/editor-table.e2e.spec.ts",
         "src/features/agendas/logic/__tests__/selectableAgendaBranches.unit.test.ts",
         "src/features/charts/logic/__tests__/datasetTableSelection.unit.test.ts",
         "src/features/charts/ui/__tests__/EurostatObservationPreviewTable.component.test.tsx",
@@ -135035,8 +135568,7 @@
         "src/features/groups/ui/__tests__/GuestsTable.coverage.component.test.tsx",
         "src/features/groups/ui/__tests__/MembershipsByRoleTables.component.test.tsx",
         "src/features/groups/ui/__tests__/RoleDetailsTable.component.test.tsx",
-        "src/features/groups/ui/__tests__/RoleDetailsTable.coverage.component.test.tsx",
-        "src/features/groups/ui/__tests__/RolesPermissionsTable.component.test.tsx"
+        "src/features/groups/ui/__tests__/RoleDetailsTable.coverage.component.test.tsx"
       ]
     },
     {
@@ -135352,6 +135884,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "e2e/editor-table.e2e.spec.ts",
         "src/features/agendas/logic/__tests__/selectableAgendaBranches.unit.test.ts",
         "src/features/charts/logic/__tests__/datasetTableSelection.unit.test.ts",
         "src/features/charts/ui/__tests__/EurostatObservationPreviewTable.component.test.tsx",
@@ -135362,8 +135895,7 @@
         "src/features/groups/ui/__tests__/GuestsTable.coverage.component.test.tsx",
         "src/features/groups/ui/__tests__/MembershipsByRoleTables.component.test.tsx",
         "src/features/groups/ui/__tests__/RoleDetailsTable.component.test.tsx",
-        "src/features/groups/ui/__tests__/RoleDetailsTable.coverage.component.test.tsx",
-        "src/features/groups/ui/__tests__/RolesPermissionsTable.component.test.tsx"
+        "src/features/groups/ui/__tests__/RoleDetailsTable.coverage.component.test.tsx"
       ]
     },
     {
@@ -135765,6 +136297,35 @@
       ]
     },
     {
+      "path": "src/zero/votes/support-votes.ts",
+      "domain": "zero:votes",
+      "owner": "polity/zero:votes",
+      "kind": "production-code",
+      "verification": "instrument",
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/zero/blogs/__tests__/blogSharedMutators.branch-a10.unit.test.ts",
+          "project": "unit",
+          "caseId": "updates the latest ballot for the actor and drops superseded ballots"
+        }
+      ],
+      "suggestedTestRefs": [
+        "e2e/blog-support-votes.e2e.spec.ts",
+        "e2e/statement-support-votes.e2e.spec.ts",
+        "src/zero/votes/__tests__/indicativeParticipation.authorization.unit.test.ts",
+        "src/zero/votes/__tests__/replaceIndicativeVote.missingVoterId.branch-a10.unit.test.ts",
+        "src/zero/votes/__tests__/useVoteActions.lsf-a10.component.test.tsx",
+        "src/zero/votes/__tests__/useVoteState.component.test.tsx",
+        "src/zero/votes/__tests__/vote-workflow.unit.test.ts",
+        "src/zero/votes/__tests__/voteQueryBranches.unit.test.ts",
+        "src/zero/votes/__tests__/voteServerMutators.internalBranches.unit.test.ts",
+        "src/zero/votes/__tests__/voteServerMutators.process-engine.unit.test.ts",
+        "src/zero/votes/__tests__/voteSharedMutators.ballotVisibility.unit.test.ts",
+        "src/zero/votes/__tests__/voteSharedMutators.branches.unit.test.ts"
+      ]
+    },
+    {
       "path": "src/zero/votes/table.ts",
       "domain": "zero:votes",
       "owner": "polity/zero:votes",
@@ -135786,6 +136347,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "e2e/editor-table.e2e.spec.ts",
         "src/features/agendas/logic/__tests__/selectableAgendaBranches.unit.test.ts",
         "src/features/charts/logic/__tests__/datasetTableSelection.unit.test.ts",
         "src/features/charts/ui/__tests__/EurostatObservationPreviewTable.component.test.tsx",
@@ -135796,8 +136358,7 @@
         "src/features/groups/ui/__tests__/GuestsTable.coverage.component.test.tsx",
         "src/features/groups/ui/__tests__/MembershipsByRoleTables.component.test.tsx",
         "src/features/groups/ui/__tests__/RoleDetailsTable.component.test.tsx",
-        "src/features/groups/ui/__tests__/RoleDetailsTable.coverage.component.test.tsx",
-        "src/features/groups/ui/__tests__/RolesPermissionsTable.component.test.tsx"
+        "src/features/groups/ui/__tests__/RoleDetailsTable.coverage.component.test.tsx"
       ]
     },
     {
@@ -136121,6 +136682,7 @@
         }
       ],
       "suggestedTestRefs": [
+        "e2e/editor-table.e2e.spec.ts",
         "src/features/agendas/logic/__tests__/selectableAgendaBranches.unit.test.ts",
         "src/features/charts/logic/__tests__/datasetTableSelection.unit.test.ts",
         "src/features/charts/ui/__tests__/EurostatObservationPreviewTable.component.test.tsx",
@@ -136131,8 +136693,7 @@
         "src/features/groups/ui/__tests__/GuestsTable.coverage.component.test.tsx",
         "src/features/groups/ui/__tests__/MembershipsByRoleTables.component.test.tsx",
         "src/features/groups/ui/__tests__/RoleDetailsTable.component.test.tsx",
-        "src/features/groups/ui/__tests__/RoleDetailsTable.coverage.component.test.tsx",
-        "src/features/groups/ui/__tests__/RolesPermissionsTable.component.test.tsx"
+        "src/features/groups/ui/__tests__/RoleDetailsTable.coverage.component.test.tsx"
       ]
     },
     {
@@ -136439,6 +137000,76 @@
     },
     {
       "path": "supabase/migrations/20261218005000_user_subscriber_counts.sql",
+      "domain": "database",
+      "owner": "polity/database",
+      "kind": "declarative",
+      "verification": "database-contract",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
+      "path": "supabase/migrations/20261219210000_resync_rich_text_descriptions.sql",
+      "domain": "database",
+      "owner": "polity/database",
+      "kind": "declarative",
+      "verification": "database-contract",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
+      "path": "supabase/migrations/20261220000000_blog_support_vote_totals.sql",
+      "domain": "database",
+      "owner": "polity/database",
+      "kind": "declarative",
+      "verification": "database-contract",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
+      "path": "supabase/migrations/20261220010000_restore_blog_writer_invitation_roles.sql",
+      "domain": "database",
+      "owner": "polity/database",
+      "kind": "declarative",
+      "verification": "database-contract",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
+      "path": "supabase/migrations/20261220020000_amendment_support_vote_totals.sql",
+      "domain": "database",
+      "owner": "polity/database",
+      "kind": "declarative",
+      "verification": "database-contract",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
+      "path": "supabase/migrations/20261220030000_statement_support_vote_totals.sql",
+      "domain": "database",
+      "owner": "polity/database",
+      "kind": "declarative",
+      "verification": "database-contract",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
+      "path": "supabase/migrations/20261222031000_studio_vote_choice_semantics.sql",
+      "domain": "database",
+      "owner": "polity/database",
+      "kind": "declarative",
+      "verification": "database-contract",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
+      "path": "supabase/migrations/20261223153000_studio_vote_legacy_electorate.sql",
       "domain": "database",
       "owner": "polity/database",
       "kind": "declarative",
@@ -137883,6 +138514,16 @@
     },
     {
       "path": "tools/e2e/build.mjs",
+      "domain": "tools:e2e",
+      "owner": "polity/tools:e2e",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
+      "path": "tools/e2e/dataset-providers.mjs",
       "domain": "tools:e2e",
       "owner": "polity/tools:e2e",
       "kind": "test-infrastructure",

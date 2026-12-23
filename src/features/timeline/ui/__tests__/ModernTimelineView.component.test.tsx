@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
@@ -91,6 +91,7 @@ function props(overrides: Record<string, any> = {}) {
     decisionTerminal: { urgentCount: 2, decisions: [], isLoading: false },
     civicTimeline: {
       availableTopics: [],
+      followedEntityIds: new Set<string>(),
       mapItems: [],
       discoverCount: 0,
       userCoordinates: { lat: 1, lng: 2 },
@@ -140,6 +141,7 @@ describe('ModernTimelineView', () => {
       showFilterPanel: true,
       civicTimeline: {
         availableTopics: ['climate'],
+        followedEntityIds: new Set(['followed-group']),
         mapItems: [{ id: 'one' }],
         discoverCount: 3,
         userCoordinates: undefined,
@@ -156,7 +158,11 @@ describe('ModernTimelineView', () => {
     expect(screen.getByText('features.timeline.around.discoverCount:3')).toBeTruthy();
     expect(screen.getByText('features.timeline.around.noUserLocation')).toBeTruthy();
     expect(screen.getByRole('link').getAttribute('href')).toBe('/search');
-    expect(mocks.railProps?.queryContext).toEqual({ contentTypes: ['event'], dateRange: 'all' });
+    expect(mocks.railProps?.queryContext).toEqual({
+      contentTypes: ['event'],
+      dateRange: 'all',
+      followedEntityIds: new Set(['followed-group']),
+    });
     mocks.headerProps?.onFilterClick();
     expect(viewProps.setShowFilterPanel).toHaveBeenCalledWith(expect.any(Function));
     mocks.filterProps?.onClose();
@@ -169,6 +175,30 @@ describe('ModernTimelineView', () => {
     expect(screen.queryByText('features.timeline.around.noUserLocation')).toBeNull();
     expect(container.querySelector('a')).toBeNull();
     expect(mocks.railProps?.queryContext).toBeUndefined();
+  });
+
+  it('passes a selected discovery marker to the paged rail and removes it when filtered out', () => {
+    const mappedGroup = { id: 'discover:group', title: 'Local group' };
+    const viewProps = props({
+      virtualizeTimeline: true,
+      radiusKm: 'all',
+      civicTimeline: { ...props().civicTimeline, mapItems: [mappedGroup] },
+    });
+    const view = render(<ModernTimelineView mapVisible {...(viewProps as any)} />);
+
+    expect(mocks.railProps?.selectedMapItem).toBeUndefined();
+    act(() => mocks.mapProps?.onItemSelect(mappedGroup));
+    expect(mocks.railProps?.selectedMapItem).toBe(mappedGroup);
+    expect(viewProps.handleMapItemSelect).toHaveBeenCalledWith(mappedGroup);
+    expect(mocks.railProps?.queryContext).toBeDefined();
+
+    view.rerender(
+      <ModernTimelineView
+        mapVisible
+        {...({ ...viewProps, civicTimeline: { ...viewProps.civicTimeline, mapItems: [] } } as any)}
+      />
+    );
+    expect(mocks.railProps?.selectedMapItem).toBeUndefined();
   });
 
   it.each([

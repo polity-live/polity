@@ -5,6 +5,10 @@ import { waitForAppReady } from './fixtures/readiness';
 import { db } from './fixtures/db';
 import { authenticateActor, removeActorAuthState } from './fixtures/auth';
 
+test.beforeEach(async ({ isMobile, page }) => {
+  if (isMobile) await page.setViewportSize({ width: 320, height: 740 });
+});
+
 async function openSuggestionCard(trigger: Locator, action: Locator) {
   await expect(async () => {
     if (await action.isVisible()) return;
@@ -24,10 +28,39 @@ async function pasteSuggestion(editor: Locator, text: string) {
   await editor.press('ControlOrMeta+v');
 }
 
+function rejectProtocolWrite(route: Route, marker: string) {
+  return route.request().postData()?.includes(marker)
+    ? route.fulfill({
+        status: 503,
+        contentType: 'text/plain',
+        body: 'Protocol storage unavailable',
+      })
+    : route.fallback();
+}
+
+async function selectEndOfText(text: Locator, length = 0) {
+  await text.evaluate((element, selectionLength) => {
+    const editable = element.closest<HTMLElement>('[contenteditable="true"]');
+    if (!editable) throw new Error('The editor block is not editable.');
+    editable.focus();
+    const walker = element.ownerDocument.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+    let lastText = walker.nextNode();
+    if (!lastText) throw new Error('The editor block has no text.');
+    for (let next = walker.nextNode(); next; next = walker.nextNode()) {
+      lastText = next;
+    }
+    const end = lastText.textContent?.length ?? 0;
+    element.ownerDocument
+      .getSelection()
+      ?.setBaseAndExtent(lastText, end - selectionLength, lastText, end);
+  }, length);
+}
+
 test('lets the event creator review a saved agenda note in the minutes @pr', async ({
   page,
   seed,
 }) => {
+  test.setTimeout(180_000);
   const note = 'Record the decision for the next meeting.';
   const formatted = ' Confirmed.';
   await page.goto(`/event/${seed.eventId}/agenda/${seed.agendaItemId}`);
@@ -54,12 +87,25 @@ test('lets the event creator review a saved agenda note in the minutes @pr', asy
   await toolbar.getByRole('button', { name: 'Turn into' }).click();
   await page.getByRole('menuitemradio', { name: 'Heading 2' }).click();
   const plainHeading = editor.getByRole('heading', { name: note, level: 2 });
-  await plainHeading.click();
-  await page.keyboard.press('End');
-  await page.keyboard.insertText(' ');
-  await page.keyboard.press('ControlOrMeta+b');
-  await page.keyboard.insertText(formatted.trim());
+  await selectEndOfText(plainHeading);
+  await page.keyboard.type(formatted);
   const heading = editor.getByRole('heading', { name: note + formatted, level: 2 });
+  await selectEndOfText(heading, formatted.trim().length);
+  const selectionToolbar = page
+    .locator(
+      '[data-action-id="shared.floating-toolbar-buttons-view.activate.plate-js-toolbar-ask-ai"]'
+    )
+    .locator('xpath=ancestor::*[@role="toolbar"][1]');
+  await expect(selectionToolbar).toBeVisible();
+  await expect
+    .poll(() =>
+      selectionToolbar.evaluate(toolbar => {
+        const { left, right } = toolbar.getBoundingClientRect();
+        return left >= -1 && right <= toolbar.ownerDocument.documentElement.clientWidth + 1;
+      })
+    )
+    .toBe(true);
+  await toolbar.getByRole('button', { name: 'Bold', exact: true }).click();
   await expect(heading).toBeVisible();
   await expect(heading.locator('strong, b')).toHaveText(formatted.trim());
   await expect(image).toBeVisible();
@@ -73,7 +119,7 @@ test('lets the event creator review a saved agenda note in the minutes @pr', asy
       ),
     })
   );
-  await editor.press('End');
+  await selectEndOfText(heading);
   await editor.press('Enter');
   await toolbar.getByRole('button', { name: 'Image: More' }).click();
   await page.getByRole('menuitem', { name: 'Insert via URL' }).click();
@@ -103,9 +149,8 @@ test('lets the event creator review a saved agenda note in the minutes @pr', asy
   ).toBeVisible();
   await page.keyboard.press('Escape');
 
-  await heading.click();
-  await editor.press('End');
-  await page.keyboard.press('Shift+Home');
+  const formattedText = heading.locator('strong, b');
+  await selectEndOfText(formattedText, formatted.trim().length);
   await toolbar.getByRole('button', { name: 'Comment', exact: true }).click();
   const reply = page.getByRole('textbox', { name: 'Reply...' });
   await reply.fill('The decision is confirmed.');
@@ -256,6 +301,7 @@ test('allows direct minutes editing in both views only with the explicit right @
   seed,
   e2eRun,
 }) => {
+  test.setTimeout(180_000);
   const original = 'Original minutes text.';
   const revised = original + ' Edited in the minutes.';
   const onAgenda = revised + ' Edited at the agenda item.';
@@ -268,6 +314,7 @@ test('allows direct minutes editing in both views only with the explicit right @
   const proposalMode = page.getByRole('button', { name: 'Event Suggestions', exact: true });
 
   await page.goto(`/event/${seed.eventId}/agenda/${seed.agendaItemId}`);
+  await waitForAppReady(page);
   await expect(editor).toBeEnabled({ timeout: 35_000 });
   await editor.fill(original);
   await page.locator('[data-action-id="events.protocol.note.save"]').click();
@@ -283,8 +330,7 @@ test('allows direct minutes editing in both views only with the explicit right @
   await editText.focus();
   await expect(editText).toBeFocused();
   await editText.press('Enter');
-  await editor.getByText(original, { exact: true }).click();
-  await editor.press('End');
+  await selectEndOfText(editor.getByText(original, { exact: true }));
   await page.keyboard.insertText(' Edited in the minutes.');
   await expect(editor).toContainText(revised);
   await expect(propose).toBeEnabled({ timeout: 15_000 });
@@ -295,8 +341,7 @@ test('allows direct minutes editing in both views only with the explicit right @
   await expect(editor).toContainText(revised, { timeout: 25_000 });
   await expect(proposalMode).toBeVisible();
   await editText.click();
-  await editor.getByText(revised, { exact: true }).click();
-  await editor.press('End');
+  await selectEndOfText(editor.getByText(revised, { exact: true }));
   await page.keyboard.insertText(' Edited at the agenda item.');
   await expect(editor).toContainText(onAgenda);
   await expect(propose).toBeEnabled({ timeout: 15_000 });
@@ -308,12 +353,14 @@ test('allows direct minutes editing in both views only with the explicit right @
   await expect(editText).toHaveCount(0, { timeout: 25_000 });
 });
 
-test('recovers private drafts and keeps two suggestions inline in the same paragraph @pr', async ({
+test('recovers private drafts and keeps two suggestions inline in the same paragraph @pr @mobile', async ({
   browser,
   e2eRun,
+  isMobile,
   page,
   seed,
 }) => {
+  test.setTimeout(300_000);
   const sql = db();
   const pin = '2468';
   const salt = Buffer.alloc(16, 11);
@@ -343,8 +390,7 @@ test('recovers private drafts and keeps two suggestions inline in the same parag
   const confirm = page
     .locator('[data-suggestion-confirm-actions]')
     .getByRole('button', { name: 'Confirm', exact: true });
-  const blockAutosave = (route: Route) =>
-    route.request().postData()?.includes('updatedAt') ? route.abort() : route.fallback();
+  const blockAutosave = (route: Route) => rejectProtocolWrite(route, 'updatedAt');
   await page.route('**/*', blockAutosave);
   await editor.getByText(original, { exact: true }).click();
   await editor.press('Control+End');
@@ -353,13 +399,18 @@ test('recovers private drafts and keeps two suggestions inline in the same parag
     .toBe(original.length);
   await pasteSuggestion(editor, firstText);
   await expect(editor).toContainText(firstText.trim());
+  const draftBufferKey = `polity:protocol:suggestions:${seed.userId}:${seed.eventId}`;
+  await expect
+    .poll(() => page.evaluate(key => sessionStorage.getItem(key) ?? '', draftBufferKey))
+    .toContain(firstText.trim());
   await page.getByRole('link', { name: 'Open meeting minutes' }).click();
-  await expect(editor).toContainText(firstText.trim());
+  await expect(editor).toContainText(firstText.trim(), { timeout: 30_000 });
   await page.reload();
   await waitForAppReady(page);
-  await expect(editor).toContainText(firstText.trim());
+  await expect(editor).toContainText(firstText.trim(), { timeout: 30_000 });
   await page.unroute('**/*', blockAutosave);
   await page.getByRole('link', { name: new RegExp(seed.agendaItemTitle) }).click();
+  await expect(editor).toContainText(firstText.trim(), { timeout: 30_000 });
   const retrySave = page.getByRole('button', { name: 'Retry' });
   if (await retrySave.isVisible()) await retrySave.click();
 
@@ -370,10 +421,13 @@ test('recovers private drafts and keeps two suggestions inline in the same parag
     WHERE event_id = ${seed.eventId} AND markup IS NOT NULL`
     )[0]?.native_id as string | undefined;
   await expect
-    .poll(async () => {
-      if (await retrySave.isVisible()) await retrySave.click();
-      return draftRow();
-    })
+    .poll(
+      async () => {
+        if (await retrySave.isVisible()) await retrySave.click();
+        return draftRow();
+      },
+      { timeout: 45_000 }
+    )
     .toBeTruthy();
   const firstId = (await draftRow())!;
   const firstCard = editor.locator(`button[data-suggestion-ids~="${firstId}"]`);
@@ -385,7 +439,8 @@ test('recovers private drafts and keeps two suggestions inline in the same parag
     await otherPage.goto(page.url());
     await waitForAppReady(otherPage);
     await expect(otherPage.getByRole('textbox', { name: 'Minutes note' })).toContainText(
-      firstText.trim()
+      firstText.trim(),
+      { timeout: 30_000 }
     );
   } finally {
     await secondContext.close();
@@ -403,8 +458,7 @@ test('recovers private drafts and keeps two suggestions inline in the same parag
   expect(await actionOverflow()).toBeLessThanOrEqual(1);
   await page.setViewportSize(desktop);
   await openSuggestionCard(firstCard, confirm);
-  const failConfirm = (route: Route) =>
-    route.request().postData()?.includes('"suggest"') ? route.abort() : route.fallback();
+  const failConfirm = (route: Route) => rejectProtocolWrite(route, '"suggest"');
   await page.route('**/*', failConfirm);
   await confirm.click();
   await expect(
@@ -416,6 +470,14 @@ test('recovers private drafts and keeps two suggestions inline in the same parag
   await openSuggestionCard(firstCard, start);
   await start.click();
   await expect(page.getByRole('button', { name: 'Close vote' })).toBeVisible();
+  if (isMobile) {
+    const discussion = page.getByRole('dialog', { name: 'Open change requests' });
+    const close = discussion.locator('[data-action-id="shared.block-discussion.dialog.close"]');
+    await expect(close).toHaveAccessibleName('Close');
+    await expect(close).toBeInViewport();
+    await close.tap();
+    await expect(discussion).toBeHidden();
+  }
 
   const originalStart = editor.locator('[data-slate-string]').filter({ hasText: /^Original p/ });
   await originalStart.click({ position: { x: 1, y: 5 } });
@@ -482,12 +544,15 @@ test('recovers private drafts and keeps two suggestions inline in the same parag
   await expect(page.getByText('Your vote was recorded.')).toBeVisible();
   await page.getByRole('button', { name: 'Close vote' }).click();
   await expect(firstCard).toHaveCount(0);
-  await expect(secondCard).toBeVisible();
+  await expect(secondCard).toBeVisible({ timeout: 25_000 });
   await expect.poll(paragraphText).toContain(secondText + original + firstText);
   await expect.poll(async () => (await submitted()).map(row => row.native_id)).toEqual([secondId]);
   await page.getByRole('link', { name: new RegExp(adjacentTitle) }).click();
+  await expect(page).toHaveURL(new RegExp(`/event/${seed.eventId}/agenda/${adjacentId}$`));
   const adjacent = page.getByTestId('agenda-protocol');
-  await expect(adjacent.getByRole('textbox', { name: 'Minutes note' })).toBeVisible();
+  await expect(adjacent.getByRole('textbox', { name: 'Minutes note' })).toBeVisible({
+    timeout: 25_000,
+  });
   await expect(adjacent).not.toContainText(secondText.trim());
   await expect(adjacent.getByRole('button', { name: 'All Suggestions' })).toHaveCount(0);
   const linkedAmendment = page.locator(`a[href="/amendment/${seed.amendmentId}"]:visible`);

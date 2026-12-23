@@ -47,7 +47,7 @@ import type {
   TDataViewElement,
 } from '../types';
 import { canRecoverDatasetFile } from '../logic/datasetRawDownload';
-import { localizeAppError } from '@/features/shared/errors/app-error';
+import { localizeAppError, parseAppError } from '@/features/shared/errors/app-error';
 import { DataViewInsertionError } from '../logic/dataViewInsertion';
 import { interpretDatasetSearch } from '../logic/datasetSearch';
 import { applyDatasetTableSelection } from '../logic/datasetTableSelection';
@@ -519,6 +519,7 @@ export function useDataViewBuilderModel(options: DataViewBuilderOptions) {
       setPreparing(true);
       setError(null);
       setErrorDownloadAvailable(false);
+      let canAdjustImport = false;
       try {
         let result: DatasetSnapshotImportResult;
         if (
@@ -563,6 +564,7 @@ export function useDataViewBuilderModel(options: DataViewBuilderOptions) {
             setStage('prepare');
             return;
           }
+          canAdjustImport = true;
         }
         if (selectedResult.snapshotId) {
           const details = await loadDatasetDetails(
@@ -635,13 +637,14 @@ export function useDataViewBuilderModel(options: DataViewBuilderOptions) {
         if (version === requestVersion.current) activateSnapshot(result, selectedResult);
       } catch (prepareError) {
         if (version === requestVersion.current) {
-          setError(localizeAppError(prepareError));
+          const tooLarge = parseAppError(prepareError)?.code === 'dataset_scope_too_large';
+          setError(
+            tooLarge && selectedResult.provider === 'GOVDATA'
+              ? t('plateJs.dataView.govDataImportTooLarge')
+              : localizeAppError(prepareError)
+          );
           setErrorDownloadAvailable(canRecoverDatasetFile(prepareError));
-          if (
-            (prepareError as { payload?: { code?: string } })?.payload?.code ===
-            'dataset_scope_too_large'
-          )
-            setStage('prepare');
+          if (tooLarge && canAdjustImport) setStage('prepare');
         }
       } finally {
         if (version === requestVersion.current) setPreparing(false);
@@ -1133,6 +1136,8 @@ export function useDataViewBuilderModel(options: DataViewBuilderOptions) {
     setSelectedResult: (value: React.SetStateAction<DatasetSearchResult | null>) => {
       invalidateDatasetLoads();
       setDatasetExplorerOpen(false);
+      setError(null);
+      setErrorDownloadAvailable(false);
       pendingTableSelection.current = null;
       setPreparation(null);
       chosenIntent.current = searchIntent;

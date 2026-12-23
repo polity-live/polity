@@ -22,6 +22,8 @@ export interface CityDesignAccess {
   canEditDirectly: boolean;
   canSuggestInternally: boolean;
   canSuggestInEvent: boolean;
+  canVoteOnChangeRequests: boolean;
+  canManageChangeRequestVotes: boolean;
   readOnly: boolean;
 }
 
@@ -47,6 +49,8 @@ export function getCityDesignAccess({
     canEditDirectly: canEdit,
     canSuggestInternally: canEdit,
     canSuggestInEvent: hasActiveEventVotingRight,
+    canVoteOnChangeRequests: permissionFlags.canVoteOnChangeRequests,
+    canManageChangeRequestVotes: permissionFlags.canManageChangeRequestVotes,
     canChangeMode,
     readOnly: !(canEdit || hasActiveEventVotingRight),
   };

@@ -55,8 +55,8 @@ export function ConversationItem({
         )}
       >
         <div className="relative h-12 w-12 flex-shrink-0">
-          <Avatar className="h-12 w-12 rounded-md">
-            <AvatarImage src={display.avatar || undefined} />
+          <Avatar aria-hidden="true" className="h-12 w-12 rounded-md">
+            <AvatarImage src={display.avatar || undefined} alt="" />
             <AvatarFallback className="rounded-md">
               {display.name?.[0]?.toUpperCase() || 'U'}
             </AvatarFallback>

@@ -165,7 +165,7 @@
       {
         "file": "src/features/blogs/hooks/__tests__/useBlogDetailController.component.test.tsx",
         "project": "component",
-        "caseId": "creates, removes, or switches support votes and recalculates counters"
+        "caseId": "sends the selected choice, including withdrawal, as a single mutation"
       },
       {
         "file": "src/features/blogs/hooks/__tests__/useBlogDetailController.component.test.tsx",
@@ -287,7 +287,7 @@
       {
         "file": "src/features/statements/hooks/__tests__/useStatementDetail.component.test.tsx",
         "project": "component",
-        "caseId": "replaces surveys, trims valid options, and supports vote change, retract, and removal"
+        "caseId": "supports changing and retracting a survey vote"
       },
       {
         "file": "src/features/statements/hooks/__tests__/useStatementDetail.component.test.tsx",
@@ -6507,7 +6507,7 @@
       {
         "file": "src/features/change-requests/ui/__tests__/useChangeRequestsPageContainerController.component.test.tsx",
         "project": "component",
-        "caseId": "bases internal vote management on amendment manage permission",
+        "caseId": "lets the creator manage and vote on internal change requests from the amendment row",
         "evidence": {
           "kind": "instrumented-full-suite",
           "relation": "direct",
@@ -6543,6 +6543,13 @@
           "coveredStatements": 104,
           "totalStatements": 104
         }
+      }
+    ],
+    "src/features/charts/logic/csvHeaders.ts": [
+      {
+        "file": "src/server/datasets/__tests__/csv.contract.unit.test.ts",
+        "project": "unit",
+        "caseId": "keeps values when a generated header suffix is already present in the file"
       }
     ],
     "src/features/charts/logic/dataView.ts": [
@@ -8419,6 +8426,14 @@
           "coveredStatements": 3,
           "totalStatements": 3
         }
+      }
+    ],
+    "src/features/decision-terminal/ui/DecisionResultsNotice.tsx": [
+      {
+        "file": "src/features/decision-terminal/ui/__tests__/DecisionResultsNotice.component.test.tsx",
+        "project": "component",
+        "caseId": "announces loading and shows a localized notice when results are unavailable",
+        "evidence": { "relation": "direct" }
       }
     ],
     "src/features/decision-terminal/ui/DecisionRow.tsx": [
@@ -25897,14 +25912,8 @@
       {
         "file": "src/routes/__tests__/editorRoutes.component.test.tsx",
         "project": "component",
-        "caseId": "requires either direct edit or group-management permission for group blogs",
-        "evidence": {
-          "kind": "instrumented-full-suite",
-          "relation": "direct",
-          "report": "coverage/coverage-final.json",
-          "coveredStatements": 13,
-          "totalStatements": 13
-        }
+        "caseId": "handles loading, denial, defaults and tab navigation",
+        "evidence": { "relation": "direct" }
       }
     ],
     "src/routes/_authed/group/$id/blog/$entryId/editor.tsx": [
@@ -27867,6 +27876,13 @@
         }
       }
     ],
+    "src/server/pwa/manifest.ts": [
+      {
+        "file": "src/server/pwa/__tests__/manifest.unit.test.ts",
+        "project": "unit",
+        "caseId": "serves localized manifests with the same app identity for native browser requests"
+      }
+    ],
     "src/server/resend-template-deployment.ts": [
       {
         "file": "src/server/__tests__/resend-template-deployment.unit.test.ts",
@@ -28301,6 +28317,13 @@
         }
       }
     ],
+    "src/zero/amendments/support-votes.ts": [
+      {
+        "file": "e2e/amendment-support-share.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "withdrawing the latest vote removes older ballots for the same amendment @nightly @mobile"
+      }
+    ],
     "src/zero/amendments/table.ts": [
       {
         "file": "src/zero/amendments/__tests__/amendmentQueries.authorization.unit.test.ts",
@@ -28495,6 +28518,13 @@
           "coveredStatements": 2,
           "totalStatements": 75
         }
+      }
+    ],
+    "src/zero/blogs/support-votes.ts": [
+      {
+        "file": "src/zero/blogs/__tests__/blogSharedMutators.branch-a10.unit.test.ts",
+        "project": "unit",
+        "caseId": "optimistically retracts every actor ballot and reduces the score once"
       }
     ],
     "src/zero/blogs/table.ts": [
@@ -30894,6 +30924,13 @@
           "coveredStatements": 233,
           "totalStatements": 233
         }
+      }
+    ],
+    "src/zero/votes/support-votes.ts": [
+      {
+        "file": "src/zero/blogs/__tests__/blogSharedMutators.branch-a10.unit.test.ts",
+        "project": "unit",
+        "caseId": "updates the latest ballot for the actor and drops superseded ballots"
       }
     ],
     "src/zero/votes/table.ts": [
@@ -34820,7 +34857,7 @@
       {
         "file": "src/features/users/ui/__tests__/user-surfaces-rest.branch-a07.component.test.tsx",
         "project": "component",
-        "caseId": "builds pending subscription changes, avatar updates, and refresh callbacks",
+        "caseId": "builds pending subscription changes, avatar selection, and refresh callbacks",
         "evidence": {
           "kind": "instrumented-full-suite",
           "relation": "direct",
@@ -34988,7 +35025,7 @@
       {
         "file": "src/features/users/ui/__tests__/user-surfaces-rest.branch-a07.component.test.tsx",
         "project": "component",
-        "caseId": "builds pending subscription changes, avatar updates, and refresh callbacks",
+        "caseId": "builds pending subscription changes, avatar selection, and refresh callbacks",
         "evidence": {
           "kind": "instrumented-full-suite",
           "relation": "direct",
@@ -35086,7 +35123,7 @@
       {
         "file": "src/features/users/ui/__tests__/user-surfaces-rest.branch-a07.component.test.tsx",
         "project": "component",
-        "caseId": "builds pending subscription changes, avatar updates, and refresh callbacks",
+        "caseId": "builds pending subscription changes, avatar selection, and refresh callbacks",
         "evidence": {
           "kind": "instrumented-full-suite",
           "relation": "direct",
@@ -36652,6 +36689,12 @@
     ],
     "src/features/events/ui/calendar/SharedMonthView.tsx#events.month.select-event": [
       {
+        "file": "e2e/calendar-filter-subscription.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "opens the selected filter date in month and week views @nightly @mobile",
+        "scenarios": ["success", "keyboard"]
+      },
+      {
         "file": "src/features/events/ui/calendar/__tests__/calendar-actions.contract.component.test.tsx",
         "project": "component",
         "caseId": "selects month dates and events through separate semantic controls",
@@ -37823,6 +37866,12 @@
       }
     ],
     "src/features/meet/ui/MeetingCalendarViews.tsx#meet.month.instance.select": [
+      {
+        "file": "e2e/meeting-booking.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "opens a late meeting on the final day of a shorter month @nightly @mobile",
+        "scenarios": ["success", "keyboard"]
+      },
       {
         "file": "src/features/meet/ui/__tests__/MeetingCalendarViews.actions.component.test.tsx",
         "project": "component",
@@ -39542,6 +39591,14 @@
         "scenarios": ["idle", "success", "keyboard", "focus"]
       }
     ],
+    "src/features/statements/ui/StatementDetail.tsx#statements.detail.survey-removal.undo": [
+      {
+        "file": "src/features/statements/ui/__tests__/StatementDetail.actions.component.test.tsx",
+        "project": "component",
+        "caseId": "keeps the existing survey when the user undoes its removal with the keyboard",
+        "scenarios": ["idle", "success", "keyboard", "focus"]
+      }
+    ],
     "src/features/statements/ui/StatementStoryCarousel.tsx#statements.carousel.story.open": [
       {
         "file": "src/features/statements/ui/__tests__/StatementStoryCarousel.actions.component.test.tsx",
@@ -40096,9 +40153,9 @@
     ],
     "src/features/docs/ui/DocsSearch.tsx#docs.search.results.open-all": [
       {
-        "file": "src/features/docs/ui/__tests__/DocsSearch.actions.component.test.tsx",
-        "project": "component",
-        "caseId": "selects a result and opens all results through stable search intents",
+        "file": "e2e/docs.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "keeps full results in sync with a new search and preserves the section link @nightly @mobile",
         "scenarios": ["idle", "success", "keyboard", "focus"]
       }
     ],
@@ -40120,9 +40177,9 @@
     ],
     "src/features/docs/ui/DocsSearch.tsx#docs.search-field.clear": [
       {
-        "file": "src/features/docs/ui/__tests__/DocsSearch.actions.component.test.tsx",
-        "project": "component",
-        "caseId": "changes, submits, and clears the standalone docs query through stable intents",
+        "file": "e2e/docs.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "clears full results and returns focus to the search field @nightly @mobile",
         "scenarios": ["idle", "success", "keyboard", "focus"]
       }
     ],
@@ -41476,14 +41533,6 @@
         "scenarios": ["idle", "success", "keyboard", "focus"]
       }
     ],
-    "src/features/navigation/UserMenuView.tsx#navigation.user-menu.display.loading": [
-      {
-        "file": "src/features/navigation/__tests__/UserMenuView.component.test.tsx",
-        "project": "component",
-        "caseId": "shows the navigation loading state independently of empty entity sections",
-        "scenarios": ["idle", "success", "disabled", "keyboard", "focus"]
-      }
-    ],
     "src/features/navigation/UserMenuView.tsx#navigation.user-menu.profile.open": [
       {
         "file": "src/features/navigation/__tests__/UserMenuView.component.test.tsx",
@@ -41502,57 +41551,57 @@
     ],
     "src/features/navigation/UserMenuView.tsx#navigation.user-menu.docs-dialog.open": [
       {
-        "file": "src/features/navigation/__tests__/UserMenuView.component.test.tsx",
-        "project": "component",
-        "caseId": "dispatches menu, search, documentation, and logout actions through stable intents",
-        "scenarios": ["selected", "unselected", "keyboard", "focus"]
+        "file": "e2e/accessibility.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "opens and closes the authenticated user menu by keyboard @nightly @a11y",
+        "scenarios": ["idle", "success", "keyboard", "focus"]
       }
     ],
     "src/features/navigation/UserMenuView.tsx#navigation.user-menu.groups.toggle": [
       {
-        "file": "src/features/navigation/__tests__/UserMenuView.component.test.tsx",
-        "project": "component",
-        "caseId": "dispatches menu, search, documentation, and logout actions through stable intents",
+        "file": "e2e/profile-persistence.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "keeps user menu shortcuts usable as navigation data loads @nightly @a11y @mobile",
         "scenarios": ["idle", "success", "keyboard", "focus"]
       }
     ],
     "src/features/navigation/UserMenuView.tsx#navigation.user-menu.events.toggle": [
       {
-        "file": "src/features/navigation/__tests__/UserMenuView.component.test.tsx",
-        "project": "component",
-        "caseId": "dispatches menu, search, documentation, and logout actions through stable intents",
+        "file": "e2e/profile-persistence.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "keeps user menu shortcuts usable as navigation data loads @nightly @a11y @mobile",
         "scenarios": ["idle", "success", "keyboard", "focus"]
       }
     ],
     "src/features/navigation/UserMenuView.tsx#navigation.user-menu.amendments.toggle": [
       {
-        "file": "src/features/navigation/__tests__/UserMenuView.component.test.tsx",
-        "project": "component",
-        "caseId": "dispatches menu, search, documentation, and logout actions through stable intents",
+        "file": "e2e/profile-persistence.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "keeps user menu shortcuts usable as navigation data loads @nightly @a11y @mobile",
         "scenarios": ["idle", "success", "keyboard", "focus"]
       }
     ],
     "src/features/navigation/UserMenuView.tsx#navigation.user-menu.groups-search.clear": [
       {
-        "file": "src/features/navigation/__tests__/UserMenuView.component.test.tsx",
-        "project": "component",
-        "caseId": "dispatches menu, search, documentation, and logout actions through stable intents",
+        "file": "e2e/profile-persistence.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "filters and clears profile menu searches and opens a matching result @nightly @a11y @mobile",
         "scenarios": ["idle", "success", "keyboard", "focus"]
       }
     ],
     "src/features/navigation/UserMenuView.tsx#navigation.user-menu.events-search.clear": [
       {
-        "file": "src/features/navigation/__tests__/UserMenuView.component.test.tsx",
-        "project": "component",
-        "caseId": "dispatches menu, search, documentation, and logout actions through stable intents",
+        "file": "e2e/profile-persistence.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "filters and clears profile menu searches and opens a matching result @nightly @a11y @mobile",
         "scenarios": ["idle", "success", "keyboard", "focus"]
       }
     ],
     "src/features/navigation/UserMenuView.tsx#navigation.user-menu.amendments-search.clear": [
       {
-        "file": "src/features/navigation/__tests__/UserMenuView.component.test.tsx",
-        "project": "component",
-        "caseId": "dispatches menu, search, documentation, and logout actions through stable intents",
+        "file": "e2e/profile-persistence.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "filters and clears profile menu searches and opens a matching result @nightly @a11y @mobile",
         "scenarios": ["idle", "success", "keyboard", "focus"]
       }
     ],
@@ -42021,7 +42070,7 @@
         "file": "src/features/messages/ui/__tests__/MessageComposerActions.component.test.tsx",
         "project": "component",
         "caseId": "runs regular composer input, attachment, suggestion, upload, send, and submit effects",
-        "scenarios": ["idle", "success", "keyboard", "focus"]
+        "scenarios": ["idle", "success", "disabled", "keyboard", "focus"]
       }
     ],
     "src/features/messages/ui/MessageInputView.tsx#messages.composer.file.upload": [
@@ -42066,9 +42115,9 @@
     ],
     "src/features/messages/ui/MessageListView.tsx#messages.assistant.activity.toggle": [
       {
-        "file": "src/features/messages/ui/__tests__/MessageListActions.component.test.tsx",
-        "project": "component",
-        "caseId": "toggles assistant activity and retries a failed stream through stable controls",
+        "file": "e2e/assistant-tool-confirmation.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "announces assistant activity and exposes real tool details during the stream @nightly @mobile",
         "scenarios": ["idle", "success", "keyboard", "focus"]
       }
     ],
@@ -46333,7 +46382,13 @@
         "file": "src/features/groups/ui/__tests__/GroupDatasetsSection.actions.component.test.tsx",
         "project": "component",
         "caseId": "uploads and archives datasets through stable asynchronous actions",
-        "scenarios": ["idle", "loading", "success", "error", "unauthorized", "disabled"]
+        "scenarios": ["idle", "success"]
+      },
+      {
+        "file": "e2e/dataset-archive.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "confirms dataset archiving and removes the dataset from active search @pr @mobile",
+        "scenarios": ["idle", "success", "keyboard", "focus"]
       }
     ],
     "src/features/groups/ui/OpenAssignmentsPanel.tsx#groups.assignments.target-event.open": [
@@ -48115,9 +48170,5 @@
       }
     ]
   },
-  "actionDeclarations": {
-    "src/features/navigation/UserMenuView.tsx#DropdownMenuItem-ecf4da4c58": {
-      "actionId": "navigation.user-menu.display.loading"
-    }
-  }
+  "actionDeclarations": {}
 }

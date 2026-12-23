@@ -100,6 +100,7 @@ export function DocsSearchProvider({ children }: { children: ReactNode }) {
         title={t('pages.docs.hub.searchTitle')}
         description={t('pages.docs.hub.searchDescription')}
         className="max-w-2xl"
+        shouldFilter={false}
       >
         <CommandInput
           value={query}
@@ -126,7 +127,7 @@ export function DocsSearchProvider({ children }: { children: ReactNode }) {
                 <CommandItem
                   data-action-id="docs.search.result.select"
                   key={`${match.page.slug}:${match.section?.id ?? 'page'}`}
-                  value={`${match.page.title} ${match.section?.title ?? ''} ${match.excerpt}`}
+                  value={match.route}
                   onSelect={() => selectMatch(match)}
                   className="items-start py-3"
                 >
@@ -154,9 +155,13 @@ export function DocsSearchProvider({ children }: { children: ReactNode }) {
               className="w-full justify-between"
               data-action-id="docs.search.results.open-all"
               onClick={openAllResults}
+              onKeyDown={event => {
+                // Leave Enter to the button instead of cmdk's selected option.
+                if (event.key === 'Enter') event.stopPropagation();
+              }}
             >
-              <span>{t('pages.docs.hub.searchResults')}</span>
-              <span className="text-muted-foreground text-xs">{query.trim()}</span>
+              <span className="shrink-0">{t('pages.docs.hub.searchResults')}</span>
+              <span className="text-muted-foreground min-w-0 truncate text-xs">{query.trim()}</span>
             </Button>
           </div>
         )}
@@ -188,15 +193,18 @@ export function DocsSearchTrigger({
       data-action-id={actionId}
       onClick={event => openSearch('', event.currentTarget)}
       className={cn(
-        'bg-card text-muted-foreground hover:border-ring hover:text-foreground focus-visible:ring-ring flex w-full items-center gap-3 rounded-lg border text-left shadow-sm transition focus-visible:ring-2 focus-visible:outline-none',
+        'bg-card text-muted-foreground hover:border-ring hover:text-foreground focus-visible:ring-ring flex w-full min-w-0 items-center gap-3 rounded-lg border text-left shadow-sm transition focus-visible:ring-2 focus-visible:outline-none',
         prominent ? 'min-h-16 px-5 text-base shadow-md' : 'h-10 px-3 text-sm',
         className
       )}
-      aria-label={t('pages.docs.hub.searchLabel')}
+      aria-keyshortcuts="/"
     >
       <Search className={cn('shrink-0', prominent ? 'size-5' : 'size-4')} />
-      <span className="min-w-0 flex-1 truncate">{t('pages.docs.hub.searchPlaceholder')}</span>
-      <kbd className="bg-muted text-muted-foreground hidden rounded border px-2 py-1 font-mono text-[11px] sm:inline">
+      <span className="min-w-0 flex-1 truncate">{t('pages.docs.hub.searchLabel')}</span>
+      <kbd
+        aria-hidden="true"
+        className="bg-muted text-muted-foreground hidden rounded border px-2 py-1 font-mono text-[11px] sm:inline"
+      >
         /
       </kbd>
     </button>
@@ -212,8 +220,11 @@ export function DocsSearchField({
 }) {
   const { t } = useTranslation();
   const [query, setQuery] = useState(initialQuery);
+  const inputRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => setQuery(initialQuery), [initialQuery]);
+  useEffect(() => {
+    setQuery(current => (current.trim() === initialQuery ? current : initialQuery));
+  }, [initialQuery]);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -229,6 +240,7 @@ export function DocsSearchField({
     >
       <Search className="text-muted-foreground absolute top-1/2 left-4 size-5 -translate-y-1/2" />
       <input
+        ref={inputRef}
         data-action-id="docs.search-field.query.change"
         value={query}
         onChange={event => {
@@ -246,6 +258,7 @@ export function DocsSearchField({
           variant="ghost"
           size="icon"
           onClick={() => {
+            inputRef.current?.focus();
             setQuery('');
             onSearch?.('');
           }}

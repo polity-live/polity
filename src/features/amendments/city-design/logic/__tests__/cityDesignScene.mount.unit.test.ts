@@ -1282,20 +1282,33 @@ describe('mountCityDesignScene', { timeout: 25_000 }, () => {
     expect(sceneDoubles.renderers[0]?.render).toHaveBeenCalledOnce();
     expect(options.onCameraPoseChange).toHaveBeenCalledOnce();
 
+    const outsideMap = new KeyboardEvent('keydown', { cancelable: true, key: 'ArrowLeft' });
+    document.dispatchEvent(outsideMap);
+    expect(outsideMap.defaultPrevented).toBe(false);
+    const browserShortcut = new KeyboardEvent('keydown', {
+      cancelable: true,
+      key: 'ArrowLeft',
+      ctrlKey: true,
+    });
+    options.canvas.dispatchEvent(browserShortcut);
+    expect(browserShortcut.defaultPrevented).toBe(false);
+
     for (const key of ['ArrowLeft', 'a', 'ArrowRight', 'd', 'ArrowUp', 'w', 'ArrowDown', 's']) {
-      document.dispatchEvent(new KeyboardEvent('keydown', { key }));
+      const event = new KeyboardEvent('keydown', { key, cancelable: true });
+      options.canvas.dispatchEvent(event);
+      expect(event.defaultPrevented).toBe(true);
     }
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: '-', code: 'Minus' }));
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: '+', code: 'Equal' }));
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'q' }));
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'e' }));
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space' }));
-    document.dispatchEvent(new KeyboardEvent('keyup', { key: ' ', code: 'Space' }));
-    document.dispatchEvent(new KeyboardEvent('keyup', { key: 'a', code: 'KeyA' }));
+    options.canvas.dispatchEvent(new KeyboardEvent('keydown', { key: '-', code: 'Minus' }));
+    options.canvas.dispatchEvent(new KeyboardEvent('keydown', { key: '+', code: 'Equal' }));
+    options.canvas.dispatchEvent(new KeyboardEvent('keydown', { key: 'q' }));
+    options.canvas.dispatchEvent(new KeyboardEvent('keydown', { key: 'e' }));
+    options.canvas.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    options.canvas.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space' }));
+    options.canvas.dispatchEvent(new KeyboardEvent('keyup', { key: ' ', code: 'Space' }));
+    options.canvas.dispatchEvent(new KeyboardEvent('keyup', { key: 'a', code: 'KeyA' }));
     const preventedEvent = new KeyboardEvent('keydown', { cancelable: true, key: 'ArrowLeft' });
     preventedEvent.preventDefault();
-    document.dispatchEvent(preventedEvent);
+    options.canvas.dispatchEvent(preventedEvent);
     const input = document.createElement('input');
     document.body.append(input);
     input.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'ArrowLeft' }));
@@ -1907,8 +1920,8 @@ describe('mountCityDesignScene', { timeout: 25_000 }, () => {
     });
     controller = await mountCityDesignScene(options);
 
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp' }));
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: '+' }));
+    options.canvas.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp' }));
+    options.canvas.dispatchEvent(new KeyboardEvent('keydown', { key: '+' }));
     expect(sceneDoubles.controls[0]?.update).toHaveBeenCalled();
   });
 
@@ -2044,9 +2057,9 @@ describe('mountCityDesignScene', { timeout: 25_000 }, () => {
       [{ object: { userData } }] as unknown as import('three').Intersection[];
 
     controller.updateInteractionMode({ interactionMode: 'place', readOnly: false });
-    document.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space', key: ' ' }));
+    options.canvas.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space', key: ' ' }));
     options.canvas.dispatchEvent(pointerEvent('pointermove', { buttons: 1 }));
-    document.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space', key: ' ' }));
+    options.canvas.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space', key: ' ' }));
     options.canvas.dispatchEvent(pointerEvent('pointermove', { buttons: 1, shiftKey: true }));
     options.canvas.dispatchEvent(pointerEvent('pointermove', { buttons: 2 }));
     options.canvas.dispatchEvent(pointerEvent('pointermove', { buttons: 4 }));

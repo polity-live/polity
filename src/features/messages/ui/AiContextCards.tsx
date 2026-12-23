@@ -202,6 +202,9 @@ function UploadContextCard({
             <a
               href={cardPayload.fileUrl}
               data-action-id="messages.ai-context.attachment.open"
+              aria-label={t('features.messages.compose.openNamedAttachment', {
+                name: cardPayload.fileName,
+              })}
               target="_blank"
               rel="noopener noreferrer"
               className="text-primary inline-flex items-center gap-1"
@@ -213,6 +216,9 @@ function UploadContextCard({
               href={downloadUrl}
               data-action-id="messages.ai-context.attachment.download"
               download={cardPayload.fileName}
+              aria-label={t('features.messages.compose.downloadNamedAttachment', {
+                name: cardPayload.fileName,
+              })}
               className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1"
             >
               <Download className="h-3 w-3" />

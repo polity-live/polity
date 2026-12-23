@@ -81,11 +81,13 @@ jobs:
     env:
       CI: "1"
       E2E_APP_COMMAND: pnpm run start:e2e
+      E2E_LOCAL_PUSH_BROWSER: ${{ matrix.browser == 'chromium' && '1' || '' }}
       E2E_RUN_ID: nightly-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.name }}
       E2E_GLOBAL_TIMEOUT_MS: "4500000"
       PLAYWRIGHT_OUTPUT_DIR: test-results/${{ matrix.name }}
       DEBUG: ${{ matrix.name == 'chromium-mobile-2-of-2' && 'pw:test,pw:webserver,pw:browser' || '' }}
       VITE_APP_URL: http://localhost:3000
+      VITE_VAPID_PUBLIC_KEY: AQIDBA
       VITE_ZERO_CACHE_URL: http://127.0.0.1:4848
       ZERO_UPSTREAM_DB: postgresql://postgres:postgres@127.0.0.1:54322/postgres
     steps:

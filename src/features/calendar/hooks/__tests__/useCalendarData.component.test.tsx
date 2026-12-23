@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const mocks = vi.hoisted(() => ({
   user: null as null | { id: string },
   events: [] as Record<string, unknown>[],
+  isLoading: false,
   recurring: vi.fn(),
   bookingCount: vi.fn(),
   bookedByUser: vi.fn(),
@@ -16,7 +17,7 @@ vi.mock('@/providers/auth-provider', () => ({
 }));
 
 vi.mock('@/zero/events/useEventState', () => ({
-  useEventsForCalendarWithExceptions: () => ({ events: mocks.events }),
+  useEventsForCalendarWithExceptions: () => ({ events: mocks.events, isLoading: mocks.isLoading }),
 }));
 
 vi.mock('@/features/calendar/logic/recurringEventHelpers', () => ({
@@ -42,6 +43,7 @@ import { useCalendarData } from '../useCalendarData';
 beforeEach(() => {
   mocks.user = { id: 'user-1' };
   mocks.events = [];
+  mocks.isLoading = false;
   mocks.recurring.mockReset();
   mocks.recurring.mockImplementation(event => event.instances ?? []);
   mocks.bookingCount.mockReset();
@@ -51,6 +53,16 @@ beforeEach(() => {
 });
 
 describe('useCalendarData', () => {
+  it('distinguishes a pending calendar query from a loaded calendar without events', () => {
+    mocks.isLoading = true;
+    const { result, rerender } = renderHook(() => useCalendarData());
+    expect(result.current).toEqual({ events: [], isLoading: true });
+
+    mocks.isLoading = false;
+    rerender();
+    expect(result.current).toEqual({ events: [], isLoading: false });
+  });
+
   it('returns no events for an unauthenticated user', () => {
     mocks.user = null;
     mocks.events = [{ id: 'event-1' }];

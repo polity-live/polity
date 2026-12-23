@@ -69,38 +69,39 @@ export function CalendarHeaderPresenterView<TView extends string = CalendarHeade
       <div className="mb-3 space-y-2" data-slot="calendar-controls">
         {title ? <h1 className="sr-only">{title}</h1> : null}
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex min-w-0 flex-1 items-center gap-2">
-            <div className="min-w-0 flex-1">{search}</div>
-            <CollectionViewToggle
-              value={viewMode === 'list' ? 'cards' : viewMode === 'compact' ? 'compact' : null}
-              onChange={next => setViewMode((next === 'cards' ? 'list' : 'compact') as TView)}
-            >
-              {resolvedViews
-                .filter(view => !['list', 'compact'].includes(view.value))
-                .map(view => {
-                  const Icon =
-                    view.Icon ??
-                    DEFAULT_ICON_BY_VIEW[view.value as CalendarHeaderView] ??
-                    CalendarIcon;
-                  return (
-                    <Button
-                      key={view.value}
-                      variant={viewMode === view.value ? 'secondary' : 'ghost'}
-                      size="icon"
-                      className="rounded-none border-0"
-                      aria-label={view.label}
-                      title={view.label}
-                      aria-pressed={viewMode === view.value}
-                      onClick={() => setViewMode(view.value)}
-                      data-action-id="calendar.toolbar.view"
-                    >
-                      <Icon className="size-4" />
-                    </Button>
-                  );
-                })}
-            </CollectionViewToggle>
-          </div>
-          <div className="flex shrink-0 items-center gap-2" data-slot="calendar-actions">
+          <div className="w-full min-w-0 sm:w-auto sm:flex-1">{search}</div>
+          <CollectionViewToggle
+            value={viewMode === 'list' ? 'cards' : viewMode === 'compact' ? 'compact' : null}
+            onChange={next => setViewMode((next === 'cards' ? 'list' : 'compact') as TView)}
+          >
+            {resolvedViews
+              .filter(view => !['list', 'compact'].includes(view.value))
+              .map(view => {
+                const Icon =
+                  view.Icon ??
+                  DEFAULT_ICON_BY_VIEW[view.value as CalendarHeaderView] ??
+                  CalendarIcon;
+                return (
+                  <Button
+                    key={view.value}
+                    variant={viewMode === view.value ? 'secondary' : 'ghost'}
+                    size="icon"
+                    className="rounded-none border-0"
+                    aria-label={view.label}
+                    title={view.label}
+                    aria-pressed={viewMode === view.value}
+                    onClick={() => setViewMode(view.value)}
+                    data-action-id="calendar.toolbar.view"
+                  >
+                    <Icon className="size-4" />
+                  </Button>
+                );
+              })}
+          </CollectionViewToggle>
+          <div
+            className="ml-auto flex max-w-full flex-wrap items-center gap-2"
+            data-slot="calendar-actions"
+          >
             {actions}
           </div>
         </div>

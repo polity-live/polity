@@ -65,11 +65,13 @@ describe('AiContextCards', () => {
       />
     );
 
-    expect(screen.getByRole('link', { name: /open|öffnen/i }).getAttribute('data-action-id')).toBe(
-      'messages.ai-context.attachment.open'
-    );
+    expect(
+      screen
+        .getByRole('link', { name: /open agenda\.pdf|agenda\.pdf öffnen/i })
+        .getAttribute('data-action-id')
+    ).toBe('messages.ai-context.attachment.open');
     const download = screen.getByRole('link', {
-      name: /download|herunterladen/i,
+      name: /download agenda\.pdf|agenda\.pdf herunterladen/i,
     });
     expect(download.getAttribute('data-action-id')).toBe('messages.ai-context.attachment.download');
     expect(download.getAttribute('download')).toBe('agenda.pdf');

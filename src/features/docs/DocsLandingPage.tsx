@@ -14,7 +14,7 @@ export function DocsLandingPage() {
   const guideGroups = getDocsNavigation(language).filter(group => group.id !== 'getting-started');
 
   return (
-    <main>
+    <div>
       <section className="border-b px-5 py-14 md:px-8 md:py-20">
         <div className="mx-auto max-w-5xl text-center">
           <div className="text-primary mb-5 flex items-center justify-center gap-2 text-sm font-semibold tracking-[0.14em] uppercase">
@@ -144,6 +144,6 @@ export function DocsLandingPage() {
           </div>
         </section>
       </div>
-    </main>
+    </div>
   );
 }

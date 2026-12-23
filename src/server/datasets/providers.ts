@@ -9,7 +9,10 @@ import type {
   DatasetPreparation,
   DatasetSearchIntent,
 } from '@/features/charts/types';
-import { MAX_DATASET_SNAPSHOT_BYTES as SNAPSHOT_LIMIT } from '@/features/charts/types';
+import {
+  MAX_DATASET_SNAPSHOT_BYTES as SNAPSHOT_LIMIT,
+  MAX_DATASET_SNAPSHOT_ROWS,
+} from '@/features/charts/types';
 import {
   getDatasetTopicQueries,
   interpretDatasetSearch,
@@ -121,7 +124,9 @@ export async function importGovDataDatasetSnapshot({
   if (!response.ok) throw new Error(`GovData resource download failed with ${response.status}`);
 
   const bytes = await readLimitedResponseBytes(response, 'GovData resource');
-  const table = parseDatasetCsv(bytesToText(bytes, response.headers.get('content-type')));
+  const table = parseDatasetCsv(bytesToText(bytes, response.headers.get('content-type')), {
+    maxRows: MAX_DATASET_SNAPSHOT_ROWS,
+  });
   const organizationTitle = nullableText(
     normalizeGovDataText(pkg.organization?.title ?? pkg.organization?.name)
   );
@@ -222,7 +227,7 @@ export async function importEurostatDatasetSnapshot({
         'too_large',
         413
       );
-    table = parseDatasetCsv(csvText, { maxRows: 1_000_000 });
+    table = parseDatasetCsv(csvText, { maxRows: MAX_DATASET_SNAPSHOT_ROWS });
     if (!table.columns.includes('OBS_VALUE'))
       throw new DatasetProviderFailure(
         'Eurostat returned invalid SDMX CSV columns',

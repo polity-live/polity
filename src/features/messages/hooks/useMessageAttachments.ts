@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useUploadFile } from '@/features/file-upload/hooks/use-upload-file';
 import { buildAgendaItemsByEventId } from '@/features/search/logic/searchFiltering';
 import { mapMosaicToContentItems } from '@/features/search/logic/searchMappers';
@@ -26,11 +26,13 @@ function dedupeAttachments(attachments: readonly AiChatAttachment[]): AiChatAtta
 
 export function useMessageAttachments(resetKey?: string, catalogEnabled = true) {
   const [selectedAttachments, setSelectedAttachments] = useState<AiChatAttachment[]>([]);
+  const [uploadingAttachmentName, setUploadingAttachmentName] = useState<string | null>(null);
+  const uploadGeneration = useRef<{ uploading: boolean } | null>(null);
   // Keep selected cards reactive; an idle composer does not need a second full search view.
   const enabled = catalogEnabled || selectedAttachments.length > 0;
   const { data } = useSearchData('', undefined, enabled);
   const { votesWithDetails } = useVoteState({ includeVotesWithDetails: enabled });
-  const { uploadFile, isUploading, uploadingFile } = useUploadFile();
+  const { uploadFile } = useUploadFile();
 
   const agendaItemsByEventId = useMemo(
     () =>
@@ -86,7 +88,15 @@ export function useMessageAttachments(resetKey?: string, catalogEnabled = true) 
     [attachmentOptions, data?.agendaItems]
   );
 
+  useLayoutEffect(() => {
+    uploadGeneration.current = { uploading: false };
+    return () => {
+      uploadGeneration.current = null;
+    };
+  }, [resetKey]);
+
   useEffect(() => {
+    setUploadingAttachmentName(null);
     setSelectedAttachments(currentAttachments =>
       currentAttachments.length > 0 ? [] : currentAttachments
     );
@@ -114,16 +124,23 @@ export function useMessageAttachments(resetKey?: string, catalogEnabled = true) 
 
   const addUploadedFiles = useCallback(
     async (files: readonly File[]): Promise<AiChatAttachment[]> => {
+      const generation = uploadGeneration.current;
+      if (!generation || generation.uploading || files.length === 0) return [];
+      generation.uploading = true;
       const uploadedAttachments: AiChatAttachment[] = [];
 
       for (const file of files) {
+        setUploadingAttachmentName(file.name);
         try {
           const uploadedFile = await uploadFile(file);
           uploadedAttachments.push(buildUploadAttachment(uploadedFile));
         } catch (error) {
           console.error('Failed to upload chat attachment:', error);
         }
+        if (uploadGeneration.current !== generation) return [];
       }
+      generation.uploading = false;
+      setUploadingAttachmentName(null);
 
       if (uploadedAttachments.length > 0) {
         setSelectedAttachments(currentAttachments =>
@@ -150,7 +167,7 @@ export function useMessageAttachments(resetKey?: string, catalogEnabled = true) 
     removeAttachment,
     clearAttachments,
     addUploadedFiles,
-    isUploadingAttachments: isUploading,
-    uploadingAttachmentName: uploadingFile?.name ?? null,
+    isUploadingAttachments: uploadingAttachmentName !== null,
+    uploadingAttachmentName,
   };
 }

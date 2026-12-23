@@ -5,7 +5,7 @@ import {
   type UseZeroVirtualizerOptions,
   type ZeroVirtualizerResult,
 } from '@rocicorp/zero-virtual/react';
-import { useRef } from 'react';
+import { useMemo, useRef } from 'react';
 
 export type PolityZeroListOptions<TListContext, TRow, TStartRow> = Omit<
   UseZeroVirtualizerOptions<TListContext, TRow, TStartRow>,
@@ -51,12 +51,30 @@ function useStableListContext<TListContext>(value: TListContext): TListContext {
   return stableRef.current.value;
 }
 
+function useListHistoryState<TStartRow>(key: string) {
+  const [savedState, onScrollStateChange] = useHistoryScrollState<TStartRow>(key);
+  const scrollState = useMemo(() => {
+    // Restoring the top should load the first page even when its rows have changed.
+    if (
+      savedState?.scrollTop === 0 &&
+      savedState.hasReachedStart &&
+      savedState.anchor.kind === 'forward' &&
+      savedState.anchor.startRow !== undefined
+    ) {
+      return { ...savedState, anchor: { kind: 'forward' as const, index: 0 } };
+    }
+
+    return savedState;
+  }, [savedState]);
+  return [scrollState, onScrollStateChange] as const;
+}
+
 /** Shared zero-virtual 0.6 boundary with Navigation API backed restoration. */
 export function usePolityZeroList<TListContext, TRow, TStartRow>({
   scrollStateKey,
   ...options
 }: PolityZeroListOptions<TListContext, TRow, TStartRow>): ZeroVirtualizerResult<TRow> {
-  const [scrollState, onScrollStateChange] = useHistoryScrollState<TStartRow>(scrollStateKey);
+  const [scrollState, onScrollStateChange] = useListHistoryState<TStartRow>(scrollStateKey);
   const listContextParams = useStableListContext(options.listContextParams);
 
   return useZeroVirtualizer<TListContext, TRow, TStartRow>({
@@ -72,7 +90,7 @@ export function usePolityZeroWindowList<TListContext, TRow, TStartRow>({
   scrollStateKey,
   ...options
 }: PolityZeroListOptions<TListContext, TRow, TStartRow>): ZeroVirtualizerResult<TRow> {
-  const [scrollState, onScrollStateChange] = useHistoryScrollState<TStartRow>(scrollStateKey);
+  const [scrollState, onScrollStateChange] = useListHistoryState<TStartRow>(scrollStateKey);
   const listContextParams = useStableListContext(options.listContextParams);
 
   return useZeroWindowVirtualizer<TListContext, TRow, TStartRow>({

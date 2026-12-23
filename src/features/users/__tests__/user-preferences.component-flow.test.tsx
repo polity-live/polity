@@ -87,7 +87,8 @@ function renderPreferences() {
       activeSubscriptionAmount={0}
       pendingChange={null}
       hasStripeCustomer={false}
-      subscriptionRefreshKey={0}
+      subscriptionStatus={{ data: null, isLoading: false, error: null }}
+      onRetrySubscription={vi.fn()}
       isCheckoutLoading={false}
       isPlanActive={() => false}
       hasCustomPlan={false}

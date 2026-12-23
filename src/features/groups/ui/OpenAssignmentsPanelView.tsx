@@ -1,4 +1,5 @@
 import { featureThemeClassName } from '@/features/shared/theme';
+import { useId } from 'react';
 import { FormControlInput, FormControlLabel } from '@/features/shared/ui/form';
 import { Search, Vote } from 'lucide-react';
 import { buildTimelineCardProps } from '@/features/search/logic/buildTimelineCardProps';
@@ -86,7 +87,7 @@ export interface OpenAssignmentsPanelViewProps {
   groupId: any;
   groupName: any;
   assignments: any;
-  availableEvents: any;
+  availableEvents: readonly AvailableEventLike[];
   isLoading: any;
   isScheduling: any;
   focusAssignmentId?: string;
@@ -122,6 +123,7 @@ export interface OpenAssignmentsPanelViewProps {
 export function OpenAssignmentsPanelView({
   groupName,
   assignments,
+  availableEvents,
   isLoading,
   isScheduling,
   focusAssignmentId,
@@ -141,6 +143,8 @@ export function OpenAssignmentsPanelView({
   handleCreateAssignmentElection,
   assignmentColumns,
 }: OpenAssignmentsPanelViewProps) {
+  const eventSearchId = useId();
+
   if (isLoading) {
     return (
       <Card>
@@ -166,6 +170,8 @@ export function OpenAssignmentsPanelView({
       </Card>
     );
   }
+
+  const selectedEvent = availableEvents.find(event => event.id === eventDialogEventId);
 
   return (
     <>
@@ -220,7 +226,7 @@ export function OpenAssignmentsPanelView({
                     groupName:
                       groupName || t('features.groups.memberships.openAssignments.thisGroup'),
                     defaultValue:
-                      'Choose an upcoming or ongoing event for {{groupName}} where the delegate election should be created.',
+                      'Choose an upcoming event for {{groupName}} that starts before the delegate assembly.',
                   })}
             </DialogDescription>
           </ManagementDialogHeader>
@@ -275,7 +281,7 @@ export function OpenAssignmentsPanelView({
                 </div>
 
                 <div className="space-y-2">
-                  <FormControlLabel>
+                  <FormControlLabel htmlFor={eventSearchId}>
                     {activeEventAssignment.kind === 'role_renewal'
                       ? t(
                           'features.groups.memberships.openAssignments.roleRenewalDialog.searchLabel'
@@ -285,6 +291,7 @@ export function OpenAssignmentsPanelView({
                   <div className="relative">
                     <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
                     <FormControlInput
+                      id={eventSearchId}
                       value={eventDialogSearchQuery}
                       onChange={event => {
                         const nextValue = event.target.value;
@@ -315,6 +322,16 @@ export function OpenAssignmentsPanelView({
                     />
                   </div>
                 </div>
+
+                <p role="status" className="text-muted-foreground text-sm empty:sr-only">
+                  {selectedEvent
+                    ? t('features.groups.memberships.openAssignments.selectedEvent', {
+                        title:
+                          selectedEvent.title ||
+                          t('features.groups.memberships.openAssignments.eventFallback'),
+                      })
+                    : null}
+                </p>
 
                 {filteredEventDialogEvents.length > 0 ? (
                   <div className="grid gap-4 lg:grid-cols-2">

@@ -1,7 +1,8 @@
 /* @vitest-environment jsdom */
 
-import { act, cleanup, fireEvent, render } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { encodeAppError } from '@/features/shared/errors/app-error';
 
 const mocks = vi.hoisted(() => ({
   search: vi.fn(),
@@ -21,7 +22,8 @@ vi.mock('@/features/charts/api/datasetClient', () => ({
 }));
 vi.mock('@/providers/auth-provider', () => ({ useAuth: () => ({ session: mocks.session }) }));
 vi.mock('@/features/shared/hooks/use-translation', () => ({
-  translate: (_key: string, fallback?: string) => fallback ?? _key,
+  translate: (key: string, value?: string | { title: string }, fallback = key) =>
+    typeof value === 'object' ? fallback.replace('{{title}}', value.title) : (value ?? key),
 }));
 vi.mock('@/features/shared/ui/ui/sonner', () => ({
   toast: { error: mocks.toastError, success: mocks.toastSuccess },
@@ -161,7 +163,9 @@ describe('GroupDatasetsSection coverage', () => {
     const tooLarge = new File(['x'], 'large.csv');
     Object.defineProperty(tooLarge, 'size', { value: MAX_DATASET_SNAPSHOT_BYTES + 1 });
     await act(async () => mocks.uploadProps.onFilesSelected([tooLarge] as unknown as FileList));
-    expect(mocks.toastError).toHaveBeenCalledWith('Dataset snapshots are limited to 50 MiB');
+    expect(view.getByRole('alert').textContent).toContain(
+      'Dataset snapshots are limited to 50 MiB'
+    );
 
     let rejectUpload!: (reason: unknown) => void;
     mocks.upload.mockImplementationOnce(
@@ -176,13 +180,14 @@ describe('GroupDatasetsSection coverage', () => {
       pending = Promise.resolve(mocks.uploadProps.onFilesSelected([file] as unknown as FileList));
     });
     expect(view.getByTestId('upload').hasAttribute('disabled')).toBe(true);
-    await act(async () => rejectUpload(new Error('upload error')));
+    expect(view.queryByRole('alert')).toBeNull();
+    await act(async () => rejectUpload(new Error(encodeAppError('dataset_csv_invalid'))));
     await pending;
-    expect(mocks.toastError).toHaveBeenCalledWith('upload error');
+    expect(view.getByRole('alert').textContent).toContain('common.appErrors.dataset_csv_invalid');
 
     mocks.upload.mockRejectedValueOnce('bad upload');
     await act(async () => mocks.uploadProps.onFilesSelected([file] as unknown as FileList));
-    expect(mocks.toastError).toHaveBeenCalledWith('Dataset upload failed');
+    expect(view.getByRole('alert').textContent).toContain('Dataset upload failed');
   });
 
   it('reports both archive failure forms and renders the archiving state', async () => {
@@ -196,23 +201,27 @@ describe('GroupDatasetsSection coverage', () => {
     );
     const view = render(<GroupDatasetsSection groupId="group-1" canManageDatasets />);
     await startLoad();
-    let buttons = view.container.querySelectorAll<HTMLElement>(
+    const buttons = view.container.querySelectorAll<HTMLElement>(
       '[data-action-id="groups.datasets.archive.dataset"]'
     );
     fireEvent.click(buttons[0]);
-    buttons = view.container.querySelectorAll<HTMLElement>(
-      '[data-action-id="groups.datasets.archive.dataset"]'
-    );
-    expect(buttons[0].hasAttribute('disabled')).toBe(true);
-    expect(buttons[1].hasAttribute('disabled')).toBe(false);
+    let dialog = within(view.getByRole('alertdialog', { name: 'Archive dataset?' }));
+    fireEvent.click(dialog.getByRole('button', { name: 'Archive dataset' }));
+    expect(
+      dialog.getByRole('button', { name: 'Archiving dataset…' }).hasAttribute('disabled')
+    ).toBe(true);
+    expect(dialog.getByRole('button', { name: 'Cancel' }).hasAttribute('disabled')).toBe(true);
     await act(async () => rejectArchive(new Error('archive error')));
     expect(mocks.toastError).toHaveBeenCalledWith('archive error');
 
     mocks.archive.mockRejectedValueOnce('bad archive');
     fireEvent.click(buttons[1]);
+    dialog = within(view.getByRole('alertdialog', { name: 'Archive dataset?' }));
+    fireEvent.click(dialog.getByRole('button', { name: 'Archive dataset' }));
     await act(async () => {
       await Promise.resolve();
     });
+    expect(mocks.archive).toHaveBeenLastCalledWith('dataset-2', undefined);
     expect(mocks.toastError).toHaveBeenCalledWith('Dataset could not be archived');
   });
 });

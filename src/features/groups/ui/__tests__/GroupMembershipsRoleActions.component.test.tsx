@@ -136,6 +136,7 @@ function props() {
     'inviteMembershipPreflight',
     'navigate',
     'rejectMembership',
+    'withdrawMembershipInvitation',
     'removeMember',
     'reorderRoles',
     'revokeGuest',

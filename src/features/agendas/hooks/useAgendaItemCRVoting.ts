@@ -7,9 +7,10 @@ import { waitForClientApply } from '@/zero/mutate-with-server-check';
 import type { ChangeRequestTimelineRow } from '@/zero/agendas/queries';
 import {
   computeVoteResultSummary,
-  type MajorityType,
   type VoteResult,
 } from '@/features/vote-cast/logic/computeVoteResults';
+import { normalizeVoteMajorityType as normalizeMajorityType } from '@/features/votes/logic/computeVoteResult';
+import { getFinalVoteElectorateSize } from '@/features/votes/logic/computeEligibleVoters';
 import { isNamedBallot } from '@/zero/shared';
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
 import { VOTE_PHASE } from '@/zero/votes/vote-workflow';
@@ -34,14 +35,6 @@ function getTimelineStepKind(item: unknown) {
 function isChangeRequestTimelineStep(item: ChangeRequestTimelineRow) {
   const stepKind = getTimelineStepKind(item);
   return !item.is_closing_vote && stepKind !== 'merge_variant';
-}
-
-function normalizeMajorityType(value?: string | null): MajorityType {
-  if (value === 'absolute' || value === 'two_thirds') {
-    return value;
-  }
-
-  return 'simple';
 }
 
 export function useAgendaItemCRVoting(agendaItemId: string | undefined, userId?: string) {
@@ -264,18 +257,15 @@ export function getVoteResult(item: ChangeRequestTimelineRow): VoteResult {
     (sum, tally) => (tally.phase === 'final' ? sum + (tally.count ?? 0) : sum),
     0
   );
-  const snapshotOfflineSize = item.vote.offline_electorate_size;
-  const totalEligible =
-    snapshotOfflineSize == null
-      ? Math.max(item.vote.voters?.length ?? 0, finalDecisions.length + offlineFinalCount)
-      : (item.vote.voters ?? []).filter(
-          (voter: { participation_channel?: string | null }) =>
-            voter.participation_channel !== 'offline'
-        ).length + snapshotOfflineSize;
+  const totalEligible = getFinalVoteElectorateSize(
+    item.vote,
+    finalDecisions.length + offlineFinalCount
+  );
 
   return computeVoteResultSummary(
     choices.map((choice, idx) => ({
       id: choice.id,
+      semantic_key: choice.semantic_key,
       label:
         choice.label ||
         translateText('features.events.agenda.defaultChoiceLabels.choiceWithNumber', {

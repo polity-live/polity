@@ -173,6 +173,30 @@ describe('PushNotificationToggle', () => {
     expect(screen.getByText('Test sent')).toBeTruthy();
   });
 
+  it('keeps sending disabled through processing and reports a later delivery check failure', async () => {
+    vi.useFakeTimers();
+    mocks.pushState.isSubscribed = true;
+    mocks.pushApiFetch
+      .mockResolvedValueOnce({ jobId: '42', status: 'pending' })
+      .mockResolvedValueOnce({ jobId: '42', status: 'processing' })
+      .mockResolvedValueOnce({ jobId: '42', status: 'processing' })
+      .mockRejectedValueOnce({ version: 1, code: 'push_operation_failed' });
+    render(<PushNotificationToggle variant="settings" showDiagnostics />);
+    const send = screen.getByRole<HTMLButtonElement>('button', { name: 'Send test' });
+    await act(async () => {
+      fireEvent.click(send);
+      await vi.advanceTimersByTimeAsync(5500);
+    });
+    expect(send.disabled).toBe(true);
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(3000);
+    });
+    expect(screen.getByText(/components\.pushNotifications\.test\.status\.failed/)).toBeTruthy();
+    expect(send.disabled).toBe(false);
+    expect(mocks.pushApiFetch).toHaveBeenCalledTimes(4);
+  });
+
   it('reports structured and unknown subscription failures through localized fallbacks', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     mocks.subscribe.mockRejectedValueOnce({

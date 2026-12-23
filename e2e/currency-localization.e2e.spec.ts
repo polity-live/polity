@@ -4,10 +4,12 @@ import { waitForAppReady } from './fixtures/readiness';
 import { test, expect } from './fixtures/test';
 
 test.describe('currency localization', () => {
-  test('persists the display currency and uses it as payment default', async ({
+  test('persists the display currency and uses it as payment default @mobile', async ({
+    isMobile,
     page,
     e2eUser,
   }) => {
+    if (isMobile) await page.setViewportSize({ width: 320, height: 740 });
     const currencySelector = page.getByRole('combobox', {
       name: /display currency|anzeigewährung/i,
     });

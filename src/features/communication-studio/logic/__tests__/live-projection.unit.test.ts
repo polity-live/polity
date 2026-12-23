@@ -108,6 +108,20 @@ describe('live presentation edge cases', () => {
     );
   });
 
+  it('uses the projected choice roles instead of the visible option order', () => {
+    const summary = resultSummary({
+      ...result,
+      eligible: 3,
+      majority_type: 'absolute',
+      options: [
+        { id: 'no', label: 'Oppose motion', semantic_key: 'reject', indicative: 0, final: 1 },
+        { id: 'yes', label: 'Adopt proposal', semantic_key: 'accept', indicative: 0, final: 2 },
+      ],
+    });
+
+    expect(summary).toContain(translate('features.studio.eventLive.passed'));
+  });
+
   it.each(['time', 'date', 'datetime'] as const)(
     'formats %s and rejects invalid dates and timezones',
     format => {

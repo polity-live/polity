@@ -14,12 +14,15 @@ import {
   deleteStatementSurveyOptionSchema,
   createStatementSurveyVoteSchema,
   deleteStatementSurveyVoteSchema,
+  type StatementSurveyEdit,
 } from './schema';
 import {
   createStatementSupportVoteSchema,
   updateStatementSupportVoteSchema,
   deleteStatementSupportVoteSchema,
+  setStatementSupportVoteSchema,
 } from '../votes/schema';
+import { latestSupportVotesByUser } from '../votes/support-votes';
 import {
   STATEMENT_STORY_DURATION_MS,
   canViewExpiredStatement,
@@ -54,6 +57,16 @@ async function adjustLocalSurveyVoteCount(
       vote_count: Math.max(0, option.vote_count + delta),
     });
   }
+}
+
+async function recomputeStatementSupportCounts(tx: Parameters<typeof can>[0], statementId: string) {
+  const votes = await tx.run(zql.statement_support_vote.where('statement_id', statementId));
+  const current = [...latestSupportVotesByUser(votes).values()];
+  await tx.mutate.statement.update({
+    id: statementId,
+    upvotes: current.filter(({ vote }) => vote === 1).length,
+    downvotes: current.filter(({ vote }) => vote === -1).length,
+  });
 }
 
 export async function assertCanViewStatement(
@@ -228,6 +241,47 @@ function normalizeStatementForUpdate<
   };
 }
 
+async function applySurveyEdit(
+  tx: Parameters<typeof can>[0],
+  statementId: string,
+  edit: StatementSurveyEdit,
+  now: number
+) {
+  const survey = await tx.run(zql.statement_survey.where('statement_id', statementId).one());
+  const alreadyReplaced = edit.kind === 'replace' && survey?.id === edit.id;
+  if (alreadyReplaced || (edit.kind === 'remove' && !survey)) return;
+  if ((survey?.id ?? null) !== edit.previousId) {
+    throw new Error(
+      'The survey changed during editing. Reopen the statement editor and try again.'
+    );
+  }
+
+  if (edit.kind === 'deadline') {
+    await tx.mutate.statement_survey.update({ id: edit.previousId, ends_at: edit.endsAt });
+    return;
+  }
+
+  if (survey) await tx.mutate.statement_survey.delete({ id: survey.id });
+  if (edit.kind === 'replace') {
+    await tx.mutate.statement_survey.insert({
+      id: edit.id,
+      statement_id: statementId,
+      question: edit.question,
+      ends_at: edit.endsAt,
+      created_at: now,
+    });
+    for (const [position, option] of edit.options.entries()) {
+      await tx.mutate.statement_survey_option.insert({
+        ...option,
+        survey_id: edit.id,
+        position,
+        vote_count: 0,
+        created_at: now,
+      });
+    }
+  }
+}
+
 export const statementSharedMutators = {
   // Create a statement
   create: defineMutator(createStatementSchema, async ({ tx, ctx, args }) => {
@@ -256,16 +310,19 @@ export const statementSharedMutators = {
 
   // Update a statement
   update: defineMutator(updateStatementSchema, async ({ tx, ctx, args }) => {
-    const previousStatement = await assertStatementOwner(tx, ctx, args.id, 'update');
+    const { survey, ...statement } = args;
+    const previousStatement = await assertStatementOwner(tx, ctx, statement.id, 'update');
     if (args.group_id) {
       await can(tx, ctx, { action: 'view', resource: 'groups', groupId: args.group_id });
     }
 
-    const normalizedArgs = normalizeStatementForUpdate(args, Date.now(), previousStatement);
+    const now = Date.now();
+    const normalizedArgs = normalizeStatementForUpdate(statement, now, previousStatement);
     await tx.mutate.statement.update({
       ...normalizedArgs,
-      updated_at: Date.now(),
+      updated_at: now,
     });
+    if (survey) await applySurveyEdit(tx, statement.id, survey, now);
   }),
 
   // Delete a statement
@@ -362,6 +419,52 @@ export const statementSharedMutators = {
   }),
 
   // Support vote mutators
+  setSupportVote: defineMutator(setStatementSupportVoteSchema, async ({ tx, ctx, args }) => {
+    requireAuthenticated(tx, ctx, { action: 'vote', resource: 'statements' });
+    await assertCanViewStatement(tx, ctx, args.statement_id);
+    const votes = await tx.run(
+      zql.statement_support_vote
+        .where('statement_id', args.statement_id)
+        .where('user_id', ctx.userID)
+    );
+    const latest = latestSupportVotesByUser(votes).get(ctx.userID);
+    for (const vote of votes) {
+      if (args.vote === 0 || vote.id !== latest?.id) {
+        await tx.mutate.statement_support_vote.delete({ id: vote.id });
+      }
+    }
+    if (args.vote !== 0) {
+      if (!latest) {
+        await tx.mutate.statement_support_vote.insert({
+          ...args,
+          user_id: ctx.userID,
+          created_at: Date.now(),
+        });
+      } else if (latest.vote !== args.vote) {
+        await tx.mutate.statement_support_vote.update({ id: latest.id, vote: args.vote });
+      }
+    }
+    if (tx.location === 'server') {
+      await recomputeStatementSupportCounts(tx, args.statement_id);
+    } else {
+      const statement = await tx.run(zql.statement.where('id', args.statement_id).one());
+      if (statement) {
+        const previous = latest?.vote;
+        await tx.mutate.statement.update({
+          id: statement.id,
+          upvotes: Math.max(
+            0,
+            (statement.upvotes ?? 0) + Number(args.vote === 1) - Number(previous === 1)
+          ),
+          downvotes: Math.max(
+            0,
+            (statement.downvotes ?? 0) + Number(args.vote === -1) - Number(previous === -1)
+          ),
+        });
+      }
+    }
+  }),
+
   createSupportVote: defineMutator(createStatementSupportVoteSchema, async ({ tx, ctx, args }) => {
     const { userID } = ctx;
     requireAuthenticated(tx, ctx, { action: 'vote', resource: 'statements' });
@@ -372,23 +475,32 @@ export const statementSharedMutators = {
       user_id: userID,
       created_at: now,
     });
+    if (tx.location === 'server') await recomputeStatementSupportCounts(tx, args.statement_id);
   }),
 
   updateSupportVote: defineMutator(updateStatementSupportVoteSchema, async ({ tx, ctx, args }) => {
-    if (tx.location !== 'client') {
-      const vote = await tx.run(zql.statement_support_vote.where('id', args.id).one());
+    const vote =
+      tx.location === 'server'
+        ? await tx.run(zql.statement_support_vote.where('id', args.id).one())
+        : undefined;
+    if (tx.location === 'server') {
       requireOwner(tx, ctx, vote?.user_id, { action: 'update', resource: 'statements' });
     }
 
     await tx.mutate.statement_support_vote.update(args);
+    if (vote) await recomputeStatementSupportCounts(tx, vote.statement_id);
   }),
 
   deleteSupportVote: defineMutator(deleteStatementSupportVoteSchema, async ({ tx, ctx, args }) => {
-    if (tx.location !== 'client') {
-      const vote = await tx.run(zql.statement_support_vote.where('id', args.id).one());
+    const vote =
+      tx.location === 'server'
+        ? await tx.run(zql.statement_support_vote.where('id', args.id).one())
+        : undefined;
+    if (tx.location === 'server') {
       requireOwner(tx, ctx, vote?.user_id, { action: 'delete', resource: 'statements' });
     }
 
     await tx.mutate.statement_support_vote.delete({ id: args.id });
+    if (vote) await recomputeStatementSupportCounts(tx, vote.statement_id);
   }),
 };

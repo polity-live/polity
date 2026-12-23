@@ -617,6 +617,23 @@ describe('cityDesignReducer', () => {
     expect(selectedAgain.selectedOsmFocusRequestKey).toBe(0);
   });
 
+  it('leaves multiple selection active when picking an existing map feature', () => {
+    const initialState = createInitialCityDesignEditorState();
+    const multipleSelection = cityDesignReducer(initialState, {
+      type: 'set_interaction_mode',
+      interactionMode: 'multiple-selection',
+    });
+    const selected = cityDesignReducer(multipleSelection, {
+      type: 'select_osm_way',
+      osmWayId: 'osm-road',
+    });
+
+    expect(selected.selectedOsmWayId).toBe('osm-road');
+    expect(selected.interactionMode).toBe('multiple-selection');
+    expect(selected.design).toBe(initialState.design);
+    expect(selected.isDirty).toBe(false);
+  });
+
   it('keeps the camera stationary when selecting a design element again', () => {
     const initialState = createInitialCityDesignEditorState();
     const selected = cityDesignReducer(initialState, {

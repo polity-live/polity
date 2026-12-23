@@ -48,13 +48,18 @@ export function SectionProgressTopBar({
 }: SectionProgressTopBarProps) {
   const { t } = useTranslation();
   const activeItemRef = useRef<HTMLButtonElement | null>(null);
+  const listRef = useRef<HTMLOListElement>(null);
 
   useEffect(() => {
-    activeItemRef.current?.scrollIntoView({
-      block: 'nearest',
-      inline: 'center',
-      behavior: 'smooth',
-    });
+    const list = listRef.current;
+    const item = activeItemRef.current;
+    if (!list || !item) return;
+
+    const listBounds = list.getBoundingClientRect();
+    const itemBounds = item.getBoundingClientRect();
+    const offset =
+      itemBounds.left + itemBounds.width / 2 - (listBounds.left + listBounds.width / 2);
+    if (offset) list.scrollBy({ left: offset, behavior: 'smooth' });
   }, [activeId]);
 
   return (
@@ -92,7 +97,7 @@ export function SectionProgressTopBar({
           }
         />
 
-        <ol className="scrollbar-hide flex gap-2 overflow-x-auto pb-1">
+        <ol ref={listRef} className="scrollbar-hide flex gap-2 overflow-x-auto pb-1">
           {items.map(item => {
             const Icon = item.icon;
             const isActive = item.id === activeId;

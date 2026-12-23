@@ -63,8 +63,6 @@ export const updateBlogSchema = baseBlogSchema
     visibility: true,
     editing_mode: true,
     discussions: true,
-    upvotes: true,
-    downvotes: true,
   })
   .partial()
   .extend({ id: z.string() })

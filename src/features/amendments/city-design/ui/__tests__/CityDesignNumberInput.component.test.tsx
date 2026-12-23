@@ -92,3 +92,22 @@ it('never calls the mutator for disabled inputs', () => {
   fireEvent.change(screen.getByRole('textbox'), { target: { value: '8' } });
   expect(commit).not.toHaveBeenCalled();
 });
+
+it('explains why a fractional count is invalid and accepts whole values', () => {
+  const commit = vi.fn();
+  render(<CityDesignNumberInput aria-label="Lanes" value={2} min={1} integer onCommit={commit} />);
+  const input = screen.getByRole('textbox', { name: 'Lanes' });
+  expect(input.getAttribute('inputmode')).toBe('numeric');
+
+  act(() => input.focus());
+  fireEvent.change(input, { target: { value: '2,5' } });
+  fireEvent.keyDown(input, { key: 'Enter' });
+  expect(input.getAttribute('aria-invalid')).toBe('true');
+  expect(screen.getByRole('alert').textContent).toMatch(/whole number/i);
+  expect(commit).not.toHaveBeenCalled();
+
+  act(() => input.focus());
+  fireEvent.change(input, { target: { value: '3' } });
+  expect(screen.queryByRole('alert')).toBeNull();
+  expect(commit).toHaveBeenCalledExactlyOnceWith(3);
+});

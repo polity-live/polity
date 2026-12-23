@@ -40,13 +40,13 @@ export function StudioProcedureComments({
                   data-action-id="studio.comment.edit.submit"
                   onSubmit={event => {
                     event.preventDefault();
-                    if (editing.body.trim())
-                      void run('editComment', {
-                        commentId: comment.id,
-                        body: editing.body.trim(),
-                      }).then(success => {
-                        if (success) setEditing(null);
-                      });
+                    if (busy || !editing.body.trim()) return;
+                    void run('editComment', {
+                      commentId: comment.id,
+                      body: editing.body.trim(),
+                    }).then(success => {
+                      if (success) setEditing(current => (current === editing ? null : current));
+                    });
                   }}
                 >
                   <textarea
@@ -109,14 +109,14 @@ export function StudioProcedureComments({
         data-action-id="studio.comment.create.submit"
         onSubmit={event => {
           event.preventDefault();
-          if (body.trim())
-            void run('comment', {
-              workspaceId,
-              body: body.trim(),
-              elementId: c.selected[0] ?? null,
-            }).then(success => {
-              if (success) setBody('');
-            });
+          if (busy || !body.trim() || !session.capabilities.comment) return;
+          void run('comment', {
+            workspaceId,
+            body: body.trim(),
+            elementId: c.selected[0] ?? null,
+          }).then(success => {
+            if (success) setBody(current => (current === body ? '' : current));
+          });
         }}
       >
         <textarea

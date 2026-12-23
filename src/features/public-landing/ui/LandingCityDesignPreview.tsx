@@ -464,6 +464,7 @@ export function LandingCityDesignPreview() {
             selectedOsmWay={editor.selectedOsmWay}
             selectedOsmFocusRequestKey={editor.state.selectedOsmFocusRequestKey}
             interactionMode={editor.interactionMode}
+            onInteractionModeChange={editor.setInteractionMode}
             readOnly={readOnly}
             mapContextReadOnly={!canEditMapContext}
             changeRequests={changeRequests}

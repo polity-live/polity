@@ -614,7 +614,16 @@ it('resolves snapshot geography from provider codes without treating absent labe
     snapshot: {
       column_profiles: [{ name: 'geo', role: 'geo', type: 'category', technical: false }],
       metadata: {
-        providerDimensions: [{ id: 'geo', values: [{ id: 'DE', label: 'Germany' }, { id: 'FR' }] }],
+        providerDimensions: [
+          {
+            id: 'geo',
+            values: [
+              { id: 'DE', label: 'Germany' },
+              { id: 'DE_TOT', label: 'Germany including former GDR' },
+              { id: 'FR' },
+            ],
+          },
+        ],
       },
     },
     table: { columns: ['geo'], rows: [{ geo: 'DE' }, {}] },

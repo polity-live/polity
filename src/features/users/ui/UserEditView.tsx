@@ -1,6 +1,7 @@
 import { UserProfileEditForm } from './UserProfileEditForm';
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
 import { PageSkeleton } from '@/features/shared/ui/feedback';
+import type { SubscriptionStatusViewProps } from '@/features/payments/ui/SubscriptionStatusView';
 export interface UserEditViewProps {
   userId: any;
   activeTab: any;
@@ -17,11 +18,11 @@ export interface UserEditViewProps {
   activeSubscription: any;
   pendingChange: any;
   hasStripeCustomer: any;
-  subscriptionRefreshKey: any;
+  subscriptionStatus: SubscriptionStatusViewProps;
   isPlanActive: any;
   hasCustomPlan: any;
   getActivePlanAmount: any;
-  fetchSubscription: any;
+  fetchSubscription: () => Promise<void>;
   isCheckoutLoading: any;
   handleSubscribe: any;
   handleCustomAmount: any;
@@ -44,10 +45,11 @@ export function UserEditView({
   activeSubscription,
   pendingChange,
   hasStripeCustomer,
-  subscriptionRefreshKey,
+  subscriptionStatus,
   isPlanActive,
   hasCustomPlan,
   getActivePlanAmount,
+  fetchSubscription,
   isCheckoutLoading,
   handleSubscribe,
   handleCustomAmount,
@@ -73,7 +75,8 @@ export function UserEditView({
       activeSubscriptionAmount={getActivePlanAmount()}
       pendingChange={pendingChange}
       hasStripeCustomer={hasStripeCustomer}
-      subscriptionRefreshKey={subscriptionRefreshKey}
+      subscriptionStatus={subscriptionStatus}
+      onRetrySubscription={fetchSubscription}
       isCheckoutLoading={isCheckoutLoading}
       isPlanActive={isPlanActive}
       hasCustomPlan={hasCustomPlan()}

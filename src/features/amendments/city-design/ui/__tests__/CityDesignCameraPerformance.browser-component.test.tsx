@@ -22,6 +22,7 @@ afterEach(() => {
 async function mount() {
   const canvas = document.createElement('canvas');
   canvas.dataset.cameraBenchmark = 'true';
+  canvas.tabIndex = 0;
   canvas.style.cssText = 'display:block;width:900px;height:600px';
   document.body.append(canvas);
   const design = createEmptyCityDesignState();
@@ -78,6 +79,7 @@ async function mount() {
   );
   const onObjectSelect = vi.fn(),
     onOsmWaySelect = vi.fn();
+  const onCameraPoseChange = vi.fn();
   controller = await mountCityDesignScene({
     canvas,
     design,
@@ -99,7 +101,7 @@ async function mount() {
     onObjectSelect,
     onOsmWaySelect,
     onObjectRotate: vi.fn(),
-    onCameraPoseChange: vi.fn(),
+    onCameraPoseChange,
   });
   await waitFor(() => expect(renderedScene).toBeDefined());
   const click = async (x: number, z: number, y = 0.27) => {
@@ -119,11 +121,13 @@ async function mount() {
     click,
     onObjectSelect,
     onOsmWaySelect,
+    onCameraPoseChange,
   };
 }
 
 it('raycasts hidden selection surfaces and volumes in every comparison mode and retains independent multi-selection', async () => {
-  const { design, scene, click, onObjectSelect, onOsmWaySelect } = await mount();
+  const { design, scene, click, onObjectSelect, onOsmWaySelect, onCameraPoseChange } =
+    await mount();
   const street = scene.getObjectByName('design:street')!;
   const root = street.parent!.getObjectByName('city-design-render-batches')!;
   const baseBuffers = root.children.map(object => (object as THREE.Mesh).geometry);
@@ -166,11 +170,47 @@ it('raycasts hidden selection surfaces and volumes in every comparison mode and 
       original ? 'osm-road' : 'street'
     );
     if (mode === 'split') {
+      controller!.focusOsmWay('osm-road');
+      await waitFor(() => expect(onCameraPoseChange.mock.lastCall?.[0].target.x).toBeCloseTo(-52));
       await click(-18 - 52, -10);
       expect(onOsmWaySelect).toHaveBeenLastCalledWith('osm-road');
     }
   }
 }, 30_000);
+
+it('keeps the viewed street centered when entering and leaving the split comparison', async () => {
+  const { design, onCameraPoseChange } = await mount();
+  controller!.updateSelection({
+    selectedObjectId: 'street',
+    selectedOsmWayId: null,
+    focusObjectId: 'street',
+    focusOsmWayId: null,
+    interactionMode: 'select',
+    readOnly: false,
+  });
+  const latestPose = () => onCameraPoseChange.mock.lastCall?.[0];
+  await waitFor(() => expect(latestPose().target.z).toBeCloseTo(-10));
+
+  const changeComparison = (comparisonMode: CityDesignComparisonMode) =>
+    controller!.updateDesign({
+      design: { ...design, comparisonMode },
+      hiddenObjectIds: [],
+      hiddenObjectCategories: [],
+    });
+  changeComparison('split');
+  await waitFor(() => expect(latestPose().target.x).toBeCloseTo(52));
+  expect(latestPose().target.z).toBeCloseTo(-10);
+
+  changeComparison('original');
+  await waitFor(() => expect(latestPose().target.x).toBeCloseTo(0));
+  expect(latestPose().target.z).toBeCloseTo(-10);
+
+  changeComparison('split');
+  await waitFor(() => expect(latestPose().target.x).toBeCloseTo(-52));
+  changeComparison('overlay');
+  await waitFor(() => expect(latestPose().target.x).toBeCloseTo(0));
+  expect(latestPose().target.z).toBeCloseTo(-10);
+});
 
 it('uses prebuilt moving quality during keyboard and focus navigation, restores full quality, and leaves static matrices and shadows cached', async () => {
   const { scene, renderer, canvas } = await mount();

@@ -45,6 +45,7 @@ interface StreetSceneCanvasViewProps {
   selectedOsmWay: CityDesignOsmWay | null;
   selectedOsmFocusRequestKey: number;
   interactionMode: CityDesignInteractionMode;
+  onInteractionModeChange: (mode: CityDesignInteractionMode) => void;
   readOnly: boolean;
   mapContextReadOnly?: boolean;
   changeRequests?: readonly CityDesignChangeRequest[];
@@ -123,6 +124,7 @@ export function StreetSceneCanvasView({
   selectedOsmWay,
   selectedOsmFocusRequestKey,
   interactionMode,
+  onInteractionModeChange,
   readOnly,
   mapContextReadOnly = readOnly,
   changeRequests = [],
@@ -190,6 +192,7 @@ export function StreetSceneCanvasView({
     selectedOsmWay,
     selectedOsmFocusRequestKey,
     interactionMode,
+    onInteractionModeChange,
     readOnly,
     mapContextReadOnly,
     changeRequests,

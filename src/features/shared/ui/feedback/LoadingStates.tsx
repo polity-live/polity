@@ -176,11 +176,11 @@ function CalendarPageSkeleton({ label, className }: Omit<PageSkeletonProps, 'var
     >
       <span className="sr-only">{resolvedLabel}</span>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="space-y-2">
+        <div className="max-w-full min-w-0 space-y-2">
           <Skeleton className="h-8 w-56 max-w-full" />
           <Skeleton className="h-4 w-72 max-w-full" />
         </div>
-        <div className="flex gap-2">
+        <div className="flex max-w-full min-w-0 gap-2">
           <Skeleton className="h-9 w-24 rounded-md" />
           <Skeleton className="h-9 w-32 rounded-md" />
         </div>
@@ -192,7 +192,7 @@ function CalendarPageSkeleton({ label, className }: Omit<PageSkeletonProps, 'var
       </div>
       <div className="grid grid-cols-7 gap-2">
         {Array.from({ length: 35 }, (_, index) => (
-          <Skeleton key={index} className="aspect-square min-h-16 rounded-md" />
+          <Skeleton key={index} className="aspect-square w-full min-w-0 rounded-md sm:min-h-16" />
         ))}
       </div>
     </div>

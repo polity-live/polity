@@ -99,6 +99,7 @@ export type ShowCue = z.infer<typeof showCueSchema>;
 export interface LiveOption {
   id: string;
   label: string;
+  semantic_key?: string | null;
   indicative: number;
   final: number;
   image_url?: string | null;

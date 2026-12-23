@@ -17,6 +17,7 @@ type AuthMethod = 'password' | 'otp' | 'oauth' | 'unknown';
 interface AuthUser {
   id: string;
   email: string;
+  pendingEmail?: string;
   hasPassword: boolean | null;
   linkedProviders: string[];
   primaryProvider: string | null;
@@ -330,6 +331,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         ? {
             id: resolvedAuthUser.id,
             email: resolvedAuthUser.email ?? '',
+            ...(resolvedAuthUser.new_email ? { pendingEmail: resolvedAuthUser.new_email } : {}),
             hasPassword,
             linkedProviders,
             primaryProvider,

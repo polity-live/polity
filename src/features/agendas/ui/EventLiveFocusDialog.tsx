@@ -89,7 +89,6 @@ interface EventLiveFocusDialogProps {
   onWithdrawCandidacy?: () => void;
   attendanceMode?: 'online' | 'hybrid' | 'offline' | null;
   confirmedOfflineParticipantCount?: number;
-  eligibleFinalVoterCount?: number;
   streamElection?: any;
   streamVote?: any;
   streamDelegateTargetEvent?: any;
@@ -574,7 +573,6 @@ export function EventLiveFocusDialog({
   onWithdrawCandidacy,
   attendanceMode,
   confirmedOfflineParticipantCount = 0,
-  eligibleFinalVoterCount,
   streamElection,
   streamVote,
   streamDelegateTargetEvent,
@@ -678,6 +676,7 @@ export function EventLiveFocusDialog({
                         : null
                     }
                     seatCount={streamElection.seat_count ?? null}
+                    majorityType={streamElection.majority_type}
                     candidates={streamElection.candidates ?? []}
                     indicativeSelections={indicativeSelections}
                     finalSelections={finalSelections}
@@ -721,7 +720,7 @@ export function EventLiveFocusDialog({
                     userSelectedChoiceIds={userSelectedChoiceIds}
                     voteStatus={streamVote.status}
                     majorityType={streamVote.majority_type}
-                    totalEligibleVoters={eligibleFinalVoterCount}
+                    electorate={streamVote}
                     canManageOfflineResults={canManageAgenda}
                     offlineEligibleCount={confirmedOfflineParticipantCount}
                     forwardingPreview={streamForwardingPreview}

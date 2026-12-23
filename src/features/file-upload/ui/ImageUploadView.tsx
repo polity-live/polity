@@ -129,7 +129,7 @@ export function ImageUploadView({
               <FormControlInput
                 id={urlInputId}
                 type="url"
-                value={currentImage || ''}
+                value={currentImage?.startsWith('blob:') ? '' : (currentImage ?? '')}
                 onChange={event => onImageUrlChange(event.target.value)}
                 placeholder="https://example.com/image.jpg"
                 data-testid="image-upload-url-input"

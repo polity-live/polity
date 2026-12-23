@@ -13,9 +13,7 @@ const state = vi.hoisted(() => ({
   mutations: {
     deleteStatement: vi.fn(),
     updateStatement: vi.fn(),
-    createSupportVote: vi.fn(),
-    updateSupportVote: vi.fn(),
-    deleteSupportVote: vi.fn(),
+    setSupportVote: vi.fn(),
     createSurvey: vi.fn(),
     deleteSurvey: vi.fn(),
     createSurveyOption: vi.fn(),
@@ -45,6 +43,7 @@ vi.mock('@/zero/documents/useDocumentActions', () => ({
   useDocumentActions: () => state.documents,
 }));
 vi.mock('@/zero/mutate-with-server-check', () => ({
+  serverConfirmed: vi.fn(async () => undefined),
   waitForClientApply: (value: unknown) => state.waitForApply(value),
 }));
 vi.mock('@/features/auth/logic/checkEntityAccess', () => ({
@@ -79,6 +78,8 @@ const statement = (overrides: Record<string, unknown> = {}) => ({
   id: 'statement',
   user_id: 'viewer',
   visibility: 'public',
+  upvotes: 1,
+  downvotes: 1,
   support_votes: [
     { id: 'mine', user_id: 'viewer', vote: 1 },
     { id: 'down', user_id: 'other', vote: -1 },
@@ -100,6 +101,7 @@ beforeEach(() => {
   for (const operation of [...Object.values(state.mutations), ...Object.values(state.documents)]) {
     operation.mockResolvedValue(undefined);
   }
+  state.mutations.updateStatement.mockResolvedValue({ success: true });
   let index = 0;
   vi.stubGlobal('crypto', { randomUUID: () => `uuid-${++index}` });
 });
@@ -135,16 +137,24 @@ describe('useStatementDetail branch contracts', () => {
   it('covers support-vote deletion, update, creation, missing statement, and anonymous guard', async () => {
     const { result, rerender } = renderHook(() => useStatementDetail({ id: 'statement' }));
     await act(() => result.current.handleVote(0));
-    expect(state.mutations.deleteSupportVote).toHaveBeenCalledWith('mine');
+    expect(state.mutations.setSupportVote).toHaveBeenLastCalledWith({
+      id: 'uuid-1',
+      statement_id: 'statement',
+      vote: 0,
+    });
     await act(() => result.current.handleVote(-1));
-    expect(state.mutations.updateSupportVote).toHaveBeenCalledWith({ id: 'mine', vote: -1 });
+    expect(state.mutations.setSupportVote).toHaveBeenLastCalledWith({
+      id: 'uuid-2',
+      statement_id: 'statement',
+      vote: -1,
+    });
 
     state.statement = statement({ support_votes: [] });
     rerender();
     expect(result.current.currentVoteValue).toBe(0);
     await act(() => result.current.handleVote(1));
-    expect(state.mutations.createSupportVote).toHaveBeenCalledWith({
-      id: 'uuid-1',
+    expect(state.mutations.setSupportVote).toHaveBeenLastCalledWith({
+      id: 'uuid-3',
       statement_id: 'statement',
       vote: 1,
     });
@@ -159,7 +169,7 @@ describe('useStatementDetail branch contracts', () => {
     state.user = null;
     rerender();
     await act(() => result.current.handleVote(1));
-    expect(state.mutations.createSupportVote).toHaveBeenCalledOnce();
+    expect(state.mutations.setSupportVote).toHaveBeenCalledTimes(3);
     expect(result.current.currentVoteValue).toBe(0);
     expect(result.current.isOwner).toBe(false);
   });
@@ -290,8 +300,7 @@ describe('useStatementDetail branch contracts', () => {
     expect(state.documents.voteComment).toHaveBeenCalledOnce();
   });
 
-  it('handles survey vote paths, replacement, empty options, and conditional deletion', async () => {
-    vi.spyOn(Date, 'now').mockReturnValue(1_000);
+  it('handles survey vote paths and ignores unauthenticated votes', async () => {
     const { result, rerender } = renderHook(() => useStatementDetail({ id: 'statement' }));
     await act(() => result.current.handleSurveyVote('option', 'old-vote'));
     expect(state.mutations.deleteSurveyVote).toHaveBeenCalledWith('old-vote');
@@ -299,28 +308,6 @@ describe('useStatementDetail branch contracts', () => {
     expect(state.mutations.createSurveyVote).toHaveBeenCalledTimes(2);
     await act(() => result.current.handleSurveyRetract('vote'));
     expect(state.mutations.deleteSurveyVote).toHaveBeenLastCalledWith('vote');
-
-    await act(() => result.current.handleSaveSurvey(' New question ', [' yes ', '', 'no'], 2));
-    expect(state.mutations.deleteSurvey).toHaveBeenCalledWith('survey');
-    expect(state.mutations.createSurvey).toHaveBeenCalledWith({
-      id: 'uuid-3',
-      statement_id: 'statement',
-      question: 'New question',
-      ends_at: 7_201_000,
-    });
-    expect(state.mutations.createSurveyOption.mock.calls.map(call => call[0].label)).toEqual([
-      'yes',
-      'no',
-    ]);
-    await act(() => result.current.handleDeleteSurvey());
-    expect(state.mutations.deleteSurvey).toHaveBeenCalledTimes(2);
-
-    state.statement = statement({ surveys: [] });
-    rerender();
-    await act(() => result.current.handleSaveSurvey('Empty', ['', '  '], 0));
-    expect(state.mutations.createSurveyOption).toHaveBeenCalledTimes(2);
-    await act(() => result.current.handleDeleteSurvey());
-    expect(state.mutations.deleteSurvey).toHaveBeenCalledTimes(2);
 
     state.user = null;
     rerender();

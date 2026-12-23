@@ -1,4 +1,5 @@
 import { parseDatasetNumber } from '@/features/charts/logic/datasetNumbers';
+import { normalizeCsvHeaders } from '@/features/charts/logic/csvHeaders';
 export { parseDatasetNumber } from '@/features/charts/logic/datasetNumbers';
 import { encodeAppError } from '@/features/shared/errors/app-error';
 import { parse } from 'csv-parse/sync';
@@ -30,17 +31,6 @@ export function tableToCsv(table: DatasetTable) {
     table.columns.map(column => escapeCsvCell(String(row[column] ?? ''))).join(',')
   );
   return [header, ...rows].join('\n');
-}
-
-function normalizeHeaderRow(headerRow: readonly string[]): string[] {
-  const seen = new Map<string, number>();
-
-  return headerRow.map((header, index) => {
-    const baseName = header.trim() || `Column ${index + 1}`;
-    const previousCount = seen.get(baseName) ?? 0;
-    seen.set(baseName, previousCount + 1);
-    return previousCount === 0 ? baseName : `${baseName}_${previousCount}`;
-  });
 }
 
 function parseRows(text: string, delimiter: (typeof CSV_DELIMITERS)[number]) {
@@ -78,10 +68,10 @@ export function parseDatasetCsv(text: string, options?: { maxRows?: number }): D
       CSV_DELIMITERS.indexOf(left.delimiter) - CSV_DELIMITERS.indexOf(right.delimiter)
   )[0];
 
-  if (!best) throw new Error('CSV_PARSE_FAILED');
+  if (!best) throw new Error(encodeAppError('dataset_csv_invalid'));
 
   const [headerRow = [], ...dataRows] = best.rows;
-  const columns = normalizeHeaderRow(headerRow);
+  const columns = normalizeCsvHeaders(headerRow);
   if (columns.length === 0) throw new Error('CSV_HAS_NO_COLUMNS');
   if (columns.length > MAX_MANUAL_CHART_COLUMNS) throw new Error('CSV_HAS_TOO_MANY_COLUMNS');
 

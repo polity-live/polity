@@ -200,7 +200,7 @@ describe('CityDesignTopBarView', () => {
     expect(screen.getByRole('button', { name: 'Share' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Invite' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Objects' }).textContent).toContain('1');
-    expect(screen.getByRole('button', { name: 'Costs' }).textContent).toContain('450');
+    expect(screen.getByRole('button', { name: '€450.00, Costs' }).textContent).toContain('€450.00');
     expect(screen.getByRole('status').textContent).toMatch(/unsaved changes/i);
     expect(screen.getByText('Online collaborator')).toBeTruthy();
     fireEvent.pointerDown(screen.getByRole('button', { name: '1 CR' }));
@@ -256,7 +256,10 @@ describe('CityDesignTopBarView', () => {
     expect(props.onInteractionModeChange).toHaveBeenCalledWith('camera');
 
     const mapSectionButton = screen.getByRole('button', { name: 'Map section' });
-    const costsButton = screen.getByRole('button', { name: 'Costs' });
+    const costsButton = screen.getByRole('button', { name: /, Costs$/ });
+    expect(costsButton.getAttribute('aria-label')).toBe(
+      `${costsButton.textContent?.trim()}, Costs`
+    );
     expect(mapSectionButton.getAttribute('aria-pressed')).toBe('false');
     expect(costsButton.getAttribute('aria-pressed')).toBe('false');
     fireEvent.pointerDown(mapSectionButton);

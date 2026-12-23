@@ -77,9 +77,6 @@ export function useStripeCheckout({
               headers: { Authorization: `Bearer ${session.access_token}` },
             });
           }
-        } catch (error) {
-          console.error('Stripe reconciliation failed:', error);
-        } finally {
           if (action.type === 'checkout-success') {
             toast.success(
               translateText(
@@ -89,6 +86,10 @@ export function useStripeCheckout({
           } else {
             toast.success(translateText('features.payments.billing.synced'));
           }
+        } catch (error) {
+          console.error('Stripe reconciliation failed:', error);
+          toast.error(translateText('features.payments.billing.syncFailed'));
+        } finally {
           navigate({ to: window.location.pathname, search: remainingSearch, replace: true });
           onSubscriptionChange?.();
         }

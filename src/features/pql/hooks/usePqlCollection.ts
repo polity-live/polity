@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { serverConfirmed } from '@/zero/mutate-with-server-check';
 import { usePqlFilterActions } from '@/zero/pql/usePqlFilterActions';
 import { usePqlFilterState } from '@/zero/pql/usePqlFilterState';
 import {
@@ -292,7 +293,7 @@ export function usePqlCollection<TItem, TFieldKey extends string>({
     }));
   };
 
-  const saveCustomFilter = (filter: PqlFilter<TFieldKey>) => {
+  const saveCustomFilter = async (filter: PqlFilter<TFieldKey>) => {
     if (!storageKey) {
       return;
     }
@@ -303,24 +304,16 @@ export function usePqlCollection<TItem, TFieldKey extends string>({
       return;
     }
 
-    const existingFilter = persistedFilters.find(entry => entry.id === filter.id);
-    if (existingFilter) {
-      updateFilter({
-        id: filter.id,
-        label,
-        query,
-      });
-      return;
-    }
-
-    createFilter({
-      id: filter.id,
-      storage_key: storageKey,
-      group_id: groupId,
-      label,
-      query,
-      is_active: false,
-    });
+    const values = { id: filter.id, label, query };
+    const result = persistedFilters.some(entry => entry.id === filter.id)
+      ? updateFilter(values)
+      : createFilter({
+          ...values,
+          storage_key: storageKey,
+          group_id: groupId,
+          is_active: false,
+        });
+    await serverConfirmed(result);
   };
 
   const deleteCustomFilter = (filterId: string) => {

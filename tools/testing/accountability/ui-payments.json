@@ -2,6 +2,14 @@
   "version": 1,
   "sourceReferences": {},
   "actionReferences": {
+    "src/features/payments/ui/SubscriptionStatusView.tsx#payments.subscription.status.retry": [
+      {
+        "file": "e2e/payment-checkout-portal.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "waits for billing status and recovers when the first status request fails @nightly @mobile",
+        "scenarios": ["idle", "success", "keyboard", "focus", "loading", "error"]
+      }
+    ],
     "src/features/payments/ui/PricingPageView.tsx#payments.pricing-page.auth": [
       {
         "file": "src/features/payments/ui/__tests__/PricingPageView.actions.component.test.tsx",

@@ -160,8 +160,8 @@ export function mapMosaicToContentItems(
           groupName: item.group?.name,
           groupImageUrl: item.group?.image_url,
           commentCount: item.comment_count,
-          upvotes: item.support_votes?.filter(v => v.vote === 1).length ?? item.upvotes ?? 0,
-          downvotes: item.support_votes?.filter(v => v.vote === -1).length ?? item.downvotes ?? 0,
+          upvotes: item.upvotes ?? 0,
+          downvotes: item.downvotes ?? 0,
           surveyQuestion: item.surveys?.[0]?.question,
           surveyOptions: item.surveys?.[0]?.options?.map(o => ({
             label: o.label,

@@ -69,6 +69,8 @@ beforeEach(() => {
   vi.clearAllMocks();
   mocks.filters = [];
   mocks.isLoading = false;
+  mocks.createFilter.mockImplementation(() => ({ server: Promise.resolve({ type: 'success' }) }));
+  mocks.updateFilter.mockImplementation(() => ({ server: Promise.resolve({ type: 'success' }) }));
   localStorage.clear();
 });
 
@@ -111,7 +113,7 @@ describe('usePqlCollection', () => {
     expect(result.current.quickFilterValues.status).toBeUndefined();
   });
 
-  it('migrates valid legacy filters once and provides guarded create, update, delete, toggle, and clear actions', () => {
+  it('migrates valid legacy filters once and provides guarded create, update, delete, toggle, and clear actions', async () => {
     const legacy: PqlFilter<Field> = {
       id: 'legacy-1',
       label: ' Legacy closed ',
@@ -140,15 +142,17 @@ describe('usePqlCollection', () => {
       { id: 'saved-2', label: 'Open', query: 'status == open', is_active: false },
     ];
     rerender();
-    act(() => result.current.saveCustomFilter({ ...legacy, id: 'saved-1', label: ' Updated ' }));
+    await act(() =>
+      result.current.saveCustomFilter({ ...legacy, id: 'saved-1', label: ' Updated ' })
+    );
     expect(mocks.updateFilter).toHaveBeenCalledWith(
       expect.objectContaining({ id: 'saved-1', label: 'Updated' })
     );
-    act(() => result.current.saveCustomFilter({ ...legacy, id: 'new-1', label: ' New ' }));
+    await act(() => result.current.saveCustomFilter({ ...legacy, id: 'new-1', label: ' New ' }));
     expect(mocks.createFilter).toHaveBeenCalledWith(
       expect.objectContaining({ id: 'new-1', label: 'New', is_active: false })
     );
-    act(() =>
+    await act(() =>
       result.current.saveCustomFilter({ ...legacy, id: 'invalid', label: '  ', query: '' })
     );
     act(() => result.current.toggleCustomFilter('missing'));

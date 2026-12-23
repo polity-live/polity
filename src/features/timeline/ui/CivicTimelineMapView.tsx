@@ -36,15 +36,12 @@ export function CivicTimelineMapView({
       className="bg-background overflow-hidden rounded-lg border shadow-sm"
       data-testid="civic-timeline-map"
     >
-      <MapContainer
-        center={center}
-        zoom={zoom}
-        className="h-72 w-full lg:h-[calc(100dvh-12rem)]"
-        attributionControl={false}
-      >
+      <MapContainer center={center} zoom={zoom} className="h-72 w-full lg:h-[calc(100dvh-12rem)]">
         <TileLayer
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-          attribution="&copy; OpenStreetMap contributors"
+          url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+          attribution={
+            '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+          }
         />
         <CivicTimelineActiveMarkerContainer active={activeItem} useMap={useMap} />
         {items.map(item => {
@@ -59,10 +56,16 @@ export function CivicTimelineMapView({
               key={item.id}
               position={[item.coordinates.latitude, item.coordinates.longitude]}
               icon={markerIcon}
+              title={item.title}
               eventHandlers={{
                 mouseover: () => onActiveItemChange?.(item.id),
                 mouseout: () => onActiveItemChange?.(null),
                 click: () => onItemSelect?.(item),
+                keydown: ({ originalEvent }) => {
+                  if (originalEvent.key !== 'Enter' && originalEvent.key !== ' ') return;
+                  originalEvent.preventDefault();
+                  if (!originalEvent.repeat) onItemSelect?.(item);
+                },
               }}
             >
               <Tooltip permanent={isActive} direction="top" offset={[0, -12]} opacity={1}>

@@ -281,22 +281,23 @@ export function useAgendaNavigation(
 
     setIsLoading(true);
     try {
-      // Complete current item
-      await waitForClientApply(
-        updateAgendaItem({
-          id: currentAgendaItem.id,
-          status: 'completed',
-          start_time: currentAgendaItem.activatedAt ?? Date.now(),
-          end_time: Date.now(),
-          completed_at: Date.now(),
-        })
-      );
-      await waitForClientApply(
-        updateEvent({
-          id: eventId,
-          current_agenda_item_id: null,
-        })
-      );
+      const completedAt = Date.now();
+      const completion = updateAgendaItem({
+        id: currentAgendaItem.id,
+        status: 'completed',
+        start_time: currentAgendaItem.activatedAt ?? completedAt,
+        end_time: completedAt,
+        completed_at: completedAt,
+      });
+      await waitForClientApply(completion);
+      await serverConfirmed(completion);
+
+      const clearSelection = updateEvent({
+        id: eventId,
+        current_agenda_item_id: null,
+      });
+      await waitForClientApply(clearSelection);
+      await serverConfirmed(clearSelection);
 
       toast.success(
         translateText('features.agendas.toasts.completed', {

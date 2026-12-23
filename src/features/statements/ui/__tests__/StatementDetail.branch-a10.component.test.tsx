@@ -145,6 +145,7 @@ function readyModel(overrides: Record<string, any> = {}) {
       editSurveyQuestion: 'Question?',
       editSurveyOptions: ['One', 'Two'],
       editSurveyDuration: 24,
+      originalSurvey: { id: 'survey' },
     },
     group: { id: 'group', name: 'Group', image_url: 'group-image' },
     hashtags: ['civic'],

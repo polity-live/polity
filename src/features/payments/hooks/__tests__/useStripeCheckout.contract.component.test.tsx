@@ -136,9 +136,7 @@ describe('useStripeCheckout redirect reconciliation', () => {
     expect(mocks.toastSuccess).toHaveBeenCalled();
   });
 
-  it('logs failed billing reconciliation, then reports sync and clears search', async () => {
-    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    mocks.reconcile.mockRejectedValue(new Error('stripe offline'));
+  it('confirms that billing data was updated after reconciliation succeeds', async () => {
     mocks.redirect = {
       action: { type: 'billing-return' },
       remainingSearch: { tab: 'billing' },
@@ -147,9 +145,36 @@ describe('useStripeCheckout redirect reconciliation', () => {
     await waitFor(() =>
       expect(mocks.toastSuccess).toHaveBeenCalledWith('features.payments.billing.synced')
     );
-    expect(consoleError).toHaveBeenCalledWith('Stripe reconciliation failed:', expect.any(Error));
-    expect(mocks.navigate).toHaveBeenCalled();
+    expect(mocks.toastError).not.toHaveBeenCalled();
   });
+
+  it.each(['billing-return', 'checkout-success'])(
+    'reports synchronization failure after %s and preserves the selected tab',
+    async type => {
+      const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      const failedRequest = type === 'billing-return' ? mocks.reconcile : mocks.repair;
+      failedRequest.mockRejectedValueOnce(new Error('stripe offline'));
+      mocks.redirect = {
+        action: type === 'billing-return' ? { type } : { type, sessionId: 'cs_1' },
+        remainingSearch: { tab: 'billing' },
+      };
+      const onSubscriptionChange = vi.fn();
+      renderHook(() => useStripeCheckout({ userId: 'user-1', onSubscriptionChange }));
+
+      await waitFor(() =>
+        expect(mocks.toastError).toHaveBeenCalledWith('features.payments.billing.syncFailed')
+      );
+      expect(mocks.toastSuccess).not.toHaveBeenCalled();
+      expect(consoleError).toHaveBeenCalledWith('Stripe reconciliation failed:', expect.any(Error));
+      expect(mocks.navigate).toHaveBeenCalledWith({
+        to: '/payments',
+        search: { tab: 'billing' },
+        replace: true,
+      });
+      expect(onSubscriptionChange).toHaveBeenCalledOnce();
+      consoleError.mockRestore();
+    }
+  );
 
   it('handles checkout cancellation only once', () => {
     mocks.redirect = {

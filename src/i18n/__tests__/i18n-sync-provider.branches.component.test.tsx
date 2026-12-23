@@ -90,7 +90,7 @@ describe('I18nSyncProvider service-worker synchronization', () => {
     render(<I18nSyncProvider>German child</I18nSyncProvider>);
 
     expect(mocks.changeLanguage).toHaveBeenCalledWith('de');
-    expect(manifest.getAttribute('href')).toBe('/manifest.de.json');
+    expect(manifest.getAttribute('href')).toBe('/api/pwa/manifest?lang=de');
     expect(controller.postMessage).toHaveBeenCalledWith({
       type: 'polity:set-language:v1',
       language: 'de',

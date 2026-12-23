@@ -33,6 +33,7 @@ import { Button } from '@/features/shared/ui/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/features/shared/ui/ui/tabs';
 import { Plus } from 'lucide-react';
 import { queries } from '@/zero/queries';
+import { normalizeGuestAccesses } from '@/zero/groups/useGroupState';
 
 export interface GroupMembershipsContentViewProps {
   accessRoles: any;
@@ -99,6 +100,7 @@ export interface GroupMembershipsContentViewProps {
   pendingInvitations: any;
   pendingRequests: any;
   rejectMembership: any;
+  withdrawMembershipInvitation: (membershipId: string) => void;
   removeMember: any;
   reorderRoles: any;
   requestedGuestAccesses: any;
@@ -212,6 +214,7 @@ export function GroupMembershipsContentView({
   pendingInvitations,
   pendingRequests,
   rejectMembership,
+  withdrawMembershipInvitation,
   removeMember,
   reorderRoles,
   requestedGuestAccesses,
@@ -377,7 +380,8 @@ export function GroupMembershipsContentView({
       }),
       getRowKey: (row: any) => row.id,
       toStartRow: (row: any) => ({ created_at: row.created_at, id: row.id }),
-      mapRow: (row: any) => guestRowsById.get(row.id) ?? row,
+      mapRow: (row: any) =>
+        guestRowsById.get(row.id) ?? (row.guest_roles ? normalizeGuestAccesses([row])[0] : row),
     }),
     [activeRoleFilterIds, groupId, guestRowsById, memberSearchQuery]
   );
@@ -551,15 +555,7 @@ export function GroupMembershipsContentView({
             <PendingInvitationsTable
               invitations={filteredPendingInvitations}
               virtualSource={membershipVirtualSources.invited}
-              onWithdraw={(membershipId, userId) => {
-                return rejectMembership(
-                  membershipId,
-                  userId,
-                  authUser?.id ?? undefined,
-                  undefined,
-                  groupName
-                );
-              }}
+              onWithdraw={withdrawMembershipInvitation}
             />
             <ActiveMembersTable
               members={filteredActiveMembers}

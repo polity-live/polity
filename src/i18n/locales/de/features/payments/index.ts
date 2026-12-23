@@ -24,9 +24,11 @@ export const paymentsTranslations = {
     description: 'Rechnungen, Zahlungsarten und Kündigungen sicher bei Stripe verwalten.',
     manage: 'Zahlungen verwalten',
     synced: 'Die Abrechnungsdaten wurden aktualisiert.',
+    syncFailed: 'Die Abrechnungsdaten konnten nicht aktualisiert werden.',
     portalError: 'Das Kundenportal konnte nicht geöffnet werden.',
   },
   plans: {
+    customAmount: 'Monatlicher Betrag in EUR',
     activeUntil: 'Aktiv bis {{date}}',
     thenFree: 'Danach wechselst du automatisch zu Free.',
     nextPlan: 'Nächster Tarif',

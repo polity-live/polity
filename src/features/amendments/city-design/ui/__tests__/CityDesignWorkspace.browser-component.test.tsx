@@ -152,7 +152,9 @@ it('selects an object through the compact cost list and edits its real property 
   await page.viewport(1280, 800);
   const { container } = render(<CityDesignWorkspaceFixture />);
   expect(screen.queryByRole('complementary')).toBeNull();
-  await userEvent.click(screen.getByRole('button', { name: /^Costs$/ }));
+  const costs = screen.getByRole('button', { name: /, Costs$/ });
+  expect(costs.getAttribute('aria-label')).toBe(`${costs.textContent?.trim()}, Costs`);
+  await userEvent.click(costs);
   await userEvent.click(screen.getByRole('button', { name: 'Expand Greenery' }));
   const selectObject = container.ownerDocument.querySelector(
     '[data-action-id="amendments.city-cost.select.cost-object"]'

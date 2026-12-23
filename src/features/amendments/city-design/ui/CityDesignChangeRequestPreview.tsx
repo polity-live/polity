@@ -104,7 +104,13 @@ export function CityDesignChangeRequestPreview({
       data-testid="city-design-change-request-preview"
     >
       <div className="relative h-72">
-        <canvas ref={canvasRef} className="block h-full w-full" />
+        <canvas
+          ref={canvasRef}
+          tabIndex={loadFailed ? undefined : 0}
+          role="region"
+          aria-label={t('features.amendments.cityDesign.canvas.previewLabel')}
+          className="focus-visible:ring-ring block h-full w-full focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset"
+        />
         {loadFailed ? (
           <div className="bg-background/85 text-muted-foreground absolute inset-0 flex items-center justify-center px-4 text-center text-sm">
             {t('features.amendments.cityDesignPreviewUnavailable')}

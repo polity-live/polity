@@ -3,7 +3,10 @@
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { CIVIC_TIMELINE_CONTENT_TYPES } from '../../logic/civicTimeline';
+import {
+  CIVIC_TIMELINE_CONTENT_TYPES,
+  type CivicTimelineCoordinates,
+} from '../../logic/civicTimeline';
 import { useTimelinePage } from '../useTimelinePage';
 
 const mocks = vi.hoisted(() => ({
@@ -21,6 +24,7 @@ const mocks = vi.hoisted(() => ({
 
 let authUser: { id?: string; email?: string | null } | null = null;
 let filterState: any;
+let userCoordinates: CivicTimelineCoordinates | null;
 
 vi.mock('@/providers/auth-provider', () => ({
   useAuth: () => ({ user: authUser }),
@@ -53,12 +57,13 @@ vi.mock('../useTimelineFilters', () => ({
 vi.mock('../useCivicTimeline', () => ({
   useCivicTimeline: (args: unknown) => {
     mocks.civic(args);
-    return { items: [], isLoading: false };
+    return { items: [], isLoading: false, userCoordinates };
   },
 }));
 
 beforeEach(() => {
   authUser = { id: 'auth-user', email: 'user@example.test' };
+  userCoordinates = { latitude: 52.52, longitude: 13.405 };
   filterState = {
     contentTypes: [...CIVIC_TIMELINE_CONTENT_TYPES],
     dateRange: 'all',
@@ -107,7 +112,7 @@ describe('useTimelinePage', () => {
       dateRange: 'week',
       topics: ['budget'],
     };
-    const { result } = renderHook(() => useTimelinePage());
+    const { result, rerender } = renderHook(() => useTimelinePage());
     act(() => result.current.setRadiusKm(25));
     expect(result.current).toMatchObject({
       userId: 'auth-user',
@@ -116,6 +121,10 @@ describe('useTimelinePage', () => {
       radiusKm: 25,
     });
     expect(mocks.decision).toHaveBeenCalledWith({ groupIds: undefined });
+
+    userCoordinates = null;
+    rerender();
+    expect(result.current.activeFilterCount).toBe(3);
   });
 
   it('selects rail/map items, scrolls escaped IDs, and handles missing document/users', () => {

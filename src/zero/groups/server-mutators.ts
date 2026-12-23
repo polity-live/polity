@@ -1105,6 +1105,13 @@ export const groupServerMutators = {
           groupId: gId,
           groupName: gName,
         });
+      } else if (status === 'invited') {
+        fireNotification('notifyGroupInvitationWithdrawn', {
+          senderId: ctx.userID,
+          recipientUserId: membUserId,
+          groupId: gId,
+          groupName: gName,
+        });
       } else {
         fireNotification('notifyMembershipRemoved', {
           senderId: ctx.userID,

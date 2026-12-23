@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
   collaborations: undefined as any,
   blogs: undefined as any,
   waitForClientApply: vi.fn(async (value: unknown) => value),
+  serverConfirmed: vi.fn(async (value: unknown) => value),
   createTimelineEvent: vi.fn(),
   groupActions: { leaveGroup: vi.fn(), acceptInvitation: vi.fn() },
   eventActions: { leaveEvent: vi.fn(), updateParticipant: vi.fn() },
@@ -36,6 +37,7 @@ vi.mock('@/zero/amendments/useAmendmentActions', () => ({
 vi.mock('@/zero/blogs/useBlogActions', () => ({ useBlogActions: () => mocks.blogActions }));
 vi.mock('@/zero/mutate-with-server-check', () => ({
   waitForClientApply: mocks.waitForClientApply,
+  serverConfirmed: mocks.serverConfirmed,
 }));
 vi.mock('@/features/timeline/utils/createTimelineEvent', () => ({
   createTimelineEvent: mocks.createTimelineEvent,
@@ -54,6 +56,7 @@ beforeEach(() => {
   mocks.collaborations = undefined;
   mocks.blogs = undefined;
   mocks.waitForClientApply.mockImplementation(async value => value);
+  mocks.serverConfirmed.mockImplementation(async value => value);
   for (const actions of [
     mocks.groupActions,
     mocks.eventActions,
@@ -97,6 +100,18 @@ describe('useUserMemberships branch contract', () => {
     for (const [name, id] of actions) {
       await expect((result.current[name] as any)(id)).resolves.toEqual({ success: true });
     }
+    expect(mocks.groupActions.leaveGroup).toHaveBeenNthCalledWith(1, { id: 'membership' });
+    expect(mocks.groupActions.leaveGroup).toHaveBeenNthCalledWith(
+      2,
+      { id: 'membership' },
+      { action: 'declineInvitation' }
+    );
+    expect(mocks.groupActions.leaveGroup).toHaveBeenNthCalledWith(
+      3,
+      { id: 'membership' },
+      { action: 'withdrawRequest' }
+    );
+    expect(mocks.serverConfirmed).toHaveBeenCalledTimes(2);
   });
 
   it('creates group timelines for named and fallback groups and skips absent snapshots or users', async () => {
@@ -156,6 +171,7 @@ describe('useUserMemberships branch contract', () => {
       },
     ];
     mocks.waitForClientApply.mockRejectedValue(new Error('offline'));
+    mocks.serverConfirmed.mockRejectedValue(new Error('offline'));
     const { result } = renderHook(() => useUserMemberships('user-1', 'Ada'));
     const actions: [keyof typeof result.current, string][] = [
       ['leaveGroup', 'membership'],

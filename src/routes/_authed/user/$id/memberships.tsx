@@ -179,7 +179,7 @@ function UserMembershipsPage() {
       onDeclineInvitation={declineBlogInvitation}
       onLeave={leaveBlog}
       onWithdrawRequest={withdrawBlogRequest}
-      getBlogHref={blogId => `/user/${id}/blog/${blogId}`}
+      getBlogHref={blogId => `/blog/${blogId}`}
       userId={id}
       searchQuery={searchQuery}
     />

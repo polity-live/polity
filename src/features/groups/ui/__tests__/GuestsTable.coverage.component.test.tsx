@@ -36,9 +36,17 @@ vi.mock('@tanstack/react-router', () => ({
 vi.mock('../RoleTag', () => ({
   RoleTag: ({ children, roleName }: any) => <span data-testid="role">{roleName ?? children}</span>,
 }));
-vi.mock('@/features/shared/hooks/use-translation', () => ({
-  translate: (key: string, fallback?: any) => (typeof fallback === 'string' ? fallback : key),
-}));
+vi.mock('@/features/shared/hooks/use-translation', async () => {
+  const { groupsTranslations } = await import('@/i18n/locales/de/features/groups');
+  const statusLabels: Record<string, string> = groupsTranslations.memberships.guestStatuses ?? {};
+  return {
+    translate: (key: string, fallback?: unknown) => {
+      const prefix = 'features.groups.memberships.guestStatuses.';
+      if (key.startsWith(prefix)) return statusLabels[key.slice(prefix.length)] ?? key;
+      return typeof fallback === 'string' ? fallback : key;
+    },
+  };
+});
 
 import { GuestsTable } from '../GuestsTable';
 
@@ -101,7 +109,10 @@ describe('GuestsTable branches', () => {
     const { container } = render(<>{nodes}</>);
     expect(container.textContent).toContain('Ada Lovelace');
     expect(container.textContent).toContain('mail@test');
-    expect(container.textContent).toContain('Unknown');
+    expect(container.textContent).toContain('Aktiv');
+    expect(container.textContent).toContain('Eingeladen');
+    expect(container.textContent).toContain('Angefragt');
+    expect(container.textContent).toContain('Unbekannt');
     expect(container.textContent).toContain('Named');
   });
 

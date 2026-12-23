@@ -63,6 +63,8 @@ interface NetworkNode extends Node {
   };
 }
 
+const EMPTY_GROUP_CONNECTIONS = [] as const;
+
 export interface UserNetworkFlowProps {
   userId: string;
   onGroupClick?: (groupId: string, groupData: NetworkGroupEntity) => void;
@@ -144,14 +146,14 @@ export function useUserNetworkFlowController({
   const { userWithGroupMemberships } = useUserState({ userId, includeGroupMemberships: true });
 
   const { allConnections } = useGroupConnectionState();
-  const allRelationships = useMemo(
-    () => deriveNormalizedGroupRelationships(allConnections),
-    [allConnections]
+  const connections = allConnections.length ? allConnections : EMPTY_GROUP_CONNECTIONS;
+  const relationships = useMemo(
+    () => deriveNormalizedGroupRelationships(connections),
+    [connections]
   );
 
   const user = userWithGroupMemberships?.[0];
-  const memberships = user?.group_memberships || [];
-  const relationships = allRelationships;
+  const memberships = user?.group_memberships;
   const userProfile = useMemo(() => {
     if (!user) {
       return null;
@@ -162,23 +164,16 @@ export function useUserNetworkFlowController({
       name: [user.first_name, user.last_name].filter(Boolean).join(' ') || 'User',
       bio: user.bio ?? '',
     };
-  }, [user?.bio, user?.first_name, user?.last_name, userId]);
+  }, [user?.id, user?.bio, user?.first_name, user?.last_name, userId]);
 
-  // Get all groups the user is a member of - use stable dependencies
   const userGroups = useMemo(() => {
-    if (!memberships.length) return [] as NetworkGroupEntity[];
-    return memberships
+    return (memberships ?? [])
       .filter(
         m => m.group && (m.status === 'active' || m.status === 'member' || m.status === 'admin')
       )
       .map(m => m.group)
       .filter((g): g is NonNullable<typeof g> => g != null);
-  }, [memberships.length, memberships.map(m => `${m.id}-${m.status}`).join(',')]);
-  // Memoize relationships to prevent infinite loops - use stable dependencies
-  const stableRelationships = useMemo(() => {
-    if (!relationships.length) return [];
-    return relationships;
-  }, [relationships.length, relationships.map(r => r.id).join(',')]);
+  }, [memberships]);
   const relationshipTraversalMode: RelationshipTraversalMode = filterRight ? 'right' : 'structure';
   const userGroupIds = useMemo(() => new Set(userGroups.map(group => group.id)), [userGroups]);
 
@@ -278,7 +273,7 @@ export function useUserNetworkFlowController({
     const groupNameMap = new Map<string, string>();
     groupNameMap.set(userId, userProfile.name);
     userGroups.forEach(g => groupNameMap.set(g.id, g.name ?? ''));
-    stableRelationships.forEach(r => {
+    relationships.forEach(r => {
       if (r.group_id && r.group && !groupNameMap.has(r.group_id))
         groupNameMap.set(r.group_id, r.group.name ?? r.group_id);
       if (r.related_group_id && r.related_group && !groupNameMap.has(r.related_group_id))
@@ -379,14 +374,14 @@ export function useUserNetworkFlowController({
       const relationshipTree =
         relationshipDepthFilter === 'direct'
           ? buildDirectRelationships(
-              stableRelationships,
+              relationships,
               group.id,
               filterRight,
               group.id,
               relationshipTraversalMode
             )
           : buildIndirectRelationships(
-              stableRelationships,
+              relationships,
               group.id,
               filterRight,
               group.id,
@@ -437,7 +432,7 @@ export function useUserNetworkFlowController({
             rightMode && filterRight
               ? buildSingleDirectionRightEdgeDirections([filterRight], 'forward')
               : buildHierarchyRightEdgeDirections(
-                  stableRelationships,
+                  relationships,
                   parent.group.id,
                   hierarchyChildGroupId
                 );
@@ -508,7 +503,7 @@ export function useUserNetworkFlowController({
           const rightEdgeDirections =
             relationshipTraversalMode === 'right' && filterRight
               ? buildSingleDirectionRightEdgeDirections([filterRight], 'forward')
-              : buildHierarchyRightEdgeDirections(stableRelationships, edgeSource, child.group.id);
+              : buildHierarchyRightEdgeDirections(relationships, edgeSource, child.group.id);
           allEdgesMap.set(edgeId, {
             ...buildNetworkRelationshipEdge({
               edgeId,
@@ -642,7 +637,7 @@ export function useUserNetworkFlowController({
     >();
 
     if (relationshipTraversalMode !== 'right') {
-      stableRelationships.forEach(relationship => {
+      relationships.forEach(relationship => {
         if (!isAcceptedSiblingRelationship(relationship)) {
           return;
         }
@@ -878,7 +873,7 @@ export function useUserNetworkFlowController({
     userGroupIds,
     relationshipDepthFilter,
     relationshipTraversalMode,
-    stableRelationships,
+    relationships,
     onGroupClick,
   ]);
 

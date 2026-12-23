@@ -13,6 +13,9 @@ export const userPageTranslations = {
     credentials: {
       delete: 'Zugangsdaten löschen',
     },
+    skills: {
+      toggleNamed: '{{name}} aktivieren oder deaktivieren',
+    },
   },
   settings: 'Einstellungen',
   settingsDescription: 'Verwalte dein Profil, Einstellungen und Abonnement',
@@ -48,14 +51,15 @@ export const userPageTranslations = {
   accountEmail: {
     title: 'Konto-E-Mail',
     description:
-      'Aktualisiere deine Anmelde-E-Mail-Adresse. Eine Bestätigung wird an die neue Adresse gesendet.',
+      'Aktualisiere deine Anmelde-E-Mail-Adresse. Verwende die Bestätigungslinks an deine aktuelle und deine neue Adresse.',
     currentEmail: 'Aktuelle E-Mail',
     newEmail: 'Neue E-Mail',
     newEmailPlaceholder: 'neue.email@beispiel.de',
     update: 'E-Mail aktualisieren',
     updating: 'Wird aktualisiert...',
     success: 'E-Mail wurde erfolgreich aktualisiert',
-    confirmationSent: 'Bestätigungs-E-Mail an die neue Adresse gesendet',
+    confirmationSent: 'Bestätigungs-E-Mails an deine aktuelle und deine neue Adresse gesendet',
+    pendingConfirmation: 'Die Änderung zu {{email}} wartet auf Bestätigung.',
     failed: 'E-Mail konnte nicht aktualisiert werden',
     initialPasswordRequired:
       'Da dein Konto kein Passwort verwendet, bestätigst du die Änderung über die E-Mails an deine alte und neue Adresse.',

@@ -29,6 +29,10 @@ vi.mock('../../schema', () => ({
 }));
 vi.mock('../../rbac/query-access', () => ({
   applyDocumentQueryAccess: (value: unknown) => value,
+  applyUserQueryAccess: (value: unknown, userID: string) => {
+    state.calls.push(['user access', userID]);
+    return value;
+  },
 }));
 
 import { documentQueries } from '../queries';
@@ -67,11 +71,14 @@ describe('document queries exhaustive branch campaign A03', () => {
     });
     expect(state.calls).toEqual(
       expect.arrayContaining([
+        ['document.amendment', 'where', 'document_id', 'IS', null],
+        ['document.collaborators', 'where', 'user_id', 'collaborator'],
         expect.arrayContaining(['document', 'orderBy', 'updated_at', 'desc']),
         expect.arrayContaining(['document', 'orderBy', 'updated_at', 'asc']),
         expect.arrayContaining(['document', 'start']),
       ])
     );
+    expect(state.calls.filter(call => call[0] === 'user access')).toHaveLength(3);
   });
 
   it('executes every child-access and relation callback', () => {

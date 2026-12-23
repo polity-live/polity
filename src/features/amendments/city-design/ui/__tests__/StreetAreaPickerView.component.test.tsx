@@ -269,10 +269,15 @@ describe('StreetAreaPickerView', () => {
         })}
       />
     );
-    const inputs = screen.getAllByRole('spinbutton');
-    fireEvent.change(inputs[0], { target: { value: '120' } });
-    fireEvent.change(inputs[1], { target: { value: '130' } });
-    fireEvent.change(inputs[2], { target: { value: '15' } });
+    fireEvent.change(screen.getByRole('spinbutton', { name: 'Width m' }), {
+      target: { value: '120' },
+    });
+    fireEvent.change(screen.getByRole('spinbutton', { name: 'Height m' }), {
+      target: { value: '130' },
+    });
+    fireEvent.change(screen.getByRole('spinbutton', { name: 'Rotation deg' }), {
+      target: { value: '15' },
+    });
     expect(onWidthMetersChange).toHaveBeenCalledWith(120);
     expect(onHeightMetersChange).toHaveBeenCalledWith(130);
     expect(onRotationDegreesChange).toHaveBeenCalledWith(15);

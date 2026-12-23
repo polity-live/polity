@@ -1,3 +1,5 @@
+import { getCanonicalVoteChoice } from '@/features/shared/ui/voting/voteChoiceLabels';
+
 /**
  * Pure functions for computing amendment/discussion vote results.
  * Supports grouped indicative + final vote tallying with multiple majority types.
@@ -14,6 +16,7 @@ export interface ChoiceInfo {
   id: string;
   label: string;
   order_index: number;
+  semantic_key?: string | null;
 }
 
 export interface ChoiceDecision {
@@ -42,20 +45,47 @@ export interface VoteResultSummary {
   winningLabel: string | null;
   winningPercent: number | null;
   majorityType: MajorityType;
+  unmetMajority?: { support: number; required: number };
 }
 
-function normalizeChoiceLabel(label: string): string {
-  return label.trim().toLowerCase();
-}
+type ChoiceRole = 'accept' | 'reject' | 'abstain';
 
-function isAcceptChoiceLabel(label: string): boolean {
-  const normalized = normalizeChoiceLabel(label);
-  return normalized === 'yes' || normalized === 'accept';
-}
+const semanticRoles = new Map<string, ChoiceRole>([
+  ['accept', 'accept'],
+  ['support', 'accept'],
+  ['reject', 'reject'],
+  ['oppose', 'reject'],
+  ['abstain', 'abstain'],
+]);
 
-function isRejectChoiceLabel(label: string): boolean {
-  const normalized = normalizeChoiceLabel(label);
-  return normalized === 'no' || normalized === 'reject';
+const labelRoles = { yes: 'accept', no: 'reject', abstain: 'abstain' } as const;
+
+export function resolveVoteChoices<
+  T extends { label?: string | null; semantic_key?: string | null; order_index?: number | null },
+>(choices: readonly T[]) {
+  const keyedChoices = new Map<ChoiceRole, T>();
+  const labeledChoices = new Map<ChoiceRole, T>();
+  const remainingChoices: T[] = [];
+
+  for (const choice of choices) {
+    const keyRole = semanticRoles.get(choice.semantic_key?.trim().toLowerCase() ?? '');
+    const canonicalLabel = getCanonicalVoteChoice(choice.label);
+    const labelRole = canonicalLabel ? labelRoles[canonicalLabel] : undefined;
+    if (keyRole) {
+      if (!keyedChoices.has(keyRole)) keyedChoices.set(keyRole, choice);
+    } else if (labelRole) {
+      if (!labeledChoices.has(labelRole)) labeledChoices.set(labelRole, choice);
+    } else {
+      remainingChoices.push(choice);
+    }
+  }
+
+  // Old ballots without recognizable choices used their option order.
+  remainingChoices.sort((a, b) => (a.order_index ?? 0) - (b.order_index ?? 0));
+  const resolve = (role: ChoiceRole) =>
+    keyedChoices.get(role) ?? labeledChoices.get(role) ?? remainingChoices.shift();
+
+  return { accept: resolve('accept'), reject: resolve('reject'), abstain: resolve('abstain') };
 }
 
 /**
@@ -100,8 +130,7 @@ export function tallyFinalChoiceResults(
 
 /**
  * Determine the vote result based on the majority type and tallies.
- * Accept/reject choices are resolved by semantic labels first and fall back to
- * the first two ordered choices for legacy data.
+ * The counts already reflect the resolved accept and reject choices.
  */
 export function computeVoteResult(
   acceptCount: number,
@@ -138,11 +167,7 @@ export function computeVoteResultSummary(
 ): VoteResultSummary {
   const tallies = tallyFinalChoiceResults(choices, decisions, offlineTallies);
 
-  const sortedChoices = [...choices].sort((a, b) => a.order_index - b.order_index);
-  const acceptChoice =
-    choices.find(choice => isAcceptChoiceLabel(choice.label)) ?? sortedChoices[0];
-  const rejectChoice =
-    choices.find(choice => isRejectChoiceLabel(choice.label)) ?? sortedChoices[1];
+  const { accept: acceptChoice, reject: rejectChoice } = resolveVoteChoices(choices);
 
   const acceptCount = acceptChoice
     ? (tallies.find(tally => tally.choiceId === acceptChoice.id)?.count ?? 0)
@@ -161,7 +186,7 @@ export function computeVoteResultSummary(
     winningChoiceId = acceptChoice.id;
     winningLabel = acceptChoice.label;
     winningPercent = tallies.find(tally => tally.choiceId === acceptChoice.id)?.percent ?? null;
-  } else if (result === 'rejected' && rejectChoice) {
+  } else if (result === 'rejected' && rejectChoice && rejectCount > acceptCount) {
     winningChoiceId = rejectChoice.id;
     winningLabel = rejectChoice.label;
     winningPercent = tallies.find(tally => tally.choiceId === rejectChoice.id)?.percent ?? null;
@@ -176,5 +201,16 @@ export function computeVoteResultSummary(
     winningLabel,
     winningPercent,
     majorityType,
+    ...(result === 'rejected' && acceptCount > rejectCount && majorityType !== 'simple'
+      ? {
+          unmetMajority: {
+            support: acceptCount,
+            required:
+              majorityType === 'absolute'
+                ? Math.floor(totalEligible / 2) + 1
+                : Math.ceil((totalEligible * 2) / 3),
+          },
+        }
+      : {}),
   };
 }

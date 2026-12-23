@@ -31,7 +31,8 @@ export type DecisionDisplayStatus =
   | 'passed'
   | 'failed'
   | 'tied'
-  | 'elected';
+  | 'elected'
+  | 'closed';
 
 /**
  * Decision item for the terminal
@@ -76,6 +77,9 @@ export interface DecisionItem {
   /** Display status */
   status: DecisionDisplayStatus;
 
+  /** Availability of the restricted tally, independent of the voting phase. */
+  resultsState?: 'loading' | 'unavailable';
+
   /** Is this a closed decision? */
   isClosed: boolean;
 
@@ -99,6 +103,9 @@ export interface DecisionItem {
 
   /** Vote counts (for votes) */
   votes?: VoteData;
+
+  /** Display labels keyed by the same roles as the vote counts. */
+  voteChoiceLabels?: Partial<Record<keyof VoteData, string>>;
 
   /** Voter turnout percentage */
   turnout?: number;

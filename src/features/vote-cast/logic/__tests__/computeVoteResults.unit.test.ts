@@ -87,6 +87,58 @@ describe('computeVoteResultSummary', () => {
     expect(summary.winningChoiceId).toBe('no');
   });
 
+  it('uses the same legacy labels as the result display', () => {
+    const summary = computeVoteResultSummary(
+      [
+        { id: 'no', label: 'Rejected', order_index: 0 },
+        { id: 'yes', label: ' Approved ', order_index: 1 },
+      ],
+      [{ choice_id: 'yes' }],
+      1,
+      'simple'
+    );
+
+    expect(summary).toMatchObject({ result: 'passed', winningChoiceId: 'yes' });
+  });
+
+  it.each([
+    ['simple', 4, 'passed'],
+    ['absolute', 4, 'rejected'],
+    ['absolute', 3, 'passed'],
+    ['two_thirds', 3, 'passed'],
+    ['two_thirds', 4, 'rejected'],
+  ] as const)(
+    'uses the saved roles for %s with two of %s eligible votes',
+    (majorityType, totalEligible, outcome) => {
+      const summary = computeVoteResultSummary(
+        [
+          { id: 'abstain', label: 'Enthaltung', order_index: 0, semantic_key: 'abstain' },
+          { id: 'reject', label: 'Yes', order_index: 1, semantic_key: 'reject' },
+          { id: 'accept', label: 'Ja', order_index: 2, semantic_key: 'accept' },
+        ],
+        [{ choice_id: 'accept' }],
+        totalEligible,
+        majorityType,
+        [
+          { phase: 'final', choice_id: 'accept', count: 1 },
+          { phase: 'final', choice_id: 'reject', count: 1 },
+        ]
+      );
+
+      expect(summary).toMatchObject({
+        result: outcome,
+        totalVoted: 3,
+        winningChoiceId: outcome === 'passed' ? 'accept' : null,
+      });
+      if (outcome === 'rejected') {
+        expect(summary.unmetMajority).toEqual({ support: 2, required: 3 });
+        expect(summary.winningPercent).toBeNull();
+      } else {
+        expect(summary.unmetMajority).toBeUndefined();
+      }
+    }
+  );
+
   it('falls back to ordered choices when decisive labels are missing', () => {
     const summary = computeVoteResultSummary(
       [

@@ -1,13 +1,19 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { useStatementState } from '@/zero/statements/useStatementState';
-import { useStatementMutations } from '@/features/statements/hooks/useStatementMutations';
+import {
+  useStatementMutations,
+  type StatementUpdateOptions,
+} from '@/features/statements/hooks/useStatementMutations';
 import { useDocumentActions } from '@/zero/documents/useDocumentActions';
 import { useAuth } from '@/providers/auth-provider';
 import type { VoteValue } from '@/features/shared/ui/voting/VoteButtons';
 import type { CommentData } from '@/features/shared/ui/comments/CommentItem';
 import { checkEntityAccess } from '@/features/auth/logic/checkEntityAccess';
 import { canViewExpiredStatement } from '@/zero/statements/content';
-import { waitForClientApply } from '@/zero/mutate-with-server-check';
+import { serverConfirmed, waitForClientApply } from '@/zero/mutate-with-server-check';
+import { latestSupportVotesByUser } from '@/zero/votes/support-votes';
+import { toast } from '@/features/shared/ui/ui/sonner';
+import { translate as translateText } from '@/features/shared/hooks/use-translation';
 
 interface UseStatementDetailOptions {
   id: string;
@@ -25,14 +31,10 @@ export function useStatementDetail({ id }: UseStatementDetailOptions) {
   const {
     deleteStatement,
     updateStatement,
-    createSupportVote,
-    updateSupportVote,
-    deleteSupportVote,
-    createSurvey,
-    deleteSurvey,
-    createSurveyOption,
+    setSupportVote,
     createSurveyVote,
     deleteSurveyVote,
+    isLoading: isSavingEdit,
   } = useStatementMutations();
 
   const { createThread, addComment, voteComment, updateCommentVote, deleteCommentVote } =
@@ -45,60 +47,45 @@ export function useStatementDetail({ id }: UseStatementDetailOptions) {
   const handleEditClose = useCallback(() => setIsEditOpen(false), []);
 
   const handleUpdate = useCallback(
-    async (
-      text: string | null,
-      options?: {
-        imageUrl?: string | null;
-        isStory?: boolean;
-        title?: string | null;
-        videoUrl?: string | null;
-        visibility?: 'public' | 'authenticated' | 'private';
-      }
-    ) => {
-      await updateStatement(id, text, options);
-      setIsEditOpen(false);
+    async (text: string | null, options?: StatementUpdateOptions) => {
+      const result = await updateStatement(id, text, options);
+      if (result.success) setIsEditOpen(false);
     },
     [id, updateStatement]
   );
 
   // ── Vote handling ──────────────────────────────────────────────
-  const supportVotes = statement?.support_votes ?? [];
-
-  const computedUpvotes = useMemo(
-    () => supportVotes.filter(v => v.vote === 1).length,
-    [supportVotes]
-  );
-
-  const computedDownvotes = useMemo(
-    () => supportVotes.filter(v => v.vote === -1).length,
-    [supportVotes]
-  );
-
-  const currentVote = useMemo(() => {
-    if (!userId || !statement) return null;
-    return supportVotes.find(v => v.user_id === userId) ?? null;
-  }, [userId, statement, supportVotes]);
-
-  const currentVoteValue: VoteValue = (currentVote?.vote ?? 0) as VoteValue;
+  const computedUpvotes = statement?.upvotes ?? 0;
+  const computedDownvotes = statement?.downvotes ?? 0;
+  const currentVote = userId
+    ? latestSupportVotesByUser(statement?.support_votes ?? []).get(userId)
+    : undefined;
+  const currentVoteValue: VoteValue =
+    currentVote?.vote === 1 || currentVote?.vote === -1 ? currentVote.vote : 0;
+  const votePending = useRef(false);
+  const [isVotePending, setIsVotePending] = useState(false);
 
   const handleVote = useCallback(
     async (value: VoteValue) => {
-      if (!userId) return;
-      if (value === 0 && currentVote) {
-        await waitForClientApply(deleteSupportVote(currentVote.id));
-      } else if (currentVote) {
-        await waitForClientApply(updateSupportVote({ id: currentVote.id, vote: value }));
-      } else {
-        await waitForClientApply(
-          createSupportVote({
+      if (!userId || !statement || votePending.current) return;
+      votePending.current = true;
+      setIsVotePending(true);
+      try {
+        await serverConfirmed(
+          setSupportVote({
             id: crypto.randomUUID(),
             statement_id: id,
             vote: value,
           })
         );
+      } catch {
+        toast.error(translateText('features.statements.toasts.voteFailed'));
+      } finally {
+        votePending.current = false;
+        setIsVotePending(false);
       }
     },
-    [userId, id, currentVote, createSupportVote, updateSupportVote, deleteSupportVote]
+    [userId, id, statement, setSupportVote]
   );
 
   // ── Survey handling ────────────────────────────────────────────
@@ -264,46 +251,6 @@ export function useStatementDetail({ id }: UseStatementDetailOptions) {
     checkEntityAccess(statement?.visibility, !!userId, isOwner) &&
     canViewExpiredStatement(statement, userId);
 
-  // ── Survey CRUD for editing ────────────────────────────────────
-  const handleSaveSurvey = useCallback(
-    async (question: string, options: string[], durationHours: number) => {
-      // Delete existing survey if present
-      if (survey) {
-        await waitForClientApply(deleteSurvey(survey.id));
-      }
-
-      const surveyId = crypto.randomUUID();
-      const endsAt = Date.now() + durationHours * 60 * 60 * 1000;
-      await waitForClientApply(
-        createSurvey({
-          id: surveyId,
-          statement_id: id,
-          question: question.trim(),
-          ends_at: endsAt,
-        })
-      );
-
-      const validOptions = options.filter(o => o.trim());
-      for (let i = 0; i < validOptions.length; i++) {
-        await waitForClientApply(
-          createSurveyOption({
-            id: crypto.randomUUID(),
-            survey_id: surveyId,
-            label: validOptions[i].trim(),
-            position: i,
-          })
-        );
-      }
-    },
-    [id, survey, createSurvey, createSurveyOption, deleteSurvey]
-  );
-
-  const handleDeleteSurvey = useCallback(async () => {
-    if (survey) {
-      await waitForClientApply(deleteSurvey(survey.id));
-    }
-  }, [survey, deleteSurvey]);
-
   return {
     statement,
     isLoading,
@@ -312,6 +259,7 @@ export function useStatementDetail({ id }: UseStatementDetailOptions) {
     canAccess,
     // edit
     isEditOpen,
+    isSavingEdit,
     handleEditOpen,
     handleEditClose,
     handleUpdate,
@@ -319,13 +267,12 @@ export function useStatementDetail({ id }: UseStatementDetailOptions) {
     computedUpvotes,
     computedDownvotes,
     currentVoteValue,
+    isVotePending,
     handleVote,
     // survey
     survey,
     handleSurveyVote,
     handleSurveyRetract,
-    handleSaveSurvey,
-    handleDeleteSurvey,
     // comments
     comments,
     handleAddComment,

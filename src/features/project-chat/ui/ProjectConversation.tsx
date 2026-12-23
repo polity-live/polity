@@ -328,6 +328,7 @@ function LoadedProjectConversation({
   const streamingAssistantMessage =
     assistantChat.streamingText ||
     activeRunText ||
+    assistantChat.isCompressing ||
     assistantChat.isThinking ||
     assistantChat.isToolCalling ||
     assistantChat.streamError ||

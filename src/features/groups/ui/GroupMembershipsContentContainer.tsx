@@ -381,6 +381,7 @@ export function GroupMembershipsContentContainer({
     revokeGuest,
     approveMembership,
     rejectMembership,
+    withdrawMembershipInvitation,
     removeMember,
     changeMemberRoles,
   } = useGroupMutations(groupId);
@@ -965,6 +966,7 @@ export function GroupMembershipsContentContainer({
       pendingInvitations={pendingInvitations}
       pendingRequests={pendingRequests}
       rejectMembership={rejectMembership}
+      withdrawMembershipInvitation={withdrawMembershipInvitation}
       removeMember={removeMember}
       reorderRoles={reorderRoles}
       requestedGuestAccesses={requestedGuestAccesses}

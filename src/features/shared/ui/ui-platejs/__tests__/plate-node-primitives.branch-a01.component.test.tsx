@@ -187,6 +187,7 @@ describe('AI, cursor, editor and static primitives', () => {
     view.rerender(<AILeaf {...props} />);
     expect(view.container.firstElementChild?.className).not.toContain('after:bg-primary');
     view.rerender(<AIAnchorElement {...({ children: 'anchor' } as any)} />);
+    expect(view.container.textContent).toBe('anchor');
     expect(view.container.querySelector('.h-\\[0\\.1px\\]')).toBeTruthy();
   });
 

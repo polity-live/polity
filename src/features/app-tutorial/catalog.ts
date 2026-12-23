@@ -1,4 +1,7 @@
-import { APP_TUTORIAL_AVATAR_MENU_OPENED_ACTION } from './events';
+import {
+  APP_TUTORIAL_AVATAR_MENU_OPENED_ACTION,
+  APP_TUTORIAL_NETWORK_MANAGEMENT_OPENED_ACTION,
+} from './events';
 
 export const APP_TUTORIAL_FIXTURE_VERSION = 6;
 
@@ -532,7 +535,7 @@ export const APP_TUTORIAL_CHECKPOINTS = [
     chapter: 5,
     route: '/group/:initiativeGroupId/network?tab=current-network',
     anchor: 'manage-network',
-    completion: { type: 'click' },
+    completion: { type: 'action', event: APP_TUTORIAL_NETWORK_MANAGEMENT_OPENED_ACTION },
     copy: copy(
       'Netzwerk verwalten',
       'Im Verwaltungsmodus kannst du neue Verbindungen und die dafür benötigten Rechte anfragen.',

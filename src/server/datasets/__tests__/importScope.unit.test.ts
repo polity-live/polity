@@ -136,6 +136,26 @@ describe('provider import scopes', () => {
       ).toEqual({ geo: ['DE'], TIME_PERIOD: ['2023-01', '2023-Q2'] });
     }
   );
+  it('distinguishes Germany from separately identified historical coverage', () => {
+    const countries = {
+      ...preparation,
+      dimensions: [
+        {
+          ...preparation.dimensions[0],
+          values: [
+            { id: 'DE', label: 'Germany' },
+            { id: 'DE_TOT', label: 'Germany including former GDR' },
+          ],
+        },
+      ],
+    };
+    expect(resolveImportFilters(countries, { area: 'Germany' })).toEqual({ geo: ['DE'] });
+    expect(resolveImportFilters(countries, { area: 'Deutschland' })).toEqual({ geo: ['DE'] });
+    expect(resolveImportFilters(countries, { area: 'DE_TOT' })).toEqual({ geo: ['DE_TOT'] });
+    expect(resolveImportFilters(countries, { area: 'Germany including former GDR' })).toEqual({
+      geo: ['DE_TOT'],
+    });
+  });
   it('rejects unavailable areas, year gaps and contradictory dimensions without broadening', () => {
     expect(() => resolveImportFilters(preparation, { area: 'Berlin' })).toThrow('unavailable');
     expect(() => resolveImportFilters(preparation, { period: { start: 2023, end: 2025 } })).toThrow(

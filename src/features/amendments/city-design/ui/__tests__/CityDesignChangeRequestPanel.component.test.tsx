@@ -57,6 +57,7 @@ describe('CityDesignChangeRequestPanel', () => {
     );
 
     expect(screen.getByText('3/7 collaborators with vote right voted')).toBeTruthy();
+    expect(screen.getByText('Voting Required')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /accept/i }));
     fireEvent.click(screen.getByRole('button', { name: /reject/i }));
     fireEvent.click(screen.getByRole('button', { name: /abstain/i }));
@@ -64,6 +65,15 @@ describe('CityDesignChangeRequestPanel', () => {
     expect(onVote).toHaveBeenCalledWith('cr-panel-1', 'accept');
     expect(onVote).toHaveBeenCalledWith('cr-panel-1', 'reject');
     expect(onVote).toHaveBeenCalledWith('cr-panel-1', 'abstain');
+  });
+
+  it('only prompts for a vote when voting is available', () => {
+    render(<CityDesignChangeRequestPanel changeRequest={changeRequest()} currentUserId="reader" />);
+
+    expect(screen.queryByText('Voting Required')).toBeNull();
+    expect(screen.queryByText('Cast your vote for this change request.')).toBeNull();
+    expect(screen.queryByRole('button', { name: /accept/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Reply' })).toBeNull();
   });
 
   it('submits comments for the selected change request', () => {

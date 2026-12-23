@@ -917,7 +917,7 @@ export const eventSharedMutators = {
 
         seenImportKeys.add(dedupeKey);
         await tx.mutate.event_offline_participant.insert({
-          id: crypto.randomUUID(),
+          id: entry.id ?? crypto.randomUUID(),
           event_id: args.event_id,
           group_offline_member_id: null,
           source_type: 'event_extra',

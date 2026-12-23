@@ -18,6 +18,13 @@ export default defineConfig({
       : {}),
     inlineDynamicImports: true,
     traceDeps: ['web-push*'],
+    handlers: [
+      {
+        route: '/api/pwa/manifest',
+        method: 'GET',
+        handler: fileURLToPath(new URL('./src/server/pwa/manifest.ts', import.meta.url)),
+      },
+    ],
   },
   plugins: [
     ...(process.env.ZERO_PERFORMANCE_DIAGNOSTICS === '1'

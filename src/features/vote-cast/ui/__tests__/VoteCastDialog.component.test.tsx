@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -431,9 +431,20 @@ describe('VoteCastDialog', () => {
 
     expect(screen.queryByText('Stimme abgegeben')).toBeNull();
     expect(onOpenChange).not.toHaveBeenCalledWith(false);
-    confirmServer();
-    expect(await screen.findByText('Stimme abgegeben')).toBeTruthy();
-    await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false), { timeout: 1500 });
+    vi.useFakeTimers();
+    try {
+      await act(async () => confirmServer());
+      expect(screen.getByText('Stimme abgegeben').getAttribute('role')).toBe('status');
+
+      act(() => vi.advanceTimersByTime(500));
+      expect(screen.getByText('Stimme abgegeben')).toBeTruthy();
+      expect(onOpenChange).not.toHaveBeenCalledWith(false);
+
+      act(() => vi.advanceTimersByTime(1_500));
+      expect(onOpenChange).toHaveBeenCalledWith(false);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('returns to PIN entry without casting when password verification fails', async () => {

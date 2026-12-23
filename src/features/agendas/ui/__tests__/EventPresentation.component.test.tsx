@@ -116,7 +116,7 @@ it('links the presentation controls to the Studio for the same event', () => {
 it('offers the three event screens and restricts the controller link to managers', async () => {
   const onOpenLiveFocus = vi.fn();
   const r = render(<EventPresentationLauncher eventId={event} onOpenLiveFocus={onOpenLiveFocus} />);
-  const trigger = screen.getByRole('button', { name: 'Open live focus' });
+  const trigger = screen.getByRole('button', { name: 'Event presentation' });
   expect(screen.queryByRole('button', { name: 'Present' })).toBeNull();
   fireEvent.keyDown(trigger, { key: 'Enter' });
   expect((await screen.findByRole('menuitem', { name: 'Agenda' })).getAttribute('href')).toBe(
@@ -144,11 +144,20 @@ it('keeps launcher clicks and pointer presses from activating the surrounding ev
       <EventPresentationLauncher eventId={event} onOpenLiveFocus={vi.fn()} />
     </div>
   );
-  const trigger = screen.getByRole('button', { name: 'Open live focus' });
+  const trigger = screen.getByRole('button', { name: 'Event presentation' });
   fireEvent.pointerDown(trigger, { button: 2 });
   fireEvent.click(trigger);
   expect(cardPointer).not.toHaveBeenCalled();
   expect(cardClick).not.toHaveBeenCalled();
+});
+
+it('keeps the presentation link mounted while its native click is handled', async () => {
+  render(<EventPresentationLauncher eventId={event} onOpenLiveFocus={vi.fn()} />);
+  fireEvent.keyDown(screen.getByRole('button', { name: 'Event presentation' }), { key: 'Enter' });
+  const agendaLink = await screen.findByRole('menuitem', { name: 'Agenda' });
+  expect(fireEvent.click(agendaLink)).toBe(true);
+  expect(agendaLink.isConnected).toBe(true);
+  await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
 });
 
 it('opens the Studio editor in the scope of the event project', () => {
@@ -665,6 +674,30 @@ it('controls the shared show, captures snapshots, changes modes and handles reje
     '/api/studio/exports/job'
   );
 });
+it('keeps the previous download out of the way until a new snapshot finishes', () => {
+  mocks.show.exportPending = true;
+  mocks.show.exportJob = { id: 'previous', status: 'completed' };
+  const { rerender } = render(<EventPresentation eventId={event} regie />);
+
+  const exportButton = document.querySelector<HTMLButtonElement>(
+    '[data-action-id="event.show.export"]'
+  );
+  expect(exportButton?.disabled).toBe(true);
+  expect(
+    (screen.getByRole('combobox', { name: /snapshot format/i }) as HTMLSelectElement).disabled
+  ).toBe(true);
+  expect(screen.queryByRole('link', { name: /download/i })).toBeNull();
+  expect(screen.getByText(/preparing export/i)).toBeTruthy();
+
+  mocks.show.exportPending = false;
+  mocks.show.exportJob = { id: 'current', status: 'completed' };
+  rerender(<EventPresentation eventId={event} regie />);
+  expect(exportButton?.disabled).toBe(false);
+  expect(screen.getByRole('link', { name: /download/i }).getAttribute('href')).toBe(
+    '/api/studio/exports/current'
+  );
+});
+
 it('offers test audio without uploads and restarts it with Play while retaining volume and stop controls', () => {
   mocks.show.assets = [];
   const r = render(<EventPresentation eventId={event} regie initialMode="agenda" />);

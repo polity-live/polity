@@ -5,9 +5,10 @@ import { useTranslation } from '@/features/shared/hooks/use-translation';
 import {
   computeVoteResultSummary,
   type ChoiceOfflineTally,
-  type MajorityType,
   type VoteResult,
 } from '@/features/vote-cast/logic/computeVoteResults';
+import { normalizeVoteMajorityType as normalizeMajorityType } from '@/features/votes/logic/computeVoteResult';
+import { getFinalVoteElectorateSize } from '@/features/votes/logic/computeEligibleVoters';
 import { getVoteResult } from '../hooks/useAgendaItemCRVoting';
 import { deriveChangeRequestVotePhase } from '../logic/changeRequestVotePhase';
 import { calculateVoteStats } from '../hooks/useAgendaItemVoting';
@@ -18,13 +19,6 @@ import type { SuggestionPreviewResolutionMap } from '@/features/change-requests/
 import type { EditingMode } from '@/zero/amendments/editing-mode-policy';
 import type { CityDesignPreviewSource } from '@/features/amendments/city-design/logic/cityDesignChangeRequests';
 import type { AmendmentForwardingPreviewModel } from '@/features/amendments/logic/amendmentForwardingPreview';
-function normalizeMajorityType(value?: string | null): MajorityType {
-  if (value === 'absolute' || value === 'two_thirds') {
-    return value;
-  }
-
-  return 'simple';
-}
 /** Optional text diff data to render inside the card. */
 export interface ChangeRequestDiffData {
   changeType?: string;
@@ -223,19 +217,13 @@ export function useChangeRequestTimelineCardController({
     [choices, finalDecisions, indicativeDecisions, offlineTallies]
   );
 
-  const lazyVoterCount =
-    vote?.offline_electorate_size == null
-      ? (vote?.voters?.length ?? 0)
-      : (vote.voters ?? []).filter(
-          (voter: { participation_channel?: string | null }) =>
-            voter.participation_channel !== 'offline'
-        ).length + vote.offline_electorate_size;
+  const storedVoterCount = getFinalVoteElectorateSize(vote ?? {}, isClosed ? totalFinal : 0);
   const totalVoters =
-    vote?.electorate_snapshotted_at != null
-      ? lazyVoterCount
-      : (isFinal || isClosed) && eligibleFinalVoterCount !== undefined
+    isClosed || vote?.electorate_snapshotted_at != null
+      ? storedVoterCount
+      : isFinal && eligibleFinalVoterCount !== undefined
         ? eligibleFinalVoterCount
-        : lazyVoterCount;
+        : storedVoterCount;
 
   const computedVoteSummary = useMemo(() => {
     if (!isClosed || choiceStats.length === 0) {
@@ -245,13 +233,14 @@ export function useChangeRequestTimelineCardController({
     return computeVoteResultSummary(
       choices.map((choice, idx) => ({
         id: choice.id,
+        semantic_key: choice.semantic_key,
         label:
           choice.label ||
           t('features.events.agenda.defaultChoiceLabels.choiceWithNumber', { count: idx + 1 }),
         order_index: choice.order_index ?? idx,
       })),
       finalDecisions,
-      totalVoters || totalFinal,
+      totalVoters,
       normalizeMajorityType(vote?.majority_type),
       offlineTallies
     );
@@ -262,7 +251,6 @@ export function useChangeRequestTimelineCardController({
     isClosed,
     offlineTallies,
     t,
-    totalFinal,
     totalVoters,
     vote?.majority_type,
   ]);
@@ -280,17 +268,9 @@ export function useChangeRequestTimelineCardController({
     )?.choice.id;
   }, [choiceStats, isClosed, isIndicative]);
 
-  const winningChoiceId = useMemo(() => {
-    if (resolvedVoteResult === 'tie') {
-      return null;
-    }
-
-    if (isClosed) {
-      return computedVoteSummary?.winningChoiceId ?? leadingChoiceId;
-    }
-
-    return leadingChoiceId;
-  }, [computedVoteSummary?.winningChoiceId, isClosed, leadingChoiceId, resolvedVoteResult]);
+  const matchingSummary =
+    computedVoteSummary?.result === resolvedVoteResult ? computedVoteSummary : null;
+  const winningChoiceId = isClosed ? (matchingSummary?.winningChoiceId ?? null) : leadingChoiceId;
 
   const winningLabel = useMemo(() => {
     if (!winningChoiceId) return undefined;

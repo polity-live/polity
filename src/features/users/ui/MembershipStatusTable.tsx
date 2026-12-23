@@ -15,7 +15,10 @@ import type { AmendmentCollaboratorsByUserRow } from '@/zero/amendments/queries'
 import type { BloggersByUserRow } from '@/zero/blogs/queries';
 import type { EventParticipantsByUserRow } from '@/zero/events/queries';
 import type { GroupMembershipsByUserRow } from '@/zero/groups/queries';
-import type { FilterableRecord } from '../hooks/useUserMembershipsFilters';
+import {
+  ACTIVE_BLOG_RELATION_STATUSES,
+  type FilterableRecord,
+} from '../hooks/useUserMembershipsFilters';
 import { DangerConfirmDialog } from '@/features/shared/ui/dialog';
 import { queries } from '@/zero/queries';
 
@@ -35,6 +38,13 @@ const FALLBACK_ROLE_LABELS: Record<EntityKey, string> = {
   event: 'Participant',
   amendment: 'Collaborator',
   blog: 'Writer',
+};
+
+const ACTIVE_STATUSES: Record<EntityKey, string[]> = {
+  group: ['active', 'member', 'admin', 'confirmed', 'owner'],
+  event: ['active', 'member', 'admin', 'confirmed'],
+  amendment: ['active', 'member', 'admin', 'collaborator'],
+  blog: ACTIVE_BLOG_RELATION_STATUSES,
 };
 
 interface MembershipStatusTableProps {
@@ -273,14 +283,7 @@ export function MembershipStatusTable({
   const rowsById = useMemo(() => new Map(items.map(item => [item.id, item])), [items]);
   const virtualSource = useMemo(() => {
     if (!userId) return undefined;
-    const statuses =
-      statusType === 'active'
-        ? entityKey === 'amendment'
-          ? ['active', 'member', 'admin', 'collaborator']
-          : entityKey === 'event'
-            ? ['active', 'member', 'admin', 'confirmed']
-            : ['active', 'member', 'admin', 'confirmed', 'owner']
-        : [statusType];
+    const statuses = statusType === 'active' ? ACTIVE_STATUSES[entityKey] : [statusType];
     const common = {
       context: { userId, entityKey, statuses, query: searchQuery },
       historyKey: `user-${userId}-memberships-${entityKey}-${statusType}`,

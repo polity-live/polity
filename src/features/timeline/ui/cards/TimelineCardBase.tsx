@@ -4,7 +4,7 @@ import { useCollectionPresentation } from '@/features/shared/ui/collections/Coll
 
 import { getContentTypeToneClasses, getMotionPreset } from '@/features/shared/theme';
 import { BadgeControl } from '@/features/shared/ui/status';
-import { Children, isValidElement, ReactNode } from 'react';
+import { Children, cloneElement, isValidElement, ReactNode } from 'react';
 import {
   useCompactCard,
   CollectionActionsMenu,
@@ -147,6 +147,12 @@ export function TimelineCardBase({
     );
   }
 
+  const interactiveHeader =
+    onClick && isValidElement<TimelineCardHeaderProps>(header)
+      ? cloneElement(header, { onOpen: onClick })
+      : undefined;
+  const cardIsButton = Boolean(onClick && !interactiveHeader);
+
   return (
     <div
       data-action-id={actionId}
@@ -168,10 +174,11 @@ export function TimelineCardBase({
           if (!control || control === event.currentTarget) onClick();
         })
       }
-      role={onClick ? 'button' : undefined}
-      tabIndex={onClick ? 0 : undefined}
+      role={cardIsButton ? 'button' : undefined}
+      tabIndex={cardIsButton ? 0 : undefined}
       onKeyDown={e => {
         if (
+          cardIsButton &&
           onClick &&
           e.target === e.currentTarget &&
           !e.defaultPrevented &&
@@ -182,7 +189,9 @@ export function TimelineCardBase({
         }
       }}
     >
-      {children}
+      {interactiveHeader
+        ? slots.map(child => (child === header ? interactiveHeader : child))
+        : children}
     </div>
   );
 }
@@ -192,6 +201,7 @@ export interface TimelineCardHeaderProps {
   title: string;
   /** URL for the card's primary link (makes title right-clickable) */
   href?: string;
+  onOpen?: () => void;
   subtitle?: string;
   /** URL for the subtitle link (e.g., group page) */
   subtitleHref?: string;
@@ -208,6 +218,7 @@ export function TimelineCardHeader({
   contentType,
   title,
   href,
+  onOpen,
   subtitle,
   subtitleHref,
   badge,
@@ -226,7 +237,17 @@ export function TimelineCardHeader({
           {showIcon && <Icon className={cn('mt-0.5 h-5 w-5 flex-shrink-0', config.accentColor)} />}
           <div className="min-w-0 flex-1">
             <h3 className="truncate text-base leading-tight font-semibold">
-              {href ? (
+              {onOpen ? (
+                <button
+                  type="button"
+                  data-action-id="timeline.card.header.title.open"
+                  data-action-kind="navigation"
+                  className="focus-visible:ring-ring max-w-full cursor-pointer truncate text-left hover:underline focus-visible:ring-2 focus-visible:outline-none"
+                  onClick={onOpen}
+                >
+                  {title}
+                </button>
+              ) : href ? (
                 <SmartLink
                   data-action-id="timeline.card.header.title.open"
                   data-action-kind="navigation"

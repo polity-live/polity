@@ -181,7 +181,13 @@ export function buildDelegateElectionAssignments(args: {
   for (const role of args.roles) {
     for (const election of role.elections || []) {
       const metadata = parseDelegateElectionMetadata(election.description);
-      if (!metadata || metadata.sourceGroupId !== args.currentGroupId) {
+      if (
+        !metadata ||
+        metadata.sourceGroupId !== args.currentGroupId ||
+        election.status === 'closed' ||
+        election.status === 'completed' ||
+        election.status === 'cancelled'
+      ) {
         continue;
       }
 
@@ -192,7 +198,10 @@ export function buildDelegateElectionAssignments(args: {
 
       const scheduledSeatIds =
         scheduledSeatIdsByTargetEventId.get(metadata.targetEventId) ?? new Set<string>();
-      for (const seatRoleId of metadata.allSeatRoleIds) {
+      const reservedSeatIds = metadata.seatRoleIds.length
+        ? metadata.seatRoleIds
+        : metadata.allSeatRoleIds;
+      for (const seatRoleId of reservedSeatIds) {
         scheduledSeatIds.add(seatRoleId);
       }
       scheduledSeatIdsByTargetEventId.set(metadata.targetEventId, scheduledSeatIds);
@@ -302,34 +311,35 @@ export function buildRoleRenewalAssignments(args: {
     )
     .map<GroupOpenAssignment>(role => {
       const linkedEvent = getNextRoleElectionEvent(role, referenceTime);
-      const dueDate =
-        role.scheduled_revote_date ??
-        computeRoleScheduledRevoteDate({
-          termStartDate: role.term_start_date,
-          recurrencePattern: role.recurrence_pattern,
-          recurrenceInterval: role.recurrence_interval,
-        });
-      const status: OpenAssignmentStatus =
-        linkedEvent && isFutureOrOngoingEvent(linkedEvent, referenceTime) ? 'scheduled' : 'open';
+      const renewalDate = linkedEvent
+        ? linkedEvent.start_date
+        : (role.scheduled_revote_date ??
+          computeRoleScheduledRevoteDate({
+            termStartDate: role.term_start_date,
+            recurrencePattern: role.recurrence_pattern,
+            recurrenceInterval: role.recurrence_interval,
+          }));
 
       return {
         id: `role:${role.id}`,
         kind: 'role_renewal',
-        status,
+        status: linkedEvent ? 'scheduled' : 'open',
         title: translateText('generated.inline.0151_neuwahl_fuer_value435d_6ab2e4a2', {
           value435d:
             role.title ||
             role.name ||
             translateText('features.groups.memberships.openAssignments.generated.roleFallback'),
         }),
-        description: dueDate
+        description: renewalDate
           ? translateText('features.groups.memberships.openAssignments.generated.roleRenewalDue', {
-              date: new Date(dueDate).toLocaleDateString(
+              date: new Date(renewalDate).toLocaleDateString(
                 useLanguageStore.getState().language === 'de' ? 'de-DE' : 'en-US'
               ),
             })
           : translateText(
-              'features.groups.memberships.openAssignments.generated.roleRenewalNeedsEvent'
+              linkedEvent
+                ? 'features.groups.memberships.openAssignments.generated.roleRenewalScheduled'
+                : 'features.groups.memberships.openAssignments.generated.roleRenewalNeedsEvent'
             ),
         roleId: role.id,
         linkedEvent,

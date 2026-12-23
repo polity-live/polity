@@ -4,6 +4,7 @@ import { decodeDatasetText } from '../text';
 import { clearDatasetSearchCache } from '../searchRuntime';
 import type { PersistDatasetSnapshotInput } from '../service';
 import type { EurostatDimension } from '@/features/charts/types';
+import { MAX_DATASET_SNAPSHOT_ROWS, MAX_MANUAL_CHART_ROWS } from '@/features/charts/types';
 
 const mocks = vi.hoisted(() => ({
   searchEurostat: vi.fn(),
@@ -164,6 +165,25 @@ describe('dataset query concepts', () => {
 });
 
 describe('GovData snapshot import', () => {
+  it('imports all rows of a CSV above the manual chart limit', async () => {
+    const { parseDatasetCsv } = await vi.importActual<typeof import('../csv')>('../csv');
+    const lines = Array.from({ length: MAX_MANUAL_CHART_ROWS + 1 }, (_, index) => `2024,${index}`);
+    mocks.parseCsv.mockImplementationOnce(parseDatasetCsv);
+    mocks.readBytes.mockResolvedValueOnce(
+      new TextEncoder().encode(['time,value', ...lines].join('\n'))
+    );
+
+    await importGovDataDatasetSnapshot({
+      packageId: 'package-1',
+      resourceId: 'resource-1',
+      userId: 'u1',
+    });
+
+    const input = mocks.persist.mock.calls[0][0] as PersistDatasetSnapshotInput;
+    expect(input.table.rows).toHaveLength(MAX_MANUAL_CHART_ROWS + 1);
+    expect(input.table.rows.at(-1)).toEqual({ time: '2024', value: String(MAX_MANUAL_CHART_ROWS) });
+  });
+
   it.each([null, 'text/csv; charset=windows-1252'])(
     'decodes legacy CSVs with content type %s',
     async contentType => {
@@ -175,7 +195,7 @@ describe('GovData snapshot import', () => {
         resourceId: 'resource-1',
         userId: 'u1',
       });
-      expect(mocks.parseCsv).toHaveBeenCalledWith(csv);
+      expect(mocks.parseCsv).toHaveBeenCalledWith(csv, { maxRows: MAX_DATASET_SNAPSHOT_ROWS });
     }
   );
   it('rejects missing and non-CSV resources', async () => {

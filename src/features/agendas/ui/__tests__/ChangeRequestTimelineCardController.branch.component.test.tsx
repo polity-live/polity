@@ -101,11 +101,16 @@ describe('useChangeRequestTimelineCardController branches', () => {
         { id: 'no', label: 'No', order_index: 2, finalCount: 1, finalPercentage: 25 },
       ],
       indicative_decisions: [{}],
-      final_decisions: [{}, {}, {}, {}],
-      offline_tallies: [{ choice_id: 'yes', count: 1 }],
-      offline_electorate_size: null,
+      final_decisions: [{}, {}, {}],
+      offline_tallies: [{ choice_id: 'yes', phase: 'final', count: 1 }],
+      offline_electorate_size: 1,
       electorate_snapshotted_at: 123,
-      voters: [{ participation_channel: 'online' }, { participation_channel: 'offline' }],
+      voters: [
+        { participation_channel: 'online' },
+        { participation_channel: 'online' },
+        { participation_channel: 'online' },
+        { participation_channel: 'offline' },
+      ],
     };
     const discussions = [
       {
@@ -144,7 +149,7 @@ describe('useChangeRequestTimelineCardController branches', () => {
     expect(result.current.selectedSuggestionIds).toEqual(new Set(['discussion-1']));
     expect(result.current.isPlaceholder).toBe(true);
     expect(result.current.title).toBe('Variant Final Vote');
-    expect(result.current.totalVoters).toBe(2);
+    expect(result.current.totalVoters).toBe(4);
     expect(result.current.computedVoteSummary).toBe(mocks.summary);
     expect(result.current.resolvedVoteResult).toBe('accepted');
     expect(result.current.winningChoiceId).toBe('yes');
@@ -159,7 +164,7 @@ describe('useChangeRequestTimelineCardController branches', () => {
         }),
       ]),
       vote.final_decisions,
-      2,
+      4,
       'absolute',
       vote.offline_tallies
     );
@@ -294,7 +299,7 @@ describe('useChangeRequestTimelineCardController branches', () => {
     expect(result.current.resolvedVoteSharePercent).toBeUndefined();
   });
 
-  it('uses the single-suggestion and closed-result fallbacks', () => {
+  it('selects a single suggestion and keeps a closed threshold failure without a winner', () => {
     const suggestionOnly = renderHook(() =>
       useChangeRequestTimelineCardController(
         props({ id: 'internal', phase: 'internal' }, { suggestionId: 'only-suggestion' })
@@ -305,7 +310,12 @@ describe('useChangeRequestTimelineCardController branches', () => {
     );
     suggestionOnly.unmount();
 
-    mocks.summary = { result: 'accepted', winningChoiceId: null, winningPercent: null };
+    mocks.summary = {
+      result: 'rejected',
+      winningChoiceId: null,
+      winningPercent: null,
+      unmetMajority: { support: 2, required: 3 },
+    };
     const closed = renderHook(() =>
       useChangeRequestTimelineCardController(
         props({
@@ -317,20 +327,21 @@ describe('useChangeRequestTimelineCardController branches', () => {
             majority_type: 'two_thirds',
             choices: [{ id: 'yes', label: 'Yes', finalCount: 2, finalPercentage: 100 }],
             final_decisions: [{}, {}],
-            offline_electorate_size: 3,
+            offline_electorate_size: 4,
             voters: undefined,
           },
         })
       )
     );
     expect(closed.result.current.title).toBe('features.agendas.crTimeline.acceptAmendment');
-    expect(closed.result.current.totalVoters).toBe(3);
-    expect(closed.result.current.winningChoiceId).toBe('yes');
+    expect(closed.result.current.totalVoters).toBe(4);
+    expect(closed.result.current.winningChoiceId).toBeNull();
+    expect(closed.result.current.resolvedVoteResult).toBe('rejected');
     expect(closed.result.current.resolvedVoteSharePercent).toBeUndefined();
     expect(mocks.computeVoteResultSummary).toHaveBeenLastCalledWith(
       expect.any(Array),
       expect.any(Array),
-      3,
+      4,
       'two_thirds',
       expect.any(Array)
     );

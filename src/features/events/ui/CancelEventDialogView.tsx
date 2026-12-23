@@ -1,5 +1,6 @@
 'use client';
 
+import { useId } from 'react';
 import { featureThemeClassName } from '@/features/shared/theme';
 import { BadgeControl } from '@/features/shared/ui/status';
 import {
@@ -67,6 +68,8 @@ export function CancelEventDialogView({
   handleSelectAll,
   handleCancel,
 }: CancelEventDialogViewProps) {
+  const targetEventControlId = useId();
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <ScrollableDialogContent className="max-w-2xl">
@@ -171,7 +174,7 @@ export function CancelEventDialogView({
           {/* Target event selection */}
           {selectedItems.length > 0 && (
             <div className="space-y-2">
-              <FormControlLabel>
+              <FormControlLabel htmlFor={targetEventControlId}>
                 {t('features.events.cancel.reassign.targetEvent')}
               </FormControlLabel>
               <FormControlSelect
@@ -179,7 +182,10 @@ export function CancelEventDialogView({
                 value={targetEventId}
                 onValueChange={setTargetEventId}
               >
-                <FormControlSelectTrigger data-action-id="events.cancel.target.open">
+                <FormControlSelectTrigger
+                  id={targetEventControlId}
+                  data-action-id="events.cancel.target.open"
+                >
                   <FormControlSelectValue
                     placeholder={t('features.events.cancel.reassign.selectEvent')}
                   />

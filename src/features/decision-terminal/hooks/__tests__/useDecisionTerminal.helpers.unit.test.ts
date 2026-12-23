@@ -16,6 +16,7 @@ describe('useDecisionTerminal helpers', () => {
   it('normalizes majority and closed result variants', () => {
     expect(normalizeMajorityType('absolute')).toBe('absolute');
     expect(normalizeMajorityType('two_thirds')).toBe('two_thirds');
+    expect(normalizeMajorityType('two_thirds_absolute')).toBe('two_thirds');
     expect(normalizeMajorityType('unexpected')).toBe('simple');
     expect(normalizeMajorityType()).toBe('simple');
     expect(mapClosedVoteResult('rejected')).toBe('failed');
@@ -37,21 +38,25 @@ describe('useDecisionTerminal helpers', () => {
         { choice_id: 'oppose' },
       ],
       final_decisions: [{ choice_id: 'abstain' }],
-    } as any;
-    expect(countVoteChoices(vote, 'indicative')).toEqual({ support: 2, oppose: 1, abstain: 0 });
-    expect(countVoteChoices(vote, 'final')).toEqual({ support: 0, oppose: 0, abstain: 1 });
+      offline_tallies: [
+        { phase: 'indicative', choice_id: 'oppose', count: 2 },
+        { phase: 'final', choice_id: 'support', count: 3 },
+      ],
+    };
+    expect(countVoteChoices(vote, 'indicative')).toEqual({ support: 2, oppose: 3, abstain: 0 });
+    expect(countVoteChoices(vote, 'final')).toEqual({ support: 3, oppose: 0, abstain: 1 });
 
-    expect(countVoteChoices({} as any, 'indicative')).toEqual({
+    expect(countVoteChoices({}, 'indicative')).toEqual({
       support: 0,
       oppose: 0,
       abstain: 0,
     });
-    expect(countVoteChoices({ choices: [], final_decisions: [] } as any, 'final')).toEqual({
+    expect(countVoteChoices({ choices: [], final_decisions: [] }, 'final')).toEqual({
       support: 0,
       oppose: 0,
       abstain: 0,
     });
-    expect(countVoteChoices({ choices: [] } as any, 'final')).toEqual({
+    expect(countVoteChoices({ choices: [] }, 'final')).toEqual({
       support: 0,
       oppose: 0,
       abstain: 0,
@@ -69,6 +74,23 @@ describe('useDecisionTerminal helpers', () => {
     );
     expect(getCandidateDisplayName({ user: null, name: '  Grace  ' } as any)).toBe('Grace');
     expect(getCandidateDisplayName({ user: null, name: '   ' } as any)).toBe('Candidate');
+  });
+
+  it('counts roles by their saved meaning after options have been reordered', () => {
+    const vote = {
+      choices: [
+        { id: 'no', semantic_key: 'reject', label: 'Nein', order_index: 0 },
+        { id: 'abstention', semantic_key: 'abstain', label: 'Enthaltung', order_index: 1 },
+        { id: 'yes', semantic_key: 'accept', label: 'Ja', order_index: 2 },
+      ],
+      final_decisions: [{ choice_id: 'yes' }],
+      offline_tallies: [
+        { phase: 'final', choice_id: 'yes', count: 1 },
+        { phase: 'final', choice_id: 'no', count: 1 },
+      ],
+    };
+
+    expect(countVoteChoices(vote, 'final')).toEqual({ support: 2, oppose: 1, abstain: 0 });
   });
 
   it('requires a confirmed matching participant role', () => {

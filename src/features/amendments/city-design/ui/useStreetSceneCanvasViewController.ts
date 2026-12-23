@@ -81,6 +81,7 @@ interface StreetSceneCanvasViewProps {
   selectedOsmWay: CityDesignOsmWay | null;
   selectedOsmFocusRequestKey: number;
   interactionMode: CityDesignInteractionMode;
+  onInteractionModeChange: (mode: CityDesignInteractionMode) => void;
   readOnly: boolean;
   mapContextReadOnly?: boolean;
   changeRequests?: readonly CityDesignChangeRequest[];
@@ -155,7 +156,8 @@ export function useStreetSceneCanvasViewController({
   selectedOsmWayId,
   selectedOsmWay,
   selectedOsmFocusRequestKey,
-  interactionMode,
+  interactionMode: editorMode,
+  onInteractionModeChange,
   readOnly,
   mapContextReadOnly = readOnly,
   changeRequests = [],
@@ -200,8 +202,13 @@ export function useStreetSceneCanvasViewController({
 }: StreetSceneCanvasViewProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const sceneControllerRef = useRef<CityDesignSceneController | null>(null);
+  const interactionMode =
+    editorMode === 'measure' || editorMode === 'multiple-selection' ? 'select' : editorMode;
+  const sceneReadOnly = readOnly || interactionMode !== editorMode;
   const measurements = useCityDesignMeasurements({
     design,
+    interactionMode: editorMode,
+    onInteractionModeChange,
     selectedObjectId,
     selectedOsmWayId,
     onObjectSelect,
@@ -274,7 +281,7 @@ export function useStreetSceneCanvasViewController({
     focusObjectId: null,
     focusOsmWayId: null,
     interactionMode,
-    readOnly,
+    readOnly: sceneReadOnly,
     initialCameraPose: cameraPoseRef.current,
     onPointerDown,
     onPointerMove,
@@ -303,7 +310,7 @@ export function useStreetSceneCanvasViewController({
     focusObjectId: null,
     focusOsmWayId: null,
     interactionMode,
-    readOnly,
+    readOnly: sceneReadOnly,
     initialCameraPose: cameraPoseRef.current,
     onPointerDown,
     onPointerMove,
@@ -360,7 +367,7 @@ export function useStreetSceneCanvasViewController({
       readOnly ||
       embeddedPreview ||
       selectedChangeRequestId ||
-      interactionMode !== 'select' ||
+      editorMode !== 'select' ||
       !selectedObjectId
     )
       return undefined;
@@ -393,7 +400,7 @@ export function useStreetSceneCanvasViewController({
     return () => document.removeEventListener('keydown', handleDelete);
   }, [
     embeddedPreview,
-    interactionMode,
+    editorMode,
     onDeleteObject,
     readOnly,
     selectedChangeRequestId,
@@ -489,13 +496,13 @@ export function useStreetSceneCanvasViewController({
       focusObjectId,
       focusOsmWayId,
       interactionMode,
-      readOnly,
+      readOnly: sceneReadOnly,
     });
   }, [
     selectedObjectIds,
     selectedOsmWayIds,
     interactionMode,
-    readOnly,
+    sceneReadOnly,
     selectedChangeRequestId,
     selectedObjectFocusRequestKey,
     selectedObjectId,
@@ -522,10 +529,10 @@ export function useStreetSceneCanvasViewController({
   useEffect(() => {
     sceneControllerRef.current?.updateInteractionMode({
       interactionMode,
-      readOnly,
+      readOnly: sceneReadOnly,
       measurementActive,
     });
-  }, [interactionMode, readOnly, measurementActive]);
+  }, [interactionMode, sceneReadOnly, measurementActive]);
 
   return {
     measurements,

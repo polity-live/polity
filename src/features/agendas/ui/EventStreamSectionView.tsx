@@ -269,6 +269,7 @@ export function EventStreamSectionView({
                     : null
                 }
                 seatCount={(election as { seat_count?: number | null }).seat_count ?? null}
+                majorityType={election.majority_type}
                 candidates={candidates}
                 indicativeSelections={indicativeSelections}
                 finalSelections={finalSelections}
@@ -308,14 +309,7 @@ export function EventStreamSectionView({
                 userSelectedChoiceIds={userSelectedChoiceIds}
                 voteStatus={voteStatus}
                 majorityType={voteEntity.majority_type}
-                totalEligibleVoters={
-                  voteEntity.offline_electorate_size == null
-                    ? voteEntity.voters?.length
-                    : (voteEntity.voters ?? []).filter(
-                        (voter: { participation_channel?: string | null }) =>
-                          voter.participation_channel !== 'offline'
-                      ).length + voteEntity.offline_electorate_size
-                }
+                electorate={voteEntity}
               />
             )}
 

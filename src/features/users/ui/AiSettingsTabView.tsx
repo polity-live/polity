@@ -219,6 +219,7 @@ export function AiSettingsTabView({
               const summary = ai.credentialsByProvider[provider];
               const isSaving = ai.savingProvider === provider;
               const isDeleting = ai.deletingProvider === provider;
+              const isCredentialBusy = Boolean(ai.savingProvider || ai.deletingProvider);
 
               return (
                 <Card key={provider}>
@@ -250,6 +251,7 @@ export function AiSettingsTabView({
                       label={t('pages.user.ai.credentials.apiKey')}
                       description={config.note}
                       autoComplete="off"
+                      disabled={isCredentialBusy}
                       value={ai.providerInputs[provider]}
                       onChange={event => ai.updateProviderInput(provider, event.target.value)}
                       placeholder={t('pages.user.ai.credentials.placeholder')}
@@ -261,7 +263,7 @@ export function AiSettingsTabView({
                         onClick={() => {
                           void ai.saveCredential(provider);
                         }}
-                        disabled={isSaving}
+                        disabled={isCredentialBusy}
                         className="flex-1"
                         data-action-id="users.ai.credential.save"
                       >
@@ -276,7 +278,7 @@ export function AiSettingsTabView({
                         onClick={() => {
                           void ai.deleteCredential(provider);
                         }}
-                        disabled={!summary.has_key || isDeleting}
+                        disabled={!summary.has_key || isCredentialBusy}
                         aria-label={t('pages.user.ai.credentials.delete')}
                         data-action-id="users.ai.credential.delete"
                       >

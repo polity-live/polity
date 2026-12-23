@@ -574,11 +574,19 @@ describe('statement shared mutators A10 branch contracts', () => {
       args: { id: 'support' },
     });
 
-    const updateServer = createTx('server', [{ id: 'support', user_id: 'viewer' }]);
+    const updateServer = createTx('server', [
+      { id: 'support', user_id: 'viewer', statement_id: 'statement' },
+      [{ id: 'support', user_id: 'viewer', vote: 1, created_at: 1 }],
+    ]);
     await statementSharedMutators.updateSupportVote.fn({
       tx: updateServer as never,
       ctx,
       args: { id: 'support', vote: 1 },
+    });
+    expect(updateServer.mutate.statement.update).toHaveBeenCalledWith({
+      id: 'statement',
+      upvotes: 1,
+      downvotes: 0,
     });
     const deleteServer = createTx('server', [undefined]);
     await statementSharedMutators.deleteSupportVote.fn({
@@ -592,5 +600,32 @@ describe('statement shared mutators A10 branch contracts', () => {
       undefined,
       expect.objectContaining({ action: 'delete' })
     );
+  });
+
+  it('withdraws every ballot for the active voter and preserves the other voter’s count', async () => {
+    const tx = createTx('server', [
+      { id: 'statement', user_id: 'viewer' },
+      [
+        { id: 'older', user_id: 'viewer', vote: -1, created_at: 1 },
+        { id: 'newer', user_id: 'viewer', vote: 1, created_at: 2 },
+      ],
+      [{ id: 'other', user_id: 'reader', vote: -1, created_at: 3 }],
+    ]);
+
+    await statementSharedMutators.setSupportVote.fn({
+      tx: tx as never,
+      ctx,
+      args: { id: 'withdrawal', statement_id: 'statement', vote: 0 },
+    });
+
+    expect(tx.mutate.statement_support_vote.delete.mock.calls).toEqual([
+      [{ id: 'older' }],
+      [{ id: 'newer' }],
+    ]);
+    expect(tx.mutate.statement.update).toHaveBeenCalledWith({
+      id: 'statement',
+      upvotes: 0,
+      downvotes: 1,
+    });
   });
 });

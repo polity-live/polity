@@ -5,6 +5,9 @@
 import { type Transaction } from '@rocicorp/zero';
 import { zql, type Schema } from './schema';
 import { requireAuthenticated } from './rbac/authorize';
+import { blogSupportChoice } from './blogs/support-votes';
+import { amendmentSupportChoice } from './amendments/support-votes';
+import { latestSupportVotesByUser } from './votes/support-votes';
 import { calculateAgendaEndTime } from './agendas/agenda-times';
 import {
   computeDistinctEventParticipantCount,
@@ -463,8 +466,11 @@ export async function recomputeAmendmentCounters(
     ACTIVE_COLLABORATOR_STATUSES.has(collaborator.status ?? '')
   ).length;
 
-  const upvotes = supportVotes.filter(vote => (vote.vote ?? 1) > 0).length;
-  const downvotes = supportVotes.filter(vote => (vote.vote ?? 1) < 0).length;
+  const choices = [...latestSupportVotesByUser(supportVotes).values()].map(row =>
+    amendmentSupportChoice(row.vote)
+  );
+  const upvotes = choices.filter(choice => choice === 1).length;
+  const downvotes = choices.filter(choice => choice === -1).length;
 
   await tx.mutate.amendment.update({
     id: amendmentId,
@@ -491,13 +497,19 @@ export async function recomputeBlogCounters(
   const comments =
     threadIds.length > 0 ? await tx.run(zql.comment.where('thread_id', 'IN', threadIds)) : [];
 
-  const supporters = supportVotes.filter(vote => (vote.vote ?? 0) > 0).length;
+  const choices = [...latestSupportVotesByUser(supportVotes).values()].map(row =>
+    blogSupportChoice(row.vote)
+  );
+  const upvotes = choices.filter(choice => choice === 1).length;
+  const downvotes = choices.filter(choice => choice === -1).length;
 
   await tx.mutate.blog.update({
     id: blogId,
     subscriber_count: subscribers.length,
-    supporter_count: supporters,
-    like_count: supporters,
+    supporter_count: upvotes,
+    like_count: upvotes,
+    upvotes,
+    downvotes,
     comment_count: comments.length,
   });
 }

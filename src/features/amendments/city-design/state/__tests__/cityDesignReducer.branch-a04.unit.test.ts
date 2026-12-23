@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { createCityDesignMapSelectionFromBbox } from '../../logic/cityDesignBbox';
 import {
   createCorridorCityDesignObject,
   createPointCityDesignObject,
@@ -11,32 +12,73 @@ import {
 } from '../cityDesignReducer';
 
 describe('cityDesignReducer A04 priority branches', () => {
-  it('replaces the OSM snapshot and resets OSM selections', () => {
+  const osmSnapshot = {
+    fetchedAt: 123,
+    bbox: { south: 52.5, west: 13.3, north: 52.6, east: 13.5 },
+    features: [],
+  };
+  const mapSelection = createCityDesignMapSelectionFromBbox(osmSnapshot.bbox);
+
+  it('adds the OSM snapshot to the current draft and clears the previous OSM selection', () => {
+    const initial = createInitialCityDesignEditorState({
+      ...createEmptyCityDesignState(),
+      mapSelection,
+    });
+    const placing = cityDesignReducer(initial, { type: 'set_tool', objectType: 'bank' });
+    const edited = cityDesignReducer(placing, {
+      type: 'scene_pointer_down',
+      id: 'new-bench',
+      point: { x: 2, z: 3 },
+    });
+    const addressed = cityDesignReducer(edited, {
+      type: 'set_selection_address',
+      selectionAddress: { formatted: 'Updated address' },
+    });
     const state = {
-      ...createInitialCityDesignEditorState(),
+      ...addressed,
       selectedOsmWayId: 'way-1',
       selectedObjectFocusRequestKey: 4,
       selectedOsmFocusRequestKey: 5,
     };
-    const origin = { lat: 52.51, lon: 13.4, label: 'Test area' };
-    const osmSnapshot = {
-      fetchedAt: 123,
-      bbox: { south: 52.5, west: 13.3, north: 52.6, east: 13.5 },
-      features: [],
-    };
 
     const next = cityDesignReducer(state, {
       type: 'set_osm_snapshot',
-      origin,
+      mapSelection,
+      expectedMapSelection: initial.design.mapSelection,
       osmSnapshot,
     });
 
-    expect(next.design.origin).toEqual(origin);
+    expect(next.design.origin).toEqual({ ...mapSelection.center, label: 'Updated address' });
+    expect(next.design.objects).toEqual([
+      expect.objectContaining({ id: 'new-bench', type: 'bank' }),
+    ]);
     expect(next.design.osmSnapshot).toEqual(osmSnapshot);
     expect(next.selectedOsmWayId).toBeNull();
-    expect(next.selectedObjectFocusRequestKey).toBe(0);
+    expect(next.selectedObjectId).toBe('new-bench');
+    expect(next.selectedObjectFocusRequestKey).toBe(4);
     expect(next.selectedOsmFocusRequestKey).toBe(0);
     expect(next.isDirty).toBe(true);
+  });
+
+  it('ignores a snapshot from an earlier map selection', () => {
+    const initial = createInitialCityDesignEditorState({
+      ...createEmptyCityDesignState(),
+      mapSelection,
+    });
+    const moved = cityDesignReducer(initial, {
+      type: 'set_map_context',
+      mapSelection: createCityDesignMapSelectionFromBbox({ ...osmSnapshot.bbox, west: 13.35 }),
+      invalidateOsm: true,
+    });
+
+    expect(
+      cityDesignReducer(moved, {
+        type: 'set_osm_snapshot',
+        mapSelection,
+        expectedMapSelection: initial.design.mapSelection,
+        osmSnapshot,
+      })
+    ).toBe(moved);
   });
 
   it('updates corridor width and object unit cost through reducer actions', () => {

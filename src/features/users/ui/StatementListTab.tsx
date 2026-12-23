@@ -77,7 +77,6 @@ export const StatementListTab: React.FC<StatementListTabProps> = ({
         getLanes={width => (view === 'compact' ? 1 : width >= 1024 ? 3 : width >= 768 ? 2 : 1)}
         estimateSize={view === 'compact' ? 76 : 400}
         renderRow={statement => {
-          const supportVotes = statement.support_votes ?? [];
           const survey = statement.surveys?.[0];
 
           return (
@@ -103,8 +102,8 @@ export const StatementListTab: React.FC<StatementListTabProps> = ({
                   groupName: statement.group?.name ?? undefined,
                   groupAvatar: statement.group?.image_url ?? undefined,
                   groupId: statement.group_id ?? undefined,
-                  supportCount: supportVotes.filter(vote => vote.vote === 1).length,
-                  opposeCount: supportVotes.filter(vote => vote.vote === -1).length,
+                  supportCount: statement.upvotes ?? 0,
+                  opposeCount: statement.downvotes ?? 0,
                   commentCount: statement.comment_count ?? 0,
                   surveyQuestion: survey?.question ?? undefined,
                   surveyOptions: survey?.options?.map(option => ({

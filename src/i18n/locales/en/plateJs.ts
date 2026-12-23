@@ -24,6 +24,10 @@ export const plateJsTranslations = {
       tryAgain: 'Try again',
     },
   },
+  mention: {
+    searchPeople: 'Search people to mention',
+    searching: 'Searching people…',
+  },
   equation: {
     addTex: 'Add a Tex equation',
     newEquation: 'New equation',
@@ -339,6 +343,8 @@ export const plateJsTranslations = {
     dataAsOf: 'Data as of {{date}}',
     useDataset: 'Use dataset',
     datasetUnavailable: 'This dataset cannot currently be prepared.',
+    govDataImportTooLarge:
+      'This GovData file is too large to import. Download the original file or select a smaller dataset.',
     tooLarge: 'This dataset exceeds the 50 MiB limit.',
     changeDataset: 'Change dataset',
     chart: 'Chart',

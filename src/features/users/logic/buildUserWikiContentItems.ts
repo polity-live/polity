@@ -150,7 +150,8 @@ export function buildUserWikiContentItems({
     const tags = extractHashtagTags(statement.statement_hashtags);
     const text = richTextToPlainText(statement.text);
     const title = getStatementHeadline(statement, text);
-    const supportVotes = statement.support_votes ?? [];
+    const upvotes = statement.upvotes ?? 0;
+    const downvotes = statement.downvotes ?? 0;
     const survey = statement.surveys?.[0];
 
     items.push({
@@ -169,15 +170,15 @@ export function buildUserWikiContentItems({
       groupName: statement.group?.name,
       groupImageUrl: statement.group?.image_url,
       commentCount: statement.comment_count,
-      upvotes: supportVotes.filter(vote => vote.vote === 1).length,
-      downvotes: supportVotes.filter(vote => vote.vote === -1).length,
+      upvotes,
+      downvotes,
       surveyQuestion: survey?.question ?? undefined,
       surveyOptions: survey?.options?.map(option => ({
         label: option.label,
         voteCount: option.votes?.length ?? 0,
       })),
       stats: {
-        reactions: supportVotes.length,
+        reactions: upvotes + downvotes,
         comments: statement.comment_count,
       },
       searchText: buildSearchText(title, text, statement.group?.name, tags),

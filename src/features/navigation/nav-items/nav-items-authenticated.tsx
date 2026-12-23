@@ -469,7 +469,7 @@ export const navItemsAuthenticated = (
 
   const getBlogSecondaryNavItems = (
     blogId: string,
-    isOwner = false,
+    canEditBlog = false,
     canViewNotifications = false,
     groupId?: string,
     userId?: string
@@ -490,8 +490,7 @@ export const navItemsAuthenticated = (
       },
     ];
 
-    // Only add editor and edit items if user is owner
-    if (isOwner) {
+    if (canEditBlog) {
       items.push(
         {
           id: 'editor',
@@ -546,7 +545,7 @@ export const navItemsAuthenticated = (
       canUpdateAmendment?: boolean,
       canManageAmendment?: boolean,
       blogId?: string,
-      isBlogOwner?: boolean,
+      canEditBlog?: boolean,
       isGroupMember?: boolean,
       canManageMembers?: boolean,
       canViewNotifications?: boolean,
@@ -594,7 +593,7 @@ export const navItemsAuthenticated = (
           return blogId
             ? getBlogSecondaryNavItems(
                 blogId,
-                isBlogOwner ?? false,
+                canEditBlog ?? false,
                 canViewNotifications ?? false,
                 groupId,
                 userId

@@ -226,6 +226,9 @@ describe('ChangeRequestTimelineCardView actions', () => {
           displayCrId: null,
           crId: null,
           cr: {},
+          isClosed: true,
+          isIndicative: false,
+          computedVoteSummary: { result: 'rejected', unmetMajority: { support: 2, required: 3 } },
           resolvedVoteResult: 'rejected',
           choiceStats: [
             {
@@ -240,6 +243,9 @@ describe('ChangeRequestTimelineCardView actions', () => {
       />
     );
     expect(document.body.textContent).toContain('features.agendas.crTimeline.rejected');
+    expect(document.body.textContent).toContain(
+      'features.votes.resultSentence.motionRejectedWithRequiredSupport'
+    );
 
     rerender(
       <ChangeRequestTimelineCardView
@@ -462,21 +468,22 @@ describe('ChangeRequestTimelineCardView actions', () => {
       hasUserVoted: true,
     };
     const { rerender } = render(<ChangeRequestTimelineCardView {...makeProps(common)} />);
+    const vote = (choice: string) =>
+      document.querySelector(`[data-action-id="agendas.change-request.internal-vote.${choice}"]`);
     expect(document.body.textContent).toContain('Deadline');
-    expect(
-      document.querySelector('[data-action-id="agendas.change-request.internal-vote.reject"]')
-        ?.className
-    ).toContain('ring-2');
+    expect(vote('reject')?.className).toContain('ring-2');
+    expect(vote('accept')?.getAttribute('aria-pressed')).toBe('false');
+    expect(vote('reject')?.getAttribute('aria-pressed')).toBe('true');
+    expect(vote('abstain')?.getAttribute('aria-pressed')).toBe('false');
 
     rerender(
       <ChangeRequestTimelineCardView
         {...makeProps({ ...common, cr: { ...common.cr, user_vote: 'abstain' } })}
       />
     );
-    expect(
-      document.querySelector('[data-action-id="agendas.change-request.internal-vote.abstain"]')
-        ?.className
-    ).toContain('ring-2');
+    expect(vote('abstain')?.className).toContain('ring-2');
+    expect(vote('reject')?.getAttribute('aria-pressed')).toBe('false');
+    expect(vote('abstain')?.getAttribute('aria-pressed')).toBe('true');
   });
 
   it('casts yes, no, and neutral choices and marks selected choices', () => {
@@ -498,6 +505,11 @@ describe('ChangeRequestTimelineCardView actions', () => {
       '[data-action-id="agendas.change-request.vote.cast-choice"]'
     );
     expect(buttons).toHaveLength(3);
+    expect(Array.from(buttons, button => button.getAttribute('aria-pressed'))).toEqual([
+      'false',
+      'true',
+      'true',
+    ]);
     buttons.forEach(button => fireEvent.click(button));
     expect(handleCastVote).toHaveBeenCalledWith('yes');
     expect(handleCastVote).toHaveBeenCalledWith('no');

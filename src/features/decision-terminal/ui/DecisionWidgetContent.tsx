@@ -13,12 +13,16 @@ import {
   DecisionStatusBadge as StatusBadge,
   type DecisionStatus,
 } from '@/features/shared/ui/status';
-import { DecisionResultCompact as ResultCompact } from '@/features/shared/ui/voting';
+import {
+  DecisionResultCompact as ResultCompact,
+  type DecisionResultType,
+} from '@/features/shared/ui/voting';
 import { SmartLink } from '@/features/shared/ui/navigation/SmartLink';
 import { cn } from '@/features/shared/utils/utils';
 import type { DecisionTerminalWidgetConfig } from '@/zero/preferences';
 
 import { CountdownTimer, EndedAgo } from './CountdownTimer';
+import { DecisionResultsNotice } from './DecisionResultsNotice';
 import { DecisionVoteButton } from './DecisionVoteButton';
 import type { DecisionItem, DecisionLiveDelta, DecisionLiveDeltaTone } from './types';
 
@@ -127,6 +131,8 @@ export function getDecisionTotal(decision: DecisionItem) {
 }
 
 export function getResultSnapshot(decision: DecisionItem): ResultSnapshotEntry[] {
+  if (decision.resultsState) return [];
+
   if (decision.type === 'election') {
     return (decision.candidates ?? []).map(candidate => ({
       key: `candidate:${candidate.id}`,
@@ -139,28 +145,27 @@ export function getResultSnapshot(decision: DecisionItem): ResultSnapshotEntry[]
   const votes = getVoteData(decision);
   if (!votes) return [];
 
+  const labels = decision.voteChoiceLabels ?? {
+    support: decision.choices?.[0]?.label,
+    oppose: decision.choices?.[1]?.label,
+    abstain: decision.choices?.[2]?.label,
+  };
   return [
     {
       key: 'vote:support',
-      label:
-        decision.choices?.[0]?.label ??
-        translateText('features.timeline.terminal.support', 'Support'),
+      label: labels.support ?? translateText('features.timeline.terminal.support', 'Support'),
       value: votes.support,
       tone: 'success',
     },
     {
       key: 'vote:oppose',
-      label:
-        decision.choices?.[1]?.label ??
-        translateText('features.timeline.terminal.oppose', 'Oppose'),
+      label: labels.oppose ?? translateText('features.timeline.terminal.oppose', 'Oppose'),
       value: votes.oppose,
       tone: 'danger',
     },
     {
       key: 'vote:abstain',
-      label:
-        decision.choices?.[2]?.label ??
-        translateText('features.timeline.terminal.abstain', 'Abstain'),
+      label: labels.abstain ?? translateText('features.timeline.terminal.abstain', 'Abstain'),
       value: votes.abstain,
       tone: 'neutral',
     },
@@ -177,6 +182,7 @@ function useDecisionLiveDeltas(decisions: DecisionItem[]) {
     const previousSnapshot = previousRef.current;
 
     for (const decision of decisions) {
+      if (decision.resultsState) continue;
       const entries = getResultSnapshot(decision);
       const nextEntries = new Map(entries.map(entry => [entry.key, entry]));
       nextSnapshot.set(decision.id, nextEntries);
@@ -310,7 +316,11 @@ function DecisionSummaryLine({ decision }: { decision: DecisionItem }) {
 function DecisionMetricsLine({ decision }: { decision: DecisionItem }) {
   const parts: string[] = [];
 
-  if (typeof decision.votedCount === 'number' && typeof decision.totalMembers === 'number') {
+  if (
+    typeof decision.votedCount === 'number' &&
+    typeof decision.totalMembers === 'number' &&
+    decision.totalMembers > 0
+  ) {
     parts.push(`${formatInt(decision.votedCount)}/${formatInt(decision.totalMembers)}`);
   }
 
@@ -429,7 +439,7 @@ export function getElectionCandidateRows(decision: DecisionItem) {
     const indicationValue = candidate.indicationVotes ?? 0;
     const value = decision.isIndicationPhase ? indicationValue : finalValue;
     const isWinner =
-      Boolean(candidate.isWinner) ||
+      candidate.isWinner ??
       (decision.isClosed && Boolean(decision.winnerName) && decision.winnerName === candidate.name);
 
     return {
@@ -572,7 +582,7 @@ function DecisionStateBadge({ decision }: { decision: DecisionItem }) {
   if (decision.isClosed) {
     return (
       <ResultCompact
-        result={decision.status as 'passed' | 'failed' | 'tied' | 'elected'}
+        result={decision.status as DecisionResultType}
         winnerName={decision.type === 'election' ? undefined : decision.winnerName}
       />
     );
@@ -639,26 +649,32 @@ function DecisionPanelRow({
       </div>
 
       <div className="mt-3">
-        {decision.type === 'election' ? (
+        {decision.resultsState ? (
+          <DecisionResultsNotice state={decision.resultsState} />
+        ) : decision.type === 'election' ? (
           <ElectionCandidateRows decision={decision} deltas={deltas} />
         ) : (
           <VoteChoiceRows decision={decision} deltas={deltas} />
         )}
       </div>
 
-      <div className="mt-3 flex items-center justify-between gap-3">
-        <div className="text-muted-foreground flex min-w-0 items-center gap-2 text-xs">
-          <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
-          <span className="truncate">
-            {formatInt(total)} {translateText('features.timeline.terminal.votes', 'votes')}
-          </span>
+      {(!decision.resultsState || decision.canOpenVoteDialog) && (
+        <div className="mt-3 flex items-center justify-between gap-3">
+          {!decision.resultsState && (
+            <div className="text-muted-foreground flex min-w-0 items-center gap-2 text-xs">
+              <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">
+                {formatInt(total)} {translateText('features.timeline.terminal.votes', 'votes')}
+              </span>
+            </div>
+          )}
+          {decision.canOpenVoteDialog ? (
+            <DecisionVoteButton decision={decision} compact onVote={onVoteDecision} />
+          ) : null}
         </div>
-        {decision.canOpenVoteDialog ? (
-          <DecisionVoteButton decision={decision} compact onVote={onVoteDecision} />
-        ) : null}
-      </div>
+      )}
 
-      <DecisionMetricsLine decision={decision} />
+      {!decision.resultsState && <DecisionMetricsLine decision={decision} />}
     </article>
   );
 }
@@ -698,16 +714,18 @@ export function DecisionWidgetContent({
   isLoading = false,
   onVoteDecision,
 }: DecisionWidgetContentProps) {
-  const stableDecisions = useMemo(() => decisions, [decisions]);
-  const deltasByDecisionId = useDecisionLiveDeltas(stableDecisions);
+  const visibleDecisions = useMemo(
+    () => (isLoading ? decisions.filter(decision => decision.isClosed) : decisions),
+    [decisions, isLoading]
+  );
+  const deltasByDecisionId = useDecisionLiveDeltas(visibleDecisions);
 
-  if (isLoading) return <WidgetLoading />;
-  if (decisions.length === 0) return <WidgetEmpty />;
+  if (visibleDecisions.length === 0) return isLoading ? <WidgetLoading /> : <WidgetEmpty />;
 
   return (
     <VirtualDecisionList
       widget={widget}
-      decisions={decisions}
+      decisions={visibleDecisions}
       deltasByDecisionId={deltasByDecisionId}
       onVoteDecision={onVoteDecision}
     />
