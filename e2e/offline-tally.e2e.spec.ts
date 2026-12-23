@@ -305,6 +305,7 @@ test('reports an accepted vote with reordered German choices in the agenda and t
   const voteId = governanceEntityId(e2eRun, 'reordered-vote');
   const acceptId = governanceEntityId(e2eRun, 'reordered-choice-accept');
   const rejectId = governanceEntityId(e2eRun, 'reordered-choice-reject');
+  const abstainId = governanceEntityId(e2eRun, 'reordered-choice-abstain');
   const title = `${e2eRun.prefix} Assembly decision`;
 
   await prepareOfflineEvent(seed, 'vote');
@@ -316,16 +317,18 @@ test('reports an accepted vote with reordered German choices in the agenda and t
       values (${voteId},${seed.agendaItemId},${title},'closed',
               'closing','absolute','moderator','secret','public',3,now(),now())`;
     await tx`insert into public.vote_choice(id,vote_id,label,semantic_key,order_index)
-      values (${rejectId},${voteId},'Nein','reject',0),(${acceptId},${voteId},'Ja','accept',1)`;
+      values (${rejectId},${voteId},'Nein','reject',0),
+        (${abstainId},${voteId},'Enthaltung','abstain',1),(${acceptId},${voteId},'Ja','accept',2)`;
     await tx`insert into public.vote_offline_tally(vote_id,choice_id,phase,count)
       values (${voteId},${acceptId},'final',2),(${voteId},${rejectId},'final',1)`;
   });
 
   await gotoReady(page, `/event/${seed.eventId}/agenda/${seed.agendaItemId}`);
   const rows = page.locator('[data-slot="vote-result-option"]');
-  await expect(rows).toHaveCount(2, { timeout: 35_000 });
+  await expect(rows).toHaveCount(3, { timeout: 35_000 });
   await expect(rows.filter({ hasText: 'No' })).toContainText('1 · 33%');
   await expect(rows.filter({ hasText: 'Yes' })).toContainText('2 · 67%');
+  await expect(rows.filter({ hasText: 'Abstain' })).toContainText('0 · 0%');
   await expect(page.locator('[data-slot="vote-result-option"][data-winner="true"]')).toContainText(
     'Yes'
   );
@@ -338,6 +341,15 @@ test('reports an accepted vote with reordered German choices in the agenda and t
     .locator(`[data-vote-id="${voteId}"]`);
   await expect(terminalVote.getByText(/^3 votes$/i)).toBeVisible({ timeout: 35_000 });
   await expect(terminalVote.getByText(/^passed$/i)).toBeVisible();
+  await expect(terminalVote.getByText('Support', { exact: true }).locator('..')).toContainText(
+    '2 · 67%'
+  );
+  await expect(terminalVote.getByText('Oppose', { exact: true }).locator('..')).toContainText(
+    '1 · 33%'
+  );
+  await expect(terminalVote.getByText('Abstain', { exact: true }).locator('..')).toContainText(
+    '0 · 0%'
+  );
   const [liveSource] = await sql`
     select payload->'results'->'options' as options
     from public.studio_live_source
@@ -345,8 +357,26 @@ test('reports an accepted vote with reordered German choices in the agenda and t
   `;
   expect(liveSource?.options).toMatchObject([
     { id: rejectId, semantic_key: 'reject', final: 1 },
+    { id: abstainId, semantic_key: 'abstain', final: 0 },
     { id: acceptId, semantic_key: 'accept', final: 2 },
   ]);
+
+  await sql`update public.user_preference set language='de' where user_id=${seed.userId}`;
+  await gotoReady(page, '/home');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+  await page.getByLabel('Entscheidungen', { exact: true }).click();
+  const germanWidget = page.getByRole('region', { name: 'Alle globalen Abstimmungen und Wahlen' });
+  await page.getByRole('textbox', { name: /Entscheidungen suchen/ }).fill(title);
+  const germanVote = germanWidget.locator(`[data-vote-id="${voteId}"]`);
+  await expect(germanVote.getByText('Dafür', { exact: true }).locator('..')).toContainText(
+    '2 · 67%'
+  );
+  await expect(germanVote.getByText('Dagegen', { exact: true }).locator('..')).toContainText(
+    '1 · 33%'
+  );
+  await expect(germanVote.getByText('Enthaltung', { exact: true }).locator('..')).toContainText(
+    '0 · 0%'
+  );
 });
 
 test('matches majority boundaries and abstentions in the agenda and terminal @nightly @mobile', async ({

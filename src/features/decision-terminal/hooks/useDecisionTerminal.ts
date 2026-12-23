@@ -80,10 +80,13 @@ interface VoteChoiceCountInput {
   offline_tallies?: readonly { phase: string; choice_id: string | null; count: number }[];
 }
 
-export function countVoteChoices(vote: VoteChoiceCountInput, decisionType: 'indicative' | 'final') {
+export function countVoteChoices(
+  vote: VoteChoiceCountInput,
+  decisionType: 'indicative' | 'final',
+  { accept, reject, abstain } = resolveVoteChoices(vote.choices ?? [])
+) {
   const decisions =
     decisionType === 'indicative' ? vote.indicative_decisions || [] : vote.final_decisions || [];
-  const { accept, reject, abstain } = resolveVoteChoices(vote.choices ?? []);
   const choiceCounts = new Map<string, number>();
 
   for (const decision of decisions) {
@@ -577,8 +580,15 @@ export function useDecisionTerminal(
         hasExplicitClosingEnd,
       });
       const { isActiveDecision, isFutureDecision, isEnded, temporalBucket } = timing;
-      const finalVotes = countVoteChoices(vote, 'final');
-      const indicationVotes = countVoteChoices(vote, 'indicative');
+      const voteChoices = vote.choices ?? [];
+      const choiceRoles = resolveVoteChoices(voteChoices);
+      const choices = voteChoices.map((choice, index) => ({
+        id: choice.id,
+        label: translateVoteChoiceLabel(choice, index),
+      }));
+      const choiceLabel = (id?: string) => choices.find(choice => choice.id === id)?.label;
+      const finalVotes = countVoteChoices(vote, 'final', choiceRoles);
+      const indicationVotes = countVoteChoices(vote, 'indicative', choiceRoles);
       const offlineCounts = { indicative: 0, final: 0 };
       for (const { phase: tallyPhase, count } of vote.offline_tallies ?? []) {
         if (tallyPhase === 'indicative' || tallyPhase === 'final')
@@ -658,6 +668,11 @@ export function useDecisionTerminal(
           ? {}
           : {
               votes: currentVotes,
+              voteChoiceLabels: {
+                support: choiceLabel(choiceRoles.accept?.id),
+                oppose: choiceLabel(choiceRoles.reject?.id),
+                abstain: choiceLabel(choiceRoles.abstain?.id),
+              },
               turnout,
               totalMembers,
               votedCount,
@@ -681,10 +696,7 @@ export function useDecisionTerminal(
         canOpenVoteDialog: Boolean(agendaEventId && agendaItemId && isActiveDecision),
         eventRoleFilterApplies: Boolean(agendaEventId),
         hasConfirmedEventRole: confirmedEventRole,
-        choices: (vote.choices || []).map((choice, choiceIndex) => ({
-          id: choice.id,
-          label: translateVoteChoiceLabel(choice, choiceIndex),
-        })),
+        choices,
         entity: vote.amendment?.id
           ? {
               id: vote.amendment.id,

@@ -320,6 +320,40 @@ beforeEach(() => {
 });
 
 describe('useDecisionTerminal', () => {
+  it.each([true, false])(
+    'pairs tally labels with choice IDs and preserves ballot order (semantic keys: %s)',
+    withKeys => {
+      mocks.data['vote-overview'][0].choices = [
+        { id: 'no', label: 'Nein', order_index: 0, semantic_key: withKeys ? 'reject' : null },
+        {
+          id: 'skip',
+          label: 'Enthaltung',
+          order_index: 1,
+          semantic_key: withKeys ? 'abstain' : null,
+        },
+        { id: 'yes', label: 'Ja', order_index: 2, semantic_key: withKeys ? 'accept' : null },
+      ];
+      mocks.data['vote-manager'][0].final_decisions = [
+        { choice_id: 'yes' },
+        { choice_id: 'yes' },
+        { choice_id: 'no' },
+      ];
+      mocks.data['vote-manager'][0].indicative_decisions = [{ choice_id: 'skip' }];
+
+      const { result } = renderHook(() => useDecisionTerminal());
+      expect(result.current.decisions.find(item => item.sourceId === 'v-rejected')).toMatchObject({
+        choices: [
+          { id: 'no', label: 'Nein' },
+          { id: 'skip', label: 'Enthaltung' },
+          { id: 'yes', label: 'Ja' },
+        ],
+        voteChoiceLabels: { support: 'Ja', oppose: 'Nein', abstain: 'Enthaltung' },
+        votes: { support: 2, oppose: 1, abstain: 0 },
+        indicationVotes: { support: 0, oppose: 0, abstain: 1 },
+      });
+    }
+  );
+
   it('maps complete election and vote projections into decision rows', () => {
     const { result } = renderHook(() =>
       useDecisionTerminal({ groupIds: ['group-b', 'group-a', 'group-a'] })

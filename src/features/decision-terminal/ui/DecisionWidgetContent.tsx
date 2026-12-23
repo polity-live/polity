@@ -145,28 +145,27 @@ export function getResultSnapshot(decision: DecisionItem): ResultSnapshotEntry[]
   const votes = getVoteData(decision);
   if (!votes) return [];
 
+  const labels = decision.voteChoiceLabels ?? {
+    support: decision.choices?.[0]?.label,
+    oppose: decision.choices?.[1]?.label,
+    abstain: decision.choices?.[2]?.label,
+  };
   return [
     {
       key: 'vote:support',
-      label:
-        decision.choices?.[0]?.label ??
-        translateText('features.timeline.terminal.support', 'Support'),
+      label: labels.support ?? translateText('features.timeline.terminal.support', 'Support'),
       value: votes.support,
       tone: 'success',
     },
     {
       key: 'vote:oppose',
-      label:
-        decision.choices?.[1]?.label ??
-        translateText('features.timeline.terminal.oppose', 'Oppose'),
+      label: labels.oppose ?? translateText('features.timeline.terminal.oppose', 'Oppose'),
       value: votes.oppose,
       tone: 'danger',
     },
     {
       key: 'vote:abstain',
-      label:
-        decision.choices?.[2]?.label ??
-        translateText('features.timeline.terminal.abstain', 'Abstain'),
+      label: labels.abstain ?? translateText('features.timeline.terminal.abstain', 'Abstain'),
       value: votes.abstain,
       tone: 'neutral',
     },

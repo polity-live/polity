@@ -104,6 +104,9 @@ export interface DecisionItem {
   /** Vote counts (for votes) */
   votes?: VoteData;
 
+  /** Display labels keyed by the same roles as the vote counts. */
+  voteChoiceLabels?: Partial<Record<keyof VoteData, string>>;
+
   /** Voter turnout percentage */
   turnout?: number;
 
