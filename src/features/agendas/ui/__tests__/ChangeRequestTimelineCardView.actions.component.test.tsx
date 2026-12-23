@@ -226,6 +226,9 @@ describe('ChangeRequestTimelineCardView actions', () => {
           displayCrId: null,
           crId: null,
           cr: {},
+          isClosed: true,
+          isIndicative: false,
+          computedVoteSummary: { result: 'rejected', unmetMajority: { support: 2, required: 3 } },
           resolvedVoteResult: 'rejected',
           choiceStats: [
             {
@@ -240,6 +243,9 @@ describe('ChangeRequestTimelineCardView actions', () => {
       />
     );
     expect(document.body.textContent).toContain('features.agendas.crTimeline.rejected');
+    expect(document.body.textContent).toContain(
+      'features.votes.resultSentence.motionRejectedWithRequiredSupport'
+    );
 
     rerender(
       <ChangeRequestTimelineCardView

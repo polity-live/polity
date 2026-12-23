@@ -31,6 +31,8 @@ import { cn } from '@/features/shared/utils/utils';
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
 import { VotingPhaseBadge as VotePhaseBadge } from '@/features/shared/ui/voting';
 import { VoteResultsDisplay, type VoteBarOption } from '@/features/vote-cast/ui/VoteResultsDisplay';
+import { VoteResultSentence } from '@/features/vote-cast/ui/VoteResultSentence';
+import type { VoteResultSummary } from '@/features/vote-cast/logic/computeVoteResults';
 import {
   getCanonicalVoteChoice,
   getLocalizedVoteChoiceLabel,
@@ -215,7 +217,7 @@ export interface ChangeRequestTimelineCardViewProps {
   totalIndicative: any;
   totalFinal: any;
   totalVoters: any;
-  computedVoteSummary: any;
+  computedVoteSummary: VoteResultSummary | null;
   resolvedVoteResult: any;
   leadingChoiceId: any;
   winningChoiceId: any;
@@ -290,6 +292,7 @@ export function ChangeRequestTimelineCardView({
   totalIndicative,
   totalFinal,
   totalVoters,
+  computedVoteSummary,
   resolvedVoteResult,
   winningChoiceId,
   winningLabel,
@@ -859,16 +862,27 @@ export function ChangeRequestTimelineCardView({
                   <p className="text-muted-foreground">{t('features.events.agenda.noChoices')}</p>
                 </div>
               ) : (
-                <VoteResultsDisplay
-                  options={voteOptions}
-                  phase={isIndicative ? 'indication' : isClosed ? 'closed' : 'final'}
-                  totalFinal={totalFinal}
-                  totalIndication={totalIndicative}
-                  totalEligible={totalVoters}
-                  selectedOptionIds={userSelectedChoiceIds}
-                  winnerOptionId={isClosed ? winningChoiceId : null}
-                  showWinner={isClosed}
-                />
+                <>
+                  {isClosed &&
+                  resolvedVoteResult === 'rejected' &&
+                  computedVoteSummary?.unmetMajority ? (
+                    <VoteResultSentence
+                      type="vote"
+                      result="rejected"
+                      unmetMajority={computedVoteSummary.unmetMajority}
+                    />
+                  ) : null}
+                  <VoteResultsDisplay
+                    options={voteOptions}
+                    phase={isIndicative ? 'indication' : isClosed ? 'closed' : 'final'}
+                    totalFinal={totalFinal}
+                    totalIndication={totalIndicative}
+                    totalEligible={totalVoters}
+                    selectedOptionIds={userSelectedChoiceIds}
+                    winnerOptionId={isClosed ? winningChoiceId : null}
+                    showWinner={isClosed}
+                  />
+                </>
               ))}
 
             {item.is_closing_vote && forwardingPreview ? (

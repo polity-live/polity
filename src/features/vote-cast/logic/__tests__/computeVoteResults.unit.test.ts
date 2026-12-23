@@ -128,8 +128,14 @@ describe('computeVoteResultSummary', () => {
       expect(summary).toMatchObject({
         result: outcome,
         totalVoted: 3,
-        winningChoiceId: outcome === 'passed' ? 'accept' : 'reject',
+        winningChoiceId: outcome === 'passed' ? 'accept' : null,
       });
+      if (outcome === 'rejected') {
+        expect(summary.unmetMajority).toEqual({ support: 2, required: 3 });
+        expect(summary.winningPercent).toBeNull();
+      } else {
+        expect(summary.unmetMajority).toBeUndefined();
+      }
     }
   );
 

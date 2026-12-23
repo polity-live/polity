@@ -170,7 +170,7 @@ describe('EventStreamView branch coverage', () => {
       voteTitle: 'Vote',
       offlineTallies: [],
       voteStatus: 'indicative',
-      totalEligibleVoters: 2,
+      electorate: { offline_electorate_size: null, voters: null },
       offlineEligibleCount: 2,
     });
     expect(view.container.textContent).toContain(
@@ -258,7 +258,7 @@ describe('EventStreamView branch coverage', () => {
       voteTitle: 'Budget vote',
       offlineTallies: [{ id: 'vote-tally' }],
       voteStatus: 'final',
-      totalEligibleVoters: 5,
+      electorate: { offline_electorate_size: 5, voters: null },
       offlineEligibleCount: 5,
     });
     expect(view.container.textContent).toContain('generated.inline.0015_removing_2a76d431');
@@ -267,7 +267,7 @@ describe('EventStreamView branch coverage', () => {
     expect(remove).not.toHaveBeenCalled();
   });
 
-  it('filters online voters and covers hidden optional sections and add-ready state', () => {
+  it('forwards the electorate and covers hidden optional sections and add-ready state', () => {
     const add = vi.fn();
     const view = render(
       <EventStreamView
@@ -293,7 +293,17 @@ describe('EventStreamView branch coverage', () => {
     );
 
     expect(mocks.electionProps).toBeNull();
-    expect(mocks.voteProps).toMatchObject({ totalEligibleVoters: 5, offlineEligibleCount: 3 });
+    expect(mocks.voteProps).toMatchObject({
+      electorate: {
+        offline_electorate_size: 3,
+        voters: [
+          { participation_channel: 'offline' },
+          { participation_channel: 'online' },
+          { participation_channel: null },
+        ],
+      },
+      offlineEligibleCount: 3,
+    });
     expect(view.container.textContent).toContain('generated.inline.0054_no_speakers_yet_47546d9a');
     expect(view.container.textContent).toContain('generated.inline.0018_add_yourself_71fba1c3');
     fireEvent.click(

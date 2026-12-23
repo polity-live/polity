@@ -45,6 +45,7 @@ export interface VoteResultSummary {
   winningLabel: string | null;
   winningPercent: number | null;
   majorityType: MajorityType;
+  unmetMajority?: { support: number; required: number };
 }
 
 type ChoiceRole = 'accept' | 'reject' | 'abstain';
@@ -185,7 +186,7 @@ export function computeVoteResultSummary(
     winningChoiceId = acceptChoice.id;
     winningLabel = acceptChoice.label;
     winningPercent = tallies.find(tally => tally.choiceId === acceptChoice.id)?.percent ?? null;
-  } else if (result === 'rejected' && rejectChoice) {
+  } else if (result === 'rejected' && rejectChoice && rejectCount > acceptCount) {
     winningChoiceId = rejectChoice.id;
     winningLabel = rejectChoice.label;
     winningPercent = tallies.find(tally => tally.choiceId === rejectChoice.id)?.percent ?? null;
@@ -200,5 +201,16 @@ export function computeVoteResultSummary(
     winningLabel,
     winningPercent,
     majorityType,
+    ...(result === 'rejected' && acceptCount > rejectCount && majorityType !== 'simple'
+      ? {
+          unmetMajority: {
+            support: acceptCount,
+            required:
+              majorityType === 'absolute'
+                ? Math.floor(totalEligible / 2) + 1
+                : Math.ceil((totalEligible * 2) / 3),
+          },
+        }
+      : {}),
   };
 }

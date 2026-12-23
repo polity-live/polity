@@ -30,9 +30,19 @@ vi.mock('@tanstack/react-router', () => ({
 }));
 
 vi.mock('@/features/shared/hooks/use-translation', () => ({
-  translate: (key: string, fallback?: string) => fallback ?? key,
+  translate: (key: string, fallback?: string) => {
+    const labels: Record<string, string> = {
+      'features.votes.resultSentence.motionAccepted': 'The motion was accepted.',
+      'features.votes.resultSentence.voteTie': 'The vote ended in a tie.',
+    };
+    return labels[key] ?? fallback ?? key;
+  },
   useTranslation: () => ({
     t: (key: string, valuesOrFallback?: unknown, maybeFallback?: string) => {
+      if (key === 'features.votes.resultSentence.motionRejectedWithRequiredSupport') {
+        const { required, support } = valuesOrFallback as { required: number; support: number };
+        return `The motion was rejected. It needed ${required} votes in favor and received ${support}.`;
+      }
       const labels: Record<string, string> = {
         'features.events.agenda.actual': 'Final',
         'features.events.agenda.indication': 'Indication',
@@ -161,7 +171,7 @@ describe('AgendaVoteSection', () => {
     expect(resultsDisplay).toBeTruthy();
     expect(within(resultsDisplay as HTMLElement).queryByText(/Eligible:/)).toBeNull();
     expect(within(resultsDisplay as HTMLElement).queryByText(/Voted:/)).toBeNull();
-    expect(screen.queryByText(/The motion was accepted/)).toBeNull();
+    expect(screen.getByText('The motion was accepted.')).toBeTruthy();
   });
 
   it('does not mark a winner while the final vote is still open', () => {
@@ -185,7 +195,7 @@ describe('AgendaVoteSection', () => {
     expect(screen.getByText('1 · 100%')).toBeTruthy();
   });
 
-  it('uses the leading-choice fallback when a supplied closed result has no computed winner', () => {
+  it('shows a supplied closed result without inventing a winner when the tallies are missing', () => {
     render(
       <AgendaVoteSection
         voteTitle="Budget motion"
@@ -199,6 +209,38 @@ describe('AgendaVoteSection', () => {
       />
     );
     expect(screen.getByText('0 · 0%')).toBeTruthy();
+    expect(screen.getByText('The motion was accepted.')).toBeTruthy();
+    expect(screen.queryByText('Winner')).toBeNull();
+  });
+
+  it('explains an unmet majority without crowning a choice', () => {
+    render(
+      <AgendaVoteSection
+        voteTitle="Budget motion"
+        choices={[
+          choice({ id: 'yes', label: 'Yes', order_index: 0 }),
+          choice({ id: 'no', label: 'No', order_index: 1 }),
+          choice({ id: 'abstain', label: 'Abstain', order_index: 2 }),
+        ]}
+        indicativeDecisions={[]}
+        finalDecisions={[]}
+        offlineTallies={[
+          { choice_id: 'yes', phase: 'final', count: 3 },
+          { choice_id: 'abstain', phase: 'final', count: 3 },
+        ]}
+        userHasVoted={false}
+        userSelectedChoiceIds={[]}
+        voteStatus="closed"
+        majorityType="absolute"
+        totalEligibleVoters={6}
+      />
+    );
+
+    expect(
+      screen.getByText('The motion was rejected. It needed 4 votes in favor and received 3.')
+    ).toBeTruthy();
+    expect(screen.getByText('0 · 0%')).toBeTruthy();
+    expect(screen.queryByText('Winner')).toBeNull();
   });
 
   it.each(['online', 'hybrid', 'offline'] as const)('shows %s attendance mode', attendanceMode => {

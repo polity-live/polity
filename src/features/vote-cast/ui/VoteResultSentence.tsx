@@ -5,6 +5,7 @@ import { Crown } from 'lucide-react';
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from '@/features/shared/hooks/use-translation';
 import { cn } from '@/features/shared/utils/utils';
+import type { VoteResultSummary } from '../logic/computeVoteResults';
 import { formatVoteResultSentence } from '../logic/votePhaseHelpers';
 
 interface VoteResultSentenceProps {
@@ -15,6 +16,7 @@ interface VoteResultSentenceProps {
   roleName?: string;
   roleLink?: string;
   voteSharePercent?: number;
+  unmetMajority?: VoteResultSummary['unmetMajority'];
   isFinal?: boolean;
   className?: string;
 }
@@ -35,6 +37,7 @@ export function VoteResultSentence({
   roleName,
   roleLink,
   voteSharePercent,
+  unmetMajority,
   isFinal,
   className,
 }: VoteResultSentenceProps) {
@@ -43,13 +46,10 @@ export function VoteResultSentence({
   const isWinner = result === 'passed' && type === 'election' && winnerName;
 
   // Render a semantic sentence using the pure helper
-  const plainSentence = formatVoteResultSentence(
-    type,
-    result,
-    winnerName,
-    roleName,
-    voteSharePercent
-  );
+  const plainSentence =
+    type === 'vote' && result === 'rejected' && unmetMajority
+      ? t('features.votes.resultSentence.motionRejectedWithRequiredSupport', unmetMajority)
+      : formatVoteResultSentence(type, result, winnerName, roleName, voteSharePercent);
 
   // For elections with a winner, render a rich version with links + crown
   if (isWinner && isFinal) {

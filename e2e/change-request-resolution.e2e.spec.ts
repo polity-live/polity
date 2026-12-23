@@ -9,6 +9,67 @@ import {
   seedProcessBranches,
 } from './fixtures/domains/governance';
 
+test('explains a missed majority on an event change request @nightly @mobile', async ({
+  e2eRun,
+  isMobile,
+  page,
+  seed,
+}) => {
+  test.setTimeout(155_000);
+  if (isMobile) await page.setViewportSize({ width: 320, height: 740 });
+  const sql = db();
+  const process = await seedProcessBranches(sql, e2eRun, seed);
+  const requestId = await seedChangeRequest(sql, e2eRun, seed, process.mainBranchId, 'rejected');
+  const voteId = governanceEntityId(e2eRun, 'change-request-majority');
+  const stepId = governanceEntityId(e2eRun, 'change-request-majority-step');
+  const processStepId = governanceEntityId(e2eRun, 'change-request-majority-process-step');
+  await sql.begin(async tx => {
+    await tx`update public.event set status='active', attendance_mode='offline' where id=${seed.eventId}`;
+    await tx`update public.agenda_item set type='amendment', status='completed', voting_phase='closed',
+      amendment_id=${seed.amendmentId} where id=${seed.agendaItemId}`;
+    await tx`delete from public.election where id=${seed.electionId}`;
+    await tx`insert into public.amendment_process_step_run
+      (id,process_run_id,branch_id,event_id,agenda_item_id,status)
+      values (${processStepId},${process.processRunId},${process.mainBranchId},${seed.eventId},
+              ${seed.agendaItemId},'completed')`;
+    await tx`insert into public.vote
+      (id,agenda_item_id,amendment_id,title,status,purpose,majority_type,ballot_visibility,closed_at)
+      values (${voteId},${seed.agendaItemId},${seed.amendmentId},'Change vote','closed',
+              'change_request','absolute','secret',now())`;
+    for (const [index, option] of [
+      { label: 'Yes', semantic: 'accept', count: 3 },
+      { label: 'No', semantic: 'reject', count: 0 },
+      { label: 'Abstain', semantic: 'abstain', count: 3 },
+    ].entries()) {
+      const choiceId = governanceEntityId(e2eRun, `change-request-majority-${option.semantic}`);
+      await tx`insert into public.vote_choice(id,vote_id,label,semantic_key,order_index)
+        values (${choiceId},${voteId},${option.label},${option.semantic},${index})`;
+      await tx`insert into public.vote_offline_tally(vote_id,choice_id,phase,count)
+        values (${voteId},${choiceId},'final',${option.count})`;
+    }
+    await tx`insert into public.agenda_item_change_request
+      (id,agenda_item_id,change_request_id,vote_id,process_branch_id,status,result_status)
+      values (${stepId},${seed.agendaItemId},${requestId},${voteId},${process.mainBranchId},'completed','rejected')`;
+  });
+
+  await gotoReady(page, `/event/${seed.eventId}/agenda/${seed.agendaItemId}`);
+  const summary = page.locator('[data-slot="change-request-summary"]').filter({
+    hasText: `${e2eRun.prefix} Change request`,
+  });
+  const card = page.locator('[data-slot="card"]').filter({ has: summary }).last();
+  const toggle = card.locator('[data-action-id="agendas.change-request.details.toggle"]');
+  await expect(toggle).toBeVisible({ timeout: 35_000 });
+  if ((await toggle.getAttribute('aria-expanded')) === 'false') {
+    if (isMobile) await toggle.tap();
+    else await toggle.press('Enter');
+  }
+  await expect(
+    card.getByText('The motion was rejected. It needed 4 votes in favor and received 3.')
+  ).toBeVisible();
+  await expect(card.locator('[data-slot="vote-result-option"]')).toHaveCount(3);
+  await expect(card.locator('[data-slot="vote-result-option"][data-winner="true"]')).toHaveCount(0);
+});
+
 test('proposes, reviews, accepts, and versions a document change @pr @critical @acceptance', async ({
   e2eRun,
   page,

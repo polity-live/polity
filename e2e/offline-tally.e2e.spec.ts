@@ -272,9 +272,14 @@ test('closes on the deadline and applies two-thirds of all eligible voters @nigh
     closed_reason: 'time_elapsed',
     at_or_after_deadline: true,
   });
-  await expect(winningRow).toContainText('No', { timeout: 35_000 });
+  const outcome = page.getByText(
+    'The motion was rejected. It needed 3 votes in favor and received 2.'
+  );
+  await expect(outcome).toBeVisible({ timeout: 35_000 });
+  await expect(winningRow).toHaveCount(0);
   await gotoReady(page, route);
-  await expect(winningRow).toContainText('No', { timeout: 35_000 });
+  await expect(outcome).toBeVisible({ timeout: 35_000 });
+  await expect(winningRow).toHaveCount(0);
   await expect(page.locator('[data-action-id="agendas.toolbar.offline-tally.open"]')).toHaveCount(
     0
   );
@@ -354,23 +359,25 @@ test('matches majority boundaries and abstentions in the agenda and terminal @ni
   if (isMobile) await page.setViewportSize({ width: 320, height: 740 });
   const sql = db();
   const cases = [
-    { key: 'half', rule: 'absolute', snapshot: null, counts: [3, 0, 3], passed: false },
-    { key: 'above-half', rule: 'absolute', snapshot: 6, counts: [4, 0, 2], passed: true },
+    { key: 'half', rule: 'absolute', snapshot: null, counts: [3, 0, 3], winner: null, required: 4 },
+    { key: 'above-half', rule: 'absolute', snapshot: 6, counts: [4, 0, 2], winner: 'Yes' },
     {
       key: 'exact-two-thirds',
       rule: 'two_thirds_absolute',
       snapshot: 6,
       counts: [4, 0, 2],
-      passed: true,
+      winner: 'Yes',
     },
     {
       key: 'below-two-thirds',
       rule: 'two_thirds_absolute',
       snapshot: 6,
       counts: [3, 0, 3],
-      passed: false,
+      winner: null,
+      required: 4,
     },
-    { key: 'relative', rule: 'relative', snapshot: 6, counts: [2, 1, 3], passed: true },
+    { key: 'relative', rule: 'relative', snapshot: 6, counts: [2, 1, 3], winner: 'Yes' },
+    { key: 'opposed', rule: 'relative', snapshot: 6, counts: [1, 3, 2], winner: 'No' },
   ].map(item => ({
     ...item,
     agendaId: governanceEntityId(e2eRun, `${item.key}-majority-agenda`),
@@ -423,9 +430,20 @@ test('matches majority boundaries and abstentions in the agenda and terminal @ni
     const rows = page.locator('[data-slot="vote-result-option"]');
     await expect(rows).toHaveCount(3, { timeout: 35_000 });
     await expect(rows).toContainText(item.counts.map(count => `${count} ·`));
-    await expect(
-      page.locator('[data-slot="vote-result-option"][data-winner="true"]')
-    ).toContainText(item.passed ? 'Yes' : 'No');
+    const winner = page.locator('[data-slot="vote-result-option"][data-winner="true"]');
+    if (item.winner) {
+      await expect(winner).toContainText(item.winner);
+      const result = item.winner === 'Yes' ? 'accepted' : 'rejected';
+      await expect(page.getByText(`The motion was ${result}.`, { exact: true })).toBeVisible();
+    } else {
+      await expect(winner).toHaveCount(0);
+      await expect(
+        page.getByText(
+          `The motion was rejected. It needed ${item.required} votes in favor and received ${item.counts[0]}.`,
+          { exact: true }
+        )
+      ).toBeVisible();
+    }
   }
 
   await gotoReady(page, '/home');
@@ -437,7 +455,23 @@ test('matches majority boundaries and abstentions in the agenda and terminal @ni
     const terminalVote = widget.locator(`[data-vote-id="${item.voteId}"]`);
     await expect(terminalVote.getByText(/^6 votes$/i)).toBeVisible({ timeout: 35_000 });
     await expect(
-      terminalVote.getByText(item.passed ? /^passed$/i : /^(failed|rejected)$/i)
+      terminalVote.getByText(item.winner === 'Yes' ? /^passed$/i : /^(failed|rejected)$/i)
     ).toBeVisible();
+  }
+
+  await sql`update public.user_preference set language='de' where user_id=${seed.userId}`;
+  await gotoReady(page, `/event/${seed.eventId}/agenda/${cases[0].agendaId}`);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+  const germanOutcome = page.getByText(
+    'Der Antrag wurde abgelehnt. Er brauchte 4 Ja-Stimmen und erhielt 3.'
+  );
+  await expect(germanOutcome).toBeVisible({ timeout: 35_000 });
+  if (isMobile) {
+    expect(
+      await germanOutcome.evaluate(element => {
+        const { left, right } = element.getBoundingClientRect();
+        return left >= 0 && right <= window.innerWidth;
+      })
+    ).toBe(true);
   }
 });

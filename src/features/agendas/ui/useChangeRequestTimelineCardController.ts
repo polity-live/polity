@@ -268,17 +268,9 @@ export function useChangeRequestTimelineCardController({
     )?.choice.id;
   }, [choiceStats, isClosed, isIndicative]);
 
-  const winningChoiceId = useMemo(() => {
-    if (resolvedVoteResult === 'tie') {
-      return null;
-    }
-
-    if (isClosed) {
-      return computedVoteSummary?.winningChoiceId ?? leadingChoiceId;
-    }
-
-    return leadingChoiceId;
-  }, [computedVoteSummary?.winningChoiceId, isClosed, leadingChoiceId, resolvedVoteResult]);
+  const matchingSummary =
+    computedVoteSummary?.result === resolvedVoteResult ? computedVoteSummary : null;
+  const winningChoiceId = isClosed ? (matchingSummary?.winningChoiceId ?? null) : leadingChoiceId;
 
   const winningLabel = useMemo(() => {
     if (!winningChoiceId) return undefined;

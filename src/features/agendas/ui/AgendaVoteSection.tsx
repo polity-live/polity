@@ -8,6 +8,7 @@ import { CheckCircle2, Expand, Vote } from 'lucide-react';
 import { useTranslation } from '@/features/shared/hooks/use-translation';
 import { cn } from '@/features/shared/utils/utils';
 import { VoteResultsDisplay, type VoteBarOption } from '@/features/vote-cast/ui/VoteResultsDisplay';
+import { VoteResultSentence } from '@/features/vote-cast/ui/VoteResultSentence';
 import { VotingPhaseBadge as VotePhaseBadge } from '@/features/shared/ui/voting';
 import {
   computeVoteResultSummary,
@@ -120,7 +121,7 @@ export function AgendaVoteSection({
   }, [choices, finalDecisions, indicativeDecisions, offlineTallies]);
 
   const computedVoteSummary = useMemo(() => {
-    if (!isClosed || choiceStats.length === 0) {
+    if (!isClosed || totalFinal === 0) {
       return null;
     }
 
@@ -141,7 +142,6 @@ export function AgendaVoteSection({
       offlineTallies
     );
   }, [
-    choiceStats.length,
     choices,
     electorate,
     finalDecisions,
@@ -155,29 +155,8 @@ export function AgendaVoteSection({
 
   const resolvedVoteResult: VoteResult | undefined = voteResult ?? computedVoteSummary?.result;
 
-  // Find the winning choice in final results
-  const leadingChoiceId = useMemo(() => {
-    if (choiceStats.length === 0) return null;
-    const maxVotes = Math.max(
-      ...choiceStats.map(s => (isClosed || !isIndicationPhase ? s.finalCount : s.indicativeCount))
-    );
-    if (maxVotes === 0) return null;
-    return choiceStats.find(
-      s => (isClosed || !isIndicationPhase ? s.finalCount : s.indicativeCount) === maxVotes
-    )?.choice.id;
-  }, [choiceStats, isIndicationPhase, isClosed]);
-
-  const winningChoiceId = useMemo(() => {
-    if (resolvedVoteResult === 'tie') {
-      return null;
-    }
-
-    if (isClosed) {
-      return computedVoteSummary?.winningChoiceId ?? leadingChoiceId;
-    }
-
-    return leadingChoiceId;
-  }, [computedVoteSummary?.winningChoiceId, isClosed, leadingChoiceId, resolvedVoteResult]);
+  const matchingSummary =
+    computedVoteSummary?.result === resolvedVoteResult ? computedVoteSummary : null;
 
   const isInteractive = Boolean(onOpenNamedResults);
   const visibleTotal = isIndicationPhase ? totalIndicative : totalFinal;
@@ -264,6 +243,13 @@ export function AgendaVoteSection({
               </BadgeControl>
             </div>
           ) : null}
+          {isClosed && resolvedVoteResult ? (
+            <VoteResultSentence
+              type="vote"
+              result={resolvedVoteResult}
+              unmetMajority={matchingSummary?.unmetMajority}
+            />
+          ) : null}
           {choices.length === 0 ? (
             <div className="rounded-lg border border-dashed p-6 text-center">
               <p className="text-muted-foreground">{t('features.events.agenda.noChoices')}</p>
@@ -276,7 +262,7 @@ export function AgendaVoteSection({
               totalIndication={totalIndicative}
               selectedOptionIds={userSelectedChoiceIds}
               showSelectedOptionState={isInteractive}
-              winnerOptionId={isClosed ? winningChoiceId : null}
+              winnerOptionId={matchingSummary?.winningChoiceId}
               showWinner={isClosed}
             />
           )}
