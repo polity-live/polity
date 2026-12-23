@@ -222,6 +222,7 @@ beforeEach(() => {
     replaceDesign: vi.fn(),
     updateMapContext: vi.fn(),
     updateSelectionAddress: vi.fn(),
+    applyOsmSnapshot: vi.fn(),
     hideOsmWay: vi.fn(),
   };
   mocks.actions = {
@@ -422,12 +423,6 @@ describe('useCityDesignPageController A04 branch accountability', () => {
 
   it('normalizes helper inputs and collaborator fallbacks', () => {
     const helpers = cityDesignPageControllerInternals;
-    expect(helpers.originFromCenter({ lat: 1, lon: 2 }, 'Center')).toEqual({
-      lat: 1,
-      lon: 2,
-      label: 'Center',
-    });
-    expect(helpers.originFromCenter({ lat: 1, lon: 2 })).toEqual({ lat: 1, lon: 2 });
     expect(helpers.isSameCenter({ lat: 1, lon: 2 }, { lat: 1, lon: 2 })).toBe(true);
     expect(helpers.isSameCenter({ lat: 1, lon: 2 }, { lat: 2, lon: 2 })).toBe(false);
     expect(helpers.isSameCenter({ lat: 1, lon: 2 }, { lat: 1, lon: 3 })).toBe(false);
@@ -554,6 +549,12 @@ describe('useCityDesignPageController A04 branch accountability', () => {
       await result.current.onChangeRequestTitleChange('request', '   ');
     });
     expect(mocks.overpass).toHaveBeenCalledOnce();
+    expect(mocks.editor.applyOsmSnapshot).toHaveBeenCalledWith({
+      osmSnapshot: { source: 'overpass' },
+      mapSelection: selection,
+      expectedMapSelection: selection,
+      fallbackAddressLabel: 'Amendment address',
+    });
     expect(mocks.actions.createCityDesign).toHaveBeenCalledOnce();
     expect(mocks.documentActions.updateDocument).toHaveBeenCalledWith({
       id: 'document',
@@ -563,6 +564,45 @@ describe('useCityDesignPageController A04 branch accountability', () => {
       id: 'request',
       title: null,
     });
+  });
+
+  it('cancels a pending import when the map area changes and allows a new import', async () => {
+    mocks.access.canEditDirectly = true;
+    setDocumentMode('edit');
+    const { result, rerender } = renderHook(() => useCityDesignPageController('amendment'));
+    let finishOldRequest!: (snapshot: { source: string }) => void;
+    mocks.overpass.mockReturnValueOnce(
+      new Promise(resolve => {
+        finishOldRequest = resolve;
+      })
+    );
+
+    let oldRequest!: Promise<void>;
+    act(() => {
+      oldRequest = result.current.onLoadOsm();
+    });
+    const previousSignal: AbortSignal = mocks.overpass.mock.calls[0][0].signal;
+    expect(result.current.isLoadingOsm).toBe(true);
+
+    const nextSelection = { ...selection, center: { lat: 11, lon: 21 } };
+    mocks.editor.design = makeDesign({ mapSelection: nextSelection });
+    rerender();
+    expect(previousSignal.aborted).toBe(true);
+    expect(result.current.isLoadingOsm).toBe(false);
+
+    await act(async () => {
+      await result.current.onLoadOsm();
+      finishOldRequest({ source: 'old-response' });
+      await oldRequest;
+    });
+    expect(mocks.editor.applyOsmSnapshot).toHaveBeenCalledOnce();
+    expect(mocks.editor.applyOsmSnapshot).toHaveBeenCalledWith(
+      expect.objectContaining({
+        mapSelection: nextSelection,
+        osmSnapshot: { source: 'overpass' },
+      })
+    );
+    expect(mocks.toastError).not.toHaveBeenCalled();
   });
 
   it('handles OSM failures and tutorial snapshots', async () => {

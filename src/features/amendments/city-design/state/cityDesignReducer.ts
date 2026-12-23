@@ -41,6 +41,7 @@ import {
   normalizeCityDesignOsmSnapshot,
 } from '../logic/cityDesignOsm';
 import { updateCityDesignBuildingProperties } from '../logic/cityDesignBuildingUse';
+import { formatCityDesignSelectionAddress } from '../logic/cityDesignSelectionAddress';
 
 export interface CityDesignEditorState {
   design: CityDesignStateV1;
@@ -71,7 +72,14 @@ export type CityDesignEditorAction =
       invalidateOsm?: boolean;
     }
   | { type: 'set_selection_address'; selectionAddress?: CityDesignSelectionAddress }
-  | { type: 'set_osm_snapshot'; osmSnapshot: CityDesignOsmSnapshot; origin: CityDesignOrigin }
+  | {
+      type: 'set_osm_snapshot';
+      osmSnapshot: CityDesignOsmSnapshot;
+      mapSelection: CityDesignMapSelection;
+      expectedMapSelection: CityDesignStateV1['mapSelection'];
+      selectionAddress?: CityDesignSelectionAddress;
+      fallbackAddressLabel?: string;
+    }
   | { type: 'set_comparison_mode'; comparisonMode: CityDesignComparisonMode }
   | { type: 'set_interaction_mode'; interactionMode: CityDesignInteractionMode }
   | {
@@ -473,21 +481,34 @@ export function cityDesignReducer(
         isDirty: true,
       };
 
-    case 'set_osm_snapshot':
+    case 'set_osm_snapshot': {
+      if (state.design.mapSelection !== action.expectedMapSelection) return state;
+      const { center } = action.mapSelection;
+      const selectionAddress = action.selectionAddress ?? state.design.selectionAddress;
       return {
         ...state,
         design: {
           ...state.design,
-          origin: action.origin,
+          origin: {
+            ...center,
+            label: formatCityDesignSelectionAddress(
+              selectionAddress,
+              state.design.origin.label ?? action.fallbackAddressLabel,
+              center
+            ),
+          },
+          mapSelection: action.mapSelection,
+          selectionAddress,
           osmSnapshot: normalizeCityDesignOsmSnapshot(action.osmSnapshot),
           hiddenOsmWayIds: [],
           hiddenOsmFeatureIds: [],
+          comparisonMode: 'overlay',
         },
         selectedOsmWayId: null,
-        selectedObjectFocusRequestKey: 0,
         selectedOsmFocusRequestKey: 0,
         isDirty: true,
       };
+    }
 
     case 'set_comparison_mode':
       return {

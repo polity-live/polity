@@ -16,7 +16,11 @@ import type {
 import { getCityDesignCostLine, getCityDesignCostSummary } from '../logic/cityDesignCosting';
 import { getCityDesignOsmFeatures } from '../logic/cityDesignOsm';
 import { convertCityDesignOsmFeature } from '../logic/cityDesignOsmConversion';
-import { createInitialCityDesignEditorState, cityDesignReducer } from '../state/cityDesignReducer';
+import {
+  createInitialCityDesignEditorState,
+  cityDesignReducer,
+  type CityDesignEditorAction,
+} from '../state/cityDesignReducer';
 
 function createObjectId() {
   return crypto.randomUUID();
@@ -82,6 +86,13 @@ export function useCityDesignEditorState(initialDesign: CityDesignStateV1) {
   const updateSelectionAddress = useCallback((selectionAddress?: CityDesignSelectionAddress) => {
     dispatch({ type: 'set_selection_address', selectionAddress });
   }, []);
+
+  const applyOsmSnapshot = useCallback(
+    (snapshot: Omit<Extract<CityDesignEditorAction, { type: 'set_osm_snapshot' }>, 'type'>) => {
+      dispatch({ ...snapshot, type: 'set_osm_snapshot' });
+    },
+    []
+  );
 
   const setComparisonMode = useCallback((comparisonMode: CityDesignComparisonMode) => {
     dispatch({ type: 'set_comparison_mode', comparisonMode });
@@ -251,6 +262,7 @@ export function useCityDesignEditorState(initialDesign: CityDesignStateV1) {
     replaceDesign,
     updateMapContext,
     updateSelectionAddress,
+    applyOsmSnapshot,
     setComparisonMode,
     setInteractionMode,
     setSelectedTool,
