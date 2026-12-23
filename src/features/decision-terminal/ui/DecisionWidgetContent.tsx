@@ -22,6 +22,7 @@ import { cn } from '@/features/shared/utils/utils';
 import type { DecisionTerminalWidgetConfig } from '@/zero/preferences';
 
 import { CountdownTimer, EndedAgo } from './CountdownTimer';
+import { DecisionResultsNotice } from './DecisionResultsNotice';
 import { DecisionVoteButton } from './DecisionVoteButton';
 import type { DecisionItem, DecisionLiveDelta, DecisionLiveDeltaTone } from './types';
 
@@ -130,6 +131,8 @@ export function getDecisionTotal(decision: DecisionItem) {
 }
 
 export function getResultSnapshot(decision: DecisionItem): ResultSnapshotEntry[] {
+  if (decision.resultsState) return [];
+
   if (decision.type === 'election') {
     return (decision.candidates ?? []).map(candidate => ({
       key: `candidate:${candidate.id}`,
@@ -180,6 +183,7 @@ function useDecisionLiveDeltas(decisions: DecisionItem[]) {
     const previousSnapshot = previousRef.current;
 
     for (const decision of decisions) {
+      if (decision.resultsState) continue;
       const entries = getResultSnapshot(decision);
       const nextEntries = new Map(entries.map(entry => [entry.key, entry]));
       nextSnapshot.set(decision.id, nextEntries);
@@ -646,26 +650,32 @@ function DecisionPanelRow({
       </div>
 
       <div className="mt-3">
-        {decision.type === 'election' ? (
+        {decision.resultsState ? (
+          <DecisionResultsNotice state={decision.resultsState} />
+        ) : decision.type === 'election' ? (
           <ElectionCandidateRows decision={decision} deltas={deltas} />
         ) : (
           <VoteChoiceRows decision={decision} deltas={deltas} />
         )}
       </div>
 
-      <div className="mt-3 flex items-center justify-between gap-3">
-        <div className="text-muted-foreground flex min-w-0 items-center gap-2 text-xs">
-          <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
-          <span className="truncate">
-            {formatInt(total)} {translateText('features.timeline.terminal.votes', 'votes')}
-          </span>
+      {(!decision.resultsState || decision.canOpenVoteDialog) && (
+        <div className="mt-3 flex items-center justify-between gap-3">
+          {!decision.resultsState && (
+            <div className="text-muted-foreground flex min-w-0 items-center gap-2 text-xs">
+              <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">
+                {formatInt(total)} {translateText('features.timeline.terminal.votes', 'votes')}
+              </span>
+            </div>
+          )}
+          {decision.canOpenVoteDialog ? (
+            <DecisionVoteButton decision={decision} compact onVote={onVoteDecision} />
+          ) : null}
         </div>
-        {decision.canOpenVoteDialog ? (
-          <DecisionVoteButton decision={decision} compact onVote={onVoteDecision} />
-        ) : null}
-      </div>
+      )}
 
-      <DecisionMetricsLine decision={decision} />
+      {!decision.resultsState && <DecisionMetricsLine decision={decision} />}
     </article>
   );
 }

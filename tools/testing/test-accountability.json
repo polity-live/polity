@@ -8428,6 +8428,14 @@
         }
       }
     ],
+    "src/features/decision-terminal/ui/DecisionResultsNotice.tsx": [
+      {
+        "file": "src/features/decision-terminal/ui/__tests__/DecisionResultsNotice.component.test.tsx",
+        "project": "component",
+        "caseId": "announces loading and shows a localized notice when results are unavailable",
+        "evidence": { "relation": "direct" }
+      }
+    ],
     "src/features/decision-terminal/ui/DecisionRow.tsx": [
       {
         "file": "src/zero/preloads/__tests__/route-audit.static-contract.test.ts",

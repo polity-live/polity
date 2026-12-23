@@ -286,6 +286,15 @@ export function useDecisionTerminal(
     shouldLoadVoteRestrictedState ? queries.votes.viewerDecisionState({ ids: voteIds }) : undefined
   );
 
+  const canReadElectionResults = Boolean(user?.id && electionManagerResult.type === 'complete');
+  const canReadVoteResults = Boolean(user?.id && voteManagerResult.type === 'complete');
+  const electionResultsPending = Boolean(
+    user?.id && (!overviewsSettled || electionManagerResult.type === 'unknown')
+  );
+  const voteResultsPending = Boolean(
+    user?.id && (!overviewsSettled || voteManagerResult.type === 'unknown')
+  );
+
   const electionRows = useMemo(() => {
     const managersById = new Map(
       ((electionManagerData ?? []) as ElectionDecisionManagerRow[]).map(row => [row.id, row])
@@ -298,9 +307,10 @@ export function useDecisionTerminal(
     }
 
     return electionOverviewRows.map(overview => {
-      const manager = managersById.get(overview.id);
+      const manager = canReadElectionResults ? managersById.get(overview.id) : undefined;
       return {
         ...overview,
+        resultsState: manager ? undefined : electionResultsPending ? 'loading' : 'unavailable',
         offline_tallies: manager?.offline_tallies ?? [],
         electors: dedupeRowsById([
           ...(manager?.electors ?? []),
@@ -308,9 +318,15 @@ export function useDecisionTerminal(
         ]),
         indicative_selections: manager?.indicative_selections ?? [],
         final_selections: manager?.final_selections ?? [],
-      } as unknown as ElectionWithDetailsRow;
+      } as unknown as ElectionWithDetailsRow & Pick<DecisionItem, 'resultsState'>;
     });
-  }, [electionManagerData, electionOverviewRows, electionViewerData]);
+  }, [
+    canReadElectionResults,
+    electionManagerData,
+    electionOverviewRows,
+    electionResultsPending,
+    electionViewerData,
+  ]);
 
   const voteRows = useMemo(() => {
     const managersById = new Map(
@@ -324,9 +340,10 @@ export function useDecisionTerminal(
     }
 
     return voteOverviewRows.map(overview => {
-      const manager = managersById.get(overview.id);
+      const manager = canReadVoteResults ? managersById.get(overview.id) : undefined;
       return {
         ...overview,
+        resultsState: manager ? undefined : voteResultsPending ? 'loading' : 'unavailable',
         offline_tallies: manager?.offline_tallies ?? [],
         voters: dedupeRowsById([
           ...(manager?.voters ?? []),
@@ -334,9 +351,9 @@ export function useDecisionTerminal(
         ]),
         indicative_decisions: manager?.indicative_decisions ?? [],
         final_decisions: manager?.final_decisions ?? [],
-      } as unknown as VoteWithDetailsRow;
+      } as unknown as VoteWithDetailsRow & Pick<DecisionItem, 'resultsState'>;
     });
-  }, [voteManagerData, voteOverviewRows, voteViewerData]);
+  }, [canReadVoteResults, voteManagerData, voteOverviewRows, voteResultsPending, voteViewerData]);
 
   const agendaEventIds = useMemo(() => {
     const eventIds = new Set<string>();
@@ -434,7 +451,7 @@ export function useDecisionTerminal(
       let closedStatus: 'elected' | 'tied' | 'closed' = 'closed';
       if (election.status === 'runoff_required') {
         closedStatus = 'tied';
-      } else if (phase === 'closed' && election.status !== 'no_winner') {
+      } else if (!election.resultsState && phase === 'closed' && election.status !== 'no_winner') {
         const result = getElectionResult({
           candidateStats,
           electionMode,
@@ -451,7 +468,7 @@ export function useDecisionTerminal(
         id: stats.candidate.id,
         name: getCandidateDisplayName(stats.candidate),
         avatarUrl: stats.candidate.image_url ?? stats.candidate.user?.avatar ?? undefined,
-        votes: stats.finalCount,
+        votes: election.resultsState ? undefined : stats.finalCount,
         isWinner: winnerIds.includes(stats.candidate.id),
         indicationVotes: stats.indicativeCount || undefined,
         indicationPercentage: totalIndicative > 0 ? stats.indicativePercentage : undefined,
@@ -486,6 +503,7 @@ export function useDecisionTerminal(
         isActiveDecision,
         isFutureDecision,
         status,
+        resultsState: election.resultsState,
         isClosed: isEnded,
         isClosingSoon: isActiveDecision && isClosingSoon(endsAt),
         isOpeningSoon: isFutureDecision && startsAt ? isOpeningSoon(startsAt) : false,
@@ -493,9 +511,9 @@ export function useDecisionTerminal(
         isUrgent: isActiveDecision && isUrgent(endsAt),
         visibility: (election.visibility as Visibility) ?? 'public',
         trend: { direction: 'stable', percentage: 0 },
-        votedCount: currentSelectionCount,
-        totalMembers: totalElectors,
-        turnout,
+        ...(election.resultsState
+          ? {}
+          : { votedCount: currentSelectionCount, totalMembers: totalElectors, turnout }),
         winnerName: winner?.name,
         href: electionHref,
         summary: stripDelegateElectionMetadata(election.description) || undefined,
@@ -580,7 +598,7 @@ export function useDecisionTerminal(
         ? calculateSupportPercentage(indicationVotes)
         : undefined;
       const voteResultSummary =
-        isEnded && vote.choices && vote.choices.length > 0
+        !vote.resultsState && isEnded && vote.choices && vote.choices.length > 0
           ? computeVoteResultSummary(
               vote.choices.map((choice, choiceIndex) => ({
                 id: choice.id,
@@ -601,7 +619,7 @@ export function useDecisionTerminal(
       const status = isEnded
         ? voteResultSummary
           ? mapClosedVoteResult(voteResultSummary.result)
-          : 'tied'
+          : 'closed'
         : getDecisionStatus(endsAt);
       const agendaItemId = vote.agenda_item?.id;
       const agendaEventId = vote.agenda_item?.event?.id;
@@ -628,6 +646,7 @@ export function useDecisionTerminal(
         isActiveDecision,
         isFutureDecision,
         status,
+        resultsState: vote.resultsState,
         isClosed: isEnded,
         isClosingSoon: isActiveDecision && isClosingSoon(endsAt),
         isOpeningSoon: isFutureDecision && voteStartsAt ? isOpeningSoon(voteStartsAt) : false,
@@ -635,11 +654,17 @@ export function useDecisionTerminal(
         isUrgent: isActiveDecision && isUrgent(endsAt),
         visibility: (vote.visibility as Visibility) ?? 'public',
         trend,
-        votes: currentVotes,
-        turnout,
-        totalMembers,
-        votedCount,
-        supportPercentage,
+        ...(vote.resultsState
+          ? {}
+          : {
+              votes: currentVotes,
+              turnout,
+              totalMembers,
+              votedCount,
+              supportPercentage,
+              indicationVotes: hasIndicationData ? indicationVotes : undefined,
+              indicationSupportPercentage,
+            }),
         href:
           agendaItemId && agendaEventId
             ? `/event/${agendaEventId}/agenda/${agendaItemId}`
@@ -677,8 +702,6 @@ export function useDecisionTerminal(
               }
             : undefined,
         isIndicationPhase,
-        indicationVotes: hasIndicationData ? indicationVotes : undefined,
-        indicationSupportPercentage,
       });
     });
 

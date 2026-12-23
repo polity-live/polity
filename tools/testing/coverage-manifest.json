@@ -37466,6 +37466,7 @@
       "suggestedTestRefs": [
         "src/features/decision-terminal/hooks/__tests__/useCountdownTimerController.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionResultHelpers.unit.test.ts",
+        "src/features/decision-terminal/ui/__tests__/DecisionResultsNotice.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalDashboard.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalUtilities.branch.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalViews.actions.component.test.tsx",
@@ -37496,6 +37497,7 @@
       ],
       "suggestedTestRefs": [
         "src/features/decision-terminal/ui/__tests__/DecisionResultHelpers.unit.test.ts",
+        "src/features/decision-terminal/ui/__tests__/DecisionResultsNotice.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalDashboard.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalUtilities.branch.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalViews.actions.component.test.tsx",
@@ -37526,6 +37528,7 @@
       ],
       "suggestedTestRefs": [
         "src/features/decision-terminal/ui/__tests__/DecisionResultHelpers.unit.test.ts",
+        "src/features/decision-terminal/ui/__tests__/DecisionResultsNotice.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalDashboard.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalUtilities.branch.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalViews.actions.component.test.tsx",
@@ -37556,6 +37559,7 @@
       ],
       "suggestedTestRefs": [
         "src/features/decision-terminal/ui/__tests__/DecisionResultHelpers.unit.test.ts",
+        "src/features/decision-terminal/ui/__tests__/DecisionResultsNotice.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalDashboard.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalUtilities.branch.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalViews.actions.component.test.tsx",
@@ -37586,6 +37590,34 @@
       ],
       "suggestedTestRefs": [
         "src/features/decision-terminal/ui/__tests__/DecisionResultHelpers.unit.test.ts",
+        "src/features/decision-terminal/ui/__tests__/DecisionResultsNotice.component.test.tsx",
+        "src/features/decision-terminal/ui/__tests__/DecisionTerminalDashboard.component.test.tsx",
+        "src/features/decision-terminal/ui/__tests__/DecisionTerminalUtilities.branch.component.test.tsx",
+        "src/features/decision-terminal/ui/__tests__/DecisionTerminalViews.actions.component.test.tsx",
+        "src/features/decision-terminal/ui/__tests__/DecisionTerminalViews.branches.component.test.tsx",
+        "src/features/decision-terminal/ui/__tests__/MobileDecisionCard.component.test.tsx"
+      ]
+    },
+    {
+      "path": "src/features/decision-terminal/ui/DecisionResultsNotice.tsx",
+      "domain": "features:decision-terminal",
+      "owner": "polity/features:decision-terminal",
+      "kind": "production-code",
+      "verification": "instrument",
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/features/decision-terminal/ui/__tests__/DecisionResultsNotice.component.test.tsx",
+          "project": "component",
+          "caseId": "announces loading and shows a localized notice when results are unavailable",
+          "evidence": {
+            "relation": "direct"
+          }
+        }
+      ],
+      "suggestedTestRefs": [
+        "src/features/decision-terminal/ui/__tests__/DecisionResultHelpers.unit.test.ts",
+        "src/features/decision-terminal/ui/__tests__/DecisionResultsNotice.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalDashboard.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalUtilities.branch.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalViews.actions.component.test.tsx",
@@ -37616,6 +37648,7 @@
       ],
       "suggestedTestRefs": [
         "src/features/decision-terminal/ui/__tests__/DecisionResultHelpers.unit.test.ts",
+        "src/features/decision-terminal/ui/__tests__/DecisionResultsNotice.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalDashboard.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalUtilities.branch.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalViews.actions.component.test.tsx",
@@ -37646,6 +37679,7 @@
       ],
       "suggestedTestRefs": [
         "src/features/decision-terminal/ui/__tests__/DecisionResultHelpers.unit.test.ts",
+        "src/features/decision-terminal/ui/__tests__/DecisionResultsNotice.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalDashboard.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalUtilities.branch.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalViews.actions.component.test.tsx",
@@ -37676,6 +37710,7 @@
       ],
       "suggestedTestRefs": [
         "src/features/decision-terminal/ui/__tests__/DecisionResultHelpers.unit.test.ts",
+        "src/features/decision-terminal/ui/__tests__/DecisionResultsNotice.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalDashboard.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalUtilities.branch.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalViews.actions.component.test.tsx",
@@ -37706,6 +37741,7 @@
       ],
       "suggestedTestRefs": [
         "src/features/decision-terminal/ui/__tests__/DecisionResultHelpers.unit.test.ts",
+        "src/features/decision-terminal/ui/__tests__/DecisionResultsNotice.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalDashboard.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalUtilities.branch.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalViews.actions.component.test.tsx",
@@ -37736,6 +37772,7 @@
       ],
       "suggestedTestRefs": [
         "src/features/decision-terminal/ui/__tests__/DecisionResultHelpers.unit.test.ts",
+        "src/features/decision-terminal/ui/__tests__/DecisionResultsNotice.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalDashboard.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalUtilities.branch.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalViews.actions.component.test.tsx",
@@ -37772,6 +37809,7 @@
         "src/features/decision-terminal/hooks/__tests__/useDecisionTerminal.helpers.unit.test.ts",
         "src/features/decision-terminal/hooks/__tests__/useDecisionTerminalDashboardController.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionResultHelpers.unit.test.ts",
+        "src/features/decision-terminal/ui/__tests__/DecisionResultsNotice.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalDashboard.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalUtilities.branch.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalViews.actions.component.test.tsx",
@@ -37802,6 +37840,7 @@
       ],
       "suggestedTestRefs": [
         "src/features/decision-terminal/ui/__tests__/DecisionResultHelpers.unit.test.ts",
+        "src/features/decision-terminal/ui/__tests__/DecisionResultsNotice.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalDashboard.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalUtilities.branch.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalViews.actions.component.test.tsx",
@@ -37832,6 +37871,7 @@
       ],
       "suggestedTestRefs": [
         "src/features/decision-terminal/ui/__tests__/DecisionResultHelpers.unit.test.ts",
+        "src/features/decision-terminal/ui/__tests__/DecisionResultsNotice.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalDashboard.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalUtilities.branch.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalViews.actions.component.test.tsx",
@@ -37862,6 +37902,7 @@
       ],
       "suggestedTestRefs": [
         "src/features/decision-terminal/ui/__tests__/DecisionResultHelpers.unit.test.ts",
+        "src/features/decision-terminal/ui/__tests__/DecisionResultsNotice.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalDashboard.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalUtilities.branch.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalViews.actions.component.test.tsx",
@@ -37893,6 +37934,7 @@
       "suggestedTestRefs": [
         "src/features/decision-terminal/hooks/__tests__/useDecisionVoteDialogController.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionResultHelpers.unit.test.ts",
+        "src/features/decision-terminal/ui/__tests__/DecisionResultsNotice.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalDashboard.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalUtilities.branch.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalViews.actions.component.test.tsx",
@@ -37923,6 +37965,7 @@
       ],
       "suggestedTestRefs": [
         "src/features/decision-terminal/ui/__tests__/DecisionResultHelpers.unit.test.ts",
+        "src/features/decision-terminal/ui/__tests__/DecisionResultsNotice.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalDashboard.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalUtilities.branch.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalViews.actions.component.test.tsx",
@@ -37953,6 +37996,7 @@
       ],
       "suggestedTestRefs": [
         "src/features/decision-terminal/ui/__tests__/DecisionResultHelpers.unit.test.ts",
+        "src/features/decision-terminal/ui/__tests__/DecisionResultsNotice.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalDashboard.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalUtilities.branch.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalViews.actions.component.test.tsx",
@@ -37983,6 +38027,7 @@
       ],
       "suggestedTestRefs": [
         "src/features/decision-terminal/ui/__tests__/DecisionResultHelpers.unit.test.ts",
+        "src/features/decision-terminal/ui/__tests__/DecisionResultsNotice.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalDashboard.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalUtilities.branch.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalViews.actions.component.test.tsx",
@@ -38013,6 +38058,7 @@
       ],
       "suggestedTestRefs": [
         "src/features/decision-terminal/ui/__tests__/DecisionResultHelpers.unit.test.ts",
+        "src/features/decision-terminal/ui/__tests__/DecisionResultsNotice.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalDashboard.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalUtilities.branch.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalViews.actions.component.test.tsx",
@@ -38043,6 +38089,7 @@
       ],
       "suggestedTestRefs": [
         "src/features/decision-terminal/ui/__tests__/DecisionResultHelpers.unit.test.ts",
+        "src/features/decision-terminal/ui/__tests__/DecisionResultsNotice.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalDashboard.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalUtilities.branch.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalViews.actions.component.test.tsx",
@@ -38074,6 +38121,7 @@
       "suggestedTestRefs": [
         "src/features/decision-terminal/hooks/__tests__/useTerminalHeaderController.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionResultHelpers.unit.test.ts",
+        "src/features/decision-terminal/ui/__tests__/DecisionResultsNotice.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalDashboard.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalUtilities.branch.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalViews.actions.component.test.tsx",
@@ -38104,6 +38152,7 @@
       ],
       "suggestedTestRefs": [
         "src/features/decision-terminal/ui/__tests__/DecisionResultHelpers.unit.test.ts",
+        "src/features/decision-terminal/ui/__tests__/DecisionResultsNotice.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalDashboard.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalUtilities.branch.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalViews.actions.component.test.tsx",
@@ -38134,6 +38183,7 @@
       ],
       "suggestedTestRefs": [
         "src/features/decision-terminal/ui/__tests__/DecisionResultHelpers.unit.test.ts",
+        "src/features/decision-terminal/ui/__tests__/DecisionResultsNotice.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalDashboard.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalUtilities.branch.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalViews.actions.component.test.tsx",
@@ -38162,6 +38212,7 @@
       ],
       "suggestedTestRefs": [
         "src/features/decision-terminal/ui/__tests__/DecisionResultHelpers.unit.test.ts",
+        "src/features/decision-terminal/ui/__tests__/DecisionResultsNotice.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalDashboard.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalUtilities.branch.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalViews.actions.component.test.tsx",
@@ -38172,6 +38223,16 @@
     },
     {
       "path": "src/features/decision-terminal/ui/__tests__/DecisionResultHelpers.unit.test.ts",
+      "domain": "features:decision-terminal",
+      "owner": "polity/features:decision-terminal",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
+      "path": "src/features/decision-terminal/ui/__tests__/DecisionResultsNotice.component.test.tsx",
       "domain": "features:decision-terminal",
       "owner": "polity/features:decision-terminal",
       "kind": "test-infrastructure",
@@ -38252,6 +38313,7 @@
       "suggestedTestRefs": [
         "src/features/amendments/collaborators/ui/__tests__/collaboratorsUiIndex.unit.test.ts",
         "src/features/decision-terminal/ui/__tests__/DecisionResultHelpers.unit.test.ts",
+        "src/features/decision-terminal/ui/__tests__/DecisionResultsNotice.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalDashboard.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalUtilities.branch.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalViews.actions.component.test.tsx",
@@ -38260,8 +38322,7 @@
         "src/features/docs/logic/__tests__/aiDocsIndex.branch-a04.unit.test.ts",
         "src/features/docs/logic/__tests__/aiDocsIndex.unit.test.ts",
         "src/features/messages/logic/__tests__/buildAttachmentCardDataIndex.branch-a06.unit.test.ts",
-        "src/features/messages/logic/__tests__/buildAttachmentCardDataIndex.unit.test.ts",
-        "tools/testing/performance/city-design/index.html"
+        "src/features/messages/logic/__tests__/buildAttachmentCardDataIndex.unit.test.ts"
       ]
     },
     {
@@ -38288,6 +38349,7 @@
       "suggestedTestRefs": [
         "src/features/charts/ui/__tests__/ChartTypeSelector.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionResultHelpers.unit.test.ts",
+        "src/features/decision-terminal/ui/__tests__/DecisionResultsNotice.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalDashboard.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalUtilities.branch.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalViews.actions.component.test.tsx",
@@ -38322,6 +38384,7 @@
       ],
       "suggestedTestRefs": [
         "src/features/decision-terminal/ui/__tests__/DecisionResultHelpers.unit.test.ts",
+        "src/features/decision-terminal/ui/__tests__/DecisionResultsNotice.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalDashboard.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalUtilities.branch.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalViews.actions.component.test.tsx",
@@ -38352,6 +38415,7 @@
       ],
       "suggestedTestRefs": [
         "src/features/decision-terminal/ui/__tests__/DecisionResultHelpers.unit.test.ts",
+        "src/features/decision-terminal/ui/__tests__/DecisionResultsNotice.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalDashboard.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalUtilities.branch.component.test.tsx",
         "src/features/decision-terminal/ui/__tests__/DecisionTerminalViews.actions.component.test.tsx",

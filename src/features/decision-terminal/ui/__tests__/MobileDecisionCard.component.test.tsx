@@ -11,6 +11,8 @@ vi.mock('@/features/shared/hooks/use-translation', () => ({
   useTranslation: () => ({
     t: (key: string) => {
       const labels: Record<string, string> = {
+        'common.workspace.details': 'Details',
+        'features.decisionTerminal.status.resultsUnavailable': 'Results unavailable',
         'features.timeline.terminal.castVote': 'Cast vote',
         'features.timeline.terminal.viewResults': 'View results',
       };
@@ -72,6 +74,21 @@ describe('MobileDecisionCard', () => {
     expect(open.dataset.actionId).toBe('decision-terminal.mobile.decision.open');
     fireEvent.click(open);
     expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the decision link available when the tally is restricted', () => {
+    const onClick = vi.fn();
+    const { container } = render(
+      <MobileDecisionCard
+        decision={electionDecision({ status: 'closed', resultsState: 'unavailable' })}
+        onClick={onClick}
+      />
+    );
+
+    expect(screen.getByText('Results unavailable')).toBeTruthy();
+    expect(container.querySelector('[data-election-candidate-row="true"]')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Details' }));
+    expect(onClick).toHaveBeenCalledOnce();
   });
 
   it('toggles indication results through its stable nested action', () => {

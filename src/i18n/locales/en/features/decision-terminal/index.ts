@@ -18,5 +18,7 @@ export const decisionTerminalTranslations = {
   },
   status: {
     future: 'Upcoming',
+    resultsLoading: 'Loading results',
+    resultsUnavailable: 'Results unavailable',
   },
 } as const;

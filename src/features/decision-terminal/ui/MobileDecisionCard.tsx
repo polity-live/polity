@@ -19,6 +19,7 @@ import {
 } from '@/features/shared/hooks/use-translation';
 import { useState } from 'react';
 import { CountdownTimer, EndedAgo } from './CountdownTimer';
+import { DecisionResultsNotice } from './DecisionResultsNotice';
 import { VoteBarCompact } from './VoteProgressBar';
 import { TrendIndicator } from './TrendIndicator';
 import type { DecisionItem } from './types';
@@ -291,7 +292,9 @@ export function MobileDecisionCard({ decision, onClick, className }: MobileDecis
         </div>
       </div>
 
-      {hasElectionCandidates ? (
+      {decision.resultsState ? (
+        <DecisionResultsNotice state={decision.resultsState} />
+      ) : hasElectionCandidates ? (
         <div className="mt-2 mb-2 space-y-1.5">
           <MobileElectionCandidateRows decision={decision} />
           {!decision.isClosed && <TrendIndicator trend={decision.trend} compact />}
@@ -319,7 +322,9 @@ export function MobileDecisionCard({ decision, onClick, className }: MobileDecis
         }}
       >
         {decision.isClosed
-          ? t('features.timeline.terminal.viewResults')
+          ? decision.resultsState
+            ? t('common.workspace.details')
+            : t('features.timeline.terminal.viewResults')
           : t('features.timeline.terminal.castVote')}
         <ChevronRight className="h-4 w-4" />
       </Button>

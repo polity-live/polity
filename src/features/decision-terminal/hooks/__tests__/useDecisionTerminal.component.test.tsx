@@ -359,7 +359,7 @@ describe('useDecisionTerminal', () => {
       'passed'
     );
     expect(result.current.decisions.find(item => item.sourceId === 'v-no-result')?.status).toBe(
-      'tied'
+      'closed'
     );
     expect(result.current.decisions.find(item => item.sourceId === 'v-future')?.href).toBe(
       '/amendment/amendment-2'
@@ -368,6 +368,49 @@ describe('useDecisionTerminal', () => {
     expect(result.current.activeCount).toBeGreaterThan(0);
     expect(result.current.recentlyClosedCount).toBeGreaterThan(0);
     act(() => result.current.refetch());
+  });
+
+  it('distinguishes loading, available and restricted tallies without hiding voting eligibility', () => {
+    mocks.types['vote-manager'] = 'unknown';
+    mocks.types['election-manager'] = 'unknown';
+    const { result, rerender } = renderHook(() => useDecisionTerminal());
+    const vote = () => result.current.decisions.find(item => item.sourceId === 'v-rejected');
+    const election = () => result.current.decisions.find(item => item.sourceId === 'e-full');
+
+    expect(vote()).toMatchObject({
+      status: 'closed',
+      resultsState: 'loading',
+      voterId: 'voter-1',
+    });
+    expect(vote()?.votes).toBeUndefined();
+    expect(vote()?.votedCount).toBeUndefined();
+    expect(election()).toMatchObject({ status: 'closed', resultsState: 'loading' });
+    expect(election()?.candidates?.[0]).toMatchObject({ name: 'Ada Lovelace' });
+    expect(election()?.candidates?.[0]?.votes).toBeUndefined();
+
+    mocks.types['vote-manager'] = 'complete';
+    mocks.types['election-manager'] = 'complete';
+    rerender();
+    expect(vote()).toMatchObject({ status: 'failed', votedCount: 2 });
+    expect(vote()?.resultsState).toBeUndefined();
+    expect(election()).toMatchObject({ status: 'elected', votedCount: 3 });
+    expect(election()?.resultsState).toBeUndefined();
+
+    mocks.data['vote-manager'] = [];
+    mocks.data['election-manager'] = [];
+    rerender();
+    expect(vote()).toMatchObject({
+      status: 'closed',
+      resultsState: 'unavailable',
+      voterId: 'voter-1',
+    });
+    expect(vote()?.votedCount).toBeUndefined();
+    expect(election()).toMatchObject({
+      status: 'closed',
+      resultsState: 'unavailable',
+      electorId: 'elector-1',
+    });
+    expect(election()?.votedCount).toBeUndefined();
   });
 
   it('covers anonymous, empty, loading, and restricted projection states', () => {

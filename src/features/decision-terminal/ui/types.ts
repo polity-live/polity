@@ -77,6 +77,9 @@ export interface DecisionItem {
   /** Display status */
   status: DecisionDisplayStatus;
 
+  /** Availability of the restricted tally, independent of the voting phase. */
+  resultsState?: 'loading' | 'unavailable';
+
   /** Is this a closed decision? */
   isClosed: boolean;
 

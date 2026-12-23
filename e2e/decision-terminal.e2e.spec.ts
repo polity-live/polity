@@ -5,6 +5,7 @@ import {
   fixtureVotingPasswordHash,
   governanceEntityId,
 } from './fixtures/domains/governance';
+import { openGroupActorPage } from './fixtures/domains/groups';
 import { holdZeroSubscription, waitForAppReady } from './fixtures/readiness';
 
 async function readDashboardLayout(userId: string) {
@@ -15,6 +16,79 @@ async function readDashboardLayout(userId: string) {
   `;
   return row?.decision_terminal_dashboard;
 }
+
+test('distinguishes missing results from a completed tally @nightly @mobile', async ({
+  browser,
+  e2eRun,
+  isMobile,
+  page,
+  seed,
+}) => {
+  test.setTimeout(240_000);
+  const viewport = { width: 320, height: 740 };
+  if (isMobile) await page.setViewportSize(viewport);
+  const sql = db();
+  const voteId = governanceEntityId(e2eRun, 'terminal-delayed-results');
+  const title = `${e2eRun.prefix} Assembly majority`;
+  await sql.begin(async tx => {
+    await tx`update public.event set visibility='public', attendance_mode='offline' where id=${seed.eventId}`;
+    await tx`insert into public.vote
+      (id,agenda_item_id,title,status,purpose,majority_type,ballot_visibility,visibility,
+       offline_electorate_size,electorate_snapshotted_at,closed_at)
+      values (${voteId},${seed.agendaItemId},${title},'closed','closing','absolute','secret','public',6,now(),now())`;
+    for (const [index, option] of [
+      { label: 'Yes', semantic: 'accept', count: 3 },
+      { label: 'No', semantic: 'reject', count: 0 },
+      { label: 'Abstain', semantic: 'abstain', count: 3 },
+    ].entries()) {
+      const choiceId = governanceEntityId(e2eRun, `terminal-delayed-${option.semantic}`);
+      await tx`insert into public.vote_choice(id,vote_id,label,semantic_key,order_index)
+        values (${choiceId},${voteId},${option.label},${option.semantic},${index})`;
+      await tx`insert into public.vote_offline_tally(vote_id,choice_id,phase,count)
+        values (${voteId},${choiceId},'final',${option.count})`;
+    }
+  });
+
+  const openVote = async (viewer: typeof page) => {
+    await viewer.goto('/home', { waitUntil: 'domcontentloaded' });
+    await waitForAppReady(viewer);
+    await viewer.getByLabel('Decisions', { exact: true }).click();
+    await viewer.getByRole('textbox', { name: 'Search decisions' }).fill(title);
+    const vote = viewer
+      .getByRole('region', { name: 'All global votes and elections' })
+      .locator(`[data-vote-id="${voteId}"]`);
+    await expect(vote.getByRole('link', { name: title, exact: true })).toBeVisible();
+    return vote;
+  };
+
+  const subscription = await holdZeroSubscription(page, 'votes.decisionManagerProjection');
+  const managerVote = await openVote(page);
+  try {
+    await expect.poll(subscription.pending).toBeGreaterThan(0);
+    await expect(managerVote.getByText(/^tied$/i)).toHaveCount(0);
+    await expect(managerVote.getByText(/^0 votes$/i)).toHaveCount(0);
+    await expect(managerVote.getByRole('status')).toHaveText('Loading results');
+  } finally {
+    subscription.release();
+  }
+  await expect(managerVote.getByText(/^(failed|rejected)$/i)).toBeVisible({ timeout: 45_000 });
+  await expect(managerVote.getByText(/^6 votes$/i)).toBeVisible();
+
+  const observer = await openGroupActorPage(
+    browser,
+    e2eRun.actor('decision-observer'),
+    isMobile ? { viewport, hasTouch: true, isMobile: true } : undefined
+  );
+  try {
+    const observerVote = await openVote(observer.page);
+    await expect(observerVote.getByText('Results unavailable', { exact: true })).toBeVisible();
+    await expect(observerVote.getByText(/^closed$/i)).toBeVisible();
+    await expect(observerVote.getByText(/^(tied|failed|rejected)$/i)).toHaveCount(0);
+    await expect(observerVote.getByText(/^\d+ votes$/i)).toHaveCount(0);
+  } finally {
+    await observer.close();
+  }
+});
 
 test('casts an indicative vote from the decision terminal and restores the tally @pr @mobile', async ({
   e2eRun,

@@ -18,5 +18,7 @@ export const decisionTerminalTranslations = {
   },
   status: {
     future: 'Geplant',
+    resultsLoading: 'Ergebnisse werden geladen',
+    resultsUnavailable: 'Ergebnisse nicht verfügbar',
   },
 } as const;
