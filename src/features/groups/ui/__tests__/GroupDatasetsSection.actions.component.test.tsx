@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import { act, cleanup, fireEvent, render } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { GroupDatasetsSection } from '../GroupDatasetsSection';
@@ -22,7 +22,8 @@ vi.mock('@/providers/auth-provider', () => ({
 }));
 
 vi.mock('@/features/shared/hooks/use-translation', () => ({
-  translate: (_key: string, fallback?: string) => fallback ?? _key,
+  translate: (key: string, value?: string | { title: string }, fallback = key) =>
+    typeof value === 'object' ? fallback.replace('{{title}}', value.title) : (value ?? key),
 }));
 
 vi.mock('@/features/shared/ui/ui/sonner', () => ({
@@ -83,6 +84,16 @@ describe('GroupDatasetsSection actions', () => {
       '[data-action-id="groups.datasets.archive.dataset"]'
     )!;
     fireEvent.click(archive);
+    expect(mocks.archive).not.toHaveBeenCalled();
+    const dialog = within(screen.getByRole('alertdialog', { name: 'Archive dataset?' }));
+    fireEvent.click(dialog.getByRole('button', { name: 'Cancel' }));
+    expect(mocks.archive).not.toHaveBeenCalled();
+    fireEvent.click(archive);
+    fireEvent.click(
+      within(screen.getByRole('alertdialog', { name: 'Archive dataset?' })).getByRole('button', {
+        name: 'Archive dataset',
+      })
+    );
     await act(async () => {
       await Promise.resolve();
       await Promise.resolve();

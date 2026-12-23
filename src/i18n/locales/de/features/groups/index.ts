@@ -20,7 +20,11 @@ export const groupsTranslations = {
   backToGroups: 'Zurück zu Gruppen',
   datasets: {
     archive: 'Datensatz archivieren',
+    archiveDescription: '„{{title}}“ wird aus der Suche nach aktiven Datensätzen entfernt.',
     archiveFailed: 'Der Datensatz konnte nicht archiviert werden',
+    archiveTitle: 'Datensatz archivieren?',
+    archived: 'Datensatz archiviert',
+    archiving: 'Datensatz wird archiviert…',
     empty: 'Keine Datensätze gefunden',
     loadFailed: 'Die Datensätze konnten nicht geladen werden',
     loading: 'Datensätze werden geladen',

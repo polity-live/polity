@@ -20,7 +20,11 @@ export const groupsTranslations = {
   backToGroups: 'Back to Groups',
   datasets: {
     archive: 'Archive dataset',
+    archiveDescription: '“{{title}}” will be removed from active dataset searches.',
     archiveFailed: 'The dataset could not be archived',
+    archiveTitle: 'Archive dataset?',
+    archived: 'Dataset archived',
+    archiving: 'Archiving dataset…',
     empty: 'No datasets found',
     loadFailed: 'Datasets could not be loaded',
     loading: 'Loading datasets',

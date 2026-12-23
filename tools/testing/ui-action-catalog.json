@@ -52039,19 +52039,25 @@
       "actionId": "groups.datasets.archive.dataset",
       "identifierSource": "data-action-id",
       "tag": "Button",
-      "line": 224,
+      "line": 234,
       "column": 14,
-      "kind": "async-action",
+      "kind": "interaction",
       "classification": "canonical-action",
       "accessibilityIssues": [],
-      "scenarios": ["idle", "loading", "success", "error", "unauthorized", "disabled"],
+      "scenarios": ["idle", "success", "keyboard", "focus"],
       "roles": ["anonymous", "authenticated"],
       "testRefs": [
         {
           "file": "src/features/groups/ui/__tests__/GroupDatasetsSection.actions.component.test.tsx",
           "project": "component",
           "caseId": "uploads and archives datasets through stable asynchronous actions",
-          "scenarios": ["idle", "loading", "success", "error", "unauthorized", "disabled"]
+          "scenarios": ["idle", "success"]
+        },
+        {
+          "file": "e2e/dataset-archive.e2e.spec.ts",
+          "project": "playwright",
+          "caseId": "confirms dataset archiving and removes the dataset from active search @pr @mobile",
+          "scenarios": ["idle", "success", "keyboard", "focus"]
         }
       ],
       "suggestedTestRefs": [
@@ -52077,7 +52083,7 @@
       "actionId": "groups.datasets.upload.file",
       "identifierSource": "data-action-id",
       "tag": "FileUploadTrigger",
-      "line": 157,
+      "line": 167,
       "column": 10,
       "kind": "interaction",
       "classification": "canonical-action",

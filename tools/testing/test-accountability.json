@@ -46382,7 +46382,13 @@
         "file": "src/features/groups/ui/__tests__/GroupDatasetsSection.actions.component.test.tsx",
         "project": "component",
         "caseId": "uploads and archives datasets through stable asynchronous actions",
-        "scenarios": ["idle", "loading", "success", "error", "unauthorized", "disabled"]
+        "scenarios": ["idle", "success"]
+      },
+      {
+        "file": "e2e/dataset-archive.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "confirms dataset archiving and removes the dataset from active search @pr @mobile",
+        "scenarios": ["idle", "success", "keyboard", "focus"]
       }
     ],
     "src/features/groups/ui/OpenAssignmentsPanel.tsx#groups.assignments.target-event.open": [
