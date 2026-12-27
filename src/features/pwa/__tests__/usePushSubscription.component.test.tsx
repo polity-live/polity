@@ -231,6 +231,47 @@ describe('usePushSubscription reconciliation', () => {
     expect(result.current.isSubscribed).toBe(false);
   });
 
+  it('switches off local push offline and removes the server registration when online again', async () => {
+    const browser = installBrowserPushEnvironment();
+    const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(true);
+    try {
+      const { result } = renderHook(() => usePushSubscription());
+      await waitFor(() => expect(result.current.isSubscribed).toBe(true));
+      mocks.pushApiFetch.mockClear();
+
+      online.mockReturnValue(false);
+      await act(async () => {
+        window.dispatchEvent(new Event('offline'));
+        await expect(result.current.unsubscribe()).resolves.toBe('pending');
+      });
+      expect(browser.subscription?.unsubscribe).toHaveBeenCalledOnce();
+      expect(mocks.pushApiFetch).not.toHaveBeenCalled();
+      expect(result.current).toMatchObject({
+        isOnline: false,
+        isSubscribed: false,
+        serverSynchronized: false,
+        serverRemovalPending: true,
+        error: null,
+      });
+
+      browser.pushManager.getSubscription.mockResolvedValue(null);
+      online.mockReturnValue(true);
+      await act(async () => {
+        window.dispatchEvent(new Event('online'));
+      });
+      await waitFor(() => expect(result.current.serverRemovalPending).toBe(false));
+      expect(mocks.pushApiFetch).toHaveBeenCalledExactlyOnceWith(
+        '/api/push/subscription',
+        expect.objectContaining({ method: 'DELETE' })
+      );
+      expect(result.current.isOnline).toBe(true);
+      expect(result.current.isSubscribed).toBe(false);
+      expect(result.current.serverSynchronized).toBe(true);
+    } finally {
+      online.mockRestore();
+    }
+  });
+
   it('reports unsupported and signed-out environments without touching the server', async () => {
     installBrowserPushEnvironment();
     mocks.user = null;

@@ -39,6 +39,7 @@ export function PushNotificationToggle({
     isSupported,
     isSubscribed,
     isLoading,
+    isOnline = true,
     permission,
     error,
     subscribe,
@@ -84,10 +85,15 @@ export function PushNotificationToggle({
   );
 
   const handleToggle = async () => {
+    if (isLoading || (!isOnline && !isSubscribed)) return;
     try {
       if (isSubscribed) {
-        await unsubscribe();
-        toast.success(t('components.pushNotifications.deactivated'));
+        const result = await unsubscribe();
+        if (result === 'pending') {
+          toast.info(t('components.pushNotifications.deactivatedOnDevice'));
+        } else {
+          toast.success(t('components.pushNotifications.deactivated'));
+        }
       } else {
         await subscribe();
         // Only show success if subscribe didn't throw
@@ -106,7 +112,7 @@ export function PushNotificationToggle({
   };
 
   const handleTest = async () => {
-    if (!deviceId || !isSubscribed || testLoading) return;
+    if (!deviceId || !isSubscribed || !isOnline || testLoading) return;
     const run = ++testRun.current;
     setTestState(null);
     setTestLoading(true);
@@ -171,10 +177,12 @@ export function PushNotificationToggle({
       isSupported={isSupported}
       isSubscribed={isSubscribed}
       isLoading={isLoading}
+      isOnline={isOnline}
       permission={permission}
       error={error}
       serviceWorkerReady={push.serviceWorkerReady}
       serverSynchronized={push.serverSynchronized}
+      serverRemovalPending={push.serverRemovalPending}
       requiresIosInstall={push.requiresIosInstall}
       showDiagnostics={showDiagnostics}
       testState={testState}

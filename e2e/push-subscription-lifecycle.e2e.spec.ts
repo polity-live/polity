@@ -1,7 +1,52 @@
+import type { Page } from '@playwright/test';
 import { appErrorHttpBody } from '@/features/shared/errors/app-error';
 import { expect, test } from './fixtures/test';
+import { db } from './fixtures/db';
 import { installCommunicationBoundaryFakes } from './fixtures/domains/communications';
 import { waitForAppReady } from './fixtures/readiness';
+
+async function installBrowserPushFixture(page: Page, endpoint: string) {
+  await page.addInitScript(pushEndpoint => {
+    let permission: NotificationPermission = 'default';
+    let subscription: {
+      endpoint: string;
+      options: { applicationServerKey: BufferSource };
+      toJSON: () => PushSubscriptionJSON;
+      unsubscribe: () => Promise<boolean>;
+    } | null = null;
+    Object.defineProperties(Notification, {
+      permission: { get: () => permission },
+      requestPermission: {
+        value: async () => {
+          permission = 'granted';
+          return permission;
+        },
+      },
+    });
+    const registration = {
+      active: { state: 'activated' },
+      pushManager: {
+        getSubscription: async () => subscription,
+        subscribe: async ({ applicationServerKey }: { applicationServerKey: BufferSource }) => {
+          subscription = {
+            endpoint: pushEndpoint,
+            options: { applicationServerKey },
+            toJSON: () => ({ keys: { auth: 'test-auth', p256dh: 'test-key' } }),
+            unsubscribe: async () => {
+              subscription = null;
+              return true;
+            },
+          };
+          return subscription;
+        },
+      },
+    };
+    Object.defineProperties(navigator.serviceWorker, {
+      getRegistration: { value: async () => registration },
+      ready: { value: Promise.resolve(registration) },
+    });
+  }, endpoint);
+}
 
 test('subscribes, sends a local test push, and unsubscribes @nightly @mobile', async ({
   page,
@@ -65,46 +110,7 @@ test.describe('push subscription settings with local delivery', () => {
         json: { jobId, status: count >= 3 ? 'sent' : 'processing' },
       });
     });
-    await page.addInitScript(() => {
-      let permission: NotificationPermission = 'default';
-      let subscription: {
-        endpoint: string;
-        options: { applicationServerKey: BufferSource };
-        toJSON: () => PushSubscriptionJSON;
-        unsubscribe: () => Promise<boolean>;
-      } | null = null;
-      Object.defineProperties(Notification, {
-        permission: { get: () => permission },
-        requestPermission: {
-          value: async () => {
-            permission = 'granted';
-            return permission;
-          },
-        },
-      });
-      const registration = {
-        active: { state: 'activated' },
-        pushManager: {
-          getSubscription: async () => subscription,
-          subscribe: async ({ applicationServerKey }: { applicationServerKey: BufferSource }) => {
-            subscription = {
-              endpoint: 'https://push.test/local',
-              options: { applicationServerKey },
-              toJSON: () => ({ keys: { auth: 'test-auth', p256dh: 'test-key' } }),
-              unsubscribe: async () => {
-                subscription = null;
-                return true;
-              },
-            };
-            return subscription;
-          },
-        },
-      };
-      Object.defineProperties(navigator.serviceWorker, {
-        getRegistration: { value: async () => registration },
-        ready: { value: Promise.resolve(registration) },
-      });
-    });
+    await installBrowserPushFixture(page, 'https://push.test/local');
 
     await page.goto(`/user/${e2eUser.id}/notification-settings`);
     await waitForAppReady(page);
@@ -154,5 +160,71 @@ test.describe('push subscription settings with local delivery', () => {
       method: 'DELETE',
       deviceId: registeredDevice,
     });
+  });
+
+  test('turns off this device offline and clears its server registration after reconnecting @nightly @mobile', async ({
+    context,
+    e2eUser,
+    isMobile,
+    page,
+  }) => {
+    test.setTimeout(150_000);
+    if (isMobile) await page.setViewportSize({ width: 320, height: 740 });
+    const endpoint = `https://push.test/${e2eUser.id}`;
+    await installBrowserPushFixture(page, endpoint);
+    let offline = false;
+    await page.route('**/api/push/subscription', route =>
+      offline ? route.abort('internetdisconnected') : route.fallback()
+    );
+    const readServerDevices = () => db()<{ device_id: string }[]>`
+      select device_id from public.push_subscription where user_id = ${e2eUser.id}
+    `;
+
+    await page.goto(`/user/${e2eUser.id}/notification-settings`);
+    await waitForAppReady(page);
+    const toggle = page.locator('[data-action-id="notifications.push.toggle.settings"]');
+    const send = page.getByRole('button', { name: 'Send test' });
+    const activate = () => (isMobile ? toggle.tap() : toggle.press('Enter'));
+    await expect(toggle).toBeEnabled();
+    await activate();
+    await expect(toggle).toHaveAccessibleName('Notifications active');
+    await expect.poll(async () => (await readServerDevices()).length).toBe(1);
+    const [device] = await readServerDevices();
+    await expect(send).toBeEnabled();
+
+    offline = true;
+    await context.setOffline(true);
+    try {
+      await expect.poll(() => page.evaluate(() => navigator.onLine)).toBe(false);
+      await expect.soft(send).toBeDisabled({ timeout: 5000 });
+      await activate();
+      await expect
+        .poll(() =>
+          page.evaluate(async () => {
+            const registration = await navigator.serviceWorker.getRegistration('/');
+            return (await registration?.pushManager.getSubscription())?.endpoint ?? null;
+          })
+        )
+        .toBeNull();
+      await expect.soft(toggle).toHaveAccessibleName('Activate notifications', { timeout: 5000 });
+      await expect.soft(toggle).toBeDisabled({ timeout: 5000 });
+      await expect.soft(page.getByText('Removal pending', { exact: true })).toBeVisible({
+        timeout: 5000,
+      });
+      expect(await readServerDevices()).toEqual([device]);
+    } finally {
+      offline = false;
+      await context.setOffline(false);
+    }
+
+    await expect.poll(readServerDevices, { timeout: 15_000 }).toEqual([]);
+    await expect(toggle).toBeEnabled();
+    await expect(toggle).toHaveAccessibleName('Activate notifications');
+    await expect(page.getByText('Removal pending', { exact: true })).toBeHidden();
+    await expect(page.getByText('Synchronized', { exact: true })).toBeVisible();
+    await expect(send).toBeDisabled();
+    await activate();
+    await expect(toggle).toHaveAccessibleName('Notifications active');
+    expect(await readServerDevices()).toEqual([device]);
   });
 });

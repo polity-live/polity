@@ -32,10 +32,12 @@ export interface PushNotificationToggleViewProps {
   isSupported: boolean;
   isSubscribed: boolean;
   isLoading: boolean;
+  isOnline?: boolean;
   permission: NotificationPermission;
   error: string | null;
   serviceWorkerReady: boolean;
   serverSynchronized: boolean;
+  serverRemovalPending?: boolean;
   requiresIosInstall: boolean;
   testState: PushTestState | null;
   testLoading: boolean;
@@ -62,9 +64,11 @@ function StatusRow({ ok, label, value }: { ok: boolean; label: string; value: st
 function Diagnostics({
   t,
   isSubscribed,
+  isOnline = true,
   permission,
   serviceWorkerReady,
   serverSynchronized,
+  serverRemovalPending,
   testState,
   testLoading,
   handleTest,
@@ -72,9 +76,11 @@ function Diagnostics({
   PushNotificationToggleViewProps,
   | 't'
   | 'isSubscribed'
+  | 'isOnline'
   | 'permission'
   | 'serviceWorkerReady'
   | 'serverSynchronized'
+  | 'serverRemovalPending'
   | 'testState'
   | 'testLoading'
   | 'handleTest'
@@ -112,9 +118,11 @@ function Diagnostics({
           ok={serverSynchronized}
           label={t('components.pushNotifications.diagnostics.server')}
           value={t(
-            serverSynchronized
-              ? 'components.pushNotifications.diagnostics.synchronized'
-              : 'components.pushNotifications.diagnostics.notSynchronized'
+            serverRemovalPending
+              ? 'components.pushNotifications.diagnostics.removalPending'
+              : serverSynchronized
+                ? 'components.pushNotifications.diagnostics.synchronized'
+                : 'components.pushNotifications.diagnostics.notSynchronized'
           )}
         />
       </div>
@@ -128,7 +136,7 @@ function Diagnostics({
           type="button"
           size="sm"
           variant="outline"
-          disabled={!isSubscribed || testLoading}
+          disabled={!isSubscribed || !isOnline || testLoading}
           onClick={() => void handleTest()}
         >
           {testLoading ? (
@@ -153,15 +161,19 @@ function ToggleButton({
   t,
   isSubscribed,
   isLoading,
+  isOnline = true,
   handleToggle,
-}: Pick<PushNotificationToggleViewProps, 't' | 'isSubscribed' | 'isLoading' | 'handleToggle'> & {
+}: Pick<
+  PushNotificationToggleViewProps,
+  't' | 'isSubscribed' | 'isLoading' | 'isOnline' | 'handleToggle'
+> & {
   'data-action-id': string;
 }) {
   return (
     <Button
       data-action-id={actionId}
       onClick={() => void handleToggle()}
-      disabled={isLoading}
+      disabled={isLoading || (!isOnline && !isSubscribed)}
       variant={isSubscribed ? 'outline' : 'default'}
       size="sm"
     >
