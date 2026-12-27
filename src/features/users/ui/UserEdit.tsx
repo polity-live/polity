@@ -39,6 +39,7 @@ export function UserEdit({ userId, activeTab, onTabChange, onCancel }: UserEditP
       : null;
   const {
     isCheckoutLoading,
+    isReconciling,
     handleSubscribe,
     handleCustomAmount,
     handleCancelSubscription,
@@ -60,10 +61,11 @@ export function UserEdit({ userId, activeTab, onTabChange, onCancel }: UserEditP
       uploadAvatar={stageAvatar}
       activeSubscription={activeSubscription}
       pendingChange={pendingChange}
-      hasStripeCustomer={hasStripeCustomer}
+      hasStripeCustomer={!isReconciling && hasStripeCustomer}
       subscriptionStatus={{
-        data: statusData,
-        isLoading: isSubscriptionLoading,
+        data: isReconciling ? null : statusData,
+        isLoading: isReconciling || isSubscriptionLoading,
+        isReconciling,
         error: statusError,
       }}
       isPlanActive={isPlanActive}

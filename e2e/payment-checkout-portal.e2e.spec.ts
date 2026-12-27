@@ -177,6 +177,59 @@ test('reports a failed synchronization after returning from the billing portal @
   expect(billing.calls.get('stripe-reconcile-customer')).toHaveLength(2);
 });
 
+test('waits for the portal plan change and preserves the tab selected while billing updates @nightly @mobile', async ({
+  baseURL,
+  e2eUser,
+  isMobile,
+  page,
+}) => {
+  test.setTimeout(180_000);
+  if (isMobile) await page.setViewportSize({ width: 320, height: 740 });
+  const activate = (item: Locator) => (isMobile ? item.tap() : item.press('Enter'));
+  const settings = new URL(`/user/${e2eUser.id}/settings?tab=subscriptions`, baseURL);
+  const billing = await installPaymentBoundaryFakes(page, settings);
+  billing.setActivePlan('running');
+  let finishReconciliation!: () => void;
+  billing.setReconciliationResponse(
+    new Promise<void>(resolve => {
+      finishReconciliation = resolve;
+    })
+  );
+
+  const running = page.locator('[data-action-id="payments.plan.running.select"]');
+  const development = page.locator('[data-action-id="payments.plan.development.select"]');
+  const manage = page.getByRole('button', { name: 'Manage payments' });
+  const appearance = page.getByRole('tab', { name: 'Appearance' });
+  await page.goto(settings.href, { waitUntil: 'domcontentloaded' });
+  await expect(running).toHaveText('Active', { timeout: 40_000 });
+  try {
+    await activate(manage);
+    await activate(page.getByRole('link', { name: 'Return to Polity' }));
+    await expect.poll(() => billing.calls.get('stripe-reconcile-customer')?.length).toBe(1);
+    await expect.soft(running).toBeHidden({ timeout: 5000 });
+    await expect.soft(development).toBeHidden({ timeout: 5000 });
+    await expect.soft(manage).toBeHidden({ timeout: 5000 });
+    await expect
+      .soft(page.getByRole('status').filter({ hasText: 'Updating billing data…' }))
+      .toBeVisible({ timeout: 5000 });
+    await activate(appearance);
+    await expect(appearance).toHaveAttribute('aria-selected', 'true');
+    billing.setActivePlan('development');
+  } finally {
+    finishReconciliation();
+  }
+
+  await expect(page.getByText('Billing data has been updated.')).toBeVisible();
+  await expect(page).toHaveURL(url => url.search === '?tab=preferences', { timeout: 10_000 });
+  await expect(appearance).toHaveAttribute('aria-selected', 'true');
+  await activate(page.getByRole('tab', { name: 'Subscriptions' }));
+  await expect(development).toHaveText('Active');
+  await expect(running).toBeEnabled();
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await expect(development).toHaveText('Active', { timeout: 30_000 });
+  expect(billing.calls.get('stripe-reconcile-customer')).toEqual([{ userId: e2eUser.id }]);
+});
+
 test('shows a synchronization failure after checkout and preserves the subscriptions tab @nightly @mobile', async ({
   page,
   e2eUser,

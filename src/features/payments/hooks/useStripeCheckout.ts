@@ -1,5 +1,5 @@
-import { useState, useEffect, useRef } from 'react';
-import { useNavigate, useSearch } from '@tanstack/react-router';
+import { useState, useEffect, useEffectEvent, useRef } from 'react';
+import { useNavigate, useRouter, useSearch } from '@tanstack/react-router';
 import { toast } from '@/features/shared/ui/ui/sonner';
 import { stripeCreateCheckoutFn } from '@/server/stripe-create-checkout';
 import { stripeCancelSubscriptionFn } from '@/server/stripe-cancel-subscription';
@@ -11,6 +11,7 @@ import { majorToMinor } from '@/features/shared/logic/currency';
 import { useAuth } from '@/providers/auth-provider';
 import {
   splitStripeRedirectSearch,
+  type StripeRedirectAction,
   type StripeRedirectSearch,
 } from '@/features/payments/logic/stripeRedirectSearch';
 
@@ -22,10 +23,18 @@ export interface UseStripeCheckoutOptions {
 
 export interface UseStripeCheckoutReturn {
   isCheckoutLoading: boolean;
+  isReconciling: boolean;
   handleSubscribe: (plan: 'running' | 'development') => Promise<void>;
   handleCustomAmount: (euros: number) => Promise<void>;
   handleCancelSubscription: (subscriptionId: string) => Promise<void>;
   handleManageBilling: () => Promise<void>;
+}
+
+function getRedirectKey(action: StripeRedirectAction) {
+  if (action.type === 'none') return null;
+  return action.type === 'checkout-success'
+    ? `success:${action.sessionId ?? 'missing'}`
+    : action.type;
 }
 
 export function useStripeCheckout({
@@ -33,10 +42,13 @@ export function useStripeCheckout({
   onSubscriptionChange,
 }: UseStripeCheckoutOptions): UseStripeCheckoutReturn {
   const navigate = useNavigate();
+  const router = useRouter();
   const searchParams = useSearch({ strict: false }) as StripeRedirectSearch;
   const { session } = useAuth();
   const [isCheckoutLoading, setIsCheckoutLoading] = useState(false);
   const handledRedirectRef = useRef<string | null>(null);
+  const { action } = splitStripeRedirectSearch(searchParams);
+  const isReconciling = action.type === 'checkout-success' || action.type === 'billing-return';
 
   const getAuthHeaders = () => {
     if (!session?.access_token) {
@@ -47,24 +59,53 @@ export function useStripeCheckout({
     return { Authorization: `Bearer ${session.access_token}` };
   };
 
+  const finishReconciliation = useEffectEvent(
+    (pathname: string, redirectKey: string, wasCheckout: boolean, synchronized: boolean) => {
+      const current = router.state.location;
+      if (current.pathname !== pathname) return;
+      const latest = splitStripeRedirectSearch(current.search);
+      if (getRedirectKey(latest.action) !== redirectKey) return;
+
+      if (synchronized) {
+        toast.success(
+          translateText(
+            wasCheckout
+              ? 'generated.inline.0973_subscription_successful_thank_you_for_your_su_5b3118fb'
+              : 'features.payments.billing.synced'
+          )
+        );
+      } else {
+        toast.error(translateText('features.payments.billing.syncFailed'));
+      }
+      onSubscriptionChange?.();
+      void navigate({
+        to: pathname,
+        search: latest.remainingSearch,
+        hash: current.hash,
+        resetScroll: false,
+        replace: true,
+      });
+    }
+  );
+
   // Repair checkout redirects and reconcile changes made in the Stripe portal.
   useEffect(() => {
     const { action, remainingSearch } = splitStripeRedirectSearch(searchParams);
-    const redirectKey =
-      action.type === 'checkout-success'
-        ? `success:${action.sessionId ?? 'missing'}`
-        : action.type === 'billing-return'
-          ? 'billing-return'
-          : action.type === 'checkout-canceled'
-            ? 'canceled'
-            : null;
+    const redirectKey = getRedirectKey(action);
+    if (!redirectKey) {
+      handledRedirectRef.current = null;
+      return;
+    }
+    const { pathname } = router.state.location;
+    const handledKey = `${pathname}:${redirectKey}`;
+    if (handledRedirectRef.current === handledKey) return;
 
     if (action.type === 'checkout-success' || action.type === 'billing-return') {
       if (!session?.access_token) return;
-      if (handledRedirectRef.current === redirectKey) return;
-      handledRedirectRef.current = redirectKey;
+      handledRedirectRef.current = handledKey;
 
       void (async () => {
+        let synchronized = false;
         try {
           if (action.type === 'checkout-success' && action.sessionId) {
             await stripeRepairCheckoutSessionFn({
@@ -77,26 +118,19 @@ export function useStripeCheckout({
               headers: { Authorization: `Bearer ${session.access_token}` },
             });
           }
-          if (action.type === 'checkout-success') {
-            toast.success(
-              translateText(
-                'generated.inline.0973_subscription_successful_thank_you_for_your_su_5b3118fb'
-              )
-            );
-          } else {
-            toast.success(translateText('features.payments.billing.synced'));
-          }
+          synchronized = true;
         } catch (error) {
           console.error('Stripe reconciliation failed:', error);
-          toast.error(translateText('features.payments.billing.syncFailed'));
-        } finally {
-          navigate({ to: window.location.pathname, search: remainingSearch, replace: true });
-          onSubscriptionChange?.();
         }
+        finishReconciliation(
+          pathname,
+          redirectKey,
+          action.type === 'checkout-success',
+          synchronized
+        );
       })();
     } else if (action.type === 'checkout-canceled') {
-      if (handledRedirectRef.current === redirectKey) return;
-      handledRedirectRef.current = redirectKey;
+      handledRedirectRef.current = handledKey;
 
       toast.info(
         translateText(
@@ -104,9 +138,9 @@ export function useStripeCheckout({
         )
       );
       // Clear the query param to prevent duplicate toasts
-      navigate({ to: window.location.pathname, search: remainingSearch, replace: true });
+      navigate({ to: pathname, search: remainingSearch, replace: true });
     }
-  }, [searchParams, navigate, onSubscriptionChange, session?.access_token, userId]);
+  }, [searchParams, navigate, router, session?.access_token, userId]);
 
   const handleSubscribe = async (plan: 'running' | 'development') => {
     const headers = getAuthHeaders();
@@ -216,6 +250,7 @@ export function useStripeCheckout({
 
   return {
     isCheckoutLoading,
+    isReconciling,
     handleSubscribe,
     handleCustomAmount,
     handleCancelSubscription,

@@ -23,6 +23,7 @@ export const paymentsTranslations = {
     title: 'Abrechnung',
     description: 'Rechnungen, Zahlungsarten und Kündigungen sicher bei Stripe verwalten.',
     manage: 'Zahlungen verwalten',
+    syncing: 'Abrechnungsdaten werden aktualisiert…',
     synced: 'Die Abrechnungsdaten wurden aktualisiert.',
     syncFailed: 'Die Abrechnungsdaten konnten nicht aktualisiert werden.',
     portalError: 'Das Kundenportal konnte nicht geöffnet werden.',

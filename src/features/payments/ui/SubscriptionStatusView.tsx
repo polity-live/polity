@@ -47,6 +47,7 @@ export interface SubscriptionData {
 export interface SubscriptionStatusViewProps {
   data: SubscriptionData | null;
   isLoading: boolean;
+  isReconciling?: boolean;
   error: string | null;
   onRetry?: () => void;
 }
@@ -112,6 +113,7 @@ function PaymentStatusIcon({ status }: { status: string }) {
 export function SubscriptionStatusView({
   data,
   isLoading,
+  isReconciling,
   error,
   onRetry,
 }: SubscriptionStatusViewProps) {
@@ -120,7 +122,13 @@ export function SubscriptionStatusView({
   if (isLoading) {
     return (
       <SettingsPanel title={translateText('generated.inline.1001_subscription_status_aa5794ad')}>
-        <SectionSkeleton rows={2} />
+        {isReconciling ? (
+          <p className="text-muted-foreground text-sm" role="status">
+            {translateText('features.payments.billing.syncing')}
+          </p>
+        ) : (
+          <SectionSkeleton rows={2} />
+        )}
       </SettingsPanel>
     );
   }

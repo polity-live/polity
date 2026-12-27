@@ -20,6 +20,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock('@tanstack/react-router', () => ({
   useNavigate: () => mocks.navigate,
   useSearch: () => ({}),
+  useRouter: () => ({ state: { location: { pathname: '/', search: {}, hash: '' } } }),
 }));
 
 vi.mock('@/providers/auth-provider', () => ({
