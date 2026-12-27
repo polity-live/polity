@@ -83,6 +83,23 @@ describe('assertValidSiblingConfiguration', () => {
 });
 
 describe('recomputeSiblingGroupMemberships', () => {
+  it('can defer user counters while synchronizing each group conversation', async () => {
+    const tx = createHelperTx();
+    tx.run.mockResolvedValue([]).mockResolvedValueOnce([{ user_id: 'member', source: 'direct' }]);
+    const deferredUserCounters = new Set<string>();
+    serverHelperMocks.recomputeUserCounters.mockClear();
+    serverHelperMocks.syncUserWithGroupConversation.mockClear();
+
+    await recomputeSiblingGroupMemberships(tx as never, 'group', null, deferredUserCounters);
+
+    expect(deferredUserCounters).toEqual(new Set(['member']));
+    expect(serverHelperMocks.recomputeUserCounters).not.toHaveBeenCalled();
+    expect(serverHelperMocks.syncUserWithGroupConversation).toHaveBeenCalledExactlyOnceWith(tx, {
+      groupId: 'group',
+      userId: 'member',
+    });
+  });
+
   it('derives parliament membership for a user in exactly one sibling source group', async () => {
     const tx = createHelperTx();
     tx.run

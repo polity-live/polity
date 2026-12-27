@@ -224,8 +224,10 @@ test('explains a missed majority on an event change request @nightly @mobile', a
   const summary = page.locator('[data-slot="change-request-summary"]').filter({
     hasText: `${e2eRun.prefix} Change request`,
   });
-  const card = page.locator('[data-slot="card"]').filter({ has: summary }).last();
-  const toggle = card.locator('[data-action-id="agendas.change-request.details.toggle"]');
+  const toggle = page
+    .locator('[data-action-id="agendas.change-request.details.toggle"]')
+    .filter({ has: summary });
+  const card = toggle.locator('xpath=parent::*[@data-slot="card"]');
   await expect(toggle).toBeVisible({ timeout: 35_000 });
   if ((await toggle.getAttribute('aria-expanded')) === 'false') {
     if (isMobile) await toggle.tap();

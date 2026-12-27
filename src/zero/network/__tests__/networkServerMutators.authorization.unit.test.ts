@@ -15,7 +15,7 @@ const groupHelperMocks = vi.hoisted(() => ({
   recomputeSiblingGroupMemberships: vi.fn(),
 }));
 const offlineGroupHelperMocks = vi.hoisted(() => ({
-  reconcileOfflineHierarchyForBaseGroup: vi.fn(),
+  reconcileOfflineHierarchyForBaseGroups: vi.fn(),
 }));
 const graphMocks = vi.hoisted(() => ({
   reconcileGroupGraph: vi.fn(),
@@ -142,7 +142,7 @@ beforeEach(() => {
   Object.values(assemblyReconcileMocks).forEach(mock => mock.mockReset());
   groupHelperMocks.buildGroupsById.mockResolvedValue(new Map());
   groupHelperMocks.loadGroupWithDerivedNetworkMeta.mockResolvedValue(null);
-  offlineGroupHelperMocks.reconcileOfflineHierarchyForBaseGroup.mockResolvedValue({
+  offlineGroupHelperMocks.reconcileOfflineHierarchyForBaseGroups.mockResolvedValue({
     affectedGroupIds: new Set(),
   });
   graphMocks.reconcileGroupGraph.mockResolvedValue({
@@ -492,11 +492,9 @@ describe('networkServerMutators authorization', () => {
         ['H1', { id: 'H1', group_type: 'hierarchical' }],
       ])
     );
-    offlineGroupHelperMocks.reconcileOfflineHierarchyForBaseGroup.mockImplementation(
-      async (_tx: unknown, groupId: string) => ({
-        affectedGroupIds: groupId === 'B2' ? new Set(['H1']) : new Set(),
-      })
-    );
+    offlineGroupHelperMocks.reconcileOfflineHierarchyForBaseGroups.mockResolvedValue({
+      affectedGroupIds: new Set(['H1']),
+    });
     tx.run
       .mockResolvedValueOnce(request)
       .mockResolvedValueOnce([])
@@ -509,14 +507,9 @@ describe('networkServerMutators authorization', () => {
       args: { id: 'request-1', grant_request_ids: [], approve_membership: false },
     });
 
-    expect(offlineGroupHelperMocks.reconcileOfflineHierarchyForBaseGroup).toHaveBeenCalledWith(
-      tx,
-      'B2'
-    );
-    expect(offlineGroupHelperMocks.reconcileOfflineHierarchyForBaseGroup).toHaveBeenCalledWith(
-      tx,
-      'H1'
-    );
+    expect(
+      offlineGroupHelperMocks.reconcileOfflineHierarchyForBaseGroups
+    ).toHaveBeenCalledExactlyOnceWith(tx, ['B2', 'H1']);
     expect(serverHelperMocks.recomputeGroupCounters).toHaveBeenCalledWith(tx, 'H1');
   });
 
@@ -851,6 +844,12 @@ describe('networkServerMutators authorization', () => {
     for (const roles of roleSets.values()) {
       tx.run.mockResolvedValueOnce(roles);
     }
+    groupHelperMocks.recomputeSiblingGroupMemberships.mockImplementation(
+      async (_tx, _groupId, _actorId, deferredUserCounters: Set<string>) => {
+        deferredUserCounters.add('first-user');
+        deferredUserCounters.add('sibling-user');
+      }
+    );
     graphMocks.reconcileGroupGraph
       .mockResolvedValueOnce({
         affectedGroupIds: new Set(['graph-group']),
@@ -862,7 +861,7 @@ describe('networkServerMutators authorization', () => {
         affectedUserIds: new Set(['final-user']),
         affectedMembershipPairs: new Set(['missing-user:']),
       });
-    offlineGroupHelperMocks.reconcileOfflineHierarchyForBaseGroup.mockResolvedValue({
+    offlineGroupHelperMocks.reconcileOfflineHierarchyForBaseGroups.mockResolvedValue({
       affectedGroupIds: new Set(['offline-group']),
     });
 
@@ -886,6 +885,8 @@ describe('networkServerMutators authorization', () => {
     expect(tx.mutate.role.update).toHaveBeenCalled();
     expect(serverHelperMocks.recomputeGroupCounters).toHaveBeenCalledWith(tx, 'offline-group');
     expect(serverHelperMocks.recomputeUserCounters).toHaveBeenCalledWith(tx, 'final-user');
+    expect(serverHelperMocks.recomputeUserCounters).toHaveBeenCalledWith(tx, 'sibling-user');
+    expect(serverHelperMocks.recomputeUserCounters).toHaveBeenCalledTimes(3);
     expect(serverHelperMocks.syncUserWithGroupConversation).toHaveBeenCalledTimes(1);
   });
 

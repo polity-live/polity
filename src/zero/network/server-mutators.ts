@@ -34,7 +34,7 @@ import {
   loadGroupWithDerivedNetworkMeta,
   recomputeSiblingGroupMemberships,
 } from '../groups/membership-helpers';
-import { reconcileOfflineHierarchyForBaseGroup } from '../groups/offline-membership-helpers';
+import { reconcileOfflineHierarchyForBaseGroups } from '../groups/offline-membership-helpers';
 import { reconcileDelegateAllocationsForGroups } from '../events/delegate-allocation-reconcile';
 import { reconcileGeneralAssemblyParticipantsForGroups } from '../events/assembly-reconcile';
 import { reconcileGroupGraph } from './group-graph-reconcile';
@@ -181,15 +181,11 @@ async function reconcileConnectionSideEffects(
     assignedById,
     reason: 'network-connection-side-effects-hierarchy',
   });
-  const offlineHierarchyAffectedGroupIds = new Set<string>();
+  const { affectedGroupIds: offlineHierarchyAffectedGroupIds } =
+    await reconcileOfflineHierarchyForBaseGroups(tx, allGroupIds);
+  const siblingMembershipUserIds = new Set<string>();
   for (const groupId of allGroupIds) {
-    const { affectedGroupIds } = await reconcileOfflineHierarchyForBaseGroup(tx, groupId);
-    for (const affectedGroupId of affectedGroupIds) {
-      offlineHierarchyAffectedGroupIds.add(affectedGroupId);
-    }
-  }
-  for (const groupId of allGroupIds) {
-    await recomputeSiblingGroupMemberships(tx, groupId, assignedById);
+    await recomputeSiblingGroupMemberships(tx, groupId, assignedById, siblingMembershipUserIds);
     await reconcileGroupRoleDefaultsForMembershipMode(tx, groupId);
   }
   await reconcileGeneralAssemblyParticipantsForGroups(tx, allGroupIds, assignedById);
@@ -221,6 +217,7 @@ async function reconcileConnectionSideEffects(
   ]);
   const affectedUserIds = new Set([
     ...firstGraphResult.affectedUserIds,
+    ...siblingMembershipUserIds,
     ...finalGraphResult.affectedUserIds,
   ]);
   const affectedMembershipPairs = new Set([

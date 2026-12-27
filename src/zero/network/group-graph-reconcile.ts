@@ -1,5 +1,5 @@
 import { isActiveGroupStatus } from '../server-helpers';
-import { zql } from '../schema';
+import { zql, type GroupMembershipOrigin } from '../schema';
 import {
   HIERARCHY_DERIVED_MEMBERSHIP_SOURCE,
   SIBLING_ALL_MEMBERSHIP_SOURCE,
@@ -693,6 +693,24 @@ async function reconcileHierarchyMembershipRows(
   };
 }
 
+type MembershipOriginProjection = Omit<GroupMembershipOrigin, 'id' | 'created_at'>;
+
+function membershipOriginKey(origin: MembershipOriginProjection) {
+  return JSON.stringify([
+    origin.group_membership_id,
+    origin.origin_kind,
+    origin.source_group_id,
+    origin.source_membership_id,
+    origin.connection_id,
+    origin.membership_rule_id,
+    origin.source_role_id,
+    origin.part_group_id,
+    origin.base_group_id,
+    origin.depth,
+    origin.path_group_ids,
+  ]);
+}
+
 async function reconcileMembershipProjection(
   tx: ReconcileTx,
   args: {
@@ -711,9 +729,15 @@ async function reconcileMembershipProjection(
       membership,
     ])
   );
-  const existingOrigins = await tx.run(zql.group_membership_origin);
-  await clearTable(tx, 'group_membership_origin', existingOrigins);
-  const now = Date.now();
+  const existingOrigins: GroupMembershipOrigin[] = await tx.run(zql.group_membership_origin);
+  const unmatchedOrigins = new Map<string, GroupMembershipOrigin[]>();
+  for (const origin of existingOrigins) {
+    const key = membershipOriginKey(origin);
+    const matches = unmatchedOrigins.get(key);
+    if (matches) matches.push(origin);
+    else unmatchedOrigins.set(key, [origin]);
+  }
+  const newOrigins: MembershipOriginProjection[] = [];
 
   for (const membership of args.memberships) {
     const hierarchyOrigins = args.hierarchyOriginsByMembershipId?.get(membership.id);
@@ -771,13 +795,20 @@ async function reconcileMembershipProjection(
           ];
 
     for (const origin of originsToInsert) {
-      await tx.mutate.group_membership_origin.insert({
-        id: crypto.randomUUID(),
-        group_membership_id: membership.id,
-        ...origin,
-        created_at: now,
-      });
+      const desiredOrigin = { group_membership_id: membership.id, ...origin };
+      const existing = unmatchedOrigins.get(membershipOriginKey(desiredOrigin))?.pop();
+      if (!existing) newOrigins.push(desiredOrigin);
     }
+  }
+
+  await clearTable(tx, 'group_membership_origin', [...unmatchedOrigins.values()].flat());
+  const now = Date.now();
+  for (const origin of newOrigins) {
+    await tx.mutate.group_membership_origin.insert({
+      id: crypto.randomUUID(),
+      ...origin,
+      created_at: now,
+    });
   }
 }
 

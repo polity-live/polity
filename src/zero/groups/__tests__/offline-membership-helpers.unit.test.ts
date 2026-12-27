@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   loadEffectiveOfflineMembershipsForGroup,
   reconcileOfflineHierarchyForBaseGroup,
+  reconcileOfflineHierarchyForBaseGroups,
   recomputeOfflineSiblingGroupMemberships,
 } from '../offline-membership-helpers';
 
@@ -70,6 +71,64 @@ describe('offline-membership-helpers', () => {
       })
     );
     expect(result.affectedGroupIds).toEqual(new Set(['H1']));
+  });
+
+  it('shares the hierarchy read and still cleans up groups with only derived memberships', async () => {
+    const tx = createHelperTx();
+    const direct = {
+      group_id: 'base',
+      group_offline_member_id: 'person',
+      source: 'direct',
+      status: 'active',
+      group_offline_member: { id: 'person', connected_user_id: null },
+    };
+    const stale = {
+      id: 'stale',
+      group_id: 'ancestor',
+      group_offline_member_id: 'former-person',
+      source: 'derived',
+      source_group_id: 'detached',
+    };
+    tx.run
+      .mockResolvedValueOnce([direct, stale])
+      .mockResolvedValueOnce([
+        { id: 'base', group_type: 'base' },
+        { id: 'detached', group_type: 'base' },
+        { id: 'ancestor', group_type: 'hierarchical' },
+      ])
+      .mockResolvedValueOnce([
+        {
+          id: 'connection',
+          group_a_id: 'ancestor',
+          group_b_id: 'base',
+          connection_type: 'hierarchy',
+          parent_group_id: 'ancestor',
+          child_group_id: 'base',
+          status: 'active',
+        },
+      ])
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([direct])
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([stale]);
+
+    const result = await reconcileOfflineHierarchyForBaseGroups(tx as never, [
+      'base',
+      'unrelated',
+      'detached',
+    ]);
+
+    expect(tx.run).toHaveBeenCalledTimes(10);
+    expect(tx.mutate.group_offline_membership.insert).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ group_id: 'ancestor', group_offline_member_id: 'person' })
+    );
+    expect(tx.mutate.group_offline_membership.delete).toHaveBeenCalledExactlyOnceWith({
+      id: 'stale',
+    });
+    expect(result.affectedGroupIds).toEqual(new Set(['ancestor']));
   });
 
   it('filters connected offline members out of effective memberships', async () => {

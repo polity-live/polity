@@ -57,8 +57,8 @@
         {
           "file": "e2e/critical/network-linking.e2e.spec.ts",
           "project": "playwright",
-          "caseId": "links two groups after realtime approval by a second administrator @pr @critical",
-          "tags": ["@pr", "@critical"],
+          "caseId": "links two groups after realtime approval by a second administrator @pr @critical @mobile",
+          "tags": ["@pr", "@critical", "@mobile"],
           "coversActions": ["compose-link-and-rights", "authorize-reconcile-and-derive-link"]
         }
       ]

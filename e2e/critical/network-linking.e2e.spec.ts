@@ -68,12 +68,15 @@ test('opens all workflows from a focused workflow deep link @pr @mobile', async 
   await expect(showAll).toHaveAttribute('href', listPath);
 });
 
-test('links two groups after realtime approval by a second administrator @pr @critical', async ({
+test('links two groups after realtime approval by a second administrator @pr @critical @mobile', async ({
   browser,
   e2eRun,
+  isMobile,
   page,
   seed,
 }) => {
+  const narrowViewport = { width: 320, height: 740 };
+  if (isMobile) await page.setViewportSize(narrowViewport);
   const sql = db();
   const approverMembershipId = deterministicE2EUuid(`${e2eRun.prefix}:network-approver-membership`);
   const approver = e2eRun.actor('network-approver');
@@ -105,7 +108,10 @@ test('links two groups after realtime approval by a second administrator @pr @cr
        or (group_id = ${seed.groupId}::uuid and user_id = ${approver.id}::uuid);
   `;
 
-  const approverContext = await browser.newContext({ baseURL: e2eBaseUrl() });
+  const approverContext = await browser.newContext({
+    baseURL: e2eBaseUrl(),
+    ...(isMobile ? { viewport: narrowViewport, isMobile: true, hasTouch: true } : {}),
+  });
   await approverContext.addInitScript(alphaWarningSessionKey => {
     window.sessionStorage.setItem(alphaWarningSessionKey, 'true');
   }, ALPHA_WARNING_SESSION_KEY);
@@ -137,7 +143,7 @@ test('links two groups after realtime approval by a second administrator @pr @cr
     const targetGroup = linkDialog
       .locator('[data-typeahead-result]')
       .filter({ hasText: seed.linkedGroupName });
-    await expect(targetGroup).toHaveCount(1);
+    await expect(targetGroup).toHaveCount(1, { timeout: 30_000 });
     await targetGroup.click();
 
     const submit = linkDialog.locator('[data-action-id="network.link-group.submit"]');
@@ -146,7 +152,8 @@ test('links two groups after realtime approval by a second administrator @pr @cr
 
     const approve = approverPage.locator('[data-action-id="network.relationship.request.approve"]');
     await expect(approve).toBeVisible({ timeout: 45_000 });
-    await approve.click();
+    if (isMobile) await approve.tap();
+    else await approve.press('Enter');
 
     await expect
       .poll(
