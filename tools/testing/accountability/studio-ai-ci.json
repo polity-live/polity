@@ -14590,6 +14590,12 @@
         "project": "browser-component",
         "caseId": "downloads the retained draft with the native keyboard and keeps the recovery control focused",
         "scenarios": ["idle", "success", "keyboard", "focus"]
+      },
+      {
+        "file": "src/features/communication-studio/ui/__tests__/StudioProcedureTools.component.test.tsx",
+        "project": "component",
+        "caseId": "shows recovery with no stored fields and denies proposal recovery without suggestion rights",
+        "scenarios": ["disabled"]
       }
     ],
     "src/features/communication-studio/ui/StudioProcedureTools.tsx#studio.draft.recover": [

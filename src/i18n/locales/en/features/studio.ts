@@ -224,6 +224,10 @@ export const studioTranslations = {
   newCampaign: 'New campaign',
   recoveredDraft: 'Recovered draft',
   recoveredDraftReason: 'Recovered local changes for a new review.',
+  recoveredDraftMissingItems:
+    'Some edits affect items that have since been removed. Download the draft to keep those edits.',
+  recoveredDraftNoChanges: 'The current project already contains the changes from this draft.',
+  recoveredDraftSaveFailed: 'The proposal could not be saved. Your local draft is still available.',
   duplicateCanvasElements: 'Duplicate canvas element IDs',
   canvasMediaTooLarge: 'Canvas media exceeds 24 MB',
   duplicateStudioNodes: 'Duplicate Studio node IDs',

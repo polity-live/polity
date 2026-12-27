@@ -554,21 +554,25 @@ it('retains offline changes and saves them when the browser reconnects', async (
   expect(io.server.title).toBe('Offline edit');
 });
 it('downloads and recovers an old-generation draft into a new proposal without overwriting the current document', async () => {
-  const local = structuredClone(io.server);
+  const base = structuredClone(io.server);
+  const local = structuredClone(base);
   local.title = 'Recovered content';
+  io.server.title = 'Title saved by another editor';
+  io.server.campaign.startDate = '2026-10-01';
   const key = `studio:v4:${user.id}:${id}:canonical`;
   localStorage.setItem(
     key,
-    JSON.stringify({ base: io.server, value: local, revision: 0, generation: 'old', canEdit: true })
+    JSON.stringify({ base, value: local, revision: 0, generation: 'old', canEdit: true })
   );
   const request = io.request.getMockImplementation()!;
+  let saveStatus: 'conflict' | 'applied' = 'conflict';
   io.request.mockImplementation(async (op, args) =>
     op === 'load'
       ? { document: structuredClone(io.server), revision: 7, generation: 'current', canEdit: true }
       : op === 'canvas' && args.action === 'createDraft'
         ? { workspaceId: 'recovered' }
         : op === 'canvas'
-          ? {}
+          ? { status: saveStatus }
           : request(op, args)
   );
   const hook = renderHook(() => useStudioDocument(id, user));
@@ -589,6 +593,13 @@ it('downloads and recovers an old-generation draft into a new proposal without o
   });
   await act(() => vi.advanceTimersByTimeAsync(1000));
   expect(io.revokeObjectURL).toHaveBeenCalledWith('blob:studio-media');
+  await act(async () => {
+    await expect(hook.result.current.recoverAsProposal()).rejects.toThrow();
+  });
+  expect(localStorage.getItem(key)).toContain('Recovered content');
+  expect(localStorage.getItem(`${key}:archived:old`)).toBeNull();
+
+  saveStatus = 'applied';
   let recovered: string | undefined;
   await act(async () => {
     recovered = await hook.result.current.recoverAsProposal();
@@ -601,7 +612,13 @@ it('downloads and recovers an old-generation draft into a new proposal without o
       workspaceId: 'recovered',
       revision: 0,
       generation: 'current',
-      changes: expect.any(Array),
+      changes: [
+        {
+          path: ['title'],
+          before: { exists: true, value: 'Title saved by another editor' },
+          after: { exists: true, value: 'Recovered content' },
+        },
+      ],
     })
   );
   expect(localStorage.getItem(key)).toBeNull();
@@ -1486,6 +1503,11 @@ it.each(['active-failure', 'late-failure', 'late-success'])(
 it('rejects a recovery receipt without a workspace before sending draft content', async () => {
   const hook = renderHook(() => useStudioDocument(id, user));
   await waitFor(() => expect(hook.result.current.canEdit).toBe(true));
+  act(() =>
+    hook.result.current.transactV3(document => {
+      document.title = 'Local draft';
+    })
+  );
   const request = io.request.getMockImplementation()!;
   io.request.mockImplementation(async (op, args) => (op === 'canvas' ? {} : request(op, args)));
   await act(async () => {

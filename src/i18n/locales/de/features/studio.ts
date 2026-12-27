@@ -227,6 +227,12 @@ export const studioTranslations = {
   newCampaign: 'Neue Kampagne',
   recoveredDraft: 'Wiederhergestellter Entwurf',
   recoveredDraftReason: 'Wiederhergestellte lokale Änderungen für eine neue Prüfung.',
+  recoveredDraftMissingItems:
+    'Einige Änderungen betreffen inzwischen entfernte Elemente. Lade den Entwurf herunter, um diese Änderungen zu behalten.',
+  recoveredDraftNoChanges:
+    'Das aktuelle Projekt enthält bereits die Änderungen aus diesem Entwurf.',
+  recoveredDraftSaveFailed:
+    'Der Vorschlag konnte nicht gespeichert werden. Dein lokaler Entwurf bleibt verfügbar.',
   duplicateCanvasElements: 'Doppelte IDs für Canvas-Elemente',
   canvasMediaTooLarge: 'Canvas-Medien überschreiten 24 MB',
   duplicateStudioNodes: 'Doppelte IDs für Studio-Knoten',

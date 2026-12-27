@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useAuth } from '@/providers/auth-provider';
 import type { CanvasSession } from '../logic/governance';
 import type { useStudioController } from '../hooks/useStudioController';
@@ -155,6 +155,18 @@ export function StudioProcedureTools({
   tr: Translate;
 }) {
   const [group, setGroup] = useState('');
+  const recoveryHintId = useId();
+  const proposalPhase =
+    session.phase === 'suggest_internal' || (!session.groupId && session.phase === 'edit');
+  const recoveryHint =
+    c.status === 'offline'
+      ? tr('Verbinde dich erneut, um einen Vorschlag zu sichern.', 'Reconnect to save a proposal.')
+      : !proposalPhase
+        ? tr(
+            'Ein Vorschlag lässt sich im Modus „Interne Vorschläge“ sichern.',
+            'You can save a proposal in Internal Suggestions.'
+          )
+        : null;
   return (
     <section
       className="space-y-3"
@@ -165,19 +177,29 @@ export function StudioProcedureTools({
           <summary>{tr('Lokalen Entwurf wiederherstellen', 'Recover local draft')}</summary>
           <Button
             data-action-id="studio.draft.download"
+            data-action-kind="interaction"
+            disabled={!c.recovery}
             variant="outline"
             onClick={c.downloadLocalDraft}
           >
             {tr('Entwurf herunterladen', 'Download draft')}
           </Button>
           {session.capabilities.suggest && (
-            <Button
-              data-action-id="studio.draft.recover"
-              disabled={busy}
-              onClick={() => void c.run(async () => chooseWorkspace(await c.recoverAsProposal()))}
-            >
-              {tr('Als neuen Vorschlag aufnehmen', 'Recover as a new proposal')}
-            </Button>
+            <>
+              <Button
+                data-action-id="studio.draft.recover"
+                aria-describedby={recoveryHint ? recoveryHintId : undefined}
+                disabled={busy || !c.recovery || Boolean(recoveryHint)}
+                onClick={() => void c.run(async () => chooseWorkspace(await c.recoverAsProposal()))}
+              >
+                {tr('Als neuen Vorschlag aufnehmen', 'Recover as a new proposal')}
+              </Button>
+              {recoveryHint && (
+                <p id={recoveryHintId} className="text-muted-foreground text-sm">
+                  {recoveryHint}
+                </p>
+              )}
+            </>
           )}
           <div className="max-h-60 overflow-auto text-xs">
             {Object.entries(c.recovery ?? {}).map(([name, value]) => (

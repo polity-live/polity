@@ -185,6 +185,7 @@ beforeEach(async () => {
     peers: [],
     canEdit: true,
     status: 'offline',
+    recovery: { local: value },
     error: '',
     commit: io.commit,
     recoverAsProposal: io.recover,
@@ -337,6 +338,8 @@ it.each(
 it.each(['success', 'error', 'unauthorized'])(
   'recovers a local draft through the real controller with %s and disables all duplicate recovery controls',
   async outcome => {
+    io.session.phase = 'suggest_internal';
+    io.editor.status = 'conflict';
     io.recover.mockImplementation(
       () =>
         new Promise((resolve, fail) => {

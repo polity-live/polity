@@ -1,5 +1,4 @@
 import { studioPresence } from '@/features/communication-studio/logic/studio-realtime-presence';
-import { z } from 'zod';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useQuery, useZero } from '@/zero/observed-query';
 import { queries } from '@/zero/queries';
@@ -19,7 +18,7 @@ import {
   isStudioValidationError,
   mergeStudioV3,
   inverseChanges,
-  studioValueAtPath,
+  withStudioChangeBase,
   type StudioChange,
   type StudioConflict,
 } from '../logic/operations';
@@ -636,11 +635,7 @@ export function useStudioDocument(
     const changes = diffStudio(d.base, d.value).filter(
       c => keepLocal || !conflicts.some(f => JSON.stringify(f.path) === JSON.stringify(c.path))
     );
-    for (const c of changes) {
-      const v = studioValueAtPath(latest.document, c.path);
-      c.before = v === undefined ? { exists: false } : { exists: true, value: z.json().parse(v) };
-    }
-    const merged = mergeStudioV3(latest.document, changes);
+    const merged = mergeStudioV3(latest.document, withStudioChangeBase(latest.document, changes));
     if (merged.conflicts.length) {
       setConflicts(merged.conflicts);
       return;
@@ -677,7 +672,20 @@ export function useStudioDocument(
     },
     recoverAsProposal: async () => {
       if (!draft.current || !id) throw new Error('No draft');
+      const snapshot = { ...draft.current };
+      const activeSession = session.current;
       const currentDocument = await studio.load({ id });
+      const localChanges = diffStudio(snapshot.base, snapshot.value);
+      const recovered = mergeStudioV3(
+        currentDocument.document,
+        withStudioChangeBase(currentDocument.document, localChanges)
+      );
+      if (recovered.conflicts.length)
+        throw new Error(translateText('features.studio.recoveredDraftMissingItems'));
+      const changes = diffStudio(currentDocument.document, recovered.value);
+      if (!changes.length)
+        throw new Error(translateText('features.studio.recoveredDraftNoChanges'));
+      if (session.current !== activeSession) throw new Error('Studio session changed');
       const { workspaceId: recoveredId } = await studio.canvas({
         action: 'createDraft',
         projectId: id,
@@ -688,20 +696,23 @@ export function useStudioDocument(
         reason: translateText('features.studio.recoveredDraftReason'),
       });
       if (!recoveredId) throw new Error('Studio draft creation did not return a workspace');
-      await studio.canvas({
+      const receipt = await studio.canvas({
         action: 'saveDraft',
         projectId: id,
         workspaceId: recoveredId,
         operationId: crypto.randomUUID(),
         generation: currentDocument.generation,
         revision: 0,
-        changes: diffStudio(currentDocument.document, draft.current.value),
+        changes,
       });
+      if (receipt.status !== 'applied')
+        throw new Error(translateText('features.studio.recoveredDraftSaveFailed'));
       localStorage.setItem(
-        `${storageKey}:archived:${draft.current.generation}`,
-        JSON.stringify(draft.current)
+        `${storageKey}:archived:${snapshot.generation}`,
+        JSON.stringify(snapshot)
       );
-      localStorage.removeItem(storageKey);
+      if (session.current !== activeSession) throw new Error('Studio session changed');
+      if (draft.current?.value === snapshot.value) localStorage.removeItem(storageKey);
       return recoveredId;
     },
     value,
