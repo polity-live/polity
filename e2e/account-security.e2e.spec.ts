@@ -14,6 +14,53 @@ import { isLocalTestDatabase } from '../src/test/local-database';
 
 const inbucketUrl = process.env.INBUCKET_URL ?? 'http://127.0.0.1:54324';
 
+test('returns to AI settings after canceling a ChatGPT account connection @nightly @mobile', async ({
+  isMobile,
+  page,
+  seed,
+}) => {
+  test.setTimeout(150_000);
+  if (isMobile) await page.setViewportSize({ width: 320, height: 720 });
+  const settings = `/user/${seed.userId}/settings`;
+  const connection = page.locator('[data-action-id="users.ai.chatgpt.link"]');
+  const callback = '/auth/callback?chatgpt=link&error=access_denied';
+
+  await page.goto(`${settings}?tab=ai`, { waitUntil: 'domcontentloaded' });
+  await expect(connection).toBeVisible({ timeout: 45_000 });
+
+  if (process.env.VITE_CHATGPT_LOGIN_ENABLED === 'true') {
+    await page.route('**/auth/v1/user/identities/authorize?*', async route => {
+      const request = new URL(route.request().url());
+      expect(request.searchParams.get('provider')).toBe('custom:openai');
+      const redirect = new URL(request.searchParams.get('redirect_to') ?? '');
+      expect(redirect.href).toBe(new URL('/auth/callback?chatgpt=link', page.url()).href);
+      await route.fulfill({ json: { url: new URL(callback, redirect).href } });
+    });
+    await expect(connection).toBeEnabled();
+    if (isMobile) await connection.tap();
+    else await connection.press('Enter');
+  } else {
+    // The normal test build disables the provider button. Exercise the same callback directly.
+    await page.evaluate(userId => {
+      sessionStorage.setItem('polity_chatgpt_link_user', userId);
+    }, seed.userId);
+    await page.goto(callback, { waitUntil: 'domcontentloaded' });
+  }
+  await expect(
+    page.getByText('The external sign-in or account connection could not be completed')
+  ).toBeVisible({ timeout: 30_000 });
+  await expect(page).toHaveURL(
+    url => url.pathname === settings && url.searchParams.get('tab') === 'ai',
+    { timeout: 12_000 }
+  );
+  await expect(connection).toBeVisible();
+  await expect(
+    page.getByText('Polity sign-in: ChatGPT not linked.', { exact: true })
+  ).toBeVisible();
+  if (process.env.VITE_CHATGPT_LOGIN_ENABLED === 'true') await expect(connection).toBeEnabled();
+  expect(await page.evaluate(() => sessionStorage.getItem('polity_chatgpt_link_user'))).toBeNull();
+});
+
 async function latestSecurityCode(email: string) {
   const mailpitResponse = await fetch(
     `${inbucketUrl}/api/v1/search?query=${encodeURIComponent(`to:${email}`)}`

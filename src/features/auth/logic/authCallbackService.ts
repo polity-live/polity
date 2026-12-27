@@ -27,6 +27,7 @@ interface AuthCallbackFailure {
   destination: '/auth/sign-in';
   source: 'external' | 'email';
   reason: 'missing-session' | 'oauth-denied' | 'code-exchange-failed' | 'identity-mismatch';
+  linkSettingsUserId?: string;
 }
 
 export type AuthCallbackOutcome =
@@ -55,12 +56,25 @@ export async function completeAuthCallback(options: {
   const chatGptMode = searchParams.get('chatgpt');
   const strictChatGpt = chatGptMode === 'login' || chatGptMode === 'link';
   const isExternalSignIn = strictChatGpt || searchParams.get('oauth') === 'google';
-  const failed = (reason: AuthCallbackFailure['reason']): AuthCallbackFailure => ({
-    ok: false,
-    destination: '/auth/sign-in',
-    source: isExternalSignIn ? 'external' : 'email',
-    reason,
-  });
+  const linkUserId = chatGptMode === 'link' ? options.expectedLinkUserId : null;
+  const failed = async (
+    reason: AuthCallbackFailure['reason'],
+    currentSession?: Awaited<ReturnType<AuthCallbackGateway['getUser']>>
+  ): Promise<AuthCallbackFailure> => {
+    const outcome: AuthCallbackFailure = {
+      ok: false,
+      destination: '/auth/sign-in',
+      source: isExternalSignIn ? 'external' : 'email',
+      reason,
+    };
+    if (linkUserId) {
+      const session = currentSession ?? (await options.gateway.getUser().catch(() => null));
+      if (session && !session.error && session.user?.id === linkUserId) {
+        outcome.linkSettingsUserId = linkUserId;
+      }
+    }
+    return outcome;
+  };
   if (isExternalSignIn && searchParams.has('error')) return failed('oauth-denied');
   if (strictChatGpt && !query.code) return failed('code-exchange-failed');
 
@@ -90,15 +104,14 @@ export async function completeAuthCallback(options: {
   }
   const user = result.user;
   if (!user?.id || (strictChatGpt && result.error)) {
-    return failed('missing-session');
+    return failed('missing-session', result);
   }
   if (
     strictChatGpt &&
     (!user.identities?.some(identity => identity.provider === 'custom:openai') ||
-      (chatGptMode === 'link' &&
-        (!options.expectedLinkUserId || user.id !== options.expectedLinkUserId)))
+      (chatGptMode === 'link' && (!linkUserId || user.id !== linkUserId)))
   )
-    return failed('identity-mismatch');
+    return failed('identity-mismatch', result);
 
   let languageSynchronized = false;
   if (

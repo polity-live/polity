@@ -59,7 +59,16 @@ export function useAuthCallbackPageController() {
                   : 'auth.callback.failed'
               )
             );
-            navigate({ to: outcome.destination });
+            if (outcome.linkSettingsUserId) {
+              navigate({
+                to: '/user/$id/settings',
+                params: { id: outcome.linkSettingsUserId },
+                search: { tab: 'ai' },
+                replace: true,
+              });
+            } else {
+              navigate({ to: outcome.destination });
+            }
           }
           return;
         }
