@@ -331,6 +331,7 @@ describe('networkServerMutators authorization', () => {
     });
 
     expect(helperMocks.proposeGroupConnectionChange).toHaveBeenCalledWith(tx, proposal);
+    expect(graphMocks.reconcileGroupGraph).not.toHaveBeenCalled();
     expect(serverNotifyMocks.fireNotification).toHaveBeenCalledTimes(2);
     expect(serverNotifyMocks.fireNotification).toHaveBeenCalledWith('notifyRelationshipRequested', {
       senderId: 'user-1',
@@ -597,6 +598,7 @@ describe('networkServerMutators authorization', () => {
       false,
       undefined
     );
+    expect(graphMocks.reconcileGroupGraph).not.toHaveBeenCalled();
   });
 
   it('denies approving when only initiator-side relationship rights are available', async () => {

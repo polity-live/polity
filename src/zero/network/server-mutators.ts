@@ -650,7 +650,6 @@ export const networkServerMutators = {
         membership_rule: args.membership_rule?.operation === 'upsert' ? args.membership_rule : null,
       });
       await proposeGroupConnectionChange(tx, args);
-      await reconcileConnectionSideEffects(tx, ctx.userID, [args.group_a_id, args.group_b_id]);
       await notifyRelationshipRequestCreated(tx, ctx.userID, args);
     }
   ),
@@ -781,10 +780,6 @@ export const networkServerMutators = {
         args.reject_membership,
         args.reject_structure
       );
-      await reconcileConnectionSideEffects(tx, ctx.userID, [
-        request.group_a_id,
-        request.group_b_id,
-      ]);
       if (
         request.structure_status === 'pending' ||
         (args.reject_structure && request.structure_status !== 'rejected')
