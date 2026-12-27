@@ -154,6 +154,8 @@ describe('mutate-with-server-check', () => {
       'features/decision-terminal/hooks/useDecisionVoteDialogController.ts',
       'features/editor/hooks/useEditorOperations.ts',
       'features/editor/hooks/useEditor.ts',
+      // Draft recovery depends on the version being stored before leaving the editor.
+      'features/editor/hooks/useVersionControlModel.ts',
       // The cancellation dialog closes after cancellation and agenda reassignment commit together.
       'features/events/hooks/useCancelEvent.ts',
       'features/events/hooks/useEventMutations.ts',
@@ -296,12 +298,13 @@ describe('mutate-with-server-check', () => {
 function walkTypeScriptFiles(root: string): string[] {
   const files: string[] = [];
 
-  for (const entry of readdirSync(root)) {
-    const entryPath = join(root, entry);
-    const stat = statSync(entryPath);
+  for (const entry of readdirSync(root, { withFileTypes: true })) {
+    const entryPath = join(root, entry.name);
+    const isDirectory =
+      entry.isDirectory() || (entry.isSymbolicLink() && statSync(entryPath).isDirectory());
 
-    if (stat.isDirectory()) {
-      if (entry === '__tests__') continue;
+    if (isDirectory) {
+      if (entry.name === '__tests__') continue;
       files.push(...walkTypeScriptFiles(entryPath));
       continue;
     }

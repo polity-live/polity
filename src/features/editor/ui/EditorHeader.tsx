@@ -10,6 +10,7 @@ import { FormControlInput } from '@/features/shared/ui/form';
 import { Button } from '@/features/shared/ui/ui/button';
 import { Pencil } from 'lucide-react';
 import { useTranslation } from '@/features/shared/hooks/use-translation';
+import type { EditorState } from '../types';
 import { EditorSaveStatus } from './EditorSaveStatus';
 
 interface EditorHeaderProps {
@@ -19,8 +20,9 @@ interface EditorHeaderProps {
   setIsEditingTitle: (editing: boolean) => void;
   canEditTitle?: boolean;
   isSavingTitle: boolean;
-  saveStatus: 'saved' | 'saving' | 'error';
+  saveStatus: EditorState['saveStatus'];
   hasUnsavedChanges: boolean;
+  canSaveVersion?: boolean;
   presenceSlot?: React.ReactNode;
   statusBadge?: React.ReactNode;
 }
@@ -34,6 +36,7 @@ export function EditorHeader({
   isSavingTitle,
   saveStatus,
   hasUnsavedChanges,
+  canSaveVersion,
   presenceSlot,
   statusBadge,
 }: EditorHeaderProps) {
@@ -86,6 +89,7 @@ export function EditorHeader({
         saveStatus={saveStatus}
         hasUnsavedChanges={hasUnsavedChanges}
         isSavingTitle={isSavingTitle}
+        canSaveVersion={canSaveVersion}
       />
     </div>
   );

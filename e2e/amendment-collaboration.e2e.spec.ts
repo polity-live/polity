@@ -16,7 +16,7 @@ test('shares live edits in both directions after accepting a collaboration invit
   page,
   seed,
 }) => {
-  test.setTimeout(300_000);
+  test.setTimeout(360_000);
   const narrowViewport = { width: 320, height: 740 };
   if (isMobile) await page.setViewportSize(narrowViewport);
   const sql = db();
@@ -45,20 +45,22 @@ test('shares live edits in both directions after accepting a collaboration invit
     await waitForAppReady(collaboratorPage);
     await expect(collaboratorPage.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(collaboratorPage.locator('[data-entity-visibility="private"]')).toHaveCount(1);
-    const accept = collaboratorPage.locator(
-      '[data-action-id="amendments.wiki.manage.collaboration"]'
-    );
+    const accept = collaboratorPage.getByRole('button', { name: 'Accept Invitation', exact: true });
+    await expect(accept).toHaveAttribute('data-action-id', 'amendments.wiki.manage.collaboration');
     if (isMobile) await accept.tap();
-    else await accept.press('Enter');
+    else await accept.click();
 
     await expect
-      .poll(async () => {
-        const rows = await sql`
-          select status from public.amendment_collaborator
-          where id = ${collaborationId}::uuid
-        `;
-        return rows[0]?.status ?? null;
-      })
+      .poll(
+        async () => {
+          const rows = await sql`
+            select status from public.amendment_collaborator
+            where id = ${collaborationId}::uuid
+          `;
+          return rows[0]?.status ?? null;
+        },
+        { timeout: 35_000 }
+      )
       .toMatch(/^(active|collaborator|member)$/);
 
     // Keep the namespace literal: the editor intentionally autoformats "--".
@@ -111,6 +113,78 @@ test('shares live edits in both directions after accepting a collaboration invit
       await waitForAppReady(view);
       await expect(content).toContainText(finalText);
     }
+
+    await test.step('keeps the saved edit and backs up the conflicting draft', async () => {
+      const ownerContext = page.context();
+      const ownerDraft = 'Owner draft: ';
+      const peerEdit = 'Peer saved edit: ';
+      const start = process.platform === 'darwin' ? 'Meta+ArrowUp' : 'Control+Home';
+      const versionTitle = 'Recovered owner draft';
+      const savedVersion = async () => {
+        const [row] = await sql`select document_version.content::text as content
+          from public.document_version join public.document
+            on document.id = document_version.document_id
+          where document.amendment_id = ${seed.amendmentId}::uuid
+            and document_version.change_summary = ${versionTitle}`;
+        return String(row?.content ?? '');
+      };
+
+      await ownerContext.setOffline(true);
+      try {
+        if (isMobile) await ownerEditor.tap();
+        else await ownerEditor.click();
+        await ownerEditor.press(start);
+        await page.keyboard.insertText(ownerDraft);
+        await expect(ownerEditor).toContainText(`${ownerDraft}${finalText}`);
+
+        if (isMobile) await editor.tap();
+        await editor.press(start);
+        await collaboratorPage.keyboard.insertText(peerEdit);
+        await expect.poll(savedContent, { timeout: 35_000 }).toContain(`${peerEdit}${finalText}`);
+      } finally {
+        await ownerContext.setOffline(false);
+      }
+
+      await expect(
+        page.getByRole('status').filter({ hasText: 'A newer version was saved' })
+      ).toContainText('Save it as a version before reloading.', { timeout: 35_000 });
+      await expect(ownerEditor).toContainText(`${ownerDraft}${finalText}`);
+      expect(await savedContent()).not.toContain(ownerDraft);
+
+      const beforeUnload = () =>
+        page.waitForEvent('dialog', { predicate: modal => modal.type() === 'beforeunload' });
+      const cancelReload = beforeUnload();
+      await page.evaluate(() => {
+        window.setTimeout(() => window.location.reload(), 100);
+      });
+      await (await cancelReload).dismiss();
+      await expect(ownerEditor).toContainText(`${ownerDraft}${finalText}`);
+
+      const openVersion = page.locator('[data-action-id="editor.version.create.open"]');
+      if (isMobile) await openVersion.tap();
+      else await openVersion.press('Enter');
+      const dialog = page.getByRole('dialog', { name: 'Create Version', exact: true });
+      await dialog.getByRole('textbox').fill(versionTitle);
+      const saveVersion = dialog.locator('[data-action-id="editor.version.create.submit"]');
+      if (isMobile) await saveVersion.tap();
+      else await saveVersion.press('Enter');
+      await expect(dialog).toBeHidden({ timeout: 35_000 });
+      await expect.poll(savedVersion, { timeout: 30_000 }).toContain(`${ownerDraft}${finalText}`);
+      expect(await savedContent()).toContain(`${peerEdit}${finalText}`);
+
+      const permitReload = beforeUnload().then(modal => modal.accept());
+      await Promise.all([permitReload, page.reload({ waitUntil: 'domcontentloaded' })]);
+      await waitForAppReady(page);
+      await expect(ownerEditor).toContainText(`${peerEdit}${finalText}`);
+      const openHistory = page.locator('[data-action-id="editor.version.history.open"]');
+      if (isMobile) await openHistory.tap();
+      else await openHistory.press('Enter');
+      await expect(
+        page
+          .getByRole('dialog', { name: 'Version History' })
+          .getByText(versionTitle, { exact: true })
+      ).toBeVisible({ timeout: 30_000 });
+    });
   } finally {
     await collaboratorContext.close();
     await removeActorAuthState(collaborator);

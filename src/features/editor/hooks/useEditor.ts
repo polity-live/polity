@@ -52,6 +52,7 @@ import {
   waitForClientApply,
 } from '@/zero/mutate-with-server-check';
 import { toast } from '@/features/shared/ui/ui/sonner';
+import { parseAppError } from '@/features/shared/errors';
 import {
   editorSelectionDebugLog,
   summarizeDiscussions,
@@ -211,7 +212,7 @@ export function useEditor(options: UseEditorOptions): EditorState & EditorAction
   const [discussions, setDiscussionsState] = useState<TDiscussion[]>([]);
   const [mode, setModeState] = useState<EditorMode>('edit');
   const [selectedCrIds, setSelectedCrIds] = useState<Set<string> | null>(null);
-  const [saveStatus, setSaveStatus] = useState<'saved' | 'saving' | 'error'>('saved');
+  const [saveStatus, setSaveStatus] = useState<EditorState['saveStatus']>('saved');
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const latestEditorContent = useRef<Value>(DEFAULT_EDITOR_CONTENT);
   const latestEditorContentSignature = useRef(getEditorContentSignature(DEFAULT_EDITOR_CONTENT));
@@ -235,6 +236,17 @@ export function useEditor(options: UseEditorOptions): EditorState & EditorAction
     mode: EditorMode;
   } | null>(null);
   const getLatestContent = useCallback(() => latestEditorContent.current, []);
+
+  useEffect(() => {
+    if (!hasUnsavedChanges) return;
+
+    const warnBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = 'Unsaved changes';
+    };
+    window.addEventListener('beforeunload', warnBeforeUnload);
+    return () => window.removeEventListener('beforeunload', warnBeforeUnload);
+  }, [hasUnsavedChanges]);
 
   // Derive loading state
   const isLoading =
@@ -700,7 +712,9 @@ export function useEditor(options: UseEditorOptions): EditorState & EditorAction
         await operation;
       } catch (error) {
         console.error('Content save failed:', error);
-        setSaveStatus('error');
+        setSaveStatus(
+          parseAppError(error)?.code === 'project_revision_conflict' ? 'conflict' : 'error'
+        );
         setHasUnsavedChanges(true);
         if (propagate) throw error;
       } finally {
@@ -788,7 +802,7 @@ export function useEditor(options: UseEditorOptions): EditorState & EditorAction
       isLocalChange.current = true;
       latestEditorContent.current = newContent;
       latestEditorContentSignature.current = getEditorContentSignature(newContent);
-      if (isAmendmentEventPhase) {
+      if (isAmendmentEventPhase || saveStatus === 'conflict') {
         setHasUnsavedChanges(true);
         return;
       }
@@ -848,6 +862,7 @@ export function useEditor(options: UseEditorOptions): EditorState & EditorAction
       entityType,
       isAmendmentEventPhase,
       isVersionedDocument,
+      saveStatus,
       canSuggestInEvent,
     ]
   );

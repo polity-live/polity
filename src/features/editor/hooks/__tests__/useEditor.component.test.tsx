@@ -1,6 +1,7 @@
 /* @vitest-environment jsdom */
 
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
+import { encodeAppError } from '@/features/shared/errors';
 import {
   flushProjectEditor,
   useProjectTextSelection,
@@ -305,6 +306,28 @@ describe('useEditor', () => {
       expect.objectContaining({ expected_content_revision: 8, content: nextEdit })
     );
     expect(hookMocks.broadcastContent).not.toHaveBeenCalled();
+  });
+
+  it('keeps a conflicted draft editable and warns before leaving the page', async () => {
+    hookMocks.amendmentDocsCollabs.document.content_revision = 7;
+    hookMocks.waitForClientApply.mockRejectedValueOnce(
+      new Error(encodeAppError('project_revision_conflict'))
+    );
+    const hook = renderEditableAmendment();
+    await waitFor(() => expect(hook.result.current.content).toEqual(edited('Text')));
+
+    const draft = edited('Conflicted draft');
+    act(() => hook.result.current.setContent(draft));
+    await waitFor(() => expect(hook.result.current.saveStatus).toBe('conflict'));
+    expect(hook.result.current.getLatestContent()).toEqual(draft);
+    expect(window.dispatchEvent(new Event('beforeunload', { cancelable: true }))).toBe(false);
+
+    const revisedDraft = edited('Conflicted draft with more changes');
+    act(() => hook.result.current.setContent(revisedDraft));
+    expect(hook.result.current.getLatestContent()).toEqual(revisedDraft);
+    expect(hookMocks.updateDocumentContent).toHaveBeenCalledTimes(1);
+    hook.unmount();
+    expect(window.dispatchEvent(new Event('beforeunload', { cancelable: true }))).toBe(true);
   });
 
   it('queues the change request document write with regular saves', async () => {
