@@ -118,9 +118,17 @@ describe('adaptAmendmentToEntity', () => {
     expect(discussion?.votesFor).toBe(2);
     expect(discussion?.votesAgainst).toBe(1);
     expect(discussion?.votesAbstain).toBe(1);
-    expect(discussion?.eligibleVoterCount).toBe(1);
+    expect(discussion?.eligibleVoterCount).toBe(2);
     expect(discussion?.votedCollaboratorCount).toBe(4);
     expect(discussion?.votes).toEqual([{ id: 'vote-1', vote: 'accept', voterId: 'user-1' }]);
+  });
+
+  it('counts the author only once when an assigned role also grants a vote', () => {
+    const amendment = { ...amendmentWithRole('vote'), created_by_id: 'user-1' };
+    const entity = adaptAmendmentToEntity(amendment, document, amendment.created_by_id);
+
+    expect(entity?.canVoteOnChangeRequests).toBe(true);
+    expect(entity?.discussions[0]?.eligibleVoterCount).toBe(1);
   });
 
   it('does not render stale markers for completed change requests', () => {

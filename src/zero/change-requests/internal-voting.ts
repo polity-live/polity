@@ -13,6 +13,10 @@ import {
   type VoteResult,
 } from './server-resolution';
 import { normalizeInternalChangeRequestResolutionVisibility } from './visibility';
+import {
+  ACTIVE_INTERNAL_VOTER_STATUSES,
+  getInternalChangeRequestVoterIds,
+} from './voting-eligibility';
 import { isEditingMode, type EditingMode } from '../amendments/editing-mode-policy';
 
 export const INTERNAL_CR_VOTING_DEFAULT_TRIGGER = 'all_collaborators_voted' as const;
@@ -65,7 +69,6 @@ interface InternalChangeRequestRow {
   new_properties?: ReadonlyJSONValue | null;
 }
 
-const ACTIVE_AMENDMENT_COLLABORATOR_STATUSES = ['active', 'collaborator', 'member', 'admin'];
 const INTERNAL_CHANGE_REQUEST_MODES = new Set<EditingMode>([
   'edit',
   'suggest_internal',
@@ -131,30 +134,6 @@ function changeRequestRecordOrder(
   if (byCreatedAt !== 0) return byCreatedAt;
 
   return left.displayTitle.localeCompare(right.displayTitle);
-}
-
-function hasAmendmentVoteRight(
-  collaborator: {
-    role?: {
-      action_rights?:
-        | readonly {
-            resource?: string | null;
-            action?: string | null;
-            amendment_id?: string | null;
-            amendment?: { id?: string | null } | null;
-          }[]
-        | null;
-    } | null;
-  },
-  amendmentId: string
-) {
-  return (collaborator.role?.action_rights ?? []).some(
-    right =>
-      right.resource === 'amendments' &&
-      right.action === 'vote' &&
-      (!right.amendment_id || right.amendment_id === amendmentId) &&
-      (!right.amendment?.id || right.amendment.id === amendmentId)
-  );
 }
 
 function getLatestChangeRequestVotes(
@@ -241,22 +220,18 @@ export async function normalizeInternalChangeRequestVoteCounts(
   return { counts, latestVoteByUser };
 }
 
-async function activeVotingCollaboratorUserIds(tx: InternalCRVotingTx, amendmentId: string) {
+async function loadInternalChangeRequestVoterIds(
+  tx: InternalCRVotingTx,
+  amendmentId: string,
+  authorId?: string | null
+) {
   const collaborators = await tx.run(
     zql.amendment_collaborator
       .where('amendment_id', amendmentId)
-      .where('status', 'IN', ACTIVE_AMENDMENT_COLLABORATOR_STATUSES)
+      .where('status', 'IN', ACTIVE_INTERNAL_VOTER_STATUSES)
       .related('role', role => role.related('action_rights'))
   );
-
-  return [
-    ...new Set<string>(
-      collaborators
-        .filter((collaborator: any) => hasAmendmentVoteRight(collaborator, amendmentId))
-        .map((collaborator: any) => collaborator.user_id)
-        .filter((userId: unknown): userId is string => typeof userId === 'string')
-    ),
-  ];
+  return getInternalChangeRequestVoterIds(collaborators, amendmentId, authorId);
 }
 
 export async function resolveInternalChangeRequestVote({
@@ -275,8 +250,11 @@ export async function resolveInternalChangeRequestVote({
     return null;
   }
 
-  const eligibleUserIds = new Set(
-    await activeVotingCollaboratorUserIds(tx, changeRequest.amendment_id)
+  const amendment = await tx.run(zql.amendment.where('id', changeRequest.amendment_id).one());
+  const eligibleUserIds = await loadInternalChangeRequestVoterIds(
+    tx,
+    changeRequest.amendment_id,
+    amendment?.created_by_id
   );
   const { counts } = await normalizeInternalChangeRequestVoteCounts(
     tx,
@@ -285,7 +263,6 @@ export async function resolveInternalChangeRequestVote({
     eligibleUserIds
   );
   const voteResult = getVoteResult(counts);
-  const amendment = await tx.run(zql.amendment.where('id', changeRequest.amendment_id).one());
 
   return resolveChangeRequestByVoteResult({
     tx: tx as any,
@@ -334,20 +311,18 @@ export async function maybeFinalizeInternalChangeRequestVote({
   }
 
   if (reason === 'after_vote' && trigger === 'all_collaborators_voted') {
-    const collaboratorUserIds = await activeVotingCollaboratorUserIds(
+    const voterIds = await loadInternalChangeRequestVoterIds(
       tx,
-      changeRequest.amendment_id
+      changeRequest.amendment_id,
+      amendment.created_by_id
     );
     const { latestVoteByUser } = await normalizeInternalChangeRequestVoteCounts(
       tx,
       changeRequestId,
       now,
-      new Set(collaboratorUserIds)
+      voterIds
     );
-    if (
-      collaboratorUserIds.length > 0 &&
-      collaboratorUserIds.every(userId => latestVoteByUser.has(userId))
-    ) {
+    if (voterIds.size > 0 && [...voterIds].every(userId => latestVoteByUser.has(userId))) {
       return resolveInternalChangeRequestVote({ tx, ctx, changeRequestId, now });
     }
   }
@@ -701,7 +676,11 @@ export async function finalizeInternalChangeRequestsForEventPhaseTransition({
 
     if (isCityDesignSourceType((changeRequest as { source_type?: string | null }).source_type)) {
       if (!eligibleUserIds) {
-        eligibleUserIds = new Set(await activeVotingCollaboratorUserIds(tx, amendmentId));
+        eligibleUserIds = await loadInternalChangeRequestVoterIds(
+          tx,
+          amendmentId,
+          amendment.created_by_id
+        );
       }
       const { counts } = await normalizeInternalChangeRequestVoteCounts(
         tx,
@@ -745,7 +724,11 @@ export async function finalizeInternalChangeRequestsForEventPhaseTransition({
     }
 
     if (!eligibleUserIds) {
-      eligibleUserIds = new Set(await activeVotingCollaboratorUserIds(tx, amendmentId));
+      eligibleUserIds = await loadInternalChangeRequestVoterIds(
+        tx,
+        amendmentId,
+        amendment.created_by_id
+      );
     }
     const { counts } = await normalizeInternalChangeRequestVoteCounts(
       tx,

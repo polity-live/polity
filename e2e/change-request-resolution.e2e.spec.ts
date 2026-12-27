@@ -19,16 +19,10 @@ test('configures internal voting by keyboard or touch and closes a vote at its s
   if (isMobile) await page.setViewportSize({ width: 320, height: 740 });
   const sql = db();
   const process = await seedProcessBranches(sql, e2eRun, seed);
-  const voterRole = governanceEntityId(e2eRun, 'internal-voting-settings-voter');
-  const voteRight = governanceEntityId(e2eRun, 'internal-voting-settings-vote-right');
-  await sql`
-    insert into public.role (id, name, scope, amendment_id, assignment_mode, visibility, assignee_kind)
-      values (${voterRole}, 'Amendment voter', 'amendment', ${seed.amendmentId}, 'assigned', 'public', 'member');
-    insert into public.action_right (id, resource, action, role_id, amendment_id)
-      values (${voteRight}, 'amendments', 'vote', ${voterRole}, ${seed.amendmentId});
-    update public.amendment_collaborator set role_id = ${voterRole}, status = 'active'
-      where amendment_id = ${seed.amendmentId} and user_id = ${seed.userId};
-  `;
+  // The seeded amendment has an author without an assigned voting role.
+  const [author] = await sql`select role_id from public.amendment_collaborator
+    where amendment_id = ${seed.amendmentId} and user_id = ${seed.userId}`;
+  expect(author?.role_id).toBeNull();
   const addition = 'Review this policy each year.';
   const text = `${e2eRun.prefix} accepted variant`;
 

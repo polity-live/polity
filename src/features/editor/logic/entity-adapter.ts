@@ -19,12 +19,12 @@ import { DEFAULT_EDITOR_CONTENT } from '../types';
 import {
   getAmendmentPermissionFlags,
   getAmendmentRoleCollaborators,
-  isActiveAmendmentCollaborator,
   mapRoleActionRights,
 } from '@/features/amendments/logic/amendmentPermissions';
 import { decorateBranchScopedChangeRequests } from '@/features/change-requests/logic/branchScopedDisplay';
 import { applyResolvedSuggestionsToContent } from '@/features/change-requests/logic/applySuggestionToContent';
 import { isTerminalEditingMode, normalizeEditingMode } from '@/zero/amendments/editing-mode-policy';
+import { getInternalChangeRequestVoterIds } from '@/zero/change-requests/voting-eligibility';
 
 // Raw entity type for adapter function parameters.
 // These receive untyped data from various Zero query shapes.
@@ -39,15 +39,6 @@ function mapEditorCollaboratorStatus(
   if (status === 'admin' || status === 'member' || status === 'collaborator') return status;
   if (status === 'owner' || status === 'viewer') return status;
   return 'collaborator';
-}
-
-function hasAmendmentVoteRight(collaborator: RawEntity, amendmentId: string): boolean {
-  return mapRoleActionRights(collaborator.role?.action_rights).some(
-    right =>
-      right.resource === 'amendments' &&
-      right.action === 'vote' &&
-      (!right.amendment?.id || right.amendment.id === amendmentId)
-  );
 }
 
 /**
@@ -119,11 +110,10 @@ function enrichAmendmentDiscussionsWithChangeRequests(
   // The private caller normalizes both collections in withBranchChangeRequestContext.
   const discussions = amendment.discussions as TDiscussion[];
   const changeRequests = amendment.change_requests as RawEntity[];
-  const activeCollaborators = getAmendmentRoleCollaborators(amendment).filter(
-    isActiveAmendmentCollaborator
-  );
-  const activeVotingCollaborators = activeCollaborators.filter(collaborator =>
-    hasAmendmentVoteRight(collaborator, amendment.id)
+  const activeVotingCollaborators = getInternalChangeRequestVoterIds(
+    getAmendmentRoleCollaborators(amendment),
+    amendment.id,
+    amendment.created_by_id ?? amendment.created_by?.id ?? amendment.user?.id
   );
   const changeRequestById = new Map<string, RawEntity>();
   const changeRequestByTitle = new Map<string, RawEntity>();
@@ -181,7 +171,7 @@ function enrichAmendmentDiscussionsWithChangeRequests(
       closeTrigger: normalizeInternalCRVotingCloseTrigger(
         amendment.internal_cr_voting_close_trigger
       ),
-      eligibleVoterCount: activeVotingCollaborators.length,
+      eligibleVoterCount: activeVotingCollaborators.size,
       votedCollaboratorCount:
         (changeRequest.votes_for ?? 0) +
         (changeRequest.votes_against ?? 0) +

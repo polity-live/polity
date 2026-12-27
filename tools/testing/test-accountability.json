@@ -28653,6 +28653,18 @@
         }
       }
     ],
+    "src/zero/change-requests/voting-eligibility.ts": [
+      {
+        "file": "src/zero/change-requests/__tests__/internal-voting.unit.test.ts",
+        "project": "unit",
+        "caseId": "deduplicates eligible collaborators and honors scoped vote rights"
+      },
+      {
+        "file": "src/zero/change-requests/__tests__/internal-voting.unit.test.ts",
+        "project": "unit",
+        "caseId": "finalizes once every active collaborator has voted"
+      }
+    ],
     "src/zero/change-requests/schema.ts": [
       {
         "file": "src/zero/change-requests/__tests__/event-suggestions.unit.test.ts",
