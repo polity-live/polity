@@ -7,12 +7,16 @@ import { EventLivestreamPlayer } from '../EventLivestreamPlayer';
 afterEach(cleanup);
 
 describe('EventLivestreamPlayer', () => {
-  it('renders an embedded player for supported providers', () => {
+  it('renders an embedded player and a direct link for supported providers', () => {
     render(<EventLivestreamPlayer streamUrl="https://twitch.tv/polity_live" title="Live" />);
 
     const iframe = screen.getByTitle('Live');
     expect(iframe.getAttribute('src')).toContain('player.twitch.tv');
     expect(iframe.getAttribute('src')).toContain('parent=localhost');
+    const link = screen.getByRole('link', { name: 'Open stream in new tab' });
+    expect(link.getAttribute('href')).toBe('https://twitch.tv/polity_live');
+    expect(link.getAttribute('target')).toBe('_blank');
+    expect(link.getAttribute('rel')).toBe('noopener noreferrer');
   });
 
   it('uses the translated iframe title and forwards container classes', () => {

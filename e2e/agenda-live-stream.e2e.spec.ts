@@ -30,6 +30,56 @@ async function openLiveFocus(page: Page) {
   await expect(action(page, 'dialog.close')).toBeVisible();
 }
 
+test('opens the stream in a new tab when embedded playback is unavailable @pr @mobile', async ({
+  isMobile,
+  page,
+  seed,
+}) => {
+  if (isMobile) await page.setViewportSize({ width: 320, height: 740 });
+  const watchUrl = `https://www.youtube.com/watch?v=${videoId}`;
+  await page.context().route(`https://www.youtube.com/embed/${videoId}**`, route =>
+    route.fulfill({
+      contentType: 'text/html',
+      body: '<p>Playback unavailable in this player</p>',
+    })
+  );
+  await page
+    .context()
+    .route(watchUrl, route =>
+      route.fulfill({ contentType: 'text/html', body: '<main>Provider watch page</main>' })
+    );
+  await db()`
+    update public.event
+    set status = 'active', current_agenda_item_id = ${seed.agendaItemId}::uuid, stream_url = ${watchUrl}
+    where id = ${seed.eventId}::uuid;
+    update public.agenda_item set status = 'active' where id = ${seed.agendaItemId}::uuid;
+  `;
+
+  await gotoReady(page, `/event/${seed.eventId}/agenda`);
+  await openLiveFocus(page);
+  const dialog = page.getByRole('dialog');
+  await expect(
+    dialog
+      .frameLocator('iframe[title="Event Live Stream"]')
+      .getByText('Playback unavailable in this player')
+  ).toBeVisible({ timeout: 25_000 });
+
+  const link = dialog.getByRole('link', { name: 'Open stream in new tab' });
+  await expect(link).toBeVisible();
+  await expect(link).toHaveAttribute('href', watchUrl);
+  const [watchPage] = await Promise.all([
+    page.waitForEvent('popup'),
+    isMobile ? link.tap() : link.press('Enter'),
+  ]);
+  try {
+    await expect(watchPage).toHaveURL(watchUrl);
+    await expect(watchPage.getByText('Provider watch page')).toBeVisible();
+    await expect(dialog).toBeVisible();
+  } finally {
+    await watchPage.close();
+  }
+});
+
 test('embeds a stream, shares the live speaker queue and advances both participants @nightly @mobile', async ({
   browser,
   page,
@@ -85,7 +135,10 @@ test('embeds a stream, shares the live speaker queue and advances both participa
     return row?.current ?? null;
   };
   await gotoReady(page, `${agenda}/${discussion!.id}`);
-  await page.locator('[data-action-id="agendas.toolbar.item.start"]').press('Enter');
+  const start = page.locator('[data-action-id="agendas.toolbar.item.start"]');
+  await expect(start).toBeEnabled({ timeout: 25_000 });
+  if (isMobile) await start.tap();
+  else await start.click();
   await expect.poll(current, { timeout: 25_000 }).toBe(discussion!.id);
   await gotoReady(page, agenda);
   await openLiveFocus(page);

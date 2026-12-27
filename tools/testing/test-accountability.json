@@ -36871,6 +36871,12 @@
         "project": "component",
         "caseId": "renders a secure external link for unsupported providers",
         "scenarios": ["authorized", "redirect", "deep-link", "loading", "error"]
+      },
+      {
+        "file": "e2e/agenda-live-stream.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "opens the stream in a new tab when embedded playback is unavailable @pr @mobile",
+        "scenarios": ["authorized", "redirect", "error"]
       }
     ],
     "src/features/events/ui/EventParticipationButton.tsx#events.participation.accept-invitation": [

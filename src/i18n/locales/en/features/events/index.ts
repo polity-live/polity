@@ -718,7 +718,7 @@ export const eventsTranslations = {
     liveFocusDescription: 'Focused view for the current agenda item, speakers, and vote.',
     liveStream: 'Event Live Stream',
     externalStreamDescription: 'This provider cannot be embedded here. Open the stream directly.',
-    openStream: 'Open stream',
+    openStream: 'Open stream in new tab',
     noActiveItem: 'No active agenda item found',
     openLiveFocus: 'Open live focus',
     speakersList: 'Speaker list',
