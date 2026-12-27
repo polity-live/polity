@@ -45054,7 +45054,13 @@
         "file": "src/features/amendments/ui/__tests__/AmendmentEditContentView.actions.component.test.tsx",
         "project": "component",
         "caseId": "dispatches workflow selections, policy choices, cancellation, and submission",
-        "scenarios": ["idle", "success", "keyboard", "focus"]
+        "scenarios": ["idle", "success", "selected", "unselected"]
+      },
+      {
+        "file": "e2e/change-request-resolution.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "configures internal voting by keyboard or touch and closes a vote at its saved deadline @nightly @mobile",
+        "scenarios": ["idle", "success", "selected", "unselected", "keyboard", "focus"]
       }
     ],
     "src/features/amendments/ui/AmendmentEditContentView.tsx#amendments.edit.select.cr-voting-close-trigger": [
@@ -45062,7 +45068,13 @@
         "file": "src/features/amendments/ui/__tests__/AmendmentEditContentView.actions.component.test.tsx",
         "project": "component",
         "caseId": "dispatches workflow selections, policy choices, cancellation, and submission",
-        "scenarios": ["idle", "success", "keyboard", "focus"]
+        "scenarios": ["idle", "success", "selected", "unselected"]
+      },
+      {
+        "file": "e2e/change-request-resolution.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "configures internal voting by keyboard or touch and closes a vote at its saved deadline @nightly @mobile",
+        "scenarios": ["idle", "success", "selected", "unselected", "keyboard", "focus"]
       }
     ],
     "src/features/amendments/ui/AmendmentEditContentView.tsx#amendments.edit.select.workflow-branch": [
