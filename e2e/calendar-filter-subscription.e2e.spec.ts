@@ -168,6 +168,7 @@ test('exports filtered calendar occurrences and disables export without matches 
             + interval '10 days 12 hours',
           end_date = (date_trunc('day', now() at time zone 'UTC') at time zone 'UTC')
             + interval '10 days 13 hours',
+          timezone = 'UTC',
           is_recurring = true,
           recurrence_pattern = 'daily',
           recurrence_rule = 'FREQ=DAILY;COUNT=3'
@@ -210,6 +211,56 @@ test('exports filtered calendar occurrences and disables export without matches 
   await search.fill(`${seed.eventTitle} no matching event`);
   await expect(occurrence).toHaveCount(0);
   await expect(exportButton).toBeDisabled();
+});
+
+test('keeps weekly calendar occurrences at the same local time after the clocks change @pr @mobile', async ({
+  isMobile,
+  page,
+  seed,
+}) => {
+  if (isMobile) await page.setViewportSize({ width: 320, height: 740 });
+  const afterChange = new Date(Date.UTC(new Date().getUTCFullYear(), 2, 31, 16));
+  afterChange.setUTCDate(afterChange.getUTCDate() - afterChange.getUTCDay());
+  const beforeChange = new Date(afterChange);
+  beforeChange.setUTCDate(beforeChange.getUTCDate() - 7);
+  beforeChange.setUTCHours(17);
+  const cancelled = new Date(afterChange);
+  cancelled.setUTCDate(cancelled.getUTCDate() + 7);
+  const end = new Date(beforeChange.getTime() + 60 * 60 * 1000);
+
+  await db().begin(async sql => {
+    await sql`
+      update public.event
+      set start_date = ${beforeChange.toISOString()}, end_date = ${end.toISOString()},
+          timezone = 'Europe/Berlin', is_recurring = true, recurrence_pattern = 'weekly',
+          recurrence_rule = 'FREQ=WEEKLY;BYDAY=SU;COUNT=3'
+      where id = ${seed.eventId}::uuid
+    `;
+    await sql`
+      insert into public.event_exception (parent_event_id, original_date, action)
+      values (${seed.eventId}::uuid, ${cancelled.toISOString()}, 'cancelled')
+    `;
+  });
+
+  await gotoReady(page, '/calendar');
+  await page.getByRole('button', { name: 'Cards', exact: true }).click();
+  await page.getByRole('searchbox').fill(seed.eventTitle);
+  const occurrences = page.getByRole('button', { name: seed.eventTitle, exact: true });
+  await expect(occurrences).toHaveCount(2, { timeout: 45_000 });
+
+  const exportButton = page.getByRole('button', { name: 'Export Calendar' });
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    isMobile ? exportButton.tap() : exportButton.press('Enter'),
+  ]);
+  const calendar = await readFile(await download.path(), 'utf8');
+  const calendarDate = (date: Date) => date.toISOString().replace(/[-:]|\.\d{3}/g, '');
+  expect(calendar.match(/^DTSTART:(\d{8}T\d{6}Z)$/gm)).toEqual([
+    `DTSTART:${calendarDate(beforeChange)}`,
+    `DTSTART:${calendarDate(afterChange)}`,
+  ]);
+  const cards = page.locator('[data-action-id="timeline.event.open"]').filter({ has: occurrences });
+  await expect(cards.filter({ hasText: '6:00 PM' })).toHaveCount(2);
 });
 
 test('opens a calendar card by title with independent accessible controls @nightly @mobile', async ({

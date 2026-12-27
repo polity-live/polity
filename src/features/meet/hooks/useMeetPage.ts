@@ -230,6 +230,8 @@ export function useMeetPage(userId: string) {
       const recurringFields = buildRecurringEventFields({
         isRecurring: args.isRecurring,
         recurrence: args.recurrence ?? null,
+        startAt: args.startDate.getTime(),
+        timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       });
 
       await waitForClientApply(

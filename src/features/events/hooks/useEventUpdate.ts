@@ -17,6 +17,7 @@ import { buildRecurringEventFields } from '@/features/events/logic/buildRecurrin
 import { buildEventTemporalFields } from '@/features/events/logic/buildEventTemporalFields';
 import { getEventTimeSeriesValidationError } from '@/features/events/logic/eventTimeSeriesValidation';
 import {
+  getRecurrenceRuleTimeZone,
   parseRRuleToFormState,
   type RecurrencePattern,
 } from '@/features/events/logic/rruleHelpers';
@@ -250,7 +251,10 @@ export function useEventUpdate(eventId: string, mode: 'create' | 'edit' = 'edit'
       if (event.is_recurring) {
         try {
           const parsedRecurrence = event.recurrence_rule
-            ? parseRRuleToFormState(event.recurrence_rule)
+            ? parseRRuleToFormState(
+                event.recurrence_rule,
+                event.is_bookable ? null : event.timezone
+              )
             : null;
 
           if (parsedRecurrence) {
@@ -424,15 +428,6 @@ export function useEventUpdate(eventId: string, mode: 'create' | 'edit' = 'edit'
         return;
       }
 
-      const recurringFields = buildRecurringEventFields({
-        isRecurring: formData.recurrencePattern !== 'none',
-        recurrence: {
-          pattern: formData.recurrencePattern,
-          interval: formData.recurrenceInterval,
-          weekdays: formData.recurrenceWeekdays,
-          endDate: formData.recurrenceEndDate || null,
-        },
-      });
       const {
         start_date,
         end_date,
@@ -449,6 +444,21 @@ export function useEventUpdate(eventId: string, mode: 'create' | 'edit' = 'edit'
         amendmentDeadline: formData.amendmentDeadline,
         candidacyDeadline: formData.candidacyDeadline,
         delegatesNominationDeadline: formData.delegatesNominationDeadline,
+      });
+      const timeZone = event?.is_recurring
+        ? (getRecurrenceRuleTimeZone(event.recurrence_rule) ??
+          (event.is_bookable ? null : event.timezone))
+        : Intl.DateTimeFormat().resolvedOptions().timeZone;
+      const recurringFields = buildRecurringEventFields({
+        isRecurring: formData.recurrencePattern !== 'none',
+        startAt: start_date,
+        timeZone,
+        recurrence: {
+          pattern: formData.recurrencePattern,
+          interval: formData.recurrenceInterval,
+          weekdays: formData.recurrenceWeekdays,
+          endDate: formData.recurrenceEndDate || null,
+        },
       });
       const defaultFinalVoteDurationSeconds = formData.defaultFinalVoteDurationMinutes.trim()
         ? // Submission validation above guarantees a positive integer here.

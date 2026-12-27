@@ -1,7 +1,10 @@
 import { RRule, Weekday } from 'rrule';
+import { TZDate } from '@date-fns/tz';
 import {
+  formatDateInputInTimeZone,
   formatLocalDateInput,
   toLocalEndOfDayTimestamp,
+  toTimestampInTimeZone,
 } from '@/features/shared/logic/localDateTime';
 
 export type RecurrencePattern = 'none' | 'daily' | 'weekly' | 'monthly' | 'yearly' | 'four-yearly';
@@ -32,8 +35,36 @@ const FREQ_MAP: Record<string, number> = {
   'four-yearly': RRule.YEARLY,
 };
 
+export function toFloatingRecurrenceDate(instant: Date, timeZone: string) {
+  const local = new TZDate(instant, timeZone);
+  return new Date(
+    Date.UTC(
+      local.getFullYear(),
+      local.getMonth(),
+      local.getDate(),
+      local.getHours(),
+      local.getMinutes(),
+      local.getSeconds(),
+      local.getMilliseconds()
+    )
+  );
+}
+
+export function getRecurrenceRuleTimeZone(rule?: string | null) {
+  return rule?.match(/^DTSTART;TZID=([^:\r\n]+):/im)?.[1];
+}
+
+export function getSeriesTimeZone(value?: string | null) {
+  if (!value) return undefined;
+  try {
+    return new Intl.DateTimeFormat('en', { timeZone: value }).resolvedOptions().timeZone;
+  } catch {
+    return undefined;
+  }
+}
+
 /** Convert UI form state → RRULE string (RFC 5545). */
-export function buildRRule(state: RecurrenceFormState): string | null {
+export function buildRRule(state: RecurrenceFormState, timeZone?: string | null): string | null {
   if (state.pattern === 'none') return null;
   if (state.pattern === 'weekly' && state.weekdays.length === 0) return null;
 
@@ -50,7 +81,9 @@ export function buildRRule(state: RecurrenceFormState): string | null {
   }
 
   if (state.endDate) {
-    const untilTimestamp = toLocalEndOfDayTimestamp(state.endDate);
+    const untilTimestamp = timeZone
+      ? toTimestampInTimeZone(state.endDate, timeZone, { dateOnlyBoundary: 'end' })
+      : toLocalEndOfDayTimestamp(state.endDate);
     if (untilTimestamp === null) {
       return null;
     }
@@ -63,8 +96,11 @@ export function buildRRule(state: RecurrenceFormState): string | null {
 }
 
 /** Convert RRULE string → UI form state (for editing). */
-export function parseRRuleToFormState(rruleStr: string): RecurrenceFormState {
-  const rule = RRule.fromString(rruleStr.startsWith('RRULE:') ? rruleStr : `RRULE:${rruleStr}`);
+export function parseRRuleToFormState(
+  rruleStr: string,
+  timeZone?: string | null
+): RecurrenceFormState {
+  const rule = RRule.fromString(rruleStr);
   const opts = rule.origOptions;
 
   let pattern: RecurrencePattern = 'none';
@@ -112,7 +148,11 @@ export function parseRRuleToFormState(rruleStr: string): RecurrenceFormState {
     pattern,
     interval: pattern === 'four-yearly' ? Math.round(interval / 4) : interval,
     weekdays,
-    endDate: opts.until ? formatLocalDateInput(opts.until) : null,
+    endDate: opts.until
+      ? opts.tzid || timeZone
+        ? formatDateInputInTimeZone(opts.until, opts.tzid || timeZone)
+        : formatLocalDateInput(opts.until)
+      : null,
   };
 }
 

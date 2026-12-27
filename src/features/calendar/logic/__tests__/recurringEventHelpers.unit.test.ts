@@ -54,6 +54,71 @@ describe('generateRecurringInstances', () => {
     expect(instances[1].recurringParentId).toBe('event-1');
   });
 
+  it.each([
+    ['2026-03-22T17:00:00Z', '2026-03-29T16:00:00Z'],
+    ['2026-10-18T16:00:00Z', '2026-10-25T17:00:00Z'],
+  ])('keeps Berlin weekly occurrences at 18:00 after a clock change from %s', (first, second) => {
+    const start = Date.parse(first);
+    const next = Date.parse(second);
+    const event = createEvent({
+      start_date: start,
+      end_date: start + 3_600_000,
+      timezone: 'Europe/Berlin',
+      is_recurring: true,
+      recurrence_rule: 'FREQ=WEEKLY;BYDAY=SU;COUNT=2',
+    });
+
+    const instances = generateRecurringInstances(event, new Date(start), new Date(next));
+
+    expect(instances.map(instance => [instance.start_date, instance.end_date])).toEqual([
+      [start, start + 3_600_000],
+      [next, next + 3_600_000],
+    ]);
+  });
+
+  it('keeps old booking timestamps and uses the local clock for bookable series with a TZID', () => {
+    const start = Date.parse('2026-03-22T17:00:00Z');
+    const endOfRange = new Date('2026-03-30T00:00:00Z');
+    const legacy = createEvent({
+      start_date: start,
+      end_date: start + 3_600_000,
+      timezone: 'Europe/Berlin',
+      is_bookable: true,
+      is_recurring: true,
+      recurrence_rule: 'FREQ=WEEKLY;BYDAY=SU;COUNT=2',
+    });
+    const zoned = {
+      ...legacy,
+      recurrence_rule:
+        'DTSTART;TZID=Europe/Berlin:20260322T180000\nRRULE:FREQ=WEEKLY;BYDAY=SU;COUNT=2',
+    };
+
+    expect(
+      generateRecurringInstances(legacy, new Date(start), endOfRange).map(row => row.start_date)
+    ).toEqual([start, Date.parse('2026-03-29T17:00:00Z')]);
+    expect(
+      generateRecurringInstances(zoned, new Date(start), endOfRange).map(row => row.start_date)
+    ).toEqual([start, Date.parse('2026-03-29T16:00:00Z')]);
+  });
+
+  it('includes an occurrence before the end of the repeated hour when UNTIL is in UTC', () => {
+    const start = Date.parse('2026-10-24T00:45:00Z');
+    const event = createEvent({
+      start_date: start,
+      end_date: start + 3_600_000,
+      timezone: 'Europe/Berlin',
+      is_recurring: true,
+      recurrence_rule: 'FREQ=DAILY;UNTIL=20261025T012000Z',
+    });
+
+    const instances = generateRecurringInstances(event, new Date(start), new Date('2026-10-27'));
+
+    expect(instances.map(row => row.start_date)).toEqual([
+      start,
+      Date.parse('2026-10-25T00:45:00Z'),
+    ]);
+  });
+
   it('does not expand pattern-only recurrence data', () => {
     const event = createEvent({
       is_recurring: true,

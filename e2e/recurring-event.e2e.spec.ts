@@ -29,11 +29,17 @@ test('creates a weekly recurring event and persists generated series fields @pr'
   });
 
   const rows = await db()`
-    select is_recurring, recurrence_pattern, recurrence_rule
+    select is_recurring, recurrence_pattern, recurrence_rule, timezone
     from public.event
     where title = ${`${e2eRun.prefix} Created Event`}
     limit 1
   `;
-  expect(rows[0]).toMatchObject({ is_recurring: true, recurrence_pattern: 'weekly' });
-  expect(String(rows[0]?.recurrence_rule)).toContain('FREQ=WEEKLY');
+  expect(rows[0]).toMatchObject({
+    is_recurring: true,
+    recurrence_pattern: 'weekly',
+    timezone: 'Europe/Berlin',
+  });
+  expect(rows[0]?.recurrence_rule).toMatch(
+    /^DTSTART;TZID=Europe\/Berlin:\d{8}T\d{6}\nRRULE:FREQ=WEEKLY/
+  );
 });

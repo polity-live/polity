@@ -173,3 +173,78 @@ test('books a personal meeting, restores the booking, and cancels it @nightly @m
   });
   await expect(bookings.getByRole('heading', { name: title, exact: true })).toHaveCount(0);
 });
+
+test('books the local occurrence of a meeting series after the clocks change @pr @mobile', async ({
+  e2eRun,
+  isMobile,
+  page,
+  seed,
+}) => {
+  if (isMobile) await page.setViewportSize({ width: 320, height: 740 });
+  const year = new Date().getUTCFullYear();
+  const transitions = [
+    new Date(Date.UTC(year, 2, 31, 16)),
+    new Date(Date.UTC(year, 9, 31, 17)),
+    new Date(Date.UTC(year + 1, 2, 31, 16)),
+  ];
+  for (const date of transitions) date.setUTCDate(date.getUTCDate() - date.getUTCDay());
+  const afterChange = transitions.find(date => date.getTime() > Date.now() + 86_400_000)!;
+  const beforeChange = new Date(afterChange);
+  beforeChange.setUTCDate(beforeChange.getUTCDate() - 7);
+  beforeChange.setUTCHours(afterChange.getUTCMonth() === 2 ? 17 : 16);
+  const end = new Date(beforeChange.getTime() + 30 * 60 * 1000);
+  const localStart = beforeChange.toISOString().slice(0, 10).replaceAll('-', '') + 'T180000';
+  const rule = `DTSTART;TZID=Europe/Berlin:${localStart}\nRRULE:FREQ=WEEKLY;BYDAY=SU;COUNT=2`;
+  const meetingId = deterministicE2EUuid(`${e2eRun.prefix}:zoned-meeting`);
+  const title = `${e2eRun.prefix} Weekly Consultation`;
+  e2eRun.registerEntityId(meetingId);
+  const sql = db();
+  await sql.begin(async transaction => {
+    await transaction`
+      insert into public.event (
+        id, title, status, event_type, meeting_type, is_bookable, max_bookings, attendance_mode,
+        visibility, start_date, end_date, timezone, is_recurring, recurrence_pattern, recurrence_rule,
+        creator_id, created_at, updated_at
+      ) values (
+        ${meetingId}::uuid, ${title}, 'published', 'meeting', 'public-meeting', true, 1, 'offline',
+        'public', ${beforeChange.toISOString()}, ${end.toISOString()}, 'Europe/Berlin',
+        true, 'weekly', ${rule}, ${seed.extraUserId}::uuid, now(), now()
+      )
+    `;
+    await transaction`
+      insert into public.event_exception (parent_event_id, original_date, action)
+      values (${meetingId}::uuid, ${beforeChange.toISOString()}, 'cancelled')
+    `;
+  });
+
+  await page.goto(`/user/${seed.extraUserId}/meet`, { waitUntil: 'domcontentloaded' });
+  await waitForAppReady(page);
+  const offer = page.getByRole('button', { name: title, exact: true });
+  await expect(offer).toBeVisible({ timeout: 45_000 });
+  if (isMobile) await offer.tap();
+  else await offer.press('Enter');
+
+  const dialog = page.getByRole('dialog', { name: 'Book meeting offer' });
+  await dialog.locator('[data-action-id="users.meet.booking.confirm"]').click();
+  await expect(page.getByText('Meeting booked successfully', { exact: true })).toBeVisible({
+    timeout: 45_000,
+  });
+  const bookingInstant = async () => {
+    const [row] = await sql`
+      select extract(epoch from instance_date)::int as seconds
+      from public.event_participant
+      where event_id = ${meetingId}::uuid and user_id = ${seed.userId}::uuid
+    `;
+    return row?.seconds ?? null;
+  };
+  await expect.poll(bookingInstant, { timeout: 15_000 }).toBe(afterChange.getTime() / 1000);
+
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await waitForAppReady(page);
+  const bookings = page.getByRole('tabpanel', { name: /^My booked meetings$/i });
+  await expect(bookings.getByRole('heading', { name: title, exact: true })).toBeVisible({
+    timeout: 45_000,
+  });
+  await bookings.locator('[data-action-id="timeline.meetup.booking.cancel"]').click();
+  await expect.poll(bookingInstant, { timeout: 15_000 }).toBeNull();
+});
