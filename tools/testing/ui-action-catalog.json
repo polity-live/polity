@@ -108165,7 +108165,7 @@
       "actionId": "groups.network.workflows.show-all",
       "identifierSource": "data-action-id",
       "tag": "Link",
-      "line": 88,
+      "line": 91,
       "column": 16,
       "kind": "navigation",
       "classification": "canonical-action",
@@ -108176,20 +108176,14 @@
         {
           "file": "e2e/critical/network-linking.e2e.spec.ts",
           "project": "playwright",
-          "caseId": "opens all workflows from a focused workflow deep link @pr",
+          "caseId": "opens all workflows from a focused workflow deep link @pr @mobile",
           "scenarios": ["authorized", "redirect", "deep-link"]
         },
         {
           "file": "src/features/network/__tests__/groupRelationshipRoutes.component.test.tsx",
           "project": "component",
-          "caseId": "reveals the show-all link once the requested workflow loads",
-          "scenarios": ["loading"]
-        },
-        {
-          "file": "src/features/network/__tests__/groupRelationshipRoutes.component.test.tsx",
-          "project": "component",
-          "caseId": "opens the requested workflow or the available list for %s",
-          "scenarios": ["error"]
+          "caseId": "shows loading and unavailable states for a workflow link before opening the full list",
+          "scenarios": ["loading", "error"]
         }
       ],
       "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"],

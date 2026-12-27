@@ -7,11 +7,12 @@ import { ManageNetworkTab } from '@/features/network/ui/ManageNetworkTab';
 import { ManageWorkflowsTab } from '@/features/network/ui/ManageWorkflowsTab';
 import { NetworkViewportPanel } from '@/features/network/ui/NetworkViewportPanel';
 import { useTranslation } from '@/features/shared/hooks/use-translation';
+import { InlineNotice, SectionSkeleton } from '@/features/shared/ui/feedback';
 import { usePermissions } from '@/zero/rbac';
 
 const networkSearchSchema = z.object({
   tab: z.enum(['current-network', 'manage-network', 'manage-workflows']).optional(),
-  workflowId: z.string().uuid().optional(),
+  workflowId: z.string().optional().catch(undefined),
 });
 
 export const Route = createFileRoute('/_authed/group/$id/network')({
@@ -28,7 +29,9 @@ function GroupNetworkPage() {
   const { canManage, canView, isMember } = usePermissions({ groupId });
   const canAccessManageNetwork = isMember() && canView('groupRelationships');
   const canManageNetwork = isMember() && canManage('groupRelationships');
-  const activeTab = canAccessManageNetwork ? (tab ?? 'current-network') : 'current-network';
+  const activeTab = canAccessManageNetwork
+    ? (tab ?? (workflowId ? 'manage-workflows' : 'current-network'))
+    : 'current-network';
   const workflowLists = [
     np.workflowIncomingRequests,
     np.workflowAcceptedPendingRequests,
@@ -38,7 +41,7 @@ function GroupNetworkPage() {
   const hasTargetWorkflow =
     workflowId && workflowLists.some(list => list?.some(workflow => workflow.id === workflowId));
   const focusWorkflow = <T extends { id: string }>(list: T[]) =>
-    hasTargetWorkflow ? list.filter(workflow => workflow.id === workflowId) : list;
+    workflowId ? list.filter(workflow => workflow.id === workflowId) : list;
 
   return (
     <div className="space-y-4">
@@ -84,7 +87,7 @@ function GroupNetworkPage() {
         manageWorkflowsContent={
           canAccessManageNetwork ? (
             <>
-              {hasTargetWorkflow && (
+              {workflowId && (
                 <Link
                   to="/group/$id/network"
                   params={{ id: groupId }}
@@ -95,40 +98,48 @@ function GroupNetworkPage() {
                   {t('features.network.workflows.showAllWorkflows')}
                 </Link>
               )}
-              <ManageWorkflowsTab
-                canManageWorkflows={canManageNetwork}
-                groupId={groupId}
-                groupName={np.groupName}
-                allRelationships={np.allRelationships}
-                incomingRequests={focusWorkflow(np.workflowIncomingRequests)}
-                acceptedPendingRequests={focusWorkflow(np.workflowAcceptedPendingRequests)}
-                outgoingRequests={focusWorkflow(np.workflowOutgoingRequests)}
-                activeRelevantWorkflows={focusWorkflow(np.workflowActiveRelevant)}
-                isWorkflowEditorOpen={np.isWorkflowEditorOpen}
-                editingWorkflow={np.editingWorkflow}
-                workflowDraftStartGroupId={np.workflowDraftStartGroupId}
-                onWorkflowDraftStartGroupIdChange={np.setWorkflowDraftStartGroupId}
-                workflowDraftName={np.workflowDraftName}
-                onWorkflowDraftNameChange={np.setWorkflowDraftName}
-                workflowDraftDescription={np.workflowDraftDescription}
-                onWorkflowDraftDescriptionChange={np.setWorkflowDraftDescription}
-                workflowDraftIsDefaultEntry={np.workflowDraftIsDefaultEntry}
-                onWorkflowDraftIsDefaultEntryChange={np.setWorkflowDraftIsDefaultEntry}
-                workflowDraftSteps={np.workflowDraftSteps}
-                availableGroups={np.availableGroups}
-                availableWorkflows={np.availableWorkflows}
-                onOpenNewWorkflow={np.openNewWorkflow}
-                onOpenEditWorkflow={np.openEditWorkflow}
-                onCloseWorkflowEditor={np.closeWorkflowEditor}
-                onAddWorkflowStep={np.addWorkflowStep}
-                onUpdateWorkflowStep={np.updateWorkflowStepDraft}
-                onRemoveWorkflowStep={np.removeWorkflowStep}
-                onMoveWorkflowStep={np.moveWorkflowStep}
-                onSaveWorkflow={np.handleSaveWorkflow}
-                onDeleteWorkflow={np.handleDeleteWorkflow}
-                onApproveWorkflowApproval={np.handleApproveWorkflowApproval}
-                onRejectWorkflowApproval={np.handleRejectWorkflowApproval}
-              />
+              {workflowId && !hasTargetWorkflow && np.workflowsLoading ? (
+                <SectionSkeleton rows={2} label={t('features.network.workflows.loadingFocused')} />
+              ) : workflowId && !hasTargetWorkflow ? (
+                <InlineNotice role="status">
+                  {t('features.network.workflows.focusedUnavailable')}
+                </InlineNotice>
+              ) : (
+                <ManageWorkflowsTab
+                  canManageWorkflows={canManageNetwork}
+                  groupId={groupId}
+                  groupName={np.groupName}
+                  allRelationships={np.allRelationships}
+                  incomingRequests={focusWorkflow(np.workflowIncomingRequests)}
+                  acceptedPendingRequests={focusWorkflow(np.workflowAcceptedPendingRequests)}
+                  outgoingRequests={focusWorkflow(np.workflowOutgoingRequests)}
+                  activeRelevantWorkflows={focusWorkflow(np.workflowActiveRelevant)}
+                  isWorkflowEditorOpen={np.isWorkflowEditorOpen}
+                  editingWorkflow={np.editingWorkflow}
+                  workflowDraftStartGroupId={np.workflowDraftStartGroupId}
+                  onWorkflowDraftStartGroupIdChange={np.setWorkflowDraftStartGroupId}
+                  workflowDraftName={np.workflowDraftName}
+                  onWorkflowDraftNameChange={np.setWorkflowDraftName}
+                  workflowDraftDescription={np.workflowDraftDescription}
+                  onWorkflowDraftDescriptionChange={np.setWorkflowDraftDescription}
+                  workflowDraftIsDefaultEntry={np.workflowDraftIsDefaultEntry}
+                  onWorkflowDraftIsDefaultEntryChange={np.setWorkflowDraftIsDefaultEntry}
+                  workflowDraftSteps={np.workflowDraftSteps}
+                  availableGroups={np.availableGroups}
+                  availableWorkflows={np.availableWorkflows}
+                  onOpenNewWorkflow={np.openNewWorkflow}
+                  onOpenEditWorkflow={np.openEditWorkflow}
+                  onCloseWorkflowEditor={np.closeWorkflowEditor}
+                  onAddWorkflowStep={np.addWorkflowStep}
+                  onUpdateWorkflowStep={np.updateWorkflowStepDraft}
+                  onRemoveWorkflowStep={np.removeWorkflowStep}
+                  onMoveWorkflowStep={np.moveWorkflowStep}
+                  onSaveWorkflow={np.handleSaveWorkflow}
+                  onDeleteWorkflow={np.handleDeleteWorkflow}
+                  onApproveWorkflowApproval={np.handleApproveWorkflowApproval}
+                  onRejectWorkflowApproval={np.handleRejectWorkflowApproval}
+                />
+              )}
             </>
           ) : null
         }

@@ -3,14 +3,18 @@ import { ALPHA_WARNING_SESSION_KEY } from '@/features/shared/constants';
 import { expect, test } from '../fixtures/test';
 import { ensureE2EAuthUser } from '../fixtures/auth';
 import { db, e2eBaseUrl } from '../fixtures/db';
+import { openGroupActorPage, seedActiveMembership } from '../fixtures/domains/groups';
 import { waitForAppReady } from '../fixtures/readiness';
 import { deterministicE2EUuid } from '../fixtures/run';
 
-test('opens all workflows from a focused workflow deep link @pr', async ({
+test('opens all workflows from a focused workflow deep link @pr @mobile', async ({
   e2eRun,
+  isMobile,
   page,
   seed,
 }) => {
+  test.setTimeout(150_000);
+  if (isMobile) await page.setViewportSize({ width: 320, height: 740 });
   const sql = db();
   const workflows = ['Focused workflow', 'Other workflow'];
   const workflowIds = await Promise.all(
@@ -36,11 +40,32 @@ test('opens all workflows from a focused workflow deep link @pr', async ({
   await waitForAppReady(page);
   const showAll = page.locator('[data-action-id="groups.network.workflows.show-all"]');
   await expect(showAll).toHaveAttribute('href', listPath);
-  await expect(page.getByText(workflows[0]!, { exact: true })).toBeVisible();
+  await expect(page.getByText(workflows[0]!, { exact: true })).toBeVisible({ timeout: 35_000 });
   await expect(page.getByText(workflows[1]!, { exact: true })).toBeHidden();
-  await showAll.press('Enter');
+  if (isMobile) await showAll.tap();
+  else await showAll.press('Enter');
   await expect(page).toHaveURL(url => url.search === '?tab=manage-workflows');
-  await expect(page.getByText(workflows[1]!, { exact: true })).toBeVisible();
+  await expect(page.getByText(workflows[1]!, { exact: true })).toBeVisible({ timeout: 35_000 });
+
+  await sql`delete from public.group_workflow where id = ${workflowIds[0]}::uuid`;
+  await page.goto(`${listPath}&workflowId=${workflowIds[0]}`);
+  await waitForAppReady(page);
+  await expect(page.getByText('This workflow is unavailable.', { exact: true })).toBeVisible({
+    timeout: 35_000,
+  });
+  await expect(page.getByText(workflows[1]!, { exact: true })).toBeHidden();
+  await expect(showAll).toHaveAttribute('href', listPath);
+  if (isMobile) await showAll.tap();
+  else await showAll.press('Enter');
+  await expect(page).toHaveURL(url => url.search === '?tab=manage-workflows');
+  await expect(page.getByText(workflows[1]!, { exact: true })).toBeVisible({ timeout: 35_000 });
+
+  await page.goto(`/group/${seed.groupId}/network?workflowId=invalid-id`);
+  await expect(page.getByText('This workflow is unavailable.', { exact: true })).toBeVisible({
+    timeout: 25_000,
+  });
+  await expect(page.getByText(workflows[1]!, { exact: true })).toBeHidden();
+  await expect(showAll).toHaveAttribute('href', listPath);
 });
 
 test('links two groups after realtime approval by a second administrator @pr @critical', async ({
@@ -149,5 +174,91 @@ test('links two groups after realtime approval by a second administrator @pr @cr
     ).toBeVisible({ timeout: 30_000 });
   } finally {
     await approverContext.close();
+  }
+});
+
+test('activates a shared workflow from its link as the second administrator @pr @mobile', async ({
+  browser,
+  e2eRun,
+  isMobile,
+  page,
+  seed,
+}) => {
+  test.setTimeout(240_000);
+  const narrowViewport = { width: 320, height: 740 };
+  if (isMobile) await page.setViewportSize(narrowViewport);
+  const sql = db();
+  const approver = e2eRun.actor('workflow-approver');
+  await ensureE2EAuthUser(approver);
+  const membershipId = await seedActiveMembership(
+    e2eRun.prefix,
+    seed.linkedGroupId,
+    approver.id,
+    'admin'
+  );
+  e2eRun.registerEntityId(membershipId);
+
+  const workflowId = deterministicE2EUuid(`${e2eRun.prefix}:shared-workflow`);
+  const workflowName = 'Joint review workflow';
+  e2eRun.registerEntityId(workflowId);
+  await sql`
+    update public."group" set owner_id = ${approver.id} where id = ${seed.linkedGroupId};
+    delete from public.group_membership
+    where group_id = ${seed.linkedGroupId} and user_id = ${seed.userId};
+
+    insert into public.group_workflow (id, group_id, start_group_id, name, status, created_by_id)
+    values (${workflowId}, ${seed.groupId}, ${seed.linkedGroupId}, ${workflowName}, 'pending_approval', ${seed.userId});
+
+    insert into public.group_workflow_approval (workflow_id, group_id, requested_by_group_id, status)
+    values (${workflowId}, ${seed.groupId}, ${seed.groupId}, 'accepted'),
+           (${workflowId}, ${seed.linkedGroupId}, ${seed.groupId}, 'pending');
+  `;
+
+  const workflowPath = (groupId: string) =>
+    `/group/${groupId}/network?tab=manage-workflows&workflowId=${workflowId}`;
+  const approvalAction = '[data-action-id="network.workflow.approval.accept"]';
+  const approverBrowser = await openGroupActorPage(
+    browser,
+    approver,
+    isMobile ? { viewport: narrowViewport, isMobile: true, hasTouch: true } : undefined
+  );
+  try {
+    await page.goto(workflowPath(seed.groupId));
+    await expect(page.getByText(workflowName, { exact: true })).toBeVisible({ timeout: 35_000 });
+    await expect(page.locator(approvalAction)).toHaveCount(0);
+
+    const approverPage = approverBrowser.page;
+    await approverPage.goto(workflowPath(seed.linkedGroupId));
+    const workflowApproval = approverPage.locator(approvalAction);
+    await expect(workflowApproval).toBeVisible({ timeout: 35_000 });
+    if (isMobile) await workflowApproval.tap();
+    else await workflowApproval.press('Enter');
+
+    await expect
+      .poll(
+        async () => {
+          const [saved] = await sql`
+          select workflow.status, approval.status as approval_status
+          from public.group_workflow workflow
+          join public.group_workflow_approval approval on approval.workflow_id = workflow.id
+          where workflow.id = ${workflowId} and approval.group_id = ${seed.linkedGroupId}
+        `;
+          return saved;
+        },
+        { timeout: 35_000 }
+      )
+      .toMatchObject({ status: 'active', approval_status: 'accepted' });
+
+    const activeStatus = (workflowPage: typeof page) =>
+      workflowPage
+        .getByRole('row')
+        .filter({ hasText: workflowName })
+        .getByText('active', { exact: true });
+    await expect(activeStatus(page)).toBeVisible({ timeout: 30_000 });
+    await approverPage.reload({ waitUntil: 'domcontentloaded' });
+    await expect(activeStatus(approverPage)).toBeVisible({ timeout: 30_000 });
+    await expect(workflowApproval).toHaveCount(0);
+  } finally {
+    await approverBrowser.close();
   }
 });

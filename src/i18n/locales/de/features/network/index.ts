@@ -6,6 +6,8 @@ export const networkTranslations = {
   },
   workflows: {
     showAllWorkflows: 'Alle Workflows anzeigen',
+    loadingFocused: 'Workflow wird geladen…',
+    focusedUnavailable: 'Dieser Workflow ist nicht verfügbar.',
     acceptedPending: 'Akzeptiert, wartet auf andere',
     acceptedPendingDescription:
       'Workflow-Anfragen, die diese Gruppe akzeptiert hat und die noch Bestätigungen anderer Gruppen brauchen.',
