@@ -55,8 +55,7 @@ export function useVotingPasswordTabController({ userId }: UseVotingPasswordTabC
     );
   const showConfirmPasswordSuccess =
     confirmPasswordTouched &&
-    debouncedPassword.length > 0 &&
-    debouncedConfirmPassword.length > 0 &&
+    isValidVotingPassword(debouncedPassword) &&
     debouncedPassword === debouncedConfirmPassword;
 
   const resetForm = () => {

@@ -7,7 +7,7 @@ import {
 } from './fixtures/domains/governance';
 import { gotoReady } from './fixtures/domains/groups';
 import type { SeedData } from './fixtures/seed';
-import { expect, test } from './fixtures/test';
+import { expect, test, type E2ERunFixture } from './fixtures/test';
 
 async function enterPin(dialog: Locator, pin: string) {
   const group = dialog.getByRole('group', { name: /voting PIN/i });
@@ -36,20 +36,11 @@ async function prepareOfflineEvent(seed: SeedData, agendaType: 'vote' | 'electio
   });
 }
 
-test('validates, saves, and edits the final offline vote before closing it @nightly @mobile', async ({
-  e2eRun,
-  isMobile,
-  page,
-  seed,
-}) => {
-  test.setTimeout(300_000);
-  if (isMobile) await page.setViewportSize({ width: 320, height: 740 });
-  const activate = (item: Locator) => (isMobile ? item.tap() : item.press('Enter'));
+async function prepareOfflineVote(seed: SeedData, e2eRun: E2ERunFixture) {
   const sql = db();
   const voteId = governanceEntityId(e2eRun, 'offline-final-vote');
   const acceptId = governanceEntityId(e2eRun, 'offline-choice-accept');
   const rejectId = governanceEntityId(e2eRun, 'offline-choice-reject');
-  const route = `/event/${seed.eventId}/agenda/${seed.agendaItemId}`;
   await prepareOfflineEvent(seed, 'vote');
   await sql.begin(async tx => {
     await tx`delete from public.election where id=${seed.electionId}`;
@@ -61,12 +52,6 @@ test('validates, saves, and edits the final offline vote before closing it @nigh
     await tx`insert into public.vote_choice(id,vote_id,label,semantic_key,order_index)
       values (${acceptId},${voteId},'Accept','accept',0),(${rejectId},${voteId},'Reject','reject',1)`;
   });
-
-  const open = page.locator('[data-action-id="agendas.toolbar.offline-tally.open"]');
-  const dialog = page.getByRole('dialog', { name: 'Final offline tally' });
-  const counts = dialog.locator('[data-action-id="agendas.offline-tally.counts.confirm"]');
-  const accept = dialog.getByRole('spinbutton', { name: 'Accept', exact: true });
-  const reject = dialog.getByRole('spinbutton', { name: 'Reject', exact: true });
   const savedCounts = async () =>
     Object.fromEntries(
       (
@@ -75,6 +60,27 @@ test('validates, saves, and edits the final offline vote before closing it @nigh
     `
       ).map(row => [row.choice_id, row.count])
     );
+  return { voteId, acceptId, rejectId, savedCounts };
+}
+
+test('validates, saves, and edits the final offline vote before closing it @nightly @mobile', async ({
+  e2eRun,
+  isMobile,
+  page,
+  seed,
+}) => {
+  test.setTimeout(300_000);
+  if (isMobile) await page.setViewportSize({ width: 320, height: 740 });
+  const activate = (item: Locator) => (isMobile ? item.tap() : item.press('Enter'));
+  const sql = db();
+  const { voteId, acceptId, rejectId, savedCounts } = await prepareOfflineVote(seed, e2eRun);
+  const route = `/event/${seed.eventId}/agenda/${seed.agendaItemId}`;
+
+  const open = page.locator('[data-action-id="agendas.toolbar.offline-tally.open"]');
+  const dialog = page.getByRole('dialog', { name: 'Final offline tally' });
+  const counts = dialog.locator('[data-action-id="agendas.offline-tally.counts.confirm"]');
+  const accept = dialog.getByRole('spinbutton', { name: 'Accept', exact: true });
+  const reject = dialog.getByRole('spinbutton', { name: 'Reject', exact: true });
 
   await gotoReady(page, route);
   await expect(open).toBeVisible({ timeout: 40_000 });
@@ -128,6 +134,117 @@ test('validates, saves, and edits the final offline vote before closing it @nigh
   await gotoReady(page, route);
   await expect(page.getByText(/^3 votes$/i)).toBeVisible({ timeout: 35_000 });
   await expect(open).toHaveCount(0);
+});
+
+test('sets and rotates a voting PIN from account settings @pr @mobile', async ({
+  e2eRun,
+  e2eUser,
+  isMobile,
+  page,
+  seed,
+}) => {
+  test.setTimeout(300_000);
+  if (isMobile) await page.setViewportSize({ width: 320, height: 740 });
+  const activate = (item: Locator) => (isMobile ? item.tap() : item.press('Enter'));
+  const sql = db();
+  await sql`delete from public.voting_password where user_id=${seed.userId}`;
+  const { acceptId, rejectId, savedCounts } = await prepareOfflineVote(seed, e2eRun);
+  const pinSavedAt = async () => {
+    const [row] =
+      await sql`select updated_at from public.voting_password where user_id=${seed.userId}`;
+    return row?.updated_at ?? null;
+  };
+  const initialPin = '2468';
+  const rotatedPin = '0864';
+  const settings = `/user/${seed.userId}/settings?tab=passwords`;
+  const form = page.locator('form[data-action-id="users.voting-password.submit"]');
+  const pin = form.locator('#voting-password');
+  const confirmation = form.locator('#confirm-voting-password');
+  const save = form.getByRole('button', { name: 'Save Password', exact: true });
+  const update = form.getByRole('button', { name: 'Update Voting Password', exact: true });
+  const dialog = page.getByRole('dialog', { name: 'Confirm Change' });
+  const currentPassword = dialog.getByLabel('Current Account Password', { exact: true });
+  const confirm = dialog.getByRole('button', { name: 'Confirm', exact: true });
+  const agenda = `/event/${seed.eventId}/agenda/${seed.agendaItemId}`;
+  const openTally = page.locator('[data-action-id="agendas.toolbar.offline-tally.open"]');
+  const tally = page.getByRole('dialog', { name: 'Final offline tally' });
+  const accept = tally.getByRole('spinbutton', { name: 'Accept', exact: true });
+  const confirmCounts = tally.locator('[data-action-id="agendas.offline-tally.counts.confirm"]');
+
+  await gotoReady(page, settings);
+  await expect(page.getByText('Not Set', { exact: true })).toBeVisible({ timeout: 35_000 });
+  await expect(save).toBeDisabled();
+  await pin.fill('24');
+  await confirmation.fill('25');
+  await expect(pin).toHaveAttribute('aria-invalid', 'true');
+  await expect(confirmation).toHaveAttribute('aria-invalid', 'true');
+  await confirmation.fill('24');
+  await expect(confirmation).toHaveAttribute('aria-invalid', 'false');
+  await expect.soft(confirmation).not.toHaveAttribute('data-valid', 'true', { timeout: 1500 });
+  await expect(save).toBeDisabled();
+  await pin.fill('2 468');
+  await confirmation.fill('24-68');
+  await expect.soft(pin).toHaveValue(initialPin, { timeout: 1500 });
+  await expect.soft(confirmation).toHaveValue(initialPin, { timeout: 1500 });
+  await expect(save).toBeEnabled({ timeout: 3000 });
+
+  await activate(save);
+  await expect(confirm).toBeDisabled();
+  await activate(dialog.getByRole('button', { name: 'Cancel', exact: true }));
+  await expect(dialog).toHaveCount(0);
+  await expect(save).toBeFocused();
+  await expect(pin).toHaveValue(initialPin);
+  expect(await pinSavedAt()).toBeNull();
+
+  await activate(save);
+  await currentPassword.fill(`${e2eUser.password}-mistyped`);
+  await activate(confirm);
+  await expect(dialog.getByRole('alert')).toHaveText('Current password is incorrect');
+  expect(await pinSavedAt()).toBeNull();
+  await currentPassword.fill(e2eUser.password);
+  await activate(confirm);
+  await expect(dialog).toHaveCount(0, { timeout: 35_000 });
+  await expect(pin).toHaveValue('');
+  await expect(confirmation).toHaveValue('');
+  await expect.poll(pinSavedAt, { timeout: 25_000 }).not.toBeNull();
+  const initialSave = await pinSavedAt();
+
+  await gotoReady(page, agenda);
+  await expect(openTally).toBeVisible({ timeout: 40_000 });
+  await activate(openTally);
+  await accept.fill('1');
+  await activate(confirmCounts);
+  await enterPin(tally, initialPin);
+  await expect(tally).toBeHidden({ timeout: 35_000 });
+  await expect.poll(savedCounts, { timeout: 25_000 }).toEqual({ [acceptId]: 1, [rejectId]: 0 });
+
+  await gotoReady(page, settings);
+  await expect(page.getByText('Set', { exact: true })).toBeVisible({ timeout: 35_000 });
+  await expect(update).toBeDisabled();
+  await pin.fill('08-64');
+  await confirmation.fill(rotatedPin);
+  await activate(update);
+  await currentPassword.fill(e2eUser.password);
+  await activate(confirm);
+  await expect(dialog).toHaveCount(0, { timeout: 35_000 });
+  await expect(pin).toHaveValue('');
+  await expect(confirmation).toHaveValue('');
+  await expect.poll(pinSavedAt, { timeout: 25_000 }).not.toEqual(initialSave);
+
+  await gotoReady(page, agenda);
+  await expect(openTally).toBeVisible({ timeout: 40_000 });
+  await activate(openTally);
+  await expect(accept).toHaveValue('1');
+  await accept.fill('2');
+  await activate(confirmCounts);
+  await enterPin(tally, initialPin);
+  await expect(tally.getByRole('alert')).toHaveText('The voting PIN is incorrect.', {
+    timeout: 35_000,
+  });
+  expect(await savedCounts()).toEqual({ [acceptId]: 1, [rejectId]: 0 });
+  await enterPin(tally, rotatedPin);
+  await expect(tally).toBeHidden({ timeout: 35_000 });
+  await expect.poll(savedCounts, { timeout: 25_000 }).toEqual({ [acceptId]: 2, [rejectId]: 0 });
 });
 
 test('enforces election limits, restores the offline tally and shows the winner @nightly @mobile', async ({
