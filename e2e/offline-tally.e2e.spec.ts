@@ -133,6 +133,7 @@ test('validates, saves, and edits the final offline vote before closing it @nigh
     .toEqual({ status: 'closed', closed_reason: 'all_voters' });
   await gotoReady(page, route);
   await expect(page.getByText(/^3 votes$/i)).toBeVisible({ timeout: 35_000 });
+  await expect(page.getByText('Closed', { exact: true })).toBeVisible({ timeout: 35_000 });
   await expect(open).toHaveCount(0);
 });
 
