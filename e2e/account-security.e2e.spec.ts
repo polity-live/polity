@@ -211,86 +211,134 @@ async function mockCurrencyApi(context: BrowserContext) {
   );
 }
 
-test('globally revokes sessions when the password changes @nightly @agent1-promotion', async ({
-  browser,
-  page,
-  e2eUser,
-}) => {
-  const newPassword = `${e2eUser.password}-changed`;
-  let secondaryContext: BrowserContext | undefined;
-  const countSessions = async () => {
-    const [row] = await db()`
+for (const requiresEmailCode of [false, true]) {
+  test(`globally revokes sessions when the password changes from a ${requiresEmailCode ? 'stale' : 'recent'} session @nightly @agent1-promotion @mobile`, async ({
+    browser,
+    page,
+    e2eUser,
+    isMobile,
+  }) => {
+    test.setTimeout(240_000);
+    if (isMobile) await page.setViewportSize({ width: 320, height: 740 });
+    const newPassword = `${e2eUser.password}-changed`;
+    const activate = (button: Locator) => (isMobile ? button.tap() : button.press('Enter'));
+    let secondaryContext: BrowserContext | undefined;
+    const countSessions = async () => {
+      const [row] = await db()`
       select count(*)::int as count from auth.sessions where user_id = ${e2eUser.id}::uuid
     `;
-    return row?.count ?? 0;
-  };
+      return row?.count ?? 0;
+    };
 
-  try {
-    secondaryContext = await browser.newContext({ baseURL: e2eBaseUrl() });
-    await secondaryContext.addInitScript(alphaWarningSessionKey => {
-      window.sessionStorage.setItem(alphaWarningSessionKey, 'true');
-    }, ALPHA_WARNING_SESSION_KEY);
-    await mockCurrencyApi(secondaryContext);
-    const secondaryPage = await secondaryContext.newPage();
-    await secondaryPage.goto('/auth/sign-in');
-    await signInThroughUi(secondaryPage, e2eUser);
-    await expect.poll(countSessions).toBeGreaterThanOrEqual(2);
+    try {
+      secondaryContext = await browser.newContext({ baseURL: e2eBaseUrl() });
+      await secondaryContext.addInitScript(alphaWarningSessionKey => {
+        window.sessionStorage.setItem(alphaWarningSessionKey, 'true');
+      }, ALPHA_WARNING_SESSION_KEY);
+      await mockCurrencyApi(secondaryContext);
+      const secondaryPage = await secondaryContext.newPage();
+      await secondaryPage.goto('/auth/sign-in');
+      await signInThroughUi(secondaryPage, e2eUser);
+      await expect.poll(countSessions, { timeout: 25_000 }).toBeGreaterThanOrEqual(2);
+      const activeSessions = await countSessions();
+      if (requiresEmailCode) {
+        await db()`update auth.sessions set created_at = now() - interval '25 hours'
+        where user_id = ${e2eUser.id}::uuid`;
+      }
 
-    await page.goto(`/user/${e2eUser.id}/settings?tab=passwords`);
-    await page.locator('#account-password').fill(newPassword);
-    await page.locator('#account-password-confirm').fill(newPassword);
-    await page
-      .locator('form[data-action-id="users.account.password.submit"]')
-      .getByRole('button', { name: /update account password/i })
-      .click();
-    await page.locator('#current-account-password').fill(e2eUser.password);
-    await page
-      .locator('form[data-action-id="users.security-confirmation.submit"]')
-      .getByRole('button', { name: /confirm/i })
-      .click();
+      await page.goto(`/user/${e2eUser.id}/settings?tab=passwords`);
+      await waitForAppReady(page);
+      const save = page
+        .locator('form[data-action-id="users.account.password.submit"]')
+        .getByRole('button', { name: /update account password/i });
+      const dialog = page.getByRole('dialog');
+      const confirm = dialog.getByRole('button', { name: 'Confirm', exact: true });
+      const currentPassword = dialog.locator('#current-account-password');
+      const codeInput = dialog.locator('#account-verification-code');
 
-    let code: string | null = null;
-    await expect
-      .poll(
-        async () => {
-          code = await latestSecurityCode(e2eUser.email);
-          return code;
-        },
-        { timeout: 30_000 }
-      )
-      .not.toBeNull();
-    if (!code) throw new Error('Security verification code was not delivered.');
-    await page.locator('#account-verification-code').fill(code);
-    await page
-      .locator('form[data-action-id="users.security-confirmation.submit"]')
-      .getByRole('button', { name: /confirm/i })
-      .click();
+      await page.locator('#account-password').fill(newPassword);
+      await page.locator('#account-password-confirm').fill(`${newPassword}-mistyped`);
+      await expect(save).toBeDisabled();
+      await page.locator('#account-password-confirm').fill(newPassword);
+      await activate(save);
+      await expect(currentPassword).toBeFocused();
+      await expect(confirm).toBeDisabled();
+      await activate(dialog.getByRole('button', { name: 'Cancel', exact: true }));
+      await expect(dialog).toBeHidden();
+      await expect(save).toBeFocused();
 
-    await expect(page).toHaveURL(/\/auth\/sign-in/);
-    await expect.poll(countSessions).toBe(0);
-    await secondaryPage.reload({ waitUntil: 'domcontentloaded' });
-    await expect(secondaryPage).toHaveURL(/\/auth\/sign-in/, { timeout: 30_000 });
+      await activate(save);
+      await currentPassword.fill(`${e2eUser.password}-mistyped`);
+      await activate(confirm);
+      await expect(dialog.getByRole('alert')).toHaveText('Current password is incorrect');
+      await expect(currentPassword).toHaveAttribute('aria-invalid', 'true');
+      await expect.poll(countSessions).toBe(activeSessions);
+      await currentPassword.fill(e2eUser.password);
+      await activate(confirm);
 
-    const signInForm = page.locator('form[data-action-id="auth.sign-in.submit.password"]');
-    await signInForm.locator('#email').fill(e2eUser.email);
-    await signInForm.locator('#password').fill(e2eUser.password);
-    await signInForm.getByRole('button', { name: 'Sign in', exact: true }).click();
-    await expect(
-      signInForm.getByText(/invalid email or password|invalid login credentials/i)
-    ).toBeVisible();
-    await expect(page).toHaveURL(/\/auth\/sign-in/);
+      if (requiresEmailCode) {
+        await expect(codeInput).toBeVisible({ timeout: 25_000 });
+        await expect(codeInput).toBeFocused();
+        await expect(confirm).toBeDisabled();
+        await expect.poll(countSessions).toBe(activeSessions);
 
-    await signInThroughUi(
-      page,
-      { ...e2eUser, password: newPassword },
-      new RegExp(`/user/${e2eUser.id}/settings$`)
-    );
-    await expect(page.getByRole('tab', { name: 'Account & Passwords' })).toBeVisible();
-  } finally {
-    await secondaryContext?.close().catch(() => undefined);
-    // The e2eRun fixture deletes this test's account and all of its sessions.
-  }
-});
+        const challenge: { code: string | null } = { code: null };
+        await expect
+          .poll(
+            async () => {
+              challenge.code = await latestSecurityCode(e2eUser.email);
+              return challenge.code;
+            },
+            { timeout: 30_000 }
+          )
+          .not.toBeNull();
+        const { code } = challenge;
+        if (!code) throw new Error('Security verification code was not delivered.');
+        await codeInput.fill('12345');
+        await expect(confirm).toBeDisabled();
+        await codeInput.fill(code === '000000' ? '000001' : '000000');
+        await activate(confirm);
+        await expect(dialog.getByRole('alert')).toContainText(
+          'The code is incorrect or has expired',
+          {
+            timeout: 25_000,
+          }
+        );
+        await expect(codeInput).toHaveAttribute('aria-invalid', 'true');
+        await expect.poll(countSessions).toBe(activeSessions);
+        await codeInput.fill(`${code.slice(0, 3)} ${code.slice(3)}`);
+        await expect(codeInput).toHaveValue(code);
+        await expect(dialog.getByRole('alert')).toHaveCount(0);
+        await activate(confirm);
+      }
+
+      await expect(page).toHaveURL(/\/auth\/sign-in/, { timeout: 30_000 });
+      await expect.poll(countSessions, { timeout: 25_000 }).toBe(0);
+      if (!requiresEmailCode) expect(await latestSecurityCode(e2eUser.email)).toBeNull();
+      await secondaryPage.reload({ waitUntil: 'domcontentloaded' });
+      await expect(secondaryPage).toHaveURL(/\/auth\/sign-in/, { timeout: 30_000 });
+
+      const signInForm = page.locator('form[data-action-id="auth.sign-in.submit.password"]');
+      await signInForm.locator('#email').fill(e2eUser.email);
+      await signInForm.locator('#password').fill(e2eUser.password);
+      await activate(signInForm.getByRole('button', { name: 'Sign in', exact: true }));
+      await expect(
+        signInForm.getByText(/invalid email or password|invalid login credentials/i)
+      ).toBeVisible();
+      await expect(page).toHaveURL(/\/auth\/sign-in/);
+
+      await signInThroughUi(
+        page,
+        { ...e2eUser, password: newPassword },
+        new RegExp(`/user/${e2eUser.id}/settings$`)
+      );
+      await expect(page.getByRole('tab', { name: 'Account & Passwords' })).toBeVisible();
+    } finally {
+      await secondaryContext?.close().catch(() => undefined);
+      // The e2eRun fixture deletes this test's account and all of its sessions.
+    }
+  });
+}
 
 test.describe('password recovery', () => {
   test.use({ storageState: { cookies: [], origins: [] } });

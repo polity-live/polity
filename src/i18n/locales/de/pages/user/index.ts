@@ -80,6 +80,7 @@ export const userPageTranslations = {
       'Wir haben dir einen sechsstelligen Code gesendet. Gib ihn ein, um die Passwortänderung zu bestätigen.',
     codeLabel: 'Bestätigungscode',
     codePlaceholder: '6-stelliger Code',
+    invalidCode: 'Der Code ist falsch oder abgelaufen. Prüfe deine E-Mail und versuche es erneut.',
   },
   settingsForm: {
     avatar: {

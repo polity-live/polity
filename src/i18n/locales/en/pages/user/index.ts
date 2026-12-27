@@ -79,6 +79,7 @@ export const userPageTranslations = {
     codeDescription: 'We sent you a six-digit code. Enter it to confirm the password change.',
     codeLabel: 'Verification code',
     codePlaceholder: '6-digit code',
+    invalidCode: 'The code is incorrect or has expired. Check your email and try again.',
   },
   settingsForm: {
     avatar: {

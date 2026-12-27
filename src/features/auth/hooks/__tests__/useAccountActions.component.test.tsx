@@ -12,7 +12,9 @@ const mocks = vi.hoisted(() => ({
   refresh: vi.fn(),
   signOut: vi.fn(),
   createClient: vi.fn(),
+  createPasswordVerificationClient: vi.fn(),
   signIn: vi.fn(),
+  signOutVerification: vi.fn(),
   reauthenticate: vi.fn(),
   updateUser: vi.fn(),
   toastSuccess: vi.fn(),
@@ -28,7 +30,10 @@ vi.mock('@/providers/auth-provider', () => ({
     signOut: mocks.signOut,
   }),
 }));
-vi.mock('@/lib/supabase/client', () => ({ createClient: mocks.createClient }));
+vi.mock('@/lib/supabase/client', () => ({
+  createClient: mocks.createClient,
+  createPasswordVerificationClient: mocks.createPasswordVerificationClient,
+}));
 vi.mock('@/features/shared/ui/ui/sonner', () => ({
   toast: { success: mocks.toastSuccess, error: mocks.toastError },
 }));
@@ -48,6 +53,7 @@ beforeEach(() => {
   mocks.refresh.mockResolvedValue(undefined);
   mocks.signOut.mockResolvedValue(undefined);
   mocks.signIn.mockResolvedValue({ error: null });
+  mocks.signOutVerification.mockResolvedValue({ error: null });
   mocks.reauthenticate.mockResolvedValue({ error: null });
   mocks.updateUser.mockResolvedValue({
     data: { user: { email: 'person@example.test' } },
@@ -56,10 +62,12 @@ beforeEach(() => {
   mocks.redirect.mockReturnValue('https://app.test/auth/callback');
   mocks.createClient.mockReturnValue({
     auth: {
-      signInWithPassword: mocks.signIn,
       reauthenticate: mocks.reauthenticate,
       updateUser: mocks.updateUser,
     },
+  });
+  mocks.createPasswordVerificationClient.mockReturnValue({
+    auth: { signInWithPassword: mocks.signIn, signOut: mocks.signOutVerification },
   });
   vi.spyOn(console, 'error').mockImplementation(() => undefined);
 });
@@ -95,6 +103,7 @@ describe('verifyCurrentPassword', () => {
       error: 'pages.user.securityConfirmation.passwordRequired',
     });
     expect(mocks.createClient).not.toHaveBeenCalled();
+    expect(mocks.createPasswordVerificationClient).not.toHaveBeenCalled();
   });
 
   it('rejects users without email and invalid passwords', async () => {
@@ -122,6 +131,8 @@ describe('verifyCurrentPassword', () => {
       email: 'person@example.test',
       password: 'secret',
     });
+    expect(mocks.signOutVerification).toHaveBeenCalledWith({ scope: 'local' });
+    expect(mocks.createClient).not.toHaveBeenCalled();
 
     mocks.signIn.mockRejectedValueOnce(new Error('offline'));
     await expect(result.current.verifyCurrentPassword('secret')).resolves.toEqual({
@@ -172,6 +183,7 @@ describe('updateAccountPassword', () => {
 
   it('requests a verification nonce after current-password verification', async () => {
     const { result } = renderHook(() => useAccountActions());
+    mocks.updateUser.mockResolvedValueOnce({ error: { code: 'reauthentication_needed' } });
     await act(async () =>
       expect(result.current.updateAccountPassword('new-secret', 'old-secret')).resolves.toEqual({
         success: false,
@@ -180,7 +192,36 @@ describe('updateAccountPassword', () => {
     );
     expect(mocks.signIn).toHaveBeenCalled();
     expect(mocks.reauthenticate).toHaveBeenCalled();
-    expect(mocks.updateUser).not.toHaveBeenCalled();
+    expect(mocks.updateUser).toHaveBeenCalledWith({
+      password: 'new-secret',
+      current_password: 'old-secret',
+    });
+    expect(mocks.signOut).not.toHaveBeenCalled();
+  });
+
+  it('updates a recent session without requesting an email code', async () => {
+    const { result } = renderHook(() => useAccountActions());
+    await act(async () =>
+      expect(result.current.updateAccountPassword('new-secret', 'old-secret')).resolves.toEqual({
+        success: true,
+      })
+    );
+    expect(mocks.reauthenticate).not.toHaveBeenCalled();
+    expect(mocks.signOut).toHaveBeenCalledOnce();
+  });
+
+  it('returns a code-specific error without signing out for a rejected nonce', async () => {
+    const { result } = renderHook(() => useAccountActions());
+    mocks.updateUser.mockResolvedValueOnce({ error: { code: 'reauthentication_not_valid' } });
+    await act(async () =>
+      expect(
+        result.current.updateAccountPassword('new-secret', 'old-secret', 'wrong-code')
+      ).resolves.toEqual({
+        success: false,
+        error: 'pages.user.securityConfirmation.invalidCode',
+      })
+    );
+    expect(mocks.signOut).not.toHaveBeenCalled();
   });
 
   it('updates with nonce and includes current password only when applicable', async () => {
@@ -219,6 +260,7 @@ describe('updateAccountPassword', () => {
 
   it('reports reauthentication and update errors', async () => {
     const { result } = renderHook(() => useAccountActions());
+    mocks.updateUser.mockResolvedValueOnce({ error: { code: 'reauthentication_needed' } });
     mocks.reauthenticate.mockResolvedValueOnce({ error: new Error('reauth failed') });
     await act(async () =>
       expect(result.current.updateAccountPassword('new-secret', 'old-secret')).resolves.toEqual({
