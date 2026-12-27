@@ -412,7 +412,7 @@ describe('auth form view contracts', () => {
     expect(callbacks.onGoogleAuth).toHaveBeenCalledTimes(1);
     expect(callbacks.onMagicLink).toHaveBeenCalledTimes(1);
     expect(callbacks.onGoToSignUp).toHaveBeenCalledTimes(1);
-    expect(screen.getByText('Sign in failed')).toBeTruthy();
+    expect(screen.getByRole('alert').textContent).toBe('Sign in failed');
     expect(screen.getByText('Magic link sent')).toBeTruthy();
     expectNativeKeyboardAndFocusContract('auth.sign-in.navigate.forgot-password');
     expectNativeKeyboardAndFocusContract('auth.sign-in.navigate.sign-up');
@@ -552,7 +552,7 @@ describe('auth form view contracts', () => {
         {...callbacks}
       />
     );
-    expect(screen.getByText('Not authorized')).toBeTruthy();
+    expect(screen.getByRole('alert').textContent).toBe('Not authorized');
     expect(screen.getByRole('button', { name: 'Creating account' }).hasAttribute('disabled')).toBe(
       true
     );
@@ -585,6 +585,9 @@ describe('auth form view contracts', () => {
         showConfirmPasswordSuccess={false}
         {...callbacks}
       />
+    );
+    expect(document.activeElement).toBe(
+      screen.getByRole('heading', { name: signUpCopy.confirmationPendingTitle })
     );
     fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
     fireEvent.click(screen.getByRole('button', { name: 'Use another email' }));

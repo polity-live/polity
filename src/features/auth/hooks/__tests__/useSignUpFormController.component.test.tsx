@@ -124,6 +124,12 @@ describe('useSignUpFormController validation', () => {
       showPasswordError: true,
       showPasswordSuccess: false,
     });
+    act(() => result.current.onConfirmPasswordChange('short'));
+    expect(result.current).toMatchObject({
+      isFormValid: false,
+      showConfirmPasswordError: false,
+      showConfirmPasswordSuccess: false,
+    });
     act(() => result.current.onPasswordChange('secret1'));
     expect(result.current).toMatchObject({
       isFormValid: false,

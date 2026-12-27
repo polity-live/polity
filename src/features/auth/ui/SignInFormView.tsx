@@ -128,7 +128,11 @@ export function SignInFormView({
           }
         />
 
-        {displayError ? <InlineNotice variant="destructive">{displayError}</InlineNotice> : null}
+        {displayError ? (
+          <InlineNotice variant="destructive" role="alert">
+            {displayError}
+          </InlineNotice>
+        ) : null}
 
         {magicLinkSent ? <InlineNotice variant="success">{copy.magicLinkSent}</InlineNotice> : null}
 
