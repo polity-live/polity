@@ -325,6 +325,20 @@ export function useEditor(options: UseEditorOptions): EditorState & EditorAction
     return entityId;
   }, [entityType, entityId, amendmentDocsCollabs, selectedProcessBranch?.document?.id]);
 
+  const rawDocument =
+    entityType === 'amendment'
+      ? (selectedProcessBranch?.document ?? amendmentDocsCollabs?.document)
+      : documentData;
+  const documentRevision = rawDocument?.content_revision ?? undefined;
+  const isVersionedDocument = documentRevision !== undefined;
+  if (rawDocument && baseRevision.current.id !== rawDocument.id) {
+    baseRevision.current = {
+      id: rawDocument.id,
+      revision: documentRevision ?? 0,
+      signature: JSON.stringify(rawDocument.content),
+    };
+  }
+
   const entityContextKey = useMemo(() => {
     if (!entity) return null;
     return `${entity.id}:${entity.metadata?.processBranchId ?? 'main'}`;
@@ -437,7 +451,7 @@ export function useEditor(options: UseEditorOptions): EditorState & EditorAction
   // Handler for remote content arriving via broadcast (does NOT persist to Zero)
   const handleRemoteContent = useCallback(
     (remoteContent: Value) => {
-      if (!isInitialized.current) return;
+      if (!isInitialized.current || isVersionedDocument) return;
       const remoteSignature = getEditorContentSignature(remoteContent);
       if (remoteSignature === latestEditorContentSignature.current) {
         editorSelectionDebugLog('content-source:realtime-broadcast:semantic-noop', {
@@ -459,16 +473,18 @@ export function useEditor(options: UseEditorOptions): EditorState & EditorAction
       latestEditorContentSignature.current = remoteSignature;
       setContentState(remoteContent);
     },
-    [contentEntityId, entityId, entityType]
+    [contentEntityId, entityId, entityType, isVersionedDocument]
   );
 
-  // Real-time content broadcasting via Supabase
+  // Versioned documents receive content and its save revision together through Zero.
+  // Unversioned content still uses Supabase broadcasts for immediate updates.
   const { broadcastContent } = useRealtimeSync({
     entityId: contentEntityId,
     userId,
     content,
     onRemoteContent: handleRemoteContent,
-    enabled: !!contentEntityId && !!userId && !readOnly && !isAmendmentEventPhase,
+    enabled:
+      !isVersionedDocument && !!contentEntityId && !!userId && !readOnly && !isAmendmentEventPhase,
   });
 
   // Initialize entity data
@@ -553,7 +569,26 @@ export function useEditor(options: UseEditorOptions): EditorState & EditorAction
     const remoteUpdatedAt = entity.updatedAt || 0;
     const remoteContent = entity.content?.length ? entity.content : DEFAULT_EDITOR_CONTENT;
     const remoteContentSignature = getEditorContentSignature(remoteContent);
-    if (remoteContentSignature === latestEditorContentSignature.current) {
+    const sameContent = remoteContentSignature === latestEditorContentSignature.current;
+    const forceCanonicalRemoteContent =
+      mode === 'vote_internal' || mode === 'event_final_closing_vote';
+    const newerRevision =
+      documentRevision !== undefined && documentRevision > baseRevision.current.revision;
+    if (documentRevision !== undefined && documentRevision < baseRevision.current.revision) return;
+
+    if (newerRevision) {
+      if (!hasUnsavedChanges && !pendingContentSave.current) {
+        baseRevision.current = {
+          id: contentEntityId,
+          revision: documentRevision,
+          signature: JSON.stringify(remoteContent),
+        };
+      } else if (!forceCanonicalRemoteContent) {
+        return;
+      }
+    }
+
+    if (sameContent) {
       editorSelectionDebugLog('content-source:zero-remote-update:local-echo', {
         contentEntityId,
         contentSignature: summarizeRichTextValue(remoteContent),
@@ -565,16 +600,13 @@ export function useEditor(options: UseEditorOptions): EditorState & EditorAction
       return;
     }
 
-    const forceCanonicalRemoteContent =
-      mode === 'vote_internal' || mode === 'event_final_closing_vote';
-    if (!forceCanonicalRemoteContent) {
+    if (!forceCanonicalRemoteContent && !newerRevision) {
       // Skip if we have an active local edit in progress
       if (isLocalChange.current || hasUnsavedChanges) return;
       // Skip if a save just happened (the poke is echoing our own write)
       if (Date.now() - lastSaveTime.current < 2000) return;
+      if (remoteUpdatedAt <= lastRemoteUpdate.current) return;
     }
-
-    if (!forceCanonicalRemoteContent && remoteUpdatedAt <= lastRemoteUpdate.current) return;
 
     editorSelectionDebugLog('content-source:zero-remote-update', {
       contentEntityId,
@@ -591,6 +623,7 @@ export function useEditor(options: UseEditorOptions): EditorState & EditorAction
     lastRemoteUpdate.current = remoteUpdatedAt;
   }, [
     contentEntityId,
+    documentRevision,
     entity,
     entity?.content,
     entity?.updatedAt,
@@ -610,24 +643,6 @@ export function useEditor(options: UseEditorOptions): EditorState & EditorAction
       return () => clearTimeout(timeout);
     }
   }, [entity?.content]);
-
-  const rawDocument =
-    entityType === 'amendment'
-      ? (selectedProcessBranch?.document ?? amendmentDocsCollabs?.document)
-      : documentData;
-  if (
-    rawDocument &&
-    (baseRevision.current.id !== rawDocument.id ||
-      (!hasUnsavedChanges &&
-        !isLocalChange.current &&
-        (rawDocument.content_revision ?? 0) >= baseRevision.current.revision))
-  ) {
-    baseRevision.current = {
-      id: rawDocument.id,
-      revision: rawDocument.content_revision ?? 0,
-      signature: JSON.stringify(rawDocument.content),
-    };
-  }
 
   // Serialize saves and wait for server acceptance before sending editor context.
   const saveContent = useCallback(
@@ -798,7 +813,7 @@ export function useEditor(options: UseEditorOptions): EditorState & EditorAction
       setHasUnsavedChanges(true);
 
       // Broadcast to peers via Supabase Realtime
-      broadcastContent(newContent);
+      if (!isVersionedDocument) broadcastContent(newContent);
 
       // Clear pending trailing save
       if (contentSaveTimeoutRef.current) {
@@ -832,6 +847,7 @@ export function useEditor(options: UseEditorOptions): EditorState & EditorAction
       readOnly,
       entityType,
       isAmendmentEventPhase,
+      isVersionedDocument,
       canSuggestInEvent,
     ]
   );

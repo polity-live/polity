@@ -124,8 +124,8 @@ vi.mock('@/features/shared/hooks/use-translation', () => ({
   translate: (key: string) => key,
 }));
 
-vi.mock('@/features/app-tutorial/events', () => ({
-  APP_TUTORIAL_AVATAR_MENU_OPENED_ACTION: 'avatar-menu.opened',
+vi.mock(import('@/features/app-tutorial/events'), async importOriginal => ({
+  ...(await importOriginal()),
   reportAppTutorialAction: (...args: unknown[]) => hookMocks.reportAppTutorialAction(...args),
 }));
 
@@ -278,6 +278,33 @@ describe('useEditor', () => {
       ).resolves.toMatchObject({ contentRevision: 2 });
     });
     expect(serverRevision).toBe(2);
+  });
+
+  it('uses the confirmed revision of a collaborator edit before saving the next edit', async () => {
+    hookMocks.amendmentDocsCollabs.document.content_revision = 7;
+    const hook = renderEditableAmendment();
+    await waitFor(() => expect(hook.result.current.content).toEqual(edited('Text')));
+
+    hookMocks.amendmentDocsCollabs = {
+      ...hookMocks.amendmentDocsCollabs,
+      document: {
+        ...hookMocks.amendmentDocsCollabs.document,
+        content_revision: 8,
+        content: edited('Collaborator edit'),
+        updated_at: 0,
+      },
+    };
+    hook.rerender();
+    await waitFor(() => expect(hook.result.current.content).toEqual(edited('Collaborator edit')));
+    expect(hook.result.current.getContentRevision()).toBe(8);
+
+    const nextEdit = edited('Owner reply to collaborator edit');
+    act(() => hook.result.current.setContent(nextEdit));
+    await waitFor(() => expect(hook.result.current.saveStatus).toBe('saved'));
+    expect(hookMocks.updateDocumentContent).toHaveBeenCalledWith(
+      expect.objectContaining({ expected_content_revision: 8, content: nextEdit })
+    );
+    expect(hookMocks.broadcastContent).not.toHaveBeenCalled();
   });
 
   it('queues the change request document write with regular saves', async () => {
