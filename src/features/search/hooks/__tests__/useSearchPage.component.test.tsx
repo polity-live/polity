@@ -143,7 +143,7 @@ describe('useSearchPage result totals', () => {
     unmount();
   });
 
-  it('keeps reports from a previous context scoped to that context', () => {
+  it('ignores a delayed result count from a previous context', () => {
     let searchURLState = makeSearchURLState('K1');
     mockUseSearchURL.mockImplementation(() => searchURLState);
     const { result, rerender, unmount } = renderHook(() => useSearchPage());
@@ -154,8 +154,8 @@ describe('useSearchPage result totals', () => {
     act(() => currentReport(3));
     expect(result.current.totalResults).toBe(3);
     act(() => previousReport(12));
-    expect(result.current.totalResults).toBeNull();
-    act(() => currentReport(3));
+    expect(result.current.totalResults).toBe(3);
+    act(() => previousReport(null));
     expect(result.current.totalResults).toBe(3);
     unmount();
   });

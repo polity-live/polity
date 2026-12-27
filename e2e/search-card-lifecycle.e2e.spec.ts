@@ -97,6 +97,106 @@ test.describe('final search cards', () => {
       .toBe(true);
     await expect(page.locator('[data-search-card-mode="preview"]')).toHaveCount(0);
   });
+
+  test('removes a topic from an older hashtag link and restores it through browser history @nightly @mobile', async ({
+    isMobile,
+    page,
+    seed,
+  }) => {
+    test.setTimeout(150_000);
+    if (isMobile) await page.setViewportSize({ width: 320, height: 740 });
+    const topic = `qa-${seed.groupId}`;
+    await db()`
+      with tag as (insert into public.hashtag (tag) values (${topic}) returning id)
+      insert into public.group_hashtag (group_id, hashtag_id)
+      select ${seed.groupId}, tag.id from tag
+    `;
+
+    const params = new URLSearchParams({
+      types: 'group',
+      q: seed.groupName.replace(/ Base Group$/, ''),
+      hashtag: topic,
+      view: 'list',
+    });
+    try {
+      await page.goto(`/search?${params}`);
+      await waitForAppReady(page);
+      const group = page.locator(`[data-search-document-id="group:${seed.groupId}"]`);
+      const otherGroup = page.locator(`[data-search-document-id="group:${seed.linkedGroupId}"]`);
+      await expect(group).toBeVisible({ timeout: 30_000 });
+      await expect(otherGroup).toHaveCount(0);
+      const filterButton = page.locator('[data-action-id="search.header.filters.toggle"]');
+      if (isMobile) await filterButton.tap();
+      else await filterButton.press('Enter');
+      const filters = page.getByRole('dialog');
+      const topicChoice = filters
+        .locator('[data-action-id="timeline.filters.topic.toggle"]')
+        .filter({ hasText: topic });
+      await expect(topicChoice).toHaveAttribute('aria-pressed', 'true', { timeout: 25_000 });
+      if (isMobile) await topicChoice.tap();
+      else await topicChoice.press('Enter');
+
+      await expect(page).toHaveURL(
+        url => !url.searchParams.has('hashtag') && !url.searchParams.has('topics'),
+        { timeout: 8000 }
+      );
+      await expect(topicChoice).toHaveAttribute('aria-pressed', 'false');
+      await filters.locator('[data-action-id="timeline.filters.close"]').click();
+      await expect(otherGroup).toBeVisible({ timeout: 25_000 });
+
+      await page.goBack();
+      await expect(page).toHaveURL(url => url.searchParams.get('hashtag') === topic);
+      await expect(group).toBeVisible();
+      await expect(otherGroup).toHaveCount(0);
+
+      await page.goForward();
+      await expect(page).toHaveURL(url => !url.searchParams.has('hashtag'));
+      await expect(otherGroup).toBeVisible({ timeout: 25_000 });
+
+      await page.goBack();
+      await expect(page).toHaveURL(url => url.searchParams.get('hashtag') === topic);
+      if (isMobile) await filterButton.tap();
+      else await filterButton.press('Enter');
+      await filters.locator('[data-action-id="timeline.filters.reset"]').click();
+      await expect(page).toHaveURL(url =>
+        ['q', 'types', 'hashtag', 'topics'].every(key => !url.searchParams.has(key))
+      );
+    } finally {
+      await db()`delete from public.hashtag where tag = ${topic}`;
+    }
+  });
+
+  test('keeps a numeric search term as text after the URL updates and reloads @nightly @mobile', async ({
+    isMobile,
+    page,
+    seed,
+  }) => {
+    test.setTimeout(150_000);
+    if (isMobile) await page.setViewportSize({ width: 320, height: 740 });
+    const term = '471925';
+    const title = `${seed.groupName} ${term}`;
+    await db()`update public."group" set name = ${title} where id = ${seed.groupId}`;
+    await page.goto(`/search?types=group&q=${encodeURIComponent(seed.linkedGroupName)}`);
+    await waitForAppReady(page);
+    const result = page.getByRole('link', { name: title, exact: true });
+    const previousResult = page.getByRole('link', { name: seed.linkedGroupName, exact: true });
+    const query = page.getByRole('searchbox');
+    await expect(previousResult).toBeVisible({ timeout: 25_000 });
+    await query.fill(term);
+    await expect(page).toHaveURL(
+      url => [term, JSON.stringify(term)].includes(url.searchParams.get('q') ?? ''),
+      { timeout: 8000 }
+    );
+    await expect(result).toBeVisible({ timeout: 25_000 });
+    await expect(previousResult).toHaveCount(0);
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await expect(query).toHaveValue(term, { timeout: 20_000 });
+    await expect(result).toBeVisible({ timeout: 25_000 });
+
+    await page.goto(`/search?types=group&q=${term}`);
+    await expect(query).toHaveValue(term, { timeout: 20_000 });
+    await expect(result).toBeVisible({ timeout: 25_000 });
+  });
 });
 
 declare global {
