@@ -21,26 +21,6 @@ import {
   TimelineCardBadge,
 } from './TimelineCardBase';
 
-export interface BlogTimelineCardProps {
-  blog: {
-    id: string;
-    title: string;
-    excerpt?: string;
-    coverImageUrl?: string;
-    readingTimeMinutes?: number;
-    authorName?: string;
-    authorAvatar?: string;
-    authorId?: string;
-    groupId?: string | null;
-    publishedAt?: string | Date;
-    readProgress?: number; // 0-100, how much user has read
-    commentCount?: number;
-    hashtags?: { id: string; tag: string }[];
-  };
-  onShare?: () => void;
-  href?: string;
-  className?: string;
-}
 
 /**
  * Format reading time for display

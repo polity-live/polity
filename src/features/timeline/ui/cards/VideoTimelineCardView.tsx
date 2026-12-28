@@ -15,28 +15,6 @@ import {
   TimelineCardActionButton,
 } from './TimelineCardBase';
 
-export interface VideoTimelineCardProps {
-  video: {
-    id: string;
-    title: string;
-    thumbnailUrl?: string;
-    duration?: number; // in seconds
-    views?: number;
-    likes?: number;
-    authorName?: string;
-    authorAvatar?: string;
-    sourceType?: 'amendment' | 'user' | 'group' | 'event' | 'blog' | 'statement';
-    sourceName?: string;
-    sourceId?: string;
-    videoUrl?: string;
-    amendmentId?: string;
-    isLiked?: boolean;
-  };
-  onPlay?: () => void;
-  onLike?: () => void;
-  onShare?: () => void;
-  className?: string;
-}
 
 /**
  * Format duration from seconds to MM:SS or HH:MM:SS
