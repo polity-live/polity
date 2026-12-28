@@ -80882,16 +80882,6 @@
       ]
     },
     {
-      "path": "src/features/shared/ui/kit-platejs/plate-types.ts",
-      "domain": "features:shared",
-      "owner": "polity/features:shared",
-      "kind": "declarative",
-      "verification": "static-contract",
-      "coverageStatus": "not-instrumented",
-      "testRefs": [],
-      "suggestedTestRefs": []
-    },
-    {
       "path": "src/features/shared/ui/kit-platejs/settings-dialog.tsx",
       "domain": "features:shared",
       "owner": "polity/features:shared",
