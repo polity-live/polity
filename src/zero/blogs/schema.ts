@@ -46,7 +46,7 @@ export const createBlogSchema = baseBlogSchema
     path: ['video_url'],
   });
 
-export const createBlogFullSchema = z.object({
+const createBlogFullSchema = z.object({
   blog: createBlogSchema,
   hashtags: z.array(z.string()).optional(),
   timeline_event: createTimelineEventSchema.nullable().optional(),

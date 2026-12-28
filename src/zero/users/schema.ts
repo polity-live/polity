@@ -5,7 +5,7 @@ import {
   primaryMediaValidationMessage,
 } from '../shared/primaryMedia';
 
-export const userGenderSchema = z.enum(['male', 'female', 'diverse']);
+const userGenderSchema = z.enum(['male', 'female', 'diverse']);
 
 // ── user ──────────────────────────────────────────────────────────────
 const userBaseSchema = z.object({

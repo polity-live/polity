@@ -22,7 +22,7 @@ const todoStartSchema = z
   .nullable();
 
 const todoArchiveModeSchema = z.enum(['active', 'archived']).default('active');
-export const todoActivitySeverityFilterSchema = z.enum(['all', 'normal', 'high']).default('all');
+const todoActivitySeverityFilterSchema = z.enum(['all', 'normal', 'high']).default('all');
 
 function applyTodoActivityQueryAccess<T>(q: T, userID: string | undefined | null): T {
   if (!isAuthenticatedUserId(userID)) return denyAllRows(q);

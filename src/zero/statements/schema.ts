@@ -150,7 +150,7 @@ export const createStatementSurveyOptionSchema = baseSurveyOptionSchema.omit({
 
 export const deleteStatementSurveyOptionSchema = z.object({ id: z.string() });
 
-export const createStatementFullSchema = z.object({
+const createStatementFullSchema = z.object({
   statement: createStatementSchema,
   hashtags: z.array(z.string()).optional(),
   survey: z

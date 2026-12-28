@@ -87,7 +87,7 @@ export type ProtocolThread = {
   })[];
 };
 
-export const protocolWorkflowAction = z.discriminatedUnion('action', [
+const protocolWorkflowAction = z.discriminatedUnion('action', [
   z.object({ action: z.literal('beginSuggestions') }),
   z.object({
     action: z.literal('comment'),

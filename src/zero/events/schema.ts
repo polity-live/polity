@@ -145,7 +145,7 @@ export const eventCreateSchema = eventBaseSchema
     message: primaryMediaValidationMessage,
     path: ['video_url'],
   });
-export const eventFullCreateSchema = z.object({
+const eventFullCreateSchema = z.object({
   event: eventCreateSchema,
   agenda_items: agendaBatchItemsSchema.optional(),
   invite_group_id: z.uuid().optional(),
