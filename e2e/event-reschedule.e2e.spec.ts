@@ -165,6 +165,7 @@ test('preserves a limited event series when renaming and rescheduling it @pr @mo
   const secondEditor = await page.context().newPage();
   if (isMobile) await secondEditor.setViewportSize({ width: 320, height: 740 });
   await gotoReady(secondEditor, settings);
+  await secondEditor.getByRole('button', { name: /^(I understand|Ich verstehe)$/i }).click();
   await expect(secondEditor.locator('#title')).toHaveValue(seed.eventTitle);
   await page.locator('#title').fill(title);
   await save.click();
