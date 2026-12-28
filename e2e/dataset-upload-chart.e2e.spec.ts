@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import type { Locator, Page } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
 import { appErrorHttpBody } from '@/features/shared/errors/app-error';
@@ -232,6 +233,95 @@ test('recovers from a malformed upload and inserts the corrected data as a chart
     await expect(savedChart.locator('svg.recharts-surface')).toBeVisible({ timeout: 35_000 });
   } finally {
     for (const dataset of await datasets()) await cleanupDatasetFlow(dataset.id);
+  }
+});
+
+test('requires a new CSV after rejecting a replacement file @pr @mobile', async ({
+  e2eRun,
+  isMobile,
+  page,
+  seed,
+}) => {
+  test.setTimeout(180_000);
+  if (isMobile) await page.setViewportSize({ width: 320, height: 740 });
+  const sql = db();
+  const title = `${e2eRun.prefix} Replacement data`;
+  const matchingDatasets = () =>
+    sql`select id from public.dataset where group_id=${seed.groupId} and title=${title}`;
+  const activate = async (control: Locator) => {
+    await expect(control).toBeEnabled({ timeout: 35_000 });
+    if (isMobile) await control.tap();
+    else await control.press('Enter');
+  };
+
+  try {
+    await seedAmendmentDocument(sql, e2eRun, seed, ['Dataset replacement']);
+    await gotoReady(page, `/amendment/${seed.amendmentId}/text`);
+    const paragraph = page.locator('[data-slate-editor="true"]').getByText('Dataset replacement');
+    await paragraph.click();
+    await activate(
+      page.getByRole('toolbar').getByRole('button', { name: 'Insert data', exact: true })
+    );
+    await activate(page.getByRole('button', { name: 'Add a dataset', exact: true }));
+
+    const upload = page.getByRole('dialog', { name: 'Add a dataset' });
+    await activate(upload.getByRole('combobox', { name: 'Group' }));
+    const group = page.getByRole('option', { name: seed.groupName, exact: true });
+    await expect(group).toBeVisible();
+    if (isMobile) await group.tap();
+    else await group.click();
+    const file = upload.getByLabel('Choose CSV or TSV', { exact: true });
+    await file.setInputFiles({
+      name: 'previous.csv',
+      mimeType: 'text/csv',
+      buffer: Buffer.from('Area,Amount\nOld,1'),
+    });
+    await expect(upload.getByTestId('dataset-upload-file')).toContainText('previous.csv');
+    await upload.getByRole('textbox', { name: 'Dataset title' }).fill(title);
+
+    const rejectedContents = 'This is not the replacement CSV.';
+    await file.setInputFiles({
+      name: 'rejected.txt',
+      mimeType: 'text/plain',
+      buffer: Buffer.from(rejectedContents),
+    });
+    const error = upload.getByRole('alert');
+    await expect(error).toContainText('Choose a CSV or TSV file.');
+    const submit = upload.getByRole('button', { name: 'Use data', exact: true });
+    await expect(upload.getByTestId('dataset-upload-file')).toHaveCount(0);
+    await expect(submit).toBeDisabled();
+    await expect(upload.getByRole('textbox', { name: 'Dataset title' })).toHaveValue(title);
+    const [download] = await Promise.all([
+      page.waitForEvent('download'),
+      activate(error.locator('[data-action-id="charts.dataset-processing-error.download"]')),
+    ]);
+    expect(download.suggestedFilename()).toBe('rejected.txt');
+    expect(await readFile(await download.path(), 'utf8')).toBe(rejectedContents);
+    expect(await matchingDatasets()).toEqual([]);
+
+    await file.setInputFiles({
+      name: 'corrected.csv',
+      mimeType: 'text/csv',
+      buffer: Buffer.from('Area,Amount\nNew,25\nSouth,30'),
+    });
+    await expect(upload.getByTestId('dataset-upload-file')).toContainText('corrected.csv');
+    await expect(error).toHaveCount(0);
+    const response = page.waitForResponse(
+      item =>
+        new URL(item.url()).pathname === '/api/datasets/upload' &&
+        item.request().method() === 'POST'
+    );
+    await activate(submit);
+    const saved = await response;
+    expect(saved.ok()).toBe(true);
+    const { datasetId, snapshotId } = await saved.json();
+    expect(await matchingDatasets()).toEqual([{ id: datasetId }]);
+    const [snapshot] =
+      await sql`select row_count from public.dataset_snapshot where id = ${snapshotId}::uuid`;
+    expect(Number(snapshot?.row_count)).toBe(2);
+    await expect(upload).toBeHidden();
+  } finally {
+    for (const dataset of await matchingDatasets()) await cleanupDatasetFlow(dataset.id);
   }
 });
 

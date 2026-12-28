@@ -1906,7 +1906,10 @@ function UploadSheet({ model }: DataViewDialogViewProps) {
             data-action-id="charts.data-view.upload.submit"
             type="button"
             disabled={
-              model.uploading || model.uploadGroupsLoading || model.uploadGroups.length === 0
+              model.uploading ||
+              model.uploadGroupsLoading ||
+              model.uploadGroups.length === 0 ||
+              (model.uploadMode === 'file' && !model.uploadFile)
             }
             onClick={() => void model.submitUpload()}
           >

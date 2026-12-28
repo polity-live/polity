@@ -1547,6 +1547,10 @@ describe('DataViewDialogView action contracts', () => {
     );
     expect(view.getByText('plateJs.dataView.noUploadGroups')).toBeTruthy();
     expect(view.getByText('Upload failed')).toBeTruthy();
+    view.rerender(<DataViewDialogView model={model({ uploadFile: null, uploadMode: 'file' })} />);
+    expect(
+      view.getByRole('button', { name: 'plateJs.dataView.useOwnData' }).hasAttribute('disabled')
+    ).toBe(true);
     view.rerender(
       <DataViewDialogView
         model={model({

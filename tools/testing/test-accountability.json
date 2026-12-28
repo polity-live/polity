@@ -37221,6 +37221,12 @@
         "project": "component",
         "caseId": "exposes stable chart, table, metric, upload and save configuration actions",
         "scenarios": ["idle", "loading", "success", "error", "unauthorized", "disabled"]
+      },
+      {
+        "file": "e2e/dataset-upload-chart.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "requires a new CSV after rejecting a replacement file @pr @mobile",
+        "scenarios": ["success", "error", "disabled"]
       }
     ],
     "src/features/charts/ui/DataViewDialogView.tsx#charts.data-view.use-dataset": [

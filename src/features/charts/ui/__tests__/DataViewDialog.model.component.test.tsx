@@ -403,13 +403,24 @@ describe('useDataViewDialogModel boundaries', () => {
     }
   });
 
-  it('retains recoverable rejected files and clears recovery when the upload selection changes', () => {
+  it('clears the previous upload selection and keeps the rejected file available for recovery', () => {
     const { result } = renderHook(() => useDataViewBuilderModel({ onInsert: vi.fn() }));
+    const previous = new File(['a,b'], 'previous.csv');
     const file = new File(['a,b'], 'rejected.csv');
+    act(() => result.current.setUploadFile(previous));
+    expect(result.current.uploadTitle).toBe('previous');
     act(() => result.current.rejectUploadFile(file, 'too large'));
+    expect(result.current.uploadFile).toBeNull();
+    expect(result.current.uploadTitle).toBe('');
     expect(result.current.rejectedUploadFile).toBe(file);
     expect(result.current.uploadDownloadAvailable).toBe(true);
-    act(() => result.current.rejectUploadFile(null, 'invalid'));
+    act(() => result.current.setUploadTitle('My dataset'));
+    const replacement = new File(['c,d'], 'replacement.csv');
+    act(() => result.current.setUploadFile(replacement));
+    expect(result.current.uploadFile).toBe(replacement);
+    expect(result.current.uploadTitle).toBe('My dataset');
+    expect(result.current.uploadError).toBeNull();
+    expect(result.current.rejectedUploadFile).toBeNull();
     expect(result.current.uploadDownloadAvailable).toBe(false);
   });
 

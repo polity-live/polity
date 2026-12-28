@@ -193,6 +193,14 @@ export function useDataViewBuilderModel(options: DataViewBuilderOptions) {
   const [manualTable, setManualTable] = React.useState<ParsedChartTable>(() =>
     createEmptyManualTable(t)
   );
+  const replaceUploadFile = (file: File | null) => {
+    const previousSuggestedTitle = uploadFile?.name.replace(/\.[^.]+$/, '') ?? '';
+    const nextSuggestedTitle = file?.name.replace(/\.[^.]+$/, '') ?? '';
+    setUploadFile(file);
+    setUploadTitle(title =>
+      !title.trim() || title === previousSuggestedTitle ? nextSuggestedTitle : title
+    );
+  };
   const setSearchQuery = React.useCallback((value: string) => {
     setSearchQueryState(value);
     setSelectedResult(null);
@@ -1187,6 +1195,7 @@ export function useDataViewBuilderModel(options: DataViewBuilderOptions) {
     uploadDownloadAvailable,
     rejectedUploadFile,
     rejectUploadFile: (file: File | null, message: string) => {
+      replaceUploadFile(null);
       setRejectedUploadFile(file);
       setUploadDownloadAvailable(Boolean(file));
       setUploadError(message);
@@ -1237,17 +1246,10 @@ export function useDataViewBuilderModel(options: DataViewBuilderOptions) {
     uploadGroups,
     uploadGroupsLoading,
     setUploadFile: (file: File | null) => {
-      const previousAutomaticTitle = uploadFile?.name.replace(/\.[^.]+$/, '') ?? '';
-      setUploadFile(file);
+      replaceUploadFile(file);
       setUploadError(null);
       setUploadDownloadAvailable(false);
       setRejectedUploadFile(null);
-      if (file) {
-        const nextAutomaticTitle = file.name.replace(/\.[^.]+$/, '');
-        setUploadTitle(current =>
-          !current.trim() || current === previousAutomaticTitle ? nextAutomaticTitle : current
-        );
-      }
     },
     uploadTitle,
     setUploadTitle,

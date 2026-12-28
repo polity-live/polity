@@ -23891,7 +23891,7 @@
       "actionId": "charts.data-view.change-dataset",
       "identifierSource": "data-action-id",
       "tag": "Button",
-      "line": 1959,
+      "line": 1962,
       "column": 8,
       "kind": "interaction",
       "classification": "canonical-action",
@@ -24124,7 +24124,7 @@
       "actionId": "charts.data-view.dataset-info",
       "identifierSource": "data-action-id",
       "tag": "Button",
-      "line": 1995,
+      "line": 1998,
       "column": 12,
       "kind": "interaction",
       "classification": "canonical-action",
@@ -24172,7 +24172,7 @@
       "actionId": "charts.data-view.explore-dataset",
       "identifierSource": "data-action-id",
       "tag": "Button",
-      "line": 1970,
+      "line": 1973,
       "column": 8,
       "kind": "interaction",
       "classification": "canonical-action",
@@ -24366,7 +24366,7 @@
       "actionId": "charts.data-view.save",
       "identifierSource": "data-action-id",
       "tag": "Button",
-      "line": 2114,
+      "line": 2117,
       "column": 12,
       "kind": "async-action",
       "classification": "canonical-action",
@@ -25271,6 +25271,12 @@
           "project": "component",
           "caseId": "exposes stable chart, table, metric, upload and save configuration actions",
           "scenarios": ["idle", "loading", "success", "error", "unauthorized", "disabled"]
+        },
+        {
+          "file": "e2e/dataset-upload-chart.e2e.spec.ts",
+          "project": "playwright",
+          "caseId": "requires a new CSV after rejecting a replacement file @pr @mobile",
+          "scenarios": ["success", "error", "disabled"]
         }
       ],
       "suggestedTestRefs": [
