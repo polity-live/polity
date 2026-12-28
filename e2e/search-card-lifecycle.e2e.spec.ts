@@ -272,12 +272,25 @@ test.describe('final search cards', () => {
     await page.reload();
     await waitForAppReady(page);
     await expect(showOnMap).toHaveAttribute('aria-pressed', 'false');
-    await marker.press(isMobile ? 'Space' : 'Enter');
+    await marker.focus();
+    await expect(marker).toBeFocused();
+    await page.keyboard.press(isMobile ? 'Space' : 'Enter');
     await expect(showOnMap).toHaveAttribute('aria-pressed', 'true');
     await expect(page).toHaveURL(/\/search\?/);
 
-    if (isMobile) await title.tap();
-    else await title.press('Enter');
+    await marker.focus();
+    await expect(marker).toBeFocused();
+    const updatedName = `${name} in Berlin`;
+    await db()`update public."group" set name = ${updatedName} where id = ${seed.groupId}::uuid`;
+    const updatedTitle = row.getByRole('link', { name: updatedName, exact: true });
+    await expect(updatedTitle).toBeVisible({ timeout: 25_000 });
+    const updatedMarker = page
+      .getByTestId('spatial-search-map')
+      .getByRole('button', { name: updatedName, exact: true });
+    await expect(updatedMarker).toBeFocused();
+
+    if (isMobile) await updatedTitle.tap();
+    else await updatedTitle.press('Enter');
     await expect(page).toHaveURL(new RegExp(`/group/${seed.groupId}(?:\\?|$)`));
   });
 

@@ -45,9 +45,11 @@ vi.mock('react-leaflet', () => ({
   Marker: ({
     children,
     eventHandlers,
+    ref,
     title,
   }: {
     children?: ReactNode;
+    ref?: (marker: { options: { title?: string }; getElement: () => HTMLElement } | null) => void;
     title?: string;
     eventHandlers?: {
       click?: (event: { originalEvent: Event }) => void;
@@ -59,6 +61,7 @@ vi.mock('react-leaflet', () => ({
       type="button"
       data-testid="mock-spatial-marker"
       aria-label={title}
+      ref={element => ref?.(element && { options: {}, getElement: () => element })}
       onClick={() => eventHandlers?.click?.({ originalEvent: new Event('click') })}
       onKeyDown={event => eventHandlers?.keydown?.({ originalEvent: event.nativeEvent })}
       onMouseEnter={() => eventHandlers?.mouseover?.()}
@@ -153,7 +156,7 @@ describe('SpatialSearchMap', () => {
     );
 
     const marker = screen.getByTestId('mock-spatial-marker');
-    expect(marker.getAttribute('aria-label')).toBe('Town hall');
+    expect(marker.getAttribute('title')).toBe('Town hall');
     fireEvent.mouseEnter(marker);
     fireEvent.keyDown(marker, { key: 'ArrowDown' });
     fireEvent.keyDown(marker, { key: 'Enter', repeat: true });
