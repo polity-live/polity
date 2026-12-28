@@ -6,7 +6,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const mocks = vi.hoisted(() => {
   const action = (name: string) => vi.fn((args: unknown) => ({ name, args }));
   return {
-    mutate: vi.fn((descriptor: unknown) => ({ descriptor })),
+    mutate: vi.fn((descriptor: unknown) => ({
+      descriptor,
+      server: Promise.resolve({ type: 'success' as const }),
+    })),
     onServerError: vi.fn(),
     trackCreation: vi.fn(),
     toastError: vi.fn(),
@@ -16,6 +19,7 @@ const mocks = vi.hoisted(() => {
       createFull: action('createFull'),
       update: action('update'),
       delete: action('delete'),
+      setSupportVote: action('setSupportVote'),
       createSupportVote: action('createSupportVote'),
       updateSupportVote: action('updateSupportVote'),
       deleteSupportVote: action('deleteSupportVote'),
@@ -59,7 +63,7 @@ describe('useStatementActions action facade', () => {
     vi.restoreAllMocks();
   });
 
-  it('invokes every exposed action and its error/success callback', () => {
+  it('reports the results of statement and survey editing actions', () => {
     const { result } = renderHook(() => useStatementActions());
     const options = { notificationMode: 'silent' as const };
 
@@ -74,11 +78,9 @@ describe('useStatementActions action facade', () => {
     result.current.deleteSurvey('survey');
     result.current.createSurveyOption({ id: 'option' } as never);
     result.current.deleteSurveyOption('option');
-    result.current.createSurveyVote({ id: 'survey-vote' } as never);
-    result.current.deleteSurveyVote('survey-vote');
     result.current.updateStatementSilent({ id: 'silent' } as never);
 
-    expect(mocks.mutate).toHaveBeenCalledTimes(14);
+    expect(mocks.mutate).toHaveBeenCalledTimes(12);
     expect(mocks.trackCreation).toHaveBeenCalledWith(
       expect.anything(),
       'statement',
@@ -97,8 +99,33 @@ describe('useStatementActions action facade', () => {
       options,
       'survey'
     );
-    expect(mocks.toastSuccess).toHaveBeenCalledTimes(3);
-    expect(mocks.toastError).toHaveBeenCalledTimes(7);
-    expect(console.error).toHaveBeenCalledTimes(4);
+    expect(mocks.toastSuccess.mock.calls).toEqual([
+      ['features.statements.toasts.deleted'],
+      ['features.statements.toasts.surveyDeleted'],
+    ]);
+    expect(mocks.toastError).toHaveBeenCalledTimes(6);
+    expect(console.error).toHaveBeenCalledTimes(3);
+  });
+
+  it('returns vote mutation results for the caller to confirm', () => {
+    const { result } = renderHook(() => useStatementActions());
+    const support = { id: 'support', statement_id: 'statement', vote: 1 as const };
+    const replacement = { id: 'new-vote', option_id: 'option', replace_vote_id: 'prior-vote' };
+
+    const supportResult = result.current.setSupportVote(support);
+    const surveyResult = result.current.createSurveyVote(replacement);
+    const withdrawalResult = result.current.deleteSurveyVote('prior-vote');
+
+    expect(mocks.mutate.mock.calls).toEqual([
+      [{ name: 'setSupportVote', args: support }],
+      [{ name: 'createSurveyVote', args: replacement }],
+      [{ name: 'deleteSurveyVote', args: { id: 'prior-vote' } }],
+    ]);
+    expect(supportResult).toBe(mocks.mutate.mock.results[0].value);
+    expect(surveyResult).toBe(mocks.mutate.mock.results[1].value);
+    expect(withdrawalResult).toBe(mocks.mutate.mock.results[2].value);
+    expect(mocks.onServerError).not.toHaveBeenCalled();
+    expect(mocks.toastSuccess).not.toHaveBeenCalled();
+    expect(mocks.toastError).not.toHaveBeenCalled();
   });
 });
