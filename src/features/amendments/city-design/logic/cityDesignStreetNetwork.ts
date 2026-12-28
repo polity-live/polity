@@ -480,7 +480,7 @@ function objectKind(object: CityDesignObject): StreetSurfaceKind | null {
   if (object.type === 'bike_lane' || object.type === 'sidewalk') return object.type;
   return null;
 }
-export function streetLevel(feature: {
+function streetLevel(feature: {
   layerIndex?: number;
   deckElevationMeters?: number;
   level?: string;
@@ -488,7 +488,7 @@ export function streetLevel(feature: {
 }) {
   return `${feature.layerIndex ?? 0}:${feature.deckElevationMeters ?? 0}:${feature.level ?? 'surface'}:${feature.structureKind ?? 'surface'}`;
 }
-export function objectStreetLevel(object: CityDesignObject) {
+function objectStreetLevel(object: CityDesignObject) {
   return streetLevel({
     layerIndex: Number(object.properties.layerIndex) || 0,
     deckElevationMeters: Number(object.properties.deckElevationMeters) || 0,
