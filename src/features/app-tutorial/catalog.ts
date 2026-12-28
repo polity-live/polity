@@ -1549,7 +1549,7 @@ export function getNextAppTutorialCheckpoint(
   return APP_TUTORIAL_CHECKPOINTS[index + 1] ?? null;
 }
 
-export function normalizeTutorialInput(value: string): string {
+function normalizeTutorialInput(value: string): string {
   return value
     .normalize('NFKC')
     .replace(/[„“”]/g, '"')
