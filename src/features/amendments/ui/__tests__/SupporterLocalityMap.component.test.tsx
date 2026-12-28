@@ -6,7 +6,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { SupporterMapItem } from '@/features/amendments/logic/supporterDirectory';
 import { SupporterLocalityMap } from '@/features/amendments/ui/SupporterLocalityMap';
 import { SupporterLocalityMapView } from '@/features/amendments/ui/SupporterLocalityMapView';
-import { Button } from '@/features/shared/ui/ui/button';
 
 vi.mock('leaflet', () => ({
   divIcon: vi.fn(() => ({ icon: true })),
@@ -21,24 +20,29 @@ vi.mock('react-leaflet', () => ({
     children,
     position,
     eventHandlers,
+    title,
   }: {
     children?: ReactNode;
     position: [number, number];
+    title?: string;
     eventHandlers?: {
       mouseover?: () => void;
       mouseout?: () => void;
       click?: () => void;
+      keydown?: (event: { originalEvent: KeyboardEvent }) => void;
     };
   }) => (
-    <Button
+    <button
       type="button"
       data-testid={`marker-${position[0]}-${position[1]}`}
+      aria-label={title}
       onMouseEnter={() => eventHandlers?.mouseover?.()}
       onMouseLeave={() => eventHandlers?.mouseout?.()}
       onClick={() => eventHandlers?.click?.()}
+      onKeyDown={event => eventHandlers?.keydown?.({ originalEvent: event.nativeEvent })}
     >
       {children}
-    </Button>
+    </button>
   ),
   Tooltip: ({ children }: { children: ReactNode }) => (
     <div data-testid="marker-tooltip">{children}</div>
@@ -103,6 +107,7 @@ describe('SupporterLocalityMap', () => {
     render(<SupporterLocalityMap items={[createMapItem()]} activeGroupId="group-a" />);
 
     await waitFor(() => expect(screen.getByTestId('map-container')).toBeTruthy());
+    fireEvent.keyDown(screen.getByTestId('marker-52.52-13.405'), { key: 'Enter' });
 
     expect(screen.getByTestId('marker-tooltip').textContent).toContain('Alpha Circle');
     expect(screen.getByTestId('marker-tooltip').textContent).toContain('Berlin, Germany');
@@ -124,13 +129,20 @@ describe('SupporterLocalityMap', () => {
     );
 
     const marker = await screen.findByTestId('marker-52.52-13.405');
+    expect(marker.getAttribute('aria-label')).toBe('Alpha Circle');
+    fireEvent.keyDown(marker, { key: 'Tab' });
+    fireEvent.keyDown(marker, { key: 'Enter', repeat: true });
+    expect(select).not.toHaveBeenCalled();
 
     fireEvent.mouseEnter(marker);
     fireEvent.mouseLeave(marker);
     fireEvent.click(marker);
+    fireEvent.keyDown(marker, { key: 'Enter' });
+    expect(fireEvent.keyDown(marker, { key: ' ' })).toBe(false);
 
     expect(hoverChange).toHaveBeenNthCalledWith(1, 'group-a');
     expect(hoverChange).toHaveBeenNthCalledWith(2, null);
     expect(select).toHaveBeenCalledWith('group-a');
+    expect(select).toHaveBeenCalledTimes(3);
   });
 });

@@ -252,9 +252,13 @@ test.describe('final search cards', () => {
         })
       )
       .toBe(true);
+    const marker = page
+      .getByTestId('spatial-search-map')
+      .getByRole('button', { name, exact: true });
+    await expect(marker).toBeVisible();
     const accessibility = await new AxeBuilder({ page })
-      .include('[data-testid="spatial-search-results-list"]')
-      .withRules(['nested-interactive'])
+      .include('[data-testid="spatial-search-view"]')
+      .withRules(['nested-interactive', 'aria-command-name'])
       .analyze();
     expect(accessibility.violations).toEqual([]);
 
@@ -264,6 +268,14 @@ test.describe('final search cards', () => {
     else await showOnMap.press('Enter');
     await expect(showOnMap).toHaveAttribute('aria-pressed', 'true');
     await expect(page).toHaveURL(/\/search\?/);
+
+    await page.reload();
+    await waitForAppReady(page);
+    await expect(showOnMap).toHaveAttribute('aria-pressed', 'false');
+    await marker.press(isMobile ? 'Space' : 'Enter');
+    await expect(showOnMap).toHaveAttribute('aria-pressed', 'true');
+    await expect(page).toHaveURL(/\/search\?/);
+
     if (isMobile) await title.tap();
     else await title.press('Enter');
     await expect(page).toHaveURL(new RegExp(`/group/${seed.groupId}(?:\\?|$)`));
