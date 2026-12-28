@@ -44,12 +44,14 @@ export function DatasetSearchControls({
             <Popover
               open={editing === key}
               onOpenChange={open => {
-                setEditing(open ? key : null);
-                if (open) {
-                  setArea(intent.area ?? '');
-                  setStart(intent.period ? String(intent.period.start) : '');
-                  setEnd(intent.period ? String(intent.period.end) : '');
+                if (!open) {
+                  setEditing(current => (current === key ? null : current));
+                  return;
                 }
+                setEditing(key);
+                setArea(intent.area ?? '');
+                setStart(intent.period ? String(intent.period.start) : '');
+                setEnd(intent.period ? String(intent.period.end) : '');
               }}
             >
               <PopoverTrigger asChild>
@@ -70,7 +72,13 @@ export function DatasetSearchControls({
                       )}
                 </Button>
               </PopoverTrigger>
-              <PopoverContent align="start" className="w-72">
+              <PopoverContent
+                align="start"
+                className="w-72 data-[state=closed]:animate-none"
+                onCloseAutoFocus={event => {
+                  if (editing !== null && editing !== key) event.preventDefault();
+                }}
+              >
                 <form
                   data-action-kind="interaction"
                   className="space-y-3"
