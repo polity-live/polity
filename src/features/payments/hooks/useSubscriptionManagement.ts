@@ -5,7 +5,7 @@ import { localizeAppError } from '@/features/shared/errors/app-error';
 import type { SubscriptionData as BillingStatusData } from '../ui/SubscriptionStatusView';
 
 // Co-located types
-export interface SubscriptionData {
+interface SubscriptionData {
   id: string;
   amount: number;
   status: string;

@@ -10,7 +10,7 @@ import { waitForClientApply } from '@/zero/mutate-with-server-check';
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
 import type { ProjectedAmendmentCollaborationState } from '@/features/search/types/projected-card-state';
 
-export type CollaborationStatus = AmendmentCollaborationStatus;
+type CollaborationStatus = AmendmentCollaborationStatus;
 
 export function useAmendmentCollaboration(
   amendmentId: string,

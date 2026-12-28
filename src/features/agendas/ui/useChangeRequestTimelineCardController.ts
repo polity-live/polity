@@ -20,7 +20,7 @@ import type { EditingMode } from '@/zero/amendments/editing-mode-policy';
 import type { CityDesignPreviewSource } from '@/features/amendments/city-design/logic/cityDesignChangeRequests';
 import type { AmendmentForwardingPreviewModel } from '@/features/amendments/logic/amendmentForwardingPreview';
 /** Optional text diff data to render inside the card. */
-export interface ChangeRequestDiffData {
+interface ChangeRequestDiffData {
   changeType?: string;
   originalText?: string;
   newText?: string;

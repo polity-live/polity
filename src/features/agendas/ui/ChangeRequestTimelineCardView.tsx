@@ -82,15 +82,6 @@ const CR_CHOICE_COLORS = [
   },
 ];
 
-/** Optional text diff data to render inside the card. */
-export interface ChangeRequestDiffData {
-  changeType?: string;
-  originalText?: string;
-  newText?: string;
-  properties?: Record<string, string>;
-  newProperties?: Record<string, string>;
-  justification?: string;
-}
 function getStatusBadge(
   status: string | null,
   isCurrent: boolean,
