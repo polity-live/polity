@@ -1,3 +1,5 @@
+import { useLayoutEffect, useRef } from 'react';
+import { useIsMobileScreen } from '@/features/shared/hooks/useIsMobileScreen';
 import { FeedSplitLayout } from '@/features/shared/ui/feed';
 import type { ConversationFilter } from '../hooks/useConversationFilters';
 import type { Conversation, Message } from '../types/message.types';
@@ -90,6 +92,62 @@ export function MessagesPageView({
   onDeleteConversationClick,
   onRenameConversation,
 }: MessagesPageViewProps) {
+  const isMobileScreen = useIsMobileScreen();
+  const layoutRef = useRef<HTMLDivElement>(null);
+  const pendingFocus = useRef<{ panel: 'thread' | 'list'; conversationId: string } | null>(null);
+  const openConversationId = selectedConversation?.id;
+
+  function selectConversation(id: string) {
+    if (isMobileScreen) pendingFocus.current = { panel: 'thread', conversationId: id };
+    onSelectConversation(id);
+  }
+
+  function returnToConversations() {
+    if (isMobileScreen && openConversationId) {
+      pendingFocus.current = { panel: 'list', conversationId: openConversationId };
+    }
+    onSelectConversation(null);
+  }
+
+  useLayoutEffect(() => {
+    if (!isMobileScreen) {
+      pendingFocus.current = null;
+      return;
+    }
+
+    const request = pendingFocus.current;
+    const layout = layoutRef.current;
+    if (!request || !layout) return;
+
+    if (request.panel === 'thread' && openConversationId === request.conversationId) {
+      pendingFocus.current = null;
+      const getBackButton = () =>
+        layout.querySelector<HTMLButtonElement>('[data-action-id="messages.conversation.back"]');
+      const backButton = getBackButton();
+      if (backButton) {
+        backButton.focus({ preventScroll: true });
+        return;
+      }
+
+      // Project conversations can mount their header after the thread is selected.
+      const observer = new MutationObserver(() => {
+        const button = getBackButton();
+        if (!button) return;
+        observer.disconnect();
+        const { activeElement, body } = layout.ownerDocument;
+        if (activeElement === body) button.focus({ preventScroll: true });
+      });
+      observer.observe(layout, { childList: true, subtree: true });
+      return () => observer.disconnect();
+    } else if (request.panel === 'list' && !openConversationId) {
+      const row = layout.querySelector<HTMLButtonElement>(
+        `[data-conversation-id="${CSS.escape(request.conversationId)}"]`
+      );
+      (row ?? layout.querySelector<HTMLElement>('[data-slot="conversation-results"]'))?.focus();
+      pendingFocus.current = null;
+    }
+  }, [isMobileScreen, openConversationId]);
+
   const messagesLayoutStyle = {
     height:
       'calc(100dvh - var(--app-shell-mobile-top-offset, 0rem) - var(--app-shell-mobile-bottom-offset, 0rem) - var(--app-shell-page-frame-y, 3rem))',
@@ -97,7 +155,7 @@ export function MessagesPageView({
 
   return (
     <>
-      <FeedSplitLayout className="relative" style={messagesLayoutStyle}>
+      <FeedSplitLayout ref={layoutRef} className="relative" style={messagesLayoutStyle}>
         <ConversationList
           className="h-full"
           isLoading={isLoading}
@@ -106,7 +164,7 @@ export function MessagesPageView({
           conversationOnlineStatus={conversationOnlineStatus}
           selectedConversationId={selectedConversationId}
           isThreadOpen={Boolean(selectedConversation)}
-          onSelectConversation={onSelectConversation}
+          onSelectConversation={selectConversation}
           searchQuery={searchQuery}
           onSearchChange={onSearchChange}
           conversationFilter={conversationFilter}
@@ -127,7 +185,7 @@ export function MessagesPageView({
           onAtEndChange={onAtEndChange}
           currentUserId={currentUserId}
           isConversationUserOnline={selectedConversationUserOnline}
-          onBack={() => onSelectConversation(null)}
+          onBack={returnToConversations}
           onTogglePin={onTogglePin}
           onDeleteClick={onDeleteConversationClick}
           onMembersClick={() => onMemberListDialogOpenChange(true)}

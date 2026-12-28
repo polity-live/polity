@@ -131,6 +131,7 @@ export function ConversationListView({
       <Separator />
       <div
         ref={scrollRef}
+        data-slot="conversation-results"
         role="region"
         aria-label={t('features.messages.conversationList')}
         tabIndex={0}

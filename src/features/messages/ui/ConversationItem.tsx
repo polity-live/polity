@@ -43,6 +43,7 @@ export function ConversationItem({
     <div className="group flex items-start gap-2">
       <Button
         data-action-id="messages.conversation.select"
+        data-conversation-id={conversation.id}
         data-tutorial-anchor={
           conversation.tutorial_run_id ? 'tutorial-assistant-conversation' : undefined
         }

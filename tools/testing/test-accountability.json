@@ -42113,6 +42113,12 @@
         "project": "component",
         "caseId": "runs header and list-item selection, pin, delete, and back effects",
         "scenarios": ["idle", "success", "keyboard", "focus"]
+      },
+      {
+        "file": "e2e/message-search-reload.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "keeps the loading conversation list keyboard-accessible and names assistant images @pr @mobile",
+        "scenarios": ["keyboard", "focus"]
       }
     ],
     "src/features/messages/ui/ConversationHeaderView.tsx#messages.conversation.delete.open": [
@@ -42145,6 +42151,12 @@
         "project": "component",
         "caseId": "runs header and list-item selection, pin, delete, and back effects",
         "scenarios": ["idle", "success", "keyboard", "focus"]
+      },
+      {
+        "file": "e2e/message-search-reload.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "keeps the loading conversation list keyboard-accessible and names assistant images @pr @mobile",
+        "scenarios": ["keyboard", "focus"]
       }
     ],
     "src/features/messages/ui/ConversationListView.tsx#messages.ai-conversation.create": [

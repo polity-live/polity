@@ -109,6 +109,17 @@ test('keeps the loading conversation list keyboard-accessible and names assistan
     else await result.press('Enter');
 
     await expect(history.getByText(content, { exact: true })).toBeVisible();
+    if (isMobile) {
+      const back = page.locator('[data-action-id="messages.conversation.back"]');
+      await expect(back).toBeFocused();
+      await back.press('Enter');
+      await expect(result).toBeFocused();
+      await expect(history).toHaveCount(0);
+      await result.press('Enter');
+      await expect(back).toBeFocused();
+    } else {
+      await expect(result).toBeFocused();
+    }
     await expect(history.getByRole('img', { name: /Aria.*Kai/ })).toBeVisible();
     await expect(history).toHaveAttribute('tabindex', '0');
     const { violations } = await new AxeBuilder({ page })

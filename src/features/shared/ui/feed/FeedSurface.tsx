@@ -5,6 +5,7 @@ import type {
   CSSProperties,
   HTMLAttributes,
   ReactNode,
+  Ref,
 } from 'react';
 
 import { Card, CardContent } from '@/features/shared/ui/ui/card';
@@ -15,6 +16,7 @@ type IconComponent = ComponentType<{ className?: string }>;
 
 interface FeedSplitLayoutProps extends HTMLAttributes<HTMLDivElement> {
   style?: CSSProperties;
+  ref?: Ref<HTMLDivElement>;
 }
 
 export function FeedSplitLayout({ className, style, ...props }: FeedSplitLayoutProps) {
