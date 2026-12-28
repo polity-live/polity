@@ -23276,7 +23276,7 @@
       "actionId": "charts.data-view.search.apply-filter",
       "identifierSource": "data-action-id",
       "tag": "Button",
-      "line": 135,
+      "line": 140,
       "column": 18,
       "kind": "interaction",
       "classification": "canonical-action",
@@ -23289,6 +23289,12 @@
           "project": "component",
           "caseId": "edits and removes area and period with keyboard focus and rejects invalid local filter drafts",
           "scenarios": ["idle", "success", "disabled", "keyboard", "focus"]
+        },
+        {
+          "file": "src/features/charts/ui/__tests__/DatasetSearchControls.component.test.tsx",
+          "project": "component",
+          "caseId": "keeps focus and the year draft when the previous filter restores focus late",
+          "scenarios": ["success", "focus"]
         }
       ],
       "suggestedTestRefs": [
@@ -23315,7 +23321,7 @@
       "identifierSource": "manifest-declaration",
       "declarationKey": "src/features/charts/ui/DatasetSearchControls.tsx#PopoverTrigger-e558429676",
       "tag": "PopoverTrigger",
-      "line": 57,
+      "line": 61,
       "column": 14,
       "kind": "interaction",
       "classification": "transparent-wrapper",
@@ -23355,7 +23361,7 @@
       "identifierSource": "manifest-declaration",
       "declarationKey": "src/features/charts/ui/DatasetSearchControls.tsx#Button-44809473bf",
       "tag": "Button",
-      "line": 58,
+      "line": 62,
       "column": 16,
       "kind": "interaction",
       "classification": "canonical-action",
@@ -23393,7 +23399,7 @@
       "actionId": "charts.dataset-search-controls.plate-js-data-view-apply-search-filter",
       "identifierSource": "accessible-text",
       "tag": "form",
-      "line": 82,
+      "line": 87,
       "column": 16,
       "kind": "interaction",
       "classification": "canonical-action",
@@ -23431,7 +23437,7 @@
       "actionId": "charts.dataset-search-controls.set-filters",
       "identifierSource": "handler",
       "tag": "Button",
-      "line": 148,
+      "line": 153,
       "column": 14,
       "kind": "interaction",
       "classification": "canonical-action",

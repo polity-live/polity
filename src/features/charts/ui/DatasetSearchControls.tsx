@@ -1,4 +1,4 @@
-import { useState, type Dispatch, type SetStateAction } from 'react';
+import { useLayoutEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { PlusIcon, XIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/features/shared/ui/ui/button';
@@ -15,6 +15,10 @@ export function DatasetSearchControls({
 }) {
   const { t } = useTranslation();
   const [editing, setEditing] = useState<'area' | 'period' | null>(null);
+  const activeEditor = useRef(editing);
+  useLayoutEffect(() => {
+    activeEditor.current = editing;
+  }, [editing]);
   const [area, setArea] = useState('');
   const [start, setStart] = useState('');
   const [end, setEnd] = useState('');
@@ -76,7 +80,8 @@ export function DatasetSearchControls({
                 align="start"
                 className="w-72 data-[state=closed]:animate-none"
                 onCloseAutoFocus={event => {
-                  if (editing !== null && editing !== key) event.preventDefault();
+                  // A previously closed popover can restore focus after the next one opens.
+                  if (activeEditor.current !== null) event.preventDefault();
                 }}
               >
                 <form

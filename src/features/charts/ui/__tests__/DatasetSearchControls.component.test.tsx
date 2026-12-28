@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -9,6 +9,53 @@ import type { DatasetSearchFilters } from '../../types';
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 afterEach(cleanup);
+
+it('keeps focus and the year draft when the previous filter restores focus late', () => {
+  function Harness() {
+    const [filters, setFilters] = useState<DatasetSearchFilters>({ area: null, period: null });
+    return (
+      <DatasetSearchControls
+        intent={interpretDatasetSearch('population', filters)}
+        setFilters={setFilters}
+      />
+    );
+  }
+
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  try {
+    render(<Harness />);
+    const areaTrigger = screen.getByRole('button', { name: 'plateJs.dataView.addSearchArea' });
+    areaTrigger.focus();
+    fireEvent.click(areaTrigger);
+    const area = screen.getByRole('textbox', { name: 'plateJs.dataView.searchArea' });
+    fireEvent.change(area, { target: { value: 'Germany' } });
+    fireEvent.submit(area.closest('form')!);
+    expect(
+      screen.getByRole('button', { name: 'plateJs.dataView.searchArea: Germany' })
+    ).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'plateJs.dataView.addSearchPeriod' }));
+    const year = screen.getByRole<HTMLInputElement>('spinbutton', {
+      name: 'plateJs.dataView.searchYearFrom',
+    });
+    fireEvent.change(year, { target: { value: '2024' } });
+    expect(document.activeElement).toBe(year);
+
+    act(() => {
+      vi.runOnlyPendingTimers();
+    });
+
+    expect(document.activeElement).toBe(year);
+    expect(year.value).toBe('2024');
+    fireEvent.submit(year.closest('form')!);
+    expect(
+      screen.getByRole('button', { name: 'plateJs.dataView.searchPeriod: 2024' })
+    ).toBeTruthy();
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
 it('opens empty filter drafts, cancels by Escape and ignores invalid form submissions', async () => {
   const setFilters = vi.fn();
   const user = userEvent.setup();
