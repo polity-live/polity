@@ -441,7 +441,7 @@ describe('OfflineRosterCard', () => {
       if (delay !== 650) return schedule(callback, delay, ...args);
 
       finishSuccess = () => callback(...args);
-      return schedule(() => {}, 0);
+      return schedule(() => undefined, 0);
     });
 
     await act(async () => {

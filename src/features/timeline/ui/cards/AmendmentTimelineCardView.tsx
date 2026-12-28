@@ -23,9 +23,6 @@ import {
   TimelineCardActions,
   TimelineCardBadge,
 } from './TimelineCardBase';
-import type { EditingMode } from '@/zero/amendments/editing-mode-policy';
-
-type AmendmentTimelineStatus = EditingMode | 'accepted' | 'approved' | 'pending' | 'withdrawn';
 
 export interface AmendmentTimelineCardViewProps {
   amendment: any;
