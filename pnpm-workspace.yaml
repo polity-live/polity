@@ -42,6 +42,7 @@ overrides:
   browserslist: 4.28.8
   'cheerio-select>css-what': 8.1.0
   'css-select>css-what': 8.1.0
+  'domutils@<4.1.0': 4.1.2
   'exceljs>unzipper': 0.12.5
   'fast-uri@3': 3.1.9
   'fast-uri@4': 4.2.3
@@ -53,7 +54,8 @@ overrides:
   'lodash-es@<4.18.0': 4.18.0
   # These CLI-only parsers are compatible with argparse 2, which removes sprintf-js.
   'mammoth>argparse': 2.0.1
-  'postcss-selector-parser': 7.1.6
+  'parse5@>=7.0.0 <8.1.1': 8.1.1
+  'postcss-selector-parser': 7.1.8
   # PptxGenJS 4 ships image-size 1 even though its distributed renderer no longer imports it.
   # Keep that transitive package on the parser release with bounded malformed-image handling.
   'pptxgenjs>image-size': 2.0.4
@@ -71,5 +73,7 @@ overrides:
 patchedDependencies:
   '@rocicorp/zero-virtual@0.7.0': patches/@rocicorp__zero-virtual@0.7.0.patch
   '@rocicorp/zero@1.13.0': patches/@rocicorp__zero@1.13.0.patch
+  # Older selector adapters still import the tag predicate from DomUtils.
+  domutils@4.1.2: patches/domutils@4.1.2.patch
   postgres@3.4.7: patches/postgres@3.4.7.patch
 strictPeerDependencies: true
