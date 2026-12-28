@@ -412,7 +412,6 @@ test('recovers private drafts and keeps two suggestions inline in the same parag
   await page.getByRole('link', { name: new RegExp(seed.agendaItemTitle) }).click();
   await expect(editor).toContainText(firstText.trim(), { timeout: 30_000 });
   const retrySave = page.getByRole('button', { name: 'Retry' });
-  if (await retrySave.isVisible()) await retrySave.click();
 
   // Open the editor in another tab context with only the account session.
   const draftRow = async () =>
@@ -420,15 +419,11 @@ test('recovers private drafts and keeps two suggestions inline in the same parag
       await sql`SELECT native_id FROM public.event_protocol_suggestion_draft
     WHERE event_id = ${seed.eventId} AND markup IS NOT NULL`
     )[0]?.native_id as string | undefined;
-  await expect
-    .poll(
-      async () => {
-        if (await retrySave.isVisible()) await retrySave.click();
-        return draftRow();
-      },
-      { timeout: 45_000 }
-    )
-    .toBeTruthy();
+  await expect(async () => {
+    if (await draftRow()) return;
+    if (await retrySave.isVisible()) await retrySave.click({ timeout: 1_000 });
+    expect(await draftRow()).toBeTruthy();
+  }).toPass({ timeout: 45_000 });
   const firstId = (await draftRow())!;
   const firstCard = editor.locator(`button[data-suggestion-ids~="${firstId}"]`);
   const secondContext = await browser.newContext({

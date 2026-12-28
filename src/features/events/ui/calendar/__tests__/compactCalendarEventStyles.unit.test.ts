@@ -36,4 +36,17 @@ describe('compact calendar event styles', () => {
     expect(getCompactCalendarEventMetaClassName(ordinary)).not.toBe('text-muted-foreground');
     expect(getCompactCalendarEventMetaClassName(meeting)).toBe('text-muted-foreground');
   });
+
+  it('marks a cancelled meeting as cancelled even if it is still booked', () => {
+    const booked = event({ isMeeting: true, isBookedByMe: true, is_bookable: true });
+    const cancelled = event({ ...booked, status: 'cancelled' });
+
+    expect(getCompactCalendarEventClassName(cancelled)).toBe(
+      getCompactCalendarEventClassName(event({ status: 'cancelled' }))
+    );
+    expect(getCompactCalendarEventClassName(cancelled)).not.toBe(
+      getCompactCalendarEventClassName(booked)
+    );
+    expect(getCompactCalendarEventMetaClassName(cancelled)).toBe('text-muted-foreground');
+  });
 });
