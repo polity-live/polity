@@ -16,6 +16,24 @@ interface BuildRecurringEventFieldsArgs {
   startAt?: number | null;
 }
 
+function formatRecurrenceStart(startAt: number, timeZone?: string) {
+  const date = new Date(startAt);
+  return (timeZone ? toFloatingRecurrenceDate(date, timeZone) : date)
+    .toISOString()
+    .replace(/[-:]|\.\d{3}Z$/g, '');
+}
+
+export function moveRecurrenceStart(rule: string, startAt: number, timeZone?: string | null) {
+  return rule.replace(
+    /^(DTSTART(?:;TZID=([^:\r\n]+))?:)\d{8}T\d{6}(Z?)(?=\r?$)/im,
+    (line, prefix: string, ruleZone: string | undefined, utc: string) => {
+      const zone = utc ? undefined : getSeriesTimeZone(ruleZone ?? timeZone);
+      if (ruleZone && !zone) return line;
+      return `${prefix}${formatRecurrenceStart(startAt, zone)}${utc}`;
+    }
+  );
+}
+
 export function buildRecurringEventFields({
   isRecurring,
   recurrence,
@@ -47,12 +65,7 @@ export function buildRecurringEventFields({
     };
   }
 
-  const localStart =
-    zone && startAt != null
-      ? toFloatingRecurrenceDate(new Date(startAt), zone)
-          .toISOString()
-          .replace(/[-:]|\.\d{3}Z$/g, '')
-      : null;
+  const localStart = zone && startAt != null ? formatRecurrenceStart(startAt, zone) : null;
 
   return {
     is_recurring: true,

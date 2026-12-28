@@ -615,6 +615,7 @@ describe('useEventUpdate', () => {
       event_type: 'conference',
       start_date: Date.UTC(2026, 7, 10, 9, 30),
       end_date: Date.UTC(2026, 7, 10, 11),
+      recurrence_rule: 'FREQ=WEEKLY;COUNT=3',
     });
     rerender();
     act(() => result.current.updateField('title', 'Revised assembly'));
@@ -624,6 +625,33 @@ describe('useEventUpdate', () => {
     expect(updates.title).toBe('Revised assembly');
     expect(updates).not.toHaveProperty('start_date');
     expect(updates).not.toHaveProperty('end_date');
+    expect(updates).not.toHaveProperty('recurrence_rule');
+    expect(updates).not.toHaveProperty('is_recurring');
+  });
+
+  it('updates the stored recurrence when its settings are explicitly changed', async () => {
+    mocks.currentEvent = completeEvent({
+      start_date: Date.UTC(2026, 7, 10, 16, 0, 47),
+      timezone: 'Europe/Berlin',
+      recurrence_rule: 'DTSTART;TZID=Europe/Berlin:20260810T180047\nRRULE:FREQ=DAILY;COUNT=3',
+    });
+    const { result } = renderHook(() => useEventUpdate('event-1'));
+    await waitFor(() => expect(result.current.formData.recurrencePattern).toBe('daily'));
+
+    act(() => result.current.updateField('recurrenceEndDate', '2026-08-15'));
+    await act(() => result.current.handleSubmit(submitEvent()));
+    const [updatedSeries] = mocks.updateEvent.mock.lastCall!;
+    expect(updatedSeries.recurrence_rule).toContain('DTSTART;TZID=Europe/Berlin:20260810T180047');
+    expect(updatedSeries.recurrence_rule).toContain('UNTIL=20260815T215959Z');
+    expect(updatedSeries.recurrence_rule).not.toContain('COUNT=');
+    expect(updatedSeries).not.toHaveProperty('start_date');
+
+    act(() => result.current.updateField('recurrencePattern', 'none'));
+    await act(() => result.current.handleSubmit(submitEvent()));
+    expect(mocks.updateEvent.mock.lastCall![0]).toMatchObject({
+      is_recurring: false,
+      recurrence_rule: null,
+    });
   });
 
   it('updates sparse offline delegate assemblies across total and ratio allocations', async () => {

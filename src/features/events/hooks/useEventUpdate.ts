@@ -13,12 +13,16 @@ import {
   useTranslation,
   translate as translateText,
 } from '@/features/shared/hooks/use-translation';
-import { buildRecurringEventFields } from '@/features/events/logic/buildRecurringEventFields';
+import {
+  buildRecurringEventFields,
+  moveRecurrenceStart,
+} from '@/features/events/logic/buildRecurringEventFields';
 import { buildEventTemporalFields } from '@/features/events/logic/buildEventTemporalFields';
 import { getEventTimeSeriesValidationError } from '@/features/events/logic/eventTimeSeriesValidation';
 import {
   getRecurrenceRuleTimeZone,
   parseRRuleToFormState,
+  type RecurrenceFormState,
   type RecurrencePattern,
 } from '@/features/events/logic/rruleHelpers';
 import {
@@ -212,6 +216,7 @@ export function useEventUpdate(eventId: string, mode: 'create' | 'edit' = 'edit'
     EventFormData,
     'startDate' | 'startTime' | 'endDate' | 'endTime'
   > | null>(null);
+  const initialRecurrenceRef = useRef<RecurrenceFormState | null>(null);
   const syncedEndDateRef = useRef<number | null | undefined>(undefined);
 
   useEffect(() => {
@@ -221,6 +226,7 @@ export function useEventUpdate(eventId: string, mode: 'create' | 'edit' = 'edit'
     initializedRef.current = null;
     hashtagsInitializedRef.current = null;
     initialTimesRef.current = null;
+    initialRecurrenceRef.current = null;
     syncedEndDateRef.current = undefined;
     setFormData(createInitialEventFormData());
   }, [eventId]);
@@ -291,6 +297,12 @@ export function useEventUpdate(eventId: string, mode: 'create' | 'edit' = 'edit'
         endTime: formatLocalTimeInput(event.end_date),
       };
       initialTimesRef.current = initialTimes;
+      initialRecurrenceRef.current = {
+        pattern: recurrencePattern,
+        interval: recurrenceInterval,
+        weekdays: [...recurrenceWeekdays],
+        endDate: recurrenceEndDate || null,
+      };
 
       setFormData(previous => ({
         title: event.title || '',
@@ -449,17 +461,12 @@ export function useEventUpdate(eventId: string, mode: 'create' | 'edit' = 'edit'
         ? (getRecurrenceRuleTimeZone(event.recurrence_rule) ??
           (event.is_bookable ? null : event.timezone))
         : Intl.DateTimeFormat().resolvedOptions().timeZone;
-      const recurringFields = buildRecurringEventFields({
-        isRecurring: formData.recurrencePattern !== 'none',
-        startAt: start_date,
-        timeZone,
-        recurrence: {
-          pattern: formData.recurrencePattern,
-          interval: formData.recurrenceInterval,
-          weekdays: formData.recurrenceWeekdays,
-          endDate: formData.recurrenceEndDate || null,
-        },
-      });
+      const recurrence = {
+        pattern: formData.recurrencePattern,
+        interval: formData.recurrenceInterval,
+        weekdays: formData.recurrenceWeekdays,
+        endDate: formData.recurrenceEndDate || null,
+      };
       const defaultFinalVoteDurationSeconds = formData.defaultFinalVoteDurationMinutes.trim()
         ? // Submission validation above guarantees a positive integer here.
           Number.parseInt(formData.defaultFinalVoteDurationMinutes, 10) * 60
@@ -531,7 +538,12 @@ export function useEventUpdate(eventId: string, mode: 'create' | 'edit' = 'edit'
           gender_quota_enabled: formData.genderQuotaEnabled,
           accreditation_required: formData.accreditationRequired,
           change_request_vote_order: formData.changeRequestVoteOrder,
-          ...recurringFields,
+          ...buildRecurringEventFields({
+            isRecurring: recurrence.pattern !== 'none',
+            startAt: start_date,
+            timeZone,
+            recurrence,
+          }),
         };
 
         await waitForClientApply(createEvent(createData));
@@ -548,6 +560,25 @@ export function useEventUpdate(eventId: string, mode: 'create' | 'edit' = 'edit'
         const endChanged =
           formData.endDate !== formatLocalDateInput(event.end_date) ||
           formData.endTime !== formatLocalTimeInput(event.end_date);
+        const initialRecurrence = initialRecurrenceRef.current;
+        const recurrenceChanged =
+          !initialRecurrence ||
+          recurrence.pattern !== initialRecurrence.pattern ||
+          recurrence.interval !== initialRecurrence.interval ||
+          recurrence.endDate !== initialRecurrence.endDate ||
+          recurrence.weekdays.length !== initialRecurrence.weekdays.length ||
+          recurrence.weekdays.some(day => !initialRecurrence.weekdays.includes(day));
+        // Existing rules may contain limits or constraints that the form does not represent.
+        const recurringFields = recurrenceChanged
+          ? buildRecurringEventFields({
+              isRecurring: recurrence.pattern !== 'none',
+              startAt: startChanged ? start_date : event.start_date,
+              timeZone,
+              recurrence,
+            })
+          : startChanged && start_date != null && event.is_recurring && event.recurrence_rule
+            ? { recurrence_rule: moveRecurrenceStart(event.recurrence_rule, start_date, timeZone) }
+            : {};
         const updateData = {
           id: eventId,
           title: formData.title,

@@ -1,7 +1,28 @@
 import { describe, expect, it } from 'vitest';
-import { buildRecurringEventFields } from '@/features/events/logic/buildRecurringEventFields';
+import {
+  buildRecurringEventFields,
+  moveRecurrenceStart,
+} from '@/features/events/logic/buildRecurringEventFields';
 import { parseRRuleToFormState } from '@/features/events/logic/rruleHelpers';
 import { formatLocalDateInput, formatLocalTimeInput } from '@/features/shared/logic/localDateTime';
+
+describe('moveRecurrenceStart', () => {
+  const start = Date.UTC(2026, 2, 29, 16, 30);
+
+  it('updates a zoned start in its own timezone and preserves the rule and line endings', () => {
+    const rule = 'DTSTART;TZID=Europe/Berlin:20260329T180000\r\nRRULE:FREQ=DAILY;COUNT=3';
+    expect(moveRecurrenceStart(rule, start, 'UTC')).toBe(
+      'DTSTART;TZID=Europe/Berlin:20260329T183000\r\nRRULE:FREQ=DAILY;COUNT=3'
+    );
+  });
+
+  it('keeps an absolute start in UTC and leaves rules anchored only by the event unchanged', () => {
+    expect(
+      moveRecurrenceStart('DTSTART:20260329T160000Z\nRRULE:FREQ=DAILY', start, 'Europe/Berlin')
+    ).toBe('DTSTART:20260329T163000Z\nRRULE:FREQ=DAILY');
+    expect(moveRecurrenceStart('FREQ=DAILY;COUNT=3', start)).toBe('FREQ=DAILY;COUNT=3');
+  });
+});
 
 describe('buildRecurringEventFields', () => {
   it('clears recurrence fields when recurrence is disabled', () => {
