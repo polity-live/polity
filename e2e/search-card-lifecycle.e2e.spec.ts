@@ -1,8 +1,34 @@
 import { expect, test } from './fixtures/test';
 import { db } from './fixtures/db';
-import { waitForAppReady } from './fixtures/readiness';
+import { holdZeroSubscription, waitForAppReady } from './fixtures/readiness';
 
 test.describe('final search cards', () => {
+  test('opens general assembly participation while delegations are loading @pr @mobile', async ({
+    isMobile,
+    page,
+    seed,
+  }) => {
+    if (isMobile) await page.setViewportSize({ width: 320, height: 740 });
+    const subscription = await holdZeroSubscription(page, 'events.viewerDelegations');
+    try {
+      await page.goto(`/search?types=event&q=${encodeURIComponent(seed.eventTitle)}`);
+      await waitForAppReady(page);
+      await expect.poll(subscription.pending, { timeout: 45_000 }).toBeGreaterThan(0);
+
+      const card = page.locator(`[data-search-document-id="event:${seed.eventId}"]`);
+      const participation = card.locator(
+        '[data-action-id="timeline.event.participation.menu.open"]'
+      );
+      await expect(participation).toBeEnabled({ timeout: 15_000 });
+      if (isMobile) await participation.tap();
+      else await participation.press('Enter');
+      await expect(participation).toHaveAttribute('aria-expanded', 'true');
+      expect(subscription.pending()).toBeGreaterThan(0);
+    } finally {
+      subscription.release();
+    }
+  });
+
   test('keeps the final card and navigation while viewer actions load @pr', async ({
     page,
     seed,

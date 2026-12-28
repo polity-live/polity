@@ -328,6 +328,12 @@
         "project": "unit",
         "caseId": "wires timeline card consumers to stable navigation and handler intentions",
         "scenarios": ["selected", "unselected", "disabled", "keyboard", "focus"]
+      },
+      {
+        "file": "e2e/search-card-lifecycle.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "opens general assembly participation while delegations are loading @pr @mobile",
+        "scenarios": ["loading", "success", "keyboard"]
       }
     ],
     "src/features/timeline/ui/cards/EventTimelineCardView.tsx#timeline.event.participation.request": [

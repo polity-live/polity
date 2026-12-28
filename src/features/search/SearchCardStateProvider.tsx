@@ -316,12 +316,9 @@ export function SearchCardStateProvider({
       membershipsResult.type === 'unknown' ||
       (groupCards && guestAccessesResult.type === 'unknown'));
   const participationLoading =
-    Boolean(userId) &&
-    (!enabled ||
-      queryStage < 6 ||
-      participationsResult.type === 'unknown' ||
-      membershipsResult.type === 'unknown' ||
-      delegationsResult.type === 'unknown');
+    !enabled || queryStage < 4 || participationsResult.type === 'unknown';
+  const assemblyMembershipLoading = membershipsResult.type === 'unknown';
+  const assemblyDelegationLoading = queryStage < 6 || delegationsResult.type === 'unknown';
   const collaborationLoading =
     Boolean(userId) && (!enabled || queryStage < 5 || collaborationsResult.type === 'unknown');
 
@@ -375,9 +372,21 @@ export function SearchCardStateProvider({
         },
         participants: participationsByEvent.get(args.id) ?? [],
         participantCount: args.participantCount,
-        isLoading: participationLoading,
+        isLoading:
+          Boolean(userId) &&
+          (participationLoading ||
+            (args.eventType === 'general_assembly' && assemblyMembershipLoading) ||
+            (args.eventType === 'delegate_assembly' && assemblyDelegationLoading)),
       })),
-    [membershipsByGroup, delegationsByEvent, participationsByEvent, participationLoading, userId]
+    [
+      membershipsByGroup,
+      delegationsByEvent,
+      participationsByEvent,
+      participationLoading,
+      assemblyMembershipLoading,
+      assemblyDelegationLoading,
+      userId,
+    ]
   );
   const getAmendmentState = useMemo<SearchCardStateContextValue['getAmendmentState']>(
     () =>
