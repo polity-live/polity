@@ -3868,6 +3868,16 @@
       "suggestedTestRefs": []
     },
     {
+      "path": "src/features/agendas/logic/__tests__/getWinningCandidateIds.unit.test.ts",
+      "domain": "features:agendas",
+      "owner": "polity/features:agendas",
+      "kind": "test-infrastructure",
+      "verification": "self-test",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
       "path": "src/features/agendas/logic/__tests__/logAgendaChangeRequestItems.unit.test.ts",
       "domain": "features:agendas",
       "owner": "polity/features:agendas",

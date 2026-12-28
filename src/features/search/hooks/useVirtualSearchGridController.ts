@@ -73,6 +73,7 @@ export function useVirtualSearchGridController({
   const geometryKey = viewportKey(compact);
   const [width, setWidth] = useState(() => measuredWidths.get(geometryKey) ?? 0);
   const [hasNewResults, setHasNewResults] = useState(false);
+  const [initialWindowPainted, setInitialWindowPainted] = useState(false);
   const isAwayFromTopRef = useRef(false);
   const previousHeadKeyRef = useRef<string | null>(null);
   const [scrollState, setScrollState] = usePolityHistoryScrollState<SearchStart>(
@@ -211,6 +212,24 @@ export function useVirtualSearchGridController({
 
   const virtualItems = virtualizer.getVirtualItems();
   const headKey = rowAt(0)?.id ?? null;
+  const viewportHeight = virtualizer.scrollRect?.height ?? 0;
+  const canPaintInitialWindow =
+    !initialWindowPainted && !compact && lanes > 1 && viewportHeight > 0;
+  const visibleResultReady = headKey !== null;
+
+  useEffect(() => {
+    if (!canPaintInitialWindow || !visibleResultReady) return;
+    const scrollWindow = parentRef.current?.ownerDocument.defaultView;
+    if (!scrollWindow) return;
+
+    // Let the visible cards paint before mounting the adjacent row.
+    let frame = scrollWindow.requestAnimationFrame(() => {
+      frame = scrollWindow.requestAnimationFrame(() => {
+        startTransition(() => setInitialWindowPainted(true));
+      });
+    });
+    return () => scrollWindow.cancelAnimationFrame(frame);
+  }, [canPaintInitialWindow, visibleResultReady]);
 
   useEffect(() => {
     onTotalChange?.(total ?? null);
@@ -236,18 +255,20 @@ export function useVirtualSearchGridController({
     setHasNewResults(false);
   }, [virtualizer]);
 
-  const cells = useMemo<VirtualSearchGridCell[]>(
-    () =>
-      virtualItems.map(virtualItem => ({
-        key: virtualItem.key,
-        index: virtualItem.index,
-        top: virtualItem.start,
-        left: (virtualItem.lane ?? 0) * (columnWidth + SEARCH_GRID_GAP),
-        width: columnWidth,
-        document: rowAt(virtualItem.index),
-      })),
-    [columnWidth, rowAt, virtualItems]
-  );
+  const limitInitialWindow = canPaintInitialWindow && (virtualizer.scrollOffset ?? 0) === 0;
+  const cells = useMemo<VirtualSearchGridCell[]>(() => {
+    const visibleItems = limitInitialWindow
+      ? virtualItems.filter(item => item.start < viewportHeight)
+      : virtualItems;
+    return visibleItems.map(virtualItem => ({
+      key: virtualItem.key,
+      index: virtualItem.index,
+      top: virtualItem.start,
+      left: (virtualItem.lane ?? 0) * (columnWidth + SEARCH_GRID_GAP),
+      width: columnWidth,
+      document: rowAt(virtualItem.index),
+    }));
+  }, [columnWidth, limitInitialWindow, rowAt, viewportHeight, virtualItems]);
   observeRouteReadiness('search.searchDocumentPage', complete);
   return {
     compact,
