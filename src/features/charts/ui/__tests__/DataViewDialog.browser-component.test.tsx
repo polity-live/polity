@@ -50,17 +50,30 @@ it('edits a dataset description from the full editor toolbar', async () => {
 it('opens and applies a year immediately after the area filter at 320 pixels', async () => {
   await page.viewport(320, 740);
   renderEditor();
-  await page.getByRole('button', { name: 'Insert data', exact: true }).click();
+  const delayedExit = document.createElement('style');
+  delayedExit.textContent = `
+    @keyframes dataset-filter-exit { from { opacity: 1; } to { opacity: 0; } }
+    [data-slot="popover-content"][data-state="closed"]:has([data-action-id="charts.data-view.search.apply-filter"]) {
+      animation: dataset-filter-exit 30s !important;
+    }
+  `;
+  document.head.append(delayedExit);
+  try {
+    await page.getByRole('button', { name: 'Insert data', exact: true }).click();
 
-  const applyFilter = page.getByRole('button', { name: 'Apply filter', exact: true });
-  await page.getByRole('button', { name: 'Add area', exact: true }).click();
-  await page.getByRole('textbox', { name: 'Area', exact: true }).fill('Germany');
-  await applyFilter.click();
-  await page.getByRole('button', { name: 'Add period', exact: true }).click();
-  await page.getByRole('spinbutton', { name: 'From year', exact: true }).fill('2024');
-  await applyFilter.click();
+    const applyFilter = page.getByRole('button', { name: 'Apply filter', exact: true });
+    await page.getByRole('button', { name: 'Add area', exact: true }).click();
+    await page.getByRole('textbox', { name: 'Area', exact: true }).fill('Germany');
+    await applyFilter.click();
+    await page.getByRole('button', { name: 'Add period', exact: true }).click();
+    await page.getByRole('spinbutton', { name: 'From year', exact: true }).fill('2024');
+    expect(screen.getAllByRole('button', { name: 'Apply filter', exact: true })).toHaveLength(1);
+    await applyFilter.click();
 
-  await expect.element(page.getByRole('button', { name: 'Area: Germany' })).toBeVisible();
-  const editPeriod = page.getByRole('button', { name: 'Data period: 2024' });
-  await expect.element(editPeriod).toHaveFocus();
+    await expect.element(page.getByRole('button', { name: 'Area: Germany' })).toBeVisible();
+    const editPeriod = page.getByRole('button', { name: 'Data period: 2024' });
+    await expect.element(editPeriod).toHaveFocus();
+  } finally {
+    delayedExit.remove();
+  }
 });

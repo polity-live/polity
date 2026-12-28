@@ -76,78 +76,80 @@ export function DatasetSearchControls({
                       )}
                 </Button>
               </PopoverTrigger>
-              <PopoverContent
-                align="start"
-                className="w-72 data-[state=closed]:animate-none"
-                onCloseAutoFocus={event => {
-                  // A previously closed popover can restore focus after the next one opens.
-                  if (activeEditor.current !== null) event.preventDefault();
-                }}
-              >
-                <form
-                  data-action-kind="interaction"
-                  className="space-y-3"
-                  onSubmit={event => {
-                    event.preventDefault();
-                    if (key === 'area' ? !area.trim() : !validPeriod) return;
-                    setFilters(current => ({
-                      ...current,
-                      [key]: key === 'area' ? area.trim() : { start: startYear, end: endYear },
-                    }));
-                    setEditing(null);
+              {editing === key && (
+                <PopoverContent
+                  align="start"
+                  className="w-72"
+                  onCloseAutoFocus={event => {
+                    // A previously closed popover can restore focus after the next one opens.
+                    if (activeEditor.current !== null) event.preventDefault();
                   }}
                 >
-                  {key === 'area' ? (
-                    <label className="block space-y-1 text-sm">
-                      {label}
-                      <Input
-                        autoFocus
-                        aria-label={label}
-                        value={area}
-                        maxLength={120}
-                        onChange={event => setArea(event.target.value)}
-                        placeholder={t('plateJs.dataView.searchAreaExample')}
-                      />
-                    </label>
-                  ) : (
-                    <div className="grid grid-cols-2 gap-2">
-                      <label className="space-y-1 text-sm">
-                        {t('plateJs.dataView.searchYearFrom')}
+                  <form
+                    data-action-kind="interaction"
+                    className="space-y-3"
+                    onSubmit={event => {
+                      event.preventDefault();
+                      if (key === 'area' ? !area.trim() : !validPeriod) return;
+                      setFilters(current => ({
+                        ...current,
+                        [key]: key === 'area' ? area.trim() : { start: startYear, end: endYear },
+                      }));
+                      setEditing(null);
+                    }}
+                  >
+                    {key === 'area' ? (
+                      <label className="block space-y-1 text-sm">
+                        {label}
                         <Input
                           autoFocus
-                          aria-label={t('plateJs.dataView.searchYearFrom')}
-                          type="number"
-                          min={1800}
-                          max={2199}
-                          value={start}
-                          onChange={event => setStart(event.target.value)}
+                          aria-label={label}
+                          value={area}
+                          maxLength={120}
+                          onChange={event => setArea(event.target.value)}
+                          placeholder={t('plateJs.dataView.searchAreaExample')}
                         />
                       </label>
-                      <label className="space-y-1 text-sm">
-                        {t('plateJs.dataView.searchYearTo')}
-                        <Input
-                          aria-label={t('plateJs.dataView.searchYearTo')}
-                          type="number"
-                          min={1800}
-                          max={2199}
-                          value={end}
-                          onChange={event => setEnd(event.target.value)}
-                          placeholder={start}
-                        />
-                      </label>
-                    </div>
-                  )}
-                  <Button
-                    data-action-kind="interaction"
-                    type="submit"
-                    size="sm"
-                    disabled={key === 'area' ? !area.trim() : !validPeriod}
-                    data-action-id="charts.data-view.search.apply-filter"
-                  >
-                    {t('plateJs.dataView.applySearchFilter')}
-                  </Button>
-                </form>
-              </PopoverContent>
+                    ) : (
+                      <div className="grid grid-cols-2 gap-2">
+                        <label className="space-y-1 text-sm">
+                          {t('plateJs.dataView.searchYearFrom')}
+                          <Input
+                            autoFocus
+                            aria-label={t('plateJs.dataView.searchYearFrom')}
+                            type="number"
+                            min={1800}
+                            max={2199}
+                            value={start}
+                            onChange={event => setStart(event.target.value)}
+                          />
+                        </label>
+                        <label className="space-y-1 text-sm">
+                          {t('plateJs.dataView.searchYearTo')}
+                          <Input
+                            aria-label={t('plateJs.dataView.searchYearTo')}
+                            type="number"
+                            min={1800}
+                            max={2199}
+                            value={end}
+                            onChange={event => setEnd(event.target.value)}
+                            placeholder={start}
+                          />
+                        </label>
+                      </div>
+                    )}
+                    <Button
+                      data-action-kind="interaction"
+                      type="submit"
+                      size="sm"
+                      disabled={key === 'area' ? !area.trim() : !validPeriod}
+                      data-action-id="charts.data-view.search.apply-filter"
+                    >
+                      {t('plateJs.dataView.applySearchFilter')}
+                    </Button>
+                  </form>
+                </PopoverContent>
+              )}
             </Popover>
             {value && (
               <Button
