@@ -179,8 +179,8 @@ SELECT is(
           AND dependency.deptype = 'e'
       )
   ),
-  93,
-  'all 93 privileged functions are SECURITY DEFINER'
+  94,
+  'all 94 privileged functions are SECURITY DEFINER'
 );
 
 SELECT is(
