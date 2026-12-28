@@ -118608,6 +118608,11 @@
             "coveredStatements": 146,
             "totalStatements": 146
           }
+        },
+        {
+          "file": "src/server/__tests__/push-delivery-service.unit.test.ts",
+          "project": "unit",
+          "caseId": "sends a targeted test even when the general notification queue cannot be claimed"
         }
       ],
       "suggestedTestRefs": [

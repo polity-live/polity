@@ -595,19 +595,55 @@ describe('push delivery worker', () => {
       executePushDelivery(
         { deliveryId: '4' },
         {
-          supabase: scriptedClient(
-            [],
-            [
-              { data: null, error: null },
-              { data: null, error: null },
-            ]
-          ),
+          supabase: scriptedClient([], [{ data: null, error: null }]),
           config: enabledWorkerConfig,
           initializeVapid: vi.fn(),
           sendNotification: vi.fn(),
         }
       )
     ).resolves.toMatchObject({ claimed: 0 });
+  });
+
+  it('sends a targeted test even when the general notification queue cannot be claimed', async () => {
+    const job = {
+      ...deliveryJob(4, 'subscription-a'),
+      kind: 'test',
+      notification_id: null,
+      payload: buildPushTestPayload('device-test', { title: 'Push test', message: 'Test message' }),
+    };
+    const fixture = createWorkerFixture({
+      jobs: [job],
+      subscriptions: [subscription('subscription-a')],
+    });
+    const originalRpc = fixture.client.rpc.bind(fixture.client);
+    const rpc = vi.spyOn(fixture.client, 'rpc').mockImplementation(async name => {
+      if (name === 'claim_push_notification_jobs') {
+        return { data: null, error: { message: 'General notification queue unavailable' } };
+      }
+      return originalRpc(name);
+    });
+    const sendNotification = vi.fn().mockResolvedValue({ statusCode: 201 });
+
+    await expect(
+      executePushDelivery(
+        { deliveryId: '4' },
+        {
+          supabase: fixture.client,
+          config: enabledWorkerConfig,
+          initializeVapid: vi.fn(),
+          sendNotification,
+        }
+      )
+    ).resolves.toMatchObject({ expanded: 0, claimed: 1, sent: 1 });
+
+    expect(rpc.mock.calls).toEqual([
+      [
+        'claim_push_delivery_jobs',
+        { job_limit: 100, notification_filter: null, delivery_filter: '4' },
+      ],
+    ]);
+    expect(sendNotification).toHaveBeenCalledOnce();
+    expect(fixture.tables.push_delivery_outbox[0]?.status).toBe('sent');
   });
 
   it('expands notification jobs and retries failed audience expansion', async () => {
