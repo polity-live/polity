@@ -76,6 +76,7 @@ it('ignores duplicate and paste shortcuts with an empty selection and no project
   vi.spyOn(navigator.clipboard, 'readText').mockResolvedValue('Ordinary clipboard text');
   const canvas = screen.getByTestId('canvas');
   canvas.focus();
+  expect(document.activeElement).toBe(canvas);
   await userEvent.keyboard('{Control>}d{/Control}');
   await userEvent.keyboard('{Control>}v{/Control}');
   await waitFor(() =>
@@ -417,7 +418,10 @@ it('rejects a foreign project clipboard payload without changing the document or
 });
 
 it('preserves native text focus on pointer formatting controls and persists all text marks', async () => {
-  await mount();
+  useCanonicalDocument();
+  io.editor.peers = [];
+  await show();
+  await screen.findByTestId('canvas', {}, { timeout: 10000 });
   const text = canonical().nodes.find(candidate => candidate.type === 'richText')!;
   await select(text.id);
   const input = within(screen.getByRole('region', { name: 'properties' })).getByRole('textbox', {
