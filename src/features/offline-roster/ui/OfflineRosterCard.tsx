@@ -63,10 +63,8 @@ import type {
 } from '../types';
 
 export type {
-  DraftRosterEntry,
   OfflineRosterCandidateUser,
   OfflineRosterCardProps,
-  OfflineRosterConnectedUser,
   OfflineRosterGroupReference,
   OfflineRosterRow,
 } from '../types';
