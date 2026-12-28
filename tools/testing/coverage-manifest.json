@@ -3189,42 +3189,6 @@
       ]
     },
     {
-      "path": "src/features/agendas/hooks/useAgendaItemDetail.ts",
-      "domain": "features:agendas",
-      "owner": "polity/features:agendas",
-      "kind": "production-code",
-      "verification": "instrument",
-      "coverageStatus": "referenced",
-      "testRefs": [
-        {
-          "file": "src/features/shared/hooks/__tests__/facade-hooks.contract.unit.test.ts",
-          "project": "unit",
-          "caseId": "forwards agenda item ids to the Zero facade",
-          "evidence": {
-            "kind": "instrumented-full-suite",
-            "relation": "direct",
-            "report": "coverage/coverage-final.json",
-            "coveredStatements": 1,
-            "totalStatements": 1
-          }
-        }
-      ],
-      "suggestedTestRefs": [
-        "src/features/agendas/hooks/__tests__/agendaSmallControllers.branch.component.test.tsx",
-        "src/features/agendas/hooks/__tests__/useAgendaActionBar.candidacy.component.test.tsx",
-        "src/features/agendas/hooks/__tests__/useAgendaActionBar.component.test.tsx",
-        "src/features/agendas/hooks/__tests__/useAgendaArrowNavigation.component.test.tsx",
-        "src/features/agendas/hooks/__tests__/useAgendaItemCRVoting.unit.test.ts",
-        "src/features/agendas/hooks/__tests__/useAgendaItemVoting.unit.test.ts",
-        "src/features/agendas/hooks/__tests__/useAgendaNavigation.component.test.tsx",
-        "src/features/agendas/hooks/__tests__/useAnimatedStudioDocument.component.test.tsx",
-        "src/features/agendas/hooks/__tests__/useCreateAgendaItemFormController.component.test.tsx",
-        "src/features/agendas/hooks/__tests__/useEventAgendaItem.component.test.tsx",
-        "src/features/agendas/hooks/__tests__/useFixedAgendaToolbarController.unit.test.ts",
-        "src/features/agendas/hooks/__tests__/useOfflineTallyDialogController.component.test.tsx"
-      ]
-    },
-    {
       "path": "src/features/agendas/hooks/useAgendaItemMutations.ts",
       "domain": "features:agendas",
       "owner": "polity/features:agendas",
@@ -58229,42 +58193,6 @@
             "report": "coverage/coverage-final.json",
             "coveredStatements": 360,
             "totalStatements": 360
-          }
-        }
-      ],
-      "suggestedTestRefs": [
-        "src/features/network/hooks/__tests__/a09-controller-surfaces.lsf-a09.component.test.tsx",
-        "src/features/network/hooks/__tests__/useEditableNetworkLayout.unit.test.ts",
-        "src/features/network/hooks/__tests__/useEventNetworkFlowController.unit.test.ts",
-        "src/features/network/hooks/__tests__/useFollowUser.unit.test.ts",
-        "src/features/network/hooks/__tests__/useGroupConnectionComposerPreflight.unit.test.ts",
-        "src/features/network/hooks/__tests__/useGroupLinks.unit.test.ts",
-        "src/features/network/hooks/__tests__/useGroupNetwork.unit.test.ts",
-        "src/features/network/hooks/__tests__/useGroupNetworkFlowController.unit.test.ts",
-        "src/features/network/hooks/__tests__/useHierarchyLinkConflicts.unit.test.ts",
-        "src/features/network/hooks/__tests__/useNetworkFlowBaseController.unit.test.ts",
-        "src/features/network/hooks/__tests__/useNetworkFlowControls.unit.test.ts",
-        "src/features/network/hooks/__tests__/useNetworkPage.unit.test.ts"
-      ]
-    },
-    {
-      "path": "src/features/network/hooks/useGroupNetworkLayout.ts",
-      "domain": "features:network",
-      "owner": "polity/features:network",
-      "kind": "production-code",
-      "verification": "instrument",
-      "coverageStatus": "referenced",
-      "testRefs": [
-        {
-          "file": "src/features/shared/hooks/__tests__/facade-hooks.contract.unit.test.ts",
-          "project": "unit",
-          "caseId": "namespaces persisted group layout state",
-          "evidence": {
-            "kind": "instrumented-full-suite",
-            "relation": "direct",
-            "report": "coverage/coverage-final.json",
-            "coveredStatements": 1,
-            "totalStatements": 1
           }
         }
       ],

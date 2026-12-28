@@ -2723,20 +2723,6 @@
         }
       }
     ],
-    "src/features/agendas/hooks/useAgendaItemDetail.ts": [
-      {
-        "file": "src/features/shared/hooks/__tests__/facade-hooks.contract.unit.test.ts",
-        "project": "unit",
-        "caseId": "forwards agenda item ids to the Zero facade",
-        "evidence": {
-          "kind": "instrumented-full-suite",
-          "relation": "direct",
-          "report": "coverage/coverage-final.json",
-          "coveredStatements": 1,
-          "totalStatements": 1
-        }
-      }
-    ],
     "src/features/agendas/hooks/useAgendaItemMutations.ts": [
       {
         "file": "src/features/agendas/hooks/__tests__/agendaSmallControllers.branch.component.test.tsx",
@@ -13374,20 +13360,6 @@
           "report": "coverage/coverage-final.json",
           "coveredStatements": 360,
           "totalStatements": 360
-        }
-      }
-    ],
-    "src/features/network/hooks/useGroupNetworkLayout.ts": [
-      {
-        "file": "src/features/shared/hooks/__tests__/facade-hooks.contract.unit.test.ts",
-        "project": "unit",
-        "caseId": "namespaces persisted group layout state",
-        "evidence": {
-          "kind": "instrumented-full-suite",
-          "relation": "direct",
-          "report": "coverage/coverage-final.json",
-          "coveredStatements": 1,
-          "totalStatements": 1
         }
       }
     ],
