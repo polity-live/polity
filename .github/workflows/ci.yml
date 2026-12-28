@@ -863,16 +863,19 @@ jobs:
           version: 3.6.0
       - id: start-database
         name: Start isolated database
-        run: |
-          project_id="polity-ci-db-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          config_source="$RUNNER_TEMP/database-config.toml"
+        env:
+          CI_SUPABASE_PROJECT_ID: polity-ci-db-${{ github.run_id }}-${{ github.run_attempt }}
+          CI_SUPABASE_API_PORT: "15431"
+        run: &start-ci-supabase |
+          config_source="$RUNNER_TEMP/ci-supabase-config.toml"
           cp supabase/config.toml "$config_source"
-          for offset in 0 10 20; do
-            api_port=$((15431 + offset))
+          for attempt in 1 2 3; do
+            api_port=$((CI_SUPABASE_API_PORT + (attempt - 1) * 10))
             db_port=$((api_port + 1))
             {
-              printf 'project_id = "%s"\n' "$project_id"
+              printf 'project_id = "%s"\n' "$CI_SUPABASE_PROJECT_ID"
               sed -E \
+                -e '/^project_id[[:space:]]*=/d' \
                 -e "/^\[db.seed\]/,/^\[/ s/^enabled = true$/enabled = false/" \
                 -e "/^port = 54322$/a shadow_port = $((api_port - 1))" \
                 -e "s/54321/$api_port/g; s/54322/$db_port/g; s/54323/$((api_port + 2))/g" \
@@ -884,16 +887,17 @@ jobs:
 
             if supabase start; then
               echo "POLITY_CI_DATABASE_PORT=$db_port" >> "$GITHUB_ENV"
-              exit 0
+              break
+            fi
+            if [[ "$attempt" -eq 3 ]]; then
+              echo "Supabase start failed after $attempt attempts"
+              exit 1
             fi
             supabase stop --no-backup || true
-            if [[ "$offset" -lt 20 ]]; then
-              echo "Database startup at port $db_port failed. Trying the next isolated port."
-              sleep 10
-            fi
+            delay_seconds=$((attempt * 10))
+            echo "Supabase start at port $db_port failed; trying the next port block in ${delay_seconds}s"
+            sleep "$delay_seconds"
           done
-          echo "Supabase failed to start on all three isolated ports."
-          exit 1
       - id: apply-migrations
         name: Apply migrations
         run: supabase db reset --no-seed
@@ -1071,7 +1075,6 @@ jobs:
       PLAYWRIGHT_OUTPUT_DIR: test-results/${{ matrix.name }}
       VITE_APP_URL: http://localhost:3000
       VITE_ZERO_CACHE_URL: http://127.0.0.1:4848
-      ZERO_UPSTREAM_DB: postgresql://postgres:postgres@127.0.0.1:54322/postgres
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-project
@@ -1086,31 +1089,10 @@ jobs:
           pnpm exec playwright install --with-deps chromium
       - id: start-isolated-stack
         name: Start fresh migrated Supabase stack
-        run: |
-          # A new project applies its migrations at startup. Playwright provides the test data.
-          project_id="polity-e2e-${E2E_RUN_ID}"
-          config_source="$RUNNER_TEMP/e2e-config.toml"
-          cp supabase/config.toml "$config_source"
-          {
-            printf 'project_id = "%s"\n' "$project_id"
-            sed -E -e '/^project_id[[:space:]]*=/d' \
-              -e '/^\[db.seed\]/,/^\[/ s/^enabled = true$/enabled = false/' \
-              "$config_source"
-          } > supabase/config.toml
-
-          for attempt in 1 2 3; do
-            if supabase start; then
-              break
-            fi
-            if [[ "$attempt" -eq 3 ]]; then
-              echo "Supabase start failed after $attempt attempts"
-              exit 1
-            fi
-            delay_seconds=$(( attempt * 10 ))
-            echo "Supabase start attempt $attempt failed; retrying in ${delay_seconds}s"
-            supabase stop --no-backup || true
-            sleep "$delay_seconds"
-          done
+        env:
+          CI_SUPABASE_PROJECT_ID: polity-e2e-${{ env.E2E_RUN_ID }}
+          CI_SUPABASE_API_PORT: "15531"
+        run: *start-ci-supabase
       - name: Export isolated stack environment
         run: |
           eval "$(supabase status -o env)"
@@ -1121,6 +1103,8 @@ jobs:
             echo "SUPABASE_ANON_KEY=$ANON_KEY"
             echo "SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY"
             echo "E2E_DATABASE_URL=$DB_URL"
+            echo "ZERO_UPSTREAM_DB=$DB_URL"
+            echo "INBUCKET_URL=http://127.0.0.1:$((POLITY_CI_DATABASE_PORT + 2))"
           } >> "$GITHUB_ENV"
       - id: build-e2e-app
         name: Build production-mode E2E app

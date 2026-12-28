@@ -118,6 +118,13 @@ describe('GitHub workflow contracts', () => {
     const ci = workflow('ci.yml');
     const e2e = ci.slice(ci.indexOf('  e2e-tests:'), ci.indexOf('  e2e-gate:'));
     const gate = ci.slice(ci.indexOf('  e2e-gate:'), ci.indexOf('  dependency-review:'));
+    const jobs = parse(ci).jobs;
+    const databaseStartup = jobs['database-tests'].steps.find(
+      (step: { id?: string }) => step.id === 'start-database'
+    );
+    const e2eStartup = jobs['e2e-tests'].steps.find(
+      (step: { id?: string }) => step.id === 'start-isolated-stack'
+    );
 
     expect(e2e.match(/shard: [1-7]\/7/gu)).toHaveLength(7);
     expect(e2e.match(/shard: [12]\/2/gu)).toHaveLength(2);
@@ -126,12 +133,14 @@ describe('GitHub workflow contracts', () => {
     expect(ci).toContain('E2E_APP_COMMAND: pnpm run start:e2e');
     expect(ci).toContain('run: pnpm run build:e2e');
     expect(e2e).toContain('timeout-minutes: 25');
-    expect(e2e).toContain('for attempt in 1 2 3; do');
-    expect(e2e).toContain('if supabase start; then');
+    expect(e2eStartup.run).toBe(databaseStartup.run);
+    expect(e2eStartup.env.CI_SUPABASE_API_PORT).not.toBe(databaseStartup.env.CI_SUPABASE_API_PORT);
+    expect(e2eStartup.run).toContain('for attempt in 1 2 3; do');
+    expect(e2eStartup.run).toContain('if supabase start; then');
     expect(e2e).not.toContain('supabase db reset');
-    expect(e2e).toContain('Supabase start failed after $attempt attempts');
-    expect(e2e).toContain('supabase stop --no-backup || true');
-    expect(e2e).toContain('sleep "$delay_seconds"');
+    expect(e2eStartup.run).toContain('Supabase start failed after $attempt attempts');
+    expect(e2eStartup.run).toContain('supabase stop --no-backup || true');
+    expect(e2eStartup.run).toContain('sleep "$delay_seconds"');
     expect(e2e).toContain('- id: e2e');
     expect(e2e).toContain('name: Upload shard blob report');
     expect(e2e).toContain("if: always() && steps.e2e.outcome != 'skipped'");
@@ -185,12 +194,16 @@ describe('GitHub workflow contracts', () => {
       status: 1,
     },
   ])(
-    'starts a fresh seedless Supabase project with bounded retries: $name',
+    'starts a fresh seedless Supabase project with distinct port blocks and bounded retries: $name',
     ({ startFailures, expected, status }) => {
       const ci = parse(workflow('ci.yml'));
       const setup = ci.jobs['e2e-tests'].steps.find(
         (step: { id?: string }) => step.id === 'start-isolated-stack'
       );
+      const exportStack = ci.jobs['e2e-tests'].steps.find(
+        (step: { name?: string }) => step.name === 'Export isolated stack environment'
+      );
+      const base = Number(setup.env.CI_SUPABASE_API_PORT);
       const bash =
         process.platform === 'win32'
           ? path.join(process.env.ProgramFiles ?? 'C:/Program Files', 'Git/bin/bash.exe')
@@ -214,17 +227,31 @@ describe('GitHub workflow contracts', () => {
             `
       RUNNER_TEMP=.
       E2E_RUN_ID=123-2-desktop-1-of-7
+      CI_SUPABASE_PROJECT_ID=polity-e2e-$E2E_RUN_ID
+      CI_SUPABASE_API_PORT=${base}
+      GITHUB_ENV=published-env
       starts=0
       supabase() {
-        printf 'CALL %s\n' "$*"
         case "$*" in
-          start) starts=$(( starts + 1 )); [[ "$starts" -gt ${startFailures} ]] ;;
-          'stop --no-backup') return 0 ;;
+          start)
+            printf 'CALL start\n'
+            starts=$(( starts + 1 ))
+            cp supabase/config.toml "attempt-$starts.toml"
+            [[ "$starts" -gt ${startFailures} ]]
+            ;;
+          'stop --no-backup') printf 'CALL stop --no-backup\n' ;;
+          'status -o env')
+            printf '%s\n' "API_URL=http://127.0.0.1:$((POLITY_CI_DATABASE_PORT - 1))"
+            printf '%s\n' "DB_URL=postgresql://postgres:postgres@127.0.0.1:$POLITY_CI_DATABASE_PORT/postgres"
+            printf '%s\n' 'ANON_KEY=test-local-anon-key' 'SERVICE_ROLE_KEY=test-local-service-key'
+            ;;
           *) return 99 ;;
         esac
       }
       sleep() { printf 'CALL sleep %s\n' "$1"; }
       ${setup.run}
+      source "$GITHUB_ENV"
+      ${exportStack.run}
       printf 'SETUP_READY\n'
     `,
           ],
@@ -243,10 +270,31 @@ describe('GitHub workflow contracts', () => {
             .map(line => line.slice(5))
         ).toEqual(expected);
         expect(result.stdout.includes('SETUP_READY')).toBe(status === 0);
-        expect(fs.readFileSync(config, 'utf8')).toBe(
-          'project_id = "polity-e2e-123-2-desktop-1-of-7"\n' +
-            existing.replace('[db.seed]\nenabled = true', '[db.seed]\nenabled = false')
-        );
+        const attempts = expected.filter(call => call === 'start').length;
+        for (let attempt = 1; attempt <= attempts; attempt++) {
+          const port = base + (attempt - 1) * 10;
+          const contents = fs.readFileSync(path.join(directory, `attempt-${attempt}.toml`), 'utf8');
+          expect(contents).toMatch(/^project_id = "polity-e2e-123-2-desktop-1-of-7"\n/u);
+          expect(contents).toContain('[db.seed]\nenabled = false');
+          expect(contents).toContain(`[db]\nport = ${port + 1}\nshadow_port = ${port - 1}`);
+          expect(contents).toContain(
+            `[local_smtp]\nport = ${port + 3}\nsmtp_port = ${port + 4}\npop3_port = ${port + 5}`
+          );
+        }
+        const exportedEnv = path.join(directory, 'published-env');
+        expect(fs.existsSync(exportedEnv)).toBe(status === 0);
+        if (status === 0) {
+          const port = base + (attempts - 1) * 10;
+          const values = fs.readFileSync(exportedEnv, 'utf8');
+          expect(values).toContain(`VITE_SUPABASE_URL=http://127.0.0.1:${port}\n`);
+          expect(values).toContain(
+            `E2E_DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:${port + 1}/postgres\n`
+          );
+          expect(values).toContain(
+            `ZERO_UPSTREAM_DB=postgresql://postgres:postgres@127.0.0.1:${port + 1}/postgres\n`
+          );
+          expect(values).toContain(`INBUCKET_URL=http://127.0.0.1:${port + 3}\n`);
+        }
       } finally {
         fs.rmSync(directory, { recursive: true, force: true });
       }
