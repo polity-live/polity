@@ -90,14 +90,32 @@ it('lets keyboard users scroll a named read-only table when it overflows', async
   await userEvent.keyboard('{ArrowRight}');
   await expect.poll(() => viewport.scrollLeft).toBeGreaterThan(0);
 
-  screen.getByTestId('models-layout').style.width = '100%';
-  await expect
-    .poll(() => ({
-      horizontal: viewport.scrollWidth - viewport.clientWidth,
-      vertical: viewport.scrollHeight - viewport.clientHeight,
-    }))
-    .toEqual({ horizontal: 0, vertical: 0 });
-  await expect.poll(() => viewport.hasAttribute('tabindex')).toBe(false);
+  const observedWidths: number[] = [];
+  const observer = new ResizeObserver(entries => {
+    for (const entry of entries) observedWidths.push(entry.contentRect.width);
+  });
+  observer.observe(viewport);
+  try {
+    screen.getByTestId('models-layout').style.width = '100%';
+    await expect
+      .poll(() => ({
+        horizontal: viewport.scrollWidth - viewport.clientWidth,
+        vertical: viewport.scrollHeight - viewport.clientHeight,
+      }))
+      .toEqual({ horizontal: 0, vertical: 0 });
+    await expect
+      .poll(() => ({
+        hasTabStop: viewport.hasAttribute('tabindex'),
+        observedWidths: [...observedWidths],
+        layoutWidth: viewport.clientWidth,
+        swipeLocked: viewport.hasAttribute('data-swipe-lock'),
+        focused: document.activeElement === viewport,
+        documentVisibility: document.visibilityState,
+      }))
+      .toMatchObject({ hasTabStop: false });
+  } finally {
+    observer.disconnect();
+  }
   expect(screen.queryByRole('region', { name: 'Available models' })).toBeNull();
 });
 

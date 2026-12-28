@@ -25390,7 +25390,7 @@
       {
         "file": "src/__tests__/router.unit.test.ts",
         "project": "unit",
-        "caseId": "creates the application router with stable preload and restoration defaults",
+        "caseId": "leaves automatic link intent to the app shell and restores scroll position",
         "evidence": {
           "kind": "instrumented-full-suite",
           "relation": "direct",
