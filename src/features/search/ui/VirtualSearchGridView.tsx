@@ -119,7 +119,8 @@ export function VirtualSearchGridView({
                 style={{
                   height: rowHeight,
                   width: cell.width,
-                  transform: `translate(${cell.left}px, ${cell.top}px)`,
+                  left: cell.left,
+                  top: cell.top,
                 }}
               >
                 <div className="h-full">

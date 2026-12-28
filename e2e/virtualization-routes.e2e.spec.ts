@@ -112,7 +112,10 @@ test.describe('virtualized routes', () => {
     await page.goto('/search');
     const scroller = page.getByTestId('search-results-scroll');
     await expect(scroller).toBeVisible();
-    await expect.poll(() => page.locator('[data-index]').count()).toBeGreaterThan(0);
+    const firstCard = scroller.locator(
+      '[data-search-document-id][data-index="0"] [data-timeline-card-header]'
+    );
+    await expect(firstCard).toBeVisible();
 
     await scroller.hover();
     await page.mouse.wheel(0, 2400);
@@ -131,17 +134,23 @@ test.describe('virtualized routes', () => {
     }
     await waitForPaint(page, 4);
 
-    const visibleCells = await scroller.evaluate(element => {
-      const viewport = element.getBoundingClientRect();
-      return Array.from(element.querySelectorAll('[data-index]')).filter(cell => {
-        const bounds = cell.getBoundingClientRect();
-        return bounds.bottom > viewport.top && bounds.top < viewport.bottom;
-      }).length;
-    });
+    const countVisibleResults = () =>
+      scroller.evaluate(element => {
+        const viewport = element.getBoundingClientRect();
+        return Array.from(element.querySelectorAll('[data-search-document-id]')).filter(cell => {
+          const bounds = cell.getBoundingClientRect();
+          return bounds.bottom > viewport.top && bounds.top < viewport.bottom;
+        }).length;
+      });
+    await expect.poll(countVisibleResults).toBeGreaterThan(0);
+    const visibleCells = await countVisibleResults();
     const maxLongTask = await page.evaluate(() => Math.max(0, ...window.__searchScrollLongTasks));
 
+    console.info(
+      'Search scroll measurements',
+      JSON.stringify({ maxMountedCells, visibleCells, maxLongTask })
+    );
     expect(maxMountedCells).toBeLessThanOrEqual(20);
-    expect(visibleCells).toBeGreaterThan(0);
     // React's development build and parallel E2E workers add substantial timing variance.
     // Keep the deterministic DOM-work bound strict and guard against the previous 393ms class.
     expect(maxLongTask).toBeLessThan(searchScrollLongTaskBudget);

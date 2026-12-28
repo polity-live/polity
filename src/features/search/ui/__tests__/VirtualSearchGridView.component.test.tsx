@@ -140,7 +140,8 @@ describe('VirtualSearchGridView', () => {
     expect(scrollContainer?.className).toContain('min-h-0');
     expect(scrollContainer?.className).not.toContain('100dvh');
     expect(positionWrapper).toBeTruthy();
-    expect(positionWrapper?.style.transform).toBe('translate(40px, 20px)');
+    expect(positionWrapper?.style.left).toBe('40px');
+    expect(positionWrapper?.style.top).toBe('20px');
     expect(positionWrapper?.style.height).toBe('360px');
     expect(positionWrapper?.dataset.searchDocumentId).toBe('search-doc-1');
     expect(screen.getByTestId('search-result-card').textContent).toBe('Civic Assembly');

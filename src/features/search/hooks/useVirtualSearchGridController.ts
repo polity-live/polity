@@ -133,6 +133,9 @@ export function useVirtualSearchGridController({
 
   const lanes = compact ? 1 : getSearchGridLanes(width);
   const rowHeight = compact ? 84 : SEARCH_CARD_HEIGHT;
+  // The multi-lane virtualizer already includes the adjacent row. Extra rows
+  // mount full interactive cards outside the viewport during navigation.
+  const overscan = lanes > 1 ? 0 : compact ? 2 : 1;
   const columnWidth = Math.max(0, (width - SEARCH_GRID_GAP * (lanes - 1)) / lanes);
 
   const listContextParams = useStableSearchListContext(context);
@@ -174,7 +177,7 @@ export function useVirtualSearchGridController({
     listContextParams,
     getScrollElement: useCallback(() => parentRef.current, []),
     estimateSize: useCallback(() => rowHeight + SEARCH_GRID_GAP, [rowHeight]),
-    overscan: 2,
+    overscan,
     minPageSize: SEARCH_GRID_PAGE_SIZE,
     maxPageSize: SEARCH_GRID_PAGE_SIZE,
     useFlushSync: false,
