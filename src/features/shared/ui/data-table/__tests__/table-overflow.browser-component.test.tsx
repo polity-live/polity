@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
-import { page } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 
 import '@/styles.css';
 
@@ -64,6 +64,33 @@ const layouts = [
   { width: 375, virtual: false },
   { width: 375, virtual: true },
 ];
+
+it('lets keyboard users scroll a named read-only table when it overflows', async () => {
+  await page.viewport(320, 740);
+  const columns: ColumnDef<(typeof windowRows)[number]>[] = [
+    { id: 'description', header: 'Description', cell: ({ row }) => row.original.description },
+  ];
+  render(
+    <DataTable
+      ariaLabel="Available models"
+      columns={columns}
+      data={windowRows.slice(0, 1)}
+      tableClassName="min-w-[36rem]"
+      enablePagination={false}
+    />
+  );
+  const viewport = screen.getByRole('table').parentElement!;
+
+  expect(viewport.scrollWidth).toBeGreaterThan(viewport.clientWidth);
+  expect(screen.getByRole('region', { name: 'Available models' })).toBe(viewport);
+  await userEvent.tab();
+  expect(document.activeElement).toBe(viewport);
+  await userEvent.keyboard('{ArrowRight}');
+  await expect.poll(() => viewport.scrollLeft).toBeGreaterThan(0);
+
+  await page.viewport(1095, 800);
+  await expect.poll(() => viewport.hasAttribute('tabindex')).toBe(false);
+});
 
 it.each(layouts.flatMap(layout => ['light', 'dark'].map(theme => ({ ...layout, theme }))))(
   'matches the $theme table surface and exposes pinned actions at $width px (virtual: $virtual)',

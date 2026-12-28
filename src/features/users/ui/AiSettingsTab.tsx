@@ -412,6 +412,7 @@ export function AiSettingsTab() {
       </CardHeader>
       <CardContent tone="muted" className="space-y-3 text-sm">
         <DataTable
+          ariaLabel={t('pages.user.ai.availableModelsTitle')}
           columns={modelColumns}
           data={ai.models}
           getRowId={model => buildAiModelKey(model)}

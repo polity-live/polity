@@ -21637,6 +21637,11 @@
           "file": "src/features/charts/ui/__tests__/DataViewDialogView.actions.component.test.tsx",
           "project": "component",
           "caseId": "invokes every dialog, finder, builder, filter, option, and upload handler"
+        },
+        {
+          "file": "src/features/charts/ui/__tests__/DatasetSearchControls.component.test.tsx",
+          "project": "component",
+          "caseId": "keeps focus and the year draft when the previous filter restores focus late"
         }
       ],
       "suggestedTestRefs": [
@@ -92155,6 +92160,11 @@
             "coveredStatements": 22,
             "totalStatements": 24
           }
+        },
+        {
+          "file": "src/features/shared/ui/data-table/__tests__/table-overflow.browser-component.test.tsx",
+          "project": "browser-component",
+          "caseId": "lets keyboard users scroll a named read-only table when it overflows"
         }
       ],
       "suggestedTestRefs": [

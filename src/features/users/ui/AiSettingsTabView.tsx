@@ -154,6 +154,7 @@ export function AiSettingsTabView({
         </CardHeader>
         <CardContent>
           <DataTable
+            ariaLabel={t('pages.user.ai.toolsTitle')}
             columns={toolColumns}
             data={[...ai.builtInTools]}
             getRowId={tool => tool.name}
@@ -169,6 +170,7 @@ export function AiSettingsTabView({
         </CardHeader>
         <CardContent>
           <DataTable
+            ariaLabel={t('pages.user.ai.skillsBuiltIn')}
             columns={builtInSkillColumns}
             data={[...ai.builtInSkills]}
             getRowId={skill => skill.slug}
@@ -197,6 +199,7 @@ export function AiSettingsTabView({
         </CardHeader>
         <CardContent className="space-y-4">
           <DataTable
+            ariaLabel={t('pages.user.ai.customSkills')}
             columns={customSkillColumns}
             data={customSkills}
             getRowId={(skill: any) => skill.id}

@@ -20936,6 +20936,11 @@
           "coveredStatements": 22,
           "totalStatements": 24
         }
+      },
+      {
+        "file": "src/features/shared/ui/data-table/__tests__/table-overflow.browser-component.test.tsx",
+        "project": "browser-component",
+        "caseId": "lets keyboard users scroll a named read-only table when it overflows"
       }
     ],
     "src/features/shared/ui/ui/tabs.tsx": [

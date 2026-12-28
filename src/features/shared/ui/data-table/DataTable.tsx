@@ -34,6 +34,7 @@ export interface DataTablePaginationOptions {
 interface DataTableProps<TData extends RowData> {
   columns: DataTableColumnDef<TData, any>[];
   data: TData[];
+  ariaLabel?: string;
   getRowId?: (row: TData, index: number) => string;
   isLoading?: boolean;
   loadingRowCount?: number;
@@ -59,6 +60,7 @@ interface DataTableProps<TData extends RowData> {
 export function DataTable<TData extends RowData>({
   columns,
   data,
+  ariaLabel,
   getRowId,
   isLoading = false,
   loadingRowCount = 5,
@@ -99,6 +101,7 @@ export function DataTable<TData extends RowData>({
 
   return (
     <DataTableView
+      ariaLabel={ariaLabel}
       isLoading={isLoading}
       filter={filter}
       toolbar={toolbar}

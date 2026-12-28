@@ -36,6 +36,7 @@ import type { DataTableFeatures } from './dataTableFeatures';
 import { getColumnClassName } from './tableColumnPresentation';
 
 interface DataTableViewProps<TData extends RowData> {
+  ariaLabel?: string;
   isLoading: boolean;
   filter?: DataTableFilter;
   toolbar?: ReactNode;
@@ -60,6 +61,7 @@ interface DataTableViewProps<TData extends RowData> {
 }
 
 export function DataTableView<TData extends RowData>({
+  ariaLabel,
   isLoading,
   filter,
   toolbar,
@@ -113,7 +115,7 @@ export function DataTableView<TData extends RowData>({
         data-slot="data-table-surface"
         data-surface={resolvedSurface}
       >
-        <Table className={tableClassName}>
+        <Table aria-label={ariaLabel} className={tableClassName}>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup: any) => (
               <TableRow key={headerGroup.id}>

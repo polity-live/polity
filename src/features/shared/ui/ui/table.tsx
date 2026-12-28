@@ -8,14 +8,44 @@ interface TableProps extends React.HTMLAttributes<HTMLTableElement> {
 
 const Table = React.forwardRef<HTMLTableElement, TableProps>(
   ({ className, containedInScrollViewport, ...props }, ref) => {
+    const viewportRef = React.useRef<HTMLDivElement>(null);
+    const [scrollable, setScrollable] = React.useState(false);
+
+    React.useLayoutEffect(() => {
+      const viewport = viewportRef.current;
+      const table = viewport?.firstElementChild;
+      if (!viewport || !table) return;
+
+      const measure = () => {
+        setScrollable(
+          viewport.scrollWidth > viewport.clientWidth ||
+            viewport.scrollHeight > viewport.clientHeight
+        );
+      };
+      measure();
+      const observer = new ResizeObserver(measure);
+      observer.observe(viewport);
+      observer.observe(table);
+      return () => observer.disconnect();
+    }, [containedInScrollViewport]);
+
     const table = (
       <table ref={ref} className={cn('w-full caption-bottom text-sm', className)} {...props} />
     );
+    const scrollLabel = scrollable ? props['aria-label'] : undefined;
 
     return containedInScrollViewport ? (
       table
     ) : (
-      <div className="relative w-full overflow-auto">{table}</div>
+      <div
+        ref={viewportRef}
+        tabIndex={scrollable ? 0 : undefined}
+        role={scrollLabel ? 'region' : undefined}
+        aria-label={scrollLabel}
+        className="focus-visible:inset-ring-ring relative w-full overflow-auto focus-visible:inset-ring-2"
+      >
+        {table}
+      </div>
     );
   }
 );
