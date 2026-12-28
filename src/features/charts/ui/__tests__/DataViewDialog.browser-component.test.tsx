@@ -67,7 +67,7 @@ it('opens and applies a year immediately after the area filter at 320 pixels', a
     await applyFilter.click();
     await page.getByRole('button', { name: 'Add period', exact: true }).click();
     await page.getByRole('spinbutton', { name: 'From year', exact: true }).fill('2024');
-    expect(screen.getAllByRole('button', { name: 'Apply filter', exact: true })).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: /^Apply filter$/ })).toHaveLength(1);
     await applyFilter.click();
 
     await expect.element(page.getByRole('button', { name: 'Area: Germany' })).toBeVisible();
