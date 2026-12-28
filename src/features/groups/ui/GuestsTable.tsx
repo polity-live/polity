@@ -247,12 +247,14 @@ export function GuestsTable<TGuestAccess extends GuestAccessLike>({
     >
       {virtualSource ? (
         <VirtualDataTable
+          ariaLabel={title}
           columns={columns}
           source={virtualSource}
           emptyTitle={translateText('generated.inline.0687_no_guests_yet_a19e5185')}
         />
       ) : (
         <DataTable
+          ariaLabel={title}
           columns={columns}
           data={[...guests]}
           getRowId={guest => guest.id}

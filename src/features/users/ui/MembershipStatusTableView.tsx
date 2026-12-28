@@ -58,6 +58,7 @@ export function MembershipStatusTableView({
       >
         {virtualSource ? (
           <VirtualDataTable
+            ariaLabel={title}
             columns={columns}
             source={virtualSource}
             emptyTitle={translateText('pages.user.memberships.sections.emptyTitle', {
@@ -66,6 +67,7 @@ export function MembershipStatusTableView({
           />
         ) : (
           <DataTable
+            ariaLabel={title}
             columns={columns}
             data={items}
             getRowId={(item: any) => item.id}

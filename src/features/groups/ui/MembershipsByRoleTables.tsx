@@ -388,12 +388,14 @@ export function MembershipsByRoleTables<
             </div>
             {section.kind === 'role' && getVirtualSource ? (
               <VirtualDataTable
+                ariaLabel={section.title}
                 columns={columns}
                 source={getVirtualSource(section.id)}
                 emptyTitle={resolvedEmptyStateLabel}
               />
             ) : (
               <DataTable
+                ariaLabel={section.title}
                 columns={columns}
                 data={roleMembers}
                 getRowId={membership => `${section.id}-${membership.id}`}

@@ -6,46 +6,66 @@ interface TableProps extends React.HTMLAttributes<HTMLTableElement> {
   containedInScrollViewport?: boolean;
 }
 
+interface TableScrollViewportProps extends React.ComponentPropsWithoutRef<'div'> {
+  scrollRef?: React.RefObject<HTMLDivElement | null>;
+}
+
+export function TableScrollViewport({
+  scrollRef,
+  className,
+  'aria-label': label,
+  ...props
+}: TableScrollViewportProps) {
+  const internalRef = React.useRef<HTMLDivElement>(null);
+  const viewportRef = scrollRef ?? internalRef;
+  const [horizontalOverflow, setHorizontalOverflow] = React.useState(false);
+  const [verticalOverflow, setVerticalOverflow] = React.useState(false);
+  const scrollable = horizontalOverflow || verticalOverflow;
+
+  React.useLayoutEffect(() => {
+    const viewport = viewportRef.current;
+    const table = viewport?.firstElementChild;
+    if (!viewport || !table) return;
+
+    const measure = () => {
+      setHorizontalOverflow(viewport.scrollWidth > viewport.clientWidth);
+      setVerticalOverflow(viewport.scrollHeight > viewport.clientHeight);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(viewport);
+    observer.observe(table);
+    return () => observer.disconnect();
+  }, [viewportRef]);
+
+  const scrollLabel = scrollable ? label : undefined;
+  return (
+    <div
+      {...props}
+      ref={viewportRef}
+      tabIndex={scrollable ? 0 : undefined}
+      data-swipe-lock={horizontalOverflow || undefined}
+      role={scrollLabel ? 'region' : undefined}
+      aria-label={scrollLabel}
+      className={cn(
+        'focus-visible:inset-ring-ring overflow-auto focus-visible:inset-ring-2',
+        className
+      )}
+    />
+  );
+}
+
 const Table = React.forwardRef<HTMLTableElement, TableProps>(
   ({ className, containedInScrollViewport, ...props }, ref) => {
-    const viewportRef = React.useRef<HTMLDivElement>(null);
-    const [scrollable, setScrollable] = React.useState(false);
-
-    React.useLayoutEffect(() => {
-      const viewport = viewportRef.current;
-      const table = viewport?.firstElementChild;
-      if (!viewport || !table) return;
-
-      const measure = () => {
-        setScrollable(
-          viewport.scrollWidth > viewport.clientWidth ||
-            viewport.scrollHeight > viewport.clientHeight
-        );
-      };
-      measure();
-      const observer = new ResizeObserver(measure);
-      observer.observe(viewport);
-      observer.observe(table);
-      return () => observer.disconnect();
-    }, [containedInScrollViewport]);
-
     const table = (
       <table ref={ref} className={cn('w-full caption-bottom text-sm', className)} {...props} />
     );
-    const scrollLabel = scrollable ? props['aria-label'] : undefined;
-
     return containedInScrollViewport ? (
       table
     ) : (
-      <div
-        ref={viewportRef}
-        tabIndex={scrollable ? 0 : undefined}
-        role={scrollLabel ? 'region' : undefined}
-        aria-label={scrollLabel}
-        className="focus-visible:inset-ring-ring relative w-full overflow-auto focus-visible:inset-ring-2"
-      >
+      <TableScrollViewport aria-label={props['aria-label']} className="relative w-full">
         {table}
-      </div>
+      </TableScrollViewport>
     );
   }
 );

@@ -51,12 +51,14 @@ export function PendingRequestsTableView({
     >
       {virtualSource ? (
         <VirtualDataTable
+          ariaLabel={title}
           columns={columns}
           source={virtualSource}
           tableClassName="[&_td:last-child]:text-right"
         />
       ) : (
         <DataTable
+          ariaLabel={title}
           columns={columns}
           data={requests}
           getRowId={(membership: any) => membership.id}

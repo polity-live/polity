@@ -75428,6 +75428,11 @@
             "coveredStatements": 23,
             "totalStatements": 23
           }
+        },
+        {
+          "file": "src/features/shared/ui/data-table/__tests__/table-overflow.browser-component.test.tsx",
+          "project": "browser-component",
+          "caseId": "gives an overflowing virtual table its own keyboard stop before row actions"
         }
       ],
       "suggestedTestRefs": [
@@ -92178,6 +92183,11 @@
           "file": "src/features/shared/ui/data-table/__tests__/table-overflow.browser-component.test.tsx",
           "project": "browser-component",
           "caseId": "lets keyboard users scroll a named read-only table when it overflows"
+        },
+        {
+          "file": "src/features/shared/ui/data-table/__tests__/table-overflow.browser-component.test.tsx",
+          "project": "browser-component",
+          "caseId": "gives an overflowing virtual table its own keyboard stop before row actions"
         }
       ],
       "suggestedTestRefs": [

@@ -89,7 +89,61 @@ it('lets keyboard users scroll a named read-only table when it overflows', async
   await expect.poll(() => viewport.scrollLeft).toBeGreaterThan(0);
 
   await page.viewport(1095, 800);
+  await expect
+    .poll(() => ({
+      horizontal: viewport.scrollWidth - viewport.clientWidth,
+      vertical: viewport.scrollHeight - viewport.clientHeight,
+    }))
+    .toEqual({ horizontal: 0, vertical: 0 });
   await expect.poll(() => viewport.hasAttribute('tabindex')).toBe(false);
+  expect(screen.queryByRole('region', { name: 'Available models' })).toBeNull();
+});
+
+it('gives an overflowing virtual table its own keyboard stop before row actions', async () => {
+  await page.viewport(320, 740);
+  const columns: ColumnDef<(typeof windowRows)[number]>[] = [
+    { id: 'description', header: 'Description', cell: ({ row }) => row.original.description },
+    { id: 'actions', header: 'Actions', cell: () => <Button>Manage</Button> },
+  ];
+  render(
+    <VirtualDataTable
+      ariaLabel="Group members"
+      columns={columns}
+      source={{
+        context: {},
+        historyKey: 'window-test',
+        getPageQuery: vi.fn(),
+        getSingleQuery: vi.fn(),
+        getRowKey: row => row.id,
+        toStartRow: row => row.id,
+      }}
+      tableClassName="min-w-[36rem]"
+      viewportClassName="max-h-60"
+    />
+  );
+  const viewport = screen.getByRole('table').parentElement!;
+
+  expect(viewport.scrollWidth).toBeGreaterThan(viewport.clientWidth);
+  expect(viewport.scrollHeight).toBeGreaterThan(viewport.clientHeight);
+  await userEvent.tab();
+  expect(document.activeElement).toBe(viewport);
+  expect(screen.getByRole('region', { name: 'Group members' })).toBe(viewport);
+  await userEvent.keyboard('{ArrowRight}');
+  await expect.poll(() => viewport.scrollLeft).toBeGreaterThan(0);
+  await userEvent.keyboard('{ArrowDown}');
+  await expect.poll(() => viewport.scrollTop).toBeGreaterThan(0);
+  await userEvent.tab();
+  expect(document.activeElement).toBe(screen.getAllByRole('button', { name: 'Manage' })[0]);
+
+  await page.viewport(1095, 800);
+  await expect.poll(() => viewport.scrollWidth - viewport.clientWidth).toBe(0);
+  await expect.poll(() => viewport.hasAttribute('data-swipe-lock')).toBe(false);
+  expect(viewport.scrollHeight).toBeGreaterThan(viewport.clientHeight);
+  expect(viewport.tabIndex).toBe(0);
+  viewport.style.maxHeight = 'none';
+  await expect.poll(() => viewport.scrollHeight - viewport.clientHeight).toBe(0);
+  await expect.poll(() => viewport.hasAttribute('tabindex')).toBe(false);
+  expect(screen.queryByRole('region', { name: 'Group members' })).toBeNull();
 });
 
 it.each(layouts.flatMap(layout => ['light', 'dark'].map(theme => ({ ...layout, theme }))))(
