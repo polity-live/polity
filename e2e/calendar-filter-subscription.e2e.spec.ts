@@ -385,6 +385,7 @@ test('keeps weekly calendar occurrences at the same local time after the clocks 
 });
 
 test('opens a calendar card by title with independent accessible controls @nightly @mobile', async ({
+  browserName,
   page,
   seed,
 }) => {
@@ -399,6 +400,8 @@ test('opens a calendar card by title with independent accessible controls @night
   await expect(open).toBeVisible({ timeout: 30_000 });
   await expect(card).not.toHaveAttribute('role', 'button');
   const { violations } = await new AxeBuilder({ page })
+    // The card is in the main document and Firefox can stall closing Axe's extra page.
+    .setLegacyMode(browserName === 'firefox')
     .include('[data-action-id="timeline.event.open"]')
     .withRules(['nested-interactive', 'color-contrast'])
     .analyze();

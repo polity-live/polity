@@ -291,6 +291,8 @@ export async function authenticateActor(browser: Browser, user: E2EActorUser) {
     );
   }
 
+  // The home URL can change before the authenticated app finishes navigating.
+  await waitForAppReady(page, authTimeoutMs());
   await page.goto('/create', { waitUntil: 'domcontentloaded' });
   await waitForAppReady(page, 120_000);
 
