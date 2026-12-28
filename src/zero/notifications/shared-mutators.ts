@@ -23,7 +23,11 @@ import {
   updateEntityNotificationSchema,
   createEntityNotificationSchema,
 } from './schema';
-import { applyActiveNotificationState, applyNotificationViewAccess } from './queries';
+import {
+  applyActiveNotificationState,
+  applyNotificationViewAccess,
+  excludeEntityActivityFromInbox,
+} from './queries';
 
 async function assertCanAccessNotificationScope(
   tx: Parameters<typeof can>[0],
@@ -265,6 +269,8 @@ export const notificationSharedMutators = {
         query = query
           .where('recipient_entity_type', args.scope.entityType)
           .where('recipient_entity_id', args.scope.entityId);
+      } else {
+        query = excludeEntityActivityFromInbox(query);
       }
       const notifications = (await tx.run(query)) as NonNullable<NotificationRow>[];
       for (const notification of notifications) {

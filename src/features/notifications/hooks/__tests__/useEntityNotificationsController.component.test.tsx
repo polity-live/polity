@@ -1,8 +1,9 @@
 /* @vitest-environment jsdom */
 
 import { act, renderHook } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { useLanguageStore } from '@/features/shared/global-state/language.store';
 import type { Notification } from '../../types/notification.types';
 import { useEntityNotificationsController } from '../useEntityNotificationsController';
 
@@ -53,7 +54,8 @@ vi.mock('../useNotificationActions', () => ({
   }),
 }));
 
-vi.mock('@/features/shared/hooks/use-translation.ts', () => ({
+vi.mock('@/features/shared/hooks/use-translation.ts', async importOriginal => ({
+  ...(await importOriginal<typeof import('@/features/shared/hooks/use-translation.ts')>()),
   useTranslation: () => ({
     t: (key: string) => key,
   }),
@@ -83,6 +85,11 @@ beforeEach(() => {
   }));
   mocks.setAllNotificationsRead.mockResolvedValue(undefined);
   mocks.canManage = true;
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  useLanguageStore.setState({ language: 'en' });
 });
 
 describe('useEntityNotificationsController', () => {
@@ -280,17 +287,15 @@ describe('useEntityNotificationsController', () => {
         entityName: 'Group One',
       })
     );
-    expect(result.current.formatTime('2026-08-09T11:30:00Z')).toBe(
-      'pages.notifications.time.minutesAgo'
-    );
-    expect(result.current.formatTime('2026-08-09T10:00:00Z')).toBe(
-      'pages.notifications.time.hoursAgo'
-    );
-    expect(result.current.formatTime('2026-08-07T12:00:00Z')).toBe(
-      'pages.notifications.time.daysAgo'
-    );
-    expect(result.current.formatTime('2026-07-01T12:00:00Z')).toContain('Jul');
-    vi.useRealTimers();
+    expect(result.current.formatTime('2026-08-09T12:15:00Z')).toBe('Just now');
+    expect(result.current.formatTime('2026-08-09T11:30:00Z')).toBe('30 minutes ago');
+    expect(result.current.formatTime('2026-08-09T10:00:00Z')).toBe('2 hours ago');
+    expect(result.current.formatTime('2026-08-07T12:00:00Z')).toBe('2 days ago');
+    expect(result.current.formatTime('2024-02-14T12:00:00Z')).toBe('Feb 14');
+
+    act(() => useLanguageStore.setState({ language: 'de' }));
+    expect(result.current.formatTime('2026-08-09T12:15:00Z')).toBe('Gerade eben');
+    expect(result.current.formatTime('2024-02-14T12:00:00Z')).toMatch(/^14\.\s+Feb\.?$/);
   });
 
   it('forwards management permission and covers both loading operands', () => {
