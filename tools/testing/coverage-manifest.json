@@ -130882,7 +130882,7 @@
         {
           "file": "src/zero/common/__tests__/zeroActionHooks.component.test.tsx",
           "project": "component",
-          "caseId": "executes connection actions in visible and silent modes",
+          "caseId": "announces connection changes after server confirmation and keeps silent actions silent",
           "evidence": {
             "kind": "instrumented-full-suite",
             "relation": "direct",
@@ -130954,7 +130954,7 @@
         {
           "file": "src/zero/common/__tests__/zeroActionHooks.component.test.tsx",
           "project": "component",
-          "caseId": "executes connection actions in visible and silent modes",
+          "caseId": "announces connection changes after server confirmation and keeps silent actions silent",
           "evidence": {
             "kind": "instrumented-full-suite",
             "relation": "direct",

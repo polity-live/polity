@@ -79,7 +79,8 @@ vi.mock('../../mutators', () => {
   };
 });
 
-vi.mock('../../mutate-with-server-check', () => ({
+vi.mock('../../mutate-with-server-check', async importOriginal => ({
+  ...(await importOriginal<typeof import('../../mutate-with-server-check')>()),
   onServerError: (_result: unknown, callback: (error: unknown) => void) =>
     hooks.errorCallbacks.push(callback),
   waitForClientApply: (result: unknown) => hooks.wait(result),
@@ -187,30 +188,56 @@ describe('Zero action hooks', () => {
     expect(toast.success).toHaveBeenCalledWith('common.toasts.hashtagsSynced');
   });
 
-  it('executes connection actions in visible and silent modes', () => {
+  it('announces connection changes after server confirmation and keeps silent actions silent', async () => {
     const { result } = renderHook(() => useGroupConnectionActions());
+    let confirmSave!: () => void;
+    const saved = new Promise<{ type: 'success' }>(resolve => {
+      confirmSave = () => resolve({ type: 'success' });
+    });
+    let rejectSave!: () => void;
+    const failed = new Promise<{ type: 'error' }>(resolve => {
+      rejectSave = () => resolve({ type: 'error' });
+    });
+    await hooks.mutate.withImplementation(
+      input => ({ input, server: saved }),
+      async () => {
+        act(() => {
+          result.current.createGroupConnection(
+            { id: 'connection' } as never,
+            { silent: true } as never
+          );
+          result.current.updateGroupConnection({ id: 'connection' } as never);
+          result.current.deleteGroupConnection({ id: 'connection' } as never);
+          result.current.proposeGroupConnectionChange({ id: 'proposal-visible' } as never);
+          result.current.proposeGroupConnectionChange({ id: 'proposal-silent' } as never, {
+            silent: true,
+          });
+          result.current.approveGroupConnectionRequest({ id: 'approval-visible' } as never);
+          result.current.approveGroupConnectionRequest({ id: 'approval-silent' } as never, {
+            silent: true,
+          });
+        });
+        expect(toast.success).not.toHaveBeenCalled();
+        await act(async () => confirmSave());
+        expect(toast.success.mock.calls).toEqual([
+          ['common.network.relationshipsUpdated'],
+          ['common.network.relationshipsDeleted'],
+          ['common.network.relationshipsUpdated'],
+          ['common.network.relationshipsUpdated'],
+        ]);
+      }
+    );
+
+    hooks.mutate.mockImplementationOnce(input => ({ input, server: failed }));
     act(() => {
-      result.current.createGroupConnection(
-        { id: 'connection' } as never,
-        { silent: true } as never
-      );
-      result.current.updateGroupConnection({ id: 'connection' } as never);
-      result.current.deleteGroupConnection({ id: 'connection' } as never);
-      result.current.proposeGroupConnectionChange({ id: 'proposal-visible' } as never);
-      result.current.proposeGroupConnectionChange({ id: 'proposal-silent' } as never, {
-        silent: true,
-      });
-      result.current.approveGroupConnectionRequest({ id: 'approval-visible' } as never);
-      result.current.approveGroupConnectionRequest({ id: 'approval-silent' } as never, {
-        silent: true,
-      });
       result.current.rejectGroupConnectionRequest({ id: 'rejection' } as never);
     });
-    act(() => hooks.errorCallbacks.forEach(callback => callback('error')));
+    await act(async () => rejectSave());
+    expect(toast.success).toHaveBeenCalledTimes(4);
+    expect(toast.error).toHaveBeenCalledExactlyOnceWith('common.network.relationshipSaveError');
 
     expect(hooks.mutate).toHaveBeenCalledTimes(8);
     expect(hooks.track).toHaveBeenCalled();
-    expect(toast.error).toHaveBeenCalled();
   });
 
   it('executes every workflow action and background error callback', () => {
