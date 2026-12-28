@@ -80,7 +80,11 @@ vi.mock('@/features/agendas/ui/FixedAgendaToolbarView', () => ({
   FixedAgendaToolbarView: view('fixed-toolbar'),
 }));
 vi.mock('@/features/agendas/hooks/useOfflineTallyDialogController', () => ({
-  useOfflineTallyDialogController: () => ({ isOverLimit: false, totalVotes: 2 }),
+  useOfflineTallyDialogController: () => ({
+    isOverLimit: false,
+    invalidEntryIds: [],
+    totalVotes: 2,
+  }),
 }));
 vi.mock('@/features/agendas/hooks/useOfflineTallySubmissionProgress', () => ({
   useOfflineTallySubmissionProgress: () => [],
@@ -88,6 +92,7 @@ vi.mock('@/features/agendas/hooks/useOfflineTallySubmissionProgress', () => ({
 vi.mock('@/features/agendas/ui/OfflineElectionTallyDialogView', () => ({
   OfflineElectionTallyDialogView: (props: any) => (
     <div>
+      <output data-testid="offline-tally-step">{props.step}</output>
       <button onClick={() => props.onOpenChange(false)}>close-tally</button>
       <button onClick={props.onConfirmCounts}>confirm-counts</button>
       <button onClick={props.onBackToCounts}>back-counts</button>
@@ -291,7 +296,9 @@ describe('A10 feature facade LSF contracts', () => {
       />
     );
     fireEvent.click(screen.getByText('confirm-counts'));
+    expect(screen.getByTestId('offline-tally-step').textContent).toBe('password');
     fireEvent.click(screen.getByText('back-counts'));
+    expect(screen.getByTestId('offline-tally-step').textContent).toBe('counts');
     fireEvent.click(screen.getByText('close-tally'));
     fireEvent.click(screen.getByText('overlay-back'));
     fireEvent.click(screen.getByText('overlay-retry'));
