@@ -372,10 +372,10 @@ describe('VoteCastDialog', () => {
       context?.reportProgress('sync', 'complete');
     });
 
-    render(
+    const renderDialog = (handleOpenChange: (open: boolean) => void) => (
       <VoteCastDialog
         open
-        onOpenChange={onOpenChange}
+        onOpenChange={handleOpenChange}
         phase="indication"
         title="Budget vote"
         choices={[
@@ -387,6 +387,7 @@ describe('VoteCastDialog', () => {
         onCastVote={onCastVote}
       />
     );
+    const { rerender } = render(renderDialog(onOpenChange));
 
     fireEvent.click(screen.getByRole('button', { name: /support/i }));
     expect(screen.getAllByText('Support')).toHaveLength(2);
@@ -436,12 +437,15 @@ describe('VoteCastDialog', () => {
       await act(async () => confirmServer());
       expect(screen.getByText('Stimme abgegeben').getAttribute('role')).toBe('status');
 
-      act(() => vi.advanceTimersByTime(500));
+      act(() => vi.advanceTimersByTime(350));
       expect(screen.getByText('Stimme abgegeben')).toBeTruthy();
       expect(onOpenChange).not.toHaveBeenCalledWith(false);
 
-      act(() => vi.advanceTimersByTime(1_500));
-      expect(onOpenChange).toHaveBeenCalledWith(false);
+      const currentOnOpenChange = vi.fn();
+      rerender(renderDialog(currentOnOpenChange));
+      act(() => vi.advanceTimersByTime(100));
+      expect(currentOnOpenChange).toHaveBeenCalledWith(false);
+      expect(onOpenChange).not.toHaveBeenCalledWith(false);
     } finally {
       vi.useRealTimers();
     }

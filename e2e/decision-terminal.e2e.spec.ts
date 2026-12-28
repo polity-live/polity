@@ -157,10 +157,21 @@ test('casts an indicative vote from the decision terminal and restores the tally
   for (const [index, digit] of Array.from(E2E_VOTING_PIN).entries()) {
     await pin.getByRole('textbox', { name: `Digit ${index + 1}`, exact: true }).fill(digit);
   }
-  const submissionStatus = page
-    .locator('[data-slot="vote-submission-overlay"]')
-    .getByRole('status');
-  await expect(submissionStatus).toHaveText('Vote submitted', { timeout: 60_000 });
+  await page.waitForFunction(
+    () => {
+      const status = document.querySelector(
+        '[data-slot="vote-submission-overlay"] [role="status"]'
+      );
+      return (
+        !!status &&
+        status.textContent?.trim() === 'Vote submitted' &&
+        status.getClientRects().length > 0 &&
+        getComputedStyle(status).visibility === 'visible'
+      );
+    },
+    undefined,
+    { polling: 'raf', timeout: 60_000 }
+  );
   await expect
     .poll(async () => {
       return sql`

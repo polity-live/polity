@@ -102662,6 +102662,11 @@
       "coverageStatus": "referenced",
       "testRefs": [
         {
+          "file": "src/features/vote-cast/ui/__tests__/VoteCastDialog.component.test.tsx",
+          "project": "component",
+          "caseId": "shows the fullscreen submission overlay after password submit and auto-closes on success"
+        },
+        {
           "file": "src/features/vote-cast/ui/__tests__/VoteCastDialog.branch.component.test.tsx",
           "project": "component",
           "caseId": "completes a selected choice even when no cast callback is supplied",
