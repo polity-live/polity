@@ -1,7 +1,7 @@
 import type { GovDataCatalogueEntry, GovDataResourceSummary } from '@/features/charts/types';
 import { Parser } from 'htmlparser2';
 
-export const GOVDATA_ACTION_BASE_URL = 'https://www.govdata.de/ckan/api/3/action';
+const GOVDATA_ACTION_BASE_URL = 'https://www.govdata.de/ckan/api/3/action';
 
 interface CkanActionResponse<T> {
   success: boolean;
