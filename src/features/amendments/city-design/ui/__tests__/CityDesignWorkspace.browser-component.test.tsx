@@ -40,6 +40,7 @@ vi.mock('@/features/editor/hooks/useInviteCollaboratorModel', () => ({
 it('selects real WebGL surfaces without moving the camera and focuses only on command', async () => {
   await page.viewport(1280, 800);
   const canvas = document.createElement('canvas');
+  canvas.tabIndex = 0;
   canvas.style.cssText = 'width:900px;height:600px;display:block';
   document.body.append(canvas);
   const initialPose: CityDesignCameraPose = {
@@ -107,9 +108,9 @@ it('selects real WebGL surfaces without moving the camera and focuses only on co
     controller.focusObject('bench');
     await waitFor(() => expect(pose.target.x).toBeCloseTo(30, 3));
     // Keyboard navigation still updates the camera after an explicit focus.
-    document.dispatchEvent(
-      new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, cancelable: true })
-    );
+    canvas.focus();
+    expect(document.activeElement).toBe(canvas);
+    await userEvent.keyboard('{ArrowLeft}');
     await waitFor(() => expect(pose.target.x).toBeLessThan(29));
   } finally {
     controller.dispose();

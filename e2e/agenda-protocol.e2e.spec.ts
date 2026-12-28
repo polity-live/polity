@@ -398,7 +398,7 @@ test('recovers private drafts and keeps two suggestions inline in the same parag
     .poll(() => editor.evaluate(element => element.ownerDocument.getSelection()?.focusOffset))
     .toBe(original.length);
   await pasteSuggestion(editor, firstText);
-  await expect(editor).toContainText(firstText.trim());
+  await expect(editor).toContainText(original + firstText);
   const draftBufferKey = `polity:protocol:suggestions:${seed.userId}:${seed.eventId}`;
   await expect
     .poll(() => page.evaluate(key => sessionStorage.getItem(key) ?? '', draftBufferKey))

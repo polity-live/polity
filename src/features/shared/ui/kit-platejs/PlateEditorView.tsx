@@ -120,6 +120,17 @@ export function PlateEditorView({
       // transform explicitly while preserving rich clipboard handling.
       event.preventDefault();
       event.stopPropagation();
+      // The DOM caret can move before Slate processes selectionchange.
+      const editable = event.currentTarget;
+      const selection = editable.ownerDocument.getSelection();
+      if (
+        selection &&
+        editable.contains(selection.anchorNode) &&
+        editable.contains(selection.focusNode)
+      ) {
+        const range = editor.api.toSlateRange(selection, { exactMatch: false });
+        if (range) editor.tf.select(range);
+      }
       editor.tf.insertText(text);
     },
     [currentMode, editor]
