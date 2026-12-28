@@ -81,9 +81,24 @@ test('keeps inbox and group activity read states separate during bulk actions @n
     await activate(page.locator('[data-action-id="notifications.entity-tabs.select.unread"]'));
     await expect(notificationCard(page, firstTitle)).toBeVisible({ timeout: 35_000 });
     await expect(notificationCard(page, secondTitle)).toBeVisible();
-    await page.getByPlaceholder('Search notifications...').fill('Editorial');
+    const search = page.getByPlaceholder('Search notifications...');
+    const clearSearch = page.getByRole('button', { name: 'Clear search', exact: true });
+    await search.fill('Editorial');
     await expect(notificationCard(page, firstTitle)).toHaveCount(0);
     await expect(notificationCard(page, secondTitle)).toBeVisible();
+    if (isMobile) {
+      await clearSearch.tap();
+    } else {
+      await page.keyboard.press('Tab');
+      await expect(clearSearch).toBeFocused();
+      await page.keyboard.press('Enter');
+    }
+    await expect(search).toHaveValue('');
+    await expect(search).toBeFocused();
+    await expect(notificationCard(page, firstTitle)).toBeVisible();
+    await page.keyboard.type('Workshop');
+    await expect(notificationCard(page, secondTitle)).toHaveCount(0);
+    await expect(notificationCard(page, firstTitle)).toBeVisible();
     await activate(page.locator('[data-action-id="notifications.entity.mark-all.read"]'));
     await expect.poll(readStates, { timeout: 25_000 }).toEqual(expectedReadStates(true, true));
 

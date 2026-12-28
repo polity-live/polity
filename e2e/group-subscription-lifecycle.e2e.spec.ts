@@ -107,8 +107,13 @@ test('follows a group, sees its updates and manages the subscription from two ac
     await expect(
       follower.page.getByText('No subscriptions match the current filters.')
     ).toBeVisible();
-    await search.fill(seed.groupName);
     const groupLink = groupRow.getByRole('link', { name: seed.groupName, exact: true });
+    await activate(follower.page.getByRole('button', { name: 'Clear search', exact: true }));
+    await expect(search).toHaveValue('');
+    await expect(search).toBeFocused();
+    await expect(groupLink).toBeVisible();
+    await follower.page.keyboard.type(seed.groupName);
+    await expect(search).toHaveValue(seed.groupName);
     await expect(groupLink).toHaveAttribute('href', group);
     await activate(groupLink);
     await expect(subscriptionButton(follower.page)).toHaveAccessibleName('Unsubscribe', {

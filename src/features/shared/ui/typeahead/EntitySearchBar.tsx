@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { Search, X } from 'lucide-react';
 import { Input } from '@/features/shared/ui/ui/input.tsx';
 import { Badge } from '@/features/shared/ui/ui/badge.tsx';
@@ -31,11 +32,14 @@ export function EntitySearchBar({
   onFilterToggle,
   className,
 }: EntitySearchBarProps) {
+  const searchInput = useRef<HTMLInputElement>(null);
+
   return (
     <div className={cn('space-y-2', className)}>
       <div className="relative">
         <Search className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
         <Input
+          ref={searchInput}
           placeholder={placeholder}
           value={searchQuery}
           onChange={e => onSearchQueryChange(e.target.value)}
@@ -46,7 +50,10 @@ export function EntitySearchBar({
             variant="ghost"
             size="icon"
             className="absolute top-1/2 right-1 h-7 w-7 -translate-y-1/2"
-            onClick={() => onSearchQueryChange('')}
+            onClick={() => {
+              onSearchQueryChange('');
+              searchInput.current?.focus();
+            }}
           >
             <X className="h-3.5 w-3.5" />
             <span className="sr-only">

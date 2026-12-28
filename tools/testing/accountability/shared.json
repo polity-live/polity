@@ -990,9 +990,9 @@
     ],
     "src/features/shared/ui/typeahead/EntitySearchBar.tsx#shared.entity-search-bar.activate.on-search-query-change": [
       {
-        "file": "src/features/shared/ui/__tests__/SharedActionAccountability.unit.test.ts",
-        "project": "unit",
-        "caseId": "accounts shared interaction actions across idle success keyboard and focus",
+        "file": "src/features/shared/ui/typeahead/__tests__/TypeaheadEntityColor.component.test.tsx",
+        "project": "component",
+        "caseId": "returns keyboard focus to the search input after clearing the query",
         "scenarios": ["idle", "success", "keyboard", "focus"]
       }
     ],

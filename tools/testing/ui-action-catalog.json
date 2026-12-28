@@ -82046,7 +82046,7 @@
       "identifierSource": "manifest-declaration",
       "declarationKey": "src/features/shared/ui/typeahead/EntitySearchBar.tsx#button-8ad3a2d175",
       "tag": "button",
-      "line": 73,
+      "line": 80,
       "column": 16,
       "kind": "interaction",
       "classification": "canonical-action",
@@ -82082,7 +82082,7 @@
       "identifierSource": "manifest-declaration",
       "declarationKey": "src/features/shared/ui/typeahead/EntitySearchBar.tsx#Button-24182f89ed",
       "tag": "Button",
-      "line": 45,
+      "line": 49,
       "column": 10,
       "kind": "interaction",
       "classification": "canonical-action",
@@ -82092,9 +82092,9 @@
       "roles": ["anonymous", "authenticated"],
       "testRefs": [
         {
-          "file": "src/features/shared/ui/__tests__/SharedActionAccountability.unit.test.ts",
-          "project": "unit",
-          "caseId": "accounts shared interaction actions across idle success keyboard and focus",
+          "file": "src/features/shared/ui/typeahead/__tests__/TypeaheadEntityColor.component.test.tsx",
+          "project": "component",
+          "caseId": "returns keyboard focus to the search input after clearing the query",
           "scenarios": ["idle", "success", "keyboard", "focus"]
         }
       ],
