@@ -1,6 +1,6 @@
 import type { FrameNode, StudioNode } from './document-v3';
 
-export const INTRO_CYCLE_MS = 90_000;
+const INTRO_CYCLE_MS = 90_000;
 export const defaultEventIntro = { mode: 'spatial', assetId: null, intensity: 0.45 } as const;
 
 export function frameIntro(frame: FrameNode): FrameNode['intro'] {

@@ -9,7 +9,7 @@ import {
   type StudioNode,
 } from './document-v3';
 
-export const STUDIO_CLIPBOARD_TYPE = 'polity/studio-clipboard' as const;
+const STUDIO_CLIPBOARD_TYPE = 'polity/studio-clipboard' as const;
 
 const studioClipboardV2Schema = z.object({
   type: z.literal(STUDIO_CLIPBOARD_TYPE),
