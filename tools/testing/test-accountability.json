@@ -35414,31 +35414,7 @@
         }
       }
     ],
-    "src/features/agendas/ui/GroupedVoteResultBar.tsx": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
     "src/features/amendments/ui/SupporterStatusBadge.tsx": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
-    "src/features/assistant/index.ts": [
       {
         "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
         "project": "unit",
@@ -35462,43 +35438,7 @@
         }
       }
     ],
-    "src/features/auth/index.ts": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
-    "src/features/auth/onboarding/index.ts": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
     "src/features/charts/ui/ChartDialog.tsx": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
-    "src/features/create/ui/inputs/index.ts": [
       {
         "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
         "project": "unit",
@@ -35534,18 +35474,6 @@
         }
       }
     ],
-    "src/features/editor/hooks/index.ts": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
     "src/features/editor/index.ts": [
       {
         "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
@@ -35558,43 +35486,7 @@
         }
       }
     ],
-    "src/features/editor/ui/index.ts": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
-    "src/features/editor/ui/metadata/index.ts": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
     "src/features/events/logic/weekViewGrid.ts": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
-    "src/features/events/ui/calendar/index.ts": [
       {
         "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
         "project": "unit",
@@ -35954,67 +35846,7 @@
         }
       }
     ],
-    "src/features/shared/ui/ui/ActionBar.tsx": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
-    "src/features/shared/ui/ui/StatsBar.tsx": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
-    "src/features/shared/ui/ui/SubscriberStatsBar.tsx": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
-    "src/features/shared/ui/ui/contact-dialog.tsx": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
     "src/features/shared/ui/ui/create-review-card.tsx": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
-    "src/features/shared/ui/ui/editing-mode.tsx": [
       {
         "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
         "project": "unit",
@@ -36038,18 +35870,6 @@
         }
       }
     ],
-    "src/features/shared/ui/ui/entity-select-cards.tsx": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
     "src/features/shared/ui/ui/hashtag-display.tsx": [
       {
         "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
@@ -36062,139 +35882,7 @@
         }
       }
     ],
-    "src/features/shared/ui/ui/hashtag-editor.tsx": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
-    "src/features/shared/ui/ui/hashtag-input.tsx": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
-    "src/features/shared/ui/ui/inline-combobox.tsx": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
     "src/features/shared/ui/ui/not-found.tsx": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
-    "src/features/shared/ui/ui/resize-handle.tsx": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
-    "src/features/shared/ui/ui/scrollable-tabs.tsx": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
-    "src/features/shared/ui/ui/table-tag.tsx": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
-    "src/features/shared/ui/ui/toolbar.tsx": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
-    "src/features/shared/ui/ui/type-selector.tsx": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
-    "src/features/shared/ui/ui/user-select-card.tsx": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
-    "src/features/shared/ui/ui/user-table-cell.tsx": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
-    "src/features/shared/ui/ui/visibility-selector.tsx": [
       {
         "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
         "project": "unit",
@@ -36231,18 +35919,6 @@
       }
     ],
     "src/features/shared/virtualization/index.ts": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
-    "src/features/timeline/constants/index.ts": [
       {
         "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
         "project": "unit",
@@ -36338,31 +36014,7 @@
         }
       }
     ],
-    "src/zero/accreditation/index.ts": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
     "src/zero/agendas/index.ts": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
-    "src/zero/ai/index.ts": [
       {
         "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
         "project": "unit",
@@ -36386,79 +36038,7 @@
         }
       }
     ],
-    "src/zero/appearance-themes/index.ts": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
-    "src/zero/blogs/index.ts": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
-    "src/zero/calendar-subscriptions/index.ts": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
-    "src/zero/change-requests/index.ts": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
     "src/zero/common/index.ts": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
-    "src/zero/delegates/index.ts": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
-    "src/zero/discussions/index.ts": [
       {
         "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
         "project": "unit",
@@ -36482,31 +36062,7 @@
         }
       }
     ],
-    "src/zero/elections/index.ts": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
     "src/zero/events/index.ts": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
-    "src/zero/groups/index.ts": [
       {
         "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
         "project": "unit",
@@ -36530,55 +36086,7 @@
         }
       }
     ],
-    "src/zero/messages/index.ts": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
     "src/zero/network/index.ts": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
-    "src/zero/notifications/index.ts": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
-    "src/zero/payments/index.ts": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
-    "src/zero/pql/index.ts": [
       {
         "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
         "project": "unit",
@@ -36638,43 +36146,7 @@
         }
       }
     ],
-    "src/zero/statements/index.ts": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
-    "src/zero/todos/index.ts": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
     "src/zero/users/index.ts": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
-    "src/zero/votes/index.ts": [
       {
         "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
         "project": "unit",
