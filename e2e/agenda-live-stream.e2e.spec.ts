@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { ensureE2EAuthUser } from './fixtures/auth';
 import { db } from './fixtures/db';
 import { seedEventParticipant } from './fixtures/domains/events';
@@ -28,6 +28,19 @@ async function openLiveFocus(page: Page) {
   await launcher.press('Enter');
   await page.locator('[data-action-id="agendas.event-agenda.live-focus.open"]').press('Enter');
   await expect(action(page, 'dialog.close')).toBeVisible();
+}
+
+async function expectPlayerSize(player: Locator, minimumWidth: number, minimumHeight: number) {
+  const viewportWidth = await player.page().evaluate(() => window.innerWidth);
+  // The dialog zooms in on open, so a visible player can still be below its final size.
+  await expect(async () => {
+    const size = await player.boundingBox();
+    expect(size).not.toBeNull();
+    expect(size!.width).toBeGreaterThanOrEqual(minimumWidth);
+    expect(size!.height).toBeGreaterThanOrEqual(minimumHeight);
+    expect(size!.x).toBeGreaterThanOrEqual(0);
+    expect(size!.x + size!.width).toBeLessThanOrEqual(viewportWidth);
+  }).toPass({ timeout: 5000 });
 }
 
 test('opens the stream in a new tab when embedded playback is unavailable @pr @mobile', async ({
@@ -64,11 +77,7 @@ test('opens the stream in a new tab when embedded playback is unavailable @pr @m
       .frameLocator('iframe[title="Event Live Stream"]')
       .getByText('Playback unavailable in this player')
   ).toBeVisible({ timeout: 25_000 });
-  const size = await player.boundingBox();
-  expect(size).not.toBeNull();
-  expect(size!.width).toBeGreaterThanOrEqual(200);
-  expect(size!.height).toBeGreaterThanOrEqual(200);
-  expect(size!.x + size!.width).toBeLessThanOrEqual(await page.evaluate(() => window.innerWidth));
+  await expectPlayerSize(player, 200, 200);
 
   const link = dialog.getByRole('link', { name: 'Open stream in new tab' });
   await expect(link).toBeVisible();
@@ -117,9 +126,7 @@ test('switches between a Twitch player and the direct stream link as available w
   const expectEmbed = async () => {
     await expect(player).toHaveAttribute('src', /parent=localhost/);
     await expect(player.contentFrame().getByText('Twitch stream fixture')).toBeVisible();
-    const size = await player.boundingBox();
-    expect(size?.width).toBeGreaterThanOrEqual(400);
-    expect(size?.height).toBeGreaterThanOrEqual(300);
+    await expectPlayerSize(player, 400, 300);
     await expectLink();
   };
   const expectFallback = async () => {
