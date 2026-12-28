@@ -311,8 +311,8 @@ describe('Studio toolbar workflows', () => {
   it('shows storage status and peers without a permanent sidebar', async () => {
     await show();
     expect(screen.getByRole('status').textContent).toBe('All changes saved');
-    expect(screen.getByRole('button', { name: 'Ada Lovelace' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Peer' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'AL Ada Lovelace' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'PE Peer' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Share' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'invite' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Shared project chat' })).toBeTruthy();

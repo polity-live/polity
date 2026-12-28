@@ -263,7 +263,7 @@ describe('CityDesignPageView', () => {
     expect(screen.getByText('Pan left / right: A / D or Left / Right arrow.')).toBeTruthy();
     expect(screen.getByText('Zoom in: + or =. Zoom out: − (minus key).')).toBeTruthy();
     expect(screen.getByText('Rotate left / right: Q / E.')).toBeTruthy();
-    expect(screen.getByText(/no input field or button has focus/)).toBeTruthy();
+    expect(screen.getByText(/press Tab or click the map to focus it/i)).toBeTruthy();
   });
 
   it('forwards the dirty state to the toolbar', () => {
