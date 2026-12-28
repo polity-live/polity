@@ -162,6 +162,10 @@ test('preserves a limited event series when renaming and rescheduling it @pr @mo
     return row;
   };
   await gotoReady(page, settings);
+  const secondEditor = await page.context().newPage();
+  if (isMobile) await secondEditor.setViewportSize({ width: 320, height: 740 });
+  await gotoReady(secondEditor, settings);
+  await expect(secondEditor.locator('#title')).toHaveValue(seed.eventTitle);
   await page.locator('#title').fill(title);
   await save.click();
   await expect(page).toHaveURL(new RegExp(`/event/${seed.eventId}$`), { timeout: 45_000 });
@@ -177,13 +181,12 @@ test('preserves a limited event series when renaming and rescheduling it @pr @mo
   `;
   expect(await alerts()).toHaveLength(0);
 
-  await gotoReady(page, settings);
-  await page.getByRole('tab', { name: /time & series|zeit & serie/i }).click();
-  const startTime = page.getByLabel(/start time|startzeit/i);
+  await secondEditor.getByRole('tab', { name: /time & series|zeit & serie/i }).click();
+  const startTime = secondEditor.getByLabel(/start time|startzeit/i);
   await expect(startTime).toHaveValue('18:00');
   await startTime.fill('18:30');
-  await save.click();
-  await expect(page).toHaveURL(new RegExp(`/event/${seed.eventId}$`), { timeout: 45_000 });
+  await secondEditor.locator('[data-action-id="events.edit.save"]').click();
+  await expect(secondEditor).toHaveURL(new RegExp(`/event/${seed.eventId}$`), { timeout: 45_000 });
   expect(await readSeries()).toMatchObject({
     title,
     recurrence_rule: `DTSTART;TZID=Europe/Berlin:${original.local_day}T183000\nRRULE:FREQ=DAILY;COUNT=3`,

@@ -217,6 +217,7 @@ export function useEventUpdate(eventId: string, mode: 'create' | 'edit' = 'edit'
     'startDate' | 'startTime' | 'endDate' | 'endTime'
   > | null>(null);
   const initialRecurrenceRef = useRef<RecurrenceFormState | null>(null);
+  const syncedTitleRef = useRef('');
   const syncedEndDateRef = useRef<number | null | undefined>(undefined);
 
   useEffect(() => {
@@ -227,6 +228,7 @@ export function useEventUpdate(eventId: string, mode: 'create' | 'edit' = 'edit'
     hashtagsInitializedRef.current = null;
     initialTimesRef.current = null;
     initialRecurrenceRef.current = null;
+    syncedTitleRef.current = '';
     syncedEndDateRef.current = undefined;
     setFormData(createInitialEventFormData());
   }, [eventId]);
@@ -248,6 +250,8 @@ export function useEventUpdate(eventId: string, mode: 'create' | 'edit' = 'edit'
   useEffect(() => {
     if (event && event.id === eventId && initializedRef.current !== eventId) {
       initializedRef.current = eventId;
+      const title = event.title ?? '';
+      syncedTitleRef.current = title;
       syncedEndDateRef.current = event.end_date;
       let recurrencePattern: RecurrencePattern = 'none';
       let recurrenceInterval = 1;
@@ -305,7 +309,7 @@ export function useEventUpdate(eventId: string, mode: 'create' | 'edit' = 'edit'
       };
 
       setFormData(previous => ({
-        title: event.title || '',
+        title,
         description: richTextToPlainText(event.description ?? ''),
         descriptionContent: toRichTextValue(event.description ?? ''),
         attendanceMode: resolveAttendanceMode(event),
@@ -361,6 +365,15 @@ export function useEventUpdate(eventId: string, mode: 'create' | 'edit' = 'edit'
         recurrenceEndDate,
       }));
     }
+  }, [event, eventId]);
+
+  useEffect(() => {
+    if (!event || event.id !== eventId) return;
+    const previousTitle = syncedTitleRef.current;
+    const title = event.title ?? '';
+    if (previousTitle === title) return;
+    syncedTitleRef.current = title;
+    setFormData(previous => (previous.title === previousTitle ? { ...previous, title } : previous));
   }, [event, eventId]);
 
   useEffect(() => {
@@ -581,7 +594,7 @@ export function useEventUpdate(eventId: string, mode: 'create' | 'edit' = 'edit'
             : {};
         const updateData = {
           id: eventId,
-          title: formData.title,
+          ...(formData.title !== syncedTitleRef.current ? { title: formData.title } : {}),
           description: formData.description
             ? toZeroRichTextValue(formData.descriptionContent)
             : null,

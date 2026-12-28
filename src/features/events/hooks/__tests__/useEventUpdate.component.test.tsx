@@ -153,7 +153,7 @@ beforeEach(() => {
 });
 
 describe('useEventUpdate', () => {
-  it('initializes complete recurring event data and merges hashtags only once', async () => {
+  it('initializes recurring event data and preserves local edits and hydrated hashtags', async () => {
     mocks.currentEvent = completeEvent();
     mocks.eventLoading = true;
     mocks.eventHashtags = [
@@ -188,10 +188,11 @@ describe('useEventUpdate', () => {
       tags: ['assembly', 'berlin'],
     });
 
+    act(() => result.current.updateField('title', 'Local edit'));
     mocks.currentEvent = completeEvent({ title: 'Replacement' });
     mocks.eventHashtags = [{ hashtag: { tag: 'replacement' } }];
     rerender({ eventId: 'event-1' });
-    expect(result.current.formData.title).toBe('Assembly');
+    expect(result.current.formData.title).toBe('Local edit');
     expect(result.current.formData.tags).toEqual(['assembly', 'berlin']);
 
     rerender({ eventId: 'event-2' });
@@ -627,6 +628,28 @@ describe('useEventUpdate', () => {
     expect(updates).not.toHaveProperty('end_date');
     expect(updates).not.toHaveProperty('recurrence_rule');
     expect(updates).not.toHaveProperty('is_recurring');
+  });
+
+  it('reschedules without saving a stale title and refreshes the title until it is edited', async () => {
+    mocks.currentEvent = completeEvent({ event_type: 'conference' });
+    const { result, rerender } = renderHook(() => useEventUpdate('event-1'));
+    await waitFor(() => expect(result.current.formData.title).toBe('Assembly'));
+
+    act(() => result.current.updateField('startTime', '09:30'));
+    await act(() => result.current.handleSubmit(submitEvent()));
+    expect(mocks.updateEvent.mock.lastCall![0]).toHaveProperty('start_date');
+    expect(mocks.updateEvent.mock.lastCall![0]).not.toHaveProperty('title');
+
+    mocks.currentEvent = { ...mocks.currentEvent, title: 'Renamed in another tab' };
+    rerender();
+    expect(result.current.formData.title).toBe('Renamed in another tab');
+
+    act(() => result.current.updateField('title', 'My new title'));
+    mocks.currentEvent = { ...mocks.currentEvent, title: 'Another remote title' };
+    rerender();
+    await act(() => result.current.handleSubmit(submitEvent()));
+    expect(result.current.formData.title).toBe('My new title');
+    expect(mocks.updateEvent.mock.lastCall![0]).toHaveProperty('title', 'My new title');
   });
 
   it('updates the stored recurrence when its settings are explicitly changed', async () => {
