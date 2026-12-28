@@ -13,6 +13,26 @@ const entry: EurostatCatalogueEntry = {
   valueCount: 10,
 };
 const structure = `<message:Structure xmlns:message="m"><Structures><Codelists><Codelist id="CL_GEO"><Name xml:lang="en">Area</Name><Code id="DE"><Name xml:lang="en">Germany</Name></Code><Code id="FR"><Name xml:lang="en">France</Name></Code></Codelist></Codelists><DataStructures><DataStructure><DataStructureComponents><DimensionList><Dimension id="geo" position="1"><LocalRepresentation><Enumeration><Ref id="CL_GEO" /></Enumeration></LocalRepresentation></Dimension><TimeDimension id="TIME_PERIOD" position="2" /></DimensionList></DataStructureComponents></DataStructure></DataStructures></Structures></message:Structure>`;
+
+function stubMetadataResponses(constraint: string) {
+  const fetcher = vi.fn(async (input: string) => {
+    const url = new URL(input);
+    if (
+      url.pathname.endsWith('/sdmx/2.1/dataflow/ESTAT/EXAMPLE/latest') &&
+      url.searchParams.get('references') === 'descendants' &&
+      url.searchParams.get('detail') === 'referencepartial'
+    ) {
+      return new Response(structure);
+    }
+    if (url.pathname.endsWith('/sdmx/2.1/contentconstraint/ESTAT/EXAMPLE/latest')) {
+      return new Response(constraint);
+    }
+    throw new Error(`Unexpected Eurostat metadata request: ${url}`);
+  });
+  vi.stubGlobal('fetch', fetcher);
+  return fetcher;
+}
+
 afterEach(() => vi.unstubAllGlobals());
 it.each([
   ['2025-00', '2025-01'],
@@ -74,10 +94,7 @@ it('honors exclusive time boundaries instead of inventing available observations
 
 it('does not infer Germany availability from a global codelist and never samples CSV during metadata loading', async () => {
   const constraint = `<Structure><Structures><Constraints><ContentConstraint><CubeRegion include="true"><KeyValue id="geo"><Value>FR</Value></KeyValue><KeyValue id="TIME_PERIOD"><Value>2025</Value></KeyValue></CubeRegion></ContentConstraint></Constraints></Structures></Structure>`;
-  const fetcher = vi.fn(
-    async (url: string) => new Response(url.includes('datastructure') ? structure : constraint)
-  );
-  vi.stubGlobal('fetch', fetcher);
+  const fetcher = stubMetadataResponses(constraint);
   const details = await getEurostatDatasetMetadata('EXAMPLE', 'en', undefined, entry);
   expect(details.dimensions.find(item => item.id === 'geo')?.values).toEqual([
     { id: 'FR', label: 'France' },
@@ -88,12 +105,7 @@ it('does not infer Germany availability from a global codelist and never samples
 
 it('preserves several content constraints, correlated regions, exclusions and explicit time ranges', async () => {
   const constraint = `<Structure><Structures><Constraints><ContentConstraint><CubeRegion include="true"><KeyValue id="geo"><Value>DE</Value></KeyValue><TimeRange><StartPeriod>2024</StartPeriod><EndPeriod>2025</EndPeriod></TimeRange></CubeRegion><CubeRegion include="false"><KeyValue id="geo"><Value>DE</Value></KeyValue><KeyValue id="TIME_PERIOD"><Value>2025</Value></KeyValue></CubeRegion></ContentConstraint><ContentConstraint><CubeRegion include="true"><KeyValue id="geo"><Value>FR</Value></KeyValue><KeyValue id="TIME_PERIOD"><Value>2023</Value></KeyValue></CubeRegion></ContentConstraint></Constraints></Structures></Structure>`;
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(
-      async (url: string) => new Response(url.includes('datastructure') ? structure : constraint)
-    )
-  );
+  stubMetadataResponses(constraint);
   const details = await getEurostatDatasetMetadata('EXAMPLE', 'en', undefined, entry);
   expect(details.dimensions.find(item => item.id === 'geo')?.values.map(item => item.id)).toEqual([
     'DE',
