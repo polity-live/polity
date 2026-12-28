@@ -137,7 +137,7 @@ interface OfflineRosterCardViewProps extends OfflineRosterCardProps {
   controller: OfflineRosterCardController;
 }
 
-export function OfflineRosterCardView({
+function OfflineRosterCardView({
   title,
   description,
   rows,
