@@ -9373,13 +9373,25 @@
           "file": "src/features/amendments/city-design/ui/__tests__/CityDesignMeasurements.browser-component.test.tsx",
           "project": "browser-component",
           "caseId": "selects multiple real surfaces, measures without dirtying the document and commits dimensions",
-          "scenarios": ["idle", "success", "keyboard", "focus"]
+          "scenarios": [
+            "idle",
+            "success",
+            "keyboard",
+            "focus"
+          ]
         },
         {
           "file": "src/features/amendments/city-design/ui/__tests__/CityDesignMeasurementPanel.component.test.tsx",
           "project": "component",
           "caseId": "toggles touch selection and measures isolated comparison layers and elevations through focused controls",
-          "scenarios": ["idle", "success", "selected", "unselected", "keyboard", "focus"]
+          "scenarios": [
+            "idle",
+            "success",
+            "selected",
+            "unselected",
+            "keyboard",
+            "focus"
+          ]
         }
       ],
       "suggestedTestRefs": [
@@ -9484,7 +9496,12 @@
           "file": "src/features/amendments/city-design/ui/__tests__/CityDesignPropertiesWindow.browser-component.test.tsx",
           "project": "browser-component",
           "caseId": "moves, collapses and bounds the inspector with native input at %ipx",
-          "scenarios": ["idle", "success", "keyboard", "focus"]
+          "scenarios": [
+            "idle",
+            "success",
+            "keyboard",
+            "focus"
+          ]
         },
         {
           "file": "src/features/amendments/city-design/ui/__tests__/CityDesignPropertiesWindow.component.test.tsx",
@@ -10273,13 +10290,25 @@
           "file": "src/features/amendments/city-design/ui/__tests__/CityDesignMeasurements.browser-component.test.tsx",
           "project": "browser-component",
           "caseId": "selects multiple real surfaces, measures without dirtying the document and commits dimensions",
-          "scenarios": ["idle", "success", "keyboard", "focus"]
+          "scenarios": [
+            "idle",
+            "success",
+            "keyboard",
+            "focus"
+          ]
         },
         {
           "file": "src/features/amendments/city-design/ui/__tests__/CityDesignMeasurementPanel.component.test.tsx",
           "project": "component",
           "caseId": "toggles touch selection and measures isolated comparison layers and elevations through focused controls",
-          "scenarios": ["idle", "success", "selected", "unselected", "keyboard", "focus"]
+          "scenarios": [
+            "idle",
+            "success",
+            "selected",
+            "unselected",
+            "keyboard",
+            "focus"
+          ]
         }
       ],
       "suggestedTestRefs": [
@@ -14268,7 +14297,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/features/app-tutorial/logic/__tests__/tutorialRoute.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/features/app-tutorial/logic/__tests__/tutorialRoute.unit.test.ts"
+      ]
     },
     {
       "path": "src/features/assistant/__tests__/assistant-tools.component-flow.test.tsx",
@@ -14367,7 +14398,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/features/assistant/logic/__tests__/assistantHelpers.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/features/assistant/logic/__tests__/assistantHelpers.unit.test.ts"
+      ]
     },
     {
       "path": "src/features/assistant/logic/defaultAiSkills.ts",
@@ -14390,7 +14423,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/features/assistant/logic/__tests__/assistantHelpers.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/features/assistant/logic/__tests__/assistantHelpers.unit.test.ts"
+      ]
     },
     {
       "path": "src/features/assistant/ui/AriaKaiStep.tsx",
@@ -14413,7 +14448,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/features/assistant/ui/__tests__/AriaKaiStep.component.test.tsx"]
+      "suggestedTestRefs": [
+        "src/features/assistant/ui/__tests__/AriaKaiStep.component.test.tsx"
+      ]
     },
     {
       "path": "src/features/assistant/ui/__tests__/AriaKaiStep.component.test.tsx",
@@ -20362,7 +20399,9 @@
           "caseId": "uploads optional metadata as form data and converts failed responses to app errors"
         }
       ],
-      "suggestedTestRefs": ["src/features/charts/api/__tests__/datasetClient.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/features/charts/api/__tests__/datasetClient.unit.test.ts"
+      ]
     },
     {
       "path": "src/features/charts/context/ChartDatasetContext.tsx",
@@ -20797,13 +20836,18 @@
           "file": "src/server/datasets/__tests__/previewRows.unit.test.ts",
           "project": "unit",
           "caseId": "combines selected values, numeric ranges, text and existing year filters over all rows",
-          "scenarios": ["success"]
+          "scenarios": [
+            "success"
+          ]
         },
         {
           "file": "src/server/datasets/__tests__/previewRows.unit.test.ts",
           "project": "unit",
           "caseId": "bounds predicates in API validation and retains them for chart and table requests",
-          "scenarios": ["success", "error"]
+          "scenarios": [
+            "success",
+            "error"
+          ]
         }
       ],
       "suggestedTestRefs": [
@@ -20832,7 +20876,9 @@
           "file": "src/features/charts/ui/__tests__/DatasetSamplePreview.component.test.tsx",
           "project": "component",
           "caseId": "shows names, a separate type row, five samples, missing values and a technical-column toggle",
-          "scenarios": ["success"]
+          "scenarios": [
+            "success"
+          ]
         }
       ],
       "suggestedTestRefs": [
@@ -20889,13 +20935,18 @@
           "file": "src/server/datasets/__tests__/previewRows.unit.test.ts",
           "project": "unit",
           "caseId": "combines selected values, numeric ranges, text and existing year filters over all rows",
-          "scenarios": ["success"]
+          "scenarios": [
+            "success"
+          ]
         },
         {
           "file": "src/server/datasets/__tests__/previewRows.unit.test.ts",
           "project": "unit",
           "caseId": "bounds predicates in API validation and retains them for chart and table requests",
-          "scenarios": ["success", "error"]
+          "scenarios": [
+            "success",
+            "error"
+          ]
         }
       ],
       "suggestedTestRefs": [
@@ -20981,7 +21032,9 @@
           "file": "src/features/charts/logic/__tests__/datasetTableSelection.unit.test.ts",
           "project": "unit",
           "caseId": "retains filters on hidden columns and removes axes and series excluded from the selected columns",
-          "scenarios": ["success"]
+          "scenarios": [
+            "success"
+          ]
         }
       ],
       "suggestedTestRefs": [
@@ -21411,13 +21464,24 @@
           "file": "src/features/charts/ui/__tests__/DatasetExplorer.browser-component.test.tsx",
           "project": "browser-component",
           "caseId": "virtualizes and pages the table, filters actual values and adopts columns at width %s",
-          "scenarios": ["idle", "success", "disabled", "keyboard", "focus"]
+          "scenarios": [
+            "idle",
+            "success",
+            "disabled",
+            "keyboard",
+            "focus"
+          ]
         },
         {
           "file": "src/features/charts/ui/__tests__/DatasetExplorer.browser-component.test.tsx",
           "project": "browser-component",
           "caseId": "recovers from a sample failure and adopts header filters without a required measure or draft quick scope",
-          "scenarios": ["loading", "error", "success", "disabled"]
+          "scenarios": [
+            "loading",
+            "error",
+            "success",
+            "disabled"
+          ]
         }
       ],
       "suggestedTestRefs": [
@@ -31619,16 +31683,6 @@
       "suggestedTestRefs": []
     },
     {
-      "path": "src/features/communication-studio/ui/studio-loading.css",
-      "domain": "features:communication-studio",
-      "owner": "polity/features:communication-studio",
-      "kind": "declarative",
-      "verification": "render-contract",
-      "coverageStatus": "not-instrumented",
-      "testRefs": [],
-      "suggestedTestRefs": []
-    },
-    {
       "path": "src/features/communication-studio/ui/useStudioProcedure.tsx",
       "domain": "features:communication-studio",
       "owner": "polity/features:communication-studio",
@@ -38303,7 +38357,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/features/delegates/logic/__tests__/delegateRatio.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/features/delegates/logic/__tests__/delegateRatio.unit.test.ts"
+      ]
     },
     {
       "path": "src/features/delegates/ui/DelegatesOverview.tsx",
@@ -38912,7 +38968,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/features/discussions/utils/__tests__/comment-tree.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/features/discussions/utils/__tests__/comment-tree.unit.test.ts"
+      ]
     },
     {
       "path": "src/features/docs/DocsContentPage.tsx",
@@ -39127,7 +39185,9 @@
           "caseId": "resolves translations, arrays, and related definitions for a topic"
         }
       ],
-      "suggestedTestRefs": ["src/features/docs/hooks/__tests__/useDocsPage.component.test.tsx"]
+      "suggestedTestRefs": [
+        "src/features/docs/hooks/__tests__/useDocsPage.component.test.tsx"
+      ]
     },
     {
       "path": "src/features/docs/logic/__tests__/aiDocsIndex.branch-a04.unit.test.ts",
@@ -52227,7 +52287,9 @@
           "caseId": "forwards the resolved controller state into the meeting view"
         }
       ],
-      "suggestedTestRefs": ["src/features/meet/__tests__/MeetingPage.component.test.tsx"]
+      "suggestedTestRefs": [
+        "src/features/meet/__tests__/MeetingPage.component.test.tsx"
+      ]
     },
     {
       "path": "src/features/meet/__tests__/MeetingPage.component.test.tsx",
@@ -55581,7 +55643,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/features/messages/utils/__tests__/url-utils.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/features/messages/utils/__tests__/url-utils.unit.test.ts"
+      ]
     },
     {
       "path": "src/features/navigation/AsButtonNavigationView.tsx",
@@ -59430,7 +59494,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/features/network/types/__tests__/network.types.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/features/network/types/__tests__/network.types.unit.test.ts"
+      ]
     },
     {
       "path": "src/features/network/types/networkEdge.types.ts",
@@ -67040,7 +67106,9 @@
           "caseId": "keeps the existing server state when a browser subscription lookup stalls"
         }
       ],
-      "suggestedTestRefs": ["src/features/pwa/__tests__/usePushSubscription.component.test.tsx"]
+      "suggestedTestRefs": [
+        "src/features/pwa/__tests__/usePushSubscription.component.test.tsx"
+      ]
     },
     {
       "path": "src/features/pwa/hooks/usePwaInstallPrompt.ts",
@@ -67255,7 +67323,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/features/pwa/__tests__/PWAInstallPrompt.component.test.tsx"]
+      "suggestedTestRefs": [
+        "src/features/pwa/__tests__/PWAInstallPrompt.component.test.tsx"
+      ]
     },
     {
       "path": "src/features/roles/hooks/__tests__/useEventRoles.component.test.tsx",
@@ -69343,7 +69413,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/features/shared/api/__tests__/currencyRates.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/features/shared/api/__tests__/currencyRates.unit.test.ts"
+      ]
     },
     {
       "path": "src/features/shared/appearance-theme/__tests__/appearance-theme.unit.test.ts",
@@ -69563,7 +69635,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/features/shared/errors/__tests__/app-error.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/features/shared/errors/__tests__/app-error.unit.test.ts"
+      ]
     },
     {
       "path": "src/features/shared/errors/index.ts",
@@ -78352,7 +78426,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/features/shared/ui/icons/__tests__/BrandIcons.component.test.tsx"]
+      "suggestedTestRefs": [
+        "src/features/shared/ui/icons/__tests__/BrandIcons.component.test.tsx"
+      ]
     },
     {
       "path": "src/features/shared/ui/icons/GoogleIcon.tsx",
@@ -78375,7 +78451,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/features/shared/ui/icons/__tests__/BrandIcons.component.test.tsx"]
+      "suggestedTestRefs": [
+        "src/features/shared/ui/icons/__tests__/BrandIcons.component.test.tsx"
+      ]
     },
     {
       "path": "src/features/shared/ui/icons/__tests__/BrandIcons.component.test.tsx",
@@ -98729,7 +98807,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/features/todos/utils/__tests__/todoFormatters.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/features/todos/utils/__tests__/todoFormatters.unit.test.ts"
+      ]
     },
     {
       "path": "src/features/users/__tests__/appearance-avatar.branch-a07.component.test.tsx",
@@ -101606,7 +101686,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/features/users/utils/__tests__/userWiki.utils.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/features/users/utils/__tests__/userWiki.utils.unit.test.ts"
+      ]
     },
     {
       "path": "src/features/users/wiki.tsx",
@@ -102804,7 +102886,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/i18n/__tests__/i18n-sync-provider.branches.component.test.tsx"]
+      "suggestedTestRefs": [
+        "src/i18n/__tests__/i18n-sync-provider.branches.component.test.tsx"
+      ]
     },
     {
       "path": "src/i18n/i18n.ts",
@@ -106876,7 +106960,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/layout/__tests__/app-shell-layout.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/layout/__tests__/app-shell-layout.unit.test.ts"
+      ]
     },
     {
       "path": "src/layout/app-shell.tsx",
@@ -106957,7 +107043,9 @@
           "caseId": "leaves bare content unwrapped and maps every framed variant to its layout contract"
         }
       ],
-      "suggestedTestRefs": ["src/layout/__tests__/page-frame.component.test.tsx"]
+      "suggestedTestRefs": [
+        "src/layout/__tests__/page-frame.component.test.tsx"
+      ]
     },
     {
       "path": "src/layout/page-wrapper.tsx",
@@ -107670,7 +107758,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/lib/__tests__/type-utils.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/lib/__tests__/type-utils.unit.test.ts"
+      ]
     },
     {
       "path": "src/lib/zero-api-url.ts",
@@ -107702,7 +107792,9 @@
           "caseId": "constructs an authenticated client with exact query, mutation, schema, and cache boundaries"
         }
       ],
-      "suggestedTestRefs": ["src/lib/__tests__/zero-client.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/lib/__tests__/zero-client.unit.test.ts"
+      ]
     },
     {
       "path": "src/logo.svg",
@@ -107775,7 +107867,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/presence/__tests__/channelManager.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/presence/__tests__/channelManager.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/presence/index.ts",
@@ -107826,7 +107920,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/presence/__tests__/onlineUsers.component.test.tsx"]
+      "suggestedTestRefs": [
+        "src/presence/__tests__/onlineUsers.component.test.tsx"
+      ]
     },
     {
       "path": "src/presence/presence-server.ts",
@@ -107847,7 +107943,9 @@
           "caseId": "ignores malformed lifecycle order, absent join peers, and non-open recipients"
         }
       ],
-      "suggestedTestRefs": ["src/presence/__tests__/presence-server.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/presence/__tests__/presence-server.unit.test.ts"
+      ]
     },
     {
       "path": "src/presence/usePresence.ts",
@@ -107873,7 +107971,9 @@
           "caseId": "hydrates an already subscribed channel and safely ignores missing publish channels"
         }
       ],
-      "suggestedTestRefs": ["src/presence/__tests__/usePresence.component.test.tsx"]
+      "suggestedTestRefs": [
+        "src/presence/__tests__/usePresence.component.test.tsx"
+      ]
     },
     {
       "path": "src/providers/__tests__/auth-provider.component.test.tsx",
@@ -107951,7 +108051,9 @@
           "caseId": "renders the server-side provider without opening browser session I/O"
         }
       ],
-      "suggestedTestRefs": ["src/providers/__tests__/auth-provider.component.test.tsx"]
+      "suggestedTestRefs": [
+        "src/providers/__tests__/auth-provider.component.test.tsx"
+      ]
     },
     {
       "path": "src/providers/zero-provider.tsx",
@@ -107974,7 +108076,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/providers/__tests__/zero-provider.component.test.tsx"]
+      "suggestedTestRefs": [
+        "src/providers/__tests__/zero-provider.component.test.tsx"
+      ]
     },
     {
       "path": "src/providers/zero-ready-context.ts",
@@ -108020,7 +108124,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/__tests__/reportWebVitals.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/__tests__/reportWebVitals.unit.test.ts"
+      ]
     },
     {
       "path": "src/routeTree.gen.ts",
@@ -108095,7 +108201,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/__root.tsx",
@@ -108118,7 +108226,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/__tests__/amendmentNotificationsRoute.component.test.tsx",
@@ -108351,7 +108461,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/amendment/$id.tsx",
@@ -108374,7 +108486,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/amendment/$id/change-requests.tsx",
@@ -108397,7 +108511,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/amendment/$id/citydesign.tsx",
@@ -108428,7 +108544,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/amendment/$id/collaborators.tsx",
@@ -108451,7 +108569,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/amendment/$id/discussions.tsx",
@@ -108474,7 +108594,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/amendment/$id/index.tsx",
@@ -108505,7 +108627,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/amendment/$id/notifications.tsx",
@@ -108528,7 +108652,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/amendment/$id/process.tsx",
@@ -108551,7 +108677,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/amendment/$id/settings.tsx",
@@ -108574,7 +108702,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/amendment/$id/text.tsx",
@@ -108597,7 +108727,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/blog/$id.tsx",
@@ -108620,7 +108752,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/blog/$id/edit.tsx",
@@ -108651,7 +108785,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/blog/$id/index.tsx",
@@ -108682,7 +108818,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/blog/$id/notifications.tsx",
@@ -108705,7 +108843,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/calendar.tsx",
@@ -108736,7 +108876,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/create/agenda-item.tsx",
@@ -108767,7 +108909,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/create/amendment.tsx",
@@ -108798,7 +108942,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/create/blog-entry.tsx",
@@ -108829,7 +108975,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/create/election-candidate.tsx",
@@ -108860,7 +109008,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/create/event.tsx",
@@ -108891,7 +109041,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/create/group.tsx",
@@ -108922,7 +109074,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/create/index.tsx",
@@ -108953,7 +109107,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/create/payment.tsx",
@@ -108984,7 +109140,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/create/statement.tsx",
@@ -109015,7 +109173,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/create/studio-project.tsx",
@@ -109035,7 +109195,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/create/todo.tsx",
@@ -109066,7 +109228,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/event/$id.tsx",
@@ -109089,7 +109253,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/event/$id/agenda.tsx",
@@ -109120,7 +109286,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/event/$id/agenda/$agendaItemId.tsx",
@@ -109151,7 +109319,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/event/$id/agenda/index.tsx",
@@ -109182,7 +109352,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/event/$id/index.tsx",
@@ -109213,7 +109385,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/event/$id/network.tsx",
@@ -109244,7 +109418,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/event/$id/notifications.tsx",
@@ -109267,7 +109443,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/event/$id/participants.tsx",
@@ -109290,7 +109468,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/event/$id/presentation.tsx",
@@ -109309,7 +109489,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/event/$id/protocol.tsx",
@@ -109328,7 +109510,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/event/$id/roles.tsx",
@@ -109359,7 +109543,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/event/$id/settings.tsx",
@@ -109382,7 +109568,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/event/$id/stream.tsx",
@@ -109413,7 +109601,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/event/$id/studio/$projectId.tsx",
@@ -109432,7 +109622,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/group/$id.tsx",
@@ -109455,7 +109647,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/group/$id/amendments.tsx",
@@ -109486,7 +109680,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/group/$id/blog.tsx",
@@ -109517,7 +109713,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/group/$id/blog/$entryId.tsx",
@@ -109540,7 +109738,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/group/$id/blog/$entryId/edit.tsx",
@@ -109559,7 +109759,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/group/$id/blog/$entryId/editor.tsx",
@@ -109582,7 +109784,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/group/$id/blog/$entryId/index.tsx",
@@ -109613,7 +109817,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/group/$id/blog/$entryId/notifications.tsx",
@@ -109636,7 +109842,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/group/$id/blog/index.tsx",
@@ -109667,7 +109875,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/group/$id/blogs-and-statements.tsx",
@@ -109698,7 +109908,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/group/$id/editor.tsx",
@@ -109721,7 +109933,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/group/$id/editor/$docId.tsx",
@@ -109744,7 +109958,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/group/$id/editor/index.tsx",
@@ -109767,7 +109983,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/group/$id/events.tsx",
@@ -109790,7 +110008,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/group/$id/index.tsx",
@@ -109821,7 +110041,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/group/$id/memberships.tsx",
@@ -109844,7 +110066,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/group/$id/network.tsx",
@@ -109867,7 +110091,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/group/$id/notifications.tsx",
@@ -109890,7 +110116,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/group/$id/operation.tsx",
@@ -109913,7 +110141,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/group/$id/relationships.tsx",
@@ -109936,7 +110166,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/group/$id/settings.tsx",
@@ -109959,7 +110191,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/group/$id/studio.tsx",
@@ -109979,7 +110213,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/group/$id/studio/$projectId.tsx",
@@ -110024,7 +110260,9 @@
           "caseId": "passes original requests to authorization handlers, including the published asset identity"
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/group/$id/studio/index.tsx",
@@ -110044,7 +110282,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/home.tsx",
@@ -110075,7 +110315,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/messages.tsx",
@@ -110098,7 +110340,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/notifications.tsx",
@@ -110129,7 +110373,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/onboarding.tsx",
@@ -110152,7 +110398,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/search.tsx",
@@ -110183,7 +110431,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/statement/$id.tsx",
@@ -110214,7 +110464,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/studio.tsx",
@@ -110234,7 +110486,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/studio/$projectId.tsx",
@@ -110279,7 +110533,9 @@
           "caseId": "passes original requests to authorization handlers, including the published asset identity"
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/studio/index.tsx",
@@ -110299,7 +110555,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/todos.tsx",
@@ -110322,7 +110580,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/todos/$id.tsx",
@@ -110353,7 +110613,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/user/$id.tsx",
@@ -110376,7 +110638,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/user/$id/blog.tsx",
@@ -110407,7 +110671,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/user/$id/blog/$entryId.tsx",
@@ -110430,7 +110696,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/user/$id/blog/$entryId/edit.tsx",
@@ -110453,7 +110721,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/user/$id/blog/$entryId/editor.tsx",
@@ -110476,7 +110746,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/user/$id/blog/$entryId/index.tsx",
@@ -110507,7 +110779,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/user/$id/blog/$entryId/notifications.tsx",
@@ -110530,7 +110804,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/user/$id/editor.tsx",
@@ -110553,7 +110829,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/user/$id/editor/$docId.tsx",
@@ -110576,7 +110854,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/user/$id/index.tsx",
@@ -110607,7 +110887,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/user/$id/meet.tsx",
@@ -110638,7 +110920,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/user/$id/memberships.tsx",
@@ -110661,7 +110945,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/user/$id/network.tsx",
@@ -110692,7 +110978,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/user/$id/notification-settings.tsx",
@@ -110715,7 +111003,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/user/$id/notifications.tsx",
@@ -110738,7 +111028,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/user/$id/settings.tsx",
@@ -110761,7 +111053,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/_authed/user/$id/subscriptions.tsx",
@@ -110784,7 +111078,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/api/__tests__/api-handlers.lsf-a10.unit.test.ts",
@@ -110947,7 +111243,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/api/ai/chat.ts",
@@ -111275,7 +111573,9 @@
           "caseId": "persists enabled custom and built-in skills and prunes disabled, unknown and unavailable tools"
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/api/ai/command.ts",
@@ -111333,7 +111633,9 @@
           "caseId": "returns a stable response when no model is available"
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/api/ai/copilot.ts",
@@ -111356,7 +111658,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/api/ai/credentials.ts",
@@ -111379,7 +111683,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/api/ai/traces.ts",
@@ -111449,7 +111755,9 @@
           "caseId": "returns an unfinished diagnostic operation without assigning a completion time"
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/api/collaboration.ts",
@@ -111469,7 +111777,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/api/currency/__tests__/rates.unit.test.ts",
@@ -111510,7 +111820,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/api/currency/rates.ts",
@@ -111533,7 +111845,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/api/datasets/$datasetId/details.ts",
@@ -111556,7 +111870,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/api/datasets/$snapshotId/projection.ts",
@@ -111579,7 +111895,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/api/datasets/$snapshotId/values.ts",
@@ -111602,7 +111920,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/api/datasets/archive.ts",
@@ -111625,7 +111945,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/api/datasets/prepare.ts",
@@ -111644,7 +111966,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/api/datasets/preview.ts",
@@ -111671,7 +111995,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/api/datasets/raw-download.ts",
@@ -111706,7 +112032,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/api/datasets/search.ts",
@@ -111729,7 +112057,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/api/datasets/snapshots.ts",
@@ -111752,7 +112082,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/api/datasets/upload.ts",
@@ -111775,7 +112107,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/api/debug/group-general-assemblies.ts",
@@ -111798,7 +112132,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/api/eurostat/catalogue.ts",
@@ -111821,7 +112157,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/api/eurostat/details.ts",
@@ -111844,7 +112182,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/api/eurostat/import-step.ts",
@@ -111867,7 +112207,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/api/eurostat/import.ts",
@@ -111890,7 +112232,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/api/eurostat/projection.ts",
@@ -111913,7 +112257,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/api/govdata/catalogue.ts",
@@ -111936,7 +112282,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/api/govdata/import.ts",
@@ -111959,7 +112307,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/api/groups/$groupId/email-invitations.ts",
@@ -111979,7 +112329,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/api/invitations/$token.ts",
@@ -111999,7 +112351,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/api/mutate.ts",
@@ -112030,7 +112384,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/api/newsletter/sync.ts",
@@ -112053,7 +112409,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/api/push/process.ts",
@@ -112076,7 +112434,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/api/push/subscription.ts",
@@ -112099,7 +112459,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/api/push/test.ts",
@@ -112122,7 +112484,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/api/push/test/$jobId.ts",
@@ -112145,7 +112509,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/api/query.ts",
@@ -112186,7 +112552,9 @@
           "caseId": "preserves a query error response while diagnostics are enabled"
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/api/resend/webhook.ts",
@@ -112209,7 +112577,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/api/stripe/webhook.ts",
@@ -112232,7 +112602,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/api/studio/exports/$id.ts",
@@ -112252,7 +112624,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/api/studio/media/$id.ts",
@@ -112272,7 +112646,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/api/studio/published-media/$id.ts",
@@ -112292,7 +112668,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/api/tutorial.ts",
@@ -112315,7 +112693,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/api/tutorial/cleanup.ts",
@@ -112338,7 +112718,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/auth.tsx",
@@ -112369,7 +112751,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/auth/callback.tsx",
@@ -112400,7 +112784,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/auth/forgot-password.tsx",
@@ -112431,7 +112817,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/auth/index.tsx",
@@ -112462,7 +112850,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/auth/reset-password.tsx",
@@ -112493,7 +112883,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/auth/sign-in.tsx",
@@ -112524,7 +112916,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/auth/sign-up.tsx",
@@ -112555,7 +112949,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/auth/verify.tsx",
@@ -112586,7 +112982,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/docs.tsx",
@@ -112617,7 +113015,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/docs/$topic.tsx",
@@ -112640,7 +113040,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/docs/getting-started/$slug.tsx",
@@ -112671,7 +113073,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/docs/guides/$slug.tsx",
@@ -112702,7 +113106,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/docs/index.tsx",
@@ -112733,7 +113139,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/docs/search.tsx",
@@ -112756,7 +113164,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/features.tsx",
@@ -112787,7 +113197,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/imprint.tsx",
@@ -112818,7 +113230,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/index.tsx",
@@ -112849,7 +113263,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/invite/$token.tsx",
@@ -112874,7 +113290,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/pricing.tsx",
@@ -112905,7 +113323,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/privacy-policy.tsx",
@@ -112936,7 +113356,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/solutions.tsx",
@@ -112967,7 +113389,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/support.tsx",
@@ -112998,7 +113422,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/terms-and-conditions.tsx",
@@ -113029,7 +113455,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/routes/unauthorized.tsx",
@@ -113052,7 +113480,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/routes/__tests__/routeCatalog.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/routes/__tests__/routeCatalog.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/runtime/AppHydrationMarker.tsx",
@@ -113183,7 +113613,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/runtime/__tests__/connected-app-runtime.component.test.tsx"]
+      "suggestedTestRefs": [
+        "src/runtime/__tests__/connected-app-runtime.component.test.tsx"
+      ]
     },
     {
       "path": "src/server/__tests__/ai-attachment.database-integration.test.ts",
@@ -113749,7 +114181,9 @@
           "caseId": "delivers after commit, deduplicates effects and isolates rollback and delivery failures"
         }
       ],
-      "suggestedTestRefs": ["src/server/studio/__tests__/after-commit.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/server/studio/__tests__/after-commit.unit.test.ts"
+      ]
     },
     {
       "path": "src/server/ai-create-tools.ts",
@@ -113798,7 +114232,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/server/__tests__/ai-crypto.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/server/__tests__/ai-crypto.unit.test.ts"
+      ]
     },
     {
       "path": "src/server/ai-db.ts",
@@ -113957,7 +114393,9 @@
           "caseId": "binds the accessible document and %s amendment to editor diagnostics under actual query access"
         }
       ],
-      "suggestedTestRefs": ["src/server/__tests__/ai-editor-trace.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/server/__tests__/ai-editor-trace.unit.test.ts"
+      ]
     },
     {
       "path": "src/server/ai-generation.ts",
@@ -114018,7 +114456,9 @@
           "caseId": "advertises a caller-executed tool without inventing an executed tool operation"
         }
       ],
-      "suggestedTestRefs": ["src/server/__tests__/ai-generation.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/server/__tests__/ai-generation.unit.test.ts"
+      ]
     },
     {
       "path": "src/server/ai-models.ts",
@@ -114166,7 +114606,9 @@
           "caseId": "requires personal OpenAI and Anthropic credentials"
         }
       ],
-      "suggestedTestRefs": ["src/server/__tests__/ai-models.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/server/__tests__/ai-models.unit.test.ts"
+      ]
     },
     {
       "path": "src/server/ai-prompts.ts",
@@ -114268,7 +114710,9 @@
           "caseId": "stops retrying when the delay is cancelled and retains the cancellation diagnostic"
         }
       ],
-      "suggestedTestRefs": ["src/server/__tests__/ai-provider-fetch.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/server/__tests__/ai-provider-fetch.unit.test.ts"
+      ]
     },
     {
       "path": "src/server/ai-tools.ts",
@@ -114597,7 +115041,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/server/__tests__/ai-update-tools.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/server/__tests__/ai-update-tools.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/server/app-tutorial/__tests__/assistant-todo-context.unit.test.ts",
@@ -114839,7 +115285,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/server/currency/__tests__/frankfurter.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/server/currency/__tests__/frankfurter.unit.test.ts"
+      ]
     },
     {
       "path": "src/server/currency/frankfurter.ts",
@@ -114862,7 +115310,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/server/currency/__tests__/frankfurter.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/server/currency/__tests__/frankfurter.unit.test.ts"
+      ]
     },
     {
       "path": "src/server/datasets/__tests__/access.unit.test.ts",
@@ -116174,7 +116624,9 @@
           "caseId": "uses the group management query and returns only the details needed for an invitation"
         }
       ],
-      "suggestedTestRefs": ["src/server/__tests__/event-cohost-invitation-previews.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/server/__tests__/event-cohost-invitation-previews.unit.test.ts"
+      ]
     },
     {
       "path": "src/server/event-protocol-preview.ts",
@@ -116190,7 +116642,9 @@
           "caseId": "returns a private preview of the saved draft to an authenticated event manager"
         }
       ],
-      "suggestedTestRefs": ["src/server/__tests__/event-protocol-preview.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/server/__tests__/event-protocol-preview.unit.test.ts"
+      ]
     },
     {
       "path": "src/server/finalize-delegates.ts",
@@ -116206,7 +116660,9 @@
           "caseId": "maps hierarchy and nominations, persists allocations and statuses, and notifies once"
         }
       ],
-      "suggestedTestRefs": ["src/server/__tests__/finalize-delegates.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/server/__tests__/finalize-delegates.unit.test.ts"
+      ]
     },
     {
       "path": "src/server/geoapify-boundary.ts",
@@ -116229,7 +116685,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/server/__tests__/geoapify-boundary.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/server/__tests__/geoapify-boundary.unit.test.ts"
+      ]
     },
     {
       "path": "src/server/geoapify-reverse.ts",
@@ -116252,7 +116710,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/server/__tests__/geoapify-reverse.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/server/__tests__/geoapify-reverse.unit.test.ts"
+      ]
     },
     {
       "path": "src/server/geoapify-search.ts",
@@ -116275,7 +116735,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/server/__tests__/geoapify-search.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/server/__tests__/geoapify-search.unit.test.ts"
+      ]
     },
     {
       "path": "src/server/govdata/__tests__/csv.contract.unit.test.ts",
@@ -116558,7 +117020,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/server/__tests__/newsletter-service.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/server/__tests__/newsletter-service.unit.test.ts"
+      ]
     },
     {
       "path": "src/server/overpass-street-scene.ts",
@@ -117831,7 +118295,9 @@
           "caseId": "reports health without exposing the complete key and rejects invalid requests"
         }
       ],
-      "suggestedTestRefs": ["src/server/__tests__/push-send.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/server/__tests__/push-send.unit.test.ts"
+      ]
     },
     {
       "path": "src/server/push-subscription-service.ts",
@@ -117854,7 +118320,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/server/__tests__/push-subscription-service.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/server/__tests__/push-subscription-service.unit.test.ts"
+      ]
     },
     {
       "path": "src/server/pwa/__tests__/manifest.unit.test.ts",
@@ -117910,7 +118378,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/server/__tests__/resend-template-deployment.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/server/__tests__/resend-template-deployment.unit.test.ts"
+      ]
     },
     {
       "path": "src/server/stripe-cancel-subscription.ts",
@@ -118118,7 +118588,9 @@
           "caseId": "rejects missing signatures before invoking the Stripe boundary"
         }
       ],
-      "suggestedTestRefs": ["src/server/__tests__/stripe-webhook.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/server/__tests__/stripe-webhook.unit.test.ts"
+      ]
     },
     {
       "path": "src/server/studio/__tests__/after-commit.unit.test.ts",
@@ -120424,7 +120896,9 @@
           "caseId": "queues each enabled deadline once, tracks the current assignee, and stages push-only delivery"
         }
       ],
-      "suggestedTestRefs": ["src/server/__tests__/todo-reminders.database-integration.test.ts"]
+      "suggestedTestRefs": [
+        "src/server/__tests__/todo-reminders.database-integration.test.ts"
+      ]
     },
     {
       "path": "src/server/transaction.ts",
@@ -120490,7 +120964,9 @@
           "caseId": "rejects empty UUID-cast parameters before executing SQL and records the identifier failure"
         }
       ],
-      "suggestedTestRefs": ["src/server/__tests__/transaction.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/server/__tests__/transaction.unit.test.ts"
+      ]
     },
     {
       "path": "src/server/zero-auth.ts",
@@ -120516,7 +120992,9 @@
           "caseId": "falls back to anon for provider errors and missing users without leaking failures"
         }
       ],
-      "suggestedTestRefs": ["src/server/__tests__/zero-auth.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/server/__tests__/zero-auth.unit.test.ts"
+      ]
     },
     {
       "path": "src/server/zero-mutate.ts",
@@ -120558,7 +121036,9 @@
           "caseId": "sends only the provider identity to the owned local endpoint"
         }
       ],
-      "suggestedTestRefs": ["src/server/__tests__/zero-mutation-delivery.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/server/__tests__/zero-mutation-delivery.unit.test.ts"
+      ]
     },
     {
       "path": "src/server/zero-mutation-diagnostics.ts",
@@ -120574,7 +121054,9 @@
           "caseId": "does not confirm a request before slow after-commit work finishes"
         }
       ],
-      "suggestedTestRefs": ["src/server/__tests__/zero-mutation-diagnostics.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/server/__tests__/zero-mutation-diagnostics.unit.test.ts"
+      ]
     },
     {
       "path": "src/server/zero-query-diagnostics.ts",
@@ -120590,7 +121072,9 @@
           "caseId": "keeps interleaved request phases correlated and is inert outside the benchmark"
         }
       ],
-      "suggestedTestRefs": ["src/server/__tests__/zero-query-diagnostics.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/server/__tests__/zero-query-diagnostics.unit.test.ts"
+      ]
     },
     {
       "path": "src/styles.css",
@@ -123564,7 +124048,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/zero/__tests__/ballotEligibility.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/zero/__tests__/ballotEligibility.unit.test.ts"
+      ]
     },
     {
       "path": "src/zero/blogs/__tests__/blogQueries.authorization.unit.test.ts",
@@ -126057,7 +126543,9 @@
           "caseId": "forwards mutation identity while preserving authority, commit and delivery ordering"
         }
       ],
-      "suggestedTestRefs": ["src/zero/__tests__/db-provider.collaboration.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/zero/__tests__/db-provider.collaboration.unit.test.ts"
+      ]
     },
     {
       "path": "src/zero/delegates/schema.ts",
@@ -130507,7 +130995,9 @@
           "caseId": "keeps the mounted hook valid after its benchmark sink is removed"
         }
       ],
-      "suggestedTestRefs": ["src/zero/__tests__/observed-query.component.test.tsx"]
+      "suggestedTestRefs": [
+        "src/zero/__tests__/observed-query.component.test.tsx"
+      ]
     },
     {
       "path": "src/zero/offline-roster-helpers.ts",
@@ -130998,7 +131488,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/zero/pql/__tests__/pql-zero.branch-a09.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/zero/pql/__tests__/pql-zero.branch-a09.unit.test.ts"
+      ]
     },
     {
       "path": "src/zero/pql/usePqlFilterState.ts",
@@ -131021,7 +131513,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/zero/pql/__tests__/pql-zero.branch-a09.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/zero/pql/__tests__/pql-zero.branch-a09.unit.test.ts"
+      ]
     },
     {
       "path": "src/zero/preferences/__tests__/shared-mutators.branch-a07.unit.test.ts",
@@ -132449,7 +132943,9 @@
           "caseId": "bounds retained argument variants and rebuilds evicted entries"
         }
       ],
-      "suggestedTestRefs": ["src/zero/__tests__/query-definitions.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/zero/__tests__/query-definitions.unit.test.ts"
+      ]
     },
     {
       "path": "src/zero/rbac/README.md",
@@ -133289,7 +133785,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/zero/__tests__/server-helpers.contract.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/zero/__tests__/server-helpers.contract.unit.test.ts"
+      ]
     },
     {
       "path": "src/zero/server-mutators.ts",
@@ -133348,7 +133846,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/zero/__tests__/serverNotify.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/zero/__tests__/serverNotify.unit.test.ts"
+      ]
     },
     {
       "path": "src/zero/shared/__tests__/ballotVisibility.unit.test.ts",
@@ -134817,7 +135317,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["e2e/virtualization-routes.e2e.spec.ts"]
+      "suggestedTestRefs": [
+        "e2e/virtualization-routes.e2e.spec.ts"
+      ]
     },
     {
       "path": "src/zero/votes/__tests__/indicativeParticipation.authorization.unit.test.ts",
@@ -137118,7 +137620,9 @@
           "caseId": "replaces both build targets from an isolated workspace"
         }
       ],
-      "suggestedTestRefs": ["tools/deploy/__tests__/sync-vinxi-assets.unit.test.ts"]
+      "suggestedTestRefs": [
+        "tools/deploy/__tests__/sync-vinxi-assets.unit.test.ts"
+      ]
     },
     {
       "path": "tools/dev/__tests__/local-stack-lifecycle.unit.test.ts",
@@ -139248,7 +139752,9 @@
           "caseId": "runs a deterministic development dry-run without external environment loading"
         }
       ],
-      "suggestedTestRefs": ["tools/email/__tests__/deploy-auth-templates.unit.test.ts"]
+      "suggestedTestRefs": [
+        "tools/email/__tests__/deploy-auth-templates.unit.test.ts"
+      ]
     },
     {
       "path": "tools/email/deploy-template.ts",
@@ -139264,7 +139770,9 @@
           "caseId": "parses dry-run, environment, locale, slug, and confirmation boundaries"
         }
       ],
-      "suggestedTestRefs": ["tools/email/__tests__/deploy-template.unit.test.ts"]
+      "suggestedTestRefs": [
+        "tools/email/__tests__/deploy-template.unit.test.ts"
+      ]
     },
     {
       "path": "tools/i18n/__tests__/audit-allowlist.unit.test.ts",
@@ -139300,7 +139808,9 @@
           "caseId": "allows only documented product names, identifiers, units, and technical syntax"
         }
       ],
-      "suggestedTestRefs": ["tools/i18n/__tests__/audit-allowlist.unit.test.ts"]
+      "suggestedTestRefs": [
+        "tools/i18n/__tests__/audit-allowlist.unit.test.ts"
+      ]
     },
     {
       "path": "tools/i18n/audit.ts",
@@ -139355,7 +139865,9 @@
           }
         }
       ],
-      "suggestedTestRefs": ["src/i18n/__tests__/german-orthography.unit.test.ts"]
+      "suggestedTestRefs": [
+        "src/i18n/__tests__/german-orthography.unit.test.ts"
+      ]
     },
     {
       "path": "tools/lint/__tests__/polity-plugin.unit.test.ts",
@@ -139381,7 +139893,9 @@
           "caseId": "reports native title tooltips on interactive elements only"
         }
       ],
-      "suggestedTestRefs": ["tools/lint/__tests__/polity-plugin.unit.test.ts"]
+      "suggestedTestRefs": [
+        "tools/lint/__tests__/polity-plugin.unit.test.ts"
+      ]
     },
     {
       "path": "tools/osm/capture-euckenstrasse-tutorial-fixture.ts",
@@ -139452,7 +139966,9 @@
           "caseId": "reports entry failures through an explicit error boundary"
         }
       ],
-      "suggestedTestRefs": ["tools/shared/__tests__/run-cli-if-main.unit.test.ts"]
+      "suggestedTestRefs": [
+        "tools/shared/__tests__/run-cli-if-main.unit.test.ts"
+      ]
     },
     {
       "path": "tools/studio/.env.example",
@@ -139659,7 +140175,9 @@
           "caseId": "uses the Zero upstream database when no dedicated Studio database is configured"
         }
       ],
-      "suggestedTestRefs": ["tools/studio/__tests__/cleanup-whiteboard-storage.unit.test.ts"]
+      "suggestedTestRefs": [
+        "tools/studio/__tests__/cleanup-whiteboard-storage.unit.test.ts"
+      ]
     },
     {
       "path": "tools/studio/editable-v5-layers.ts",
@@ -139695,7 +140213,9 @@
           "caseId": "scales master-layer text, honors background/foreground placement and preserves per-run font sizes"
         }
       ],
-      "suggestedTestRefs": ["tools/studio/__tests__/editable-v5-layers.unit.test.ts"]
+      "suggestedTestRefs": [
+        "tools/studio/__tests__/editable-v5-layers.unit.test.ts"
+      ]
     },
     {
       "path": "tools/studio/exporters.ts",
@@ -139951,7 +140471,9 @@
           "caseId": "keeps failed cleanup retryable and always closes its connection"
         }
       ],
-      "suggestedTestRefs": ["tools/studio/__tests__/reset-storage.unit.test.ts"]
+      "suggestedTestRefs": [
+        "tools/studio/__tests__/reset-storage.unit.test.ts"
+      ]
     },
     {
       "path": "tools/studio/studio-v5-render-bundle.ts",
@@ -141695,7 +142217,9 @@
           "caseId": "deletes only exact replica files inside an isolated project root"
         }
       ],
-      "suggestedTestRefs": ["tools/zero/__tests__/clean-dev-cache.unit.test.ts"]
+      "suggestedTestRefs": [
+        "tools/zero/__tests__/clean-dev-cache.unit.test.ts"
+      ]
     },
     {
       "path": "tools/zero/run-cache.mjs",
@@ -141711,7 +142235,9 @@
           "caseId": "starts serving only after native ready, complete bootstrap shutdown and bounded offline maintenance"
         }
       ],
-      "suggestedTestRefs": ["tools/zero/__tests__/run-cache.unit.test.ts"]
+      "suggestedTestRefs": [
+        "tools/zero/__tests__/run-cache.unit.test.ts"
+      ]
     },
     {
       "path": "tools/zero/run-e2e-cache.mjs",
@@ -141727,7 +142253,9 @@
           "caseId": "reaps a detached worker that keeps stdout open after its parent exits"
         }
       ],
-      "suggestedTestRefs": ["tools/zero/__tests__/run-e2e-cache.unit.test.ts"]
+      "suggestedTestRefs": [
+        "tools/zero/__tests__/run-e2e-cache.unit.test.ts"
+      ]
     },
     {
       "path": "tools/zero/search-replica-statistics.mjs",
@@ -141743,7 +142271,9 @@
           "caseId": "restores exact type-index plans before serving a small replica of %s rows"
         }
       ],
-      "suggestedTestRefs": ["tools/zero/__tests__/search-replica-statistics.unit.test.ts"]
+      "suggestedTestRefs": [
+        "tools/zero/__tests__/search-replica-statistics.unit.test.ts"
+      ]
     },
     {
       "path": "tools/zero/stats.mjs",
