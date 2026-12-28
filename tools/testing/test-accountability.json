@@ -27834,34 +27834,6 @@
         }
       }
     ],
-    "src/server/govdata/csv.ts": [
-      {
-        "file": "src/server/govdata/__tests__/csv.contract.unit.test.ts",
-        "project": "unit",
-        "caseId": "rejects invalid, empty, oversized, over-wide and over-long CSV",
-        "evidence": {
-          "kind": "instrumented-full-suite",
-          "relation": "direct",
-          "report": "coverage/coverage-final.json",
-          "coveredStatements": 39,
-          "totalStatements": 39
-        }
-      }
-    ],
-    "src/server/govdata/importer.ts": [
-      {
-        "file": "src/server/govdata/__tests__/importer.contract.unit.test.ts",
-        "project": "unit",
-        "caseId": "applies sparse provenance fallbacks",
-        "evidence": {
-          "kind": "instrumented-full-suite",
-          "relation": "direct",
-          "report": "coverage/coverage-final.json",
-          "coveredStatements": 55,
-          "totalStatements": 55
-        }
-      }
-    ],
     "src/server/govdata/safety.ts": [
       {
         "file": "src/server/govdata/__tests__/safety.unit.test.ts",

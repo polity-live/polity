@@ -115971,8 +115971,7 @@
         "src/server/eurostat/__tests__/importer.contract.unit.test.ts",
         "src/server/eurostat/__tests__/metadata.contract.unit.test.ts",
         "src/server/eurostat/__tests__/metadata.unit.test.ts",
-        "src/server/eurostat/__tests__/projection.contract.unit.test.ts",
-        "src/server/govdata/__tests__/importer.contract.unit.test.ts"
+        "src/server/eurostat/__tests__/projection.contract.unit.test.ts"
       ]
     },
     {
@@ -116258,27 +116257,7 @@
       "suggestedTestRefs": ["src/server/__tests__/geoapify-search.unit.test.ts"]
     },
     {
-      "path": "src/server/govdata/__tests__/csv.contract.unit.test.ts",
-      "domain": "server:govdata",
-      "owner": "polity/server:govdata",
-      "kind": "test-infrastructure",
-      "verification": "self-test",
-      "coverageStatus": "not-instrumented",
-      "testRefs": [],
-      "suggestedTestRefs": []
-    },
-    {
       "path": "src/server/govdata/__tests__/govdata.unit.test.ts",
-      "domain": "server:govdata",
-      "owner": "polity/server:govdata",
-      "kind": "test-infrastructure",
-      "verification": "self-test",
-      "coverageStatus": "not-instrumented",
-      "testRefs": [],
-      "suggestedTestRefs": []
-    },
-    {
-      "path": "src/server/govdata/__tests__/importer.contract.unit.test.ts",
       "domain": "server:govdata",
       "owner": "polity/server:govdata",
       "kind": "test-infrastructure",
@@ -116320,66 +116299,7 @@
       ],
       "suggestedTestRefs": [
         "src/server/eurostat/__tests__/catalogue.unit.test.ts",
-        "src/server/govdata/__tests__/csv.contract.unit.test.ts",
         "src/server/govdata/__tests__/govdata.unit.test.ts",
-        "src/server/govdata/__tests__/importer.contract.unit.test.ts",
-        "src/server/govdata/__tests__/safety.unit.test.ts"
-      ]
-    },
-    {
-      "path": "src/server/govdata/csv.ts",
-      "domain": "server:govdata",
-      "owner": "polity/server:govdata",
-      "kind": "production-code",
-      "verification": "instrument",
-      "coverageStatus": "referenced",
-      "testRefs": [
-        {
-          "file": "src/server/govdata/__tests__/csv.contract.unit.test.ts",
-          "project": "unit",
-          "caseId": "rejects invalid, empty, oversized, over-wide and over-long CSV",
-          "evidence": {
-            "kind": "instrumented-full-suite",
-            "relation": "direct",
-            "report": "coverage/coverage-final.json",
-            "coveredStatements": 39,
-            "totalStatements": 39
-          }
-        }
-      ],
-      "suggestedTestRefs": [
-        "src/server/govdata/__tests__/csv.contract.unit.test.ts",
-        "src/server/govdata/__tests__/govdata.unit.test.ts",
-        "src/server/govdata/__tests__/importer.contract.unit.test.ts",
-        "src/server/govdata/__tests__/safety.unit.test.ts"
-      ]
-    },
-    {
-      "path": "src/server/govdata/importer.ts",
-      "domain": "server:govdata",
-      "owner": "polity/server:govdata",
-      "kind": "production-code",
-      "verification": "instrument",
-      "coverageStatus": "referenced",
-      "testRefs": [
-        {
-          "file": "src/server/govdata/__tests__/importer.contract.unit.test.ts",
-          "project": "unit",
-          "caseId": "applies sparse provenance fallbacks",
-          "evidence": {
-            "kind": "instrumented-full-suite",
-            "relation": "direct",
-            "report": "coverage/coverage-final.json",
-            "coveredStatements": 55,
-            "totalStatements": 55
-          }
-        }
-      ],
-      "suggestedTestRefs": [
-        "src/server/eurostat/__tests__/importer.contract.unit.test.ts",
-        "src/server/govdata/__tests__/csv.contract.unit.test.ts",
-        "src/server/govdata/__tests__/govdata.unit.test.ts",
-        "src/server/govdata/__tests__/importer.contract.unit.test.ts",
         "src/server/govdata/__tests__/safety.unit.test.ts"
       ]
     },
@@ -116405,9 +116325,7 @@
         }
       ],
       "suggestedTestRefs": [
-        "src/server/govdata/__tests__/csv.contract.unit.test.ts",
         "src/server/govdata/__tests__/govdata.unit.test.ts",
-        "src/server/govdata/__tests__/importer.contract.unit.test.ts",
         "src/server/govdata/__tests__/safety.unit.test.ts"
       ]
     },
