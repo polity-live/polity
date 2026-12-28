@@ -35275,14 +35275,12 @@
       {
         "file": "src/zero/statements/__tests__/useStatementActions.lsf-a10.component.test.tsx",
         "project": "component",
-        "caseId": "invokes every exposed action and its error/success callback",
-        "evidence": {
-          "kind": "instrumented-full-suite",
-          "relation": "direct",
-          "report": "coverage/coverage-final.json",
-          "coveredStatements": 73,
-          "totalStatements": 73
-        }
+        "caseId": "reports the results of statement and survey editing actions"
+      },
+      {
+        "file": "src/zero/statements/__tests__/useStatementActions.lsf-a10.component.test.tsx",
+        "project": "component",
+        "caseId": "returns vote mutation results for the caller to confirm"
       }
     ],
     "src/zero/todos/useTodoActions.ts": [
