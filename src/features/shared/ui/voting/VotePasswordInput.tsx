@@ -3,7 +3,7 @@
 import { useVotePasswordInputController } from '@/features/shared/hooks/useVotePasswordInputController';
 import { VotePasswordInputView } from './VotePasswordInputView';
 
-export interface VotePasswordInputProps {
+interface VotePasswordInputProps {
   'data-action-id'?: string;
   'data-action-scope'?: 'presentation';
   onSubmit: (password: string) => void;

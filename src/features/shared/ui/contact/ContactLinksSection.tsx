@@ -8,7 +8,7 @@ import {
 } from '@/features/shared/ui/ui/card';
 import { ValidatedInputField } from '@/features/shared/ui/form/ValidatedInputField';
 
-export interface ContactLinksField {
+interface ContactLinksField {
   id: string;
   label: string;
   placeholder: string;
