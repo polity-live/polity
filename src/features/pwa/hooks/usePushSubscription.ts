@@ -29,6 +29,8 @@ interface ServerSubscriptionResponse {
   subscription: { id: string; endpoint: string; device_id: string } | null;
 }
 
+const BROWSER_SUBSCRIPTION_TIMEOUT_MS = 15_000;
+
 function urlBase64ToUint8Array(base64String: string): Uint8Array<ArrayBuffer> {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
   const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
@@ -59,6 +61,34 @@ function subscriptionKeys(subscription: PushSubscription) {
   const keys = subscription.toJSON().keys;
   if (!keys?.auth || !keys.p256dh) throw new Error('Invalid Web Push subscription keys');
   return keys as { auth: string; p256dh: string };
+}
+
+async function subscribeBrowserDevice(
+  registration: ServiceWorkerRegistration,
+  applicationServerKey: Uint8Array<ArrayBuffer>,
+  t: ReturnType<typeof useTranslation>['t']
+) {
+  let timeout: ReturnType<typeof setTimeout> | undefined;
+  try {
+    const subscription = registration.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey,
+    });
+    const deadline = new Promise<never>((_, reject) => {
+      timeout = setTimeout(
+        () => reject(new Error(t('components.pushNotifications.errors.subscriptionTimeout'))),
+        BROWSER_SUBSCRIPTION_TIMEOUT_MS
+      );
+    });
+    return await Promise.race([subscription, deadline]);
+  } catch (error) {
+    if (error instanceof DOMException) {
+      throw new Error(t('components.pushNotifications.errors.subscribeFailed'), { cause: error });
+    }
+    throw error;
+  } finally {
+    clearTimeout(timeout);
+  }
 }
 
 export function usePushSubscription(): UsePushSubscriptionReturn {
@@ -168,10 +198,7 @@ export function usePushSubscription(): UsePushSubscriptionReturn {
         await subscription.unsubscribe();
         await unregisterServerDevice(currentDeviceId);
         const readyRegistration = await ensureServiceWorker();
-        subscription = await readyRegistration.pushManager.subscribe({
-          userVisibleOnly: true,
-          applicationServerKey: expectedKey,
-        });
+        subscription = await subscribeBrowserDevice(readyRegistration, expectedKey, tRef.current);
       }
 
       await synchronizeServer(subscription, currentDeviceId);
@@ -290,10 +317,7 @@ export function usePushSubscription(): UsePushSubscriptionReturn {
         await subscription.unsubscribe();
         subscription = null;
       }
-      subscription ??= await registration.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: expectedKey,
-      });
+      subscription ??= await subscribeBrowserDevice(registration, expectedKey, tRef.current);
 
       await synchronizeServer(subscription, deviceId);
       setServiceWorkerReady(true);

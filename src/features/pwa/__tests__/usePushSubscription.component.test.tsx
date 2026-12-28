@@ -127,6 +127,64 @@ afterEach(() => {
 });
 
 describe('usePushSubscription reconciliation', () => {
+  it('lets the user retry a stalled browser registration without saving its late result', async () => {
+    const { pushManager } = installBrowserPushEnvironment({ subscription: null });
+    let finishFirstRegistration!: (subscription: PushSubscription) => void;
+    pushManager.subscribe.mockReturnValueOnce(
+      new Promise<PushSubscription>(resolve => {
+        finishFirstRegistration = resolve;
+      })
+    );
+    const { result } = renderHook(() => usePushSubscription());
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    vi.useFakeTimers();
+    let firstAttempt!: Promise<unknown>;
+    await act(async () => {
+      firstAttempt = result.current.subscribe().catch(error => error);
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(pushManager.subscribe).toHaveBeenCalledOnce();
+    expect(result.current.isLoading).toBe(true);
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(15_000);
+    });
+    expect(result.current.isLoading).toBe(false);
+    expect(await firstAttempt).toBeInstanceOf(Error);
+    expect(result.current.error).toBe('components.pushNotifications.errors.subscriptionTimeout');
+    expect(result.current.isSubscribed).toBe(false);
+    expect(mocks.pushApiFetch.mock.calls.some(([, options]) => options?.method === 'PUT')).toBe(
+      false
+    );
+
+    await act(async () => result.current.subscribe());
+    expect(result.current.isSubscribed).toBe(true);
+    expect(result.current.error).toBeNull();
+    await act(async () => finishFirstRegistration(createSubscription()));
+    expect(
+      mocks.pushApiFetch.mock.calls.filter(([, options]) => options?.method === 'PUT')
+    ).toHaveLength(1);
+  });
+
+  it('shows a localized failure when the browser refuses push registration', async () => {
+    const { pushManager } = installBrowserPushEnvironment({ subscription: null });
+    pushManager.subscribe.mockRejectedValueOnce(
+      new DOMException('Registration failed', 'AbortError')
+    );
+    const { result } = renderHook(() => usePushSubscription());
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    await act(async () => {
+      await expect(result.current.subscribe()).rejects.toThrow(
+        'components.pushNotifications.errors.subscribeFailed'
+      );
+    });
+    expect(result.current.error).toBe('components.pushNotifications.errors.subscribeFailed');
+    expect(result.current.isLoading).toBe(false);
+    expect(result.current.isSubscribed).toBe(false);
+  });
+
   it('reports activation only after the server confirms the browser subscription', async () => {
     installBrowserPushEnvironment();
     let confirmServer: (value: unknown) => void = () => undefined;

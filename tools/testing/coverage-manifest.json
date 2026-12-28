@@ -67312,6 +67312,16 @@
             "coveredStatements": 166,
             "totalStatements": 166
           }
+        },
+        {
+          "file": "src/features/pwa/__tests__/usePushSubscription.component.test.tsx",
+          "project": "component",
+          "caseId": "lets the user retry a stalled browser registration without saving its late result"
+        },
+        {
+          "file": "src/features/pwa/__tests__/usePushSubscription.component.test.tsx",
+          "project": "component",
+          "caseId": "shows a localized failure when the browser refuses push registration"
         }
       ],
       "suggestedTestRefs": ["src/features/pwa/__tests__/usePushSubscription.component.test.tsx"]

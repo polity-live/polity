@@ -5,47 +5,54 @@ import { db } from './fixtures/db';
 import { installCommunicationBoundaryFakes } from './fixtures/domains/communications';
 import { waitForAppReady } from './fixtures/readiness';
 
-async function installBrowserPushFixture(page: Page, endpoint: string) {
-  await page.addInitScript(pushEndpoint => {
-    let permission: NotificationPermission = 'default';
-    let subscription: {
-      endpoint: string;
-      options: { applicationServerKey: BufferSource };
-      toJSON: () => PushSubscriptionJSON;
-      unsubscribe: () => Promise<boolean>;
-    } | null = null;
-    Object.defineProperties(Notification, {
-      permission: { get: () => permission },
-      requestPermission: {
-        value: async () => {
-          permission = 'granted';
-          return permission;
+async function installBrowserPushFixture(page: Page, endpoint: string, stalledRegistrations = 0) {
+  await page.addInitScript(
+    ({ pushEndpoint, stalledRegistrations }) => {
+      let permission: NotificationPermission = 'default';
+      let attempts = 0;
+      let subscription: {
+        endpoint: string;
+        options: { applicationServerKey: BufferSource };
+        toJSON: () => PushSubscriptionJSON;
+        unsubscribe: () => Promise<boolean>;
+      } | null = null;
+      Object.defineProperties(Notification, {
+        permission: { get: () => permission },
+        requestPermission: {
+          value: async () => {
+            permission = 'granted';
+            return permission;
+          },
         },
-      },
-    });
-    const registration = {
-      active: { state: 'activated' },
-      pushManager: {
-        getSubscription: async () => subscription,
-        subscribe: async ({ applicationServerKey }: { applicationServerKey: BufferSource }) => {
-          subscription = {
-            endpoint: pushEndpoint,
-            options: { applicationServerKey },
-            toJSON: () => ({ keys: { auth: 'test-auth', p256dh: 'test-key' } }),
-            unsubscribe: async () => {
-              subscription = null;
-              return true;
-            },
-          };
-          return subscription;
+      });
+      const registration = {
+        active: { state: 'activated' },
+        pushManager: {
+          getSubscription: async () => subscription,
+          subscribe: async ({ applicationServerKey }: { applicationServerKey: BufferSource }) => {
+            attempts += 1;
+            document.documentElement.dataset.pushRegistrationAttempts = String(attempts);
+            if (attempts <= stalledRegistrations) return new Promise<never>(() => undefined);
+            subscription = {
+              endpoint: pushEndpoint,
+              options: { applicationServerKey },
+              toJSON: () => ({ keys: { auth: 'test-auth', p256dh: 'test-key' } }),
+              unsubscribe: async () => {
+                subscription = null;
+                return true;
+              },
+            };
+            return subscription;
+          },
         },
-      },
-    };
-    Object.defineProperties(navigator.serviceWorker, {
-      getRegistration: { value: async () => registration },
-      ready: { value: Promise.resolve(registration) },
-    });
-  }, endpoint);
+      };
+      Object.defineProperties(navigator.serviceWorker, {
+        getRegistration: { value: async () => registration },
+        ready: { value: Promise.resolve(registration) },
+      });
+    },
+    { pushEndpoint: endpoint, stalledRegistrations }
+  );
 }
 
 test('subscribes, sends a local test push, and unsubscribes @nightly @mobile', async ({
@@ -78,6 +85,44 @@ test.describe('push subscription settings with local delivery', () => {
     !process.env.E2E_LOCAL_PUSH_BROWSER,
     'Requires the local app with a configured push public key.'
   );
+
+  test('allows retrying push activation after the browser does not respond @nightly @mobile', async ({
+    page,
+    e2eUser,
+    isMobile,
+  }) => {
+    if (isMobile) await page.setViewportSize({ width: 320, height: 740 });
+    await page.clock.install();
+    await installBrowserPushFixture(page, `https://push.test/${e2eUser.id}`, 1);
+    const readServerDevices = () => db()<{ device_id: string }[]>`
+      select device_id from public.push_subscription where user_id = ${e2eUser.id}
+    `;
+
+    await page.goto(`/user/${e2eUser.id}/notification-settings`);
+    await waitForAppReady(page);
+    const toggle = page.locator('[data-action-id="notifications.push.toggle.settings"]');
+    const activate = () => (isMobile ? toggle.tap() : toggle.press('Enter'));
+    await expect(toggle).toHaveAccessibleName('Activate notifications');
+    await activate();
+    await expect(page.locator('html')).toHaveAttribute('data-push-registration-attempts', '1');
+    await expect(toggle).toBeDisabled();
+
+    await page.clock.fastForward(15_000);
+    await expect(
+      page
+        .getByRole('main')
+        .getByText('The browser is taking too long to enable push notifications. Try again.', {
+          exact: true,
+        })
+    ).toBeVisible();
+    await expect(toggle).toBeEnabled();
+    expect(await readServerDevices()).toEqual([]);
+
+    await activate();
+    await expect(toggle).toHaveAccessibleName('Notifications active');
+    await expect.poll(async () => (await readServerDevices()).length).toBe(1);
+    await expect(page.locator('html')).toHaveAttribute('data-push-registration-attempts', '2');
+  });
 
   test('enables push, waits for delivery, and disables push through the settings UI @nightly @mobile', async ({
     page,

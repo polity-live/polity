@@ -405,6 +405,8 @@ export const componentsTranslations = {
       vapidMissing: 'VAPID public key not configured',
       invalidKeys: 'Invalid subscription keys',
       subscribeFailed: 'Error enabling push notifications',
+      subscriptionTimeout:
+        'The browser is taking too long to enable push notifications. Try again.',
       offlineActivation: 'Reconnect to enable push notifications.',
       unsubscribeFailed: 'Failed to disable push notifications',
       iosInstallRequired: 'Install Polity as a Home Screen app and open it from there first.',
