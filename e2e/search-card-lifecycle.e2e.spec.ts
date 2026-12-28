@@ -222,22 +222,37 @@ test.describe('final search cards', () => {
     await page.setViewportSize(
       isMobile ? { width: 320, height: 740 } : { width: 1280, height: 720 }
     );
-    await db()`update public."group" set latitude = 52.52, longitude = 13.405 where id = ${seed.groupId}::uuid`;
+    const name = `${seed.groupName} and its extended work on urban planning and public participation`;
+    await db()`
+      update public."group" set name = ${name}, latitude = 52.52, longitude = 13.405
+      where id = ${seed.groupId}::uuid
+    `;
     const params = new URLSearchParams({ q: seed.groupName, view: 'spatial' });
     await page.goto(`/search?${params}`);
     await waitForAppReady(page);
 
     const results = page.getByTestId('spatial-search-results-list');
     const row = results.locator(`[data-search-document-id="group:${seed.groupId}"]`);
-    const title = row.getByRole('link', { name: seed.groupName, exact: true });
+    const title = row.getByRole('link', { name, exact: true });
     await expect(title).toBeVisible();
+    await expect
+      .poll(() =>
+        title.evaluate(link => {
+          const heading = link.closest('h3');
+          return (
+            heading !== null &&
+            link.getBoundingClientRect().right <= heading.getBoundingClientRect().right + 1
+          );
+        })
+      )
+      .toBe(true);
     const accessibility = await new AxeBuilder({ page })
       .include('[data-testid="spatial-search-results-list"]')
       .withRules(['nested-interactive'])
       .analyze();
     expect(accessibility.violations).toEqual([]);
 
-    const showOnMap = row.getByRole('button', { name: `Show ${seed.groupName} on the map` });
+    const showOnMap = row.getByRole('button', { name: `Show on map (${name})`, exact: true });
     await expect(showOnMap).toHaveAttribute('aria-pressed', 'false');
     if (isMobile) await showOnMap.tap();
     else await showOnMap.press('Enter');

@@ -18,7 +18,7 @@ import type {
   SearchListContext,
   SearchStart,
 } from '../types/search-document.types';
-import { SEARCH_CARD_HEIGHT, SEARCH_GRID_GAP } from '../ui/VirtualSearchGridView';
+import { SEARCH_GRID_GAP, SPATIAL_SEARCH_RESULT_HEIGHT } from '../ui/VirtualSearchGridView';
 import { useStableSearchListContext } from './useStableSearchListContext';
 
 export interface SpatialSearchListCell {
@@ -129,7 +129,7 @@ export function useSpatialSearchController({
   >({
     listContextParams,
     getScrollElement: useCallback(() => parentRef.current, []),
-    estimateSize: useCallback(() => SEARCH_CARD_HEIGHT + SEARCH_GRID_GAP, []),
+    estimateSize: useCallback(() => SPATIAL_SEARCH_RESULT_HEIGHT + SEARCH_GRID_GAP, []),
     overscan: 8,
     getPageQuery,
     getSingleQuery,

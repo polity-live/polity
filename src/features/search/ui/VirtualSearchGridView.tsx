@@ -13,6 +13,8 @@ import { handleSearchResultsKeyDown } from './searchResultsKeyboard';
 
 export const SEARCH_CARD_HEIGHT = 360;
 export const SEARCH_GRID_GAP = 16;
+export const SPATIAL_SEARCH_MAP_ACTION_HEIGHT = 44;
+export const SPATIAL_SEARCH_RESULT_HEIGHT = SEARCH_CARD_HEIGHT + SPATIAL_SEARCH_MAP_ACTION_HEIGHT;
 
 export interface VirtualSearchGridCell {
   key: Key;

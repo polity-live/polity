@@ -9,7 +9,10 @@ import { Card } from '@/features/shared/ui/ui/card';
 import { ZeroVirtualSpacer } from '@/features/shared/virtualization';
 import type { SearchDocument } from '../types/search-document.types';
 import type { SpatialSearchListCell } from '../hooks/useSpatialSearchController';
-import { SEARCH_CARD_HEIGHT } from './VirtualSearchGridView';
+import {
+  SPATIAL_SEARCH_MAP_ACTION_HEIGHT,
+  SPATIAL_SEARCH_RESULT_HEIGHT,
+} from './VirtualSearchGridView';
 import { SearchResultCard } from './SearchResultCard';
 import { handleSearchResultsKeyDown } from './searchResultsKeyboard';
 
@@ -83,14 +86,14 @@ export function SpatialSearchResultsList({
                 key={cell.key}
                 {...rowAttributes(cell.index, cell.key)}
                 style={{
-                  height: SEARCH_CARD_HEIGHT,
+                  height: SPATIAL_SEARCH_RESULT_HEIGHT,
                   marginTop: itemPosition === 0 ? 0 : undefined,
                 }}
               >
                 <div
                   data-search-document-id={result?.id}
                   className={cn(
-                    'civic-load-card-reveal relative h-full rounded-2xl border p-1 transition-colors',
+                    'civic-load-card-reveal flex h-full flex-col rounded-2xl border p-1 transition-colors',
                     isActive ? 'border-primary bg-primary/5' : 'border-transparent bg-transparent'
                   )}
                   style={
@@ -101,19 +104,26 @@ export function SpatialSearchResultsList({
                 >
                   {result ? (
                     <>
-                      <Button
-                        type="button"
-                        size="icon"
-                        variant={isActive ? 'secondary' : 'outline'}
-                        className="absolute top-2 right-2 z-10"
-                        data-action-id="search.spatial-result.select"
-                        aria-label={t('features.search.showOnMap', { title: result.title })}
-                        aria-pressed={isActive}
-                        onClick={() => onDocumentSelect(result)}
+                      <div className="min-h-0 flex-1">
+                        <SearchResultCard document={result} />
+                      </div>
+                      <div
+                        className="flex shrink-0 items-center justify-end px-1"
+                        style={{ height: SPATIAL_SEARCH_MAP_ACTION_HEIGHT }}
                       >
-                        <MapPin aria-hidden="true" />
-                      </Button>
-                      <SearchResultCard document={result} />
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant={isActive ? 'secondary' : 'outline'}
+                          data-action-id="search.spatial-result.select"
+                          aria-label={t('features.search.showOnMap', { title: result.title })}
+                          aria-pressed={isActive}
+                          onClick={() => onDocumentSelect(result)}
+                        >
+                          <MapPin aria-hidden="true" />
+                          {t('features.search.showMapAction')}
+                        </Button>
+                      </div>
                     </>
                   ) : (
                     <div aria-hidden className="h-full">

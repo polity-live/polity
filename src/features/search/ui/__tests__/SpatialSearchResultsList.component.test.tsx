@@ -90,6 +90,7 @@ describe('SpatialSearchResultsList', () => {
     }
     expect(virtualRow.getAttribute('data-vrow-index')).toBe('0');
     expect(virtualRow.getAttribute('data-vrow-key')).toBe('cell-0');
+    expect(virtualRow.style.height).toBe('404px');
     const content = virtualRow.parentElement;
     const beforeSpacer = content?.querySelector('[data-zero-virtual-spacer="before"]');
     const afterSpacer = content?.querySelector('[data-zero-virtual-spacer="after"]');
@@ -127,7 +128,7 @@ describe('SpatialSearchResultsList', () => {
       />
     );
 
-    const action = screen.getByRole('button', { name: 'Show Clickable Group on the map' });
+    const action = screen.getByRole('button', { name: 'Show on map (Clickable Group)' });
 
     expect(action.getAttribute('data-action-id')).toBe('search.spatial-result.select');
     expect(action.getAttribute('aria-pressed')).toBe('false');
@@ -191,7 +192,7 @@ describe('SpatialSearchResultsList', () => {
     );
 
     const link = screen.getByRole('link', { name: 'Nested link' });
-    const action = screen.getByRole('button', { name: 'Show Nested link on the map' });
+    const action = screen.getByRole('button', { name: 'Show on map (Nested link)' });
     expect(action.contains(link)).toBe(false);
     link.focus();
     expect(fireEvent.keyDown(link, { key: 'Enter' })).toBe(true);

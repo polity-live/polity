@@ -194,7 +194,7 @@ describe('search virtualizer controller branch matrix', () => {
       trending_score: 3,
     });
     expect(options.getScrollElement()).toBeNull();
-    expect(options.estimateSize()).toBe(376);
+    expect(options.estimateSize()).toBe(420);
     expect(onTotalChange).toHaveBeenCalledWith(null);
     expect(result.current.mapCenter).toEqual([51, 11]);
     expect(result.current.activeMapItem?.id).toBe('first');

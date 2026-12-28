@@ -253,7 +253,7 @@ export function TimelineCardHeader({
                   data-action-kind="navigation"
                   href={href}
                   onClick={e => e.stopPropagation()}
-                  className="hover:underline"
+                  className="block w-fit max-w-full truncate hover:underline"
                 >
                   {title}
                 </SmartLink>

@@ -10,7 +10,8 @@ export const searchTranslations = {
   viewToggle: 'Suchansicht',
   listView: 'Listenansicht',
   spatialView: 'Kartenansicht',
-  showOnMap: '{{title}} auf der Karte anzeigen',
+  showMapAction: 'Auf Karte anzeigen',
+  showOnMap: 'Auf Karte anzeigen ({{title}})',
   removeItem: '{{label}} entfernen',
   entityLabels: {
     user: 'Nutzer',
