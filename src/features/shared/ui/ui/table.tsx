@@ -25,11 +25,13 @@ export function TableScrollViewport({
   React.useLayoutEffect(() => {
     const viewport = viewportRef.current;
     const table = viewport?.firstElementChild;
-    if (!viewport || !table) return;
+    if (!viewport || !(table instanceof HTMLTableElement)) return;
 
     const measure = () => {
       setHorizontalOverflow(viewport.scrollWidth > viewport.clientWidth);
-      setVerticalOverflow(viewport.scrollHeight > viewport.clientHeight);
+      // Only clipped rows need a vertical tab stop. A decoration or animation
+      // can extend the scroll area without changing the table's layout height.
+      setVerticalOverflow(table.offsetHeight > viewport.clientHeight);
     };
     measure();
     const observer = new ResizeObserver(measure);

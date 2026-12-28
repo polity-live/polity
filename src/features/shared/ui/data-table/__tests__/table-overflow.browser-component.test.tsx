@@ -119,6 +119,39 @@ it('lets keyboard users scroll a named read-only table when it overflows', async
   expect(screen.queryByRole('region', { name: 'Available models' })).toBeNull();
 });
 
+it('does not add a vertical tab stop for visual overflow below the table rows', async () => {
+  await page.viewport(1095, 800);
+  const columns: ColumnDef<(typeof windowRows)[number]>[] = [
+    {
+      id: 'description',
+      header: 'Description',
+      cell: ({ row }) => (
+        <>
+          {row.original.description}
+          <span
+            aria-hidden
+            style={{ position: 'absolute', bottom: -8, left: 0, width: 8, height: 8 }}
+          />
+        </>
+      ),
+    },
+  ];
+  render(
+    <DataTable
+      ariaLabel="Available models"
+      columns={columns}
+      data={windowRows.slice(0, 1)}
+      enablePagination={false}
+    />
+  );
+  const table = screen.getByRole('table');
+  const viewport = table.parentElement!;
+  expect(viewport.scrollHeight).toBeGreaterThan(viewport.clientHeight);
+  expect(table.offsetHeight).toBe(viewport.clientHeight);
+  expect(viewport.hasAttribute('tabindex')).toBe(false);
+  expect(screen.queryByRole('region', { name: 'Available models' })).toBeNull();
+});
+
 it('gives an overflowing virtual table its own keyboard stop before row actions', async () => {
   await page.viewport(320, 740);
   const columns: ColumnDef<(typeof windowRows)[number]>[] = [
