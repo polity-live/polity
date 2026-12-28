@@ -28,7 +28,11 @@ export function EventLivestreamPlayer({
     const container = containerRef.current;
     if (!hasStream || !container) return;
 
-    const measure = () => setAvailableWidth(container.clientWidth);
+    const measure = () => {
+      // The computed width keeps fractional pixels and excludes the dialog's zoom animation.
+      const width = Number.parseFloat(window.getComputedStyle(container).width);
+      setAvailableWidth(Number.isFinite(width) ? width : container.clientWidth);
+    };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(container);

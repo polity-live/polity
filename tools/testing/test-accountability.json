@@ -10092,6 +10092,11 @@
         "file": "src/features/events/ui/__tests__/EventLivestreamPlayer.ssr.component.test.tsx",
         "project": "component",
         "caseId": "renders the Twitch link before client width and hostname are known"
+      },
+      {
+        "file": "src/features/events/ui/__tests__/EventLivestreamPlayer.browser-component.test.tsx",
+        "project": "browser-component",
+        "caseId": "uses the exact layout width for the player at %s"
       }
     ],
     "src/features/events/ui/EventParticipants.tsx": [
