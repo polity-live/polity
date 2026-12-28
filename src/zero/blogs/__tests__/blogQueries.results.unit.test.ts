@@ -349,20 +349,30 @@ describe('blog query visible results with bounded planning', () => {
   );
 
   it('only inherits blog editing from the group that publishes the article', () => {
+    const role = { scope: 'group', action_rights: [{ resource: 'blogs', action: 'update' }] };
     const membership = {
       user_id: 'viewer',
       status: 'active',
-      membership_roles: [
-        { role: { scope: 'group', action_rights: [{ resource: 'blogs', action: 'update' }] } },
-      ],
+      membership_roles: [{ role }],
     };
+    const guestAccess = { user_id: 'viewer', status: 'active', guest_roles: [{ role }] };
     fixtures.tables.blog = [
-      blog('managed', { group: { memberships: [membership] } }),
-      blog('other-group', { group: { memberships: [{ ...membership, user_id: 'other' }] } }),
+      blog('managed', { group_memberships: [membership] }),
+      blog('managed-as-guest', { group_guest_accesses: [guestAccess] }),
+      blog('owned-group', { group: { owner_id: 'viewer' } }),
+      blog('other-group', { group_memberships: [{ ...membership, user_id: 'other' }] }),
+      blog('unaccepted-invitation', {
+        group_guest_accesses: [{ ...guestAccess, status: 'invited' }],
+      }),
       blog('personal'),
     ];
     expect(invoke(blogQueries.byIdForEditor, { id: 'managed' })?.id).toBe('managed');
+    expect(invoke(blogQueries.byIdForEditor, { id: 'managed-as-guest' })?.id).toBe(
+      'managed-as-guest'
+    );
+    expect(invoke(blogQueries.byIdForEditor, { id: 'owned-group' })?.id).toBe('owned-group');
     expect(invoke(blogQueries.byIdForEditor, { id: 'other-group' })).toBeUndefined();
+    expect(invoke(blogQueries.byIdForEditor, { id: 'unaccepted-invitation' })).toBeUndefined();
     expect(invoke(blogQueries.byIdForEditor, { id: 'personal' })).toBeUndefined();
   });
 

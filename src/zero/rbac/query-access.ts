@@ -238,6 +238,35 @@ export function applyGroupQueryAccess<T>(
   ) as T;
 }
 
+function groupAssignmentsWithRoleRight<T>(
+  q: T,
+  userID: string,
+  statuses: readonly string[],
+  roleLinks: 'membership_roles' | 'guest_roles',
+  actions: readonly string[],
+  resources: readonly string[]
+): T {
+  return whereAnyOf((q as any).where('user_id', userID), 'status', statuses).whereExists(
+    roleLinks,
+    (assignmentRole: any) =>
+      assignmentRole.whereExists(
+        'role',
+        (role: any) =>
+          role
+            .where('scope', 'group')
+            .whereExists(
+              'action_rights',
+              (right: any) =>
+                whereAnyOf(whereAnyOf(right, 'resource', resources), 'action', actions),
+              { flip: false }
+            ),
+        // The link already identifies a single role by its indexed PK.
+        { flip: true }
+      ),
+    { flip: false }
+  ) as T;
+}
+
 function applyGroupRoleRightAccess<T>(
   q: T,
   userID: string | undefined | null,
@@ -260,51 +289,26 @@ function applyGroupRoleRightAccess<T>(
       exists(
         'memberships',
         (membership: any) =>
-          whereAnyOf(membership.where('user_id', userID), 'status', membershipStatuses).whereExists(
+          groupAssignmentsWithRoleRight(
+            membership,
+            userID,
+            membershipStatuses,
             'membership_roles',
-            (membershipRole: any) =>
-              membershipRole.whereExists(
-                'role',
-                (role: any) =>
-                  role
-                    .where('scope', 'group')
-                    .whereExists(
-                      'action_rights',
-                      (right: any) =>
-                        whereAnyOf(whereAnyOf(right, 'resource', resources), 'action', actions),
-                      { flip: false }
-                    ),
-                // The link already identifies a single role by its indexed PK.
-                { flip: true }
-              ),
-            { flip: false }
+            actions,
+            resources
           ),
         { flip: false }
       ),
       exists(
         'guest_accesses',
         (guestAccess: any) =>
-          whereAnyOf(
-            guestAccess.where('user_id', userID),
-            'status',
-            guestAccessStatuses
-          ).whereExists(
+          groupAssignmentsWithRoleRight(
+            guestAccess,
+            userID,
+            guestAccessStatuses,
             'guest_roles',
-            (guestRole: any) =>
-              guestRole.whereExists(
-                'role',
-                (role: any) =>
-                  role
-                    .where('scope', 'group')
-                    .whereExists(
-                      'action_rights',
-                      (right: any) =>
-                        whereAnyOf(whereAnyOf(right, 'resource', resources), 'action', actions),
-                      { flip: false }
-                    ),
-                { flip: true }
-              ),
-            { flip: false }
+            actions,
+            resources
           ),
         { flip: false }
       )
@@ -807,9 +811,32 @@ export function applyBlogEditorQueryAccess<T>(q: T, userID: string | undefined |
         (role: any) => blogRolesWithActiveRight(role, userID, resources, actions, plan),
         plan
       ),
+      exists('group', (group: any) => group.where('owner_id', userID), plan),
+      // Resolve group role links by the blog's publishing group ID.
       exists(
-        'group',
-        (group: any) => applyGroupRoleRightAccess(group, userID, actions, resources),
+        'group_memberships',
+        (membership: any) =>
+          groupAssignmentsWithRoleRight(
+            membership,
+            userID,
+            ACTIVE_GROUP_MEMBERSHIP_STATUSES,
+            'membership_roles',
+            actions,
+            resources
+          ),
+        plan
+      ),
+      exists(
+        'group_guest_accesses',
+        (guestAccess: any) =>
+          groupAssignmentsWithRoleRight(
+            guestAccess,
+            userID,
+            ACTIVE_GROUP_GUEST_ACCESS_STATUSES,
+            'guest_roles',
+            actions,
+            resources
+          ),
         plan
       )
     )

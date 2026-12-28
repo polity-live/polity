@@ -144,15 +144,23 @@ describe('blog query nested authorization', () => {
         ['where', 'roles.blog_action_rights', 'resource', 'IN', ['blogs']],
         ['where', 'roles.blog_action_rights', 'action', 'IN', ['update', 'manage']],
         ['exists', 'group'],
-        ['where', 'memberships', 'user_id', ctx.userID],
-        ['where', 'memberships.membership_roles.role.action_rights', 'resource', 'IN', ['blogs']],
+        ['where', 'group', 'owner_id', ctx.userID],
+        ['where', 'group_memberships', 'user_id', ctx.userID],
         [
           'where',
-          'memberships.membership_roles.role.action_rights',
+          'group_memberships.membership_roles.role.action_rights',
+          'resource',
+          'IN',
+          ['blogs'],
+        ],
+        [
+          'where',
+          'group_memberships.membership_roles.role.action_rights',
           'action',
           'IN',
           ['update', 'manage'],
         ],
+        ['where', 'group_guest_accesses', 'user_id', ctx.userID],
       ])
     );
     expect(calls).not.toContainEqual(['cmp', 'visibility', '=', 'public']);

@@ -134246,6 +134246,11 @@
       "coverageStatus": "referenced",
       "testRefs": [
         {
+          "file": "src/zero/blogs/__tests__/blogQueries.results.unit.test.ts",
+          "project": "unit",
+          "caseId": "only inherits blog editing from the group that publishes the article"
+        },
+        {
           "file": "src/zero/rbac/__tests__/query-access.decision-table.unit.test.ts",
           "project": "unit",
           "caseId": "denies every row including the nil UUID while retaining contradictory primary-key predicates"
@@ -134368,6 +134373,11 @@
       "verification": "instrument",
       "coverageStatus": "referenced",
       "testRefs": [
+        {
+          "file": "src/zero/__tests__/registry-smoke.unit.test.ts",
+          "project": "unit",
+          "caseId": "joins article editors through the publishing group ID"
+        },
         {
           "file": "src/lib/__tests__/zero-client.unit.test.ts",
           "project": "unit",
