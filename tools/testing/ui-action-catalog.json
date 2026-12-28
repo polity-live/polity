@@ -46880,8 +46880,8 @@
       "actionId": "events.livestream.open-external",
       "identifierSource": "data-action-id",
       "tag": "a",
-      "line": 52,
-      "column": 8,
+      "line": 76,
+      "column": 6,
       "kind": "navigation",
       "classification": "canonical-action",
       "accessibilityIssues": [],
@@ -46916,53 +46916,6 @@
         "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx"
       ],
       "accountabilityStatus": "accounted"
-    },
-    {
-      "key": "src/features/events/ui/EventLivestreamPlayer.tsx#events.livestream.open-external.wrapper",
-      "debtKey": "src/features/events/ui/EventLivestreamPlayer.tsx#Button-0001bbacf3",
-      "file": "src/features/events/ui/EventLivestreamPlayer.tsx",
-      "actionId": "events.livestream.open-external.wrapper",
-      "identifierSource": "data-action-id",
-      "tag": "Button",
-      "line": 46,
-      "column": 6,
-      "kind": "interaction",
-      "classification": "transparent-wrapper",
-      "aliasOfLegacyFingerprint": "f485b4db9b",
-      "accessibilityIssues": [],
-      "scenarios": ["idle", "success", "keyboard", "focus"],
-      "roles": ["anonymous", "authenticated"],
-      "testRefs": [],
-      "suggestedTestRefs": [
-        "src/features/events/ui/__tests__/CancelledEventBanner.coverage.component.test.tsx",
-        "src/features/events/ui/__tests__/DelegateAssemblyCompositionPanel.component.test.tsx",
-        "src/features/events/ui/__tests__/EventAgendaSettings.browser-component.test.tsx",
-        "src/features/events/ui/__tests__/EventAgendaSettings.component.test.tsx",
-        "src/features/events/ui/__tests__/EventAttendanceModeSelector.component.test.tsx",
-        "src/features/events/ui/__tests__/EventCohostSettings.component.test.tsx",
-        "src/features/events/ui/__tests__/EventDeadlinesCard.coverage.component.test.tsx",
-        "src/features/events/ui/__tests__/EventDialogAndParticipation.actions.component.test.tsx",
-        "src/features/events/ui/__tests__/EventEdit.coverage.component.test.tsx",
-        "src/features/events/ui/__tests__/EventEditView.actions.component.test.tsx",
-        "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
-        "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx"
-      ],
-      "accountabilityStatus": "resolved-non-canonical",
-      "resolution": {
-        "status": "resolved",
-        "introducedBy": "ui-action-debt-baseline-v1",
-        "source": {
-          "file": "src/features/events/ui/EventLivestreamPlayer.tsx",
-          "tag": "Button",
-          "line": 34,
-          "identifierSource": "derived"
-        },
-        "resolution": "alias-of-action",
-        "evidence": {
-          "scannerClassification": "transparent-wrapper",
-          "aliasFingerprint": "b0c329329a"
-        }
-      }
     },
     {
       "key": "src/features/events/ui/EventParticipationButton.tsx#events.participation.accept-invitation",

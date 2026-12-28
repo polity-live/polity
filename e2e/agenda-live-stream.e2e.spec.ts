@@ -58,11 +58,17 @@ test('opens the stream in a new tab when embedded playback is unavailable @pr @m
   await gotoReady(page, `/event/${seed.eventId}/agenda`);
   await openLiveFocus(page);
   const dialog = page.getByRole('dialog');
+  const player = dialog.getByTitle('Event Live Stream', { exact: true });
   await expect(
     dialog
       .frameLocator('iframe[title="Event Live Stream"]')
       .getByText('Playback unavailable in this player')
   ).toBeVisible({ timeout: 25_000 });
+  const size = await player.boundingBox();
+  expect(size).not.toBeNull();
+  expect(size!.width).toBeGreaterThanOrEqual(200);
+  expect(size!.height).toBeGreaterThanOrEqual(200);
+  expect(size!.x + size!.width).toBeLessThanOrEqual(await page.evaluate(() => window.innerWidth));
 
   const link = dialog.getByRole('link', { name: 'Open stream in new tab' });
   await expect(link).toBeVisible();
@@ -78,6 +84,69 @@ test('opens the stream in a new tab when embedded playback is unavailable @pr @m
   } finally {
     await watchPage.close();
   }
+});
+
+test('switches between a Twitch player and the direct stream link as available width changes @pr @mobile', async ({
+  isMobile,
+  page,
+  seed,
+}) => {
+  await page.setViewportSize({ width: isMobile ? 320 : 1366, height: 800 });
+  const streamUrl = 'https://www.twitch.tv/polity_qa_demo';
+  await page
+    .context()
+    .route('https://player.twitch.tv/**', route =>
+      route.fulfill({ contentType: 'text/html', body: '<p>Twitch stream fixture</p>' })
+    );
+  await db()`
+    update public.event
+    set status = 'active', current_agenda_item_id = ${seed.agendaItemId}::uuid, stream_url = ${streamUrl}
+    where id = ${seed.eventId}::uuid;
+    update public.agenda_item set status = 'active' where id = ${seed.agendaItemId}::uuid;
+  `;
+
+  await gotoReady(page, `/event/${seed.eventId}/agenda`);
+  await openLiveFocus(page);
+  const dialog = page.getByRole('dialog');
+  const player = dialog.getByTitle('Event Live Stream', { exact: true });
+  const watchLink = dialog.getByRole('link', { name: 'Open stream in new tab' });
+  const expectLink = async () => {
+    await expect(watchLink).toBeVisible();
+    await expect(watchLink).toHaveAttribute('href', streamUrl);
+  };
+  const expectEmbed = async () => {
+    await expect(player).toHaveAttribute('src', /parent=localhost/);
+    await expect(player.contentFrame().getByText('Twitch stream fixture')).toBeVisible();
+    const size = await player.boundingBox();
+    expect(size?.width).toBeGreaterThanOrEqual(400);
+    expect(size?.height).toBeGreaterThanOrEqual(300);
+    await expectLink();
+  };
+  const expectFallback = async () => {
+    await expectLink();
+    await expect(player).toHaveCount(0);
+    await expect(
+      dialog.getByText('This view is too narrow for the embedded player.')
+    ).toBeVisible();
+    const agendaTitle = dialog.getByRole('heading', { name: seed.agendaItemTitle, exact: true });
+    await expect(agendaTitle).toBeVisible();
+    const titleSize = await agendaTitle.boundingBox();
+    expect(titleSize).not.toBeNull();
+    expect(titleSize!.x + titleSize!.width).toBeLessThanOrEqual(
+      await page.evaluate(() => window.innerWidth)
+    );
+    await expect
+      .poll(() => agendaTitle.evaluate(title => title.scrollWidth - title.clientWidth))
+      .toBe(0);
+  };
+
+  if (!isMobile) {
+    await expectEmbed();
+    await page.setViewportSize({ width: 320, height: 800 });
+  }
+  await expectFallback();
+  await page.setViewportSize({ width: 1366, height: 800 });
+  await expectEmbed();
 });
 
 test('embeds a stream, shares the live speaker queue and advances both participants @nightly @mobile', async ({

@@ -16,4 +16,13 @@ describe('EventLivestreamPlayer SSR coverage', () => {
     );
     expect(html).toContain('https://video.example/live');
   });
+
+  it('renders the Twitch link before client width and hostname are known', () => {
+    const html = renderToStaticMarkup(
+      <EventLivestreamPlayer streamUrl="https://www.twitch.tv/polity_live" />
+    );
+
+    expect(html).toContain('href="https://www.twitch.tv/polity_live"');
+    expect(html).not.toContain('<iframe');
+  });
 });

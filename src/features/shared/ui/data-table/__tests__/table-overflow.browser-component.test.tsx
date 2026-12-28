@@ -66,18 +66,20 @@ const layouts = [
 ];
 
 it('lets keyboard users scroll a named read-only table when it overflows', async () => {
-  await page.viewport(320, 740);
+  await page.viewport(1095, 800);
   const columns: ColumnDef<(typeof windowRows)[number]>[] = [
     { id: 'description', header: 'Description', cell: ({ row }) => row.original.description },
   ];
   render(
-    <DataTable
-      ariaLabel="Available models"
-      columns={columns}
-      data={windowRows.slice(0, 1)}
-      tableClassName="min-w-[36rem]"
-      enablePagination={false}
-    />
+    <div data-testid="models-layout" style={{ width: 320 }}>
+      <DataTable
+        ariaLabel="Available models"
+        columns={columns}
+        data={windowRows.slice(0, 1)}
+        tableClassName="min-w-[36rem]"
+        enablePagination={false}
+      />
+    </div>
   );
   const viewport = screen.getByRole('table').parentElement!;
 
@@ -88,7 +90,7 @@ it('lets keyboard users scroll a named read-only table when it overflows', async
   await userEvent.keyboard('{ArrowRight}');
   await expect.poll(() => viewport.scrollLeft).toBeGreaterThan(0);
 
-  await page.viewport(1095, 800);
+  screen.getByTestId('models-layout').style.width = '100%';
   await expect
     .poll(() => ({
       horizontal: viewport.scrollWidth - viewport.clientWidth,

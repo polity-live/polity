@@ -739,6 +739,7 @@ export const eventsTranslations = {
     liveStream: 'Live-Stream der Veranstaltung',
     externalStreamDescription:
       'Dieser Anbieter kann hier nicht eingebettet werden. Öffne den Stream direkt.',
+    narrowStreamDescription: 'Diese Ansicht ist zu schmal für den eingebetteten Player.',
     openStream: 'Stream in neuem Tab öffnen',
     noActiveItem: 'Kein aktiver Tagesordnungspunkt gefunden',
     openLiveFocus: 'Live-Fokus öffnen',

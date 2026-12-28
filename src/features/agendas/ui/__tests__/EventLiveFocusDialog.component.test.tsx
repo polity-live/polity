@@ -27,6 +27,7 @@ import { EventLiveFocusDialog, eventLiveFocusDialogTestApi } from '../EventLiveF
 
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
   vi.clearAllMocks();
 });
 
@@ -272,6 +273,7 @@ describe('EventLiveFocusDialog', () => {
     ).toBe(true);
   });
   it('shows the livestream for a live agenda item even when the event status is not started', () => {
+    vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(720);
     render(
       <EventLiveFocusDialog
         {...baseProps}

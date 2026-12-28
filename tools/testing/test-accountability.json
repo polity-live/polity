@@ -10082,6 +10082,16 @@
           "coveredStatements": 8,
           "totalStatements": 8
         }
+      },
+      {
+        "file": "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx",
+        "project": "component",
+        "caseId": "links to %s when there is only %d px available"
+      },
+      {
+        "file": "src/features/events/ui/__tests__/EventLivestreamPlayer.ssr.component.test.tsx",
+        "project": "component",
+        "caseId": "renders the Twitch link before client width and hostname are known"
       }
     ],
     "src/features/events/ui/EventParticipants.tsx": [
