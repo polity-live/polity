@@ -2306,6 +2306,16 @@
       "suggestedTestRefs": []
     },
     {
+      "path": "patches/domutils@4.1.2.patch",
+      "domain": "platform",
+      "owner": "polity/platform",
+      "kind": "asset",
+      "verification": "static-contract",
+      "coverageStatus": "not-instrumented",
+      "testRefs": [],
+      "suggestedTestRefs": []
+    },
+    {
       "path": "patches/postgres@3.4.7.patch",
       "domain": "platform",
       "owner": "polity/platform",
