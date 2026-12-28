@@ -201,6 +201,7 @@ export function TargetGroupEventSelectorView({
       language,
     });
   });
+  const hasWorkflows = allWorkflows.length > 0;
 
   return (
     <div className="space-y-4">
@@ -276,9 +277,9 @@ export function TargetGroupEventSelectorView({
                 translateText('generated.inline.0028_unbekannt_d0b00a9f'))}
           </p>
         </div>
-      ) : allWorkflows.length > 0 ? (
-        <Tabs value={pathMode} onValueChange={onPathModeValueChange}>
-          <TabsList className="w-full">
+      ) : (
+        <Tabs value={hasWorkflows ? pathMode : 'hierarchy'} onValueChange={onPathModeValueChange}>
+          <TabsList className={hasWorkflows ? 'w-full' : 'hidden'} hidden={!hasWorkflows}>
             <TabsTrigger
               data-action-id="amendments.target-path.select.hierarchy"
               value="hierarchy"
@@ -297,7 +298,12 @@ export function TargetGroupEventSelectorView({
             </TabsTrigger>
           </TabsList>
 
-          <TabsContent value="hierarchy" className="space-y-4">
+          <TabsContent
+            value="hierarchy"
+            role={hasWorkflows ? 'tabpanel' : 'group'}
+            tabIndex={hasWorkflows ? 0 : -1}
+            className={hasWorkflows ? 'space-y-4' : 'm-0 data-[state=active]:animate-none'}
+          >
             <div
               className="space-y-2"
               data-tutorial-anchor={
@@ -328,7 +334,10 @@ export function TargetGroupEventSelectorView({
               )}
             </div>
 
-            {selectedSourceGroup && selectedGroup && availableHierarchyPaths.length > 1 ? (
+            {hasWorkflows &&
+            selectedSourceGroup &&
+            selectedGroup &&
+            availableHierarchyPaths.length > 1 ? (
               <div className="space-y-2">
                 <FormControlLabel>
                   {translateText('generated.inline.0186_route_4999528e')}
@@ -420,36 +429,6 @@ export function TargetGroupEventSelectorView({
             )}
           </TabsContent>
         </Tabs>
-      ) : (
-        <div
-          className="space-y-2"
-          data-tutorial-anchor={
-            isInitialAmendmentProcess ? 'tutorial-process-target-group' : undefined
-          }
-        >
-          <FormControlLabel>
-            {translateText('generated.inline.0183_zielgruppe_10f54053')}
-          </FormControlLabel>
-          {availableTargetGroups.length === 0 ? (
-            <p className="text-muted-foreground text-sm">
-              {translateText(
-                'generated.inline.0184_fuer_diese_startgruppe_gibt_es_keine_rekursiv_5eba3922'
-              )}
-            </p>
-          ) : (
-            <TypeaheadSearch
-              items={toLocalizedGroupTypeaheadItems(
-                availableTargetGroups,
-                language,
-                t('features.amendments.process.groupFallback')
-              )}
-              value={selectedGroup?.id || ''}
-              onChange={onTargetGroupChange}
-              placeholder={translateText('generated.inline.0185_zielgruppe_suchen_aa7a77c8')}
-              disablePortal={disablePortal}
-            />
-          )}
-        </div>
       )}
 
       <div className="space-y-2">

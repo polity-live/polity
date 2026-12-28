@@ -95,7 +95,7 @@ const amendmentRelationships = [
   },
 ] as never[];
 
-const amendmentWorkflows: Record<string, unknown>[] = [];
+let amendmentWorkflows: Record<string, unknown>[] = [];
 const amendmentEvents: Record<string, unknown>[] = [
   {
     id: 'event-start',
@@ -363,6 +363,44 @@ describe('TargetGroupEventSelector', () => {
       expect(screen.getByRole('button', { name: 'Remove Regional Council' })).toBeTruthy()
     );
     expect(screen.getByText('Target event')).toBeTruthy();
+  });
+
+  it('keeps the target search open when workflow results arrive', async () => {
+    const onSelect = vi.fn();
+    const renderSelector = () => (
+      <TargetGroupEventSelector
+        userId="user-1"
+        onSelect={onSelect}
+        allowGroupWithoutEvent
+        disablePortal
+      />
+    );
+    const { rerender } = render(renderSelector());
+    const search = await screen.findByPlaceholderText('Find target group...');
+    act(() => search.focus());
+    fireEvent.change(search, { target: { value: 'Region' } });
+    await waitFor(() => expect(hasButtonText('Regional Council')).toBe(true));
+    expect(screen.queryByRole('tab', { name: 'Workflow' })).toBeNull();
+
+    const previousWorkflows = amendmentWorkflows;
+    amendmentWorkflows = [{ id: 'new-workflow', name: 'Regional Workflow', group_id: 'group-mid' }];
+    try {
+      rerender(renderSelector());
+      expect(screen.getByRole('tab', { name: 'Workflow' })).toBeTruthy();
+      expect(screen.getByPlaceholderText('Find target group...')).toBe(search);
+      expect((search as HTMLInputElement).value).toBe('Region');
+      expect(document.activeElement).toBe(search);
+      expect(hasButtonText('Regional Council')).toBe(true);
+
+      fireEvent.keyDown(search, { key: 'Enter' });
+      await waitFor(() =>
+        expect(onSelect).toHaveBeenCalledWith(
+          expect.objectContaining({ sourceGroupId: 'group-start', groupId: 'group-mid' })
+        )
+      );
+    } finally {
+      amendmentWorkflows = previousWorkflows;
+    }
   });
 
   it('shows only amendment-right targets reachable from the selected start group', async () => {

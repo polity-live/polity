@@ -13085,6 +13085,11 @@
       "coverageStatus": "referenced",
       "testRefs": [
         {
+          "file": "src/features/amendments/ui/__tests__/TargetGroupEventSelector.component.test.tsx",
+          "project": "component",
+          "caseId": "keeps the target search open when workflow results arrive"
+        },
+        {
           "file": "src/features/amendments/ui/__tests__/TargetGroupEventSelectorView.actions.component.test.tsx",
           "project": "component",
           "caseId": "renders empty source, target, workflow, collaborator, and user-network fallbacks",
