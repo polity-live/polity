@@ -57,6 +57,7 @@ describe('document view remaining branches', () => {
     const onTitleChange = vi.fn();
     render(
       <CreateDocumentDialogView
+        hasError={false}
         isCreating
         isOpen
         onCreate={vi.fn()}

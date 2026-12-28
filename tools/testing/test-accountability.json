@@ -8980,6 +8980,11 @@
           "coveredStatements": 2,
           "totalStatements": 2
         }
+      },
+      {
+        "file": "src/features/documents/ui/__tests__/CreateDocumentDialogView.component.test.tsx",
+        "project": "component",
+        "caseId": "links the rejection to the title and restores focus after saving ends"
       }
     ],
     "src/features/documents/ui/GroupDocumentCard.tsx": [
@@ -28292,6 +28297,11 @@
           "coveredStatements": 66,
           "totalStatements": 66
         }
+      },
+      {
+        "file": "src/zero/amendments/__tests__/amendmentServerMutators.authorization.unit.test.ts",
+        "project": "unit",
+        "caseId": "creates a group document and its collaborator without linking a primary amendment document"
       }
     ],
     "src/zero/amendments/server-mutators.ts": [
@@ -28306,6 +28316,11 @@
           "coveredStatements": 604,
           "totalStatements": 610
         }
+      },
+      {
+        "file": "src/zero/amendments/__tests__/amendmentServerMutators.authorization.unit.test.ts",
+        "project": "unit",
+        "caseId": "creates a group document and its collaborator without linking a primary amendment document"
       }
     ],
     "src/zero/amendments/shared-mutators.ts": [
@@ -28320,6 +28335,11 @@
           "coveredStatements": 216,
           "totalStatements": 261
         }
+      },
+      {
+        "file": "src/zero/amendments/__tests__/shared-mutator-adapters.lsf-a04.unit.test.ts",
+        "project": "unit",
+        "caseId": "leaves the group document list unchanged until the server confirms creation"
       }
     ],
     "src/zero/amendments/support-votes.ts": [
@@ -32144,14 +32164,7 @@
       {
         "file": "src/features/documents/hooks/__tests__/document-controllers-mutations.branch-a04.component.test.tsx",
         "project": "component",
-        "caseId": "rejects a blank title and creates a valid document",
-        "evidence": {
-          "kind": "instrumented-full-suite",
-          "relation": "direct",
-          "report": "coverage/coverage-final.json",
-          "coveredStatements": 12,
-          "totalStatements": 12
-        }
+        "caseId": "keeps the original title and dialog open until a retry succeeds"
       }
     ],
     "src/features/documents/hooks/useDocumentMutations.ts": [

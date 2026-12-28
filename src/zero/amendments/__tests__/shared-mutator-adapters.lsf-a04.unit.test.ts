@@ -67,6 +67,44 @@ describe('amendment shared mutator LSF adapters', () => {
     expect(tx.operation.delete).toHaveBeenCalled();
     expect(tx.operation.insert).toHaveBeenCalled();
   });
+
+  it('leaves the group document list unchanged until the server confirms creation', async () => {
+    const tx = createTx();
+    const ctx = { userID: 'user-1', email: 'creator@example.com' };
+    const document = {
+      id: 'doc-1',
+      amendment_id: 'amendment-1',
+      content: [],
+      editing_mode: 'single',
+    };
+    const collaborator = {
+      id: 'collaborator-1',
+      document_id: document.id,
+      user_id: ctx.userID,
+      role_id: null,
+      status: 'active',
+      visibility: 'group',
+    };
+
+    await amendmentSharedMutators.createFull.fn({
+      tx: tx as never,
+      ctx,
+      args: {
+        group_document: true,
+        amendment: {
+          ...args.amendment,
+          group_id: 'group-1',
+          document_id: null,
+          visibility: 'group',
+        } as never,
+        document,
+        document_collaborator: collaborator,
+      },
+    });
+
+    expect(tx.operation.insert).not.toHaveBeenCalled();
+    expect(tx.operation.update).not.toHaveBeenCalled();
+  });
 });
 
 describe('amendment support votes', () => {

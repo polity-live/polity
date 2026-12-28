@@ -58,8 +58,7 @@ export function useGroupDocumentsList({
   });
 
   const handleCreateDocument = async (title: string) => {
-    if (!userId) return;
-    await createDocument(title, groupId, userId);
+    return userId ? (await createDocument(title, groupId, userId)) !== null : false;
   };
 
   return {

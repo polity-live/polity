@@ -9,12 +9,9 @@ import { useNavigate } from '@tanstack/react-router';
 import { toast } from '@/features/shared/ui/ui/sonner';
 import { useDocumentActions } from '@/zero/documents/useDocumentActions';
 import { useAmendmentActions } from '@/zero/amendments/useAmendmentActions';
-import { waitForClientApply } from '@/zero/mutate-with-server-check';
+import { serverConfirmed, waitForClientApply } from '@/zero/mutate-with-server-check';
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
-import {
-  combineMutationResults,
-  trackMutationFinalization,
-} from '@/features/notifications/utils/mutation-finalization';
+import { trackMutationFinalization } from '@/features/notifications/utils/mutation-finalization';
 
 interface UseDocumentMutationsResult {
   createDocument: (title: string, groupId: string, userId: string) => Promise<string | null>;
@@ -37,12 +34,8 @@ export function useDocumentMutations(_groupId: string): UseDocumentMutationsResu
   void _groupId;
 
   const navigate = useNavigate();
-  const {
-    createDocument: createDocAction,
-    deleteDocument: deleteDocAction,
-    addCollaborator,
-  } = useDocumentActions();
-  const { createAmendment } = useAmendmentActions();
+  const { deleteDocument: deleteDocAction } = useDocumentActions();
+  const { createFullAmendment } = useAmendmentActions();
   const [isCreating, setIsCreating] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
@@ -72,84 +65,72 @@ export function useDocumentMutations(_groupId: string): UseDocumentMutationsResu
       // Documents are associated with groups through amendment.group_id, so we
       // must create a minimal amendment first, then attach the document to it.
       const amendmentId = crypto.randomUUID();
-      const amendmentResult = createAmendment(
-        {
-          id: amendmentId,
-          title,
-          group_id: groupId,
-          visibility: 'group',
-          code: null,
-          reason: null,
-          category: null,
-          preamble: null,
-          event_id: null,
-          clone_source_id: null,
-          document_id: null,
-          country: null,
-          region: null,
-          post_code: null,
-          city: null,
-          street: null,
-          house_number: null,
-          latitude: null,
-          longitude: null,
-          tags: null,
-          discussions: null,
-          image_url: null,
-          video_url: null,
-          x: null,
-          youtube: null,
-          linkedin: null,
-          website: null,
-        },
-        { notificationMode: 'silent' }
-      );
-
       const docId = crypto.randomUUID();
-      const documentResult = createDocAction(
+      const result = createFullAmendment(
         {
-          id: docId,
-          amendment_id: amendmentId,
-          content: [
-            {
-              type: 'h1',
-              children: [{ text: title }],
-            },
-            {
-              type: 'p',
-              children: [{ text: '' }],
-            },
-          ],
-          editing_mode: 'single',
+          group_document: true,
+          amendment: {
+            id: amendmentId,
+            title,
+            group_id: groupId,
+            visibility: 'group',
+            code: null,
+            reason: null,
+            category: null,
+            preamble: null,
+            event_id: null,
+            clone_source_id: null,
+            document_id: null,
+            country: null,
+            region: null,
+            post_code: null,
+            city: null,
+            street: null,
+            house_number: null,
+            latitude: null,
+            longitude: null,
+            tags: null,
+            discussions: null,
+            image_url: null,
+            video_url: null,
+            x: null,
+            youtube: null,
+            linkedin: null,
+            website: null,
+          },
+          document: {
+            id: docId,
+            amendment_id: amendmentId,
+            content: [
+              {
+                type: 'h1',
+                children: [{ text: title }],
+              },
+              {
+                type: 'p',
+                children: [{ text: '' }],
+              },
+            ],
+            editing_mode: 'single',
+          },
+          document_collaborator: {
+            id: crypto.randomUUID(),
+            document_id: docId,
+            user_id: userId,
+            role_id: null,
+            status: 'active',
+            visibility: 'group',
+          },
         },
         { notificationMode: 'silent' }
       );
-
-      // Add creator as collaborator so the document is user-attributed.
-      const collaboratorResult = addCollaborator(
-        {
-          id: crypto.randomUUID(),
-          document_id: docId,
-          user_id: userId,
-          role_id: null,
-          status: 'active',
-          visibility: 'group',
-        },
-        { notificationMode: 'silent' }
-      );
-
-      const combinedResult = combineMutationResults([
-        amendmentResult,
-        documentResult,
-        collaboratorResult,
-      ]);
       trackMutationFinalization({
-        result: combinedResult,
+        result,
         entityKind: 'document',
         operationId: docId,
       });
       finalizationStarted = true;
-      await waitForClientApply(combinedResult);
+      await Promise.all([waitForClientApply(result), serverConfirmed(result)]);
 
       // Navigate to the new document
       navigate({ to: `/group/${groupId}/editor/${docId}` });

@@ -1,8 +1,8 @@
 import type { KeyboardEvent } from 'react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 interface UseCreateDocumentDialogControllerOptions {
-  onCreateDocument: (title: string) => Promise<void>;
+  onCreateDocument: (title: string) => Promise<boolean>;
   isCreating: boolean;
 }
 
@@ -12,13 +12,27 @@ export function useCreateDocumentDialogController({
 }: UseCreateDocumentDialogControllerOptions) {
   const [isOpen, setIsOpen] = useState(false);
   const [title, setTitle] = useState('');
+  const [hasError, setHasError] = useState(false);
+  const submitting = useRef(false);
 
   const handleCreate = async () => {
-    if (!title.trim()) return;
+    const submittedTitle = title.trim();
+    if (!submittedTitle || isCreating || submitting.current) return;
 
-    await onCreateDocument(title);
-    setTitle('');
-    setIsOpen(false);
+    submitting.current = true;
+    setHasError(false);
+    try {
+      if (await onCreateDocument(submittedTitle)) {
+        setTitle('');
+        setIsOpen(false);
+      } else {
+        setHasError(true);
+      }
+    } catch {
+      setHasError(true);
+    } finally {
+      submitting.current = false;
+    }
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -29,10 +43,14 @@ export function useCreateDocumentDialogController({
 
   return {
     isOpen,
+    hasError,
     onCreate: handleCreate,
     onKeyDown: handleKeyDown,
     onOpenChange: setIsOpen,
-    onTitleChange: setTitle,
+    onTitleChange: (value: string) => {
+      setTitle(value);
+      setHasError(false);
+    },
     title,
   };
 }

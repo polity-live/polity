@@ -625,6 +625,8 @@ export const amendmentSharedMutators = {
   }),
 
   createFull: defineMutator(createAmendmentFullMutatorSchema, async ({ tx, ctx, args }) => {
+    // Applying a draft locally can replace the empty-list dialog before the server replies.
+    if (args.group_document) return;
     await amendmentSharedMutators.create.fn({ tx, ctx, args: args.amendment });
   }),
 

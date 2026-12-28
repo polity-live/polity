@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import { cleanup, fireEvent, render } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { CreateDocumentDialogView } from '../CreateDocumentDialogView';
@@ -16,6 +16,7 @@ describe('CreateDocumentDialogView', () => {
     const { container } = render(
       <CreateDocumentDialogView
         groupName="Council"
+        hasError={false}
         isCreating={false}
         isOpen
         onCreate={onCreate}
@@ -35,8 +36,31 @@ describe('CreateDocumentDialogView', () => {
     fireEvent.keyDown(submit, { key: 'Enter' });
     fireEvent.click(submit);
     expect(onCreate).toHaveBeenCalledOnce();
-    const input = document.querySelector<HTMLInputElement>('#title')!;
+    const input = screen.getByRole('textbox', {
+      name: 'generated.inline.0407_document_title_73ee9605',
+    });
     fireEvent.change(input, { target: { value: 'Updated' } });
     expect(onTitleChange).toHaveBeenCalledWith('Updated');
+  });
+
+  it('links the rejection to the title and restores focus after saving ends', () => {
+    const props = {
+      isOpen: true,
+      onCreate: vi.fn(),
+      onKeyDown: vi.fn(),
+      onOpenChange: vi.fn(),
+      onTitleChange: vi.fn(),
+      title: 'Council briefing',
+    };
+    const { rerender } = render(
+      <CreateDocumentDialogView {...props} isCreating hasError={false} />
+    );
+
+    rerender(<CreateDocumentDialogView {...props} isCreating={false} hasError />);
+    const input = screen.getByDisplayValue(props.title);
+    const error = screen.getByRole('alert');
+
+    expect(document.activeElement).toBe(input);
+    expect(input.getAttribute('aria-describedby')).toBe(error.id);
   });
 });

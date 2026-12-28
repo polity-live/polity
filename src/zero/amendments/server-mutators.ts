@@ -1231,14 +1231,17 @@ export const amendmentServerMutators = {
       });
     }
 
-    await amendmentServerMutators.update.fn({
-      tx,
-      ctx,
-      args: {
-        id: args.amendment.id,
-        document_id: args.document.id,
-      },
-    });
+    // The group document list uses the container amendment without a primary text document.
+    if (!args.group_document) {
+      await amendmentServerMutators.update.fn({
+        tx,
+        ctx,
+        args: {
+          id: args.amendment.id,
+          document_id: args.document.id,
+        },
+      });
+    }
 
     await syncEntityHashtagsForCreate(tx, ctx, 'amendment', args.amendment.id, args.hashtags);
 

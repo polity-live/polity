@@ -34,7 +34,7 @@ afterEach(cleanup);
 
 describe('CreateDocumentDialog default branches', () => {
   it('defaults isCreating to false and forwards an explicit true value', () => {
-    const onCreateDocument = vi.fn(async () => undefined);
+    const onCreateDocument = vi.fn(async () => true);
     const { rerender } = render(
       <CreateDocumentDialog groupId="group-1" onCreateDocument={onCreateDocument} />
     );
