@@ -29,7 +29,7 @@ interface ServerSubscriptionResponse {
   subscription: { id: string; endpoint: string; device_id: string } | null;
 }
 
-const BROWSER_SUBSCRIPTION_TIMEOUT_MS = 15_000;
+const BROWSER_PUSH_OPERATION_TIMEOUT_MS = 15_000;
 
 function urlBase64ToUint8Array(base64String: string): Uint8Array<ArrayBuffer> {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
@@ -63,32 +63,52 @@ function subscriptionKeys(subscription: PushSubscription) {
   return keys as { auth: string; p256dh: string };
 }
 
-async function subscribeBrowserDevice(
-  registration: ServiceWorkerRegistration,
-  applicationServerKey: Uint8Array<ArrayBuffer>,
-  t: ReturnType<typeof useTranslation>['t']
+async function runBrowserPushOperation<T>(
+  operation: () => Promise<T>,
+  failureMessage: string,
+  timeoutMessage = failureMessage
 ) {
   let timeout: ReturnType<typeof setTimeout> | undefined;
   try {
-    const subscription = registration.pushManager.subscribe({
-      userVisibleOnly: true,
-      applicationServerKey,
-    });
+    const result = operation();
     const deadline = new Promise<never>((_, reject) => {
       timeout = setTimeout(
-        () => reject(new Error(t('components.pushNotifications.errors.subscriptionTimeout'))),
-        BROWSER_SUBSCRIPTION_TIMEOUT_MS
+        () => reject(new Error(timeoutMessage)),
+        BROWSER_PUSH_OPERATION_TIMEOUT_MS
       );
     });
-    return await Promise.race([subscription, deadline]);
+    return await Promise.race([result, deadline]);
   } catch (error) {
     if (error instanceof DOMException) {
-      throw new Error(t('components.pushNotifications.errors.subscribeFailed'), { cause: error });
+      throw new Error(failureMessage, { cause: error });
     }
     throw error;
   } finally {
     clearTimeout(timeout);
   }
+}
+
+function getBrowserSubscription(
+  registration: ServiceWorkerRegistration | undefined,
+  t: ReturnType<typeof useTranslation>['t']
+) {
+  if (!registration) return null;
+  return runBrowserPushOperation(
+    () => registration.pushManager.getSubscription(),
+    t('components.pushNotifications.errors.subscriptionLookupFailed')
+  );
+}
+
+function subscribeBrowserDevice(
+  registration: ServiceWorkerRegistration,
+  applicationServerKey: Uint8Array<ArrayBuffer>,
+  t: ReturnType<typeof useTranslation>['t']
+) {
+  return runBrowserPushOperation(
+    () => registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey }),
+    t('components.pushNotifications.errors.subscribeFailed'),
+    t('components.pushNotifications.errors.subscriptionTimeout')
+  );
 }
 
 export function usePushSubscription(): UsePushSubscriptionReturn {
@@ -168,7 +188,7 @@ export function usePushSubscription(): UsePushSubscriptionReturn {
     try {
       const registration = await navigator.serviceWorker.getRegistration('/');
       setServiceWorkerReady(Boolean(registration?.active));
-      let subscription = await registration?.pushManager.getSubscription();
+      let subscription = await getBrowserSubscription(registration, tRef.current);
       if (sequence !== refreshSequence.current) return;
       if (!navigator.onLine) {
         if (Notification.permission !== 'granted' || !subscription) {
@@ -312,7 +332,7 @@ export function usePushSubscription(): UsePushSubscriptionReturn {
         throw new Error(tRef.current('components.pushNotifications.errors.vapidMissing'));
       const expectedKey = urlBase64ToUint8Array(vapidPublicKey);
       const registration = await ensureServiceWorker();
-      let subscription = await registration.pushManager.getSubscription();
+      let subscription = await getBrowserSubscription(registration, tRef.current);
       if (subscription && !keysMatch(subscription.options.applicationServerKey, expectedKey)) {
         await subscription.unsubscribe();
         subscription = null;
@@ -358,9 +378,9 @@ export function usePushSubscription(): UsePushSubscriptionReturn {
     let browserUnsubscribed = false;
     try {
       const registration = await navigator.serviceWorker.getRegistration('/');
-      const subscription = await registration?.pushManager.getSubscription();
+      const subscription = await getBrowserSubscription(registration, tRef.current);
       if (subscription && !(await subscription.unsubscribe())) {
-        const remaining = await registration?.pushManager.getSubscription();
+        const remaining = await getBrowserSubscription(registration, tRef.current);
         if (remaining)
           throw new Error(tRef.current('components.pushNotifications.errors.unsubscribeFailed'));
       }

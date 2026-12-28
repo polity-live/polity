@@ -405,6 +405,7 @@ export const componentsTranslations = {
       vapidMissing: 'VAPID public key not configured',
       invalidKeys: 'Invalid subscription keys',
       subscribeFailed: 'Error enabling push notifications',
+      subscriptionLookupFailed: 'Could not check the push subscription on this device. Try again.',
       subscriptionTimeout:
         'The browser is taking too long to enable push notifications. Try again.',
       offlineActivation: 'Reconnect to enable push notifications.',

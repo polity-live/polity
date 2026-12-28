@@ -185,6 +185,48 @@ describe('usePushSubscription reconciliation', () => {
     expect(result.current.isSubscribed).toBe(false);
   });
 
+  it('lets the user try again when the browser cannot read the existing subscription', async () => {
+    const { pushManager } = installBrowserPushEnvironment({ subscription: null });
+    pushManager.getSubscription.mockRejectedValueOnce(
+      new DOMException('Error retrieving push subscription.', 'AbortError')
+    );
+    const { result } = renderHook(() => usePushSubscription());
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    expect(result.current.error).toBe(
+      'components.pushNotifications.errors.subscriptionLookupFailed'
+    );
+    expect(mocks.pushApiFetch).not.toHaveBeenCalled();
+
+    await act(async () => result.current.subscribe());
+    expect(result.current.error).toBeNull();
+    expect(result.current.isSubscribed).toBe(true);
+    expect(pushManager.subscribe).toHaveBeenCalledOnce();
+  });
+
+  it('keeps the existing server state when a browser subscription lookup stalls', async () => {
+    vi.useFakeTimers();
+    const { pushManager } = installBrowserPushEnvironment();
+    let resolveLookup!: (subscription: PushSubscription) => void;
+    pushManager.getSubscription.mockReturnValueOnce(
+      new Promise<PushSubscription>(resolve => {
+        resolveLookup = resolve;
+      })
+    );
+    const { result } = renderHook(() => usePushSubscription());
+    await act(async () => vi.advanceTimersByTimeAsync(0));
+    expect(pushManager.getSubscription).toHaveBeenCalledOnce();
+    expect(result.current.isLoading).toBe(true);
+
+    await act(async () => vi.advanceTimersByTimeAsync(15_000));
+    expect(result.current.error).toBe(
+      'components.pushNotifications.errors.subscriptionLookupFailed'
+    );
+    expect(result.current.isLoading).toBe(false);
+    await act(async () => resolveLookup(createSubscription()));
+    expect(mocks.pushApiFetch).not.toHaveBeenCalled();
+    expect(result.current.isSubscribed).toBe(false);
+  });
+
   it('reports activation only after the server confirms the browser subscription', async () => {
     installBrowserPushEnvironment();
     let confirmServer: (value: unknown) => void = () => undefined;

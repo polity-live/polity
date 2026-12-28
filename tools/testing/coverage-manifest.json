@@ -67322,6 +67322,16 @@
           "file": "src/features/pwa/__tests__/usePushSubscription.component.test.tsx",
           "project": "component",
           "caseId": "shows a localized failure when the browser refuses push registration"
+        },
+        {
+          "file": "src/features/pwa/__tests__/usePushSubscription.component.test.tsx",
+          "project": "component",
+          "caseId": "lets the user try again when the browser cannot read the existing subscription"
+        },
+        {
+          "file": "src/features/pwa/__tests__/usePushSubscription.component.test.tsx",
+          "project": "component",
+          "caseId": "keeps the existing server state when a browser subscription lookup stalls"
         }
       ],
       "suggestedTestRefs": ["src/features/pwa/__tests__/usePushSubscription.component.test.tsx"]

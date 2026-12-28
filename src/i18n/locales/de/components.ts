@@ -409,6 +409,8 @@ export const componentsTranslations = {
       vapidMissing: 'VAPID Public Key nicht konfiguriert',
       invalidKeys: 'Ungültige Abonnement-Schlüssel',
       subscribeFailed: 'Fehler beim Aktivieren der Push-Benachrichtigungen',
+      subscriptionLookupFailed:
+        'Das Push-Abonnement auf diesem Gerät konnte nicht geprüft werden. Bitte erneut versuchen.',
       subscriptionTimeout:
         'Der Browser braucht zu lange, um Push-Benachrichtigungen zu aktivieren. Bitte erneut versuchen.',
       offlineActivation:
