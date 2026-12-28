@@ -12,7 +12,7 @@
     "src/features/pwa/__tests__/pwa-lifecycle.component-flow.test.tsx": 2,
     "src/features/groups/__tests__/group-editing.component-flow.test.tsx": 4,
     "src/features/groups/__tests__/membership-requests.component-flow.test.tsx": 3,
-    "src/features/groups/__tests__/role-assignment.component-flow.test.tsx": 4,
+    "src/features/groups/__tests__/role-assignment.component-flow.test.tsx": 5,
     "src/features/groups/__tests__/group-relationships.component-flow.test.tsx": 3,
     "src/features/events/__tests__/event-scheduling.component-flow.test.tsx": 3,
     "src/features/events/__tests__/event-participants.component-flow.test.tsx": 3,

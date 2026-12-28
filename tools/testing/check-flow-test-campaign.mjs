@@ -38,7 +38,7 @@ function verifySuites(suites, suffix, expectedTotal) {
   failUnless(total === expectedTotal, `${suffix}: expected ${expectedTotal} cases, found ${total}`);
 }
 
-verifySuites(manifest.componentFlow, '.component-flow.test.tsx', 88);
+verifySuites(manifest.componentFlow, '.component-flow.test.tsx', 89);
 verifySuites(manifest.serviceIntegration, '.service-integration.test.ts', 13);
 verifySuites(manifest.databaseIntegration, '.database-integration.test.ts', 12);
 
@@ -108,7 +108,7 @@ if (failures.length > 0) {
   process.exit(1);
 }
 
-const promotedCount = 88 + 13 + 12 + prCount + nightlyCount;
+const promotedCount = 89 + 13 + 12 + prCount + nightlyCount;
 console.log(
-  `Flow-test campaign audit passed: 88 component flow, 13 service integration, 12 database integration, ${prCount} PR E2E, ${nightlyCount} nightly E2E, and ${acceptanceCases} acceptance flows (${promotedCount} total).`
+  `Flow-test campaign audit passed: 89 component flow, 13 service integration, 12 database integration, ${prCount} PR E2E, ${nightlyCount} nightly E2E, and ${acceptanceCases} acceptance flows (${promotedCount} total).`
 );

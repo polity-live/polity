@@ -46,7 +46,6 @@ export interface ChangeRoleDialogViewProps {
   cancelLabel: any;
   submitLabel: any;
   selectedRoleIds: any;
-  setSelectedRoleIds: any;
   rightsOpen: any;
   setRightsOpen: any;
   sortedRoles: any;

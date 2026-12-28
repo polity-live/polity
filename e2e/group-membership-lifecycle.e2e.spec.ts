@@ -1,6 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
 import { db } from './fixtures/db';
-import { gotoReady, openGroupActorPage } from './fixtures/domains/groups';
+import { gotoReady, openGroupActorPage, seedActiveMembership } from './fixtures/domains/groups';
+import { deterministicE2EUuid } from './fixtures/run';
 import { expect, test } from './fixtures/test';
 
 async function inviteMember(
@@ -18,6 +19,78 @@ async function inviteMember(
   await expect(submit).toBeEnabled();
   await activate(submit);
 }
+
+test('keeps unsaved group roles when a member profile refreshes @nightly @mobile', async ({
+  e2eRun,
+  isMobile,
+  page,
+  seed,
+}) => {
+  test.setTimeout(180_000);
+  if (isMobile) await page.setViewportSize({ width: 320, height: 740 });
+  const activate = (item: Locator) => (isMobile ? item.tap() : item.click());
+  const sql = db();
+  const membershipId = await seedActiveMembership(e2eRun.prefix, seed.groupId, seed.extraUserId);
+  const primaryId = deterministicE2EUuid(`${e2eRun.prefix}:draft-role-primary`);
+  const extraId = deterministicE2EUuid(`${e2eRun.prefix}:draft-role-extra`);
+  const primaryName = 'Meeting coordinator';
+  const extraName = 'Agenda reviewer';
+  const path = `/group/${seed.groupId}/memberships?tab=roles`;
+  const storedRoles = async () =>
+    (
+      await sql`select role_id from public.group_membership_role
+        where group_membership_id=${membershipId} order by role_id`
+    ).map(row => row.role_id);
+  const baseline = await storedRoles();
+  expect(baseline).toHaveLength(1);
+
+  await sql.begin(async tx => {
+    await tx`update public."user" set first_name='River', last_name='Participant', updated_at=now()
+      where id=${seed.extraUserId}`;
+    await tx`insert into public.role (id,name,scope,group_id,assignment_mode,created_at)
+      values (${primaryId},${primaryName},'group',${seed.groupId},'assigned',now()),
+             (${extraId},${extraName},'group',${seed.groupId},'assigned',now())`;
+  });
+
+  const dialog = page.getByRole('dialog', { name: 'Manage roles' });
+  const initial = dialog.locator(`[id="role-${primaryId}"]`);
+  const additional = dialog.locator(`[id="role-${extraId}"]`);
+  const rights = dialog.locator('[data-action-id="groups.roles.change.toggle-rights"]');
+  const chooseMember = async () => {
+    const roleRow = page.getByRole('row').filter({ hasText: primaryName });
+    await activate(roleRow.locator('[data-action-id="groups.roles.assign.holder"]'));
+    await activate(page.locator('[data-action-id="groups.roles.assign.add-membership-role"]'));
+    await dialog.getByRole('textbox', { name: 'Select member' }).fill('River');
+    await activate(dialog.locator(`[data-typeahead-entity-id="${membershipId}"]:visible`));
+    await expect(initial).toBeChecked();
+  };
+
+  await gotoReady(page, path);
+  await chooseMember();
+  await expect(additional).not.toBeChecked();
+  await activate(additional);
+  await activate(rights);
+  await expect(additional).toBeChecked();
+  await expect(rights).toHaveAttribute('aria-expanded', 'false');
+
+  await sql`update public."user" set first_name='River Updated', updated_at=now()
+    where id=${seed.extraUserId}`;
+  await expect(dialog.locator('[data-slot="dialog-description"]')).toContainText(
+    'River Updated Participant',
+    { timeout: 25_000 }
+  );
+  await expect(additional).toBeChecked({ timeout: 1000 });
+  await expect(rights).toHaveAttribute('aria-expanded', 'false');
+  expect(await storedRoles()).toEqual(baseline);
+
+  await activate(dialog.locator('[data-action-id="groups.roles.change.confirm"]'));
+  await expect
+    .poll(storedRoles, { timeout: 25_000 })
+    .toEqual([...baseline, primaryId, extraId].sort());
+  await gotoReady(page, path);
+  await chooseMember();
+  await expect(additional).toBeChecked();
+});
 
 test('rejects a request and withdraws a group invitation with the correct feedback @nightly @mobile', async ({
   browser,
