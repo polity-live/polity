@@ -4,6 +4,7 @@ import { expect, test } from './fixtures/test';
 import { db } from './fixtures/db';
 import { gotoReady } from './fixtures/domains/groups';
 import { holdZeroSubscription, waitForAppReady } from './fixtures/readiness';
+import { deterministicE2EUuid } from './fixtures/run';
 import { seedOrganizedEvent } from './fixtures/seed';
 
 test('fits the calendar loading placeholders within the viewport @pr @mobile', async ({
@@ -226,8 +227,8 @@ test('marks cancelled events and meetings across calendar views and exports only
   const eventTitle = `${searchTerm} Event`;
   const meetupTitle = `${searchTerm} Meeting`;
   const activeTitle = `${searchTerm} Active`;
-  const activeId = crypto.randomUUID();
-  const meetupId = crypto.randomUUID();
+  const activeId = deterministicE2EUuid(activeTitle);
+  const meetupId = deterministicE2EUuid(meetupTitle);
   const reason = 'The venue is unavailable';
   e2eRun.registerEntityId(activeId);
   e2eRun.registerEntityId(meetupId);
