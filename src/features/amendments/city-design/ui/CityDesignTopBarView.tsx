@@ -957,6 +957,8 @@ function ObjectsDropdown({
   onObjectVisibilityChange: (objectId: string, visible: boolean) => void;
 }) {
   const { t } = useTranslation();
+  const objectsLabel = t('features.amendments.cityDesign.topbar.objects');
+  const objectCount = objectGroups.reduce((count, group) => count + group.objects.length, 0);
 
   return (
     <DropdownMenu modal={false}>
@@ -964,19 +966,16 @@ function ObjectsDropdown({
         <ToolbarButton
           data-action-id="amendments.city-objects.open.menu"
           type="button"
-          aria-label={t('features.amendments.cityDesign.topbar.objects')}
+          aria-label={`${objectsLabel} ${objectCount}`}
           isDropdown
-          tooltip={t('features.amendments.cityDesign.topbar.objects')}
+          tooltip={objectsLabel}
         >
           <PanelRight className="size-4" />
-          <span className="text-xs tabular-nums">
-            {objectGroups.reduce((count, group) => count + group.objects.length, 0)}
-          </span>
-          <span className="sr-only">{t('features.amendments.cityDesign.topbar.objects')}</span>
+          <span className="text-xs tabular-nums">{objectCount}</span>
         </ToolbarButton>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="max-h-[70vh] w-80">
-        <DropdownMenuLabel>{t('features.amendments.cityDesign.topbar.objects')}</DropdownMenuLabel>
+        <DropdownMenuLabel>{objectsLabel}</DropdownMenuLabel>
         {objectGroups.length === 0 ? (
           <DropdownMenuItem data-action-scope="presentation" disabled>
             {t('features.amendments.cityDesign.topbar.noObjects')}

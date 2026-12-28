@@ -235,6 +235,7 @@ test('proposes a tree from the map and applies it only after approval @nightly @
   await page.reload({ waitUntil: 'domcontentloaded' });
   const objects = page.locator('[data-action-id="amendments.city-objects.open.menu"]');
   await expect(objects.getByText('1', { exact: true })).toBeVisible({ timeout: 25_000 });
+  await expect(objects).toHaveAccessibleName('Objects 1');
   await expect(proposal).toBeHidden();
   await activate(objects);
   await expect(
