@@ -63,7 +63,7 @@ export function validateStudioDataProjection(
   return null;
 }
 
-export function studioChartFromProjection(
+function studioChartFromProjection(
   configuration: TDataViewElement,
   projection: Extract<DataViewProjection, { view: 'chart' }>
 ) {
