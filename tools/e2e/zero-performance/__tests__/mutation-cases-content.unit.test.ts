@@ -417,7 +417,7 @@ describe('reviewed content mutation specifications', () => {
     expect(entries.map(c => c.name).sort()).toEqual(
       ['blogs', 'statements']
         .flatMap(domain =>
-          ['createSupportVote', 'updateSupportVote', 'deleteSupportVote'].map(
+          ['createSupportVote', 'updateSupportVote', 'deleteSupportVote', 'setSupportVote'].map(
             action => `${domain}.${action}`
           )
         )
@@ -425,6 +425,20 @@ describe('reviewed content mutation specifications', () => {
     );
     for (const entry of entries)
       expect(entry).toMatchObject({ actor: 'outsider', outcome: 'success' });
+    const withdrawals = contentMutationCases().filter(
+      c => c.variant === 'public-third-party-withdrawal'
+    );
+    expect(withdrawals.map(c => c.name).sort()).toEqual([
+      'blogs.setSupportVote',
+      'statements.setSupportVote',
+    ]);
+    for (const entry of withdrawals) {
+      expect(entry).toMatchObject({
+        actor: 'outsider',
+        outcome: 'success',
+        specification: { supportTransition: { before: 1, after: 0 } },
+      });
+    }
   });
   it('keeps case identities unique and oracle specifications serializable', () => {
     const cases = contentMutationCases();

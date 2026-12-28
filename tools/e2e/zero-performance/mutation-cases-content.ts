@@ -40,6 +40,24 @@ function hasFields(value: unknown, fields: Row | null): boolean {
     Object.entries(fields).every(([key, expected]) => isDeepStrictEqual(row[key], expected))
   );
 }
+
+type SupportChoice = -1 | 0 | 1;
+
+function supportVoteTransition(action: string, choice: SupportChoice) {
+  switch (action) {
+    case 'createSupportVote':
+      return { before: 0, after: 1 };
+    case 'updateSupportVote':
+      return { before: 1, after: -1 };
+    case 'deleteSupportVote':
+      return { before: 1, after: 0 };
+    case 'setSupportVote':
+      return { before: choice === 1 ? 0 : 1, after: choice };
+    default:
+      return { before: 0, after: 0 };
+  }
+}
+
 type StatementAction =
   | 'create'
   | 'createFull'
@@ -51,6 +69,7 @@ type StatementAction =
   | 'deleteSurveyOption'
   | 'createSurveyVote'
   | 'deleteSurveyVote'
+  | 'setSupportVote'
   | 'createSupportVote'
   | 'updateSupportVote'
   | 'deleteSupportVote';
@@ -65,6 +84,7 @@ const statementActions: StatementAction[] = [
   'deleteSurveyOption',
   'createSurveyVote',
   'deleteSurveyVote',
+  'setSupportVote',
   'createSupportVote',
   'updateSupportVote',
   'deleteSupportVote',
@@ -72,14 +92,18 @@ const statementActions: StatementAction[] = [
 
 function statementCase(
   action: StatementAction,
-  actor: 'owner' | 'outsider' | 'anon' | 'public-voter'
+  actor: 'owner' | 'outsider' | 'anon' | 'public-voter',
+  choice: SupportChoice = 1
 ): MutationCase {
   const rejected = actor !== 'owner' && actor !== 'public-voter';
+  const supportTransition = supportVoteTransition(action, choice);
   return {
     name: `statements.${action}`,
     variant:
       actor === 'public-voter'
-        ? 'public-third-party-authorized'
+        ? choice === 0
+          ? 'public-third-party-withdrawal'
+          : 'public-third-party-authorized'
         : rejected
           ? `${actor}-denied`
           : 'authorized',
@@ -95,13 +119,14 @@ function statementCase(
       action,
       actor,
       expected: rejected ? 'unchanged private owner graph' : action,
+      ...(action.includes('SupportVote') ? { supportTransition } : {}),
       content: {
         title: 'Fixture title',
         text: 'Fixture text',
         media_type: 'text',
         visibility: actor === 'public-voter' ? 'public' : 'private',
       },
-      normalization: 'create title and text trimmed; no media; no story expiry; zero counters',
+      normalization: 'create title and text trimmed; no media; no story expiry',
       sideEffects:
         'support vote creates no timeline entry; direct SQL parent fixture; no hashtags requested',
       cleanup: 'owned parent and every dependent ID absent',
@@ -114,6 +139,11 @@ function statementCase(
       const option = mutationFixtureID(ctx.id, 'option');
       const vote = mutationFixtureID(ctx.id, 'survey-vote');
       const support = mutationFixtureID(ctx.id, 'support-vote');
+      const needSupport = supportTransition.before !== 0;
+      const requestedSupport =
+        action === 'setSupportVote' && needSupport
+          ? mutationFixtureID(ctx.id, 'support-vote-request')
+          : support;
       const create = action === 'create' || action === 'createFull';
       const baseline = {
         id: sid,
@@ -127,7 +157,7 @@ function statementCase(
         is_story: false,
         expires_at: null,
         visibility: actor === 'public-voter' ? 'public' : 'private',
-        upvotes: 0,
+        upvotes: Number(needSupport),
         downvotes: 0,
         comment_count: 0,
       };
@@ -141,6 +171,7 @@ function statementCase(
           'update',
           'delete',
           'createSurvey',
+          'setSupportVote',
           'createSupportVote',
           'updateSupportVote',
           'deleteSupportVote',
@@ -176,7 +207,8 @@ function statementCase(
           created_at: epoch,
         });
       await fixture.track('statement_support_vote', support);
-      const needSupport = ['updateSupportVote', 'deleteSupportVote'].includes(action);
+      if (requestedSupport !== support)
+        await fixture.track('statement_support_vote', requestedSupport);
       if (needSupport)
         await fixture.insert('statement_support_vote', {
           id: support,
@@ -208,11 +240,13 @@ function statementCase(
         deleteSurveyOption: { id: option },
         createSurveyVote: { id: vote, option_id: option },
         deleteSurveyVote: { id: vote },
+        setSupportVote: { id: requestedSupport, statement_id: sid, vote: choice },
         createSupportVote: { id: support, statement_id: sid, vote: 1 },
         updateSupportVote: { id: support, vote: -1 },
         deleteSupportVote: { id: support },
       };
       const success = !rejected;
+      const finalSupport = success ? supportTransition.after : supportTransition.before;
       const expectedStatement =
         success && action === 'delete'
           ? null
@@ -221,9 +255,8 @@ function statementCase(
             : {
                 ...baseline,
                 ...(success && action === 'update' ? { text: 'Changed text' } : {}),
-                // These public statement vote mutators do not recompute parent counters.
-                upvotes: 0,
-                downvotes: 0,
+                upvotes: Number(finalSupport === 1),
+                downvotes: Number(finalSupport === -1),
               };
       const expectedSurvey =
         (needSurvey && !(success && action === 'deleteSurvey')) ||
@@ -243,16 +276,9 @@ function statementCase(
         ...expectedOption,
         vote_count: expectedVote ? 1 : 0,
       };
-      const expectedSupport =
-        (needSupport && !(success && action === 'deleteSupportVote')) ||
-        (success && action === 'createSupportVote')
-          ? {
-              id: support,
-              statement_id: sid,
-              user_id: voterID,
-              vote: success && action === 'updateSupportVote' ? -1 : 1,
-            }
-          : null;
+      const expectedSupport = finalSupport
+        ? { id: support, statement_id: sid, user_id: voterID, vote: finalSupport }
+        : null;
       const before = (data: unknown) => {
         if (create) return hasFields(data, null);
         const row = record(data);
@@ -274,11 +300,13 @@ function statementCase(
               );
           }
         }
-        if (action.includes('SupportVote'))
+        if (action.includes('SupportVote')) {
+          const found = (row?.support_votes as Row[] | undefined)?.find(v => v.id === support);
           return (
-            Array.isArray(row?.support_votes) &&
-            (row.support_votes as Row[]).some(v => v.id === support) === needSupport
+            hasFields(row, { upvotes: Number(needSupport), downvotes: 0 }) &&
+            hasFields(found, needSupport ? { vote: 1 } : null)
           );
+        }
         return true;
       };
       const after = (data: unknown) => {
@@ -320,6 +348,8 @@ function statementCase(
           await fixture.expect('statement_survey_option', option, expectedOptionWithCount);
           await fixture.expect('statement_survey_vote', vote, expectedVote);
           await fixture.expect('statement_support_vote', support, expectedSupport);
+          if (requestedSupport !== support)
+            await fixture.expect('statement_support_vote', requestedSupport, null);
           const timeline = await ctx.sql`select id from timeline_event where statement_id = ${sid}`;
           assert.equal(timeline.length, 0, 'Private statement has no timeline side effects');
         },
@@ -1563,6 +1593,7 @@ const blogActions = [
   'createEntry',
   'updateEntry',
   'deleteEntry',
+  'setSupportVote',
   'createSupportVote',
   'updateSupportVote',
   'deleteSupportVote',
@@ -1572,15 +1603,19 @@ const blogActions = [
 type BlogAction = (typeof blogActions)[number];
 function blogCase(
   action: BlogAction,
-  actor: 'owner' | 'outsider' | 'anon' | 'public-voter' | 'revoked'
+  actor: 'owner' | 'outsider' | 'anon' | 'public-voter' | 'revoked',
+  choice: SupportChoice = 1
 ): MutationCase {
   const rejected = actor !== 'owner' && actor !== 'public-voter';
   const management = action === 'createRole' || action === 'assignActionRight';
+  const supportTransition = supportVoteTransition(action, choice);
   return {
     name: `blogs.${action}`,
     variant:
       actor === 'public-voter'
-        ? 'public-third-party-authorized'
+        ? choice === 0
+          ? 'public-third-party-withdrawal'
+          : 'public-third-party-authorized'
         : rejected
           ? `${actor}-denied`
           : 'authorized',
@@ -1609,8 +1644,9 @@ function blogCase(
         owner: 'authenticated actor',
       },
       expected: rejected ? 'unchanged' : action,
+      ...(action.includes('SupportVote') ? { supportTransition } : {}),
       supportCounters:
-        'server maintains supporter_count and like_count from positive persisted support votes; upvotes/downvotes remain zero',
+        'server counts votes in both directions; supporter_count and like_count equal upvotes',
       cleanup:
         'blog, bloggers, roles, action rights, votes, generated notifications and search projection restored',
     },
@@ -1622,6 +1658,11 @@ function blogCase(
       const rid = mutationFixtureID(ctx.id, 'owner-role');
       const entry = mutationFixtureID(ctx.id, 'blog-entry');
       const support = mutationFixtureID(ctx.id, 'blog-support');
+      const needVote = supportTransition.before !== 0;
+      const requestedSupport =
+        action === 'setSupportVote' && needVote
+          ? mutationFixtureID(ctx.id, 'blog-support-request')
+          : support;
       const newRole = mutationFixtureID(ctx.id, 'blog-new-role');
       const newRight = mutationFixtureID(ctx.id, 'blog-new-right');
       const create = action === 'create' || action === 'createFull';
@@ -1638,10 +1679,10 @@ function blogCase(
         discussions: null,
         group_id: null,
         subscriber_count: 0,
-        supporter_count: 0,
-        like_count: 0,
+        supporter_count: Number(needVote),
+        like_count: Number(needVote),
         comment_count: 0,
-        upvotes: 0,
+        upvotes: Number(needVote),
         downvotes: 0,
       };
       await f.track('blog', id);
@@ -1700,7 +1741,7 @@ function blogCase(
       };
       if (needEntry) await f.insert('blog_blogger', { ...entryFields, created_at: epoch });
       await f.track('blog_support_vote', support);
-      const needVote = action === 'updateSupportVote' || action === 'deleteSupportVote';
+      if (requestedSupport !== support) await f.track('blog_support_vote', requestedSupport);
       if (needVote) {
         await f.insert('blog_support_vote', {
           id: support,
@@ -1709,7 +1750,6 @@ function blogCase(
           vote: 1,
           created_at: epoch,
         });
-        await f.update('blog', { id, supporter_count: 1, like_count: 1 });
       }
       await f.track('role', newRole);
       await f.track('action_right', newRight);
@@ -1759,6 +1799,7 @@ function blogCase(
         createEntry: entryFields,
         updateEntry: { id: entry, visibility: 'public' },
         deleteEntry: { id: entry },
+        setSupportVote: { id: requestedSupport, blog_id: id, vote: choice },
         createSupportVote: { id: support, blog_id: id, vote: 1 },
         updateSupportVote: { id: support, vote: -1 },
         deleteSupportVote: { id: support },
@@ -1766,6 +1807,8 @@ function blogCase(
         assignActionRight: rightInput,
       };
       const success = !rejected;
+      const finalSupport = success ? supportTransition.after : supportTransition.before;
+      const upvotes = Number(finalSupport === 1);
       const expectedBlog =
         (create && rejected) || (success && action === 'delete')
           ? null
@@ -1774,10 +1817,10 @@ function blogCase(
               ...(success && action === 'update'
                 ? { content: [{ type: 'p', children: [{ text: 'Changed blog' }] }] }
                 : {}),
-              supporter_count:
-                (needVote && rejected) || (success && action === 'createSupportVote') ? 1 : 0,
-              like_count:
-                (needVote && rejected) || (success && action === 'createSupportVote') ? 1 : 0,
+              supporter_count: upvotes,
+              like_count: upvotes,
+              upvotes,
+              downvotes: Number(finalSupport === -1),
             };
       const expectedEntry =
         (needEntry && !(success && action === 'deleteEntry')) ||
@@ -1787,26 +1830,12 @@ function blogCase(
               ...(success && action === 'updateEntry' ? { visibility: 'public' } : {}),
             }
           : null;
-      const expectedVote =
-        (needVote && !(success && action === 'deleteSupportVote')) ||
-        (success && action === 'createSupportVote')
-          ? {
-              id: support,
-              blog_id: id,
-              user_id: voterID,
-              vote: success && action === 'updateSupportVote' ? -1 : 1,
-            }
-          : null;
+      const expectedVote = finalSupport
+        ? { id: support, blog_id: id, user_id: voterID, vote: finalSupport }
+        : null;
       const before = (data: unknown) => {
         if (create) return hasFields(data, null);
-        if (
-          !hasFields(data, {
-            ...baseline,
-            supporter_count: needVote ? 1 : 0,
-            like_count: needVote ? 1 : 0,
-          })
-        )
-          return false;
+        if (!hasFields(data, baseline)) return false;
         const row = record(data);
         if (!row) return false;
         if (action.includes('Entry'))
@@ -1857,6 +1886,7 @@ function blogCase(
           request: management
             ? queries.blogs.byIdWithManagement({ id })
             : queries.blogs.byIdWithDetails({ id }),
+          ...(actor === 'public-voter' ? { actor: 'writer' as const } : {}),
           before,
           after,
         },
@@ -1864,6 +1894,8 @@ function blogCase(
           await f.expect('blog', id, expectedBlog);
           await f.expect('blog_blogger', entry, expectedEntry);
           await f.expect('blog_support_vote', support, expectedVote);
+          if (requestedSupport !== support)
+            await f.expect('blog_support_vote', requestedSupport, null);
           await f.expect(
             'role',
             newRole,
@@ -1908,7 +1940,7 @@ function blogCase(
           const notificationType =
             success && action === 'deleteEntry'
               ? 'blog_writer_left'
-              : success && action.includes('SupportVote') && action !== 'deleteSupportVote'
+              : success && finalSupport !== 0
                 ? 'blog_vote_cast'
                 : success && action === 'delete'
                   ? 'blog_deleted'
@@ -2908,6 +2940,10 @@ export function contentMutationCases(): MutationCase[] {
     ...(['createSupportVote', 'updateSupportVote', 'deleteSupportVote'] as const).flatMap(
       action => [statementCase(action, 'public-voter'), blogCase(action, 'public-voter')]
     ),
+    statementCase('setSupportVote', 'public-voter', -1),
+    statementCase('setSupportVote', 'public-voter', 0),
+    blogCase('setSupportVote', 'public-voter', -1),
+    blogCase('setSupportVote', 'public-voter', 0),
     ...canvasMutationCases(),
     ...presentationMutationCases(),
     ...studioApplyConflictCases(),
