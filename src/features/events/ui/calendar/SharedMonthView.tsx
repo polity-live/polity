@@ -3,7 +3,7 @@ import { Card, CardContent } from '@/features/shared/ui/ui/card';
 import { cn } from '@/features/shared/utils/utils';
 import { useTranslation } from '@/features/shared/hooks/use-translation';
 import type { CalendarEvent } from '@/features/events/hooks/useCalendarView';
-import { Calendar as CalendarIcon, MapPin } from 'lucide-react';
+import { Calendar as CalendarIcon, CalendarX, MapPin } from 'lucide-react';
 import {
   getCompactCalendarEventClassName,
   getCompactCalendarEventMetaClassName,
@@ -70,7 +70,8 @@ export function SharedMonthView({
   events,
   onEventSelect,
 }: SharedMonthViewProps) {
-  const { language } = useTranslation();
+  const { language, t } = useTranslation();
+  const cancelledLabel = t('features.events.detail.status.cancelled');
   const weeks = getMonthGrid(selectedDate);
   const today = new Date();
   const weekdayLabels = language === 'de' ? WEEKDAY_LABELS_DE : WEEKDAY_LABELS_EN;
@@ -152,11 +153,23 @@ export function SharedMonthView({
                         onClick={() => onEventSelect(event)}
                       >
                         <p className="flex items-center gap-1 truncate font-medium">
-                          {!event.isMeeting && <CalendarIcon className="h-2.5 w-2.5 shrink-0" />}
-                          <span className="truncate">
-                            {event.isMeeting && '📅 '}
+                          {event.status === 'cancelled' ? (
+                            <CalendarX className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
+                          ) : (
+                            !event.isMeeting && <CalendarIcon className="h-2.5 w-2.5 shrink-0" />
+                          )}
+                          <span
+                            className={cn(
+                              'truncate',
+                              event.status === 'cancelled' && 'line-through'
+                            )}
+                          >
+                            {event.status !== 'cancelled' && event.isMeeting && '📅 '}
                             {event.title}
                           </span>
+                          {event.status === 'cancelled' && (
+                            <span className="sr-only">{cancelledLabel}</span>
+                          )}
                         </p>
                         <p className={getCompactCalendarEventMetaClassName(event)}>
                           {timeFormatter.format(event.start_date)}

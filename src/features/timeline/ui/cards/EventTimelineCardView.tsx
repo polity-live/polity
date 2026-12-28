@@ -21,6 +21,7 @@ export interface EventTimelineCardProps {
   event: {
     id: string;
     title: string;
+    status?: string | null;
     description?: string;
     startDate: string | Date;
     endDate?: string | Date;
@@ -147,6 +148,7 @@ export function EventTimelineCardView({
   const participationLoading = Boolean(isParticipationLoading || participation.isLoading);
   const subscriptionLoading = Boolean(isSubscriptionLoading || subscription.isLoading);
   const isSubscribed = event.isSubscribed ?? subscription.isSubscribed;
+  const isCancelled = event.status === 'cancelled';
   const eventPastDisabled = eventTimeStatus === 'past' && !hasParticipationRelationship;
   const subscriptionLoadingLabel = t('common.checks.subscription');
 
@@ -168,7 +170,11 @@ export function EventTimelineCardView({
         subtitleHref={eventSubtitleHref}
         className={eventTone.gradient}
         badge={
-          eventTimeStatus === 'live' ? (
+          isCancelled ? (
+            <BadgeControl variant="secondary">
+              {t('features.events.detail.status.cancelled')}
+            </BadgeControl>
+          ) : eventTimeStatus === 'live' ? (
             <BadgeControl variant="outline" className={eventTone.badge}>
               <span className={cn('h-2 w-2 rounded-full', eventTone.dot)} />
               {t('features.timeline.cards.happeningNow')}
@@ -256,15 +262,15 @@ export function EventTimelineCardView({
 
       <TimelineCardActions>
         {/* RSVP Button with Popover */}
-        <Popover open={rsvpOpen} onOpenChange={setRsvpOpen}>
+        <Popover open={!isCancelled && rsvpOpen} onOpenChange={setRsvpOpen}>
           <PopoverTrigger asChild onClick={e => e.stopPropagation()}>
             <Button
               data-action-id="timeline.event.participation.menu.open"
               data-action-kind="selection"
               variant={getRsvpVariant()}
               size="sm"
-              disabled={eventPastDisabled && !participationLoading}
-              loading={participationLoading}
+              disabled={isCancelled || (eventPastDisabled && !participationLoading)}
+              loading={!isCancelled && participationLoading}
               loadingLabel={getRsvpLabel()}
               className="flex items-center gap-1.5"
             >

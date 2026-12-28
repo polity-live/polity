@@ -21,7 +21,7 @@ export function CalendarExportButton({
 }: CalendarExportButtonProps) {
   const exportableEvents = events.filter(event => {
     const start = toTimestamp(event.start_date);
-    return Number.isFinite(start) && start !== 0;
+    return event.status !== 'cancelled' && Number.isFinite(start) && start !== 0;
   });
 
   const handleExport = () => {

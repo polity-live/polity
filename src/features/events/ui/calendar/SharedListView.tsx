@@ -23,6 +23,7 @@ function toTimelineEvent(event: CalendarEvent) {
   return {
     id: getBaseEventId(event.id),
     title: event.title,
+    status: event.status,
     description: event.description,
     startDate: new Date(event.start_date),
     endDate: event.end_date ? new Date(event.end_date) : undefined,
@@ -41,6 +42,7 @@ function toMeetupEvent(event: CalendarEvent) {
   return {
     id: getBaseEventId(event.id),
     title: event.title,
+    status: event.status,
     description: event.description,
     startDate: event.start_date,
     endDate: event.end_date,
@@ -67,11 +69,23 @@ export function SharedListView({
 
   const renderCalendarEvent = (event: CalendarEvent) => {
     if (compact) {
+      const cancellationLabel =
+        event.status === 'cancelled' ? t('features.events.detail.status.cancelled') : null;
+      const summary = [event.groupName, event.location].filter(Boolean).join(' · ');
       return (
         <EntityListRow
           type="event"
           title={event.title}
-          summary={[event.groupName, event.location].filter(Boolean).join(' · ')}
+          summary={
+            cancellationLabel ? (
+              <>
+                <span>{cancellationLabel}</span>
+                {summary && ` · ${summary}`}
+              </>
+            ) : (
+              summary
+            )
+          }
           metadata={new Intl.DateTimeFormat(language, {
             hour: '2-digit',
             minute: '2-digit',

@@ -4,6 +4,7 @@ import { expect, test } from './fixtures/test';
 import { db } from './fixtures/db';
 import { gotoReady } from './fixtures/domains/groups';
 import { holdZeroSubscription, waitForAppReady } from './fixtures/readiness';
+import { seedOrganizedEvent } from './fixtures/seed';
 
 test('fits the calendar loading placeholders within the viewport @pr @mobile', async ({
   isMobile,
@@ -211,6 +212,125 @@ test('exports filtered calendar occurrences and disables export without matches 
   await search.fill(`${seed.eventTitle} no matching event`);
   await expect(occurrence).toHaveCount(0);
   await expect(exportButton).toBeDisabled();
+});
+
+test('marks cancelled events and meetings across calendar views and exports only active events @pr @mobile', async ({
+  e2eRun,
+  isMobile,
+  page,
+  seed,
+}) => {
+  test.setTimeout(180_000);
+  if (isMobile) await page.setViewportSize({ width: 320, height: 740 });
+  const searchTerm = `${e2eRun.prefix} Calendar status`;
+  const eventTitle = `${searchTerm} Event`;
+  const meetupTitle = `${searchTerm} Meeting`;
+  const activeTitle = `${searchTerm} Active`;
+  const activeId = crypto.randomUUID();
+  const meetupId = crypto.randomUUID();
+  const reason = 'The venue is unavailable';
+  e2eRun.registerEntityId(activeId);
+  e2eRun.registerEntityId(meetupId);
+  await seedOrganizedEvent(activeId, activeTitle, seed.groupId, seed.userId);
+  await seedOrganizedEvent(meetupId, meetupTitle, seed.groupId, seed.extraUserId);
+
+  const sql = db();
+  const [day] = await sql`
+    select to_char(date_trunc('day', now() at time zone 'Europe/Berlin') + interval '4 days',
+                   'YYYY-MM-DD') as day
+  `;
+  await sql`
+    update public.event
+    set title = ${eventTitle}, event_type = 'open',
+      start_date = (${day.day}::date + time '09:00') at time zone 'Europe/Berlin',
+      end_date = (${day.day}::date + time '10:00') at time zone 'Europe/Berlin'
+    where id = ${seed.eventId}::uuid
+  `;
+  await sql`
+    update public.event
+    set event_type = 'meeting', status = 'cancelled', cancel_reason = ${reason}, cancelled_at = now(),
+      meeting_type = 'public-meeting', is_bookable = true, max_bookings = 1,
+      location_url = 'https://meeting.example.test/office-hours',
+      start_date = (${day.day}::date + time '11:00') at time zone 'Europe/Berlin',
+      end_date = (${day.day}::date + time '12:00') at time zone 'Europe/Berlin'
+    where id = ${meetupId}::uuid
+  `;
+  await sql`
+    update public.event
+    set start_date = (${day.day}::date + time '14:00') at time zone 'Europe/Berlin',
+      end_date = (${day.day}::date + time '15:00') at time zone 'Europe/Berlin'
+    where id = ${activeId}::uuid
+  `;
+
+  await gotoReady(page, '/calendar');
+  const controls = page.locator('[data-slot="calendar-controls"]');
+  await controls.getByRole('button', { name: 'Cards', exact: true }).click();
+  const search = page.getByRole('searchbox');
+  await search.fill(searchTerm);
+  const eventCard = page
+    .locator('[data-action-id="timeline.event.open"]')
+    .filter({ hasText: eventTitle });
+  const meetingCard = page
+    .locator('[data-action-id="timeline.meetup.open"]')
+    .filter({ hasText: meetupTitle });
+  await expect(eventCard).toBeVisible({ timeout: 45_000 });
+  await expect(meetingCard).toBeVisible();
+  await expect(
+    eventCard.locator('[data-action-id="timeline.event.participation.menu.open"]')
+  ).toBeVisible();
+
+  const organizerPage = await page.context().newPage();
+  try {
+    await gotoReady(organizerPage, `/event/${seed.eventId}/settings`);
+    await organizerPage.locator('[data-action-id="events.edit.cancel-event.open"]').click();
+    const dialog = organizerPage.getByRole('dialog', { name: 'Cancel Event' });
+    await dialog.getByLabel('Cancellation Reason').fill(reason);
+    await dialog.locator('[data-action-id="events.cancel.confirm"]').click();
+    await expect(dialog).toBeHidden({ timeout: 45_000 });
+  } finally {
+    await organizerPage.close();
+  }
+
+  await expect
+    .soft(eventCard.getByText('Cancelled', { exact: true }))
+    .toBeVisible({ timeout: 15_000 });
+  await expect.soft(meetingCard.getByText('Cancelled', { exact: true })).toBeVisible();
+  await expect.soft(meetingCard.getByText('Available', { exact: true })).toHaveCount(0);
+  await expect
+    .soft(meetingCard.locator('[data-action-id="timeline.meetup.online.open"]'))
+    .toHaveCount(0);
+  await expect
+    .soft(eventCard.locator('[data-action-id="timeline.event.participation.menu.open"]'))
+    .toBeDisabled();
+
+  const exportButton = page.getByRole('button', { name: 'Export Calendar' });
+  const [download] = await Promise.all([page.waitForEvent('download'), exportButton.click()]);
+  const calendar = await readFile(await download.path(), 'utf8');
+  expect(calendar.match(/^BEGIN:VEVENT$/gm)).toHaveLength(1);
+  expect(calendar.replace(/\r?\n[ \t]/g, '')).toContain(`SUMMARY:${activeTitle}`);
+  await search.fill(eventTitle);
+  await expect(exportButton).toBeDisabled();
+  await search.fill(searchTerm);
+
+  await controls.getByRole('button', { name: 'Compact view', exact: true }).click();
+  for (const title of [eventTitle, meetupTitle]) {
+    const row = page.locator('[data-workspace-row]').filter({ hasText: title });
+    await expect(row.getByText('Cancelled', { exact: true })).toBeVisible();
+  }
+  await page.getByRole('button', { name: 'Filters', exact: true }).click();
+  await page.getByLabel('Date', { exact: true }).fill(day.day);
+  for (const view of ['Week', 'Month']) {
+    await controls.getByRole('button', { name: view, exact: true }).click();
+    for (const title of [eventTitle, meetupTitle]) {
+      await expect(
+        page.getByRole('button', { name: new RegExp(`${title} Cancelled`) })
+      ).toBeVisible();
+    }
+  }
+  const cancelled = page.getByRole('button', { name: new RegExp(`${eventTitle} Cancelled`) });
+  if (isMobile) await cancelled.tap();
+  else await cancelled.press('Enter');
+  await expect(page.getByRole('alert').getByText(reason, { exact: true })).toBeVisible();
 });
 
 test('keeps weekly calendar occurrences at the same local time after the clocks change @pr @mobile', async ({

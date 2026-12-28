@@ -158,7 +158,8 @@ describe('event calendar component contracts', () => {
       start_date: '2026-08-03T10:00:00.000Z',
       end_date: Date.UTC(2026, 7, 3, 11),
     } as any;
-    render(<CalendarExportButton events={[ordinary, fallback]} filename="polity.ics" />);
+    const cancelled = { ...ordinary, id: 'cancelled-event', status: 'cancelled' };
+    render(<CalendarExportButton events={[ordinary, cancelled, fallback]} filename="polity.ics" />);
     expect(calendar.downloadICalFile).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Export calendar' }));
     expect(calendar.downloadICalFile).toHaveBeenCalledWith(
@@ -188,7 +189,14 @@ describe('event calendar component contracts', () => {
     const exportButton = screen.getByRole<HTMLButtonElement>('button', { name: 'Export calendar' });
     expect(exportButton.disabled).toBe(true);
 
-    rerender(<CalendarExportButton events={[{ ...ordinary, start_date: 0 }]} />);
+    rerender(
+      <CalendarExportButton
+        events={[
+          { ...ordinary, start_date: 0 },
+          { ...ordinary, status: 'cancelled' },
+        ]}
+      />
+    );
     expect(exportButton.disabled).toBe(true);
     fireEvent.click(exportButton);
     expect(calendar.downloadICalFile).not.toHaveBeenCalled();
