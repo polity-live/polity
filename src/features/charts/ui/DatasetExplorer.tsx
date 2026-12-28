@@ -296,7 +296,9 @@ export function DatasetExplorer({
   const [preview, setPreview] = useState<DatasetPreview | null>(null);
   const [quick, setQuick] = useState({
     area: Boolean(request.filters?.area),
-    period: Boolean(request.filters?.period),
+    period: request.filters?.period
+      ? { from: String(request.filters.period.start), to: String(request.filters.period.end) }
+      : null,
   });
   const [scopeApplying, setScopeApplying] = useState(false);
   const [scopeError, setScopeError] = useState<string | null>(null);
@@ -460,14 +462,24 @@ export function DatasetExplorer({
       : (dimensions
           .find(dimension => dimension.id === column)
           ?.values.find(value => value.id === raw)?.label ?? raw);
-  const changeCondition = (column: DatasetColumnProfile, condition?: DatasetRowCondition) => {
+  const cancelQuickValidation = () => {
     quickController.current?.abort();
+    quickController.current = null;
     setScopeApplying(false);
     setScopeError(null);
     setScopeDownloadAvailable(false);
+  };
+  const editQuickFilters = () => {
+    cancelQuickValidation();
+    setScopeDirty(true);
+  };
+  const changeCondition = (column: DatasetColumnProfile, condition?: DatasetRowCondition) => {
+    cancelQuickValidation();
     if (column.role === 'geo' || column.role === 'time') {
       const kind = column.role === 'geo' ? 'area' : 'period';
-      setQuick(current => ({ ...current, [kind]: false }));
+      setQuick(current =>
+        kind === 'area' ? { ...current, area: false } : { ...current, period: null }
+      );
       setScope(current => ({
         ...current,
         [kind]: null,
@@ -519,10 +531,7 @@ export function DatasetExplorer({
     ) &&
     (!from || !to || Number(from) <= Number(to));
   const clearQuick = (all = false) => {
-    quickController.current?.abort();
-    setScopeApplying(false);
-    setScopeError(null);
-    setScopeDownloadAvailable(false);
+    cancelQuickValidation();
     const affected =
       preview?.columns
         .filter(
@@ -547,7 +556,7 @@ export function DatasetExplorer({
     );
     setConditions(current => (all ? [] : current.filter(item => !affected.includes(item.column))));
     if (all || quick.period) setTimeRange(null);
-    setQuick({ area: false, period: false });
+    setQuick({ area: false, period: null });
     setArea('');
     setFrom('');
     setTo('');
@@ -596,7 +605,7 @@ export function DatasetExplorer({
       setRowFilters(nextRows);
       setConditions(nextConditions);
       setTimeRange(null);
-      setQuick({ area: Boolean(nextScope.area), period: Boolean(nextScope.period) });
+      setQuick({ area: Boolean(nextScope.area), period: nextScope.period ? { from, to } : null });
       setScopeDirty(false);
     } catch (failure) {
       if (!controller.signal.aborted) {
@@ -640,7 +649,7 @@ export function DatasetExplorer({
               data-action-id="charts.dataset-explorer.scope.area"
               onChange={event => {
                 setArea(event.target.value);
-                setScopeDirty(true);
+                editQuickFilters();
               }}
               placeholder={t('plateJs.dataView.allValues')}
             />
@@ -654,7 +663,7 @@ export function DatasetExplorer({
               data-action-id="charts.dataset-explorer.scope.start"
               onChange={event => {
                 setFrom(event.target.value);
-                setScopeDirty(true);
+                editQuickFilters();
               }}
             />
           </label>
@@ -667,7 +676,7 @@ export function DatasetExplorer({
               data-action-id="charts.dataset-explorer.scope.end"
               onChange={event => {
                 setTo(event.target.value);
-                setScopeDirty(true);
+                editQuickFilters();
               }}
             />
           </label>
@@ -811,7 +820,9 @@ export function DatasetExplorer({
                     )
                 : []),
               ...(quick.period
-                ? [`${t('plateJs.dataView.searchPeriod')}: ${from || '…'}–${to || '…'}`]
+                ? [
+                    `${t('plateJs.dataView.searchPeriod')}: ${quick.period.from || '…'}–${quick.period.to || '…'}`,
+                  ]
                 : []),
               ...Object.entries(rowFilters)
                 .filter(([, value]) => value)
