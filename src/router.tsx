@@ -13,7 +13,9 @@ export function getRouter() {
   return createRouter({
     routeTree,
     scrollRestoration: true,
-    defaultPreload: 'intent',
+    // The app shell delegates link intent so scrolling past a stationary
+    // pointer does not preload the destination of each passing card.
+    defaultPreload: false,
     defaultPreloadDelay: 50,
     defaultPreloadStaleTime: 0,
   });

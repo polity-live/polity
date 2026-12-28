@@ -195,6 +195,12 @@ test.describe('final search cards', () => {
           .poll(() => results.evaluate(node => node.contains(document.activeElement)))
           .toBe(true);
       }
+      await expect(firstTitle).toHaveCount(0);
+
+      const afterPaging = await scrollTop();
+      await page.keyboard.press('PageUp');
+      await expect.poll(scrollTop).toBeLessThan(afterPaging - 60);
+      await expect(results).toBeFocused();
 
       await page.keyboard.press('Tab');
       await expect

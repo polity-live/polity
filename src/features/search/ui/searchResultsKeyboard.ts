@@ -11,9 +11,22 @@ export function handleSearchResultsKeyDown(event: KeyboardEvent<HTMLDivElement>)
 
   const results = event.currentTarget;
   const target = event.target as HTMLElement;
-  if (pagingKeys.includes(event.key) && target !== results && !target.closest(editingControls)) {
-    // Keep native scrolling on the results even after the focused card leaves the DOM.
-    results.focus({ preventScroll: true });
+  if (pagingKeys.includes(event.key) && !target.closest(editingControls)) {
+    // Keep focus on the list after the current card leaves the virtual window.
+    if (target !== results) results.focus({ preventScroll: true });
+
+    if (
+      (event.key === 'PageDown' || event.key === 'PageUp') &&
+      results.scrollHeight > results.clientHeight
+    ) {
+      // Apply every page key even while the browser is processing the preceding scroll.
+      event.preventDefault();
+      const direction = event.key === 'PageDown' ? 1 : -1;
+      results.scrollBy({
+        top: direction * Math.max(1, Math.floor(results.clientHeight * 0.875)),
+        behavior: 'instant',
+      });
+    }
     return;
   }
 
