@@ -15,7 +15,6 @@ import {
   TimelineCardActionButton,
 } from './TimelineCardBase';
 
-
 /**
  * Format duration from seconds to MM:SS or HH:MM:SS
  */

@@ -44,7 +44,6 @@ import {
 import { cn } from '@/features/shared/utils/utils.ts';
 import type { UserMenuAmendment, UserMenuEvent, UserMenuGroup } from './logic/userMenuItems';
 
-
 const optionClassName =
   'flex w-full min-w-0 items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm outline-hidden hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:pointer-events-none';
 const sectionTriggerClassName = cn(

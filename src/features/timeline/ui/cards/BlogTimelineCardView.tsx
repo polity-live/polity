@@ -21,7 +21,6 @@ import {
   TimelineCardBadge,
 } from './TimelineCardBase';
 
-
 /**
  * Format reading time for display
  */
