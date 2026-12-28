@@ -32,7 +32,8 @@ describe('useValidatedInputFieldController', () => {
     expect(provided.result.current.hasValue).toBe(false);
     expect(provided.result.current.computedValid).toBe(false);
     expect(provided.result.current.computedInvalid).toBe(false);
-    expect(provided.result.current.suggestions).toEqual([]);
+    expect(provided.result.current.suggestions).toBeUndefined();
+    expect(provided.result.current.visibleSuggestions).toEqual([]);
     expect(provided.result.current.showHint).toBe('focus');
     provided.unmount();
 

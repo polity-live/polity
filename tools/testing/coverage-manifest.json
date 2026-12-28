@@ -77761,6 +77761,16 @@
             "coveredStatements": 16,
             "totalStatements": 16
           }
+        },
+        {
+          "file": "src/features/shared/ui/form/__tests__/validated-input.browser-component.test.tsx",
+          "project": "browser-component",
+          "caseId": "keeps the next control in place when a focused validation hint disappears"
+        },
+        {
+          "file": "src/features/shared/ui/form/__tests__/validated-input.browser-component.test.tsx",
+          "project": "browser-component",
+          "caseId": "keeps focus in the combobox and exposes the active suggestion while using the keyboard"
         }
       ],
       "suggestedTestRefs": [

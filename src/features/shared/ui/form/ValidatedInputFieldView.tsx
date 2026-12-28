@@ -17,7 +17,7 @@ export interface ValidatedInputFieldViewProps {
   valid: any;
   invalid: any;
   icon: any;
-  suggestions: any[];
+  suggestions?: ValidatedInputSuggestion[];
   showHint: any;
   className: any;
   onFocus: any;
@@ -53,6 +53,7 @@ export function ValidatedInputFieldView({
   onChange,
   hint,
   icon,
+  suggestions,
   showHint,
   className,
   onFocus,
@@ -74,6 +75,20 @@ export function ValidatedInputFieldView({
   applySuggestion,
   handleKeyDown,
 }: ValidatedInputFieldViewProps) {
+  const activeSuggestionId =
+    showSuggestions && visibleSuggestions[selectedSuggestionIndex]
+      ? `${suggestionsId}-option-${selectedSuggestionIndex}`
+      : undefined;
+  const suggestionAttributes = suggestions
+    ? {
+        role: 'combobox',
+        'aria-autocomplete': 'list' as const,
+        'aria-expanded': showSuggestions,
+        'aria-controls': showSuggestions ? suggestionsId : undefined,
+        'aria-activedescendant': activeSuggestionId,
+      }
+    : undefined;
+
   return (
     <div className="space-y-2">
       <Label htmlFor={inputId}>{label}</Label>
@@ -85,6 +100,7 @@ export function ValidatedInputFieldView({
         ) : null}
         <Input
           {...inputProps}
+          {...suggestionAttributes}
           id={inputId}
           value={value}
           onChange={event => {
@@ -104,12 +120,8 @@ export function ValidatedInputFieldView({
             onBlur?.(event);
           }}
           onKeyDown={handleKeyDown}
-          role="combobox"
           aria-invalid={computedInvalid || undefined}
           data-valid={computedValid ? 'true' : undefined}
-          aria-autocomplete={visibleSuggestions.length > 0 ? 'list' : undefined}
-          aria-expanded={showSuggestions}
-          aria-controls={showSuggestions ? suggestionsId : undefined}
           className={cn(icon ? 'pl-10' : undefined, className)}
         />
         {showSuggestions ? (
@@ -124,8 +136,10 @@ export function ValidatedInputFieldView({
               return (
                 <button
                   key={`${option.value}-${option.label ?? ''}`}
+                  id={`${suggestionsId}-option-${index}`}
                   type="button"
                   role="option"
+                  tabIndex={-1}
                   aria-selected={isSelected}
                   className={cn(
                     'flex w-full flex-col items-start px-3 py-2 text-left transition-colors',

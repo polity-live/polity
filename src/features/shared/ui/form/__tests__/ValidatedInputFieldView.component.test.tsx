@@ -12,13 +12,15 @@ afterEach(() => cleanup());
 
 describe('ValidatedInputFieldView', () => {
   it('handles input and suggestion interactions with validation feedback', () => {
+    const suggestions = [
+      { value: 'Alpha', label: 'First choice' },
+      { value: 'Beta', label: 'Beta' },
+      { value: 'Gamma' },
+    ];
     const props = buildProps({
       icon: <span>Icon</span>,
-      visibleSuggestions: [
-        { value: 'Alpha', label: 'First choice' },
-        { value: 'Beta', label: 'Beta' },
-        { value: 'Gamma' },
-      ],
+      suggestions,
+      visibleSuggestions: suggestions,
       showSuggestions: true,
       computedInvalid: true,
       showHint: 'always',
@@ -52,6 +54,9 @@ describe('ValidatedInputFieldView', () => {
     expect(input.getAttribute('aria-invalid')).toBe('true');
     expect(input.getAttribute('role')).toBe('combobox');
     expect(input.getAttribute('aria-expanded')).toBe('true');
+    expect(input.getAttribute('aria-activedescendant')).toBe(
+      screen.getByRole('option', { name: /Alpha/ }).id
+    );
   });
 
   it('supports a valid plain input without suggestions or optional focus callbacks', () => {
@@ -69,14 +74,14 @@ describe('ValidatedInputFieldView', () => {
     });
     render(<ValidatedInputFieldView {...props} />);
 
-    const input = screen.getByLabelText('Name');
+    const input = screen.getByRole('textbox', { name: 'Name' });
     fireEvent.focus(input);
     fireEvent.blur(input);
 
     expect(input.getAttribute('data-valid')).toBe('true');
     expect(input.getAttribute('aria-autocomplete')).toBeNull();
-    expect(input.getAttribute('role')).toBe('combobox');
-    expect(input.getAttribute('aria-expanded')).toBe('false');
+    expect(input.getAttribute('role')).toBeNull();
+    expect(input.getAttribute('aria-expanded')).toBeNull();
     expect(input.getAttribute('aria-controls')).toBeNull();
     expect(screen.queryByRole('listbox')).toBeNull();
     expect(screen.getByText('Helpful hint')).toBeTruthy();
@@ -111,7 +116,6 @@ function buildProps(
     valid: undefined,
     invalid: undefined,
     icon: null,
-    suggestions: [],
     showHint: 'always',
     className: 'custom',
     onFocus: vi.fn(),

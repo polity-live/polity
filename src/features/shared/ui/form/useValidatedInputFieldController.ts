@@ -32,7 +32,7 @@ export function useValidatedInputFieldController({
   valid,
   invalid,
   icon,
-  suggestions = [],
+  suggestions,
   showHint = 'focus',
   className,
   onFocus,
@@ -52,7 +52,7 @@ export function useValidatedInputFieldController({
   const immediateValue = value.trim();
   const evaluationValue = validator ? debouncedValue : immediateValue;
   const hasValue = evaluationValue.length > 0;
-  const visibleSuggestions = suggestions.slice(0, 6);
+  const visibleSuggestions = suggestions?.slice(0, 6) ?? [];
 
   const computedValid =
     hasValue &&
