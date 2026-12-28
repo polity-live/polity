@@ -30,15 +30,19 @@ export function useMeetingsByCreator(userId?: string) {
 export function getInstanceBookingCount(
   participants: readonly { user_id: string; instance_date?: number | null }[],
   creatorId: string,
-  instanceDate: number | null
+  instanceDate: number | null,
+  bookingCounts?: Readonly<Record<string, number>> | null
 ): number {
-  return participants.filter(p => {
+  const visibleCount = participants.filter(p => {
     if (p.user_id === creatorId) return false;
     if (instanceDate === null || instanceDate === undefined) {
       return p.instance_date === null || p.instance_date === undefined || p.instance_date === 0;
     }
     return p.instance_date === instanceDate;
   }).length;
+  // Participant rows may be filtered for visitors. Keep their optimistic booking visible
+  // while the count from the server catches up.
+  return Math.max(bookingCounts?.[String(instanceDate ?? 0)] ?? 0, visibleCount);
 }
 
 /**

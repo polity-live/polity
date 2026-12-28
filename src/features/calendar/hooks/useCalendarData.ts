@@ -37,7 +37,12 @@ export const useCalendarData = () => {
         return instances.map(instance => {
           const instanceDate = instance.isRecurringInstance ? instance.start_date : null;
           const bookingCount = isMeeting
-            ? getInstanceBookingCount(participants, event.creator_id, instanceDate)
+            ? getInstanceBookingCount(
+                participants,
+                event.creator_id,
+                instanceDate,
+                event.meeting_booking_counts
+              )
             : undefined;
           const bookedByMe = isMeeting
             ? isBookedByUser(participants, user.id, instanceDate)

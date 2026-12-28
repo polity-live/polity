@@ -101,7 +101,10 @@ export function useMeetPage(userId: string) {
   // Dialog state
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [isBookingDialogOpen, setIsBookingDialogOpen] = useState(false);
-  const [selectedInstance, setSelectedInstance] = useState<MeetingInstance | null>(null);
+  const [bookingSelection, setBookingSelection] = useState<Pick<
+    MeetingInstance,
+    'parentEventId' | 'instanceDate'
+  > | null>(null);
 
   // Expand all meetings (recurring + one-time) into instances within a generous window
   const allInstances = useMemo(() => {
@@ -119,7 +122,12 @@ export function useMeetPage(userId: string) {
       for (const inst of expanded) {
         const instDateMs = inst.isRecurringInstance ? inst.start_date : null;
         const participants = [...(meeting.participants ?? [])] as MeetingInstance['participants'];
-        const bookingCount = getInstanceBookingCount(participants, meeting.creator_id, instDateMs);
+        const bookingCount = getInstanceBookingCount(
+          participants,
+          meeting.creator_id,
+          instDateMs,
+          meeting.meeting_booking_counts
+        );
         const bookedByMe = currentUser
           ? isBookedByUser(participants, currentUser.id, instDateMs)
           : false;
@@ -149,6 +157,14 @@ export function useMeetPage(userId: string) {
 
     return instances.sort((a, b) => a.startDate - b.startDate);
   }, [meetings, selectedDate, currentUser, view, t]);
+
+  const selectedInstance = bookingSelection
+    ? (allInstances.find(
+        instance =>
+          instance.parentEventId === bookingSelection.parentEventId &&
+          instance.instanceDate === bookingSelection.instanceDate
+      ) ?? null)
+    : null;
 
   // Filter instances based on current view
   const filteredInstances = useMemo(() => {
@@ -205,7 +221,7 @@ export function useMeetPage(userId: string) {
         meetingActions.bookMeeting(instance.parentEventId, instance.instanceDate)
       );
       setIsBookingDialogOpen(false);
-      setSelectedInstance(null);
+      setBookingSelection(null);
     },
     [currentUser?.id, meetingActions]
   );
@@ -296,7 +312,10 @@ export function useMeetPage(userId: string) {
   const openBookingDialog = useCallback(
     (instance: MeetingInstance) => {
       if (!currentUser?.id) return;
-      setSelectedInstance(instance);
+      setBookingSelection({
+        parentEventId: instance.parentEventId,
+        instanceDate: instance.instanceDate,
+      });
       setIsBookingDialogOpen(true);
     },
     [currentUser?.id]
@@ -332,7 +351,6 @@ export function useMeetPage(userId: string) {
     isBookingDialogOpen,
     setIsBookingDialogOpen,
     selectedInstance,
-    setSelectedInstance,
 
     // Handlers
     handleBookMeeting,

@@ -70,6 +70,7 @@ describe('useMeetingData', () => {
         max_bookings: 3,
         is_bookable: true,
         participants: [{ user_id: 'user-2' }],
+        meeting_booking_counts: { 0: 1 },
       },
     ];
     const { result } = renderHook(() => useMeetingData('event-1'));
@@ -82,7 +83,9 @@ describe('useMeetingData', () => {
       isAuthenticated: true,
     });
     expect(mocks.bookedByUser).toHaveBeenCalledWith([{ user_id: 'user-2' }], 'user-1', null);
-    expect(mocks.bookingCount).toHaveBeenCalledWith([{ user_id: 'user-2' }], 'user-1', null);
+    expect(mocks.bookingCount).toHaveBeenCalledWith([{ user_id: 'user-2' }], 'user-1', null, {
+      0: 1,
+    });
   });
 
   it('uses anonymous, participant, time, and capacity fallbacks for sparse events', () => {
@@ -112,7 +115,7 @@ describe('useMeetingData', () => {
       isAvailable: false,
     });
     expect(mocks.bookedByUser).not.toHaveBeenCalled();
-    expect(mocks.bookingCount).toHaveBeenCalledWith([], 'owner-1', null);
+    expect(mocks.bookingCount).toHaveBeenCalledWith([], 'owner-1', null, undefined);
   });
 
   it('falls back from a missing end date to the start date', () => {

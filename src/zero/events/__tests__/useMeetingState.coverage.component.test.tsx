@@ -60,4 +60,14 @@ describe('meeting state', () => {
     expect(isBookedByUser(participants, 'user-match', 100)).toBe(true);
     expect(isBookedByUser(participants, 'user-other', 100)).toBe(false);
   });
+
+  it('uses the count for the selected occurrence even when the viewer cannot read the other bookings', () => {
+    const counts = { 0: 1, 100: 3, 300: 5 };
+    expect(getInstanceBookingCount([], 'creator', null, counts)).toBe(1);
+    expect(getInstanceBookingCount([], 'creator', 100, counts)).toBe(3);
+    expect(getInstanceBookingCount([], 'creator', 200, counts)).toBe(0);
+    expect(
+      getInstanceBookingCount([{ user_id: 'viewer', instance_date: 200 }], 'creator', 200, counts)
+    ).toBe(1);
+  });
 });

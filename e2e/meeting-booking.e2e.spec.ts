@@ -1,3 +1,4 @@
+import { authenticateActor, removeActorAuthState } from './fixtures/auth';
 import { db } from './fixtures/db';
 import { waitForAppReady } from './fixtures/readiness';
 import { deterministicE2EUuid } from './fixtures/run';
@@ -174,6 +175,94 @@ test('books a personal meeting, restores the booking, and cancels it @nightly @m
   await expect(bookings.getByRole('heading', { name: title, exact: true })).toHaveCount(0);
 });
 
+test('updates the last free spot in an open meeting booking dialog @pr @mobile', async ({
+  browser,
+  e2eRun,
+  isMobile,
+  page,
+  seed,
+}) => {
+  test.setTimeout(240_000);
+  if (isMobile) await page.setViewportSize({ width: 320, height: 740 });
+  const sql = db();
+  const meetingId = crypto.randomUUID();
+  const title = `${e2eRun.prefix} Last available spot`;
+  const peer = e2eRun.actor('meeting-booker');
+  e2eRun.registerEntityId(meetingId);
+  await sql`
+    insert into public.event (
+      id, title, status, event_type, meeting_type, is_bookable, max_bookings, attendance_mode,
+      visibility, start_date, end_date, timezone, creator_id, created_at, updated_at
+    ) values (
+      ${meetingId}, ${title}, 'published', 'meeting', 'public-meeting', true, 1, 'offline',
+      'public', now() + interval '1 day', now() + interval '1 day 30 minutes', 'Europe/Berlin',
+      ${seed.extraUserId}, now(), now()
+    )
+  `;
+  await authenticateActor(browser, peer);
+  const peerContext = await browser.newContext({ storageState: peer.storageStatePath });
+  try {
+    const peerPage = await peerContext.newPage();
+    const url = `/user/${seed.extraUserId}/meet`;
+    await page.goto(url);
+    await waitForAppReady(page);
+    const offer = page.getByRole('button', { name: title, exact: true });
+    await expect(offer).toBeVisible({ timeout: 45_000 });
+    if (isMobile) await offer.tap();
+    else await offer.press('Enter');
+    const dialog = page.getByRole('dialog', { name: 'Book meeting offer' });
+    const confirm = dialog.getByRole('button', { name: 'Confirm Booking', exact: true });
+    await expect(confirm).toBeEnabled();
+
+    await peerPage.goto(url);
+    await waitForAppReady(peerPage);
+    await peerPage.getByRole('button', { name: title, exact: true }).click();
+    const peerDialog = peerPage.getByRole('dialog', { name: 'Book meeting offer' });
+    await peerDialog.getByRole('button', { name: 'Confirm Booking', exact: true }).click();
+    const bookings = async () => {
+      const rows = await sql`
+        select user_id from public.event_participant where event_id = ${meetingId}
+      `;
+      return rows.map(row => row.user_id);
+    };
+    await expect.poll(bookings, { timeout: 45_000 }).toEqual([peer.id]);
+    await expect(confirm).toBeDisabled({ timeout: 20_000 });
+    await expect(dialog.getByRole('status')).toHaveText('Fully Booked');
+
+    const peerBookings = peerPage.getByRole('tabpanel', { name: 'My booked meetings' });
+    await peerBookings.locator('[data-action-id="timeline.meetup.booking.cancel"]').click();
+    await expect.poll(bookings, { timeout: 45_000 }).toEqual([]);
+    await expect(confirm).toBeEnabled({ timeout: 20_000 });
+    await expect(dialog.getByRole('status')).toHaveText('Available');
+    if (isMobile) await confirm.tap();
+    else await confirm.press('Enter');
+    await expect.poll(bookings, { timeout: 45_000 }).toEqual([seed.userId]);
+    await expect(dialog).toBeHidden();
+
+    await page.reload();
+    await waitForAppReady(page);
+    await expect(
+      page
+        .getByRole('tabpanel', { name: 'My booked meetings' })
+        .getByRole('heading', { name: title })
+    ).toBeVisible({ timeout: 45_000 });
+
+    await offer.click();
+    await expect(dialog.getByRole('status')).toHaveText('You have already booked this meeting.');
+    await sql`
+      update public.event set status = 'cancelled', cancelled_at = now() where id = ${meetingId}
+    `;
+    await expect(dialog.getByRole('status')).toHaveText(
+      'This meeting is no longer available to book.',
+      { timeout: 20_000 }
+    );
+    await expect(confirm).toBeDisabled();
+  } finally {
+    await peerContext.close();
+    await removeActorAuthState(peer);
+  }
+});
+
 test('books the local occurrence of a meeting series after the clocks change @pr @mobile', async ({
   e2eRun,
   isMobile,
@@ -238,6 +327,10 @@ test('books the local occurrence of a meeting series after the clocks change @pr
     return row?.seconds ?? null;
   };
   await expect.poll(bookingInstant, { timeout: 15_000 }).toBe(afterChange.getTime() / 1000);
+  const [bookedEvent] = await sql`
+    select meeting_booking_counts from public.event where id = ${meetingId}
+  `;
+  expect(bookedEvent?.meeting_booking_counts).toEqual({ [afterChange.getTime()]: 1 });
 
   await page.reload({ waitUntil: 'domcontentloaded' });
   await waitForAppReady(page);
@@ -247,4 +340,8 @@ test('books the local occurrence of a meeting series after the clocks change @pr
   });
   await bookings.locator('[data-action-id="timeline.meetup.booking.cancel"]').click();
   await expect.poll(bookingInstant, { timeout: 15_000 }).toBeNull();
+  const [cancelledBookingEvent] = await sql`
+    select meeting_booking_counts from public.event where id = ${meetingId}
+  `;
+  expect(cancelledBookingEvent?.meeting_booking_counts).toEqual({});
 });

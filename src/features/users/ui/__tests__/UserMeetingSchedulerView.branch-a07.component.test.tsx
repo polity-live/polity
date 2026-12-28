@@ -204,6 +204,7 @@ describe('UserMeetingSchedulerView branch campaign A07', () => {
       bookingCount: 2,
       maxBookings: 5,
       isBookedByMe: false,
+      isBookable: true,
     };
     const viewProps = props({
       isAuthenticated: true,

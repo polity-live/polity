@@ -82,6 +82,12 @@ export const meetTranslations = {
     compactCancelBooking: 'Cancel',
     compactViewInCalendar: 'Calendar',
   },
+  bookingStatus: {
+    available: 'Available',
+    booked: 'You have already booked this meeting.',
+    full: 'Fully Booked',
+    unavailable: 'This meeting is no longer available to book.',
+  },
   toasts: {
     booked: 'Meeting booked successfully',
     bookFailed: 'Failed to book meeting',

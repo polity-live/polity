@@ -2,7 +2,7 @@
   "version": 1,
   "expectedInventory": {
     "tables": 194,
-    "columns": 1993,
+    "columns": 1994,
     "primaryKeys": 194,
     "checks": 186,
     "foreignKeys": 478,
@@ -10,8 +10,8 @@
     "uniqueIndexes": 32,
     "uniqueRules": 108,
     "indexes": 770,
-    "functions": 122,
-    "triggers": 124,
+    "functions": 124,
+    "triggers": 126,
     "policies": 167,
     "cronBranches": 2
   },
@@ -49,6 +49,7 @@
       "behavior": [
         "event_cohost_groups.sql",
         "events_agenda_delegation.sql",
+        "meeting_booking_counts.sql",
         "schema_constraints.sql",
         "entity_activity_logs.sql"
       ]
@@ -347,6 +348,7 @@
       "behavior": [
         "event_cohost_groups.sql",
         "event_studio.sql",
+        "meeting_booking_counts.sql",
         "account_configuration.sql",
         "canvas_workflows.sql",
         "ai_diagnostics.sql",

@@ -41,7 +41,12 @@ export function useGroupEventsPage(groupId: string) {
       return instances.map(instance => {
         const instanceDate = instance.isRecurringInstance ? instance.start_date : null;
         const bookingCount = isMeeting
-          ? getInstanceBookingCount(participants, event.creator_id, instanceDate)
+          ? getInstanceBookingCount(
+              participants,
+              event.creator_id,
+              instanceDate,
+              event.meeting_booking_counts
+            )
           : undefined;
         const bookedByMe =
           isMeeting && user ? isBookedByUser(participants, user.id, instanceDate) : undefined;

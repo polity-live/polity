@@ -147,12 +147,13 @@ describe('UserMeetingSchedulerView actions', () => {
       selectedInstance: {
         id: 'instance-1',
         title: 'Meeting',
-        startDate: new Date('2026-07-20T12:00:00Z').getTime(),
-        endDate: new Date('2026-07-20T12:30:00Z').getTime(),
+        startDate: Date.now() + 60 * 60 * 1000,
+        endDate: Date.now() + 90 * 60 * 1000,
         locationName: 'Online',
         locationUrl: 'https://example.test/meeting',
         bookingCount: 0,
         maxBookings: 3,
+        isBookable: true,
         isBookedByMe: false,
       },
     });

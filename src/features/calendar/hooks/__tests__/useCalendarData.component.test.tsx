@@ -97,6 +97,7 @@ describe('useCalendarData', () => {
         stream_url: 'https://stream.example.org',
         is_bookable: true,
         max_bookings: 10,
+        meeting_booking_counts: { 100: 4 },
         instances: [
           {
             id: 'meeting-instance',
@@ -137,7 +138,9 @@ describe('useCalendarData', () => {
       isBookedByMe: true,
       stream_url: 'https://stream.example.org',
     });
-    expect(mocks.bookingCount).toHaveBeenCalledWith([{ id: 'participant-1' }], 'creator-1', 100);
+    expect(mocks.bookingCount).toHaveBeenCalledWith([{ id: 'participant-1' }], 'creator-1', 100, {
+      100: 4,
+    });
     expect(mocks.bookedByUser).toHaveBeenCalledWith([{ id: 'participant-1' }], 'user-1', 100);
   });
 
