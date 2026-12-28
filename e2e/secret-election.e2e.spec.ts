@@ -9,6 +9,7 @@ import {
   authenticateGovernanceActor,
   governanceActors,
   governanceEntityId,
+  waitForVoteConfirmationAndClose,
 } from './fixtures/domains/governance';
 
 const VOTING_PIN = '2468';
@@ -23,22 +24,18 @@ async function castCandidate(page: Page, candidateName: string) {
   await page.locator('[data-action-id="agendas.toolbar.ballot.cast"]').click();
   const ballotDialog = page.getByRole('dialog', { name: /Cast Vote|Stimme abgeben/i });
   await ballotDialog.getByRole('button').filter({ hasText: candidateName }).click();
-  await ballotDialog.getByRole('button', { name: /Confirm|Bestätigen/i }).click();
+  await ballotDialog.getByRole('button', { name: /^(Confirm|Bestätigen)$/i }).click();
 
   const pinDialog = page.getByRole('dialog', { name: /Confirm with PIN|Mit PIN bestätigen/i });
   const pinInputs = pinDialog.locator('input[inputmode="numeric"]');
   await expect(pinInputs).toHaveCount(4);
-  const resolvedPinInputs = await pinInputs.all();
-  for (const [digit, input] of [...VOTING_PIN].map(
-    (digit, index) => [digit, resolvedPinInputs[index]] as const
-  )) {
-    await input.fill(digit);
-  }
-  const submissionOverlay = page.locator('[data-slot="vote-submission-overlay"]');
-  await expect(submissionOverlay.getByText(/^(Vote submitted|Stimme abgegeben)$/i)).toBeVisible({
-    timeout: 60_000,
-  });
-  await expect(submissionOverlay).toBeHidden();
+  const enterPin = async () => {
+    for (const [index, digit] of Array.from(VOTING_PIN).entries()) {
+      await pinInputs.nth(index).fill(digit);
+    }
+  };
+  const [handoff] = await Promise.all([waitForVoteConfirmationAndClose(page), enterPin()]);
+  expect(handoff.selectionReappeared).toBe(false);
   await expect(pinDialog).toBeHidden();
 }
 

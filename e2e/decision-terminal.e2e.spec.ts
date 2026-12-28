@@ -4,6 +4,7 @@ import {
   E2E_VOTING_PIN,
   fixtureVotingPasswordHash,
   governanceEntityId,
+  waitForVoteConfirmationAndClose,
 } from './fixtures/domains/governance';
 import { openGroupActorPage } from './fixtures/domains/groups';
 import { holdZeroSubscription, waitForAppReady } from './fixtures/readiness';
@@ -92,10 +93,12 @@ test('distinguishes missing results from a completed tally @nightly @mobile', as
 
 test('casts an indicative vote from the decision terminal and restores the tally @pr @mobile', async ({
   e2eRun,
+  isMobile,
   page,
   seed,
 }) => {
   test.setTimeout(240_000);
+  if (isMobile) await page.setViewportSize({ width: 320, height: 740 });
   const sql = db();
   const voteId = governanceEntityId(e2eRun, 'terminal-vote');
   const acceptId = governanceEntityId(e2eRun, 'terminal-vote-accept');
@@ -154,24 +157,14 @@ test('casts an indicative vote from the decision terminal and restores the tally
   await dialog.getByRole('button', { name: 'Confirm', exact: true }).click({ timeout: 15_000 });
   const pin = page.getByRole('dialog', { name: 'Confirm with PIN' });
   await expect(pin.getByRole('textbox')).toHaveCount(E2E_VOTING_PIN.length);
-  for (const [index, digit] of Array.from(E2E_VOTING_PIN).entries()) {
-    await pin.getByRole('textbox', { name: `Digit ${index + 1}`, exact: true }).fill(digit);
-  }
-  await page.waitForFunction(
-    () => {
-      const status = document.querySelector(
-        '[data-slot="vote-submission-overlay"] [role="status"]'
-      );
-      return (
-        !!status &&
-        status.textContent?.trim() === 'Vote submitted' &&
-        status.getClientRects().length > 0 &&
-        getComputedStyle(status).visibility === 'visible'
-      );
-    },
-    undefined,
-    { polling: 'raf', timeout: 60_000 }
-  );
+  const enterPin = async () => {
+    for (const [index, digit] of Array.from(E2E_VOTING_PIN).entries()) {
+      await pin.getByRole('textbox', { name: `Digit ${index + 1}`, exact: true }).fill(digit);
+    }
+  };
+  const [handoff] = await Promise.all([waitForVoteConfirmationAndClose(page), enterPin()]);
+  expect(handoff.selectionReappeared).toBe(false);
+  await expect(vote.getByText(/^1 votes?$/i)).toBeVisible({ timeout: 60_000 });
   await expect
     .poll(async () => {
       return sql`

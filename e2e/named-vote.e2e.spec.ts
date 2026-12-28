@@ -11,6 +11,7 @@ import {
   fixtureVotingPasswordHash,
   governanceActors,
   governanceEntityId,
+  waitForVoteConfirmationAndClose,
 } from './fixtures/domains/governance';
 
 const castBallot = '[data-action-id="agendas.toolbar.ballot.cast"]';
@@ -36,12 +37,16 @@ async function enterBallotPin(dialog: Locator) {
 }
 
 async function castChoice(page: Page, label: string) {
-  await enterBallotPin(await openBallotPin(page, label));
-  const submission = page.locator(submissionOverlay);
-  await expect(submission.getByText('Vote submitted', { exact: true })).toBeVisible({
-    timeout: 60_000,
+  const dialog = await openBallotPin(page, label);
+  const [handoff] = await Promise.all([
+    waitForVoteConfirmationAndClose(page),
+    enterBallotPin(dialog),
+  ]);
+  await test.info().attach(`confirmed ballot handoff for ${label}`, {
+    body: JSON.stringify(handoff),
+    contentType: 'application/json',
   });
-  await expect(submission).toBeHidden();
+  expect(handoff.selectionReappeared).toBe(false);
 }
 
 async function prepareNamedBallot(e2eRun: E2ERunFixture, seed: SeedData) {
