@@ -12994,7 +12994,7 @@
       "column": 6,
       "kind": "interaction",
       "classification": "transparent-wrapper",
-      "aliasOfLegacyFingerprint": "ad463ca87a",
+      "aliasOfLegacyFingerprint": "682a28d447",
       "accessibilityIssues": [],
       "scenarios": ["idle", "success", "keyboard", "focus"],
       "roles": ["anonymous", "authenticated"],

@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { createRef } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -336,6 +336,64 @@ describe('UserMenuView', () => {
     expect(screen.getByRole('link', { name: /Ready group/ }).getAttribute('href')).toBe(
       '/group/group-ready'
     );
+  });
+
+  it('moves focus between the group search, its results and the section trigger with the arrow keys', () => {
+    const base = buildMinimalProps(vi.fn());
+    const view = render(
+      <UserMenuView
+        {...base}
+        showGroupSearch
+        groups={[
+          { id: 'group-1', name: 'Budget committee', image_url: null },
+          { id: 'group-2', name: 'Transport committee', image_url: null },
+        ]}
+      />
+    );
+    const section = screen.getByRole('button', { name: 'Groups' });
+    const search = screen.getByRole('textbox', { name: 'Search groups...' });
+    const budget = screen.getByRole('link', { name: /Budget committee/ });
+    const transport = screen.getByRole('link', { name: /Transport committee/ });
+
+    section.focus();
+    for (const modifier of ['altKey', 'ctrlKey', 'metaKey', 'shiftKey']) {
+      expect(fireEvent.keyDown(section, { key: 'ArrowDown', [modifier]: true })).toBe(true);
+      expect(document.activeElement).toBe(section);
+    }
+    fireEvent.keyDown(section, { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(search);
+    fireEvent.keyDown(search, { key: 'ArrowUp' });
+    expect(document.activeElement).toBe(section);
+    fireEvent.keyDown(section, { key: 'ArrowDown' });
+    fireEvent.keyDown(search, { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(budget);
+    fireEvent.keyDown(budget, { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(transport);
+    fireEvent.keyDown(transport, { key: 'ArrowUp' });
+    expect(document.activeElement).toBe(budget);
+    fireEvent.keyDown(budget, { key: 'ArrowUp' });
+    expect(document.activeElement).toBe(search);
+
+    view.rerender(<UserMenuView {...base} showGroupSearch groupSearchQuery="Missing group" />);
+    expect(screen.getByRole('status').textContent).toBe('No results found');
+    search.focus();
+    expect(fireEvent.keyDown(search, { key: 'ArrowDown' })).toBe(true);
+    expect(document.activeElement).toBe(search);
+  });
+
+  it('focuses the profile link when the menu opens with ArrowDown', async () => {
+    const onOpenChange = vi.fn();
+    const base = buildMinimalProps(onOpenChange);
+    const view = render(<UserMenuView {...base} open={false} />);
+    const trigger = screen.getByRole('button', { name: /Profile/ });
+    trigger.focus();
+
+    fireEvent.keyDown(trigger, { key: 'ArrowDown' });
+    expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(true);
+    view.rerender(<UserMenuView {...base} />);
+
+    const profile = screen.getByRole('link', { name: 'Profile' });
+    await waitFor(() => expect(document.activeElement).toBe(profile));
   });
 
   it('renders each entity section independently with search disabled', () => {
