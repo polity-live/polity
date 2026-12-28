@@ -12,7 +12,7 @@ import {
 } from './groupRelationshipOrientation';
 
 /** All rights that can link two groups (parent → child). */
-export const GROUP_LINK_RIGHT_TYPES = [
+const GROUP_LINK_RIGHT_TYPES = [
   'informationRight',
   'amendmentRight',
   'rightToSpeak',
