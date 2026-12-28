@@ -46,10 +46,6 @@ interface MarkerClusterGroupProps {
   zoomToBoundsOnClick?: boolean;
 }
 
-interface LeafletMouseEventLike {
-  originalEvent?: Event;
-}
-
 function getMarkerColor(type: string) {
   switch (type) {
     case 'vote':
@@ -226,19 +222,25 @@ function SpatialSearchMarkers({
         const markerIcon = isActive ? activeIcon : iconsByType.get(item.type);
         if (!markerIcon) return null;
 
+        const selectMarker = (originalEvent?: Event) => {
+          if (originalEvent) leafletModule.DomEvent.stopPropagation(originalEvent);
+          onActiveDocumentChange?.(item.id);
+          onItemSelect(item.id);
+        };
+
         return (
           <Marker
             key={item.id}
             position={[item.coordinates.latitude, item.coordinates.longitude]}
             icon={markerIcon}
+            title={item.title}
             bubblingMouseEvents={false}
             eventHandlers={{
-              click: (event?: LeafletMouseEventLike) => {
-                if (event?.originalEvent) {
-                  leafletModule.DomEvent.stopPropagation(event.originalEvent);
-                }
-                onActiveDocumentChange?.(item.id);
-                onItemSelect(item.id);
+              click: event => selectMarker(event?.originalEvent),
+              keydown: ({ originalEvent }) => {
+                if (originalEvent.key !== 'Enter' && originalEvent.key !== ' ') return;
+                originalEvent.preventDefault();
+                if (!originalEvent.repeat) selectMarker(originalEvent);
               },
             }}
           >

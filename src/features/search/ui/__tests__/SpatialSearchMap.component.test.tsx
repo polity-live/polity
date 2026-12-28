@@ -45,17 +45,22 @@ vi.mock('react-leaflet', () => ({
   Marker: ({
     children,
     eventHandlers,
+    title,
   }: {
     children?: ReactNode;
+    title?: string;
     eventHandlers?: {
       click?: (event: { originalEvent: Event }) => void;
+      keydown?: (event: { originalEvent: KeyboardEvent }) => void;
       mouseover?: () => void;
     };
   }) => (
     <button
       type="button"
       data-testid="mock-spatial-marker"
+      aria-label={title}
       onClick={() => eventHandlers?.click?.({ originalEvent: new Event('click') })}
+      onKeyDown={event => eventHandlers?.keydown?.({ originalEvent: event.nativeEvent })}
       onMouseEnter={() => eventHandlers?.mouseover?.()}
     >
       {children}
@@ -148,14 +153,21 @@ describe('SpatialSearchMap', () => {
     );
 
     const marker = screen.getByTestId('mock-spatial-marker');
+    expect(marker.getAttribute('aria-label')).toBe('Town hall');
     fireEvent.mouseEnter(marker);
+    fireEvent.keyDown(marker, { key: 'ArrowDown' });
+    fireEvent.keyDown(marker, { key: 'Enter', repeat: true });
     expect(onActiveDocumentChange).not.toHaveBeenCalled();
+    expect(onItemSelect).not.toHaveBeenCalled();
 
     fireEvent.click(marker);
+    fireEvent.keyDown(marker, { key: 'Enter' });
+    expect(fireEvent.keyDown(marker, { key: ' ' })).toBe(false);
 
     expect(mockStopPropagation).toHaveBeenCalled();
     expect(onActiveDocumentChange).toHaveBeenCalledWith('event:event-1');
     expect(onItemSelect).toHaveBeenCalledWith('event:event-1');
+    expect(onItemSelect).toHaveBeenCalledTimes(3);
   });
 
   it('centers the map when a list selection activates an item', async () => {
