@@ -136,6 +136,7 @@ export function ValidatedInputFieldView({
               return (
                 <button
                   key={`${option.value}-${option.label ?? ''}`}
+                  data-action-id="shared.validated-input-field-view.activate.button"
                   id={`${suggestionsId}-option-${index}`}
                   type="button"
                   role="option"
@@ -149,7 +150,9 @@ export function ValidatedInputFieldView({
                     event.preventDefault();
                     applySuggestion(option);
                   }}
-                  onMouseEnter={() => setSelectedSuggestionIndex(index)}
+                  onPointerMove={event => {
+                    if (event.pointerType !== 'touch') setSelectedSuggestionIndex(index);
+                  }}
                 >
                   <span className="text-sm font-medium">{option.value}</span>
                   {option.label && option.label !== option.value ? (

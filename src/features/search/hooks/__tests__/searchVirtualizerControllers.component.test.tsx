@@ -12,7 +12,6 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('@rocicorp/zero-virtual/react', () => ({
-  useHistoryScrollState: mocks.useHistoryScrollState,
   useZeroVirtualizer: mocks.useZeroVirtualizer,
 }));
 
@@ -21,6 +20,7 @@ vi.mock('@rocicorp/zero/react', () => ({
 }));
 
 vi.mock('@/features/shared/virtualization', () => ({
+  usePolityHistoryScrollState: mocks.useHistoryScrollState,
   usePolityZeroGrid: mocks.usePolityZeroGrid,
 }));
 

@@ -1,11 +1,12 @@
 import {
-  useHistoryScrollState,
   useZeroVirtualizer,
   useZeroWindowVirtualizer,
   type UseZeroVirtualizerOptions,
   type ZeroVirtualizerResult,
 } from '@rocicorp/zero-virtual/react';
 import { useMemo, useRef } from 'react';
+
+import { usePolityHistoryScrollState } from './usePolityHistoryScrollState';
 
 export type PolityZeroListOptions<TListContext, TRow, TStartRow> = Omit<
   UseZeroVirtualizerOptions<TListContext, TRow, TStartRow>,
@@ -52,7 +53,7 @@ function useStableListContext<TListContext>(value: TListContext): TListContext {
 }
 
 function useListHistoryState<TStartRow>(key: string) {
-  const [savedState, onScrollStateChange] = useHistoryScrollState<TStartRow>(key);
+  const [savedState, onScrollStateChange] = usePolityHistoryScrollState<TStartRow>(key);
   const scrollState = useMemo(() => {
     // Restoring the top should load the first page even when its rows have changed.
     if (
@@ -69,7 +70,7 @@ function useListHistoryState<TStartRow>(key: string) {
   return [scrollState, onScrollStateChange] as const;
 }
 
-/** Shared zero-virtual 0.6 boundary with Navigation API backed restoration. */
+/** Shared zero-virtual boundary with browser history restoration. */
 export function usePolityZeroList<TListContext, TRow, TStartRow>({
   scrollStateKey,
   ...options

@@ -1,4 +1,3 @@
-import { useHistoryScrollState } from '@rocicorp/zero-virtual/react';
 import {
   startTransition,
   useCallback,
@@ -10,7 +9,7 @@ import {
 } from 'react';
 
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
-import { usePolityZeroGrid } from '@/features/shared/virtualization';
+import { usePolityHistoryScrollState, usePolityZeroGrid } from '@/features/shared/virtualization';
 import { queries } from '@/zero/queries';
 import { searchDocumentPageArgs } from '@/zero/shared/search-query-helpers';
 import { SEARCH_GRID_PAGE_SIZE } from '@/zero/preloads/search-context';
@@ -76,7 +75,7 @@ export function useVirtualSearchGridController({
   const [hasNewResults, setHasNewResults] = useState(false);
   const isAwayFromTopRef = useRef(false);
   const previousHeadKeyRef = useRef<string | null>(null);
-  const [scrollState, setScrollState] = useHistoryScrollState<SearchStart>(
+  const [scrollState, setScrollState] = usePolityHistoryScrollState<SearchStart>(
     compact ? 'search-compact' : 'search-grid'
   );
 

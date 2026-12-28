@@ -21428,6 +21428,13 @@
         }
       }
     ],
+    "src/features/shared/virtualization/usePolityHistoryScrollState.ts": [
+      {
+        "file": "src/features/shared/virtualization/__tests__/usePolityHistoryScrollState.component.test.tsx",
+        "project": "component",
+        "caseId": "keeps independent positions per entry and restores them on Back without the Navigation API"
+      }
+    ],
     "src/features/shared/virtualization/usePolityLocalVirtualizer.ts": [
       {
         "file": "src/features/shared/virtualization/__tests__/grid-views.component.test.tsx",

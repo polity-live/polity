@@ -34,7 +34,7 @@ describe('ValidatedInputFieldView', () => {
     fireEvent.focus(input);
     fireEvent.blur(input);
     fireEvent.keyDown(input, { key: 'ArrowDown' });
-    fireEvent.mouseEnter(screen.getByRole('option', { name: /Beta/ }));
+    fireEvent.pointerMove(screen.getByRole('option', { name: /Beta/ }));
     fireEvent.mouseDown(screen.getByRole('option', { name: /Alpha/ }));
 
     expect(props.setHasEdited).toHaveBeenCalledWith(true);

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { expect, it } from 'vitest';
-import { render } from '@testing-library/react';
+import { act, render } from '@testing-library/react';
 import { page, userEvent } from 'vitest/browser';
 import { ValidatedInputField } from '../ValidatedInputField';
 import '@/styles.css';
@@ -70,6 +70,16 @@ it('keeps focus in the combobox and exposes the active suggestion while using th
   await expect.element(field).toHaveAttribute('aria-activedescendant', library.element().id);
   await expect.element(library).toHaveAttribute('aria-selected', 'true');
   expect(document.activeElement).toBe(field.element());
+
+  // Layout can move an option under the pointer without the user moving it.
+  act(() => {
+    hall.element().dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+  });
+  await expect.element(field).toHaveAttribute('aria-activedescendant', library.element().id);
+
+  await userEvent.hover(hall);
+  await expect.element(field).toHaveAttribute('aria-activedescendant', hall.element().id);
+  await userEvent.keyboard('{ArrowDown}');
 
   await userEvent.keyboard('{Enter}');
   await expect.element(field).toHaveValue('Town Library');

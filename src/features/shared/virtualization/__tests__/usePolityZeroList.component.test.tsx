@@ -10,9 +10,12 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('@rocicorp/zero-virtual/react', () => ({
-  useHistoryScrollState: mocks.useHistoryScrollState,
   useZeroVirtualizer: mocks.useZeroVirtualizer,
   useZeroWindowVirtualizer: mocks.useZeroWindowVirtualizer,
+}));
+
+vi.mock('../usePolityHistoryScrollState', () => ({
+  usePolityHistoryScrollState: mocks.useHistoryScrollState,
 }));
 
 import { usePolityZeroList, usePolityZeroWindowList } from '../usePolityZeroList';

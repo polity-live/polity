@@ -1,8 +1,9 @@
-import { useHistoryScrollState, useZeroVirtualizer } from '@rocicorp/zero-virtual/react';
+import { useZeroVirtualizer } from '@rocicorp/zero-virtual/react';
 import { useQuery } from '@/zero/observed-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
+import { usePolityHistoryScrollState } from '@/features/shared/virtualization';
 import { queries } from '@/zero/queries';
 import { searchDocumentPageArgs } from '@/zero/shared/search-query-helpers';
 import {
@@ -81,7 +82,8 @@ export function useSpatialSearchController({
   const parentRef = useRef<HTMLDivElement>(null);
   const [bounds, setBounds] = useState<SearchBounds>(GERMANY_SEARCH_BOUNDS);
   const [activeDocumentId, setActiveDocumentId] = useState<string | null>(permalinkID ?? null);
-  const [scrollState, setScrollState] = useHistoryScrollState<SearchStart>('search-spatial-list');
+  const [scrollState, setScrollState] =
+    usePolityHistoryScrollState<SearchStart>('search-spatial-list');
 
   const spatialContext = useStableSearchListContext({ ...context, bounds });
 

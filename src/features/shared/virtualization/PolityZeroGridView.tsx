@@ -1,8 +1,8 @@
 import { useCollectionPresentation } from '@/features/shared/ui/collections/CollectionScope';
-import { useHistoryScrollState } from '@rocicorp/zero-virtual/react';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 
 import { usePolityZeroGrid } from './usePolityZeroGrid';
+import { usePolityHistoryScrollState } from './usePolityHistoryScrollState';
 
 interface PageOptions<TStart> {
   limit: number;
@@ -55,7 +55,7 @@ export function PolityZeroGridView<TRow, TStart, TContext>({
   const anchor = useRef<number | null>(null);
   const parentRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
-  const [scrollState, onScrollStateChange] = useHistoryScrollState<TStart>(
+  const [scrollState, onScrollStateChange] = usePolityHistoryScrollState<TStart>(
     layoutKey || collection ? `${historyKey}:${layout}` : historyKey
   );
 

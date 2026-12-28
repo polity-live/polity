@@ -16,11 +16,11 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('@rocicorp/zero-virtual/react', () => ({
-  useHistoryScrollState: () => [null, vi.fn()],
   useZeroVirtualizer: mocks.useZeroVirtualizer,
 }));
 vi.mock('@rocicorp/zero/react', () => ({ useQuery: mocks.useQuery }));
 vi.mock('@/features/shared/virtualization', () => ({
+  usePolityHistoryScrollState: () => [null, vi.fn()],
   usePolityZeroGrid: mocks.usePolityZeroGrid,
 }));
 vi.mock('@/zero/queries', () => ({

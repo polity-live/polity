@@ -79816,11 +79816,10 @@
     },
     {
       "key": "src/features/shared/ui/form/ValidatedInputFieldView.tsx#shared.validated-input-field-view.activate.button",
-      "debtKey": "src/features/shared/ui/form/ValidatedInputFieldView.tsx#button-3cbbee17ee",
+      "debtKey": "src/features/shared/ui/form/ValidatedInputFieldView.tsx#button-d9d9fe4292",
       "file": "src/features/shared/ui/form/ValidatedInputFieldView.tsx",
       "actionId": "shared.validated-input-field-view.activate.button",
-      "identifierSource": "manifest-declaration",
-      "declarationKey": "src/features/shared/ui/form/ValidatedInputFieldView.tsx#button-3cbbee17ee",
+      "identifierSource": "data-action-id",
       "tag": "button",
       "line": 137,
       "column": 16,
@@ -79835,6 +79834,12 @@
           "project": "unit",
           "caseId": "accounts shared interaction actions across idle success keyboard and focus",
           "scenarios": ["idle", "success", "keyboard", "focus"]
+        },
+        {
+          "file": "src/features/shared/ui/form/__tests__/validated-input.browser-component.test.tsx",
+          "project": "browser-component",
+          "caseId": "keeps focus in the combobox and exposes the active suggestion while using the keyboard",
+          "scenarios": ["success", "keyboard", "focus"]
         }
       ],
       "suggestedTestRefs": [

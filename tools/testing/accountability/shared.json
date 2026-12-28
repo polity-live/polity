@@ -686,6 +686,12 @@
         "project": "unit",
         "caseId": "accounts shared interaction actions across idle success keyboard and focus",
         "scenarios": ["idle", "success", "keyboard", "focus"]
+      },
+      {
+        "file": "src/features/shared/ui/form/__tests__/validated-input.browser-component.test.tsx",
+        "project": "browser-component",
+        "caseId": "keeps focus in the combobox and exposes the active suggestion while using the keyboard",
+        "scenarios": ["success", "keyboard", "focus"]
       }
     ],
     "src/features/shared/ui/form/VisibilitySelector.tsx#shared.visibility-selector.activate.button": [
@@ -3839,9 +3845,6 @@
     },
     "src/features/shared/ui/form/TypeSelector.tsx#Button-4263a5ea8e": {
       "actionId": "shared.type-selector.activate.on-change"
-    },
-    "src/features/shared/ui/form/ValidatedInputFieldView.tsx#button-3cbbee17ee": {
-      "actionId": "shared.validated-input-field-view.activate.button"
     },
     "src/features/shared/ui/form/VisibilitySelector.tsx#Button-13be9f0494": {
       "actionId": "shared.visibility-selector.activate.on-change"
