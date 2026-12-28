@@ -15845,6 +15845,18 @@
         }
       }
     ],
+    "src/features/search/ui/searchResultsKeyboard.ts": [
+      {
+        "file": "src/features/search/ui/__tests__/VirtualSearchGridView.component.test.tsx",
+        "project": "component",
+        "caseId": "keeps focus in the results while paging and tabs to the first visible control"
+      },
+      {
+        "file": "e2e/search-card-lifecycle.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "continues keyboard paging after the focused search card scrolls out @pr @mobile"
+      }
+    ],
     "src/features/search/utils/searchUtils.ts": [
       {
         "file": "src/features/search/utils/__tests__/searchUtils.unit.test.ts",
@@ -37908,7 +37920,13 @@
       {
         "file": "src/features/search/ui/__tests__/SpatialSearchResultsList.component.test.tsx",
         "project": "component",
-        "caseId": "selects the document when a result card is clicked",
+        "caseId": "selects the document using the map button",
+        "scenarios": ["idle", "success", "keyboard", "focus"]
+      },
+      {
+        "file": "e2e/search-card-lifecycle.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "exposes spatial selection and result links as independent accessible controls @pr @mobile",
         "scenarios": ["idle", "success", "keyboard", "focus"]
       }
     ],

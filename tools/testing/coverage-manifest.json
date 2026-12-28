@@ -69542,6 +69542,40 @@
       "suggestedTestRefs": []
     },
     {
+      "path": "src/features/search/ui/searchResultsKeyboard.ts",
+      "domain": "features:search",
+      "owner": "polity/features:search",
+      "kind": "production-code",
+      "verification": "instrument",
+      "coverageStatus": "referenced",
+      "testRefs": [
+        {
+          "file": "src/features/search/ui/__tests__/VirtualSearchGridView.component.test.tsx",
+          "project": "component",
+          "caseId": "keeps focus in the results while paging and tabs to the first visible control"
+        },
+        {
+          "file": "e2e/search-card-lifecycle.e2e.spec.ts",
+          "project": "playwright",
+          "caseId": "continues keyboard paging after the focused search card scrolls out @pr @mobile"
+        }
+      ],
+      "suggestedTestRefs": [
+        "src/features/search/ui/__tests__/EntitySearchCardsMotion.component.test.tsx",
+        "src/features/search/ui/__tests__/EventSearchCard.branch-a05.component.test.tsx",
+        "src/features/search/ui/__tests__/EventSearchCard.component.test.tsx",
+        "src/features/search/ui/__tests__/SearchHeader.component.test.tsx",
+        "src/features/search/ui/__tests__/SearchResultCard.branch-a05.component.test.tsx",
+        "src/features/search/ui/__tests__/SearchResultCard.component.test.tsx",
+        "src/features/search/ui/__tests__/SearchResultCardState.component.test.tsx",
+        "src/features/search/ui/__tests__/SpatialSearchMap.branch-a05.component.test.tsx",
+        "src/features/search/ui/__tests__/SpatialSearchMap.cancelled-failure.branch-a05.component.test.tsx",
+        "src/features/search/ui/__tests__/SpatialSearchMap.component.test.tsx",
+        "src/features/search/ui/__tests__/SpatialSearchMap.failure.branch-a05.component.test.tsx",
+        "src/features/search/ui/__tests__/SpatialSearchResultsList.component.test.tsx"
+      ]
+    },
+    {
       "path": "src/features/search/utils/__tests__/searchUtils-rest.branch-a06.unit.test.ts",
       "domain": "features:search",
       "owner": "polity/features:search",

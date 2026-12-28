@@ -75224,23 +75224,30 @@
     },
     {
       "key": "src/features/search/ui/SpatialSearchResultsList.tsx#search.spatial-result.select",
-      "debtKey": "src/features/search/ui/SpatialSearchResultsList.tsx#div-eb18fb7878",
+      "debtKey": "src/features/search/ui/SpatialSearchResultsList.tsx#Button-89bcffe714",
       "file": "src/features/search/ui/SpatialSearchResultsList.tsx",
       "actionId": "search.spatial-result.select",
       "identifierSource": "data-action-id",
-      "tag": "div",
-      "line": 79,
-      "column": 16,
+      "tag": "Button",
+      "line": 104,
+      "column": 22,
       "kind": "interaction",
       "classification": "canonical-action",
       "accessibilityIssues": [],
+      "handler": "onDocumentSelect",
       "scenarios": ["idle", "success", "keyboard", "focus"],
       "roles": ["anonymous", "authenticated"],
       "testRefs": [
         {
           "file": "src/features/search/ui/__tests__/SpatialSearchResultsList.component.test.tsx",
           "project": "component",
-          "caseId": "selects the document when a result card is clicked",
+          "caseId": "selects the document using the map button",
+          "scenarios": ["idle", "success", "keyboard", "focus"]
+        },
+        {
+          "file": "e2e/search-card-lifecycle.e2e.spec.ts",
+          "project": "playwright",
+          "caseId": "exposes spatial selection and result links as independent accessible controls @pr @mobile",
           "scenarios": ["idle", "success", "keyboard", "focus"]
         }
       ],
@@ -75343,7 +75350,7 @@
       "actionId": "search.virtual-grid.jump-to-top",
       "identifierSource": "data-action-id",
       "tag": "Button",
-      "line": 88,
+      "line": 92,
       "column": 10,
       "kind": "interaction",
       "classification": "canonical-action",
@@ -75383,7 +75390,7 @@
       "identifierSource": "manifest-declaration",
       "declarationKey": "src/features/search/ui/VirtualSearchGridView.tsx#PreviewButton-a9f8b268ec",
       "tag": "PreviewButton",
-      "line": 136,
+      "line": 146,
       "column": 26,
       "kind": "navigation",
       "classification": "canonical-action",

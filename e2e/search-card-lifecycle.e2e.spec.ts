@@ -1,3 +1,5 @@
+import AxeBuilder from '@axe-core/playwright';
+
 import { expect, test } from './fixtures/test';
 import { db } from './fixtures/db';
 import { holdZeroSubscription, waitForAppReady } from './fixtures/readiness';
@@ -155,6 +157,95 @@ test.describe('final search cards', () => {
       })
       .toBe(true);
     await expect(page.locator('[data-search-card-mode="preview"]')).toHaveCount(0);
+  });
+
+  test('continues keyboard paging after the focused search card scrolls out @pr @mobile', async ({
+    e2eRun,
+    e2eUser,
+    isMobile,
+    page,
+  }) => {
+    const sql = db();
+    const name = `${e2eRun.prefix} keyboard result`;
+    const groups = await sql<{ id: string }[]>`
+      insert into public."group" (name, email, group_type, visibility, owner_id, created_at)
+      select ${name}::text || ' ' || number, ${e2eRun.prefix}::text || number || '@example.test',
+        'base', 'public', ${e2eUser.id}::uuid, now() - number * interval '1 second'
+      from generate_series(1, 30) as number
+      returning id
+    `;
+    const params = new URLSearchParams({ q: name, types: 'group' });
+    try {
+      await page.setViewportSize(
+        isMobile ? { width: 320, height: 740 } : { width: 1280, height: 720 }
+      );
+      await page.goto(`/search?${params}`);
+      await waitForAppReady(page);
+      const results = page.getByRole('region', { name: 'Search results' });
+      const firstTitle = results.getByRole('link', { name: `${name} 1`, exact: true });
+      await expect(firstTitle).toBeVisible();
+      await firstTitle.focus();
+
+      const scrollTop = () => results.evaluate(node => node.scrollTop);
+      for (let step = 0; step < 3; step++) {
+        const before = await scrollTop();
+        await page.keyboard.press('PageDown');
+        await expect.poll(scrollTop).toBeGreaterThan(before + 60);
+        await expect
+          .poll(() => results.evaluate(node => node.contains(document.activeElement)))
+          .toBe(true);
+      }
+
+      await page.keyboard.press('Tab');
+      await expect
+        .poll(() =>
+          results.evaluate(node => {
+            const active = document.activeElement;
+            if (!active?.closest('[data-search-document-id]') || !node.contains(active))
+              return false;
+            const viewport = node.getBoundingClientRect();
+            const bounds = active.getBoundingClientRect();
+            return bounds.bottom > viewport.top && bounds.top < viewport.bottom;
+          })
+        )
+        .toBe(true);
+    } finally {
+      await sql`delete from public."group" where id in ${sql(groups.map(group => group.id))}`;
+    }
+  });
+
+  test('exposes spatial selection and result links as independent accessible controls @pr @mobile', async ({
+    isMobile,
+    page,
+    seed,
+  }) => {
+    await page.setViewportSize(
+      isMobile ? { width: 320, height: 740 } : { width: 1280, height: 720 }
+    );
+    await db()`update public."group" set latitude = 52.52, longitude = 13.405 where id = ${seed.groupId}::uuid`;
+    const params = new URLSearchParams({ q: seed.groupName, view: 'spatial' });
+    await page.goto(`/search?${params}`);
+    await waitForAppReady(page);
+
+    const results = page.getByTestId('spatial-search-results-list');
+    const row = results.locator(`[data-search-document-id="group:${seed.groupId}"]`);
+    const title = row.getByRole('link', { name: seed.groupName, exact: true });
+    await expect(title).toBeVisible();
+    const accessibility = await new AxeBuilder({ page })
+      .include('[data-testid="spatial-search-results-list"]')
+      .withRules(['nested-interactive'])
+      .analyze();
+    expect(accessibility.violations).toEqual([]);
+
+    const showOnMap = row.getByRole('button', { name: `Show ${seed.groupName} on the map` });
+    await expect(showOnMap).toHaveAttribute('aria-pressed', 'false');
+    if (isMobile) await showOnMap.tap();
+    else await showOnMap.press('Enter');
+    await expect(showOnMap).toHaveAttribute('aria-pressed', 'true');
+    await expect(page).toHaveURL(/\/search\?/);
+    if (isMobile) await title.tap();
+    else await title.press('Enter');
+    await expect(page).toHaveURL(new RegExp(`/group/${seed.groupId}(?:\\?|$)`));
   });
 
   test('removes a topic from an older hashtag link and restores it through browser history @nightly @mobile', async ({
