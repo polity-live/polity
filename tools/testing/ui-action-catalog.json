@@ -45579,7 +45579,7 @@
         "src/features/events/ui/__tests__/EventEdit.coverage.component.test.tsx",
         "src/features/events/ui/__tests__/EventEditView.actions.component.test.tsx",
         "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
-        "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx"
+        "src/features/events/ui/__tests__/EventLivestreamPlayer.browser-component.test.tsx"
       ],
       "accountabilityStatus": "accounted"
     },
@@ -45618,7 +45618,7 @@
         "src/features/events/ui/__tests__/EventEdit.coverage.component.test.tsx",
         "src/features/events/ui/__tests__/EventEditView.actions.component.test.tsx",
         "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
-        "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx"
+        "src/features/events/ui/__tests__/EventLivestreamPlayer.browser-component.test.tsx"
       ],
       "accountabilityStatus": "accounted"
     },
@@ -45657,7 +45657,7 @@
         "src/features/events/ui/__tests__/EventEdit.coverage.component.test.tsx",
         "src/features/events/ui/__tests__/EventEditView.actions.component.test.tsx",
         "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
-        "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx"
+        "src/features/events/ui/__tests__/EventLivestreamPlayer.browser-component.test.tsx"
       ],
       "accountabilityStatus": "accounted"
     },
@@ -45695,7 +45695,7 @@
         "src/features/events/ui/__tests__/EventEdit.coverage.component.test.tsx",
         "src/features/events/ui/__tests__/EventEditView.actions.component.test.tsx",
         "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
-        "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx"
+        "src/features/events/ui/__tests__/EventLivestreamPlayer.browser-component.test.tsx"
       ],
       "accountabilityStatus": "accounted"
     },
@@ -45733,7 +45733,7 @@
         "src/features/events/ui/__tests__/EventEdit.coverage.component.test.tsx",
         "src/features/events/ui/__tests__/EventEditView.actions.component.test.tsx",
         "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
-        "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx"
+        "src/features/events/ui/__tests__/EventLivestreamPlayer.browser-component.test.tsx"
       ],
       "accountabilityStatus": "accounted"
     },
@@ -45772,7 +45772,7 @@
         "src/features/events/ui/__tests__/EventEdit.coverage.component.test.tsx",
         "src/features/events/ui/__tests__/EventEditView.actions.component.test.tsx",
         "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
-        "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx"
+        "src/features/events/ui/__tests__/EventLivestreamPlayer.browser-component.test.tsx"
       ],
       "accountabilityStatus": "accounted"
     },
@@ -45811,7 +45811,7 @@
         "src/features/events/ui/__tests__/EventEdit.coverage.component.test.tsx",
         "src/features/events/ui/__tests__/EventEditView.actions.component.test.tsx",
         "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
-        "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx"
+        "src/features/events/ui/__tests__/EventLivestreamPlayer.browser-component.test.tsx"
       ],
       "accountabilityStatus": "accounted"
     },
@@ -45842,7 +45842,7 @@
         "src/features/events/ui/__tests__/EventEdit.coverage.component.test.tsx",
         "src/features/events/ui/__tests__/EventEditView.actions.component.test.tsx",
         "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
-        "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx"
+        "src/features/events/ui/__tests__/EventLivestreamPlayer.browser-component.test.tsx"
       ],
       "accountabilityStatus": "resolved-non-canonical",
       "resolution": {
@@ -45901,7 +45901,7 @@
         "src/features/events/ui/__tests__/EventEdit.coverage.component.test.tsx",
         "src/features/events/ui/__tests__/EventEditView.actions.component.test.tsx",
         "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
-        "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx"
+        "src/features/events/ui/__tests__/EventLivestreamPlayer.browser-component.test.tsx"
       ],
       "accountabilityStatus": "accounted"
     },
@@ -45945,7 +45945,7 @@
         "src/features/events/ui/__tests__/EventEdit.coverage.component.test.tsx",
         "src/features/events/ui/__tests__/EventEditView.actions.component.test.tsx",
         "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
-        "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx"
+        "src/features/events/ui/__tests__/EventLivestreamPlayer.browser-component.test.tsx"
       ],
       "accountabilityStatus": "accounted"
     },
@@ -45984,7 +45984,7 @@
         "src/features/events/ui/__tests__/EventEdit.coverage.component.test.tsx",
         "src/features/events/ui/__tests__/EventEditView.actions.component.test.tsx",
         "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
-        "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx"
+        "src/features/events/ui/__tests__/EventLivestreamPlayer.browser-component.test.tsx"
       ],
       "accountabilityStatus": "accounted"
     },
@@ -46029,7 +46029,7 @@
         "src/features/events/ui/__tests__/EventEdit.coverage.component.test.tsx",
         "src/features/events/ui/__tests__/EventEditView.actions.component.test.tsx",
         "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
-        "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx"
+        "src/features/events/ui/__tests__/EventLivestreamPlayer.browser-component.test.tsx"
       ],
       "accountabilityStatus": "merged-alias"
     },
@@ -46073,7 +46073,7 @@
         "src/features/events/ui/__tests__/EventEdit.coverage.component.test.tsx",
         "src/features/events/ui/__tests__/EventEditView.actions.component.test.tsx",
         "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
-        "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx"
+        "src/features/events/ui/__tests__/EventLivestreamPlayer.browser-component.test.tsx"
       ],
       "accountabilityStatus": "accounted"
     },
@@ -46124,7 +46124,7 @@
         "src/features/events/ui/__tests__/EventEdit.coverage.component.test.tsx",
         "src/features/events/ui/__tests__/EventEditView.actions.component.test.tsx",
         "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
-        "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx"
+        "src/features/events/ui/__tests__/EventLivestreamPlayer.browser-component.test.tsx"
       ],
       "accountabilityStatus": "accounted"
     },
@@ -46162,7 +46162,7 @@
         "src/features/events/ui/__tests__/EventEdit.coverage.component.test.tsx",
         "src/features/events/ui/__tests__/EventEditView.actions.component.test.tsx",
         "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
-        "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx"
+        "src/features/events/ui/__tests__/EventLivestreamPlayer.browser-component.test.tsx"
       ],
       "accountabilityStatus": "accounted"
     },
@@ -46201,7 +46201,7 @@
         "src/features/events/ui/__tests__/EventEdit.coverage.component.test.tsx",
         "src/features/events/ui/__tests__/EventEditView.actions.component.test.tsx",
         "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
-        "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx"
+        "src/features/events/ui/__tests__/EventLivestreamPlayer.browser-component.test.tsx"
       ],
       "accountabilityStatus": "accounted"
     },
@@ -46232,7 +46232,7 @@
         "src/features/events/ui/__tests__/EventEdit.coverage.component.test.tsx",
         "src/features/events/ui/__tests__/EventEditView.actions.component.test.tsx",
         "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
-        "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx"
+        "src/features/events/ui/__tests__/EventLivestreamPlayer.browser-component.test.tsx"
       ],
       "accountabilityStatus": "resolved-non-canonical",
       "resolution": {
@@ -46285,7 +46285,7 @@
         "src/features/events/ui/__tests__/EventEdit.coverage.component.test.tsx",
         "src/features/events/ui/__tests__/EventEditView.actions.component.test.tsx",
         "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
-        "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx"
+        "src/features/events/ui/__tests__/EventLivestreamPlayer.browser-component.test.tsx"
       ],
       "accountabilityStatus": "accounted"
     },
@@ -46336,7 +46336,7 @@
         "src/features/events/ui/__tests__/EventEdit.coverage.component.test.tsx",
         "src/features/events/ui/__tests__/EventEditView.actions.component.test.tsx",
         "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
-        "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx"
+        "src/features/events/ui/__tests__/EventLivestreamPlayer.browser-component.test.tsx"
       ],
       "accountabilityStatus": "accounted"
     },
@@ -46381,7 +46381,7 @@
         "src/features/events/ui/__tests__/EventEdit.coverage.component.test.tsx",
         "src/features/events/ui/__tests__/EventEditView.actions.component.test.tsx",
         "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
-        "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx"
+        "src/features/events/ui/__tests__/EventLivestreamPlayer.browser-component.test.tsx"
       ],
       "accountabilityStatus": "accounted"
     },
@@ -46420,7 +46420,7 @@
         "src/features/events/ui/__tests__/EventEdit.coverage.component.test.tsx",
         "src/features/events/ui/__tests__/EventEditView.actions.component.test.tsx",
         "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
-        "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx"
+        "src/features/events/ui/__tests__/EventLivestreamPlayer.browser-component.test.tsx"
       ],
       "accountabilityStatus": "accounted"
     },
@@ -46459,7 +46459,7 @@
         "src/features/events/ui/__tests__/EventEdit.coverage.component.test.tsx",
         "src/features/events/ui/__tests__/EventEditView.actions.component.test.tsx",
         "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
-        "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx"
+        "src/features/events/ui/__tests__/EventLivestreamPlayer.browser-component.test.tsx"
       ],
       "accountabilityStatus": "accounted"
     },
@@ -46498,7 +46498,7 @@
         "src/features/events/ui/__tests__/EventEdit.coverage.component.test.tsx",
         "src/features/events/ui/__tests__/EventEditView.actions.component.test.tsx",
         "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
-        "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx"
+        "src/features/events/ui/__tests__/EventLivestreamPlayer.browser-component.test.tsx"
       ],
       "accountabilityStatus": "accounted"
     },
@@ -46537,7 +46537,7 @@
         "src/features/events/ui/__tests__/EventEdit.coverage.component.test.tsx",
         "src/features/events/ui/__tests__/EventEditView.actions.component.test.tsx",
         "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
-        "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx"
+        "src/features/events/ui/__tests__/EventLivestreamPlayer.browser-component.test.tsx"
       ],
       "accountabilityStatus": "accounted"
     },
@@ -46576,7 +46576,7 @@
         "src/features/events/ui/__tests__/EventEdit.coverage.component.test.tsx",
         "src/features/events/ui/__tests__/EventEditView.actions.component.test.tsx",
         "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
-        "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx"
+        "src/features/events/ui/__tests__/EventLivestreamPlayer.browser-component.test.tsx"
       ],
       "accountabilityStatus": "accounted"
     },
@@ -46614,7 +46614,7 @@
         "src/features/events/ui/__tests__/EventEdit.coverage.component.test.tsx",
         "src/features/events/ui/__tests__/EventEditView.actions.component.test.tsx",
         "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
-        "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx"
+        "src/features/events/ui/__tests__/EventLivestreamPlayer.browser-component.test.tsx"
       ],
       "accountabilityStatus": "accounted"
     },
@@ -46653,7 +46653,7 @@
         "src/features/events/ui/__tests__/EventEdit.coverage.component.test.tsx",
         "src/features/events/ui/__tests__/EventEditView.actions.component.test.tsx",
         "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
-        "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx"
+        "src/features/events/ui/__tests__/EventLivestreamPlayer.browser-component.test.tsx"
       ],
       "accountabilityStatus": "accounted"
     },
@@ -46698,7 +46698,7 @@
         "src/features/events/ui/__tests__/EventEdit.coverage.component.test.tsx",
         "src/features/events/ui/__tests__/EventEditView.actions.component.test.tsx",
         "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
-        "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx"
+        "src/features/events/ui/__tests__/EventLivestreamPlayer.browser-component.test.tsx"
       ],
       "accountabilityStatus": "accounted"
     },
@@ -46736,7 +46736,7 @@
         "src/features/events/ui/__tests__/EventEdit.coverage.component.test.tsx",
         "src/features/events/ui/__tests__/EventEditView.actions.component.test.tsx",
         "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
-        "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx"
+        "src/features/events/ui/__tests__/EventLivestreamPlayer.browser-component.test.tsx"
       ],
       "accountabilityStatus": "accounted"
     },
@@ -46780,7 +46780,7 @@
         "src/features/events/ui/__tests__/EventEdit.coverage.component.test.tsx",
         "src/features/events/ui/__tests__/EventEditView.actions.component.test.tsx",
         "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
-        "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx"
+        "src/features/events/ui/__tests__/EventLivestreamPlayer.browser-component.test.tsx"
       ],
       "accountabilityStatus": "accounted"
     },
@@ -46824,7 +46824,7 @@
         "src/features/events/ui/__tests__/EventEdit.coverage.component.test.tsx",
         "src/features/events/ui/__tests__/EventEditView.actions.component.test.tsx",
         "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
-        "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx"
+        "src/features/events/ui/__tests__/EventLivestreamPlayer.browser-component.test.tsx"
       ],
       "accountabilityStatus": "accounted"
     },
@@ -46869,7 +46869,7 @@
         "src/features/events/ui/__tests__/EventEdit.coverage.component.test.tsx",
         "src/features/events/ui/__tests__/EventEditView.actions.component.test.tsx",
         "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
-        "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx"
+        "src/features/events/ui/__tests__/EventLivestreamPlayer.browser-component.test.tsx"
       ],
       "accountabilityStatus": "merged-alias"
     },
@@ -46880,7 +46880,7 @@
       "actionId": "events.livestream.open-external",
       "identifierSource": "data-action-id",
       "tag": "a",
-      "line": 76,
+      "line": 80,
       "column": 6,
       "kind": "navigation",
       "classification": "canonical-action",
@@ -46913,7 +46913,7 @@
         "src/features/events/ui/__tests__/EventEdit.coverage.component.test.tsx",
         "src/features/events/ui/__tests__/EventEditView.actions.component.test.tsx",
         "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
-        "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx"
+        "src/features/events/ui/__tests__/EventLivestreamPlayer.browser-component.test.tsx"
       ],
       "accountabilityStatus": "accounted"
     },
@@ -46952,7 +46952,7 @@
         "src/features/events/ui/__tests__/EventEdit.coverage.component.test.tsx",
         "src/features/events/ui/__tests__/EventEditView.actions.component.test.tsx",
         "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
-        "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx"
+        "src/features/events/ui/__tests__/EventLivestreamPlayer.browser-component.test.tsx"
       ],
       "accountabilityStatus": "accounted"
     },
@@ -46991,7 +46991,7 @@
         "src/features/events/ui/__tests__/EventEdit.coverage.component.test.tsx",
         "src/features/events/ui/__tests__/EventEditView.actions.component.test.tsx",
         "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
-        "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx"
+        "src/features/events/ui/__tests__/EventLivestreamPlayer.browser-component.test.tsx"
       ],
       "accountabilityStatus": "accounted"
     },
@@ -47030,7 +47030,7 @@
         "src/features/events/ui/__tests__/EventEdit.coverage.component.test.tsx",
         "src/features/events/ui/__tests__/EventEditView.actions.component.test.tsx",
         "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
-        "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx"
+        "src/features/events/ui/__tests__/EventLivestreamPlayer.browser-component.test.tsx"
       ],
       "accountabilityStatus": "accounted"
     },
@@ -47069,7 +47069,7 @@
         "src/features/events/ui/__tests__/EventEdit.coverage.component.test.tsx",
         "src/features/events/ui/__tests__/EventEditView.actions.component.test.tsx",
         "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
-        "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx"
+        "src/features/events/ui/__tests__/EventLivestreamPlayer.browser-component.test.tsx"
       ],
       "accountabilityStatus": "accounted"
     },
@@ -47100,7 +47100,7 @@
         "src/features/events/ui/__tests__/EventEdit.coverage.component.test.tsx",
         "src/features/events/ui/__tests__/EventEditView.actions.component.test.tsx",
         "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
-        "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx"
+        "src/features/events/ui/__tests__/EventLivestreamPlayer.browser-component.test.tsx"
       ],
       "accountabilityStatus": "resolved-non-canonical",
       "resolution": {
@@ -47160,7 +47160,7 @@
         "src/features/events/ui/__tests__/EventEdit.coverage.component.test.tsx",
         "src/features/events/ui/__tests__/EventEditView.actions.component.test.tsx",
         "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
-        "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx"
+        "src/features/events/ui/__tests__/EventLivestreamPlayer.browser-component.test.tsx"
       ],
       "accountabilityStatus": "accounted"
     },
@@ -47192,7 +47192,7 @@
         "src/features/events/ui/__tests__/EventEdit.coverage.component.test.tsx",
         "src/features/events/ui/__tests__/EventEditView.actions.component.test.tsx",
         "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
-        "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx"
+        "src/features/events/ui/__tests__/EventLivestreamPlayer.browser-component.test.tsx"
       ],
       "accountabilityStatus": "resolved-non-canonical",
       "resolution": {
@@ -47246,7 +47246,7 @@
         "src/features/events/ui/__tests__/EventEdit.coverage.component.test.tsx",
         "src/features/events/ui/__tests__/EventEditView.actions.component.test.tsx",
         "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
-        "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx"
+        "src/features/events/ui/__tests__/EventLivestreamPlayer.browser-component.test.tsx"
       ],
       "accountabilityStatus": "accounted"
     },
@@ -47285,7 +47285,7 @@
         "src/features/events/ui/__tests__/EventEdit.coverage.component.test.tsx",
         "src/features/events/ui/__tests__/EventEditView.actions.component.test.tsx",
         "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
-        "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx"
+        "src/features/events/ui/__tests__/EventLivestreamPlayer.browser-component.test.tsx"
       ],
       "accountabilityStatus": "accounted"
     },
@@ -47324,7 +47324,7 @@
         "src/features/events/ui/__tests__/EventEdit.coverage.component.test.tsx",
         "src/features/events/ui/__tests__/EventEditView.actions.component.test.tsx",
         "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
-        "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx"
+        "src/features/events/ui/__tests__/EventLivestreamPlayer.browser-component.test.tsx"
       ],
       "accountabilityStatus": "accounted"
     },
@@ -47363,7 +47363,7 @@
         "src/features/events/ui/__tests__/EventEdit.coverage.component.test.tsx",
         "src/features/events/ui/__tests__/EventEditView.actions.component.test.tsx",
         "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
-        "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx"
+        "src/features/events/ui/__tests__/EventLivestreamPlayer.browser-component.test.tsx"
       ],
       "accountabilityStatus": "accounted"
     },
@@ -47402,7 +47402,7 @@
         "src/features/events/ui/__tests__/EventEdit.coverage.component.test.tsx",
         "src/features/events/ui/__tests__/EventEditView.actions.component.test.tsx",
         "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
-        "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx"
+        "src/features/events/ui/__tests__/EventLivestreamPlayer.browser-component.test.tsx"
       ],
       "accountabilityStatus": "accounted"
     },
@@ -47441,7 +47441,7 @@
         "src/features/events/ui/__tests__/EventEdit.coverage.component.test.tsx",
         "src/features/events/ui/__tests__/EventEditView.actions.component.test.tsx",
         "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
-        "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx"
+        "src/features/events/ui/__tests__/EventLivestreamPlayer.browser-component.test.tsx"
       ],
       "accountabilityStatus": "accounted"
     },
@@ -47479,7 +47479,7 @@
         "src/features/events/ui/__tests__/EventEdit.coverage.component.test.tsx",
         "src/features/events/ui/__tests__/EventEditView.actions.component.test.tsx",
         "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
-        "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx"
+        "src/features/events/ui/__tests__/EventLivestreamPlayer.browser-component.test.tsx"
       ],
       "accountabilityStatus": "accounted"
     },
@@ -47518,7 +47518,7 @@
         "src/features/events/ui/__tests__/EventEdit.coverage.component.test.tsx",
         "src/features/events/ui/__tests__/EventEditView.actions.component.test.tsx",
         "src/features/events/ui/__tests__/EventInviteGroupDialog.component.test.tsx",
-        "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx"
+        "src/features/events/ui/__tests__/EventLivestreamPlayer.browser-component.test.tsx"
       ],
       "accountabilityStatus": "accounted"
     },
@@ -59191,6 +59191,12 @@
           "project": "component",
           "caseId": "runs header and list-item selection, pin, delete, and back effects",
           "scenarios": ["idle", "success", "keyboard", "focus"]
+        },
+        {
+          "file": "e2e/message-search-reload.e2e.spec.ts",
+          "project": "playwright",
+          "caseId": "keeps the loading conversation list keyboard-accessible and names assistant images @pr @mobile",
+          "scenarios": ["keyboard", "focus"]
         }
       ],
       "suggestedTestRefs": [
@@ -59294,7 +59300,7 @@
       "actionId": "messages.conversation.delete.open",
       "identifierSource": "data-action-id",
       "tag": "Button",
-      "line": 109,
+      "line": 110,
       "column": 8,
       "kind": "interaction",
       "classification": "canonical-action",
@@ -59346,6 +59352,12 @@
           "project": "component",
           "caseId": "runs header and list-item selection, pin, delete, and back effects",
           "scenarios": ["idle", "success", "keyboard", "focus"]
+        },
+        {
+          "file": "e2e/message-search-reload.e2e.spec.ts",
+          "project": "playwright",
+          "caseId": "keeps the loading conversation list keyboard-accessible and names assistant images @pr @mobile",
+          "scenarios": ["keyboard", "focus"]
         }
       ],
       "suggestedTestRefs": [
@@ -75371,7 +75383,7 @@
       "identifierSource": "manifest-declaration",
       "declarationKey": "src/features/search/ui/VirtualSearchGridView.tsx#PreviewButton-a9f8b268ec",
       "tag": "PreviewButton",
-      "line": 135,
+      "line": 136,
       "column": 26,
       "kind": "navigation",
       "classification": "canonical-action",
@@ -79804,13 +79816,13 @@
     },
     {
       "key": "src/features/shared/ui/form/ValidatedInputFieldView.tsx#shared.validated-input-field-view.activate.button",
-      "debtKey": "src/features/shared/ui/form/ValidatedInputFieldView.tsx#button-7414e79749",
+      "debtKey": "src/features/shared/ui/form/ValidatedInputFieldView.tsx#button-3cbbee17ee",
       "file": "src/features/shared/ui/form/ValidatedInputFieldView.tsx",
       "actionId": "shared.validated-input-field-view.activate.button",
       "identifierSource": "manifest-declaration",
-      "declarationKey": "src/features/shared/ui/form/ValidatedInputFieldView.tsx#button-7414e79749",
+      "declarationKey": "src/features/shared/ui/form/ValidatedInputFieldView.tsx#button-3cbbee17ee",
       "tag": "button",
-      "line": 125,
+      "line": 137,
       "column": 16,
       "kind": "interaction",
       "classification": "canonical-action",
@@ -97594,6 +97606,12 @@
           "project": "unit",
           "caseId": "wires timeline card consumers to stable navigation and handler intentions",
           "scenarios": ["selected", "unselected", "keyboard", "focus"]
+        },
+        {
+          "file": "e2e/search-card-lifecycle.e2e.spec.ts",
+          "project": "playwright",
+          "caseId": "opens amendment collaboration while event participation is loading @pr @mobile",
+          "scenarios": ["loading", "success", "keyboard"]
         }
       ],
       "suggestedTestRefs": [
@@ -98547,6 +98565,12 @@
           "project": "unit",
           "caseId": "wires timeline card consumers to stable navigation and handler intentions",
           "scenarios": ["selected", "unselected", "disabled", "keyboard", "focus"]
+        },
+        {
+          "file": "e2e/search-card-lifecycle.e2e.spec.ts",
+          "project": "playwright",
+          "caseId": "opens general assembly participation while delegations are loading @pr @mobile",
+          "scenarios": ["loading", "success", "keyboard"]
         }
       ],
       "suggestedTestRefs": [
