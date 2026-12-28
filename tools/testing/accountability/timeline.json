@@ -160,6 +160,12 @@
         "project": "unit",
         "caseId": "wires timeline card consumers to stable navigation and handler intentions",
         "scenarios": ["selected", "unselected", "keyboard", "focus"]
+      },
+      {
+        "file": "e2e/search-card-lifecycle.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "opens amendment collaboration while event participation is loading @pr @mobile",
+        "scenarios": ["loading", "success", "keyboard"]
       }
     ],
     "src/features/timeline/ui/cards/AmendmentTimelineCardView.tsx#timeline.amendment.collaboration.request": [

@@ -29,6 +29,39 @@ test.describe('final search cards', () => {
     }
   });
 
+  test('opens amendment collaboration while event participation is loading @pr @mobile', async ({
+    e2eRun,
+    isMobile,
+    page,
+    seed,
+  }) => {
+    if (isMobile) await page.setViewportSize({ width: 320, height: 740 });
+    const subscription = await holdZeroSubscription(page, 'rbac.viewerParticipations');
+    try {
+      const params = new URLSearchParams({ types: 'amendment,event', q: e2eRun.prefix });
+      await page.goto(`/search?${params}`);
+      await waitForAppReady(page);
+      await expect.poll(subscription.pending, { timeout: 45_000 }).toBeGreaterThan(0);
+
+      const event = page.locator(`[data-search-document-id="event:${seed.eventId}"]`);
+      const amendment = page.locator(`[data-search-document-id="amendment:${seed.amendmentId}"]`);
+      const participation = event.locator(
+        '[data-action-id="timeline.event.participation.menu.open"]'
+      );
+      const collaboration = amendment.locator(
+        '[data-action-id="timeline.amendment.collaboration.menu.open"]'
+      );
+      await expect(collaboration).toBeEnabled({ timeout: 15_000 });
+      await expect(participation).toBeDisabled();
+      if (isMobile) await collaboration.tap();
+      else await collaboration.press('Enter');
+      await expect(collaboration).toHaveAttribute('aria-expanded', 'true');
+      expect(subscription.pending()).toBeGreaterThan(0);
+    } finally {
+      subscription.release();
+    }
+  });
+
   test('keeps the final card and navigation while viewer actions load @pr', async ({
     page,
     seed,

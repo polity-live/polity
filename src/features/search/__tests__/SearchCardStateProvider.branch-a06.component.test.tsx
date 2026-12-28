@@ -160,7 +160,7 @@ describe('SearchCardStateProvider remaining branches', () => {
     expect(latestState?.getGroupState({ id: 'group', memberCount: 9 }).isLoading).toBe(true);
   });
 
-  it('uses fallback timers, stops on an unknown result and clears pending timers', () => {
+  it('uses fallback timers and clears pending stages on unmount', () => {
     vi.useFakeTimers();
     installAnimationFrame();
     vi.stubGlobal('requestIdleCallback', undefined);
@@ -174,10 +174,11 @@ describe('SearchCardStateProvider remaining branches', () => {
     act(() => vi.advanceTimersByTime(16));
     expect(mocks.queries).toContain('subscriptions');
     expect(latestState?.getSubscriptionState('user', 'missing', 0).isLoading).toBe(true);
-    expect(vi.getTimerCount()).toBe(0);
+    expect(vi.getTimerCount()).toBe(1);
 
     rendered.unmount();
     expect(mocks.cancelAnimationFrame).toHaveBeenCalled();
+    expect(vi.getTimerCount()).toBe(0);
 
     mocks.resultTypes.set('subscriptions', 'complete');
     const pending = render(<ProviderHarness />);
@@ -187,6 +188,34 @@ describe('SearchCardStateProvider remaining branches', () => {
     expect(vi.getTimerCount()).toBe(1);
     pending.unmount();
     expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('loads amendment collaboration while the event participation query is stalled', () => {
+    vi.useFakeTimers();
+    installAnimationFrame();
+    installIdleCallbacks();
+    mocks.user = { id: 'viewer' };
+    mocks.resultTypes.set('participations', 'unknown');
+    render(<ProviderHarness />);
+
+    act(() => mocks.rafCallbacks[0](0));
+    for (let index = 0; index < 4; index += 1) invokeIdle(index);
+    expect(mocks.queries).toContain('participations');
+    expect(mocks.queries).not.toContain('collaborations');
+
+    act(() => vi.advanceTimersByTime(499));
+    expect(latestState?.getAmendmentState('amendment', 0).isLoading).toBe(true);
+    act(() => vi.advanceTimersByTime(1));
+    expect(mocks.queries).toContain('collaborations');
+    expect(latestState?.getAmendmentState('amendment', 0).isLoading).toBe(false);
+    expect(
+      latestState?.getEventState({
+        id: 'event',
+        eventType: 'open',
+        participantCount: 0,
+        visibility: 'public',
+      }).isLoading
+    ).toBe(true);
   });
 
   it('indexes all entity rows, roles and duplicate keys through controlled idle stages', () => {
