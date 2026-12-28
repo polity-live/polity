@@ -31,7 +31,8 @@ async function castCandidate(page: Page, candidateName: string) {
   await expect(pinInputs).toHaveCount(4);
   const enterPin = async () => {
     for (const [index, digit] of Array.from(VOTING_PIN).entries()) {
-      await pinInputs.nth(index).fill(digit);
+      const field = pinDialog.getByLabel(new RegExp(`^(Digit|Ziffer) ${index + 1}$`));
+      await field.fill(digit);
     }
   };
   const [handoff] = await Promise.all([waitForVoteConfirmationAndClose(page), enterPin()]);
