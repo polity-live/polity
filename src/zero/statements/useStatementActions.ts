@@ -135,21 +135,13 @@ export function useStatementActions() {
   );
 
   const createSurveyVote = useCallback(
-    (args: Parameters<typeof mutators.statements.createSurveyVote>[0]) => {
-      const result = zero.mutate(mutators.statements.createSurveyVote(args));
-      toast.success(t('features.statements.toasts.surveyVoteCast'));
-      onServerError(result, () => toast.error(t('features.statements.toasts.surveyVoteFailed')));
-      return result;
-    },
-    [zero, t]
+    (args: Parameters<typeof mutators.statements.createSurveyVote>[0]) =>
+      zero.mutate(mutators.statements.createSurveyVote(args)),
+    [zero]
   );
 
   const deleteSurveyVote = useCallback(
-    (id: string) => {
-      const result = zero.mutate(mutators.statements.deleteSurveyVote({ id }));
-      onServerError(result, msg => console.error('Failed to remove survey vote:', msg));
-      return result;
-    },
+    (id: string) => zero.mutate(mutators.statements.deleteSurveyVote({ id })),
     [zero]
   );
 

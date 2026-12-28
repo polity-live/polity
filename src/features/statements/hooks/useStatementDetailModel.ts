@@ -208,6 +208,7 @@ export function useStatementDetailModel({ statementId }: UseStatementDetailModel
     statement,
     statementId,
     survey: detail.survey,
+    isSurveyVotePending: detail.isSurveyVotePending,
     timeDisplay,
     userId: detail.userId,
     onAddComment: detail.handleAddComment,

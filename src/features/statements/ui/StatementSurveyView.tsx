@@ -17,6 +17,7 @@ interface StatementSurveyVoteViewModel {
 interface StatementSurveyViewProps {
   className?: string;
   isExpired: boolean;
+  isVotePending?: boolean;
   onRetract?: (voteId: string) => void;
   onVote?: (optionId: string, existingVoteId?: string) => void;
   options: StatementSurveyOptionViewModel[];
@@ -30,6 +31,7 @@ interface StatementSurveyViewProps {
 export function StatementSurveyView({
   className,
   isExpired,
+  isVotePending,
   onRetract,
   onVote,
   options,
@@ -42,7 +44,10 @@ export function StatementSurveyView({
   const hasVoted = userVote != null;
 
   return (
-    <div className={cn('space-y-3 rounded-lg border p-4', className)}>
+    <div
+      className={cn('space-y-3 rounded-lg border p-4', className)}
+      aria-busy={isVotePending || undefined}
+    >
       <p className="font-semibold">{question}</p>
 
       <div className="space-y-2">
@@ -78,6 +83,7 @@ export function StatementSurveyView({
                     type="button"
                     data-action-id="statements.survey.option.change"
                     className="hover:bg-muted/50 w-full cursor-pointer space-y-1 rounded-md p-1 text-left transition-colors"
+                    disabled={isVotePending}
                     onClick={() => onVote?.(option.optionId, userVote?.id)}
                   >
                     {result}
@@ -90,6 +96,7 @@ export function StatementSurveyView({
                   variant="outline"
                   className="w-full justify-start"
                   data-action-id="statements.survey.option.vote"
+                  disabled={isVotePending}
                   onClick={() => onVote?.(option.optionId)}
                 >
                   {option.label}
@@ -114,6 +121,7 @@ export function StatementSurveyView({
           size="sm"
           className="text-muted-foreground w-full text-xs"
           data-action-id="statements.survey.vote.retract"
+          disabled={isVotePending}
           onClick={() => onRetract(userVote?.id ?? '')}
         >
           {retractLabel}

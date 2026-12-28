@@ -171,10 +171,9 @@ const baseSurveyVoteSchema = z.object({
 
 export const selectStatementSurveyVoteSchema = baseSurveyVoteSchema;
 
-export const createStatementSurveyVoteSchema = baseSurveyVoteSchema.omit({
-  created_at: true,
-  user_id: true,
-});
+export const createStatementSurveyVoteSchema = baseSurveyVoteSchema
+  .omit({ created_at: true, user_id: true })
+  .extend({ replace_vote_id: z.string().optional() });
 
 export const deleteStatementSurveyVoteSchema = z.object({ id: z.string() });
 

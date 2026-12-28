@@ -12,7 +12,7 @@ import { checkEntityAccess } from '@/features/auth/logic/checkEntityAccess';
 import { canViewExpiredStatement } from '@/zero/statements/content';
 import { serverConfirmed, waitForClientApply } from '@/zero/mutate-with-server-check';
 import { latestSupportVotesByUser } from '@/zero/votes/support-votes';
-import { toast } from '@/features/shared/ui/ui/sonner';
+import { gatedToast as toast } from '@/features/notifications/utils/gated-toast';
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
 
 interface UseStatementDetailOptions {
@@ -94,23 +94,44 @@ export function useStatementDetail({ id }: UseStatementDetailOptions) {
     return surveys[0] ?? null;
   }, [statement]);
 
-  const handleSurveyVote = useCallback(
-    async (optionId: string, existingVoteId?: string) => {
-      if (!userId) return;
-      // If changing vote, delete the old one first
-      if (existingVoteId) {
-        await waitForClientApply(deleteSurveyVote(existingVoteId));
+  const surveyVotePending = useRef(false);
+  const [isSurveyVotePending, setIsSurveyVotePending] = useState(false);
+  const submitSurveyVote = useCallback(
+    async (mutate: () => ReturnType<typeof createSurveyVote>, showConfirmation = false) => {
+      if (!userId || surveyVotePending.current) return;
+      surveyVotePending.current = true;
+      setIsSurveyVotePending(true);
+      try {
+        await serverConfirmed(mutate());
+        if (showConfirmation)
+          toast.success(translateText('features.statements.toasts.surveyVoteCast'));
+      } catch {
+        toast.error(translateText('features.statements.toasts.surveyVoteFailed'));
+      } finally {
+        surveyVotePending.current = false;
+        setIsSurveyVotePending(false);
       }
-      await waitForClientApply(createSurveyVote({ id: crypto.randomUUID(), option_id: optionId }));
     },
-    [userId, createSurveyVote, deleteSurveyVote]
+    [userId]
+  );
+
+  const handleSurveyVote = useCallback(
+    (optionId: string, existingVoteId?: string) =>
+      submitSurveyVote(
+        () =>
+          createSurveyVote({
+            id: crypto.randomUUID(),
+            option_id: optionId,
+            ...(existingVoteId ? { replace_vote_id: existingVoteId } : {}),
+          }),
+        true
+      ),
+    [createSurveyVote, submitSurveyVote]
   );
 
   const handleSurveyRetract = useCallback(
-    async (voteId: string) => {
-      await waitForClientApply(deleteSurveyVote(voteId));
-    },
-    [deleteSurveyVote]
+    (voteId: string) => submitSurveyVote(() => deleteSurveyVote(voteId)),
+    [deleteSurveyVote, submitSurveyVote]
   );
 
   // ── Delete ─────────────────────────────────────────────────────
@@ -271,6 +292,7 @@ export function useStatementDetail({ id }: UseStatementDetailOptions) {
     handleVote,
     // survey
     survey,
+    isSurveyVotePending,
     handleSurveyVote,
     handleSurveyRetract,
     // comments

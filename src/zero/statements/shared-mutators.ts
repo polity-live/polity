@@ -389,20 +389,51 @@ export const statementSharedMutators = {
   // Survey vote mutators
   createSurveyVote: defineMutator(createStatementSurveyVoteSchema, async ({ tx, ctx, args }) => {
     const { userID } = ctx;
+    const { replace_vote_id: replacementId, ...ballot } = args;
     requireAuthenticated(tx, ctx, { action: 'vote', resource: 'statementSurveyVotes' });
+    const target =
+      tx.location === 'server' || replacementId
+        ? await tx.run(zql.statement_survey_option.where('id', ballot.option_id).one())
+        : undefined;
     if (tx.location !== 'client') {
-      const statement = await loadStatementForSurveyOption(tx, args.option_id);
+      const statement = target && (await loadStatementForSurvey(tx, target.survey_id));
       if (!statement) throw new Error('Statement survey option not found');
       await assertCanViewStatement(tx, ctx, statement.id);
     }
 
-    const now = Date.now();
+    if (replacementId) {
+      const previous = await tx.run(zql.statement_survey_vote.where('id', replacementId).one());
+      if (tx.location !== 'client') {
+        requireOwner(tx, ctx, previous?.user_id, {
+          action: 'update',
+          resource: 'statementSurveyVotes',
+        });
+      }
+      if (!previous || previous.option_id === ballot.option_id) return;
+      const previousOption = await tx.run(
+        zql.statement_survey_option.where('id', previous.option_id).one()
+      );
+      if (!target || previousOption?.survey_id !== target.survey_id) {
+        if (tx.location === 'client') return;
+        throw new Error('Replacement must belong to the same statement survey');
+      }
+      await tx.mutate.statement_survey_vote.update({
+        id: previous.id,
+        option_id: ballot.option_id,
+      });
+      if (tx.location === 'client') {
+        await adjustLocalSurveyVoteCount(tx, previous.option_id, -1);
+        await adjustLocalSurveyVoteCount(tx, ballot.option_id, 1);
+      }
+      return;
+    }
+
     await tx.mutate.statement_survey_vote.insert({
-      ...args,
+      ...ballot,
       user_id: userID,
-      created_at: now,
+      created_at: Date.now(),
     });
-    if (tx.location === 'client') await adjustLocalSurveyVoteCount(tx, args.option_id, 1);
+    if (tx.location === 'client') await adjustLocalSurveyVoteCount(tx, ballot.option_id, 1);
   }),
 
   deleteSurveyVote: defineMutator(deleteStatementSurveyVoteSchema, async ({ tx, ctx, args }) => {

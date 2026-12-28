@@ -152,13 +152,16 @@ test('votes, changes a choice and retracts it while another session sees the res
   const path = `/statement/${statement}`;
   const sql = db();
   const observer = await openGroupActorPage(browser, author);
-  const activate = (item: Locator) => (isMobile ? item.tap() : item.press('Enter'));
+  const activate = async (item: Locator) => {
+    await expect(item).toBeEnabled({ timeout: 25_000 });
+    await (isMobile ? item.tap() : item.press('Enter'));
+  };
   const vote = page.locator('[data-action-id="statements.survey.option.vote"]');
   const change = page.locator('[data-action-id="statements.survey.option.change"]');
   const retract = page.locator('[data-action-id="statements.survey.vote.retract"]');
   const stored = async () =>
     Array.from(
-      await sql`select v.option_id from public.statement_survey_vote v
+      await sql`select v.id, v.option_id from public.statement_survey_vote v
     join public.statement_survey_option o on o.id=v.option_id
     where o.survey_id=${survey} and v.user_id=${seed.userId}`
     );
@@ -179,10 +182,21 @@ test('votes, changes a choice and retracts it while another session sees the res
     await gotoReady(page, path);
     await expect(vote).toHaveCount(2, { timeout: 35_000 });
     await activate(vote.filter({ hasText: 'Morning' }));
-    await expect.poll(stored, { timeout: 25_000 }).toEqual([{ option_id: morning }]);
+    await expect
+      .poll(stored, { timeout: 25_000 })
+      .toEqual([{ id: expect.any(String), option_id: morning }]);
+    const [originalVote] = await stored();
     await expect(observer.page.getByText(/^1 vote$/)).toBeVisible({ timeout: 30_000 });
     await activate(change.filter({ hasText: 'Afternoon' }));
-    await expect.poll(stored, { timeout: 25_000 }).toEqual([{ option_id: afternoon }]);
+    await expect
+      .poll(stored, { timeout: 25_000 })
+      .toEqual([{ id: originalVote.id, option_id: afternoon }]);
+    const optionCounts = await sql`select label, vote_count from public.statement_survey_option
+      where survey_id=${survey} order by position`;
+    expect(Array.from(optionCounts)).toEqual([
+      { label: 'Morning', vote_count: 0 },
+      { label: 'Afternoon', vote_count: 1 },
+    ]);
     await gotoReady(page, path);
     await expect(change.filter({ hasText: 'Morning' })).toBeVisible({ timeout: 35_000 });
     await expect(change.filter({ hasText: 'Afternoon' })).toHaveCount(0);

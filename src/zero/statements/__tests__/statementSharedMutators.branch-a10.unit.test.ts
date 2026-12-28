@@ -526,6 +526,38 @@ describe('statement shared mutators A10 branch contracts', () => {
     ).rejects.toThrow('Statement survey option not found');
   });
 
+  it('moves an existing survey ballot atomically and updates both optimistic option counts', async () => {
+    const target = { id: 'target', survey_id: 'survey', vote_count: 1 };
+    const source = { id: 'source', survey_id: 'survey', vote_count: 2 };
+    const vote = { id: 'original', option_id: source.id, user_id: 'viewer' };
+    const statement = { id: 'statement', user_id: 'viewer' };
+    const args = { id: 'request', option_id: target.id, replace_vote_id: vote.id };
+    const client = createTx('client', [target, vote, source, source, target]);
+    const server = createTx('server', [
+      target,
+      { statement_id: statement.id },
+      statement,
+      statement,
+      vote,
+      source,
+    ]);
+
+    for (const tx of [client, server]) {
+      await statementSharedMutators.createSurveyVote.fn({ tx: tx as never, ctx, args });
+      expect(tx.mutate.statement_survey_vote.update).toHaveBeenCalledExactlyOnceWith({
+        id: vote.id,
+        option_id: target.id,
+      });
+      expect(tx.mutate.statement_survey_vote.insert).not.toHaveBeenCalled();
+      expect(tx.mutate.statement_survey_vote.delete).not.toHaveBeenCalled();
+    }
+    expect(client.mutate.statement_survey_option.update.mock.calls).toEqual([
+      [{ id: source.id, vote_count: 1 }],
+      [{ id: target.id, vote_count: 2 }],
+    ]);
+    expect(server.mutate.statement_survey_option.update).not.toHaveBeenCalled();
+  });
+
   it('deletes survey votes and creates, updates, and deletes support votes on client and server', async () => {
     const surveyClient = createTx('client', [
       { id: 'vote', option_id: 'option', user_id: 'viewer' },

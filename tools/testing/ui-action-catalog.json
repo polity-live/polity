@@ -95939,7 +95939,7 @@
       "actionId": "statements.detail.delete.confirm",
       "identifierSource": "data-action-id",
       "tag": "AlertDialogAction",
-      "line": 281,
+      "line": 282,
       "column": 12,
       "kind": "interaction",
       "classification": "canonical-action",
@@ -95978,7 +95978,7 @@
       "actionId": "statements.detail.delete.open",
       "identifierSource": "data-action-id",
       "tag": "Button",
-      "line": 243,
+      "line": 244,
       "column": 22,
       "kind": "interaction",
       "classification": "canonical-action",
@@ -96017,7 +96017,7 @@
       "actionId": "statements.detail.edit.cancel",
       "identifierSource": "data-action-id",
       "tag": "Button",
-      "line": 449,
+      "line": 450,
       "column": 12,
       "kind": "interaction",
       "classification": "canonical-action",
@@ -96056,7 +96056,7 @@
       "actionId": "statements.detail.edit.open",
       "identifierSource": "data-action-id",
       "tag": "Button",
-      "line": 233,
+      "line": 234,
       "column": 22,
       "kind": "interaction",
       "classification": "canonical-action",
@@ -96095,7 +96095,7 @@
       "actionId": "statements.detail.edit.save",
       "identifierSource": "data-action-id",
       "tag": "Button",
-      "line": 456,
+      "line": 457,
       "column": 12,
       "kind": "async-action",
       "classification": "canonical-action",
@@ -96134,7 +96134,7 @@
       "actionId": "statements.detail.share.open",
       "identifierSource": "data-action-id",
       "tag": "ShareButton",
-      "line": 223,
+      "line": 224,
       "column": 18,
       "kind": "interaction",
       "classification": "canonical-action",
@@ -96172,7 +96172,7 @@
       "actionId": "statements.detail.survey-option.add",
       "identifierSource": "data-action-id",
       "tag": "Button",
-      "line": 395,
+      "line": 396,
       "column": 22,
       "kind": "interaction",
       "classification": "canonical-action",
@@ -96211,7 +96211,7 @@
       "actionId": "statements.detail.survey-removal.undo",
       "identifierSource": "data-action-id",
       "tag": "Button",
-      "line": 369,
+      "line": 370,
       "column": 20,
       "kind": "interaction",
       "classification": "canonical-action",
@@ -96250,7 +96250,7 @@
       "actionId": "statements.detail.survey.remove",
       "identifierSource": "data-action-id",
       "tag": "Button",
-      "line": 433,
+      "line": 434,
       "column": 22,
       "kind": "interaction",
       "classification": "canonical-action",
@@ -96289,7 +96289,7 @@
       "actionId": "statements.statement-detail.action",
       "identifierSource": "accessible-text",
       "tag": "Link",
-      "line": 204,
+      "line": 205,
       "column": 20,
       "kind": "navigation",
       "classification": "canonical-action",
@@ -96596,18 +96596,18 @@
     },
     {
       "key": "src/features/statements/ui/StatementSurveyView.tsx#statements.survey.option.change",
-      "debtKey": "src/features/statements/ui/StatementSurveyView.tsx#button-295245eb4f",
+      "debtKey": "src/features/statements/ui/StatementSurveyView.tsx#button-61961a846c",
       "file": "src/features/statements/ui/StatementSurveyView.tsx",
       "actionId": "statements.survey.option.change",
       "identifierSource": "data-action-id",
       "tag": "button",
-      "line": 77,
+      "line": 82,
       "column": 18,
       "kind": "interaction",
       "classification": "canonical-action",
       "accessibilityIssues": [],
       "handler": "onVote",
-      "scenarios": ["idle", "success", "keyboard", "focus"],
+      "scenarios": ["idle", "success", "disabled", "keyboard", "focus"],
       "roles": ["anonymous", "authenticated"],
       "testRefs": [
         {
@@ -96615,6 +96615,12 @@
           "project": "component",
           "caseId": "votes, changes, and retracts a survey vote through keyboard-accessible actions",
           "scenarios": ["idle", "success", "keyboard", "focus"]
+        },
+        {
+          "file": "src/features/statements/ui/__tests__/StatementSurveyView.actions.component.test.tsx",
+          "project": "component",
+          "caseId": "disables survey actions while a vote is being saved",
+          "scenarios": ["disabled"]
         }
       ],
       "suggestedTestRefs": [
@@ -96637,13 +96643,13 @@
       "actionId": "statements.survey.option.vote",
       "identifierSource": "data-action-id",
       "tag": "Button",
-      "line": 89,
+      "line": 95,
       "column": 16,
-      "kind": "interaction",
+      "kind": "async-action",
       "classification": "canonical-action",
       "accessibilityIssues": [],
       "handler": "onVote",
-      "scenarios": ["idle", "success", "keyboard", "focus"],
+      "scenarios": ["idle", "loading", "success", "error", "unauthorized", "disabled"],
       "roles": ["anonymous", "authenticated"],
       "testRefs": [
         {
@@ -96651,6 +96657,24 @@
           "project": "component",
           "caseId": "votes, changes, and retracts a survey vote through keyboard-accessible actions",
           "scenarios": ["idle", "success", "keyboard", "focus"]
+        },
+        {
+          "file": "src/features/statements/ui/__tests__/StatementSurveyView.actions.component.test.tsx",
+          "project": "component",
+          "caseId": "disables survey actions while a vote is being saved",
+          "scenarios": ["loading", "disabled"]
+        },
+        {
+          "file": "src/features/statements/hooks/__tests__/useStatementDetail.component.test.tsx",
+          "project": "component",
+          "caseId": "reports failed initial votes and retractions and releases the pending state",
+          "scenarios": ["error"]
+        },
+        {
+          "file": "src/features/statements/hooks/__tests__/useStatementDetail.branch-a10.component.test.tsx",
+          "project": "component",
+          "caseId": "handles survey vote paths and ignores unauthenticated votes",
+          "scenarios": ["unauthorized"]
         }
       ],
       "suggestedTestRefs": [
@@ -96673,13 +96697,13 @@
       "actionId": "statements.survey.vote.retract",
       "identifierSource": "data-action-id",
       "tag": "Button",
-      "line": 112,
+      "line": 119,
       "column": 8,
-      "kind": "interaction",
+      "kind": "async-action",
       "classification": "canonical-action",
       "accessibilityIssues": [],
       "handler": "onRetract",
-      "scenarios": ["idle", "success", "keyboard", "focus"],
+      "scenarios": ["idle", "loading", "success", "error", "unauthorized", "disabled"],
       "roles": ["anonymous", "authenticated"],
       "testRefs": [
         {
@@ -96687,6 +96711,24 @@
           "project": "component",
           "caseId": "votes, changes, and retracts a survey vote through keyboard-accessible actions",
           "scenarios": ["idle", "success", "keyboard", "focus"]
+        },
+        {
+          "file": "src/features/statements/ui/__tests__/StatementSurveyView.actions.component.test.tsx",
+          "project": "component",
+          "caseId": "disables survey actions while a vote is being saved",
+          "scenarios": ["loading", "disabled"]
+        },
+        {
+          "file": "src/features/statements/hooks/__tests__/useStatementDetail.component.test.tsx",
+          "project": "component",
+          "caseId": "reports failed initial votes and retractions and releases the pending state",
+          "scenarios": ["error"]
+        },
+        {
+          "file": "src/features/statements/hooks/__tests__/useStatementDetail.branch-a10.component.test.tsx",
+          "project": "component",
+          "caseId": "handles survey vote paths and ignores unauthenticated votes",
+          "scenarios": ["unauthorized"]
         }
       ],
       "suggestedTestRefs": [

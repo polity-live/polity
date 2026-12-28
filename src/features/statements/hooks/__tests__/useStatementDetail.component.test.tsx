@@ -23,6 +23,8 @@ const mocks = vi.hoisted(() => ({
     updateCommentVote: vi.fn(),
     deleteCommentVote: vi.fn(),
   },
+  voteError: vi.fn(),
+  voteSuccess: vi.fn(),
   waitForClientApply: vi.fn(async (value: unknown) => await value),
 }));
 
@@ -37,8 +39,11 @@ vi.mock('@/zero/documents/useDocumentActions', () => ({
   useDocumentActions: () => mocks.documents,
 }));
 vi.mock('@/zero/mutate-with-server-check', () => ({
-  serverConfirmed: vi.fn(async () => undefined),
+  serverConfirmed: vi.fn(async (value: unknown) => await value),
   waitForClientApply: mocks.waitForClientApply,
+}));
+vi.mock('@/features/shared/ui/ui/sonner', () => ({
+  toast: { error: mocks.voteError, success: mocks.voteSuccess },
 }));
 
 function comment(id: string, parentId: string | null = null, replies: any[] = []) {
@@ -150,12 +155,64 @@ describe('useStatementDetail', () => {
   it('supports changing and retracting a survey vote', async () => {
     const { result } = renderHook(() => useStatementDetail({ id: 'statement-1' }));
     await act(async () => result.current.handleSurveyVote('option-2', 'old-vote'));
-    expect(mocks.mutations.deleteSurveyVote).toHaveBeenCalledWith('old-vote');
+    expect(mocks.mutations.deleteSurveyVote).not.toHaveBeenCalled();
     expect(mocks.mutations.createSurveyVote).toHaveBeenCalledWith(
-      expect.objectContaining({ option_id: 'option-2' })
+      expect.objectContaining({ option_id: 'option-2', replace_vote_id: 'old-vote' })
     );
     await act(async () => result.current.handleSurveyRetract('vote-2'));
     expect(mocks.mutations.deleteSurveyVote).toHaveBeenLastCalledWith('vote-2');
+  });
+
+  it('keeps the previous survey choice when saving a replacement fails', async () => {
+    mocks.mutations.createSurveyVote.mockRejectedValueOnce(new Error('Survey vote rejected'));
+    const { result } = renderHook(() => useStatementDetail({ id: 'statement-1' }));
+
+    await act(async () => result.current.handleSurveyVote('option-2', 'old-vote'));
+
+    expect(mocks.mutations.deleteSurveyVote).not.toHaveBeenCalled();
+    expect(mocks.voteError).toHaveBeenCalledOnce();
+    expect(mocks.voteSuccess).not.toHaveBeenCalled();
+    expect(result.current.isSurveyVotePending).toBe(false);
+  });
+
+  it('reports failed initial votes and retractions and releases the pending state', async () => {
+    mocks.mutations.createSurveyVote.mockRejectedValueOnce(new Error('Survey vote rejected'));
+    mocks.mutations.deleteSurveyVote.mockRejectedValueOnce(new Error('Survey retraction rejected'));
+    const { result } = renderHook(() => useStatementDetail({ id: 'statement-1' }));
+
+    await act(() => result.current.handleSurveyVote('option-1'));
+    expect(mocks.voteError).toHaveBeenCalledOnce();
+    expect(result.current.isSurveyVotePending).toBe(false);
+
+    await act(() => result.current.handleSurveyRetract('vote-1'));
+    expect(mocks.voteError).toHaveBeenCalledTimes(2);
+    expect(mocks.voteSuccess).not.toHaveBeenCalled();
+    expect(result.current.isSurveyVotePending).toBe(false);
+  });
+
+  it('prevents another survey action until the pending choice is confirmed', async () => {
+    let confirm!: () => void;
+    mocks.mutations.createSurveyVote.mockImplementationOnce(
+      () =>
+        new Promise<void>(resolve => {
+          confirm = resolve;
+        })
+    );
+    const { result } = renderHook(() => useStatementDetail({ id: 'statement-1' }));
+    let pending!: Promise<void>;
+    act(() => {
+      pending = result.current.handleSurveyVote('option-2', 'old-vote');
+    });
+    expect(result.current.isSurveyVotePending).toBe(true);
+    await act(async () => result.current.handleSurveyRetract('old-vote'));
+    expect(mocks.mutations.deleteSurveyVote).not.toHaveBeenCalled();
+    expect(mocks.voteSuccess).not.toHaveBeenCalled();
+    await act(async () => {
+      confirm();
+      await pending;
+    });
+    expect(mocks.voteSuccess).toHaveBeenCalledOnce();
+    expect(result.current.isSurveyVotePending).toBe(false);
   });
 
   it('lazily creates threads and switches comment votes before deleting the statement', async () => {

@@ -192,6 +192,7 @@ export function StatementDetail({ model }: StatementDetailProps) {
                     })),
                   }}
                   userId={userId}
+                  isVotePending={model.isSurveyVotePending}
                   onVote={model.onSurveyVote}
                   onRetract={model.onSurveyRetract}
                   className="mb-3"

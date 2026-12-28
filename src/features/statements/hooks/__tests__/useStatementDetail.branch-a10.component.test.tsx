@@ -303,7 +303,10 @@ describe('useStatementDetail branch contracts', () => {
   it('handles survey vote paths and ignores unauthenticated votes', async () => {
     const { result, rerender } = renderHook(() => useStatementDetail({ id: 'statement' }));
     await act(() => result.current.handleSurveyVote('option', 'old-vote'));
-    expect(state.mutations.deleteSurveyVote).toHaveBeenCalledWith('old-vote');
+    expect(state.mutations.createSurveyVote).toHaveBeenCalledWith(
+      expect.objectContaining({ option_id: 'option', replace_vote_id: 'old-vote' })
+    );
+    expect(state.mutations.deleteSurveyVote).not.toHaveBeenCalled();
     await act(() => result.current.handleSurveyVote('option-2'));
     expect(state.mutations.createSurveyVote).toHaveBeenCalledTimes(2);
     await act(() => result.current.handleSurveyRetract('vote'));
@@ -312,6 +315,8 @@ describe('useStatementDetail branch contracts', () => {
     state.user = null;
     rerender();
     await act(() => result.current.handleSurveyVote('ignored'));
+    await act(() => result.current.handleSurveyRetract('vote'));
     expect(state.mutations.createSurveyVote).toHaveBeenCalledTimes(2);
+    expect(state.mutations.deleteSurveyVote).toHaveBeenCalledOnce();
   });
 });

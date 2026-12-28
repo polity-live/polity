@@ -39669,6 +39669,24 @@
         "project": "component",
         "caseId": "votes, changes, and retracts a survey vote through keyboard-accessible actions",
         "scenarios": ["idle", "success", "keyboard", "focus"]
+      },
+      {
+        "file": "src/features/statements/ui/__tests__/StatementSurveyView.actions.component.test.tsx",
+        "project": "component",
+        "caseId": "disables survey actions while a vote is being saved",
+        "scenarios": ["loading", "disabled"]
+      },
+      {
+        "file": "src/features/statements/hooks/__tests__/useStatementDetail.component.test.tsx",
+        "project": "component",
+        "caseId": "reports failed initial votes and retractions and releases the pending state",
+        "scenarios": ["error"]
+      },
+      {
+        "file": "src/features/statements/hooks/__tests__/useStatementDetail.branch-a10.component.test.tsx",
+        "project": "component",
+        "caseId": "handles survey vote paths and ignores unauthenticated votes",
+        "scenarios": ["unauthorized"]
       }
     ],
     "src/features/statements/ui/StatementSurveyView.tsx#statements.survey.option.change": [
@@ -39677,6 +39695,12 @@
         "project": "component",
         "caseId": "votes, changes, and retracts a survey vote through keyboard-accessible actions",
         "scenarios": ["idle", "success", "keyboard", "focus"]
+      },
+      {
+        "file": "src/features/statements/ui/__tests__/StatementSurveyView.actions.component.test.tsx",
+        "project": "component",
+        "caseId": "disables survey actions while a vote is being saved",
+        "scenarios": ["disabled"]
       }
     ],
     "src/features/statements/ui/StatementSurveyView.tsx#statements.survey.vote.retract": [
@@ -39685,6 +39709,24 @@
         "project": "component",
         "caseId": "votes, changes, and retracts a survey vote through keyboard-accessible actions",
         "scenarios": ["idle", "success", "keyboard", "focus"]
+      },
+      {
+        "file": "src/features/statements/ui/__tests__/StatementSurveyView.actions.component.test.tsx",
+        "project": "component",
+        "caseId": "disables survey actions while a vote is being saved",
+        "scenarios": ["loading", "disabled"]
+      },
+      {
+        "file": "src/features/statements/hooks/__tests__/useStatementDetail.component.test.tsx",
+        "project": "component",
+        "caseId": "reports failed initial votes and retractions and releases the pending state",
+        "scenarios": ["error"]
+      },
+      {
+        "file": "src/features/statements/hooks/__tests__/useStatementDetail.branch-a10.component.test.tsx",
+        "project": "component",
+        "caseId": "handles survey vote paths and ignores unauthenticated votes",
+        "scenarios": ["unauthorized"]
       }
     ],
     "src/features/discussions/ui/CommentTreeView.tsx#discussions.comment.author.open": [
