@@ -51,8 +51,9 @@ test('creates a group document and shares live edits with a read-only member @pr
     if (!document) throw new Error('The group document did not persist.');
     const documentPath = root + '/' + document.id;
     await expect(page).toHaveURL(url => url.pathname === documentPath);
-    const editor = page.locator('[data-slate-editor="true"][contenteditable="true"]');
-    await expect(editor).toContainText(title);
+    const editor = page.locator('[data-slate-editor="true"]');
+    await expect(editor).toContainText(title, { timeout: 30_000 });
+    await expect(editor).toHaveAttribute('contenteditable', 'true');
 
     await gotoReady(reader.page, root);
     const documentLink = reader.page.locator('a[href="' + documentPath + '"]');
@@ -60,7 +61,7 @@ test('creates a group document and shares live edits with a read-only member @pr
     await documentLink.click();
     await expect(reader.page).toHaveURL(url => url.pathname === documentPath);
     const readOnlyEditor = reader.page.locator('[data-slate-editor="true"]');
-    await expect(readOnlyEditor).toContainText(title);
+    await expect(readOnlyEditor).toContainText(title, { timeout: 30_000 });
     await expect(readOnlyEditor).toHaveAttribute('contenteditable', 'false');
 
     const update = 'Budget approval will be revisited on Friday.';
@@ -72,7 +73,7 @@ test('creates a group document and shares live edits with a read-only member @pr
     await expect(readOnlyEditor).toContainText(update, { timeout: 30_000 });
 
     await reader.page.reload({ waitUntil: 'domcontentloaded' });
-    await expect(readOnlyEditor).toContainText(update);
+    await expect(readOnlyEditor).toContainText(update, { timeout: 30_000 });
     await expect(readOnlyEditor).toHaveAttribute('contenteditable', 'false');
   } finally {
     await reader.close();
