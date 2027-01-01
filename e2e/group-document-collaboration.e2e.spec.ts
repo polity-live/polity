@@ -39,8 +39,8 @@ test('creates a group document and shares live edits with a read-only member @pr
       .locator('[data-action-id="documents.create.open.empty-header"]')
       .locator('[data-action-id="documents.create.open"]')
       .click();
-    const dialog = page.getByRole('dialog');
-    await dialog.locator('input#title').fill(title);
+    const dialog = page.getByRole('dialog', { name: 'Create New Document' });
+    await dialog.getByRole('textbox', { name: 'Document Title' }).fill(title);
     await dialog.locator('[data-action-id="documents.create.submit"]').click();
     await expect.poll(createdDocument, { timeout: 30_000 }).toMatchObject({
       id: expect.any(String),

@@ -200,6 +200,42 @@ describe('useEventUpdate', () => {
     await waitFor(() => expect(result.current.formData.tags).toEqual(['replacement']));
   });
 
+  it('refreshes an untouched recurring series when the replica updates', () => {
+    mocks.currentEvent = completeEvent({ recurrence_rule: 'FREQ=WEEKLY;BYDAY=MO' });
+    const { result, rerender } = renderHook(() => useEventUpdate('event-1'));
+    expect(result.current.formData.recurrenceInterval).toBe(1);
+
+    mocks.currentEvent = completeEvent({ recurrence_rule: 'FREQ=WEEKLY;INTERVAL=2;BYDAY=WE' });
+    rerender();
+    expect(result.current.formData).toMatchObject({
+      recurrenceInterval: 2,
+      recurrenceWeekdays: [2],
+    });
+
+    mocks.currentEvent = completeEvent({ is_recurring: false });
+    rerender();
+    expect(result.current.formData).toMatchObject({
+      recurrencePattern: 'none',
+      recurrenceInterval: 1,
+      recurrenceWeekdays: [],
+      recurrenceEndDate: '',
+    });
+  });
+
+  it('preserves unsaved series edits when the replica updates', () => {
+    mocks.currentEvent = completeEvent();
+    const hook = renderHook(() => useEventUpdate('event-1'));
+    setFields(hook.result, { recurrenceInterval: 3 });
+
+    mocks.currentEvent = completeEvent({ is_recurring: false });
+    hook.rerender();
+    expect(hook.result.current.formData).toMatchObject({
+      recurrencePattern: 'weekly',
+      recurrenceInterval: 3,
+      recurrenceWeekdays: [0, 2],
+    });
+  });
+
   it('falls back from malformed recurrence and absent optional event fields', async () => {
     mocks.currentEvent = completeEvent({
       title: null,

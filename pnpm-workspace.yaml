@@ -20,7 +20,7 @@ nodeLinker: hoisted
 # Keep only transitive security fixes that the current direct dependency graph
 # does not resolve on its own. Re-check these with `pnpm why` on upgrades.
 overrides:
-  '@grpc/grpc-js@1': 1.14.5
+  '@grpc/grpc-js@1': 1.14.6
   '@opentelemetry/core@2': 2.10.0
   '@opentelemetry/instrumentation-cassandra-driver': 0.66.0
   '@opentelemetry/instrumentation-knex': 0.65.0
@@ -36,7 +36,7 @@ overrides:
   # Watcher 2.6 preserves the native API and replaces the vulnerable braces parser.
   '@tailwindcss/cli>@parcel/watcher': 2.6.0
   '@xmldom/xmldom@0.8': 0.8.15
-  'archiver-utils>glob': 14.0.6
+  'archiver-utils>glob': 15.0.14
   baseline-browser-mapping: 2.11.18
   'brace-expansion@2': 2.1.7
   browserslist: 4.28.8
@@ -47,9 +47,8 @@ overrides:
   'fast-uri@3': 3.1.9
   'fast-uri@4': 4.2.3
   'fastify@5': 5.12.9
-  'glob@14>minimatch': 11.0.10
   'js-yaml@3>argparse': 2.0.1
-  'js-yaml@4': 4.3.2
+  'js-yaml@4': 4.3.3
   'katex@0': 0.18.2
   'lodash-es@<4.18.0': 4.18.0
   # These CLI-only parsers are compatible with argparse 2, which removes sprintf-js.
@@ -60,13 +59,14 @@ overrides:
   # Keep that transitive package on the parser release with bounded malformed-image handling.
   'pptxgenjs>image-size': 2.0.4
   qs: 6.16.0
-  'rimraf@5>glob': 14.0.6
+  'rimraf@5>glob': 15.0.14
   'source-map-js@1': 1.2.2
   'tinypool@2': 2.1.2
   'undici@6': 6.29.2
   'undici@7': 7.30.4
   uuid: 11.1.1
-  'xmlbuilder2@3.1.1>js-yaml': 3.15.2
+  'ws@8': 8.23.4
+  'xmlbuilder2@3.1.1>js-yaml': 3.15.3
 
 # Keep the watermark poller read-only to avoid running PRAGMA optimize against
 # the active replica and contending with its writer.
