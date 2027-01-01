@@ -16,6 +16,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/features/shared/ui/ui
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/features/shared/ui/ui/tooltip';
 import { ShareButton } from '@/features/shared/ui/action-buttons/ShareButton.tsx';
 import { HashtagDisplay } from '@/features/shared/ui/hashtags';
+import type { EditingMode } from '@/zero/amendments/editing-mode-policy';
 import {
   TimelineCardBase,
   TimelineCardHeader,
