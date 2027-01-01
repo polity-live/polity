@@ -24,7 +24,7 @@ export function AccessDenied({ description, title }: AccessDeniedProps) {
 
   return (
     <div className="flex min-h-[50vh] items-center justify-center p-4">
-      <Card elevation="lg" className="w-full max-w-md">
+      <Card surface="canvas" data-ui-page="access" className="w-full max-w-md">
         <CardHeader className="pb-4">
           <div className={featureThemeClassName('authAccessDeniedDangerRoundIcon')}>
             <ShieldAlert className={featureThemeClassName('authAccessDeniedDangerIcon')} />

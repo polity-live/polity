@@ -1,23 +1,6 @@
 import { getContentTypeToneClasses, getEntityGradientClasses } from '@/features/shared/theme';
-import {
-  Building2,
-  Calendar,
-  ScrollText,
-  Vote,
-  Award,
-  Video,
-  Image,
-  Quote,
-  CheckSquare,
-  BookOpen,
-  Zap,
-  User,
-  ListOrdered,
-  Wallet,
-  GitBranch,
-  PanelsTopLeft,
-  type LucideIcon,
-} from 'lucide-react';
+import { type LucideIcon } from 'lucide-react';
+import { getEntityIcon } from '@/features/shared/logic/entityIcons';
 
 /**
  * Content type configuration for the Pinterest-style timeline
@@ -52,15 +35,11 @@ export interface ContentTypeConfig {
   borderColor: string;
 }
 
-function createContentTypeConfig(
-  type: ContentType,
-  icon: LucideIcon,
-  labelKey: string
-): ContentTypeConfig {
+function createContentTypeConfig(type: ContentType, labelKey: string): ContentTypeConfig {
   const tone = getContentTypeToneClasses(type);
 
   return {
-    icon,
+    icon: getEntityIcon(type),
     labelKey,
     gradient: getEntityGradientClasses(type),
     gradientDark: '',
@@ -70,39 +49,23 @@ function createContentTypeConfig(
 }
 
 export const CONTENT_TYPE_CONFIG: Record<ContentType, ContentTypeConfig> = {
-  group: createContentTypeConfig('group', Building2, 'features.timeline.contentTypes.group'),
-  event: createContentTypeConfig('event', Calendar, 'features.timeline.contentTypes.event'),
-  meetup: createContentTypeConfig('meetup', Video, 'features.timeline.contentTypes.meetup'),
-  amendment: createContentTypeConfig(
-    'amendment',
-    ScrollText,
-    'features.timeline.contentTypes.amendment'
-  ),
-  agenda_item: createContentTypeConfig(
-    'agenda_item',
-    ListOrdered,
-    'features.timeline.contentTypes.agendaItem'
-  ),
-  vote: createContentTypeConfig('vote', Vote, 'features.timeline.contentTypes.vote'),
-  election: createContentTypeConfig('election', Award, 'features.timeline.contentTypes.election'),
-  video: createContentTypeConfig('video', Video, 'features.timeline.contentTypes.video'),
-  image: createContentTypeConfig('image', Image, 'features.timeline.contentTypes.image'),
-  statement: createContentTypeConfig(
-    'statement',
-    Quote,
-    'features.timeline.contentTypes.statement'
-  ),
-  todo: createContentTypeConfig('todo', CheckSquare, 'features.timeline.contentTypes.todo'),
-  blog: createContentTypeConfig('blog', BookOpen, 'features.timeline.contentTypes.blog'),
-  payment: createContentTypeConfig('payment', Wallet, 'features.timeline.contentTypes.payment'),
-  action: createContentTypeConfig('action', Zap, 'features.timeline.contentTypes.action'),
-  workflow: createContentTypeConfig(
-    'workflow',
-    GitBranch,
-    'features.timeline.contentTypes.workflow'
-  ),
-  user: createContentTypeConfig('user', User, 'features.timeline.contentTypes.user'),
-  studio: createContentTypeConfig('studio', PanelsTopLeft, 'features.timeline.contentTypes.studio'),
+  group: createContentTypeConfig('group', 'features.timeline.contentTypes.group'),
+  event: createContentTypeConfig('event', 'features.timeline.contentTypes.event'),
+  meetup: createContentTypeConfig('meetup', 'features.timeline.contentTypes.meetup'),
+  amendment: createContentTypeConfig('amendment', 'features.timeline.contentTypes.amendment'),
+  agenda_item: createContentTypeConfig('agenda_item', 'features.timeline.contentTypes.agendaItem'),
+  vote: createContentTypeConfig('vote', 'features.timeline.contentTypes.vote'),
+  election: createContentTypeConfig('election', 'features.timeline.contentTypes.election'),
+  video: createContentTypeConfig('video', 'features.timeline.contentTypes.video'),
+  image: createContentTypeConfig('image', 'features.timeline.contentTypes.image'),
+  statement: createContentTypeConfig('statement', 'features.timeline.contentTypes.statement'),
+  todo: createContentTypeConfig('todo', 'features.timeline.contentTypes.todo'),
+  blog: createContentTypeConfig('blog', 'features.timeline.contentTypes.blog'),
+  payment: createContentTypeConfig('payment', 'features.timeline.contentTypes.payment'),
+  action: createContentTypeConfig('action', 'features.timeline.contentTypes.action'),
+  workflow: createContentTypeConfig('workflow', 'features.timeline.contentTypes.workflow'),
+  user: createContentTypeConfig('user', 'features.timeline.contentTypes.user'),
+  studio: createContentTypeConfig('studio', 'features.timeline.contentTypes.studio'),
 };
 
 /**

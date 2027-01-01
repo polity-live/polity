@@ -36,7 +36,10 @@ export function handleSearchResultsKeyDown(event: KeyboardEvent<HTMLDivElement>)
   const controls = results.querySelectorAll<HTMLElement>(
     '[data-search-document-id] :is(a[href], button:enabled, [tabindex])'
   );
-  for (const control of controls) {
+  // Masonry DOM order is lane-major. Enter the results in ranking order.
+  const rank = (node: Element) =>
+    Number(node.closest<HTMLElement>('[data-index]')?.dataset.index ?? 0);
+  for (const control of Array.from(controls).sort((a, b) => rank(a) - rank(b))) {
     if (control.tabIndex < 0 || control.closest('[aria-hidden="true"], [inert]')) continue;
     const bounds = control.getBoundingClientRect();
     if (

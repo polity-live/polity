@@ -45,11 +45,13 @@ function DialogOverlay({
 function DialogContent({
   className,
   children,
+  presentation = 'adaptive',
   showCloseButton = true,
   showOverlay = true,
   overlayClassName,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
+  presentation?: 'adaptive' | 'centered' | 'fullscreen';
   showCloseButton?: boolean;
   showOverlay?: boolean;
   overlayClassName?: string;
@@ -60,6 +62,7 @@ function DialogContent({
       {showOverlay ? <DialogOverlay className={overlayClassName} /> : null}
       <DialogPrimitive.Content
         data-slot="dialog-content"
+        data-presentation={contained || !showOverlay ? 'contained' : presentation}
         className={cn(
           'bg-card text-card-foreground data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 fixed top-[50%] left-[50%] z-50 grid max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 overflow-auto overscroll-contain rounded-lg border p-6 shadow-[var(--shadow-floating)] duration-[var(--motion-duration-slow)]',
           contained && 'absolute max-h-[min(calc(100%_-_2rem),calc(100dvh_-_2rem))]',

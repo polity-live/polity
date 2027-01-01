@@ -1,5 +1,6 @@
 'use client';
 
+import { EntityMark } from '@/features/shared/ui/collections/EntityMark';
 import { useCollectionPresentation } from '@/features/shared/ui/collections/CollectionScope';
 
 import { getContentTypeToneClasses, getMotionPreset } from '@/features/shared/theme';
@@ -16,11 +17,7 @@ import { Button } from '@/features/shared/ui/ui/button';
 import { LinkSurface } from '@/features/shared/ui/navigation/LinkSurface.tsx';
 import { SmartLink } from '@/features/shared/ui/navigation/SmartLink.tsx';
 import { CARD_RADIUS, getCardShadowClasses } from '../../logic/gradient-assignment';
-import {
-  ContentType,
-  CONTENT_TYPE_CONFIG,
-  getContentTypeGradient,
-} from '../../constants/content-type-config';
+import { ContentType, CONTENT_TYPE_CONFIG } from '../../constants/content-type-config';
 import { type LucideIcon } from 'lucide-react';
 import { useTranslation } from '@/features/shared/hooks/use-translation';
 
@@ -85,7 +82,7 @@ export function TimelineCardBase({
 
   const cardStyles = cn(
     tone.border,
-    'bg-card text-card-foreground flex min-h-0 flex-col overflow-hidden border',
+    'timeline-card bg-card text-card-foreground flex min-h-0 flex-col overflow-hidden border',
     CARD_RADIUS.card,
     shadowClasses,
     getMotionPreset('hoverLift'),
@@ -207,12 +204,13 @@ export interface TimelineCardHeaderProps {
   subtitleHref?: string;
   badge?: ReactNode;
   showIcon?: boolean;
+  calendarDay?: string | number;
   className?: string;
   children?: ReactNode;
 }
 
 /**
- * Header component for timeline cards with gradient background
+ * Timeline heading on a neutral reading surface
  */
 export function TimelineCardHeader({
   contentType,
@@ -223,18 +221,19 @@ export function TimelineCardHeader({
   subtitleHref,
   badge,
   showIcon = true,
+  calendarDay,
   className,
   children,
 }: TimelineCardHeaderProps) {
-  const config = CONTENT_TYPE_CONFIG[contentType];
-  const gradient = getContentTypeGradient(contentType);
-  const Icon = config.icon;
-
   return (
-    <div className={cn('shrink-0 p-4', gradient, className)} data-timeline-card-header>
+    <div
+      className={cn('shrink-0 p-4', className)}
+      data-timeline-card-header
+      data-entity-tone={contentType}
+    >
       <div className="flex items-start justify-between gap-2">
         <div className="flex min-w-0 flex-1 items-start gap-2">
-          {showIcon && <Icon className={cn('mt-0.5 h-5 w-5 flex-shrink-0', config.accentColor)} />}
+          {showIcon && <EntityMark type={contentType} day={calendarDay} />}
           <div className="min-w-0 flex-1">
             <h3 className="truncate text-base leading-tight font-semibold">
               {onOpen ? (

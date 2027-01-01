@@ -1,5 +1,7 @@
 'use client';
 
+import { EntityMark } from '@/features/shared/ui/collections/EntityMark';
+
 import {
   getEntityGradientClasses,
   getEntityToneClasses,
@@ -89,7 +91,7 @@ export function BlogTimelineCardView({
       ) : (
         <div className={cn('shrink-0 p-4', headerGradient)} data-timeline-card-header>
           <div className="mb-2 flex items-start gap-2">
-            <BookOpen className={cn('h-5 w-5 flex-shrink-0', blogTone.text)} />
+            <EntityMark type="blog" />
             <TimelineCardBadge label={t('features.timeline.contentTypes.blog')} icon={BookOpen} />
           </div>
           <h3 className="line-clamp-2 text-lg leading-tight font-bold">
@@ -140,17 +142,19 @@ export function BlogTimelineCardView({
           )}
 
           {/* Author Info */}
-          <div className="flex items-center gap-2">
-            <Avatar className="h-6 w-6">
-              <AvatarImage src={blog.authorAvatar} alt={blog.authorName} />
-              <AvatarFallback>
-                <User className="h-3 w-3" />
-              </AvatarFallback>
-            </Avatar>
-            <span className="text-muted-foreground text-xs">
-              {t('features.timeline.cards.by')} {blog.authorName}
-            </span>
-          </div>
+          {blog.authorName?.trim() && (
+            <div className="flex items-center gap-2">
+              <Avatar className="h-6 w-6">
+                <AvatarImage src={blog.authorAvatar} alt={blog.authorName} />
+                <AvatarFallback>
+                  <User className="h-3 w-3" />
+                </AvatarFallback>
+              </Avatar>
+              <span className="text-muted-foreground text-xs">
+                {t('features.timeline.cards.by')} {blog.authorName}
+              </span>
+            </div>
+          )}
 
           {/* Reading Time */}
           {blog.readingTimeMinutes && (

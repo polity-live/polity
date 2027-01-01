@@ -65,7 +65,7 @@ export function AmendmentGroupsView({
             open={isSectionOpen}
             onOpenChange={() => onToggleSection(section.key)}
           >
-            <div className="bg-card rounded-lg border">
+            <div className="min-w-0 space-y-3">
               <CollapsibleTrigger
                 data-action-id="groups.amendments.toggle.status-section"
                 className="hover:bg-accent flex w-full items-center justify-between p-4"

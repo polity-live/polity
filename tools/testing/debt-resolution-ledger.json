@@ -41861,7 +41861,7 @@
         ]
       }
     },
-    "src/features/shared/ui/ui/input.tsx#input-696f84cb2e": {
+    "src/features/shared/ui/ui/input.tsx#input-349d4e1c42": {
       "status": "resolved",
       "introducedBy": "ui-action-debt-baseline-v1",
       "source": {
@@ -42189,7 +42189,7 @@
         ]
       }
     },
-    "src/features/shared/ui/ui/select.tsx#Item-61e5095c1a": {
+    "src/features/shared/ui/ui/select.tsx#Item-61a4b6516f": {
       "status": "resolved",
       "introducedBy": "ui-action-debt-baseline-v1",
       "source": {
@@ -42299,7 +42299,7 @@
         ]
       }
     },
-    "src/features/shared/ui/ui/select.tsx#Trigger-390d38b8e8": {
+    "src/features/shared/ui/ui/select.tsx#Trigger-50c21dd5b1": {
       "status": "resolved",
       "introducedBy": "ui-action-debt-baseline-v1",
       "source": {
@@ -42385,7 +42385,7 @@
         ]
       }
     },
-    "src/features/shared/ui/ui/tabs.tsx#Trigger-7d4ed01bf6": {
+    "src/features/shared/ui/ui/tabs.tsx#Trigger-191767815d": {
       "status": "resolved",
       "introducedBy": "ui-action-debt-baseline-v1",
       "source": {
@@ -42407,7 +42407,7 @@
         ]
       }
     },
-    "src/features/shared/ui/ui/textarea.tsx#textarea-42f6cab12e": {
+    "src/features/shared/ui/ui/textarea.tsx#textarea-615dbd0e2f": {
       "status": "resolved",
       "introducedBy": "ui-action-debt-baseline-v1",
       "source": {
@@ -42881,7 +42881,7 @@
         ]
       }
     },
-    "src/features/shared/ui/wiki/InfoTabs.tsx#a-18f201b77b": {
+    "src/features/shared/ui/wiki/InfoTabs.tsx#a-29e839d444": {
       "status": "resolved",
       "introducedBy": "ui-action-debt-baseline-v1",
       "source": {

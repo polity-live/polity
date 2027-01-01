@@ -59,7 +59,7 @@ export function SupportPageView({
             const Icon = supportIcons[area.icon];
 
             return (
-              <Panel key={area.key}>
+              <Panel surface="canvas" key={area.key}>
                 <PanelHeader>
                   <div className="bg-muted text-muted-foreground flex size-10 items-center justify-center rounded-md">
                     <Icon className="size-5" />

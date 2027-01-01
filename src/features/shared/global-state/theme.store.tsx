@@ -1,4 +1,8 @@
 import { useEffect } from 'react';
+import {
+  APPEARANCE_THEME_CACHE_KEY,
+  parseCachedAppearanceTheme,
+} from '../appearance-theme/runtime';
 import { create } from 'zustand';
 import { immer } from 'zustand/middleware/immer';
 import {
@@ -92,6 +96,11 @@ export const useThemeStore = create<ThemeState & ThemeActions>()(
       // Safely retrieve theme from storage with type validation
       try {
         const storedValue = localStorage.getItem(storageKey);
+        const cached = parseCachedAppearanceTheme(localStorage.getItem(APPEARANCE_THEME_CACHE_KEY));
+        if (cached)
+          set(state => {
+            state.appearanceTheme = cached;
+          });
 
         // Validate that the stored value is a valid theme
         if (storedValue === 'light' || storedValue === 'dark' || storedValue === 'system') {

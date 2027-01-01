@@ -16,6 +16,8 @@ const SelectTrigger = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof SelectPrimitive.Trigger>
 >(({ className, children, ...props }, ref) => (
   <SelectPrimitive.Trigger
+    data-slot="select-trigger"
+    data-ui-control="select-trigger"
     ref={ref}
     className={cn(
       'border-input bg-card ring-offset-background placeholder:text-muted-foreground focus:border-ring focus:ring-ring/45 flex h-[var(--field-height)] w-full items-center justify-between rounded-md border px-3 py-2 text-sm shadow-sm transition-[color,background-color,border-color,box-shadow] duration-[var(--motion-duration-base)] ease-[var(--motion-ease-standard)] focus:ring-[3px] focus:ring-offset-0 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1',
@@ -67,6 +69,8 @@ const SelectContent = React.forwardRef<
   return (
     <SelectPrimitive.Portal container={container ?? undefined}>
       <SelectPrimitive.Content
+        data-slot="select-content"
+        data-ui-control="select-content"
         ref={ref}
         className={cn(
           'bg-popover text-popover-foreground civic-motion-popover relative z-50 max-h-96 min-w-[8rem] overflow-hidden rounded-md border shadow-[var(--shadow-floating)]',
@@ -114,6 +118,8 @@ const SelectItem = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof SelectPrimitive.Item>
 >(({ className, children, ...props }, ref) => (
   <SelectPrimitive.Item
+    data-slot="select-item"
+    data-ui-control="select-item"
     ref={ref}
     className={cn(
       'focus:bg-accent focus:text-accent-foreground relative flex w-full cursor-default items-center rounded-sm py-1.5 pr-2 pl-8 text-sm transition-colors duration-[var(--motion-duration-fast)] outline-none select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50',

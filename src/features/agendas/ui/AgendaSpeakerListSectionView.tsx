@@ -156,7 +156,7 @@ export function AgendaSpeakerListSectionView({
   );
   return (
     <Collapsible open={expanded} onOpenChange={setExpanded}>
-      <Card className={cn(className)}>
+      <Card surface="canvas" className={cn(className)}>
         <CardHeader className="pb-3">
           <div className="flex items-center justify-between">
             <CollapsibleTrigger asChild>

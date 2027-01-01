@@ -5,7 +5,7 @@ import { FavoriteButton } from '../FavoriteButton';
 import { WorkspaceHeader } from '../../layout/WorkspaceHeader';
 import { PageHeader } from '../../layout/PageShell';
 import { SaveSearchViewButton } from '@/features/search/ui/SaveSearchViewButton';
-import { CompactSearchRow, searchTypeDotClasses } from '@/features/search/ui/CompactSearchRow';
+import { CompactSearchRow } from '@/features/search/ui/CompactSearchRow';
 import { useCompactCard } from '../../collections/CollectionCard';
 import { EntityListRow } from '../../collections/EntityListRow';
 
@@ -190,10 +190,8 @@ describe('workspace actions and saved views', () => {
     expect(screen.getByText('A short summary')).toBeTruthy();
     const dot = document.querySelector('[data-search-type-dot="amendment"]');
     expect(dot?.getAttribute('aria-hidden')).toBe('true');
-    expect(dot?.className).toContain('--entity-amendment-base');
+    expect(dot?.getAttribute('data-entity-mark')).toBe('amendment');
+    expect(dot?.querySelector('svg')).toBeTruthy();
     expect(dot?.nextElementSibling?.textContent).toBe('common.entities.amendment');
-    expect(new Set(Object.values(searchTypeDotClasses)).size).toBe(
-      Object.keys(searchTypeDotClasses).length
-    );
   });
 });

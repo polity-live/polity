@@ -238,7 +238,7 @@ export function CityDesignToolbarView({
   ) => t(`features.amendments.cityDesign.actions.${action}`, { label });
 
   return (
-    <aside className="bg-background/95 flex h-full min-w-0 flex-col gap-5 border-b p-4 shadow-sm xl:border-r xl:border-b-0">
+    <aside className="bg-background flex h-full min-w-0 flex-col gap-6 border-b p-4 xl:border-r xl:border-b-0">
       <div>
         <div className="mb-3 flex items-center gap-2 text-sm font-semibold">
           <Camera className="text-muted-foreground size-4" />
@@ -294,7 +294,7 @@ export function CityDesignToolbarView({
       <Collapsible
         open={isExistingOpen}
         onOpenChange={setIsExistingOpen}
-        className="bg-muted/15 rounded-md border p-3"
+        className="rounded-2xl bg-[var(--ui-field)] p-4"
       >
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0">
@@ -400,7 +400,7 @@ export function CityDesignToolbarView({
       <Collapsible
         open={isElementsOpen}
         onOpenChange={setIsElementsOpen}
-        className="bg-muted/15 rounded-md border p-3"
+        className="rounded-2xl bg-[var(--ui-field)] p-4"
       >
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0">
@@ -499,7 +499,7 @@ export function CityDesignToolbarView({
       <Collapsible
         open={isAddedOpen}
         onOpenChange={setIsAddedOpen}
-        className="bg-muted/15 rounded-md border p-3"
+        className="rounded-2xl bg-[var(--ui-field)] p-4"
       >
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0">

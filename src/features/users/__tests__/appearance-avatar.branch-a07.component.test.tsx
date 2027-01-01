@@ -50,9 +50,15 @@ vi.mock('@/features/shared/hooks/use-translation', () => ({
   translate: (key: string) => key,
 }));
 vi.mock('@/features/shared/global-state/theme.store', () => ({
-  useThemeStore: (
-    selector: (state: { setAppearanceTheme: typeof mocks.setAppearanceTheme }) => unknown
-  ) => selector({ setAppearanceTheme: mocks.setAppearanceTheme }),
+  useThemeStore: Object.assign(
+    (selector: (state: { setAppearanceTheme: typeof mocks.setAppearanceTheme }) => unknown) =>
+      selector({ setAppearanceTheme: mocks.setAppearanceTheme }),
+    {
+      getState: () => ({
+        appearanceTheme: mocks.setAppearanceTheme.mock.calls.at(-1)?.[0] ?? mocks.polity,
+      }),
+    }
+  ),
 }));
 vi.mock('@/zero/appearance-themes/hooks', () => ({
   useAvailableAppearanceThemes: () => ({ themes: mocks.themes, isLoading: mocks.themesLoading }),
@@ -176,4 +182,21 @@ describe('appearance and avatar branches A07', () => {
     await expect(result.current.resolveAvatar(avatar)).resolves.toBe('https://cdn/avatar');
     expect(mocks.upload.mock.calls[0][0]).toBe(mocks.upload.mock.calls[1][0]);
   });
+});
+
+it('restores the previous appearance if the local preference write fails', async () => {
+  mocks.updateAppearanceTheme.mockReturnValueOnce({ client: Promise.resolve({ type: 'error' }) });
+  render(<AppearanceThemeSelector />);
+  fireEvent.click(screen.getByRole('button', { name: /Other/ }));
+  expect(mocks.setAppearanceTheme).toHaveBeenLastCalledWith(other);
+  await Promise.resolve();
+  expect(mocks.setAppearanceTheme).toHaveBeenLastCalledWith(polity);
+});
+it('does not undo a later selection when an earlier preference write fails', async () => {
+  mocks.updateAppearanceTheme.mockReturnValueOnce({ client: Promise.resolve({ type: 'error' }) });
+  render(<AppearanceThemeSelector />);
+  fireEvent.click(screen.getByRole('button', { name: /Other/ }));
+  fireEvent.click(screen.getByRole('button', { name: /Group/ }));
+  await Promise.resolve();
+  expect(mocks.setAppearanceTheme).toHaveBeenLastCalledWith(group);
 });

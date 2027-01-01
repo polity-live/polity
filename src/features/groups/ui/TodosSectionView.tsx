@@ -66,7 +66,7 @@ export function TodosSectionView({
 
   return (
     <>
-      <Card>
+      <Card surface="canvas">
         <CardHeader>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <CardTitle>{translateText('generated.inline.0733_todos_a4114a83')}</CardTitle>

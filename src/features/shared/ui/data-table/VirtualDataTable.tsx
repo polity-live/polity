@@ -209,10 +209,7 @@ function VirtualDataTableView<TRow extends RowData>({
   const rowsById = new Map(table.getRowModel().rows.map(row => [row.id, row]));
 
   return (
-    <div
-      className={cn('bg-card min-w-0 overflow-hidden rounded-md border', className)}
-      data-slot="virtual-data-table"
-    >
+    <div className={cn('min-w-0 overflow-hidden', className)} data-slot="virtual-data-table">
       <TableScrollViewport
         scrollRef={scrollRef}
         aria-label={ariaLabel}

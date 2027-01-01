@@ -49,7 +49,7 @@ export function TypeaheadSelectedCard({
   const primaryToneClasses = isPrimaryEntityTone(entityType)
     ? getEntityToneClasses(entityType)
     : null;
-  const entitySurfaceClassName = primaryToneClasses?.softSurface ?? toneClasses.surface;
+  const entitySurfaceClassName = 'bg-card border-[var(--ui-hairline)]';
   const entityIconClassName = primaryToneClasses?.base ?? toneClasses.text;
   const isCompact = variant === 'compact';
   const detailMetadata = item.metadata?.filter(Boolean).slice(0, isCompact ? 1 : 3) ?? [];
@@ -74,7 +74,10 @@ export function TypeaheadSelectedCard({
 
   const content = (
     <div className="flex items-start gap-3">
-      <Avatar className={cn('shrink-0 ring-1 ring-white/60', isCompact ? 'h-8 w-8' : 'h-10 w-10')}>
+      <Avatar
+        data-entity-mark={item.entityType}
+        className={cn('ring-border/60 shrink-0 ring-1', isCompact ? 'h-8 w-8' : 'h-10 w-10')}
+      >
         <AvatarImage src={item.avatar ?? undefined} alt="" />
         <AvatarFallback className={cn('text-xs', toneClasses.badge)}>
           <Icon

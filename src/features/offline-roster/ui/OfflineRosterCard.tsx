@@ -598,6 +598,7 @@ function OfflineRosterCardView({
 
       <Dialog open={manageOpen} onOpenChange={handleManageOpenChange}>
         <ScrollableDialogContent
+          presentation="fullscreen"
           className="bg-background h-dvh !max-h-none max-h-none w-screen max-w-none overflow-y-auto rounded-none border-0 p-0 shadow-none sm:max-w-none"
           showCloseButton={!isManageSubmitActive}
         >

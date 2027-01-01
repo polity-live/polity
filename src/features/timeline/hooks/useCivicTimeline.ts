@@ -349,6 +349,10 @@ export function mapTimelineEvent(
       translateText('features.timeline.fallbacks.timelineUpdate'),
     description: event.description,
     href,
+    actorName:
+      [event.actor?.first_name, event.actor?.last_name].filter(Boolean).join(' ') ||
+      event.actor?.handle ||
+      undefined,
     sourceName: group?.name ?? eventEntity?.title ?? user?.handle,
     sourceHref: group?.id
       ? `/group/${group.id}`

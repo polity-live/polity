@@ -54,7 +54,7 @@ export function UserWikiView({ page }: UserWikiViewProps) {
 
   return (
     <div>
-      <div className="mb-8 text-center">
+      <div data-ui-identity="user" className="mb-8 text-center">
         {isAriaKaiProfile ? (
           <WikiAvatar
             name={page.fullName}
@@ -62,8 +62,10 @@ export function UserWikiView({ page }: UserWikiViewProps) {
             className="mx-auto mb-4 h-24 w-24 md:h-32 md:w-32"
           />
         ) : null}
-        <div className="mb-2 flex min-w-0 flex-col items-center justify-center gap-2 md:flex-row md:gap-3">
-          <h1 className="max-w-full min-w-0 text-4xl font-bold break-words">{page.fullName}</h1>
+        <div className="mb-3 flex min-w-0 flex-col flex-wrap items-center justify-center gap-2 md:flex-row md:gap-3">
+          <h1 data-ui-wiki-title="" className="max-w-full min-w-0 text-4xl font-bold break-words">
+            {page.fullName}
+          </h1>
           <VisibilityBadge value={userVisibility} data-entity-visibility={userVisibility}>
             {translateText(`common.visibility.${userVisibility}`)}
           </VisibilityBadge>
@@ -106,6 +108,7 @@ export function UserWikiView({ page }: UserWikiViewProps) {
       </div>
 
       <EntityWikiMedia
+        className="wiki-profile-media"
         imageUrl={isAriaKaiProfile ? null : user.avatar}
         videoUrl={user.video_url}
         alt={page.fullName}

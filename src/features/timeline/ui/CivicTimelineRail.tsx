@@ -1,5 +1,6 @@
 'use client';
 
+import { EntityMark } from '@/features/shared/ui/collections/EntityMark';
 import { PreviewButton } from '@/features/shared/ui/preview/WorkspacePreview';
 import { handleWorkspaceListKeyDown } from '@/features/shared/ui/preview/list-keyboard';
 
@@ -137,10 +138,12 @@ function TimelineArticle({
   onItemSelect?: (item: CivicTimelineItem) => void;
 }) {
   const { t } = useTranslation();
-  const Icon = getTypeIcon(item);
+  const eventDay = item.type === 'event' && item.startDate ? item.startDate.getDate() : undefined;
   const isActive = activeItemId === item.id;
   const reasonLabel = getReasonLabel(item, t);
   const distanceLabel = formatDistanceKm(item.distanceKm);
+  const showActor =
+    item.actorName && item.actorName !== item.sourceName && !item.title.includes(item.actorName);
   const sourceHref = item.sourceHref ?? item.href;
   const showSourceLink =
     item.sourceName && (item.sourceName !== item.title || sourceHref !== item.href);
@@ -149,11 +152,12 @@ function TimelineArticle({
     <article
       data-action-scope="presentation"
       data-timeline-item-id={item.id}
+      data-entity-tone={item.type}
       data-workspace-row
       aria-current={isActive ? 'true' : undefined}
       onKeyDown={handleWorkspaceListKeyDown}
       className={cn(
-        'bg-background border-border/60 relative rounded-md border-b px-2 py-3 transition-colors',
+        'bg-card text-card-foreground relative rounded-[var(--ui-card-radius)] border p-3 transition-colors sm:p-4',
         isActive && 'border-primary bg-primary/5'
       )}
       style={{ '--civic-load-index': Math.min(revealIndex, 11) } as CSSProperties}
@@ -178,12 +182,9 @@ function TimelineArticle({
       >
         <div
           data-slot="timeline-item-icon"
-          className={cn(
-            'text-muted-foreground col-start-1 row-start-1 flex h-8 w-8 shrink-0 items-center justify-center',
-            CONTENT_TYPE_CONFIG[item.type]?.accentColor
-          )}
+          className="col-start-1 row-start-1 flex h-8 w-8 shrink-0 items-center justify-center"
         >
-          <Icon className="h-5 w-5" />
+          <EntityMark type={item.type} day={eventDay} />
         </div>
         <div
           data-slot="timeline-item-content-column"
@@ -227,8 +228,11 @@ function TimelineArticle({
               </SmartLink>
             </h3>
             <TodoLinkedTargets links={item.todoLinks} />
-            {showSourceLink || item.locationLabel ? (
+            {showActor || showSourceLink || item.locationLabel ? (
               <div className="text-muted-foreground mt-1 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+                {showActor ? (
+                  <span className="font-medium break-words">{item.actorName}</span>
+                ) : null}
                 {showSourceLink ? (
                   <SmartLink
                     data-action-id="timeline.rail.source.open"

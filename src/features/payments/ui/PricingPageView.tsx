@@ -70,10 +70,10 @@ export function PricingPageView({
   const parsedCustomAmount = Number(customAmount);
   return (
     <PageShell contentClassName="max-w-6xl py-12 sm:py-16">
-      <PageHeader title={title} description={subtitle} className="items-center text-center" />
+      <PageHeader title={title} description={subtitle} className="items-start text-left" />
 
       <Section>
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-4 tabular-nums md:grid-cols-2 xl:grid-cols-4">
           {tiers.map((tier: any) => (
             <Card
               key={tier.key}

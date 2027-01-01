@@ -66,7 +66,7 @@ export function CalendarHeaderPresenterView<TView extends string = CalendarHeade
     const currentPeriod = onToday;
     const nextPeriod = onNext;
     return (
-      <div className="mb-3 space-y-2" data-slot="calendar-controls">
+      <div className="mb-4 space-y-3" data-slot="calendar-controls">
         {title ? <h1 className="sr-only">{title}</h1> : null}
         <div className="flex flex-wrap items-center gap-2">
           <div className="w-full min-w-0 sm:w-auto sm:flex-1">{search}</div>
@@ -132,7 +132,7 @@ export function CalendarHeaderPresenterView<TView extends string = CalendarHeade
           >
             <ChevronRight className="size-4" />
           </Button>
-          <h2 className="ml-2 font-sans text-sm font-medium">{currentViewTitle}</h2>
+          <h2 className="ml-auto text-lg font-bold tracking-tight">{currentViewTitle}</h2>
         </div>
       </div>
     );

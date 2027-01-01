@@ -219,7 +219,11 @@ export function ActiveMembersTable<TMembership extends ParticipationLike>({
           ? new Date(row.original.created_at).toLocaleDateString()
           : notAvailableLabel;
 
-        return <span className="text-muted-foreground">{createdAt}</span>;
+        return (
+          <span className="text-muted-foreground max-sm:text-xs max-sm:tracking-tight">
+            {createdAt}
+          </span>
+        );
       },
     },
     actionsColumn<TMembership>(actionsColumnLabel, membership => {
@@ -229,7 +233,7 @@ export function ActiveMembersTable<TMembership extends ParticipationLike>({
       );
 
       return (
-        <div className="flex justify-end gap-2">
+        <div className="flex justify-end gap-2 max-sm:gap-1">
           <TableActionIconButton
             data-action-id="groups.members.active.view-rights"
             label={rightsLabel}
@@ -261,7 +265,7 @@ export function ActiveMembersTable<TMembership extends ParticipationLike>({
 
   return (
     <ManagementSection
-      className="civic-load-card-reveal space-y-3"
+      className="civic-load-card-reveal space-y-3 max-sm:[&_td]:px-0.5 max-sm:[&_th]:px-0.5"
       style={{ '--civic-load-index': 2 } as CSSProperties}
       title={
         <span className="flex items-center gap-2">

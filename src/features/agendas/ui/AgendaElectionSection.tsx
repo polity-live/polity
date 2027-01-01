@@ -219,7 +219,7 @@ export function AgendaElectionSection({
   const canToggleIndicationResults = !isIndicationPhase && totalFinal > 0 && totalIndicative > 0;
 
   return (
-    <Card className={cn('overflow-hidden rounded-lg shadow-sm', className)}>
+    <Card surface="canvas" className={className}>
       <CardHeader className="border-b px-5 py-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">

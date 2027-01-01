@@ -126,7 +126,7 @@ export function PublicLandingPage() {
               <p className="text-brand text-sm font-semibold uppercase">
                 {t('pages.home.publicLanding.hero.eyebrow')}
               </p>
-              <h1 className="max-w-4xl text-4xl leading-tight font-bold sm:text-5xl lg:text-6xl">
+              <h1 className="max-w-4xl text-[2.4rem] leading-[1.07] font-bold tracking-[-0.045em] sm:text-6xl lg:text-7xl">
                 {t('pages.home.publicLanding.hero.title')}
               </h1>
               <LandingDecisionFlow steps={tArray('pages.home.publicLanding.hero.decisionFlow')} />
@@ -159,7 +159,7 @@ export function PublicLandingPage() {
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {featureCards.map(({ key, icon: Icon }) => (
               <div key={key}>
-                <Card className="landing-feature-card h-full" interactive="spotlight">
+                <Card surface="canvas" className="landing-feature-card h-full">
                   <CardHeader className="space-y-3 p-5">
                     <div className="landing-feature-icon bg-brand/10 text-brand flex h-9 w-9 items-center justify-center rounded-md">
                       <Icon className="h-5 w-5" />
@@ -439,7 +439,7 @@ function SolutionsSection({ t, tArray }: { t: LandingTranslator; tArray: Landing
         />
         <div className="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-5">
           {solutionKeys.map(key => (
-            <Card key={key} className="h-full">
+            <Card surface="canvas" key={key} className="h-full">
               <CardHeader className="p-5">
                 <CardTitle className="text-lg">
                   {t(`pages.solutions.solutions.${key}.title`)}
@@ -480,7 +480,7 @@ function ImprintSection({ t, tArray }: { t: LandingTranslator; tArray: LandingAr
         />
         <div className="mt-10 grid gap-5 md:grid-cols-2">
           {imprintSectionKeys.map(key => (
-            <Card key={key} className="h-full">
+            <Card surface="canvas" key={key} className="h-full">
               <CardHeader className="p-5">
                 <CardTitle className="text-lg">
                   {t(`pages.imprint.sections.${key}.title`)}
@@ -546,7 +546,7 @@ export function ContactLink({
       href={href}
       target={external ? '_blank' : undefined}
       rel={external ? 'noopener noreferrer' : undefined}
-      className="bg-background hover:bg-accent rounded-lg border p-5 transition-colors"
+      className="rounded-2xl px-2 py-5 transition-colors hover:bg-[var(--ui-field)]"
     >
       <p className="font-semibold">{title}</p>
       <p className="text-muted-foreground mt-2 text-sm break-words">{value}</p>

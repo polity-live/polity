@@ -11,7 +11,7 @@ export function NotFoundView({ t, router }: NotFoundViewProps) {
     <div className="flex min-h-[60vh] flex-col items-center justify-center gap-6 text-center">
       <div className="space-y-2">
         <h1 className="text-muted-foreground text-6xl font-bold">404</h1>
-        <h2 className="text-2xl font-semibold">{t('pages.notFound.title')}</h2>
+        <h2 className="text-3xl font-bold tracking-tight">{t('pages.notFound.title')}</h2>
         <p className="text-muted-foreground">{t('pages.notFound.description')}</p>
       </div>
       <div className="flex gap-3">
@@ -22,7 +22,7 @@ export function NotFoundView({ t, router }: NotFoundViewProps) {
           <Link to="/home">{t('pages.notFound.goHome')}</Link>
         </Button>
       </div>
-      <div className="mt-2 max-w-md border-t pt-4">
+      <div className="mt-4 max-w-md pt-4">
         <p className="text-muted-foreground text-sm">
           {t('errors.contactHint')}{' '}
           <a href={`mailto:${SUPPORT_EMAIL}`} className="hover:text-foreground underline">

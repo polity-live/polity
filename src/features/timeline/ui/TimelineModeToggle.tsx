@@ -121,7 +121,7 @@ export function TimelineModeToggle({
                 className={cn(
                   'absolute top-0 right-0 h-3.5 min-w-3.5 px-0.5 text-[9px]',
                   m === 'decisions' &&
-                    'dark:border-transparent dark:bg-[#8a332b] dark:text-slate-50 dark:hover:bg-[#8a332b] dark:hover:text-slate-50',
+                    'dark:bg-primary dark:text-primary-foreground dark:hover:bg-primary/90 dark:hover:text-primary-foreground dark:border-transparent',
                   isActive &&
                     m !== 'decisions' &&
                     'bg-primary-foreground/20 text-primary-foreground'

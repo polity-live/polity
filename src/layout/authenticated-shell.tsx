@@ -144,6 +144,9 @@ function AuthenticatedShellContent({ children }: { children: ReactNode }) {
     </div>
   ) : (
     <div
+      data-ui-shell={
+        isCityDesignCanvasPath(pathname) || isStudioProjectPath(pathname) ? undefined : 'workspace'
+      }
       className={`bg-background min-h-screen ${
         isCityDesignCanvasPath(pathname) || isStudioProjectPath(pathname) ? 'flow-root' : ''
       }`}

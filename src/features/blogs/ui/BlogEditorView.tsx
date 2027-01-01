@@ -53,7 +53,7 @@ export function BlogEditorView({
         </Button>
       </div>
 
-      <Card>
+      <Card surface="canvas">
         <CardHeader>
           <CardTitle>{blogTitle}</CardTitle>
         </CardHeader>

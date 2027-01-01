@@ -4,18 +4,7 @@
 
 import { ENTITY_COLORS, type EntityType } from '@/features/shared/utils/entity-colors';
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
-import {
-  Award,
-  BookOpen,
-  Calendar,
-  CheckSquare,
-  FileText,
-  ListOrdered,
-  User,
-  UserCheck,
-  Users,
-  Vote,
-} from 'lucide-react';
+export { getEntityIcon } from './entityIcons';
 
 /**
  * Returns gradient classes for an entity type card background.
@@ -23,36 +12,6 @@ import {
 export function getEntityGradient(entityType: EntityType): string {
   const config = ENTITY_COLORS[entityType];
   return `bg-gradient-to-br ${config.gradient} ${config.gradientDark}`;
-}
-
-/**
- * Returns the Lucide icon component for an entity type.
- */
-export function getEntityIcon(entityType: string) {
-  switch (entityType) {
-    case 'group':
-      return Users;
-    case 'event':
-      return Calendar;
-    case 'agenda_item':
-      return ListOrdered;
-    case 'amendment':
-      return FileText;
-    case 'vote':
-      return Vote;
-    case 'election':
-      return Award;
-    case 'todo':
-      return CheckSquare;
-    case 'blog':
-      return BookOpen;
-    case 'user':
-      return User;
-    case 'role':
-      return UserCheck;
-    default:
-      return FileText;
-  }
 }
 
 /**

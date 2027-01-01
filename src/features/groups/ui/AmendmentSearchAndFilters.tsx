@@ -150,7 +150,7 @@ export function AmendmentSearchAndFilters({
 
       {/* Filters */}
       {showFilters && (
-        <Card>
+        <Card surface="canvas">
           <CardHeader>
             <CardTitle>{t('features.groups.common.filters.title')}</CardTitle>
             <CardDescription>{t('features.groups.common.filters.refine')}</CardDescription>

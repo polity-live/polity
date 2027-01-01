@@ -166,6 +166,9 @@ export const userPageTranslations = {
     colorMode: 'Helligkeitsmodus',
     colorModeDescription: 'Hell, Dunkel oder automatisch passend zum System wählen',
     groupTheme: 'Geteilt von einer Gruppe',
+    earthTheme: 'Earth',
+    whiteTheme: 'Weiß',
+    glassTheme: 'Glass',
     builtinTheme: 'Polity-Design',
     organizationDisclaimer:
       'Die Organisationsdesigns sind lediglich von öffentlich dokumentierten Farben inspiriert und stellen keine Partnerschaft dar.',

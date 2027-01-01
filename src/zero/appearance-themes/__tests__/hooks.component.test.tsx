@@ -4,6 +4,7 @@ import { renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
+  appOnly: { id: 'white', slug: 'white', name: 'White' },
   catalogRows: undefined as unknown,
   catalogType: 'complete' as 'unknown' | 'complete',
   selectedRow: undefined as unknown,
@@ -47,12 +48,14 @@ vi.mock('@/features/shared/global-state/theme.store', () => ({
 
 vi.mock('@/features/shared/appearance-theme', () => ({
   appearanceThemeDefinitionSchema: { safeParse: mocks.safeParse },
-  BUILTIN_THEMES: [
+  APP_SURFACES: [mocks.appOnly],
+  APP_THEMES: [
     { id: 'polity', name: 'Polity' },
     { id: 'contrast', name: 'Contrast' },
+    mocks.appOnly,
   ],
   POLITY_THEME: { id: 'polity', name: 'Polity' },
-  getBuiltinTheme: () => mocks.builtin,
+  getAppTheme: () => mocks.builtin,
 }));
 
 vi.mock('../../queries', () => ({
@@ -133,6 +136,15 @@ describe('definitionFromThemeRow', () => {
 });
 
 describe('useAvailableAppearanceThemes', () => {
+  it('only exposes an app preset after its matching revision has been published', () => {
+    const entry = { ...mocks.appOnly, kind: 'builtin' };
+    mocks.catalogRows = [{ ...entry, current_revision: { status: 'draft' } }];
+    const view = renderHook(() => useAvailableAppearanceThemes());
+    expect(view.result.current.themes).not.toContain(mocks.appOnly);
+    mocks.catalogRows = [{ ...entry, current_revision: { status: 'published' } }];
+    view.rerender();
+    expect(view.result.current.themes).toContain(mocks.appOnly);
+  });
   it('returns only builtin themes for a non-array loading payload', () => {
     mocks.catalogRows = null;
     mocks.catalogType = 'unknown';

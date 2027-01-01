@@ -48,15 +48,15 @@ export function DocsSearchPage({ initialQuery: query }: { initialQuery: string }
         )}
 
         {query.trim() && matches.length === 0 ? (
-          <div className="bg-card rounded-lg border px-6 py-12 text-center">
+          <div className="px-1 py-12 text-left">
             <SearchX className="text-muted-foreground mx-auto size-8" />
             <h2 className="mt-4 font-semibold">{t('pages.docs.hub.noResults')}</h2>
-            <p className="text-muted-foreground mx-auto mt-2 max-w-md text-sm leading-6">
+            <p className="text-muted-foreground mt-2 max-w-md text-sm leading-6">
               {t('pages.docs.hub.noResultsHint')}
             </p>
           </div>
         ) : (
-          <div className="divide-y border-y">
+          <div className="space-y-2">
             {matches.map(match => {
               const Icon = getIconComponent(match.page.icon);
               return (
@@ -64,7 +64,7 @@ export function DocsSearchPage({ initialQuery: query }: { initialQuery: string }
                   data-action-id="docs.search-page.result.open"
                   key={`${match.page.slug}:${match.section?.id ?? 'page'}`}
                   to={match.route as never}
-                  className="hover:bg-card group grid gap-3 px-2 py-5 transition-colors sm:grid-cols-[2rem_minmax(0,1fr)_auto]"
+                  className="group grid gap-3 rounded-2xl px-3 py-4 transition-colors hover:bg-[var(--ui-field)] sm:grid-cols-[2rem_minmax(0,1fr)_auto]"
                 >
                   <Icon className="text-primary mt-1 size-5" />
                   <span className="min-w-0">

@@ -353,8 +353,14 @@ export function NotificationItem({
 
   const cardContent = (
     <CardContent className="flex items-start gap-3 p-3">
-      <div className={cn('mt-0.5 p-1.5', iconTone.surface)}>
-        <Icon className="h-3.5 w-3.5" />
+      <div
+        data-entity-mark={entityType ?? undefined}
+        className={cn(
+          'mt-0.5 grid size-9 shrink-0 place-items-center rounded-full',
+          iconTone.surface
+        )}
+      >
+        <Icon className="size-4" />
       </div>
 
       <div className="min-w-0 flex-1 space-y-1">
@@ -388,7 +394,14 @@ export function NotificationItem({
 
         <div className="flex items-start justify-between gap-2">
           <div className="flex min-w-0 flex-col gap-1">
-            <p className={cn('text-sm font-medium', !isRead && 'font-semibold')}>{title}</p>
+            <p
+              className={cn(
+                'text-base leading-snug tracking-tight',
+                !isRead ? 'font-bold' : 'font-medium'
+              )}
+            >
+              {title}
+            </p>
             {showRecipientBadge && hasEntityContext && (recipientEntity || onBehalfEntity) ? (
               <BadgeControl
                 variant="outline"
@@ -433,7 +446,7 @@ export function NotificationItem({
                 }
                 variant="ghost"
                 size="icon"
-                className="h-6 w-6 shrink-0"
+                className="size-9 shrink-0"
                 aria-label={t(
                   isRead
                     ? 'features.notifications.item.markUnread'
@@ -458,7 +471,7 @@ export function NotificationItem({
                 data-action-id="notifications.item.restore.from-trash"
                 variant="ghost"
                 size="icon"
-                className="h-6 w-6 shrink-0"
+                className="size-9 shrink-0"
                 aria-label={t('features.notifications.item.restore')}
                 title={t('features.notifications.item.restore')}
                 onClick={e => void onRestoreNotification(notification.id, e)}
@@ -471,7 +484,7 @@ export function NotificationItem({
                 data-action-id="notifications.item.purge.permanently"
                 variant="ghost"
                 size="icon"
-                className="text-destructive h-6 w-6 shrink-0"
+                className="text-destructive size-9 shrink-0"
                 aria-label={t('features.notifications.item.removePermanently')}
                 title={t('features.notifications.item.removePermanently')}
                 onClick={e => void onPurgeNotification(notification.id, e)}
@@ -484,7 +497,7 @@ export function NotificationItem({
                 data-action-id="notifications.item.hide.for-me"
                 variant="ghost"
                 size="icon"
-                className="h-6 w-6 shrink-0"
+                className="size-9 shrink-0"
                 aria-label={t('features.notifications.item.hideForMe')}
                 title={t('features.notifications.item.hideForMe')}
                 onClick={e => {
@@ -506,7 +519,7 @@ export function NotificationItem({
                     data-action-id="notifications.item.delete-for-everyone.open"
                     variant="ghost"
                     size="icon"
-                    className="text-destructive h-6 w-6 shrink-0"
+                    className="text-destructive size-9 shrink-0"
                     aria-label={t('features.notifications.item.deleteForEveryone')}
                     title={t('features.notifications.item.deleteForEveryone')}
                     onClick={e => {
@@ -555,6 +568,7 @@ export function NotificationItem({
       <Card
         data-workspace-row
         data-slot="notification-card"
+        data-read={isRead}
         onKeyDown={handleWorkspaceListKeyDown}
         data-mode={mode}
         data-tutorial-anchor={
@@ -591,6 +605,7 @@ export function NotificationItem({
       tabIndex={0}
       data-action-id="notifications.item.open.unlinked"
       data-slot="notification-card"
+      data-read={isRead}
       onKeyDown={event => {
         handleWorkspaceListKeyDown(event);
         if (

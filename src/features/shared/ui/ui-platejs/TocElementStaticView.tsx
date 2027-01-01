@@ -52,7 +52,7 @@ export function TocElementStaticView({
             </Button>
           ))
         ) : (
-          <div className="text-sm text-gray-500">{emptyLabel}</div>
+          <div className="text-muted-foreground text-sm">{emptyLabel}</div>
         )}
       </div>
       {props.children}

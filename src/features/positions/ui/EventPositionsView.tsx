@@ -135,7 +135,7 @@ export function EventPositionsView({
       </Dialog>
 
       {/* Roles List */}
-      <Card>
+      <Card surface="canvas">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <UserCheck className="h-5 w-5" />

@@ -259,7 +259,7 @@ export function UserMeetingSchedulerView({
 
           {isOwner && (
             <TabsContent value="manage" className="space-y-6">
-              <Card>
+              <Card surface="canvas">
                 <CardHeader>
                   <CardTitle>
                     {translateText('generated.inline.1208_all_meeting_offers_ae7b767d')}
@@ -303,7 +303,7 @@ export function UserMeetingSchedulerView({
           )}
 
           <TabsContent value="bookings" className="space-y-6">
-            <Card>
+            <Card surface="canvas">
               <CardHeader>
                 <CardTitle>
                   {isOwner

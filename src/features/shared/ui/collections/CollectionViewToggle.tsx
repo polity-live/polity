@@ -20,7 +20,7 @@ export function CollectionViewToggle({
     <div
       role="group"
       aria-label={t('common.workspace.collectionView')}
-      className="border-input bg-background inline-flex shrink-0 overflow-hidden rounded-md border"
+      className="inline-flex shrink-0 gap-1 rounded-2xl bg-[var(--ui-field)] p-1"
     >
       {(['cards', 'compact'] as const).map(view => {
         const Icon = view === 'cards' ? List : ListFilter;
@@ -33,7 +33,7 @@ export function CollectionViewToggle({
             type="button"
             variant={value === view ? 'secondary' : 'ghost'}
             size="icon"
-            className="rounded-none border-0"
+            className="aria-pressed:bg-background rounded-xl border-0 aria-pressed:shadow-sm"
             aria-label={label}
             title={label}
             aria-pressed={value === view}

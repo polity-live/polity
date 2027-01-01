@@ -56,11 +56,11 @@ export function LegalInfoPageView({
         className="items-center text-center"
       />
 
-      <PanelGrid className="md:grid-cols-2 xl:grid-cols-2">
+      <PanelGrid className="mx-auto max-w-[72ch] gap-8 md:grid-cols-1 xl:grid-cols-1">
         {sections.map((section: any) => (
-          <Panel key={section.key} className="h-full">
+          <Panel surface="canvas" key={section.key} className="h-full">
             <PanelHeader>
-              <PanelTitle className="text-xl">{section.title}</PanelTitle>
+              <PanelTitle className="text-2xl tracking-tight">{section.title}</PanelTitle>
             </PanelHeader>
             <PanelContent className="space-y-4">
               {section.paragraphs.map((paragraph: any) => (
@@ -89,7 +89,7 @@ export function LegalInfoPageView({
           <p className="text-muted-foreground max-w-2xl">{relatedDescription}</p>
           <div className="grid w-full gap-4 md:grid-cols-3">
             {relatedLinks.map((link: any) => (
-              <Panel key={link.to} className="text-left">
+              <Panel surface="canvas" key={link.to} className="text-left">
                 <PanelContent className="space-y-3 pt-4 sm:pt-5">
                   <div>
                     <p className="font-semibold">{link.title}</p>

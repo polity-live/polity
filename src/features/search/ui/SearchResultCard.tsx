@@ -473,7 +473,7 @@ export const SearchResultCard = memo(function SearchResultCard({
   return (
     <div
       data-tutorial-anchor={document.tutorial_run_id ? 'tutorial-search-result' : undefined}
-      className="h-full rounded-xl"
+      className="polity-result h-full rounded-xl"
     >
       {missingAuthorId ? (
         <IndexedStatementAuthorCard document={displayDocument} authorId={missingAuthorId} />

@@ -5,6 +5,8 @@ import { Button } from '@/features/shared/ui/ui/button';
 
 import type { CreateFormStep } from '../types/create-form.types';
 import { CreateProgressIndicator } from './CreateProgressIndicator';
+import { useContext } from 'react';
+import { CreateValidationContext } from './CreateValidationContext';
 import { CreateSubmitInvalidNotice } from './CreateSubmitInvalidNotice';
 import { CreateStepRenderer } from './CreateStepRenderer';
 import { focusCreateSection } from '../logic/createFormFocus';
@@ -51,6 +53,7 @@ export function CarouselFormLayoutView({
   onScrollPrev,
   onStepClick,
 }: CarouselFormLayoutViewProps) {
+  const attempted = useContext(CreateValidationContext);
   return (
     <div data-create-layout-root className="flex min-h-0 flex-1 flex-col gap-4">
       <div className="shrink-0">
@@ -75,6 +78,12 @@ export function CarouselFormLayoutView({
               className="min-h-0 min-w-0 flex-[0_0_100%] px-1"
             >
               <div className="h-full overflow-y-auto pr-1">
+                {index === currentStep && currentStepInvalidReason ? (
+                  <CreateSubmitInvalidNotice
+                    reason={currentStepInvalidReason}
+                    className={attempted || !step.fields?.length ? 'mb-3' : 'sr-only'}
+                  />
+                ) : null}
                 <CreateStepRenderer step={step} />
               </div>
             </div>
@@ -100,13 +109,6 @@ export function CarouselFormLayoutView({
         </Button>
 
         <div className="flex flex-col items-end gap-2">
-          {currentStepInvalidReason ? (
-            <CreateSubmitInvalidNotice
-              reason={currentStepInvalidReason}
-              className="max-w-sm py-3 text-sm"
-            />
-          ) : null}
-
           {isLastStep ? (
             <Button
               data-action-id="create.carousel.submit"

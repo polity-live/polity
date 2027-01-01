@@ -160,7 +160,7 @@ export function ShareButtonView({
                   data-action-id="shared.share-button-view.activate.handle-copy-url"
                 >
                   {copied ? (
-                    <Check className="h-4 w-4 text-green-500" />
+                    <Check className="h-4 w-4 text-[var(--badge-success-fg)]" />
                   ) : (
                     <Copy className="h-4 w-4" />
                   )}

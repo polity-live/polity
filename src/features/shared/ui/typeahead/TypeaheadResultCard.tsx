@@ -63,7 +63,7 @@ export function TypeaheadResultCard({
   const primaryToneClasses = isPrimaryEntityTone(entityType)
     ? getEntityToneClasses(entityType)
     : null;
-  const selectedSurfaceClassName = primaryToneClasses?.softSurface ?? toneClasses.surface;
+  const selectedSurfaceClassName = 'bg-[var(--ui-selection)]';
   const entityIconClassName = primaryToneClasses?.base ?? toneClasses.text;
 
   const handleMouseDown = (event: React.MouseEvent<HTMLButtonElement>) => {
@@ -75,9 +75,7 @@ export function TypeaheadResultCard({
       type="button"
       className={cn(
         'flex w-full items-start gap-3 rounded-lg border border-transparent px-3 py-2.5 text-left transition-[color,background-color,border-color,box-shadow,transform] duration-[var(--motion-duration-fast)]',
-        isSelected
-          ? cn('translate-x-0.5 shadow-sm', selectedSurfaceClassName)
-          : toneClasses.typeaheadRow
+        isSelected ? cn('translate-x-0.5 shadow-sm', selectedSurfaceClassName) : 'hover:bg-muted'
       )}
       onMouseDown={handleMouseDown}
       onClick={onClick}
@@ -87,7 +85,7 @@ export function TypeaheadResultCard({
       data-typeahead-entity-type={item.entityType}
       data-typeahead-entity-id={item.id}
     >
-      <Avatar className="mt-0.5 h-8 w-8 shrink-0">
+      <Avatar data-entity-mark={item.entityType} className="mt-0.5 h-8 w-8 shrink-0">
         <AvatarImage src={item.avatar ?? undefined} alt="" />
         <AvatarFallback className={cn('text-xs', toneClasses.badge)}>
           <Icon data-slot="typeahead-entity-icon" className={cn('h-4 w-4', entityIconClassName)} />

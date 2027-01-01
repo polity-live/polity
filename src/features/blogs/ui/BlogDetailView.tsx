@@ -202,8 +202,8 @@ export function BlogDetailView({
   return (
     <PageWrapper>
       <>
-        <div className="mb-8 text-center">
-          <div className="mb-2 flex min-w-0 items-center justify-center gap-3">
+        <div data-ui-identity="blog" className="mb-6 text-left">
+          <div className="mb-3 flex min-w-0 flex-wrap items-center gap-3">
             <BookOpen className="h-8 w-8 shrink-0" />
             <h1 className="max-w-full min-w-0 text-4xl font-bold break-words">{title}</h1>
             <VisibilityBadge value={blogVisibility} data-entity-visibility={blogVisibility}>
@@ -214,14 +214,14 @@ export function BlogDetailView({
             <div className="mt-3 md:hidden">
               <HashtagDisplay
                 hashtags={hashtags}
-                centered
+                centered={false}
                 badgeClassName="max-w-full whitespace-normal break-all text-center"
               />
             </div>
           ) : null}
 
           {author ? (
-            <div className="mt-4 flex items-center justify-center gap-3">
+            <div className="mt-4 flex items-center gap-3">
               <Avatar className="h-10 w-10">
                 <AvatarImage src={author.avatar ?? undefined} />
                 <AvatarFallback>{author.firstName?.[0]?.toUpperCase() || 'U'}</AvatarFallback>
@@ -239,7 +239,7 @@ export function BlogDetailView({
           ) : null}
 
           {date ? (
-            <div className="text-muted-foreground mt-2 flex items-center justify-center gap-2 text-sm">
+            <div className="text-muted-foreground mt-2 flex items-center gap-2 text-sm">
               <Calendar className="h-4 w-4" />
               <span>{date}</span>
             </div>
@@ -368,7 +368,7 @@ export function BlogDetailView({
           }
         />
 
-        <Card className="mb-6">
+        <Card surface="canvas" className="mb-6">
           <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <CardTitle>{t('features.blogs.detail.blogContent')}</CardTitle>

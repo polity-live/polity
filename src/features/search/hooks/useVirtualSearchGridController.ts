@@ -1,3 +1,4 @@
+import { masonryLayout } from '@rocicorp/zero-virtual/react';
 import {
   startTransition,
   useCallback,
@@ -9,11 +10,15 @@ import {
 } from 'react';
 
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
-import { usePolityHistoryScrollState, usePolityZeroGrid } from '@/features/shared/virtualization';
+import {
+  usePolityHistoryScrollState,
+  usePolityZeroGrid,
+  usePolityZeroList,
+} from '@/features/shared/virtualization';
 import { queries } from '@/zero/queries';
 import { searchDocumentPageArgs } from '@/zero/shared/search-query-helpers';
 import { SEARCH_GRID_PAGE_SIZE } from '@/zero/preloads/search-context';
-import { observeRouteReadiness } from '@/zero/observed-query';
+import { observeRouteReadiness, useQuery } from '@/zero/observed-query';
 
 import type {
   SearchDocument,
@@ -61,6 +66,45 @@ interface UseVirtualSearchGridControllerOptions {
   context: SearchListContext;
   permalinkID?: string | null;
   onTotalChange?: (total: number | null) => void;
+}
+
+function useSearchQueries(context: SearchListContext) {
+  const listContextParams = useStableSearchListContext(context);
+
+  const getPageQuery = useCallback(
+    ({
+      limit,
+      start,
+      dir,
+      settled,
+    }: {
+      limit: number;
+      start: SearchStart | null;
+      dir: 'forward' | 'backward';
+      settled: boolean;
+    }) => {
+      const ttl = settled ? ('5m' as const) : ('none' as const);
+
+      return {
+        query: queries.search.searchDocumentPage(
+          searchDocumentPageArgs(listContextParams, { limit, start, dir })
+        ) as any,
+        options: { ttl },
+      };
+    },
+    [listContextParams]
+  );
+
+  const getSingleQuery = useCallback(({ id, settled }: { id: string; settled: boolean }) => {
+    const ttl = settled ? ('5m' as const) : ('none' as const);
+
+    return {
+      query: queries.search.searchDocumentById({ id }) as any,
+      options: { ttl },
+    };
+  }, []);
+
+  return { listContextParams, getPageQuery, getSingleQuery };
 }
 
 export function useVirtualSearchGridController({
@@ -138,41 +182,7 @@ export function useVirtualSearchGridController({
   const overscan = lanes > 1 ? 0 : compact ? 2 : 1;
   const columnWidth = Math.max(0, (width - SEARCH_GRID_GAP * (lanes - 1)) / lanes);
 
-  const listContextParams = useStableSearchListContext(context);
-
-  const getPageQuery = useCallback(
-    ({
-      limit,
-      start,
-      dir,
-      settled,
-    }: {
-      limit: number;
-      start: SearchStart | null;
-      dir: 'forward' | 'backward';
-      settled: boolean;
-    }) => {
-      const ttl = settled ? ('5m' as const) : ('none' as const);
-
-      return {
-        query: queries.search.searchDocumentPage(
-          searchDocumentPageArgs(listContextParams, { limit, start, dir })
-        ) as any,
-        options: { ttl },
-      };
-    },
-    [listContextParams]
-  );
-
-  const getSingleQuery = useCallback(({ id, settled }: { id: string; settled: boolean }) => {
-    const ttl = settled ? ('5m' as const) : ('none' as const);
-
-    return {
-      query: queries.search.searchDocumentById({ id }) as any,
-      options: { ttl },
-    };
-  }, []);
-
+  const { listContextParams, getPageQuery, getSingleQuery } = useSearchQueries(context);
   const { virtualizer, rowAt, complete, rowsEmpty, total } = usePolityZeroGrid<SearchDocument>({
     listContextParams,
     getScrollElement: useCallback(() => parentRef.current, []),
@@ -286,3 +296,105 @@ export function useVirtualSearchGridController({
 }
 
 export type VirtualSearchGridController = ReturnType<typeof useVirtualSearchGridController>;
+
+const estimateCard = () => SEARCH_CARD_HEIGHT;
+
+export function useSearchMasonry({
+  context,
+  permalinkID,
+  onTotalChange,
+}: UseVirtualSearchGridControllerOptions) {
+  const parentRef = useRef<HTMLDivElement>(null);
+  const [lanes, setLanes] = useState(() =>
+    getSearchGridLanes(measuredWidths.get(viewportKey(false)) ?? 0)
+  );
+  const [showNewResults, setNew] = useState(false);
+  const head = useRef<string | null>(null);
+  const query = useSearchQueries(context);
+  const getScrollElement = useCallback(() => parentRef.current, []);
+  useLayoutEffect(() => {
+    const el = parentRef.current;
+    if (!el) return;
+    const update = (width: number) => {
+      if (measuredWidths.size >= 8) measuredWidths.clear();
+      measuredWidths.set(viewportKey(false), width);
+      setLanes(getSearchGridLanes(width));
+    };
+    update(el.clientWidth);
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry) update(entry.contentRect.width);
+    });
+    observer.observe(el);
+    const scroll = () => {
+      if (el.scrollTop <= SEARCH_CARD_HEIGHT) setNew(false);
+    };
+    el.addEventListener('scroll', scroll, { passive: true });
+    return () => {
+      observer.disconnect();
+      el.removeEventListener('scroll', scroll);
+    };
+  }, []);
+  const list = usePolityZeroList<SearchListContext, SearchDocument, SearchStart>({
+    ...query,
+    getScrollElement,
+    getRowKey,
+    toStartRow,
+    permalinkID,
+    lanes,
+    scrollStateKey: 'search-masonry',
+    layout: masonryLayout,
+    estimateSize: estimateCard,
+    // Zero sizes masonry pages from the measured viewport and lane count.
+    // The fixed grid's 48-row floor would keep several screens of cards mounted.
+    overscan: 1,
+    minPageSize: 8,
+    settleTime: 750,
+  });
+  // Once the first page leaves the virtual window, keep just its leading
+  // result live. Reuse the same filters, snapshot, ranking and access query.
+  const visibleHead = list.rowAt(0)?.id;
+  const [leadingRows] = useQuery(
+    !visibleHead && list.items.some(item => item.row && item.index > 0)
+      ? queries.search.searchDocumentPage(
+          searchDocumentPageArgs(query.listContextParams, { limit: 1, start: null, dir: 'forward' })
+        )
+      : undefined
+  );
+  const leading = Array.isArray(leadingRows) ? leadingRows[0] : undefined;
+  const first =
+    visibleHead ??
+    (leading && typeof leading === 'object' && 'id' in leading && typeof leading.id === 'string'
+      ? leading.id
+      : undefined);
+  useEffect(() => {
+    head.current = null;
+    setNew(false);
+  }, [query.listContextParams]);
+  useEffect(() => {
+    if (!first) return;
+    if (
+      head.current &&
+      first !== head.current &&
+      (parentRef.current?.scrollTop ?? 0) > SEARCH_CARD_HEIGHT
+    )
+      setNew(true);
+    head.current = first;
+  }, [first, query.listContextParams]);
+  useEffect(() => onTotalChange?.(list.total ?? null), [list.total, onTotalChange]);
+  observeRouteReadiness('search.searchDocumentPage', list.complete);
+  return {
+    parentRef,
+    lanes,
+    items: list.items,
+    rowsEmpty: list.rowsEmpty,
+    isComplete: list.complete,
+    showNewResults,
+    newResultsLabel: translateText('generated.inline.1109_neue_ergebnisse_6eeff1f6'),
+    emptyLabel: translateText('generated.inline.1110_keine_ergebnisse_2c33e7bb'),
+    onJumpToTop: () => {
+      if (first) list.scrollToItem(first, { align: 'start' });
+      else parentRef.current?.scrollTo({ top: 0 });
+      setNew(false);
+    },
+  };
+}

@@ -441,7 +441,7 @@ export function AgendaActionBarView({
                 'border-0 bg-transparent px-3 font-semibold shadow-none transition-all',
                 isVoteActionBlocked
                   ? 'text-muted-foreground opacity-70'
-                  : 'animate-pulse text-fuchsia-700 hover:bg-fuchsia-50 hover:text-fuchsia-800'
+                  : 'text-primary hover:bg-muted hover:text-foreground animate-pulse'
               )}
             >
               <Vote />

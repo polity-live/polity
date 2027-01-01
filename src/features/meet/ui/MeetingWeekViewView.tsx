@@ -90,7 +90,7 @@ export function MeetingWeekViewView({
   locale,
 }: MeetingWeekViewViewProps) {
   return (
-    <Card>
+    <Card surface="canvas">
       <CardContent className="p-0">
         <div
           ref={containerRef}

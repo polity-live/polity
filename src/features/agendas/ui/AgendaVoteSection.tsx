@@ -6,7 +6,6 @@ import { useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/features/shared/ui/ui/card';
 import { CheckCircle2, Expand, Vote } from 'lucide-react';
 import { useTranslation } from '@/features/shared/hooks/use-translation';
-import { cn } from '@/features/shared/utils/utils';
 import { VoteResultsDisplay, type VoteBarOption } from '@/features/vote-cast/ui/VoteResultsDisplay';
 import { VoteResultSentence } from '@/features/vote-cast/ui/VoteResultSentence';
 import { VotingPhaseBadge as VotePhaseBadge } from '@/features/shared/ui/voting';
@@ -185,7 +184,7 @@ export function AgendaVoteSection({
   }, [choiceStats, t]);
 
   return (
-    <Card className={cn('overflow-hidden rounded-lg shadow-sm', className)}>
+    <Card surface="canvas" className={className}>
       <CardHeader className="border-b px-5 py-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">

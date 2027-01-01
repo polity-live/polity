@@ -43,6 +43,7 @@ export function ConversationItem({
     <div className="group flex items-start gap-2">
       <Button
         data-action-id="messages.conversation.select"
+        aria-pressed={isSelected}
         data-conversation-id={conversation.id}
         data-tutorial-anchor={
           conversation.tutorial_run_id ? 'tutorial-assistant-conversation' : undefined
@@ -52,13 +53,17 @@ export function ConversationItem({
         onClick={() => onSelect(conversation.id)}
         className={cn(
           'hover:bg-accent h-auto min-w-0 flex-1 items-start justify-start gap-3 rounded-lg px-0 py-3 text-left whitespace-normal transition-colors md:p-3',
-          isSelected && 'bg-accent'
+          isSelected && 'bg-[var(--ui-selection)]'
         )}
       >
         <div className="relative h-12 w-12 flex-shrink-0">
-          <Avatar aria-hidden="true" className="h-12 w-12 rounded-md">
+          <Avatar
+            aria-hidden="true"
+            data-entity-mark={display.isEvent ? 'event' : display.isCollective ? 'group' : 'user'}
+            className="h-12 w-12"
+          >
             <AvatarImage src={display.avatar || undefined} alt="" />
-            <AvatarFallback className="rounded-md">
+            <AvatarFallback className="rounded-[inherit]">
               {display.name?.[0]?.toUpperCase() || 'U'}
             </AvatarFallback>
           </Avatar>
@@ -73,7 +78,7 @@ export function ConversationItem({
           <div className="mb-1 flex items-start justify-between gap-2">
             <div className="flex min-w-0 flex-1 items-center gap-1">
               {conversation.pinned && <Pin className="text-primary h-3.5 w-3.5 flex-shrink-0" />}
-              <p className="truncate font-semibold">{display.name}</p>
+              <p className="truncate text-base font-semibold">{display.name}</p>
               {display.isEvent && (
                 <BadgeControl variant="secondary" size="xs" className="ml-1 flex-shrink-0">
                   {display.participantCount}

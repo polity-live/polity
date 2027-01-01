@@ -56,7 +56,10 @@ export function ChatComposer({
         className={cn('mx-auto w-full max-w-3xl space-y-2', className)}
         data-action-id="messages.composer.submit"
       >
-        <div className="border-input bg-card focus-within:border-ring focus-within:ring-ring/35 rounded-2xl border px-3 py-2 shadow-sm transition-[border-color,box-shadow] focus-within:ring-[3px]">
+        <div
+          data-ui-composer=""
+          className="focus-within:ring-ring rounded-3xl bg-[var(--ui-field)] px-3 py-2 focus-within:ring-2"
+        >
           {chips ? <div className="flex flex-wrap gap-1.5 pb-1.5">{chips}</div> : null}
           <div className="relative">{children}</div>
           {toolbar ? <div className="flex min-h-9 items-center gap-2 pt-1">{toolbar}</div> : null}

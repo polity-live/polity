@@ -1,25 +1,8 @@
 import type { ReactNode } from 'react';
+import { EntityMark } from './EntityMark';
 import { SmartLink } from '../navigation/SmartLink';
 import { Button } from '../ui/button';
 import { useTranslation } from '@/features/shared/hooks/use-translation';
-
-export const entityTypeDotClasses: Record<string, string> = {
-  amendment: 'bg-[var(--entity-amendment-base)]',
-  event: 'bg-[var(--entity-event-base)]',
-  group: 'bg-[var(--entity-group-base)]',
-  user: 'bg-[var(--entity-user-base)]',
-  blog: 'bg-[var(--entity-blog-base)]',
-  todo: 'bg-amber-500',
-  vote: 'bg-red-500',
-  election: 'bg-indigo-500',
-  video: 'bg-fuchsia-500',
-  image: 'bg-cyan-500',
-  statement: 'bg-lime-500',
-  action: 'bg-slate-400',
-  change_request: 'bg-orange-500',
-  document: 'bg-sky-500',
-  agenda: 'bg-teal-500',
-};
 
 export interface EntityListRowProps {
   type: string;
@@ -47,8 +30,10 @@ export function EntityListRow({
   const { t } = useTranslation();
   const content = (
     <>
-      <span className="block truncate text-sm font-medium">{title}</span>
-      {summary && <span className="text-muted-foreground block truncate text-xs">{summary}</span>}
+      <span className="block truncate text-base font-semibold tracking-tight">{title}</span>
+      {summary && (
+        <span className="text-muted-foreground mt-0.5 block truncate text-sm">{summary}</span>
+      )}
     </>
   );
   const className =
@@ -56,14 +41,10 @@ export function EntityListRow({
   return (
     <div
       data-workspace-row
-      className="border-border/60 hover:bg-muted/40 flex min-h-16 min-w-0 items-center gap-3 border-b px-3 py-2"
+      className="hover:bg-muted/40 flex min-h-16 min-w-0 items-center gap-3 rounded-[var(--ui-field-radius)] px-2 py-3"
     >
       <span className="text-muted-foreground flex shrink-0 items-center gap-2 text-xs sm:w-28">
-        <span
-          aria-hidden="true"
-          data-search-type-dot={type}
-          className={`size-2 shrink-0 rounded-full ${entityTypeDotClasses[type] ?? 'bg-slate-500'}`}
-        />
+        <EntityMark type={type} compact />
         <span className="sr-only sm:not-sr-only sm:truncate">
           {typeLabel ?? t(`common.entities.${type}`)}
         </span>

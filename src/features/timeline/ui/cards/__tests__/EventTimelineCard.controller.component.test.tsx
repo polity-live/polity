@@ -158,6 +158,11 @@ describe('EventTimelineCard controller', () => {
     expect(props.eventSubtitleHref).toBe('/user/user-1');
 
     cleanup();
+    props = renderCard({ organizerName: 'user-1', organizerId: 'user-1' });
+    expect(props.eventSubtitle).toBe('features.events.detail.organizer');
+    expect(props.eventSubtitleHref).toBe('/user/user-1');
+
+    cleanup();
     props = renderCard({ groupName: 'Civic Group', groupId: 'group-1', organizerId: 'user-1' });
     expect(props.eventSubtitle).toBe('Civic Group');
     expect(props.eventSubtitleHref).toBe('/group/group-1');

@@ -71,6 +71,9 @@ export const appearanceThemeQueries = {
         .whereExists('current_revision', revision => revision.where('status', 'published'))
         .where(({ and, cmp, exists, or }: any) =>
           or(
+            // Legacy app versions ask for new builtins through this fallback.
+            // These published public rows are already exposed by catalog.
+            cmp('kind', 'builtin'),
             and(cmp('kind', 'personal'), cmp('created_by_id', userID)),
             and(
               cmp('kind', 'group'),

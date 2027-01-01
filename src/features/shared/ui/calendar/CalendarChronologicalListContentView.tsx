@@ -112,7 +112,7 @@ export function CalendarChronologicalListContentView({
 
   if (items.length === 0) {
     return (
-      <Card>
+      <Card surface="canvas">
         <CardContent className="text-muted-foreground py-12 text-center">
           <CalendarIcon className="mx-auto mb-4 h-12 w-12 opacity-50" />
           <p>{emptyText}</p>

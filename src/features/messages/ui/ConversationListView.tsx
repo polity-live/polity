@@ -65,10 +65,12 @@ export function ConversationListView({
 
   return (
     <Card
+      surface="canvas"
+      data-ui-list="conversations"
       aria-hidden={isConcealedMobileList || undefined}
       inert={isConcealedMobileList}
       className={cn(
-        'md:bg-card flex h-full min-h-0 flex-col overflow-hidden rounded-none border-0 bg-transparent shadow-none md:col-span-1 md:rounded-lg md:border md:shadow-[var(--shadow-panel)]',
+        'flex h-full min-h-0 flex-col overflow-hidden md:col-span-1 md:border-r md:pr-5',
         isConcealedMobileList && 'pointer-events-none invisible absolute inset-0',
         className
       )}
@@ -77,7 +79,7 @@ export function ConversationListView({
         <h1 className="sr-only">{t('features.messages.title')}</h1>
         <div className="space-y-2">
           <div data-slot="conversation-search-row" className="flex min-w-0 items-center gap-2">
-            <div className="relative min-w-0 flex-1">
+            <div data-slot="search-field" className="relative min-w-0 flex-1">
               <Search className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
               <FormControlInput
                 data-action-id="messages.conversation.search.change"

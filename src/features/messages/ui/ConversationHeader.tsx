@@ -74,11 +74,13 @@ export function ConversationHeader({
 
   const avatarContent = (
     <div className="relative h-10 w-10 flex-shrink-0">
-      <Avatar aria-hidden="true" className="h-10 w-10 rounded-md">
+      <Avatar
+        aria-hidden="true"
+        data-entity-mark={display.isEvent ? 'event' : display.isGroup ? 'group' : 'user'}
+        className="h-10 w-10"
+      >
         <AvatarImage src={display.avatar || undefined} alt="" />
-        <AvatarFallback className="rounded-md">
-          {display.name?.[0]?.toUpperCase() || 'U'}
-        </AvatarFallback>
+        <AvatarFallback>{display.name?.[0]?.toUpperCase() || 'U'}</AvatarFallback>
       </Avatar>
       {isOnline && !display.isCollective && (
         <StatusDotIndicator
@@ -140,10 +142,10 @@ export function ConversationHeader({
             data-action-id="messages.conversation.entity-title.open"
             className="min-w-0 hover:underline"
           >
-            <h3 className="truncate font-semibold">{display.name}</h3>
+            <h3 className="text-foreground truncate font-semibold">{display.name}</h3>
           </Link>
         ) : (
-          <h3 className="min-w-0 truncate font-semibold">{display.name}</h3>
+          <h3 className="text-foreground min-w-0 truncate font-semibold">{display.name}</h3>
         )}
         {isAiConversation && (
           <>
@@ -219,7 +221,9 @@ export function ConversationHeader({
             {t('features.messages.conversation.members', { count: display.participantCount })}
           </Button>
         ) : (
-          display.handle && <p className="text-muted-foreground text-sm">@{display.handle}</p>
+          display.handle && (
+            <p className="text-muted-foreground text-sm break-all">@{display.handle}</p>
+          )
         )}
       </div>
     </>

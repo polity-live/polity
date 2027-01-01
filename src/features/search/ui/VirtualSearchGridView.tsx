@@ -1,3 +1,8 @@
+import {
+  laneAttributes,
+  rowAttributes,
+  type ZeroVirtualizerResult,
+} from '@rocicorp/zero-virtual/react';
 import type { Key, RefObject } from 'react';
 
 import { Button } from '@/features/shared/ui/ui/button';
@@ -26,6 +31,7 @@ export interface VirtualSearchGridCell {
 }
 
 interface VirtualSearchGridViewProps {
+  masonry?: { items: ZeroVirtualizerResult<SearchDocument>['items']; lanes: number };
   compact?: boolean;
   rowHeight?: number;
   parentRef: RefObject<HTMLDivElement | null>;
@@ -73,6 +79,7 @@ function SearchCardSkeleton({ compact = false }: { compact?: boolean }) {
 }
 
 export function VirtualSearchGridView({
+  masonry,
   compact = false,
   rowHeight = SEARCH_CARD_HEIGHT,
   parentRef,
@@ -86,6 +93,16 @@ export function VirtualSearchGridView({
   onJumpToTop,
 }: VirtualSearchGridViewProps) {
   const { t } = useTranslation();
+  function renderCard(cell: { document: SearchDocument }) {
+    return (
+      <>
+        <SearchResultCard document={cell.document} />
+        <div className="bg-card absolute top-2 right-2 z-10 rounded-full">
+          <PreviewButton href={getSearchDocumentHref(cell.document)} />
+        </div>
+      </>
+    );
+  }
 
   return (
     <div className="relative h-full min-h-0">
@@ -120,6 +137,35 @@ export function VirtualSearchGridView({
           <div className="text-muted-foreground flex h-64 items-center justify-center rounded-lg border border-dashed text-sm">
             {emptyLabel}
           </div>
+        ) : masonry ? (
+          <div
+            data-search-masonry={masonry.lanes}
+            className="flex items-start px-1 pt-1 pb-5"
+            style={{ gap: SEARCH_GRID_GAP }}
+          >
+            {Array.from({ length: masonry.lanes }, (_, lane) => (
+              <div
+                key={lane}
+                {...laneAttributes(lane)}
+                className="flex min-w-0 flex-1 flex-col"
+                style={{ gap: SEARCH_GRID_GAP }}
+              >
+                {masonry.items
+                  .filter(item => (item.lane ?? 0) === lane)
+                  .map(({ index, key, row }) => (
+                    <div
+                      key={key}
+                      {...rowAttributes(index, key)}
+                      data-index={index}
+                      data-search-document-id={row?.id}
+                      className="relative min-w-0"
+                    >
+                      {row ? renderCard({ document: row }) : <SearchCardSkeleton />}
+                    </div>
+                  ))}
+              </div>
+            ))}
+          </div>
         ) : (
           <div className="relative" style={{ height: totalHeight }}>
             {cells.map(cell => (
@@ -142,12 +188,7 @@ export function VirtualSearchGridView({
                         <SearchResultCard document={cell.document} />
                       </CompactSearchRow>
                     ) : (
-                      <>
-                        <SearchResultCard document={cell.document} />
-                        <div className="bg-background/95 absolute top-2 right-2 z-10 rounded-md">
-                          <PreviewButton href={getSearchDocumentHref(cell.document)} />
-                        </div>
-                      </>
+                      renderCard({ document: cell.document })
                     )
                   ) : (
                     <SearchCardSkeleton compact={compact} />

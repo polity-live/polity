@@ -53,31 +53,6 @@ vi.mock('@/features/shared/ui/ui/card.tsx', () => ({
   CardTitle: ({ children, ...props }: any) => <h2 {...props}>{children}</h2>,
 }));
 
-vi.mock('lucide-react', () => {
-  const Icon = ({ className }: { className?: string }) => <i className={className} />;
-  return {
-    Award: Icon,
-    BookOpen: Icon,
-    Building2: Icon,
-    Calendar: Icon,
-    CheckSquare: Icon,
-    ExternalLink: Icon,
-    FileText: Icon,
-    GitBranch: Icon,
-    Image: Icon,
-    ImageIcon: Icon,
-    ListOrdered: Icon,
-    PanelsTopLeft: Icon,
-    PlayCircle: Icon,
-    Quote: Icon,
-    User: Icon,
-    Video: Icon,
-    Vote: Icon,
-    Wallet: Icon,
-    Zap: Icon,
-  };
-});
-
 import { CreateReviewCard, SummaryField, SummaryPillList } from '../CreateReviewCard';
 
 afterEach(cleanup);

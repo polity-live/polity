@@ -57,17 +57,17 @@ export function StudioProjectOverview({
           {tr('loading')}
         </p>
       ) : visibleProjects.length === 0 ? (
-        <Card>
+        <Card surface="canvas">
           <CardContent className="text-muted-foreground py-12 text-center text-sm">
             {studioProjects.length === 0 ? tr('empty') : tr('noMatchingProjects')}
           </CardContent>
         </Card>
       ) : view === 'compact' ? (
-        <div className="bg-card overflow-hidden rounded-xl border">
+        <div className="min-w-0 divide-y divide-[var(--ui-hairline)]">
           {visibleProjects.map(project => (
             <EntityListRow
               key={project.id}
-              type="document"
+              type="studio"
               typeLabel={tr(project.kind)}
               title={project.title}
               summary={project.is_template ? tr('templateSaved') : undefined}
@@ -83,10 +83,10 @@ export function StudioProjectOverview({
             <SmartLink
               data-action-id="communication-studio.studio-workspace.open"
               key={project.id}
-              className="bg-card hover:border-primary rounded-xl border p-5 text-left"
+              className="group focus-visible:ring-ring min-w-0 rounded-[var(--ui-card-radius)] text-left focus-visible:ring-2"
               href={projectHref(project.id)}
             >
-              <div className="mb-4 flex h-28 items-center justify-center rounded bg-[#12362D] font-serif text-xl text-[#FFFCF6]">
+              <div className="text-foreground mb-3 flex aspect-[16/9] items-center justify-center overflow-hidden rounded-[var(--ui-card-radius)] bg-[var(--ui-field)] px-5 text-center text-xl font-bold tracking-tight [overflow-wrap:anywhere] group-hover:bg-[var(--ui-selection)]">
                 {project.title}
               </div>
               <span className="font-semibold">{project.title}</span>

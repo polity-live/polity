@@ -173,7 +173,7 @@ function AmendmentProcessFlowSkeleton({ label }: { label: string }) {
       data-slot="amendment-process-flow-skeleton"
     >
       <span className="sr-only">{label}</span>
-      <Card>
+      <Card surface="canvas">
         <CardHeader className="pb-4">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
             <div className="space-y-2">
@@ -321,7 +321,7 @@ export function AmendmentProcessFlowView({
 
   return (
     <div className="space-y-6">
-      <Card>
+      <Card surface="canvas">
         <CardHeader className="pb-4">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
             <div className="space-y-2">
@@ -439,7 +439,7 @@ export function AmendmentProcessFlowView({
             </ScrollableTabsList>
 
             <TabsContent value="flow" className="mt-0" data-testid="amendment-process-flow-tab">
-              <Card>
+              <Card surface="canvas">
                 <CardHeader>
                   <CardTitle className="text-base">
                     {t('features.amendments.process.pathVisualization')}
@@ -466,7 +466,7 @@ export function AmendmentProcessFlowView({
             </TabsContent>
 
             <TabsContent value="steps" className="mt-0" data-testid="amendment-process-steps-tab">
-              <Card>
+              <Card surface="canvas">
                 <CardHeader>
                   <CardTitle className="text-base">
                     {t('features.amendments.process.activeBranch')}
@@ -806,7 +806,7 @@ export function AmendmentProcessFlowView({
         </>
       ) : null}
 
-      <Card>
+      <Card surface="canvas">
         <CardHeader>
           <CardTitle className="text-base">
             {t('features.amendments.process.groupDecisions')}
@@ -887,7 +887,7 @@ export function AmendmentProcessFlowView({
       </Card>
 
       {historicalRuns.length > 0 ? (
-        <Card>
+        <Card surface="canvas">
           <CardHeader>
             <CardTitle className="text-base">
               {t('features.amendments.process.runHistory')}

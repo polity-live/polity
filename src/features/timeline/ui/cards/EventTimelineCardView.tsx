@@ -110,6 +110,7 @@ export function EventTimelineCardView({
       href={eventHref}
     >
       <TimelineCardHeader
+        calendarDay={day}
         contentType="event"
         title={event.title}
         href={eventHref}
@@ -141,11 +142,11 @@ export function EventTimelineCardView({
           </BadgeControl>
         )}
         {/* Prominent Date Badge */}
-        <div className="mt-3 flex justify-center">
+        <div className="mt-3 flex justify-start">
           <div
             data-slot="event-date-chip"
             className={cn(
-              'min-w-20 rounded-xl border px-3 py-2 text-center shadow-sm',
+              'inline-flex max-w-full flex-wrap items-baseline gap-x-2 gap-y-1 rounded-2xl px-3 py-2 text-start tabular-nums',
               eventTone.softSurface
             )}
           >
@@ -160,7 +161,7 @@ export function EventTimelineCardView({
           </div>
         </div>
         {locationDisplay && (
-          <div className="text-muted-foreground mt-3 flex items-center justify-center gap-1.5 text-xs">
+          <div className="text-muted-foreground mt-3 flex items-center justify-start gap-1.5 text-xs">
             <MapPin className="h-3.5 w-3.5 flex-shrink-0" />
             <span className="truncate">{locationDisplay}</span>
           </div>

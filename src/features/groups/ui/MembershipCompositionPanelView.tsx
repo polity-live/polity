@@ -133,7 +133,7 @@ function CompositionPieCard({
   };
 
   return (
-    <Card>
+    <Card surface="canvas">
       <CardHeader>
         <CardTitle>{title}</CardTitle>
         <CardDescription>{description}</CardDescription>

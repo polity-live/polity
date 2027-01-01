@@ -164,8 +164,8 @@ export function DocsArticle({ page }: { page: DocsPage }) {
       : primaryAction?.label;
 
   return (
-    <div className="mx-auto grid w-full max-w-[86rem] gap-10 px-5 py-8 md:px-8 md:py-12 xl:grid-cols-[minmax(0,52rem)_15rem] xl:px-12">
-      <article className="min-w-0">
+    <div className="mx-auto grid w-full max-w-[86rem] gap-10 px-5 py-8 md:px-8 md:py-12 xl:grid-cols-[minmax(0,46rem)_15rem] xl:px-12">
+      <article data-ui-reading="" className="min-w-0">
         <div className="text-muted-foreground mb-8 flex flex-wrap items-center gap-2 text-sm">
           <Link
             to="/docs"
@@ -211,7 +211,7 @@ export function DocsArticle({ page }: { page: DocsPage }) {
           ) : null}
         </header>
 
-        <details className="bg-card mt-6 rounded-lg border p-4 xl:hidden">
+        <details className="mt-6 rounded-2xl bg-[var(--ui-field)] p-4 xl:hidden">
           <summary className="flex cursor-pointer list-none items-center justify-between font-medium">
             {t('pages.docs.hub.showContents')}
             <ChevronDown className="size-4" />
@@ -253,7 +253,7 @@ export function DocsArticle({ page }: { page: DocsPage }) {
                     data-action-id="docs.article.related.open"
                     key={related.slug}
                     to={related.route as never}
-                    className="bg-card hover:border-ring group rounded-lg border p-4 transition-colors"
+                    className="group rounded-2xl px-2 py-4 transition-colors hover:bg-[var(--ui-field)]"
                   >
                     <RelatedIcon className="text-primary mb-3 size-5" />
                     <p className="font-semibold">{related.title}</p>

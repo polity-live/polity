@@ -165,6 +165,9 @@ export const userPageTranslations = {
     colorMode: 'Color mode',
     colorModeDescription: 'Choose light, dark, or automatically follow your system',
     groupTheme: 'Shared by a group',
+    earthTheme: 'Earth',
+    whiteTheme: 'White',
+    glassTheme: 'Glass',
     builtinTheme: 'Polity theme',
     organizationDisclaimer:
       'Organization themes are only inspired by publicly documented colors and do not imply a partnership.',

@@ -172,7 +172,11 @@ export function EventTimelineCard({
   const eventStyle = CONTENT_TYPE_CONFIG.event;
   const eventHref = href ?? (onSelect ? undefined : `/event/${event.id}`);
   const eventDescription = normalizeTimelineText(event.description);
-  const eventSubtitle = event.groupName ?? event.organizerName ?? event.organizerId;
+  const organizerLabel =
+    event.organizerId && (!event.organizerName || event.organizerName === event.organizerId)
+      ? t('features.events.detail.organizer')
+      : event.organizerName;
+  const eventSubtitle = event.groupName ?? organizerLabel;
   const eventSubtitleHref =
     event.groupId && event.groupName
       ? `/group/${event.groupId}`

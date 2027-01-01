@@ -15,6 +15,8 @@ vi.mock('@/features/shared/appearance-theme', () => ({
   POLITY_THEME: mocks.appearanceTheme,
 }));
 
+import { APP_SURFACES } from '../../appearance-theme/presets';
+import { APPEARANCE_THEME_CACHE_KEY } from '../../appearance-theme/runtime';
 import { useSystemThemeDetector, useThemeInitializer, useThemeStore } from '../theme.store';
 
 function resetStore() {
@@ -60,6 +62,17 @@ afterEach(() => {
 });
 
 describe('theme store', () => {
+  it('restores Glass and system dark mode from local storage before preferences arrive', () => {
+    const glass = APP_SURFACES.find(theme => theme.slug === 'glass');
+    localStorage.setItem(APPEARANCE_THEME_CACHE_KEY, JSON.stringify(glass));
+    localStorage.setItem('theme', 'system');
+    const store = useThemeStore.getState();
+    store.setSystemTheme('dark');
+    store.initializeTheme('light', 'theme');
+    store.applyTheme('theme');
+    expect(useThemeStore.getState().appearanceTheme.slug).toBe('glass');
+    expect(mocks.applyThemeMetadata).toHaveBeenLastCalledWith(true, glass);
+  });
   it('updates explicit and system themes and applies only after mounting', () => {
     const store = useThemeStore.getState();
     store.applyTheme('custom');

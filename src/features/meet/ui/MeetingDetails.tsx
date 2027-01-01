@@ -31,7 +31,7 @@ export function MeetingDetails({
   const status = getMeetingStatus(isAvailable, isPast);
 
   return (
-    <Card className="mb-6">
+    <Card surface="canvas" className="mb-6">
       <CardHeader>
         <CardTitle>{t('features.meet.page.meetingDetails')}</CardTitle>
       </CardHeader>

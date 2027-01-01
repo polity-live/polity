@@ -84,7 +84,7 @@ export function VotingSessionManagerView({
   if (!currentSession && canManageVoting) {
     return (
       <Collapsible open={expanded} onOpenChange={setExpanded}>
-        <Card>
+        <Card surface="canvas">
           <CardHeader>
             <div className="flex items-center justify-between">
               <CollapsibleTrigger asChild>

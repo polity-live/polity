@@ -88,7 +88,10 @@ export function DialogShell({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       {trigger ? <DialogTrigger asChild>{trigger}</DialogTrigger> : null}
-      <Content className={cn(dialogShellSizeClassNames[size], className)}>
+      <Content
+        presentation={size === 'full' ? 'centered' : 'adaptive'}
+        className={cn(dialogShellSizeClassNames[size], className)}
+      >
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           {description ? <DialogDescription>{description}</DialogDescription> : null}

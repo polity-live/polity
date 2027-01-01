@@ -47,7 +47,7 @@ export function CreateBlogFormView({
   const { t: translateText } = useTranslation();
   return (
     <PageWrapper className="flex min-h-screen items-center justify-center">
-      <Card className="w-full max-w-2xl">
+      <Card surface="canvas" className="w-full max-w-2xl">
         <CardHeader>
           <CardTitle>
             {translateText('generated.inline.0275_create_a_new_blog_post_cb5b1e3f')}

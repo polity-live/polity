@@ -1,4 +1,7 @@
-import { useVirtualSearchGridController } from '../hooks/useVirtualSearchGridController';
+import {
+  useSearchMasonry,
+  useVirtualSearchGridController,
+} from '../hooks/useVirtualSearchGridController';
 import type { SearchListContext } from '../types/search-document.types';
 import { VirtualSearchGridView } from './VirtualSearchGridView';
 
@@ -9,12 +12,16 @@ interface VirtualSearchGridProps {
   onTotalChange?: (total: number | null) => void;
 }
 
-export function VirtualSearchGrid({
-  context,
-  permalinkID,
-  onTotalChange,
-  compact,
-}: VirtualSearchGridProps) {
+export function VirtualSearchGrid(props: VirtualSearchGridProps) {
+  return props.compact ? <CompactGrid {...props} /> : <SearchMasonry {...props} />;
+}
+function SearchMasonry(props: VirtualSearchGridProps) {
+  const { items, lanes, ...controller } = useSearchMasonry(props);
+  return (
+    <VirtualSearchGridView {...controller} cells={[]} totalHeight={0} masonry={{ items, lanes }} />
+  );
+}
+function CompactGrid({ context, permalinkID, onTotalChange, compact }: VirtualSearchGridProps) {
   const controller = useVirtualSearchGridController({
     context,
     permalinkID,

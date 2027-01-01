@@ -261,7 +261,7 @@ export function GroupEditFormView({
 
         {showSiblingRelationshipEditor ? (
           <TabsContent value="relationships" className="space-y-6">
-            <div className="space-y-4 rounded-lg border p-4">
+            <div className="space-y-4 py-3">
               <div className="space-y-2">
                 <FormControlLabel>
                   {translateText('generated.inline.0547_verbundene_gruppe_2d1da077')}
@@ -402,7 +402,7 @@ export function GroupEditFormView({
                   {RIGHT_TYPES.map((right: any) => (
                     <div
                       key={right}
-                      className="grid gap-2 rounded-lg border p-3 md:grid-cols-[220px_minmax(0,1fr)] md:items-center"
+                      className="grid gap-3 py-3 md:grid-cols-[220px_minmax(0,1fr)] md:items-center"
                     >
                       <div className="text-sm font-medium">
                         {getGroupRelationshipRightLabel(right, t)}

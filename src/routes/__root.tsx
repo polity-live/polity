@@ -1,5 +1,6 @@
 import { createRootRoute, HeadContent, Outlet, Scripts } from '@tanstack/react-router';
 import '@/font-faces.css';
+import { useSheetViewport } from '@/features/shared/ui/dialog/useSheetViewport';
 import { AuthProvider } from '@/providers/auth-provider';
 import { AppRuntime } from '@/runtime/app-runtime';
 import { AppHydrationMarker } from '@/runtime/AppHydrationMarker';
@@ -67,6 +68,7 @@ export const Route = createRootRoute({
 });
 
 export function RootLayout() {
+  useSheetViewport();
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
@@ -77,7 +79,7 @@ export function RootLayout() {
         {/* Blocking script to apply dark class before first paint — prevents flash */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem('theme');var d=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches);var m=d?'dark':'light';document.documentElement.classList.add(m);document.documentElement.style.colorScheme=m;var c=localStorage.getItem('${APPEARANCE_THEME_CSS_CACHE_KEY}');if(c){var s=document.createElement('style');s.id='${APPEARANCE_THEME_STYLE_ID}';s.textContent=c;document.head.appendChild(s)}var a=JSON.parse(localStorage.getItem('${APPEARANCE_THEME_CACHE_KEY}')||'null');if(a&&a.slug){document.documentElement.dataset.appearanceTheme=a.slug;var p=d?a.dark:a.light;var tc=document.querySelector('meta[name="theme-color"]');if(tc&&p&&p.background)tc.content=p.background}var cs=document.querySelector('meta[name="color-scheme"]');if(!cs){cs=document.createElement('meta');cs.name='color-scheme';document.head.appendChild(cs)}cs.content=m}catch(e){}})()`,
+            __html: `(function(){try{var t=localStorage.getItem('theme');var d=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches);var m=d?'dark':'light';document.documentElement.classList.add(m);document.documentElement.style.colorScheme=m;var c=localStorage.getItem('${APPEARANCE_THEME_CSS_CACHE_KEY}');if(c){var s=document.createElement('style');s.id='${APPEARANCE_THEME_STYLE_ID}';s.textContent=c;document.head.appendChild(s)}var a=JSON.parse(localStorage.getItem('${APPEARANCE_THEME_CACHE_KEY}')||'null');if(a&&a.slug){document.documentElement.dataset.appearanceTheme=a.slug;document.documentElement.dataset.appDesign=a.kind==='builtin'?a.slug:'custom';var p=d?a.dark:a.light;var tc=document.querySelector('meta[name="theme-color"]');if(tc&&p&&p.background)tc.content=p.background}var cs=document.querySelector('meta[name="color-scheme"]');if(!cs){cs=document.createElement('meta');cs.name='color-scheme';document.head.appendChild(cs)}cs.content=m}catch(e){}})()`,
           }}
         />
         <script

@@ -97,7 +97,7 @@ export function StatementDetail({ model }: StatementDetailProps) {
   return (
     <PageWrapper>
       <div className="mx-auto max-w-3xl">
-        <Card>
+        <Card surface="canvas">
           <div className="flex">
             <div className="bg-muted/30 flex shrink-0 flex-col items-center px-2 py-4">
               <VoteButtons
@@ -153,7 +153,9 @@ export function StatementDetail({ model }: StatementDetailProps) {
 
               <div className="mb-3 space-y-2">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="text-xl leading-tight font-semibold">{model.displayTitle}</h1>
+                  <h1 className="text-3xl leading-tight font-bold tracking-tight sm:text-4xl">
+                    {model.displayTitle}
+                  </h1>
                   {model.isExpiredStory ? (
                     <BadgeControl variant="secondary" className="text-xs">
                       {labels.storyExpired}
@@ -297,6 +299,7 @@ export function StatementDetail({ model }: StatementDetailProps) {
         }}
       >
         <DialogContent
+          presentation="fullscreen"
           className="bg-background !fixed !inset-0 !top-0 !left-0 flex !h-dvh !max-h-dvh !w-screen !max-w-none !translate-x-0 !translate-y-0 flex-col gap-0 overflow-hidden !rounded-none !border-0 !p-0"
           style={{
             inset: 0,
@@ -358,7 +361,7 @@ export function StatementDetail({ model }: StatementDetailProps) {
                 onChange={model.onUpdateEditVisibility}
               />
 
-              <div className="space-y-2 rounded-lg border p-4">
+              <div className="space-y-3 py-3">
                 <FormControlLabel className="text-base font-semibold">
                   {labels.addSurvey}
                 </FormControlLabel>

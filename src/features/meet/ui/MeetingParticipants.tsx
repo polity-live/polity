@@ -29,7 +29,7 @@ export function MeetingParticipants({ bookings, count }: MeetingParticipantsProp
   if (count === 0) return null;
 
   return (
-    <Card className="mb-6">
+    <Card surface="canvas" className="mb-6">
       <CardHeader>
         <CardTitle>{t('features.meet.participants.titleWithCount', { count })}</CardTitle>
       </CardHeader>

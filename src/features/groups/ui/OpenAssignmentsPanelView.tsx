@@ -147,7 +147,7 @@ export function OpenAssignmentsPanelView({
 
   if (isLoading) {
     return (
-      <Card>
+      <Card surface="canvas">
         <CardHeader>
           <CardTitle>{t('features.groups.memberships.openAssignments.title')}</CardTitle>
         </CardHeader>
@@ -160,7 +160,7 @@ export function OpenAssignmentsPanelView({
 
   if (assignments.length === 0) {
     return (
-      <Card>
+      <Card surface="canvas">
         <CardHeader>
           <CardTitle>{t('features.groups.memberships.openAssignments.title')}</CardTitle>
           <CardDescription>

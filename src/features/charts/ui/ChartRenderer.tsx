@@ -236,8 +236,20 @@ export function StaticCartesianChartSvg({
       height={STATIC_CHART_HEIGHT}
       role="img"
     >
-      <line x1={frame.left} x2={frame.left} y1={frame.top} y2={frame.bottom} stroke="#d4d4d8" />
-      <line x1={frame.left} x2={frame.right} y1={frame.bottom} y2={frame.bottom} stroke="#d4d4d8" />
+      <line
+        x1={frame.left}
+        x2={frame.left}
+        y1={frame.top}
+        y2={frame.bottom}
+        stroke="var(--border, #d4d4d8)"
+      />
+      <line
+        x1={frame.left}
+        x2={frame.right}
+        y1={frame.bottom}
+        y2={frame.bottom}
+        stroke="var(--border, #d4d4d8)"
+      />
       {presentation.showGrid !== false
         ? ticks.map(tick => (
             <line
@@ -246,7 +258,7 @@ export function StaticCartesianChartSvg({
               x2={frame.right}
               y1={tick.y}
               y2={tick.y}
-              stroke="#e4e4e7"
+              stroke="var(--muted, #e4e4e7)"
               strokeDasharray="4 4"
             />
           ))
@@ -258,7 +270,7 @@ export function StaticCartesianChartSvg({
           y={tick.y + 4}
           textAnchor="end"
           fontSize="11"
-          fill="#71717a"
+          fill="var(--muted-foreground, #71717a)"
         >
           {Number.isInteger(tick.value) ? tick.value : tick.value.toFixed(1)}
         </text>
@@ -270,7 +282,7 @@ export function StaticCartesianChartSvg({
           y={frame.bottom + 22}
           textAnchor="middle"
           fontSize="11"
-          fill="#71717a"
+          fill="var(--muted-foreground, #71717a)"
         >
           {row.x}
         </text>
@@ -401,13 +413,13 @@ export function StaticPieChartSvg({
               key={`${item.point.x}-${item.point.series ?? ''}-${item.index}`}
               d={path}
               fill={CHART_PALETTE[item.index % CHART_PALETTE.length]}
-              stroke="#ffffff"
+              stroke="var(--card, #ffffff)"
               strokeWidth="2"
             />
           );
         })
       ) : (
-        <circle cx={cx} cy={cy} r={radius} fill="#e4e4e7" />
+        <circle cx={cx} cy={cy} r={radius} fill="var(--muted, #e4e4e7)" />
       )}
     </svg>
   );

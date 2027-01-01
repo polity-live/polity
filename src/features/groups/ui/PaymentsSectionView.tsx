@@ -148,7 +148,7 @@ export function PaymentsSectionView({
       ),
     });
   return (
-    <Card>
+    <Card surface="canvas">
       <CardHeader>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <CardTitle>{translateText('generated.inline.0696_payments_44357ae5')}</CardTitle>

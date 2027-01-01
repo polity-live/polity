@@ -58,7 +58,7 @@ export function VisibilitySelector({
   const resolvedLabel = label ?? t('common.visibility.label');
 
   const content = (
-    <div className="space-y-3">
+    <div data-ui-visibility="" className="space-y-3">
       <div className="flex items-center gap-2">
         <Label>{resolvedLabel}</Label>
       </div>
@@ -73,7 +73,7 @@ export function VisibilitySelector({
               aria-pressed={value === option.value}
               className={
                 showTooltip
-                  ? 'flex w-full min-w-0 items-center gap-2 pr-9'
+                  ? 'flex w-full min-w-0 items-center justify-start gap-2 pr-11'
                   : 'flex w-full min-w-0 items-center gap-2'
               }
             >
@@ -98,7 +98,7 @@ export function VisibilitySelector({
                     aria-label={option.description}
                     aria-expanded={openHelp === option.value}
                     data-visibility-help={option.value}
-                    className="text-muted-foreground hover:text-foreground absolute top-1/2 right-1 h-7 w-7 -translate-y-1/2 rounded-md"
+                    className="text-muted-foreground hover:text-foreground absolute top-1/2 right-1 h-9 w-9 -translate-y-1/2 rounded-md"
                     onClick={event => {
                       event.preventDefault();
                       if (event.detail === 0) {

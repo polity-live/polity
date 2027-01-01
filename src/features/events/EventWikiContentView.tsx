@@ -198,13 +198,16 @@ export function EventWikiContentView({
 
   return (
     <>
-      {/* Header with centered title and subtitle */}
-      <div className="mb-8 text-center">
-        <div className="mb-2 flex min-w-0 flex-col items-center justify-center gap-2 md:flex-row md:gap-3">
-          <h1 className="max-w-full min-w-0 font-sans text-2xl font-semibold break-words sm:text-3xl">
+      {/* Identity and visibility */}
+      <div data-ui-identity="event" className="mb-8 text-center">
+        <div className="mb-3 flex min-w-0 flex-col flex-wrap items-center justify-center gap-2 md:flex-row md:gap-3">
+          <h1
+            data-ui-wiki-title=""
+            className="max-w-full min-w-0 font-sans text-2xl font-semibold break-words sm:text-3xl"
+          >
             {event.title}
           </h1>
-          <div className="flex max-w-full flex-wrap items-center justify-center gap-2 md:contents">
+          <div className="flex max-w-full flex-wrap items-center gap-2 md:contents">
             <VisibilityBadge value={eventVisibility} data-entity-visibility={eventVisibility}>
               {t(`common.visibility.${eventVisibility}`)}
             </VisibilityBadge>
@@ -247,7 +250,7 @@ export function EventWikiContentView({
         ) : null}
 
         {/* Organizer Info */}
-        <div className="mt-4 flex items-center justify-center gap-3">
+        <div className="mt-4 flex items-center gap-3">
           {event.creator?.id ? (
             <Link to="/user/$id" params={{ id: event.creator.id }} className="rounded-md">
               <Avatar className="h-10 w-10 transition-opacity hover:opacity-90">

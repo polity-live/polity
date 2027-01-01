@@ -38,6 +38,7 @@ export interface CivicTimelineItem {
   title: string;
   description?: string | null;
   href: string;
+  actorName?: string;
   sourceName?: string | null;
   sourceHref?: string | null;
   todoLinks?: TodoLinks | null;

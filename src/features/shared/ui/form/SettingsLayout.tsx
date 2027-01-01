@@ -35,7 +35,7 @@ export function SettingsPage({
     <div
       data-slot="settings-page"
       className={cn(
-        '[&_[data-slot=card]]:border-border/60 mx-auto w-full pb-6 [&_[data-slot=card-content]]:p-4 [&_[data-slot=card-content]]:pt-0 sm:[&_[data-slot=card-content]]:p-5 sm:[&_[data-slot=card-content]]:pt-0 [&_[data-slot=card-header]]:p-4 sm:[&_[data-slot=card-header]]:p-5 [&_[data-slot=card]]:shadow-none',
+        'mx-auto w-full pb-6',
         (headingMode === 'visible' || actions) && 'space-y-6',
         size === 'wide' ? 'max-w-7xl' : 'max-w-5xl',
         className

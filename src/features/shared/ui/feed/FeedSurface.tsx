@@ -36,6 +36,7 @@ export function FeedSplitLayout({ className, style, ...props }: FeedSplitLayoutP
 function FeedPanel({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
   return (
     <Card
+      surface="canvas"
       data-slot="feed-panel"
       className={cn('flex min-h-0 flex-col overflow-hidden', className)}
       {...props}
@@ -48,7 +49,7 @@ function FeedToolbar({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
     <div
       data-slot="feed-toolbar"
       className={cn(
-        'bg-background/95 supports-[backdrop-filter]:bg-background/60 sticky top-0 z-10 mb-6 border-b pb-4 backdrop-blur',
+        'bg-background/95 supports-[backdrop-filter]:bg-background/60 sticky top-0 z-10 mb-4 pb-2 backdrop-blur',
         className
       )}
       {...props}
@@ -88,7 +89,7 @@ function FeedStatePanel({
   contentClassName,
 }: FeedStatePanelProps) {
   return (
-    <Card data-slot="feed-state-panel" className={className}>
+    <Card surface="canvas" data-slot="feed-state-panel" className={className}>
       <CardContent
         className={cn(
           'flex flex-col items-center justify-center py-12 text-center',

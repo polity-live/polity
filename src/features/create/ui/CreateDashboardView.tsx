@@ -1,4 +1,5 @@
 import { ArrowUpRight, Search, type LucideIcon } from 'lucide-react';
+import { EntityMark } from '@/features/shared/ui/collections/EntityMark';
 import { useState } from 'react';
 import { useTranslation } from '@/features/shared/hooks/use-translation';
 import { Input } from '@/features/shared/ui/ui/input';
@@ -8,7 +9,8 @@ import { SmartLink } from '@/features/shared/ui/navigation/SmartLink';
 
 export interface CreateDashboardItemViewModel {
   href: string;
-  icon: LucideIcon;
+  icon?: LucideIcon;
+  entity?: string;
   title: string;
   description: string;
 }
@@ -39,10 +41,10 @@ export function CreateDashboardView({ sections, accessibleTitle }: CreateDashboa
     }))
     .filter(section => section.items.length > 0);
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
-      <WorkspaceHeader title={<span className="sr-only">{accessibleTitle}</span>}>
-        <div className="relative">
-          <Search className="text-muted-foreground pointer-events-none absolute top-3 left-3 size-4" />
+    <div data-ui-page="create" className="mx-auto max-w-3xl space-y-8">
+      <WorkspaceHeader title={accessibleTitle}>
+        <div className="relative" data-slot="search-field">
+          <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" />
           <Input
             type="search"
             value={query}
@@ -73,9 +75,13 @@ export function CreateDashboardView({ sections, accessibleTitle }: CreateDashboa
                     data-create-action="open-create-flow"
                     data-create-option={item.href}
                   >
-                    <Icon className="text-muted-foreground size-5 shrink-0" />
+                    {item.entity ? (
+                      <EntityMark type={item.entity} className="size-10" />
+                    ) : Icon ? (
+                      <Icon className="text-muted-foreground size-5 shrink-0" />
+                    ) : null}
                     <div className="min-w-0 flex-1">
-                      <h3 className="font-sans text-sm font-medium">{item.title}</h3>
+                      <h3 className="text-base font-semibold tracking-tight">{item.title}</h3>
                       <p className="text-muted-foreground text-sm">{item.description}</p>
                     </div>
                     <ArrowUpRight className="text-muted-foreground size-4 shrink-0" />

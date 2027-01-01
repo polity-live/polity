@@ -137,6 +137,7 @@ describe('CivicTimelineRail', () => {
       reason: 'urgent_decision',
       startDate: new Date('2026-08-09T11:00:00Z'),
       distanceKm: 1.2,
+      actorName: 'Lea Brandt',
       sourceName: 'Council',
       sourceHref: '/group/council',
       locationLabel: 'Berlin',
@@ -183,6 +184,11 @@ describe('CivicTimelineRail', () => {
       />
     );
     const article = container.querySelector('[data-timeline-item-id="urgent"]')!;
+    expect(article.getAttribute('data-entity-tone')).toBe('event');
+    expect(article.querySelector('[data-entity-mark="event"]')?.textContent).toBe(
+      String(urgent.startDate.getDate())
+    );
+    expect(article.textContent).toContain('Lea Brandt');
     fireEvent.mouseEnter(article);
     fireEvent.mouseLeave(article);
     fireEvent.focus(article);

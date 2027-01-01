@@ -48,7 +48,7 @@ export function BulletedListToolbarButton({ compact = false }: { compact?: boole
     <ToolbarSplitButton pressed={open}>
       <ToolbarSplitButtonPrimary
         aria-label={t('plateJs.toolbar.bulletedList')}
-        className="data-[state=on]:bg-success data-[state=on]:text-success-foreground"
+        className="data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
         onClick={() => {
           toggleList(editor, {
             listStyleType: ListStyleType.Disc,
@@ -145,7 +145,7 @@ export function NumberedListToolbarButton({ compact = false }: { compact?: boole
     <ToolbarSplitButton pressed={open}>
       <ToolbarSplitButtonPrimary
         aria-label={t('plateJs.toolbar.numberedList')}
-        className="data-[state=on]:bg-success data-[state=on]:text-success-foreground"
+        className="data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
         onClick={() =>
           toggleList(editor, {
             listStyleType: ListStyleType.Decimal,

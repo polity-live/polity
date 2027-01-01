@@ -111,7 +111,9 @@ function StatementStoryThumbnail({
         ) : (
           <div className="flex h-full w-full flex-col justify-between bg-[linear-gradient(160deg,var(--card),var(--muted))] p-3">
             <Quote className="text-primary h-6 w-6" />
-            <p className="line-clamp-5 text-sm leading-tight font-semibold">{headline}</p>
+            <p className="line-clamp-5 text-sm leading-snug font-semibold break-words">
+              {statement.text?.trim() || headline}
+            </p>
           </div>
         )}
         <div className="absolute top-2 left-2 flex gap-1">
@@ -132,7 +134,10 @@ function StatementStoryThumbnail({
         </div>
       </div>
       <div className="min-w-0">
-        <p className="line-clamp-2 text-sm leading-tight font-medium">{headline}</p>
+        {mediaType !== 'text' ||
+        (statement.title && statement.text && statement.text.trim() !== headline) ? (
+          <p className="line-clamp-2 text-sm leading-tight font-medium">{headline}</p>
+        ) : null}
         <p className="text-muted-foreground mt-1 truncate text-xs">
           {statement.group?.name ?? authorName}
         </p>
@@ -392,6 +397,7 @@ export function StatementStoryCarousel({
 
       <Dialog open={activeStatement != null} onOpenChange={open => !open && setActiveIndex(null)}>
         <DialogContent
+          presentation="fullscreen"
           className="bg-background !fixed !inset-0 !top-0 !left-0 !h-dvh !max-h-dvh !w-screen !max-w-none !translate-x-0 !translate-y-0 overflow-hidden !rounded-none !border-0 !p-0"
           showCloseButton={false}
           style={{

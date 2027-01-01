@@ -59,7 +59,7 @@ export function DelegateAssemblyCompositionPanel({
       </div>
 
       {isLoading ? (
-        <Card>
+        <Card surface="canvas">
           <CardContent>
             <SectionSkeleton
               rows={3}
@@ -69,7 +69,7 @@ export function DelegateAssemblyCompositionPanel({
           </CardContent>
         </Card>
       ) : !hasRows ? (
-        <Card>
+        <Card surface="canvas">
           <CardContent>
             <p className="text-muted-foreground py-12 text-center text-sm">
               {t('features.events.participants.composition.empty')}
@@ -88,7 +88,7 @@ function CompositionSectionCard({ section }: { section: DelegateAssemblyComposit
   const chartRows = section.rows.filter(row => row.value > 0);
 
   return (
-    <Card>
+    <Card surface="canvas">
       <CardHeader>
         <CardTitle>
           {t(`features.events.participants.composition.sectionTitles.${section.id}`)}

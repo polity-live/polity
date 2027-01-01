@@ -35,7 +35,7 @@ export function CreateAgendaItemFormView({ controller }: CreateAgendaItemFormVie
 
   return (
     <PageWrapper className="flex min-h-screen items-center justify-center">
-      <Card className="w-full max-w-2xl">
+      <Card surface="canvas" className="w-full max-w-2xl">
         <CardHeader>
           <CardTitle>
             {translateText('generated.inline.0025_create_a_new_agenda_item_b0be8c15')}

@@ -8,6 +8,7 @@ import { SurfaceLayerProvider } from '@/features/shared/ui/layout/SurfaceDepthCo
 type CardProps = React.ComponentPropsWithoutRef<'div'> & {
   asChild?: boolean;
   surface?:
+    | 'canvas'
     | 'default'
     | 'muted'
     | 'mutedSubtle'
@@ -33,6 +34,7 @@ type CardProps = React.ComponentPropsWithoutRef<'div'> & {
 };
 
 const cardSurfaceClasses: Record<NonNullable<CardProps['surface']>, string> = {
+  canvas: '',
   default: '',
   muted: 'bg-[var(--surface-muted)]',
   mutedSubtle: 'bg-[var(--surface)]',
@@ -101,14 +103,19 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
     ref
   ) => {
     const Comp = asChild ? Slot : 'div';
+    if (surface === 'canvas')
+      return (
+        <Comp ref={ref} data-slot="card" data-surface="canvas" className={className} {...props} />
+      );
 
     return (
       <SurfaceLayerProvider>
         <Comp
           ref={ref}
           data-slot="card"
+          data-surface={surface}
           className={cn(
-            'bg-card text-card-foreground rounded-lg border shadow-[var(--shadow-panel)]',
+            'bg-card text-card-foreground rounded-[var(--ui-card-radius)] border shadow-[var(--shadow-panel)]',
             getMotionPreset('colors'),
             cardSurfaceClasses[surface],
             cardBorderClasses[borderStyle],

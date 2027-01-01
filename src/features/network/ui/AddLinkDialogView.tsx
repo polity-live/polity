@@ -52,6 +52,7 @@ export function AddLinkDialogView({
         </Button>
       </DialogTrigger>
       <ScrollableDialogContent
+        presentation={submissionActive ? 'fullscreen' : 'adaptive'}
         showCloseButton={!submissionActive}
         className={
           submissionActive

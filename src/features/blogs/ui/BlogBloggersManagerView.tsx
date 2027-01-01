@@ -240,6 +240,7 @@ export function BlogBloggersManagerView({
                 </Button>
               </DialogTrigger>
               <ScrollableDialogContent
+                presentation={submissionActive ? 'fullscreen' : 'adaptive'}
                 showCloseButton={!submissionActive}
                 className={
                   submissionActive

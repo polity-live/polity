@@ -60,7 +60,7 @@ export function TutorialLauncherPage() {
 
   return (
     <main className="grid min-h-dvh place-items-center p-4">
-      <Card className="w-full max-w-lg">
+      <Card surface="canvas" className="w-full max-w-lg">
         <CardContent className="space-y-4 p-6">
           <AlertTriangle className="text-destructive h-8 w-8" />
           <div>

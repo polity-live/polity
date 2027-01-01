@@ -55,7 +55,7 @@ export function DocsLandingPage() {
                 <Link
                   data-action-id="docs.landing.getting-started.open"
                   to={page.route as never}
-                  className="bg-card hover:border-ring group flex h-full min-h-48 flex-col rounded-lg border p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md"
+                  className="group flex h-full flex-col rounded-2xl bg-[var(--ui-field)] p-5 transition-colors hover:bg-[var(--ui-selection)]"
                 >
                   <span className="text-primary font-mono text-xs font-semibold">
                     {String(index + 1).padStart(2, '0')}
@@ -95,7 +95,7 @@ export function DocsLandingPage() {
                   data-action-id="docs.landing.featured-guide.open"
                   key={page.slug}
                   to={page.route as never}
-                  className="bg-card hover:border-ring group rounded-lg border p-5 transition-colors"
+                  className="group rounded-xl px-2 py-4 transition-colors hover:bg-[var(--ui-field)]"
                 >
                   <Icon className="text-primary size-5" />
                   <h3 className="mt-4 font-semibold">{page.title}</h3>
@@ -126,13 +126,13 @@ export function DocsLandingPage() {
                   <h3 className="text-xl font-semibold">{group.title}</h3>
                   <p className="text-muted-foreground mt-1 text-sm">{group.description}</p>
                 </div>
-                <div className="grid gap-x-8 gap-y-1 border-t md:grid-cols-2 xl:grid-cols-3">
+                <div className="grid gap-x-8 gap-y-2 md:grid-cols-2 xl:grid-cols-3">
                   {group.pages.map(page => (
                     <Link
                       data-action-id="docs.landing.catalog-page.open"
                       key={page.slug}
                       to={page.route as never}
-                      className="hover:text-primary flex items-center justify-between gap-3 border-b py-3 text-sm font-medium transition-colors"
+                      className="hover:text-primary flex items-center justify-between gap-3 py-3 text-sm font-medium transition-colors"
                     >
                       <span>{page.title}</span>
                       <ArrowRight className="text-muted-foreground size-3.5 shrink-0" />

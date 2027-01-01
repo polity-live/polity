@@ -46,7 +46,7 @@ export function GroupDetailsWithEvents({
       <GroupSearchCard group={groupData} />
 
       {/* Future Events Section */}
-      <Card>
+      <Card surface="canvas">
         <CardHeader>
           <CardTitle className="text-base">{t('common.labels.upcomingEvents')}</CardTitle>
         </CardHeader>

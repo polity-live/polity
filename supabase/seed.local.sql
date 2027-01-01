@@ -3818,3 +3818,155 @@ BEGIN
       actor_id = EXCLUDED.actor_id,
       created_at = EXCLUDED.created_at;
 END $$;
+
+-- Local neighbourhood stories for the four interactive development accounts.
+-- Stable keys make reapplying this section safe. Never replace edited documents.
+DO $local_stories$
+DECLARE
+  samira uuid := 'f1000000-0000-4000-a000-000000000001';
+  staff uuid[] := ARRAY[samira, 'f1000000-0000-4000-a000-000000000002', 'f1000000-0000-4000-a000-000000000003', 'f1000000-0000-4000-a000-000000000004']::uuid[];
+  today_local timestamp := date_trunc('day', now() AT TIME ZONE 'Europe/Berlin');
+  meeting_start timestamptz;
+  meeting uuid;
+  person uuid;
+  work_id uuid;
+  r record;
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM public."user" WHERE id = samira) THEN RETURN; END IF;
+  FOR r IN SELECT * FROM (VALUES
+    (1, 'Digital services steward helping groups publish open data, accessible forms, and clear audit trails.', 'Ich betreue das offene Datenportal in Berlin. Meldet euch, wenn euch ein Datensatz fehlt oder ein Formular auf dem Handy nicht funktioniert.'),
+    (2, 'Parks advocate focused on maintenance backlogs, green corridors, and practical volunteer coordination.', 'Jeden zweiten Samstag pflegen wir die Baumscheiben am Kanal. Ich bringe Werkzeug und Kaffee mit.'),
+    (3, 'Youth council liaison building simple ways for students and apprentices to shape municipal priorities.', 'Im Jugendrat sammle ich Ideen für sichere Schulwege. Gerade kartieren wir mit zwei achten Klassen unübersichtliche Kreuzungen.'),
+    (4, 'Procurement reviewer translating contract data into public checkpoints and plain-language summaries.', 'Ich lese die Vergabeberichte unseres Bezirks und fasse zusammen, welche Projekte teurer werden und warum.')
+  ) AS s(n, original, copy)
+  LOOP
+    UPDATE public."user"
+    SET bio = r.copy, about = jsonb_set(about, '{plain}', to_jsonb(r.copy)), updated_at = now()
+    WHERE id = staff[r.n] AND bio = r.original AND about->>'plain' = r.original;
+  END LOOP;
+
+  FOR r IN SELECT * FROM (VALUES
+    (1, 'A1', 'Sicher zur Schule', 'Drei Kreuzungen erhalten für sechs Monate vorgezogene Gehwege und eine deutlich markierte Wartefläche.', 'Der Bezirk zählt vor Beginn und nach drei Monaten, wie viele Kinder den Schulweg zu Fuß zurücklegen. Die Schulen melden gefährliche Situationen an die Verkehrsplanung.', 'Für Markierungen und mobile Elemente stehen 18.000 Euro aus dem Verkehrssicherheitsfonds bereit.'),
+    (2, 'A2', 'Kühle Räume im Kiez', 'An Tagen mit amtlicher Hitzewarnung öffnen die Stadtteilbibliothek, das Nachbarschaftshaus und die Sporthalle am Kanal ihre Aufenthaltsräume von 11 bis 19 Uhr.', 'Der Zugang ist kostenfrei. Die Einrichtungen stellen Trinkwasser und Sitzplätze bereit. Die Stadt veröffentlicht Öffnungszeiten und barrierefreie Zugänge online und an den Haltestellen.', 'Der Sozialausschuss wertet die Besucherzahlen im Oktober aus. Bei der Erhebung werden keine Namen erfasst.'),
+    (3, 'A3', 'Öffentliche Aufträge nachvollziehbar machen', 'Der Bezirk veröffentlicht Aufträge ab 25.000 Euro innerhalb von vier Wochen nach Zuschlag im offenen Datenportal.', 'Jeder Eintrag nennt Auftragnehmer, Auftragswert und Liefertermin. Änderungen am Preis werden mit Datum und kurzer Begründung ergänzt.', 'Die Vergabestelle prüft die Vollständigkeit vierteljährlich und stellt eine maschinenlesbare Datei bereit.')
+  ) AS s(n, code, heading, resolution, implementation, review)
+  LOOP
+    UPDATE public.document
+    SET content = jsonb_build_array(
+      jsonb_build_object('type','h2','children',jsonb_build_array(jsonb_build_object('text',r.heading))),
+      jsonb_build_object('type','p','children',jsonb_build_array(jsonb_build_object('text',r.resolution))),
+      jsonb_build_object('type','h3','children',jsonb_build_array(jsonb_build_object('text','Umsetzung'))),
+      jsonb_build_object('type','p','children',jsonb_build_array(jsonb_build_object('text',r.implementation))),
+      jsonb_build_object('type','p','children',jsonb_build_array(jsonb_build_object('text',r.review)))
+    ), updated_at = now()
+    WHERE id = ('f5000000-0000-4000-a000-00000000000' || (ARRAY[2,6,8])[r.n])::uuid
+      AND content = jsonb_build_array(
+        jsonb_build_object('type','h1','children',jsonb_build_array(jsonb_build_object('text',r.code))),
+        jsonb_build_object('type','p','children',jsonb_build_array(jsonb_build_object('text','Deterministic seed amendment ' || r.code || '.')))
+      );
+    IF FOUND THEN
+      UPDATE public.amendment SET title=r.heading, reason=r.resolution, preamble=r.implementation
+      WHERE document_id = ('f5000000-0000-4000-a000-00000000000' || (ARRAY[2,6,8])[r.n])::uuid
+        AND title IN ('Safe Routes to School Pilot', 'Heat Shelter Network', 'Open Contract Data Standard');
+    END IF;
+  END LOOP;
+
+  FOR r IN SELECT * FROM (VALUES
+    (1, 0, 17, 'Schulwege am Kanal ablaufen', 'Wir treffen uns vor der Bibliothek und prüfen die Sicht an den drei Übergängen. Bitte bringt die markierten Stadtpläne mit.', 'Stadtteilbibliothek', 'Fotos der Übergänge sortieren', 'Pro Kreuzung zwei Aufnahmen auswählen und die Blickrichtung in der Bildunterschrift ergänzen.', 'in_progress', 'high'),
+    (2, 1, 18, 'Hitzeschutz im Nachbarschaftshaus', 'Wer kann im Juli den Spätdienst übernehmen? Wir verteilen die Schichten und prüfen den Zugang für Rollstühle.', 'Nachbarschaftshaus', 'Öffnungszeiten mit der Bibliothek klären', 'Frau Neumann nach den Zeiten am Wochenende fragen und den Aushang zur Freigabe schicken.', 'pending', 'medium'),
+    (3, 3, 16, 'Offene Daten für den Bezirkshaushalt', 'Wir vergleichen die Angebote für das neue Portal und prüfen, ob der Export mit dem letzten Quartalsbericht übereinstimmt.', 'Rathaus · Raum 204', 'Vergabeliste für das erste Quartal prüfen', 'Die drei fehlenden Liefertermine nachtragen und die Summen mit dem Haushaltsbericht abgleichen.', 'pending', 'low'),
+    (4, 5, 19, 'Ideenabend für den Stadtgarten', 'Wir sichten die Entwürfe der Jugendwerkstatt und legen gemeinsam die Standorte für zwei neue Hochbeete fest.', 'Gartenhaus am Ufer', 'Raum für den Ideenabend reservieren', 'Bestuhlung für 24 Personen und den Schlüssel für den Seiteneingang bestätigen lassen.', 'completed', 'medium')
+  ) AS s(n, days, hour, name, details, venue, task, note, state, priority)
+  LOOP
+    meeting := ('fb120000-0000-4000-a000-00000000000' || r.n)::uuid;
+    meeting_start := (today_local + make_interval(days => r.days, hours => r.hour)) AT TIME ZONE 'Europe/Berlin';
+    INSERT INTO public.event (id,title,description,creator_id,status,event_type,attendance_mode,location_type,location_name,city,country,latitude,longitude,visibility,start_date,end_date,timezone,created_at,updated_at)
+    VALUES (meeting,r.name, public.plain_description_to_rich_text(r.details),staff[r.n],'scheduled','meeting','offline','venue',r.venue,'Berlin','Germany',52.49 + r.n * .007,13.39 + r.n * .005,'public',meeting_start,meeting_start+interval '90 minutes','Europe/Berlin',now()-r.n*interval '1 hour',now())
+    ON CONFLICT (id) DO NOTHING;
+    FOREACH person IN ARRAY staff LOOP
+      INSERT INTO public.event_participant (id,event_id,user_id,status,visibility,created_at)
+      VALUES (gen_random_uuid(),meeting,person,'active','public',now())
+      ON CONFLICT (event_id,user_id) WHERE instance_date IS NULL DO NOTHING;
+    END LOOP;
+    work_id := ('fb130000-0000-4000-a000-00000000000' || r.n)::uuid;
+    INSERT INTO public.todo (id,title,description,status,priority,due_date,completed_at,visibility,creator_id,event_id,created_at,updated_at)
+    VALUES (work_id,r.task,public.plain_description_to_rich_text(r.note),r.state,r.priority,meeting_start - interval '90 minutes',CASE WHEN r.state = 'completed' THEN now()-interval '2 hours' END,'public',samira,meeting,now()-r.n*interval '1 day',now())
+    ON CONFLICT (id) DO NOTHING;
+    INSERT INTO public.todo_assignment (id,todo_id,user_id,role,assigned_at)
+    SELECT gen_random_uuid(),work_id,samira,'assignee',now()
+    WHERE NOT EXISTS (SELECT 1 FROM public.todo_assignment WHERE todo_id = work_id AND user_id = samira);
+    INSERT INTO public.timeline_event (id,event_type,entity_type,entity_id,content_type,title,description,event_id,actor_id,created_at)
+    VALUES (('fb140000-0000-4000-a000-00000000000' || r.n)::uuid,'event_created','event',meeting,'event',r.name,r.details,meeting,staff[r.n],now()-r.n*interval '16 minutes')
+    ON CONFLICT (id) DO NOTHING;
+  END LOOP;
+
+  UPDATE public.event SET start_date=now()-interval '2 hours', end_date=now()+interval '14 days'
+  WHERE id='d2000000-0000-4000-a000-000000000001' AND status='live' AND end_date<now()
+    AND location_place_id='dev-seed-demo-event';
+  -- Give the seeded assembly a coherent agenda without changing any ballots.
+  FOR r IN SELECT * FROM (VALUES
+    ('d4000000-0000-4000-a000-000000000001', 'Emergency field budget reallocation', '12.000 Euro für sichere Querungen am Kanal', 'Mit den Mitteln sollen zwei mobile Gehwegvorstreckungen vor der Schule finanziert werden.'),
+    ('d4000000-0000-4000-a000-000000000003', 'Election of the demo session chair', 'Sitzungsleitung für das Mobilitätsforum', 'Die Sitzungsleitung koordiniert Wortmeldungen und führt durch die Haushaltsdebatte.'),
+    ('d4000000-0000-4000-a000-000000000005', 'Election of the demo secretary', 'Protokollführung für den Bezirksrat', 'Das Protokoll wird innerhalb einer Woche veröffentlicht.')
+  ) AS s(agenda,original,heading,detail)
+  LOOP
+    UPDATE public.vote SET title=r.heading,description=public.plain_description_to_rich_text(r.detail),
+      closing_end_time=CASE WHEN status='indicative' AND closing_end_time<now() THEN now()+interval '45 minutes' ELSE closing_end_time END
+    WHERE agenda_item_id=r.agenda::uuid AND title=r.original;
+    UPDATE public.election SET title=r.heading,description=public.plain_description_to_rich_text(r.detail),
+      closing_end_time=CASE WHEN status='indicative' AND closing_end_time<now() THEN now()+interval '4 days' ELSE closing_end_time END
+    WHERE agenda_item_id=r.agenda::uuid AND title=r.original;
+    UPDATE public.agenda_item SET title=r.heading,description=public.plain_description_to_rich_text(r.detail)
+    WHERE id=r.agenda::uuid AND title IN (r.original,'Closed secretary election');
+  END LOOP;
+  UPDATE public.timeline_event
+  SET title='Das Mobilitätsforum tagt am Alexanderplatz',
+      description='Auf der Tagesordnung stehen zwei sichere Schulübergänge und die Wahl der Sitzungsleitung.',
+      created_at=now()-interval '10 minutes'
+  WHERE id='da800000-0000-4000-a000-000000000004' AND title='Decision Demo Assembly is live';
+
+  INSERT INTO public.statement(id,user_id,title,text,visibility,created_at,updated_at) VALUES
+    ('fb150000-0000-4000-a000-000000000001', staff[3], 'Wo fehlt euch eine sichere Querung?', 'Die Klasse 8b hat heute die Ampel am Ufer gestoppt. Sechs Sekunden Grün reichen mit dem Rollator kaum bis zur Mittelinsel. Welche Stellen sollten wir beim nächsten Rundgang aufnehmen?', 'public',now()-interval '40 minutes',now()),
+    ('fb150000-0000-4000-a000-000000000002', staff[2], 'Die ersten Hochbeete stehen', 'Danke an die zwölf Helferinnen und Helfer von gestern! Die Gießkannen stehen im Schuppen. Wer übernimmt den Donnerstagabend?', 'public',now()-interval '3 hours',now())
+  ON CONFLICT (id) DO NOTHING;
+END $local_stories$;
+
+-- Additional upcoming decisions for the neighbourhood assembly.
+DO $local_agenda$
+DECLARE
+  host uuid := 'f1000000-0000-4000-a000-000000000001';
+  assembly uuid := 'fb160000-0000-4000-a000-000000000001';
+  starts timestamptz := (date_trunc('day',now() AT TIME ZONE 'Europe/Berlin') + interval '35 days 18 hours') AT TIME ZONE 'Europe/Berlin';
+  agenda uuid;
+  ballot uuid;
+  r record;
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM public."user" WHERE id = host) THEN RETURN; END IF;
+  INSERT INTO public.event (id,title,description,creator_id,status,event_type,attendance_mode,location_type,location_name,city,country,latitude,longitude,visibility,start_date,end_date,timezone,created_at,updated_at)
+  VALUES (assembly,'Bezirksversammlung am Kanal',public.plain_description_to_rich_text('Wir entscheiden über drei Vorschläge aus der Nachbarschaft. Zu jedem Antrag gibt es zehn Minuten für Rückfragen.'),host,'scheduled','general_assembly','offline','venue','Nachbarschaftshaus','Berlin','Germany',52.504,13.4,'public',starts,starts+interval '2 hours','Europe/Berlin',now(),now())
+  ON CONFLICT (id) DO NOTHING;
+  SELECT start_date INTO starts FROM public.event WHERE id=assembly;
+  INSERT INTO public.event_participant (id,event_id,user_id,status,visibility,created_at)
+  SELECT gen_random_uuid(),assembly,id,'active','public',now() FROM public."user"
+  WHERE id::text LIKE 'f1000000-0000-4000-a000-00000000000_'
+  ON CONFLICT (event_id,user_id) WHERE instance_date IS NULL DO NOTHING;
+  FOR r IN SELECT * FROM (VALUES
+    (1,'Längere Öffnungszeiten der Bibliothek','Die Bibliothek soll bis zum Sommer donnerstags bis 20 Uhr geöffnet bleiben. Der Freundeskreis übernimmt die Aufsicht im Lesesaal.'),
+    (2,'Trinkbrunnen auf dem Wochenmarkt','Für den Brunnen am Südeingang sind 8.400 Euro eingeplant. Den Anschluss stellt der Wasserbetrieb im Frühjahr her.'),
+    (3,'Zebrastreifen vor der Grundschule','Soll der Bezirk vor der Grundschule einen beleuchteten Überweg beantragen? Die Schulkonferenz unterstützt den Standort am Haupteingang.')
+  ) AS s(n,heading,detail)
+  LOOP
+    agenda := ('fb170000-0000-4000-a000-00000000000' || r.n)::uuid;
+    ballot := ('fb180000-0000-4000-a000-00000000000' || r.n)::uuid;
+    INSERT INTO public.agenda_item (id,event_id,creator_id,title,description,type,status,order_index,duration,scheduled_time,start_time,end_time,majority_type,time_limit,voting_phase,created_at,updated_at)
+    VALUES (agenda,assembly,host,r.heading,public.plain_description_to_rich_text(r.detail),'vote','planned',r.n,30,'scheduled',starts+r.n*interval '30 minutes',starts+(r.n+1)*interval '30 minutes','simple',1800,'final',now(),now())
+    ON CONFLICT (id) DO NOTHING;
+    INSERT INTO public.vote(id,agenda_item_id,title,description,status,purpose,majority_type,closing_type,closing_duration_seconds,closing_end_time,visibility,ballot_visibility,created_at,updated_at)
+    VALUES (ballot,agenda,r.heading,public.plain_description_to_rich_text(r.detail),'final','closing','simple','scheduled',1800,starts+(r.n+1)*interval '30 minutes','public','named',now(),now())
+    ON CONFLICT (id) DO NOTHING;
+    IF FOUND THEN
+      INSERT INTO public.vote_choice(id,vote_id,label,semantic_key,order_index,created_at)
+      VALUES (gen_random_uuid(),ballot,'Ja','yes',0,now()),(gen_random_uuid(),ballot,'Nein','no',1,now()),(gen_random_uuid(),ballot,'Enthaltung','abstain',2,now());
+    END IF;
+  END LOOP;
+END $local_agenda$;

@@ -10,7 +10,7 @@ test.describe('appearance themes', () => {
     e2eUser,
   }) => {
     if (isMobile) await page.setViewportSize({ width: 320, height: 740 });
-    const polityTheme = page.getByRole('button', { name: /^Polity\b/i });
+    const polityTheme = page.getByRole('button', { name: /^Earth\b/i });
     const spdTheme = page.getByRole('button', { name: /^SPD\b/i });
     const readPersistedTheme = async () => {
       const [row] = await db()`

@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Award, CalendarClock, CheckCircle2, Crown, Vote } from 'lucide-react';
+import { EntityMark } from '@/features/shared/ui/collections/EntityMark';
+import { CalendarClock, CheckCircle2, Crown } from 'lucide-react';
 
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
 import { PolityLocalListView } from '@/features/shared/virtualization';
@@ -256,8 +257,8 @@ function LiveDeltaBadge({ delta }: { delta?: DecisionLiveDelta }) {
     <span
       className={cn(
         'animate-in fade-in slide-in-from-bottom-1 rounded-md px-1.5 py-0.5 text-xs font-semibold tabular-nums shadow-sm',
-        delta.tone === 'success' && 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60',
-        delta.tone === 'danger' && 'bg-red-100 text-red-700 dark:bg-red-950/60',
+        delta.tone === 'success' && 'bg-[var(--badge-success-bg)] text-[var(--badge-success-fg)]',
+        delta.tone === 'danger' && 'bg-[var(--badge-danger-bg)] text-[var(--badge-danger-fg)]',
         delta.tone === 'neutral' && 'bg-muted text-muted-foreground'
       )}
       aria-live="polite"
@@ -609,14 +610,15 @@ function DecisionPanelRow({
   deltas?: DecisionLiveDelta[];
   onVoteDecision: (decision: DecisionItem) => void;
 }) {
-  const Icon = decision.type === 'vote' ? Vote : Award;
   const total = getDecisionTotal(decision);
 
   return (
     <article
       className={cn(
-        'bg-card hover:bg-muted/20 rounded-md border p-3 shadow-sm transition-colors',
-        decision.isUrgent && !decision.isClosed && 'border-destructive/40 bg-destructive/5'
+        'decision-entry border-b px-2 py-4 transition-colors',
+        decision.isUrgent &&
+          !decision.isClosed &&
+          'border-l-destructive bg-destructive/5 border-l-2'
       )}
       data-testid={decision.type === 'vote' ? 'vote-row' : 'election-row'}
       data-vote-id={decision.type === 'vote' ? decision.sourceId : undefined}
@@ -625,14 +627,12 @@ function DecisionPanelRow({
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <div className="flex min-w-0 items-center gap-2">
-            <span className="bg-muted text-muted-foreground flex h-8 w-8 shrink-0 items-center justify-center rounded-md border">
-              <Icon className="h-4 w-4" />
-            </span>
+            <EntityMark type={decision.type} />
             <div className="min-w-0">
               <DecisionLink
                 href={decision.href}
                 data-action-id="decision-terminal.widget.decision.open"
-                className="block truncate text-sm font-semibold"
+                className="line-clamp-2 text-sm leading-snug font-semibold break-words"
               >
                 {decision.title}
               </DecisionLink>
@@ -696,7 +696,7 @@ function VirtualDecisionList({
       getItemKey={decision => `${widget.id}:${decision.sourceId}`}
       estimateSize={168}
       overscan={6}
-      className="h-full overflow-auto p-2"
+      className="h-full overflow-auto px-2"
       renderItem={decision => (
         <DecisionPanelRow
           decision={decision}

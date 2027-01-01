@@ -43,7 +43,7 @@ export function TocElementView({ props, t, btnProps, headingList }: TocElementVi
             </Button>
           ))
         ) : (
-          <div className="text-sm text-gray-500">
+          <div className="text-muted-foreground text-sm">
             {t('plateJs.toolbar.tableOfContents.createHeading')}
           </div>
         )}

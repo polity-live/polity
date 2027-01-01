@@ -6,6 +6,10 @@
 @import 'react-leaflet-cluster/dist/assets/MarkerCluster.Default.css';
 @import './styles/animations.css';
 @import './styles/workspace.css';
+/* Semantic surfaces and shared control states */
+@import './styles/design-system.css';
+/* Page composition is shared by the three appearance presets. */
+@import './styles/content.css';
 
 @plugin '@tailwindcss/typography';
 @plugin 'tailwind-scrollbar-hide';
@@ -567,31 +571,10 @@ code {
 }
 @keyframes civic-card-reveal {
   from {
-    filter: blur(5px);
     opacity: 0;
-    transform: translateY(10px) scale(0.985);
   }
   to {
-    filter: blur(0);
     opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-@keyframes civic-card-place {
-  0% {
-    filter: blur(4px);
-    opacity: 0;
-    transform: translateY(-14px) rotate(-0.7deg) scale(0.985);
-  }
-  64% {
-    filter: blur(0);
-    opacity: 1;
-    transform: translateY(2px) rotate(0.12deg) scale(1.002);
-  }
-  100% {
-    filter: blur(0);
-    opacity: 1;
-    transform: translateY(0) rotate(0deg) scale(1);
   }
 }
 @keyframes landing-search-caret-blink {
@@ -697,47 +680,23 @@ code {
     min-height: var(--table-row-height);
   }
 
-  .civic-motion-hover-lift {
-    transition: var(--motion-transition-transform);
-  }
-
-  .civic-motion-hover-lift:hover {
-    transform: translateY(-1px);
-    box-shadow: var(--shadow-card);
-  }
-
   .civic-motion-spotlight {
     position: relative;
     overflow: hidden;
-    transition: var(--motion-transition-transform);
   }
 
-  .civic-motion-spotlight::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    opacity: 0;
-    background: linear-gradient(
-      115deg,
-      transparent 20%,
-      color-mix(in oklab, var(--highlight) 20%, transparent) 48%,
-      transparent 76%
-    );
-    transform: translateX(-42%);
+  .civic-motion-hover-lift,
+  .civic-motion-spotlight {
     transition:
-      opacity var(--motion-duration-base) var(--motion-ease-standard),
-      transform var(--motion-duration-emphasis) var(--motion-ease-soft);
+      border-color 140ms ease,
+      box-shadow 140ms ease;
   }
 
-  .civic-motion-spotlight:hover::after {
-    opacity: 1;
-    transform: translateX(42%);
-  }
-
-  .entity-search-card-no-spotlight.civic-motion-spotlight::after,
-  .entity-search-card-no-spotlight .civic-motion-spotlight::after {
-    display: none;
+  @media (hover: hover) {
+    :is(.civic-motion-hover-lift, .civic-motion-spotlight):hover {
+      border-color: color-mix(in srgb, var(--foreground) 21%, var(--border));
+      box-shadow: var(--ui-shadow);
+    }
   }
 
   .civic-motion-selectable {
@@ -1270,17 +1229,9 @@ code {
     animation: civic-card-reveal 520ms var(--motion-ease-soft) both;
   }
 
-  .civic-load-card-reveal {
-    animation: civic-card-reveal 520ms var(--motion-ease-soft) both;
-    animation-delay: calc(var(--civic-load-index, 0) * 70ms);
-    will-change: filter, opacity, transform;
-  }
-
+  .civic-load-card-reveal,
   .civic-load-card-place {
-    transform-origin: 50% 12%;
-    animation: civic-card-place 620ms var(--motion-ease-soft) both;
-    animation-delay: calc(var(--civic-load-index, 0) * 75ms);
-    will-change: filter, opacity, transform;
+    animation: civic-card-reveal 150ms ease-out;
   }
 
   .civic-icon-nudge svg,
@@ -1320,16 +1271,11 @@ code {
     animation-iteration-count: infinite !important;
   }
 
-  .civic-motion-hover-lift:hover,
   .civic-motion-selectable:hover,
   .civic-motion-press:active,
   .civic-icon-nudge:hover svg,
   .civic-icon-nudge:hover [data-slot='icon'] {
     transform: none;
-  }
-
-  .civic-motion-spotlight::after {
-    display: none;
   }
 
   .landing-decision-flow-marker {

@@ -29,8 +29,8 @@ describe('civic theme helpers', () => {
     expect(isPrimaryEntityTone('vote')).toBe(false);
     expect(getEntityToneClasses('blog').badge).toContain('--entity-blog-bg');
     expect(getEntityToneClasses('agenda_item').badge).toContain('--badge-info-bg');
-    expect(getEntityToneClasses('vote').badge).toContain('--badge-danger-bg');
-    expect(getEntityToneClasses('todo').badge).toContain('--badge-success-bg');
+    expect(getEntityToneClasses('vote').badge).toContain('--badge-neutral-bg');
+    expect(getEntityToneClasses('todo').badge).toContain('--badge-neutral-bg');
     expect(getEntityToneClasses('role').badge).toContain('--badge-neutral-bg');
   });
 
@@ -51,7 +51,7 @@ describe('civic theme helpers', () => {
       'border-[var(--entity-event-border)] bg-[var(--entity-event-bg)]'
     );
     expect(getContentTypeToneClasses('event').badge).toContain('--entity-event-bg');
-    expect(getContentTypeToneClasses('vote').badge).toContain('--badge-danger-bg');
+    expect(getContentTypeToneClasses('vote').badge).toContain('--badge-neutral-bg');
     expect(getEntityGradientClasses('event')).toContain('--entity-event-bg');
     expect(getEntityGradientClasses('event')).not.toContain('bg-gradient');
     expect(getEntityGradientClasses('group')).toContain('--entity-group-bg');

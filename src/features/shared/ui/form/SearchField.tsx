@@ -62,7 +62,7 @@ export function SearchField({
       errorClassName={errorClassName}
     >
       {({ id, describedBy, invalid }) => (
-        <div className="relative">
+        <div data-slot="search-field" className="relative">
           <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" />
           <Input
             {...props}

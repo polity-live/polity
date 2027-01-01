@@ -124,7 +124,7 @@ export function BlogEditView({
             />
 
             {/* Basic Information */}
-            <Card>
+            <Card surface="canvas">
               <CardHeader>
                 <CardTitle>{t('features.blogs.editPage.basicInfo')}</CardTitle>
                 <CardDescription>
@@ -164,7 +164,7 @@ export function BlogEditView({
 
           {/* Tags */}
           <TabsContent value="tags" className="space-y-6">
-            <Card>
+            <Card surface="canvas">
               <CardHeader>
                 <CardTitle>{t('features.blogs.editPage.tags')}</CardTitle>
                 <CardDescription>{t('features.blogs.editPage.tagsDescription')}</CardDescription>

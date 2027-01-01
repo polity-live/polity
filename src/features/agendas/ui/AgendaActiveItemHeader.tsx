@@ -134,13 +134,7 @@ export function AgendaActiveItemHeader({
   );
 
   return (
-    <header
-      className={cn(
-        'border-border/70 bg-card/45 space-y-4 rounded-xl border px-4 py-4 shadow-none sm:px-5 sm:py-5',
-        className
-      )}
-      data-agenda-active-item-header
-    >
+    <header className={cn('space-y-5 pt-1 pb-3', className)} data-agenda-active-item-header>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0 flex-1 space-y-3">
           <div className="flex flex-wrap items-center gap-2">
@@ -155,7 +149,7 @@ export function AgendaActiveItemHeader({
           </div>
 
           <div className="space-y-1.5">
-            <h1 className="text-xl leading-tight font-semibold tracking-tight sm:text-2xl">
+            <h1 className="text-3xl leading-tight font-bold tracking-tight sm:text-4xl">
               {amendmentId ? (
                 <Link
                   to="/amendment/$id"
@@ -190,7 +184,7 @@ export function AgendaActiveItemHeader({
       </div>
 
       {primaryEntries.length > 0 || votingEndEntry || timing?.durationMinutes ? (
-        <div className="border-border/60 flex flex-wrap items-center gap-x-5 gap-y-3 border-t pt-3">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-3 pt-1">
           <Clock3 className="text-muted-foreground h-4 w-4 shrink-0" />
           {primaryEntries.map((entry, index) => (
             <div key={entry.id} className="contents">

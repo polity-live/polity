@@ -413,14 +413,20 @@ export function EventPresentation({
     >
       <div className="absolute top-3 right-3 z-20 flex gap-2">
         {!show.online && (
-          <span role="status" className="rounded bg-amber-600 p-2 text-white">
+          <span
+            role="status"
+            className="rounded bg-[var(--badge-warning-bg)] p-2 text-[var(--badge-warning-fg)]"
+          >
             {translateText('features.studio.eventLive.disconnected')}
           </span>
         )}
         {show.canManage &&
           show.state?.audio_device_id &&
           (show.connectionChecking || !outputConnected) && (
-            <span role="status" className="rounded bg-amber-600 p-2 text-white">
+            <span
+              role="status"
+              className="rounded bg-[var(--badge-warning-bg)] p-2 text-[var(--badge-warning-fg)]"
+            >
               {translateText(
                 show.connectionChecking
                   ? 'features.studio.eventLive.audioConnecting'

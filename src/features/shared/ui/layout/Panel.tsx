@@ -3,13 +3,19 @@ import * as React from 'react';
 import { cn } from '@/features/shared/utils/utils';
 import { SurfaceLayerProvider } from './SurfaceDepthContext';
 
-function Panel({ className, ...props }: React.ComponentProps<'section'>) {
+function Panel({
+  className,
+  surface = 'default',
+  ...props
+}: React.ComponentProps<'section'> & { surface?: 'default' | 'canvas' }) {
+  if (surface === 'canvas')
+    return <section data-slot="panel" data-surface="canvas" className={className} {...props} />;
   return (
     <SurfaceLayerProvider>
       <section
         data-slot="panel"
         className={cn(
-          'bg-card text-card-foreground rounded-lg border shadow-[var(--shadow-panel)] transition-[color,background-color,border-color,box-shadow] duration-[var(--motion-duration-base)]',
+          'bg-card text-card-foreground rounded-[var(--ui-card-radius)] border shadow-[var(--shadow-panel)] transition-[color,background-color,border-color,box-shadow] duration-[var(--motion-duration-base)]',
           className
         )}
         {...props}

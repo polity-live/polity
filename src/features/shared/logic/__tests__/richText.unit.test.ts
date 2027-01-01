@@ -34,6 +34,16 @@ describe('rich text normalization', () => {
     expect(toRichTextValue(null)).toBe(EMPTY_RICH_TEXT_VALUE);
   });
 
+  it('reads legacy descriptions without rendering their metadata', () => {
+    const description = { plain: '  Schulwege am Kanal  ', focus: 'mobility' };
+    expect(richTextToPlainText(description)).toBe('Schulwege am Kanal');
+    expect(toRichTextValue(description)).toEqual([
+      { type: 'p', children: [{ text: 'Schulwege am Kanal' }] },
+    ]);
+    expect(hasRichTextContent(description)).toBe(true);
+    expect(hasRichTextContent({ plain: '  ' })).toBe(false);
+  });
+
   it('converts normalized plain text paragraphs and empty text', () => {
     expect(toRichTextValue(' First\r\n\r\n Second ')).toEqual([
       { type: 'p', children: [{ text: 'First' }] },

@@ -6,7 +6,6 @@ import { PreviewButton } from '@/features/shared/ui/preview/WorkspacePreview';
 import { useTranslation } from '@/features/shared/hooks/use-translation';
 import { TodoLinkedTargets } from '@/features/todos/ui/TodoLinkedTargets';
 
-export { entityTypeDotClasses as searchTypeDotClasses } from '@/features/shared/ui/collections/EntityListRow';
 import { EntityListRow } from '@/features/shared/ui/collections/EntityListRow';
 import { studioSearchKindLabel } from '../logic/studioSearchLabels';
 

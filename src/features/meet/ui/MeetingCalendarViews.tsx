@@ -273,7 +273,7 @@ export function MeetingMonthView({
   const weekdayLabels = language === 'de' ? WEEKDAY_LABELS_DE : WEEKDAY_LABELS_EN;
 
   return (
-    <Card>
+    <Card surface="canvas">
       <CardContent className="pt-4">
         <div className="grid grid-cols-7 gap-px border-b pb-2">
           {weekdayLabels.map(label => (

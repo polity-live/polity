@@ -242,7 +242,7 @@ export function AmendmentVotingQueueView({
   handleMoveDown,
 }: AmendmentVotingQueueViewProps) {
   return (
-    <Card>
+    <Card surface="canvas">
       <CardHeader>
         <div className="flex items-center justify-between">
           <CardTitle className="flex items-center gap-2">
