@@ -1435,6 +1435,8 @@ export function applyAccreditationQueryAccess<T>(q: T, userID: string | undefine
 export interface DocumentQueryAccessProfile {
   collaboratorFlip?: boolean;
   amendmentFlip?: boolean;
+  /** Scope the query to the group's own editor documents. */
+  groupId?: string;
 }
 
 function flipOption(flip: boolean | undefined) {
@@ -1447,27 +1449,42 @@ export function applyDocumentQueryAccess<T>(
   profile: DocumentQueryAccessProfile = {}
 ): T {
   const query = q as any;
+  const { groupId } = profile;
+  const groupAmendment = (amendment: any) =>
+    amendment.where('group_id', groupId).where('document_id', 'IS', null);
 
   if (!isAuthenticatedUserId(userID)) {
     return query.whereExists(
       'amendment',
-      (amendment: any) => applyAmendmentQueryAccess(amendment, userID),
-      flipOption(profile.amendmentFlip)
+      (amendment: any) =>
+        applyAmendmentQueryAccess(
+          groupId === undefined ? amendment : groupAmendment(amendment),
+          userID
+        ),
+      flipOption(groupId === undefined ? profile.amendmentFlip : true)
     ) as T;
   }
 
   // A direct collaborator link must not bypass a retired or another user's
   // tutorial sandbox, even though its decision history is retained.
-  const scoped = query.where(({ or, cmp, exists }: any) =>
-    or(
-      cmp('amendment_id', 'IS', null),
-      exists(
-        'amendment',
-        (amendment: any) => applyTutorialRunOwnerQueryAccess(amendment, userID),
-        flipOption(profile.amendmentFlip)
-      )
-    )
-  );
+  // When the group listing already requires the amendment, check the run in that lookup.
+  const scoped =
+    groupId === undefined
+      ? query.where(({ or, cmp, exists }: any) =>
+          or(
+            cmp('amendment_id', 'IS', null),
+            exists(
+              'amendment',
+              (amendment: any) => applyTutorialRunOwnerQueryAccess(amendment, userID),
+              flipOption(profile.amendmentFlip)
+            )
+          )
+        )
+      : query.whereExists(
+          'amendment',
+          (amendment: any) => applyTutorialRunOwnerQueryAccess(groupAmendment(amendment), userID),
+          { flip: true }
+        );
   return scoped.where(({ or, exists }: any) =>
     or(
       exists(

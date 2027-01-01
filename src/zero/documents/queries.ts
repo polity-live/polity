@@ -36,12 +36,10 @@ export const documentQueries = {
     }),
     ({ args: { groupId, query, collaboratorId, status, limit, start, dir }, ctx: { userID } }) => {
       const direction = dir === 'forward' ? 'desc' : 'asc';
-      let q = applyDocumentQueryAccess(zql.document, userID, DOCUMENT_ROOT_ACCESS_PROFILE)
-        .whereExists(
-          'amendment',
-          amendment => amendment.where('group_id', groupId).where('document_id', 'IS', null),
-          { flip: true }
-        )
+      let q = applyDocumentQueryAccess(zql.document, userID, {
+        ...DOCUMENT_ROOT_ACCESS_PROFILE,
+        groupId,
+      })
         .related('amendment')
         .related('collaborators', collaborators =>
           applyDocumentListCollaboratorAccess(collaborators, userID).related('user')
