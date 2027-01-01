@@ -7,10 +7,14 @@ import { SearchResultCard } from './SearchResultCard';
 import { CompactSearchRow } from './CompactSearchRow';
 import { PreviewButton } from '@/features/shared/ui/preview/WorkspacePreview';
 import { handleWorkspaceListKeyDown } from '@/features/shared/ui/preview/list-keyboard';
+import { useTranslation } from '@/features/shared/hooks/use-translation';
 import { getSearchDocumentHref } from '../logic/searchResultHref';
+import { handleSearchResultsKeyDown } from './searchResultsKeyboard';
 
 export const SEARCH_CARD_HEIGHT = 360;
 export const SEARCH_GRID_GAP = 16;
+export const SPATIAL_SEARCH_MAP_ACTION_HEIGHT = 44;
+export const SPATIAL_SEARCH_RESULT_HEIGHT = SEARCH_CARD_HEIGHT + SPATIAL_SEARCH_MAP_ACTION_HEIGHT;
 
 export interface VirtualSearchGridCell {
   key: Key;
@@ -81,6 +85,8 @@ export function VirtualSearchGridView({
   emptyLabel,
   onJumpToTop,
 }: VirtualSearchGridViewProps) {
+  const { t } = useTranslation();
+
   return (
     <div className="relative h-full min-h-0">
       {showNewResults ? (
@@ -100,9 +106,15 @@ export function VirtualSearchGridView({
       <div
         ref={parentRef}
         data-testid="search-results-scroll"
-        className="scrollbar-hide h-full min-h-0 overflow-auto pr-1"
+        role="region"
+        aria-label={t('features.search.results.region')}
+        tabIndex={0}
+        className="scrollbar-hide focus-visible:outline-ring h-full min-h-0 overflow-auto pr-1 focus-visible:outline-2 focus-visible:-outline-offset-2"
         data-workspace-list
-        onKeyDown={handleWorkspaceListKeyDown}
+        onKeyDown={event => {
+          handleSearchResultsKeyDown(event);
+          handleWorkspaceListKeyDown(event);
+        }}
       >
         {rowsEmpty && isComplete ? (
           <div className="text-muted-foreground flex h-64 items-center justify-center rounded-lg border border-dashed text-sm">
@@ -119,7 +131,8 @@ export function VirtualSearchGridView({
                 style={{
                   height: rowHeight,
                   width: cell.width,
-                  transform: `translate(${cell.left}px, ${cell.top}px)`,
+                  left: cell.left,
+                  top: cell.top,
                 }}
               >
                 <div className="h-full">

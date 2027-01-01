@@ -70,17 +70,23 @@ export function useOfflineTallyDialogController<TValue>({
     setDraft(seed.draft);
   }, [entries, getTallyCount, getTallyEntryId, open, tallies]);
 
-  const normalizedCounts = useMemo(() => {
+  const { counts, invalidEntryIds } = useMemo(() => {
     const counts: Record<string, number> = {};
+    const invalidEntryIds: string[] = [];
     for (const entry of entries) {
-      counts[entry.id] = Math.max(0, Number.parseInt(draft[entry.id] ?? '0', 10) || 0);
+      const count = Number(draft[entry.id] ?? '');
+      if (Number.isSafeInteger(count) && count >= 0) {
+        counts[entry.id] = count;
+      } else {
+        invalidEntryIds.push(entry.id);
+      }
     }
-    return counts;
+    return { counts, invalidEntryIds };
   }, [entries, draft]);
 
   const totalVotes = useMemo(
-    () => Object.values(normalizedCounts).reduce((sum, value) => sum + value, 0),
-    [normalizedCounts]
+    () => Object.values(counts).reduce((sum, value) => sum + value, 0),
+    [counts]
   );
 
   const isOverTotalLimit = maxTotalVotes != null && totalVotes > maxTotalVotes;
@@ -88,10 +94,10 @@ export function useOfflineTallyDialogController<TValue>({
     () =>
       maxPerEntryVotes == null
         ? []
-        : Object.entries(normalizedCounts)
+        : Object.entries(counts)
             .filter(([, value]) => value > maxPerEntryVotes)
             .map(([id]) => id),
-    [maxPerEntryVotes, normalizedCounts]
+    [counts, maxPerEntryVotes]
   );
   const isOverEntryLimit = overLimitEntryIds.length > 0;
   const isOverLimit = isOverTotalLimit || isOverEntryLimit;
@@ -110,8 +116,11 @@ export function useOfflineTallyDialogController<TValue>({
   }, []);
 
   const handlePasswordSubmit = useCallback(
-    (password: string) => onSubmit({ password, counts: normalizedCounts }),
-    [normalizedCounts, onSubmit]
+    async (password: string) => {
+      if (isOverLimit || invalidEntryIds.length > 0) return;
+      await onSubmit({ password, counts });
+    },
+    [counts, invalidEntryIds, isOverLimit, onSubmit]
   );
 
   return {
@@ -121,6 +130,7 @@ export function useOfflineTallyDialogController<TValue>({
     isOverEntryLimit,
     isOverLimit,
     overLimitEntryIds,
+    invalidEntryIds,
     onDraftValueChange: setDraftValue,
     onPasswordSubmit: handlePasswordSubmit,
   };

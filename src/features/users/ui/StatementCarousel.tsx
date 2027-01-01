@@ -31,7 +31,6 @@ export const StatementCarousel: React.FC<StatementCarouselProps> = ({
       <Carousel className="w-full" opts={{ align: 'start', dragFree: true }}>
         <CarouselContent className="-ml-2 md:-ml-4">
           {statements.map(statement => {
-            const supportVotes = statement.support_votes ?? [];
             const survey = statement.surveys?.[0];
             return (
               <CarouselItem
@@ -51,8 +50,8 @@ export const StatementCarousel: React.FC<StatementCarouselProps> = ({
                     groupName: statement.group?.name ?? undefined,
                     groupAvatar: statement.group?.image_url ?? undefined,
                     groupId: statement.group_id ?? undefined,
-                    supportCount: supportVotes.filter(v => v.vote === 1).length,
-                    opposeCount: supportVotes.filter(v => v.vote === -1).length,
+                    supportCount: statement.upvotes ?? 0,
+                    opposeCount: statement.downvotes ?? 0,
                     commentCount: statement.comment_count ?? 0,
                     surveyQuestion: survey?.question ?? undefined,
                     surveyOptions: survey?.options?.map(o => ({

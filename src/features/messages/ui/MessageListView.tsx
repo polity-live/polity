@@ -31,6 +31,8 @@ import {
 import { rowAttributes, ZeroVirtualSpacer } from '@/features/shared/virtualization';
 import { Skeleton } from '@/features/shared/ui/ui/skeleton';
 import { resolveAppTutorialFixtureValue } from '@/features/app-tutorial/fixture-copy';
+import type { VirtualMessageRow } from './useMessageListController';
+
 interface StreamingAssistantMessage {
   text: string;
   isCompressing: boolean;
@@ -42,6 +44,30 @@ interface StreamingAssistantMessage {
   canRetry?: boolean;
   onRetry?: () => Promise<boolean>;
 }
+
+function getAssistantActivityLabel(
+  message: StreamingAssistantMessage | undefined,
+  t: ReturnType<typeof useTranslation>['t']
+) {
+  if (message?.isToolCalling) {
+    return message.toolName
+      ? t('features.messages.ai.toolCallingNamed', { tool: message.toolName })
+      : t('features.messages.ai.toolCalling');
+  }
+  if (message?.isCompressing) return t('features.messages.ai.compressingHistory');
+  if (message?.isThinking) return t('features.messages.ai.thinking');
+  return '';
+}
+
+function retainHistoryFocus(trigger: HTMLButtonElement | null) {
+  if (!trigger) return;
+  return () => {
+    if (trigger.ownerDocument.activeElement === trigger) {
+      trigger.closest<HTMLElement>('[role="region"]')?.focus({ preventScroll: true });
+    }
+  };
+}
+
 export function StreamingBubble({
   streamingAssistantMessage,
   otherUser,
@@ -54,10 +80,31 @@ export function StreamingBubble({
   const { t } = useTranslation();
   if (!otherUser) return null;
 
+  const activityLabel = getAssistantActivityLabel(streamingAssistantMessage, t);
+  const activityIndicator = (
+    <>
+      {streamingAssistantMessage.isToolCalling ? (
+        <Wrench className="h-4 w-4 motion-safe:animate-[wiggle_1.2s_ease-in-out_infinite]" />
+      ) : streamingAssistantMessage.isCompressing ? (
+        <Archive className="h-4 w-4" />
+      ) : (
+        <LoaderCircle className="h-4 w-4 motion-safe:animate-spin" />
+      )}
+      <span>{activityLabel}</span>
+    </>
+  );
+
   return (
     <div className="flex items-start gap-3">
-      <Avatar className="h-8 w-8 flex-shrink-0">
-        <AvatarImage src={resolveAssistantAvatar(otherUser.id, otherUser.avatar) ?? undefined} />
+      <Avatar
+        role="img"
+        aria-label={otherUser.first_name || t('features.messages.fallbacks.someone')}
+        className="h-8 w-8 flex-shrink-0"
+      >
+        <AvatarImage
+          src={resolveAssistantAvatar(otherUser.id, otherUser.avatar) ?? undefined}
+          alt=""
+        />
         <AvatarFallback>{otherUser.first_name?.[0]?.toUpperCase() || 'A'}</AvatarFallback>
       </Avatar>
       <div className="max-w-3xl min-w-0 flex-1 space-y-3 py-1">
@@ -69,43 +116,26 @@ export function StreamingBubble({
           />
         )}
 
-        {(streamingAssistantMessage.isThinking ||
-          streamingAssistantMessage.isCompressing ||
-          streamingAssistantMessage.isToolCalling) && (
-          <Collapsible className="group/activity text-muted-foreground text-sm">
-            <CollapsibleTrigger
-              data-action-id="messages.assistant.activity.toggle"
-              className="hover:text-foreground flex items-center gap-2 transition-colors"
-            >
-              {streamingAssistantMessage.isToolCalling ? (
-                <Wrench className="h-4 w-4 animate-[wiggle_1.2s_ease-in-out_infinite]" />
-              ) : streamingAssistantMessage.isCompressing ? (
-                <Archive className="h-4 w-4" />
-              ) : (
-                <LoaderCircle className="h-4 w-4 animate-spin" />
-              )}
-              <span>
-                {streamingAssistantMessage.isToolCalling
-                  ? streamingAssistantMessage.toolName
-                    ? t('features.messages.ai.toolCallingNamed', {
-                        tool: streamingAssistantMessage.toolName,
-                      })
-                    : t('features.messages.ai.toolCalling')
-                  : streamingAssistantMessage.isCompressing
-                    ? t('features.messages.ai.compressingHistory')
-                    : t('features.messages.ai.thinking')}
-              </span>
-              {streamingAssistantMessage.toolPreview && (
+        {activityLabel &&
+          (streamingAssistantMessage.toolPreview ? (
+            <Collapsible className="group/activity text-muted-foreground text-sm">
+              <CollapsibleTrigger
+                ref={retainHistoryFocus}
+                data-action-id="messages.assistant.activity.toggle"
+                className="hover:text-foreground flex items-center gap-2 text-left transition-colors"
+              >
+                {activityIndicator}
                 <ChevronDown className="h-3.5 w-3.5 transition-transform group-data-[state=open]/activity:rotate-180" />
-              )}
-            </CollapsibleTrigger>
-            {streamingAssistantMessage.toolPreview && (
+              </CollapsibleTrigger>
               <CollapsibleContent className="border-border/60 bg-muted/40 mt-2 rounded-lg border px-3 py-2 font-mono text-xs break-all">
                 {streamingAssistantMessage.toolPreview}
               </CollapsibleContent>
-            )}
-          </Collapsible>
-        )}
+            </Collapsible>
+          ) : (
+            <div className="text-muted-foreground flex items-center gap-2 text-sm">
+              {activityIndicator}
+            </div>
+          ))}
 
         {streamingAssistantMessage.errorMessage && (
           <div className={featureThemeClassName('messageMessageListDangerBadge')}>
@@ -142,7 +172,7 @@ export interface MessageListViewProps {
   hasNewMessages: any;
   otherUser: any;
   otherParticipantName: any;
-  virtualRows: any;
+  virtualRows: VirtualMessageRow[];
   spaceBefore: number;
   spaceAfter: number;
   rowsEmpty: boolean;
@@ -170,6 +200,7 @@ export function MessageListView({
 }: MessageListViewProps) {
   const { language } = useTranslation();
   const tutorialRunId = conversation?.tutorial_run_id;
+  const streamingMessage = virtualRows.find(row => row.type === 'streaming')?.streaming;
   return (
     <div className="relative min-h-0 flex-1" data-tutorial-anchor="tutorial-assistant-chat">
       {hasNewMessages && (
@@ -179,14 +210,27 @@ export function MessageListView({
             presentation="floatingShadow"
             className="pointer-events-auto"
             size="sm"
-            onClick={scrollToBottom}
+            onClick={() => {
+              scrollRef.current?.focus({ preventScroll: true });
+              scrollToBottom();
+            }}
           >
             {translateText('generated.inline.0753_neue_nachrichten_df7c6ff1')}
           </Button>
         </div>
       )}
 
-      <div ref={scrollRef} onScroll={handleScroll} className="h-full overflow-y-auto">
+      <div
+        ref={scrollRef}
+        onScroll={handleScroll}
+        role="region"
+        aria-label={t('features.messages.messageHistory')}
+        tabIndex={0}
+        className="focus-visible:ring-ring h-full overflow-y-auto focus-visible:ring-2 focus-visible:ring-inset"
+      >
+        <span role="status" className="sr-only">
+          {getAssistantActivityLabel(streamingMessage, t)}
+        </span>
         {rowsEmpty && virtualRows.length === 0 ? (
           <div className="flex h-full items-center justify-center py-12">
             <p className="text-muted-foreground text-sm">

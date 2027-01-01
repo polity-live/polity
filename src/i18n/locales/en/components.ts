@@ -338,6 +338,7 @@ export const componentsTranslations = {
     error: 'Error changing setting',
     description: 'Receive notifications even when the app is closed.',
     enabledDescription: 'You will receive push notifications on this device',
+    deactivatedOnDevice: 'Notifications are off on this device. The server update is pending.',
     disabledDescription: 'Enable push notifications for this device',
     enabledDescriptionShort: 'You receive notifications even when the app is closed',
     disabledDescriptionShort: 'Enable notifications for this device',
@@ -356,6 +357,7 @@ export const componentsTranslations = {
       missing: 'Not ready',
       synchronized: 'Synchronized',
       notSynchronized: 'Not synchronized',
+      removalPending: 'Removal pending',
       permissionValues: {
         default: 'Not granted yet',
         granted: 'Granted',
@@ -403,6 +405,10 @@ export const componentsTranslations = {
       vapidMissing: 'VAPID public key not configured',
       invalidKeys: 'Invalid subscription keys',
       subscribeFailed: 'Error enabling push notifications',
+      subscriptionLookupFailed: 'Could not check the push subscription on this device. Try again.',
+      subscriptionTimeout:
+        'The browser is taking too long to enable push notifications. Try again.',
+      offlineActivation: 'Reconnect to enable push notifications.',
       unsubscribeFailed: 'Failed to disable push notifications',
       iosInstallRequired: 'Install Polity as a Home Screen app and open it from there first.',
     },

@@ -248,6 +248,13 @@ describe('MembershipStatusTable branch campaign A07', () => {
       ).toBe('5m');
       expect(source.getSingleQuery({ id: row.id, settled: false }).options.ttl).toBe('none');
       expect(source.getSingleQuery({ id: row.id, settled: true }).options.ttl).toBe('5m');
+      if (entityKey === 'blog') {
+        expect(mocks.bloggerPage).toHaveBeenCalledWith(
+          expect.objectContaining({
+            statuses: ['writer', 'member', 'admin', 'owner'],
+          })
+        );
+      }
 
       renderCell('entity', row);
       expect(screen.getByText(`${entityKey} name`)).toBeTruthy();

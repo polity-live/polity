@@ -4,11 +4,13 @@ import { act, cleanup, render, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
+  hydrated: true,
   location: { pathname: undefined as string | undefined, hash: undefined as string | undefined },
   view: vi.fn((_props: any) => <div data-testid="nav-view" />),
 }));
 
 vi.mock('@tanstack/react-router', () => ({
+  useHydrated: () => mocks.hydrated,
   useLocation: ({ select }: any = {}) => (select ? select(mocks.location) : mocks.location),
 }));
 
@@ -40,6 +42,7 @@ function navProps(navigationItems: any[], isPrimary = false) {
 }
 
 beforeEach(() => {
+  mocks.hydrated = true;
   mocks.location = { pathname: undefined, hash: undefined };
   mocks.view.mockClear();
   nextFrameId = 0;
@@ -66,6 +69,19 @@ afterEach(() => {
 });
 
 describe('NavItemList', () => {
+  it('applies the client-only fragment after hydration', () => {
+    mocks.hydrated = false;
+    mocks.location = { pathname: '/', hash: 'features' };
+    const props = navProps([{ id: 'landing-features', href: '/#features' }], true);
+    const view = render(<NavItemList {...props} />);
+
+    expect(mocks.view.mock.lastCall?.[0].currentRoute).toBe('/');
+
+    mocks.hydrated = true;
+    view.rerender(<NavItemList {...props} />);
+    expect(mocks.view.mock.lastCall?.[0].currentRoute).toBe('/#features');
+  });
+
   it('normalizes missing and explicit hashes and forwards optional click handlers', () => {
     const onClick = vi.fn();
     const items = [

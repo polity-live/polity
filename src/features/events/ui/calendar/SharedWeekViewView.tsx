@@ -1,4 +1,5 @@
 import { featureThemeClassName } from '@/features/shared/theme';
+import { useTranslation } from '@/features/shared/hooks/use-translation';
 import type { CSSProperties } from 'react';
 
 import { Button } from '@/features/shared/ui/ui/button';
@@ -18,7 +19,7 @@ import type {
   SharedWeekViewController,
   WeekSelectionState,
 } from '@/features/events/hooks/useSharedWeekViewController';
-import { Calendar as CalendarIcon, MapPin } from 'lucide-react';
+import { Calendar as CalendarIcon, CalendarX, MapPin } from 'lucide-react';
 import {
   getCompactCalendarEventClassName,
   getCompactCalendarEventMetaClassName,
@@ -102,6 +103,8 @@ export function SharedWeekViewView({
   locale,
   createEventLabel,
 }: SharedWeekViewViewProps) {
+  const { t } = useTranslation();
+  const cancelledLabel = t('features.events.detail.status.cancelled');
   const {
     containerRef,
     weekDays,
@@ -247,6 +250,7 @@ export function SharedWeekViewView({
 
                   {dayLayouts[dayIndex]?.map((layout: any) => {
                     const event = layout.event as CalendarEvent;
+                    const isCancelled = event.status === 'cancelled';
                     const metaClassName = getCompactCalendarEventMetaClassName(event);
                     const showLocation = layout.height >= WEEK_VIEW_SLOT_HEIGHT * 2;
                     const eventEndDate = getEventEndDate(event);
@@ -272,10 +276,16 @@ export function SharedWeekViewView({
                         }}
                       >
                         <span className="flex items-center gap-1 truncate font-semibold">
-                          {!event.isMeeting && <CalendarIcon className="h-3 w-3 shrink-0" />}
-                          <span className="truncate">
-                            {event.isMeeting ? `📅 ${event.title}` : event.title}
+                          {isCancelled ? (
+                            <CalendarX className="h-3 w-3 shrink-0" aria-hidden="true" />
+                          ) : (
+                            !event.isMeeting && <CalendarIcon className="h-3 w-3 shrink-0" />
+                          )}
+                          <span className={cn('truncate', isCancelled && 'line-through')}>
+                            {!isCancelled && event.isMeeting && '📅 '}
+                            {event.title}
                           </span>
+                          {isCancelled && <span className="sr-only">{cancelledLabel}</span>}
                         </span>
                         <span className={cn('block truncate', metaClassName)}>
                           {formatTimeRange(new Date(event.start_date), eventEndDate, locale)}

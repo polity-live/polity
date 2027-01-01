@@ -54,5 +54,8 @@ describe('useAccreditationActions action facade', () => {
     expect(mocks.accreditation.revokeAccreditation).toHaveBeenCalledOnce();
     expect(mocks.serverConfirmed).toHaveBeenCalledTimes(5);
     expect(mocks.toastSuccess).toHaveBeenCalledTimes(2);
+    expect(mocks.toastSuccess).toHaveBeenCalledWith(
+      'features.events.agenda.accreditation.requestSent'
+    );
   });
 });

@@ -579,6 +579,7 @@ export function EventAgendaView({
               : null
           }
           seatCount={streamElection.seat_count ?? null}
+          majorityType={streamElection.majority_type}
           candidates={streamElection.candidates as CandidatesByElectionRow[]}
           indicativeSelections={indicativeSelections}
           finalSelections={finalSelections}
@@ -618,7 +619,7 @@ export function EventAgendaView({
           userSelectedChoiceIds={userSelectedChoiceIds}
           voteStatus={streamVote.status}
           majorityType={streamVote.majority_type}
-          totalEligibleVoters={eligibleFinalVoterCount}
+          electorate={streamVote}
           canManageOfflineResults={canManageAgenda}
           offlineEligibleCount={confirmedOfflineParticipantCount}
           forwardingPreview={streamForwardingPreview}
@@ -1212,7 +1213,6 @@ export function EventAgendaView({
             onWithdrawCandidacy={actionBarHook.handleWithdrawCandidacy}
             attendanceMode={attendanceMode}
             confirmedOfflineParticipantCount={confirmedOfflineParticipantCount}
-            eligibleFinalVoterCount={eligibleFinalVoterCount}
             streamElection={streamElection}
             streamVote={streamVote}
             streamDelegateTargetEvent={streamDelegateTargetEvent}

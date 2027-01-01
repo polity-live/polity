@@ -41,7 +41,9 @@ describe('StatementCarousel branch contract', () => {
               video_url: 'video.mp4',
               group_id: 'group-1',
               group: { name: 'Group', image_url: 'group.png' },
-              support_votes: [{ vote: 1 }, { vote: -1 }, { vote: 0 }],
+              upvotes: 1,
+              downvotes: 1,
+              support_votes: [{ vote: 1 }],
               comment_count: 3,
               surveys: [
                 {

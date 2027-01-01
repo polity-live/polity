@@ -269,7 +269,7 @@ export interface EditorState {
   selectedCrIds: Set<string> | null;
 
   // Save status
-  saveStatus: 'saved' | 'saving' | 'error';
+  saveStatus: 'saved' | 'saving' | 'conflict' | 'error';
   hasUnsavedChanges: boolean;
   isSavingTitle: boolean;
 

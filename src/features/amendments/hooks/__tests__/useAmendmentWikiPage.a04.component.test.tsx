@@ -9,10 +9,8 @@ const mocks = vi.hoisted(() => ({
   collaboration: {} as any,
   subscribeData: { subscriptionMarker: true } as any,
   cloneData: { cloneMarker: true } as any,
-  supportAmendment: vi.fn(),
-  updateSupportVote: vi.fn(),
-  deleteSupportVote: vi.fn(),
-  waitForClientApply: vi.fn(),
+  setSupportVote: vi.fn(),
+  serverConfirmed: vi.fn(),
   toastError: vi.fn(),
   navigate: vi.fn(),
   checkEntityAccess: vi.fn(() => true),
@@ -27,9 +25,7 @@ vi.mock('@/features/shared/ui/ui/sonner', () => ({
 }));
 vi.mock('@/zero/amendments/useAmendmentActions', () => ({
   useAmendmentActions: () => ({
-    supportAmendment: mocks.supportAmendment,
-    updateSupportVote: mocks.updateSupportVote,
-    deleteSupportVote: mocks.deleteSupportVote,
+    setSupportVote: mocks.setSupportVote,
   }),
 }));
 vi.mock('@/zero/amendments/useAmendmentState', () => ({
@@ -56,8 +52,8 @@ vi.mock('@/features/shared/hooks/use-translation', () => ({
   translate: (key: string) => key,
 }));
 vi.mock('@/zero/mutate-with-server-check', () => ({
-  waitForClientApply: (...args: any[]) =>
-    (mocks.waitForClientApply as (...values: any[]) => unknown)(...args),
+  serverConfirmed: (...args: any[]) =>
+    (mocks.serverConfirmed as (...values: any[]) => unknown)(...args),
 }));
 
 import { useAmendmentWikiPage } from '../useAmendmentWikiPage';
@@ -111,10 +107,8 @@ describe('useAmendmentWikiPage A04 branch accountability', () => {
       roles: [{ id: 'role' }],
       isLoading: false,
     };
-    mocks.waitForClientApply.mockResolvedValue(undefined);
-    mocks.supportAmendment.mockReturnValue('support-result');
-    mocks.updateSupportVote.mockReturnValue('update-result');
-    mocks.deleteSupportVote.mockReturnValue('delete-result');
+    mocks.serverConfirmed.mockResolvedValue(undefined);
+    mocks.setSupportVote.mockReturnValue('support-result');
   });
 
   afterEach(() => cleanup());
@@ -134,9 +128,10 @@ describe('useAmendmentWikiPage A04 branch accountability', () => {
     expect(result.current.hasImplementationEvaluation).toBe(true);
     expect(result.current.supporterMapItems).toEqual([{ id: 'map-item' }]);
     await act(async () => result.current.handleVote(1));
-    expect(mocks.supportAmendment).toHaveBeenCalledWith(
+    expect(mocks.setSupportVote).toHaveBeenCalledWith(
       expect.objectContaining({ amendment_id: 'amendment', vote: 1 })
     );
+    expect(mocks.serverConfirmed).toHaveBeenCalledWith('support-result');
   });
 
   it('derives empty fallbacks without an amendment or authenticated user', async () => {
@@ -202,13 +197,18 @@ describe('useAmendmentWikiPage A04 branch accountability', () => {
     expect(result.current.evaluationVoteOutcome).toBeNull();
     expect(result.current.evaluationDueDate).toBe('2026-08-30T00:00:00.000Z');
     await act(async () => result.current.handleVote(-1));
-    expect(mocks.updateSupportVote).toHaveBeenCalledWith({ id: 'vote', vote: -1 });
+    expect(mocks.setSupportVote).toHaveBeenLastCalledWith(
+      expect.objectContaining({ amendment_id: 'amendment', vote: -1 })
+    );
     await act(async () => result.current.handleVote(0));
-    expect(mocks.deleteSupportVote).toHaveBeenCalledWith('vote');
+    expect(mocks.setSupportVote).toHaveBeenLastCalledWith(
+      expect.objectContaining({ amendment_id: 'amendment', vote: 0 })
+    );
 
-    mocks.waitForClientApply.mockRejectedValueOnce(new Error('vote failed'));
+    mocks.serverConfirmed.mockRejectedValueOnce(new Error('vote failed'));
     await act(async () => result.current.handleVote(-1));
     expect(mocks.toastError).toHaveBeenCalledTimes(1);
+    expect(result.current.isVotePending).toBe(false);
   });
 
   it('covers a process run without tasks, dates, offsets, or target groups', () => {

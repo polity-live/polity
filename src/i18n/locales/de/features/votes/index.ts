@@ -22,5 +22,7 @@ export const votesTranslations = {
     motionAccepted: 'Der Antrag wurde angenommen.',
     motionRejectedWithShare: 'Der Antrag wurde mit {{share}} % der Stimmen abgelehnt.',
     motionRejected: 'Der Antrag wurde abgelehnt.',
+    motionRejectedWithRequiredSupport:
+      'Der Antrag wurde abgelehnt. Er brauchte {{required}} Ja-Stimmen und erhielt {{support}}.',
   },
 } as const;

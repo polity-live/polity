@@ -45,8 +45,8 @@ vi.mock('../usePolityZeroGrid', () => ({
     return mocks.zeroResult;
   },
 }));
-vi.mock('@rocicorp/zero-virtual/react', () => ({
-  useHistoryScrollState: () => [mocks.historyState, mocks.onHistoryChange],
+vi.mock('../usePolityHistoryScrollState', () => ({
+  usePolityHistoryScrollState: () => [mocks.historyState, mocks.onHistoryChange],
 }));
 
 import { PolityLocalGridView } from '../PolityLocalGridView';

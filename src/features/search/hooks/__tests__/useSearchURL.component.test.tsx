@@ -45,7 +45,8 @@ describe('useSearchURL', () => {
     act(() => vi.advanceTimersByTime(300));
     expect(navigateMock).toHaveBeenCalledTimes(1);
     expect(navigateMock).toHaveBeenLastCalledWith({
-      to: '/search?q=assembly',
+      to: '/search',
+      search: expect.objectContaining({ q: 'assembly' }),
       hash: true,
       resetScroll: false,
     });
@@ -79,7 +80,8 @@ describe('useSearchURL', () => {
     });
 
     expect(navigateMock).toHaveBeenLastCalledWith({
-      to: '/search?',
+      to: '/search',
+      search: expect.objectContaining({ view: undefined }),
       hash: true,
       resetScroll: false,
     });
@@ -96,7 +98,8 @@ describe('useSearchURL', () => {
     });
 
     expect(navigateMock).toHaveBeenLastCalledWith({
-      to: '/search?view=spatial',
+      to: '/search',
+      search: expect.objectContaining({ view: 'spatial' }),
       hash: true,
       resetScroll: false,
     });

@@ -228,4 +228,47 @@ describe('query access authentication decision table', () => {
       })
     );
   });
+
+  it('scopes group document listings to live tutorial runs and visible amendments', () => {
+    const fixtures = [
+      { id: 'public', amendment: { group_id: 'group', visibility: 'public' } },
+      { id: 'private', amendment: { group_id: 'group', visibility: 'private' } },
+      { id: 'other-group', amendment: { group_id: 'elsewhere', visibility: 'public' } },
+      {
+        id: 'document-branch',
+        amendment: { group_id: 'group', visibility: 'public', document_id: 'source' },
+      },
+      {
+        id: 'direct-collaborator',
+        amendment: { group_id: 'group', visibility: 'private' },
+        collaborators: [{ user_id: 'viewer' }],
+      },
+      ...[
+        { id: 'active-own-run', user_id: 'viewer', status: 'active' },
+        { id: 'paused-own-run', user_id: 'viewer', status: 'paused' },
+        { id: 'retired-own-run', user_id: 'viewer', status: 'retired' },
+        { id: 'someone-elses-run', user_id: 'someone-else', status: 'active' },
+      ].map(({ id, user_id, status }) => ({
+        id,
+        amendment: {
+          group_id: 'group',
+          visibility: 'private',
+          tutorial_run_id: id,
+          tutorial_run: { user_id, status },
+        },
+        collaborators: [{ user_id: 'viewer' }],
+      })),
+    ];
+
+    const groupId = 'group';
+    const viewer = applyDocumentQueryAccess(resultQuery(), 'viewer', { groupId });
+    const anonymous = applyDocumentQueryAccess(resultQuery(), undefined, { groupId });
+    expect(viewer.run(fixtures).map((row: { id: string }) => row.id)).toEqual([
+      'public',
+      'direct-collaborator',
+      'active-own-run',
+      'paused-own-run',
+    ]);
+    expect(anonymous.run(fixtures).map((row: { id: string }) => row.id)).toEqual(['public']);
+  });
 });

@@ -25,12 +25,14 @@ vi.mock('react-leaflet', () => ({
       {children}
     </div>
   ),
-  Marker: ({ children, eventHandlers, position, icon }: any) => (
+  Marker: ({ children, eventHandlers, position, icon, title }: any) => (
     <button
       data-testid="marker"
       data-position={position.join(',')}
       data-icon={icon.options.html}
+      aria-label={title}
       onClick={eventHandlers.click}
+      onKeyDown={event => eventHandlers.keydown({ originalEvent: event.nativeEvent })}
     >
       {children}
     </button>
@@ -102,8 +104,15 @@ describe('OnboardingGroupMap', () => {
       expect.stringContaining('networkNetworkVisualHelpersSuccessColorAlpha'),
       expect.stringContaining('chartChartRendererInfoColorAlpha'),
     ]);
+    expect(markers[2].getAttribute('aria-label')).toBe('Default');
+    fireEvent.keyDown(markers[2], { key: 'ArrowDown' });
+    fireEvent.keyDown(markers[2], { key: 'Enter', repeat: true });
+    expect(onActiveGroupChange).not.toHaveBeenCalled();
     fireEvent.click(markers[2]);
+    fireEvent.keyDown(markers[2], { key: 'Enter' });
+    expect(fireEvent.keyDown(markers[2], { key: ' ' })).toBe(false);
     expect(onActiveGroupChange).toHaveBeenCalledWith('default');
+    expect(onActiveGroupChange).toHaveBeenCalledTimes(3);
     await waitFor(() =>
       expect(mocks.flyTo).toHaveBeenCalledWith([52, 13], 9, {
         animate: true,
@@ -140,6 +149,7 @@ describe('OnboardingGroupMap', () => {
     );
     await waitFor(() => expect(screen.getByTestId('marker')).toBeTruthy());
     fireEvent.click(screen.getByTestId('marker'));
+    fireEvent.keyDown(screen.getByTestId('marker'), { key: 'Enter' });
   });
 
   it('does not publish asynchronously loaded modules after an immediate unmount', async () => {

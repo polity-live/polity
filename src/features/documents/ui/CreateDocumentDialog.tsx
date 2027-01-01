@@ -4,7 +4,7 @@ import { CreateDocumentDialogView } from './CreateDocumentDialogView';
 interface CreateDocumentDialogProps {
   groupId: string;
   groupName?: string;
-  onCreateDocument: (title: string) => Promise<void>;
+  onCreateDocument: (title: string) => Promise<boolean>;
   isCreating?: boolean;
 }
 

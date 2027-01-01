@@ -83,6 +83,7 @@ export interface UseCivicTimelineReturn {
   sections: CivicTimelineSection[];
   mapItems: CivicTimelineItem[];
   availableTopics: string[];
+  followedEntityIds: ReadonlySet<string>;
   userCoordinates: CivicTimelineCoordinates | null;
   isLoading: boolean;
   discoverCount: number;
@@ -277,7 +278,8 @@ export function mapSubscribedItem(item: TimelineItem): CivicTimelineItem | null 
 }
 
 export function mapTimelineEvent(
-  event: ReturnType<typeof useSubscriptionTimeline>['events'][number]
+  event: ReturnType<typeof useSubscriptionTimeline>['events'][number],
+  followedEntityIds?: ReadonlySet<string>
 ): CivicTimelineItem | null {
   const type = normalizeTimelineType(event.content_type || event.entity_type || undefined);
   if (!type) return null;
@@ -323,6 +325,17 @@ export function mapTimelineEvent(
     );
   const timestamp = asDate(event.created_at) ?? new Date();
   const startDate = asDate(eventEntity?.start_date) ?? undefined;
+  const groupId = group?.id ?? event.group_id;
+  const isFollowed =
+    !followedEntityIds ||
+    followedEntityIds.has(entityId) ||
+    (!!groupId && followedEntityIds.has(groupId));
+  const reason =
+    type === 'vote' || type === 'election'
+      ? 'active_now'
+      : isFollowed
+        ? 'subscribed'
+        : 'public_discovery';
   const civicItem: CivicTimelineItem = {
     id: `timeline-event:${event.id}`,
     ...(type === 'todo' ? { todoLinks: event.todo } : {}),
@@ -357,8 +370,9 @@ export function mapTimelineEvent(
       members: event.stats?.members,
       participants: eventEntity?.participants?.length,
     },
-    relationshipStrength: 0.95,
-    reason: type === 'vote' || type === 'election' ? 'active_now' : 'subscribed',
+    relationshipStrength: reason === 'public_discovery' ? 0 : 0.95,
+    ...(reason === 'public_discovery' ? { isDiscover: true } : {}),
+    reason,
     primaryActionLabel: getPrimaryActionLabel(type),
   };
 
@@ -622,6 +636,10 @@ export function useCivicTimeline({
     sortBy: 'recent',
   });
   const subscriptionTimeline = useSubscriptionTimeline();
+  const followedEntityIds = useMemo(
+    () => new Set(Object.values(subscriptionTimeline.subscribedEntityIds).flat()),
+    [subscriptionTimeline.subscribedEntityIds]
+  );
   const agendaSourcesSettled = !subscribedTimeline.isLoading && !subscriptionTimeline.isLoading;
 
   const subscribedEventIds = useMemo(() => {
@@ -742,6 +760,7 @@ export function useCivicTimeline({
     sections,
     mapItems,
     availableTopics,
+    followedEntityIds,
     userCoordinates,
     isLoading:
       userLoading ||

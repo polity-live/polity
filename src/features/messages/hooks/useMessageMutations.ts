@@ -37,15 +37,18 @@ export function useMessageMutations() {
     try {
       const messageId = crypto.randomUUID();
 
-      await (options?.confirmServer ? serverConfirmed : waitForClientApply)(
-        actions.sendMessage({
-          id: messageId,
-          content,
-          conversation_id: conversationId,
-          context_json: options?.contextJson ?? '[]',
-          deleted_at: null,
-        })
-      );
+      const message = {
+        id: messageId,
+        content,
+        conversation_id: conversationId,
+        context_json: options?.contextJson ?? '[]',
+        deleted_at: null,
+      };
+      if (options?.confirmServer) {
+        await serverConfirmed(actions.sendMessage(message, { notifyServerError: false }));
+      } else {
+        await waitForClientApply(actions.sendMessage(message));
+      }
 
       return { success: true, messageId };
     } catch (error) {

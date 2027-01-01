@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import type { Value } from 'platejs';
 import { useAmendmentState } from '@/zero/amendments/useAmendmentState';
+import { getInternalChangeRequestVoterIds } from '@/zero/change-requests/voting-eligibility';
 import {
   countChangedCharacters,
   extractSuggestionContent,
@@ -134,46 +135,6 @@ function isDeclinedStatus(status: string | null | undefined) {
   return status === 'declined' || status === 'rejected';
 }
 
-function isActiveCollaborator(collaborator: { status?: string | null }) {
-  return (
-    collaborator.status === 'active' ||
-    collaborator.status === 'collaborator' ||
-    collaborator.status === 'member' ||
-    collaborator.status === 'admin'
-  );
-}
-
-function hasAmendmentVoteRight(
-  collaborator: {
-    role?: {
-      action_rights?:
-        | readonly {
-            resource?: string | null;
-            action?: string | null;
-            amendment_id?: string | null;
-            amendment?: { id?: string | null } | null;
-          }[]
-        | null;
-    } | null;
-  },
-  amendmentId: string
-) {
-  return (collaborator.role?.action_rights ?? []).some(
-    right =>
-      right.resource === 'amendments' &&
-      right.action === 'vote' &&
-      (!right.amendment_id || right.amendment_id === amendmentId) &&
-      (!right.amendment?.id || right.amendment.id === amendmentId)
-  );
-}
-
-function getCollaboratorUserId(collaborator: {
-  user_id?: string | null;
-  user?: { id?: string | null } | null;
-}) {
-  return collaborator.user_id ?? collaborator.user?.id ?? null;
-}
-
 function normalizeInternalCRVotingCloseTrigger(value: string | null | undefined) {
   return value === 'after_minutes' ? 'after_minutes' : 'all_collaborators_voted';
 }
@@ -290,21 +251,19 @@ export function useChangeRequests(amendmentId: string, currentUserId?: string) {
 
   // Extract change requests from discussions and saved entities
   const changeRequests = useMemo<ChangeRequest[]>(() => {
-    const eligibleVotingCollaboratorIds = new Set(
-      (collaborators ?? [])
-        .filter(isActiveCollaborator)
-        .filter(collaborator => hasAmendmentVoteRight(collaborator, amendmentId))
-        .map(getCollaboratorUserId)
-        .filter(Boolean)
+    const eligibleVotingCollaboratorIds = getInternalChangeRequestVoterIds(
+      collaborators ?? [],
+      amendmentId,
+      amendment?.created_by_id
     );
     const closeTrigger = normalizeInternalCRVotingCloseTrigger(
       amendment?.internal_cr_voting_close_trigger
     );
 
     const getUserVote = (changeRequest?: (typeof savedChangeRequests)[number]) =>
-      changeRequest?.votes?.find(vote => vote.user_id === currentUserId)?.vote ??
-      changeRequest?.votes?.[0]?.vote ??
-      null;
+      currentUserId
+        ? (changeRequest?.votes?.find(vote => vote.user_id === currentUserId)?.vote ?? null)
+        : null;
 
     return buildCanonicalChangeRequestRecords({
       discussions: amendment?.discussions as readonly DiscussionEntry[] | null | undefined,
@@ -395,6 +354,7 @@ export function useChangeRequests(amendmentId: string, currentUserId?: string) {
   }, [
     amendment?.discussions,
     amendment?.internal_cr_voting_close_trigger,
+    amendment?.created_by_id,
     collaborators,
     currentUserId,
     document?.content,

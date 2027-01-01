@@ -66,6 +66,7 @@ export const meetTranslations = {
   },
   page: {
     allOffers: 'All meeting offers',
+    noOffers: 'No meeting offers available',
     loadingMeeting: 'Loading meeting...',
     notFound: 'Meeting Not Found',
     notFoundDescription: "The meeting you're looking for doesn't exist or has been removed.",
@@ -80,6 +81,12 @@ export const meetTranslations = {
     compactBookMeeting: 'Book',
     compactCancelBooking: 'Cancel',
     compactViewInCalendar: 'Calendar',
+  },
+  bookingStatus: {
+    available: 'Available',
+    booked: 'You have already booked this meeting.',
+    full: 'Fully Booked',
+    unavailable: 'This meeting is no longer available to book.',
   },
   toasts: {
     booked: 'Meeting booked successfully',

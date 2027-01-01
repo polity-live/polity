@@ -32,10 +32,10 @@ const mocks = vi.hoisted(() => {
     selectedId: null as string | null,
     setAppearanceTheme: vi.fn(),
     updateAppearanceTheme: vi.fn(),
-    updateProfile: vi.fn(),
     upload: vi.fn(),
     getPublicUrl: vi.fn(),
-    toastError: vi.fn(),
+    createObjectUrl: vi.fn(),
+    revokeObjectUrl: vi.fn(),
   };
 });
 
@@ -69,12 +69,6 @@ vi.mock('@/zero/preferences/usePreferenceState', () => ({
 vi.mock('@/features/shared/ui/ui/button', () => ({
   Button: ({ children, ...props }: any) => <button {...props}>{children}</button>,
 }));
-vi.mock('@/features/shared/ui/ui/sonner', () => ({
-  toast: { error: (...args: unknown[]) => mocks.toastError(...args) },
-}));
-vi.mock('@/zero/users/useUserActions', () => ({
-  useUserActions: () => ({ updateProfileClientApplied: mocks.updateProfile }),
-}));
 vi.mock('@/lib/supabase/client', () => ({
   createClient: () => ({
     storage: { from: () => ({ upload: mocks.upload, getPublicUrl: mocks.getPublicUrl }) },
@@ -92,10 +86,19 @@ beforeEach(() => {
   mocks.selectedId = null;
   mocks.upload.mockResolvedValue({ error: null });
   mocks.getPublicUrl.mockReturnValue({ data: { publicUrl: 'https://cdn/avatar' } });
-  mocks.updateProfile.mockResolvedValue(undefined);
-  vi.spyOn(Date, 'now').mockReturnValue(123);
+  mocks.createObjectUrl.mockReturnValue('blob:avatar');
+  vi.stubGlobal(
+    'URL',
+    class extends URL {
+      static createObjectURL = mocks.createObjectUrl;
+      static revokeObjectURL = mocks.revokeObjectUrl;
+    }
+  );
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
 describe('appearance and avatar branches A07', () => {
   it('shows loading for either data source', () => {
@@ -130,39 +133,47 @@ describe('appearance and avatar branches A07', () => {
 
   it('rejects missing avatar inputs', async () => {
     const file = new File(['x'], 'avatar.png', { type: 'image/png' });
-    const withoutUser = renderHook(() => useAvatarUpload({ userId: '' }));
-    await expect(withoutUser.result.current.uploadAvatar(file)).rejects.toThrow('require a file');
-    const withUser = renderHook(() => useAvatarUpload({ userId: 'u1' }));
-    await expect(withUser.result.current.uploadAvatar(null as never)).rejects.toThrow(
+    const withoutUser = renderHook(() => useAvatarUpload(''));
+    await expect(withoutUser.result.current.stageAvatar(file)).rejects.toThrow('require a file');
+    const withUser = renderHook(() => useAvatarUpload('u1'));
+    await expect(withUser.result.current.stageAvatar(null as never)).rejects.toThrow(
       'require a file'
     );
   });
 
-  it('uploads, cache-busts, updates profile and optionally calls success', async () => {
-    const onSuccess = vi.fn();
+  it('previews locally, uploads the selected draft once and releases replaced previews', async () => {
     const file = new File(['x'], 'avatar.png', { type: 'image/png' });
-    const hook = renderHook(() => useAvatarUpload({ userId: 'u1', onSuccess }));
-    await expect(hook.result.current.uploadAvatar(file)).resolves.toBe('https://cdn/avatar?t=123');
-    expect(mocks.upload).toHaveBeenCalledWith('u1/avatar', file, {
+    const { result, unmount } = renderHook(() => useAvatarUpload('u1'));
+    const avatar = await result.current.stageAvatar(file);
+    expect(avatar).toBe('blob:avatar');
+    await expect(result.current.resolveAvatar('')).resolves.toBeNull();
+    await expect(result.current.resolveAvatar('https://cdn/existing')).resolves.toBe(
+      'https://cdn/existing'
+    );
+    expect(mocks.upload).not.toHaveBeenCalled();
+
+    await expect(result.current.resolveAvatar(avatar)).resolves.toBe('https://cdn/avatar');
+    await expect(result.current.resolveAvatar(avatar)).resolves.toBe('https://cdn/avatar');
+    expect(mocks.upload).toHaveBeenCalledTimes(1);
+    expect(mocks.upload).toHaveBeenCalledWith(expect.stringMatching(/^u1\/[\da-f-]{36}$/), file, {
       upsert: true,
       contentType: 'image/png',
     });
-    expect(mocks.updateProfile).toHaveBeenCalledWith({
-      avatar: 'https://cdn/avatar?t=123',
-      video_url: null,
-    });
-    expect(onSuccess).toHaveBeenCalledWith('https://cdn/avatar?t=123');
 
-    const noCallback = renderHook(() => useAvatarUpload({ userId: 'u2' }));
-    await noCallback.result.current.uploadAvatar(file);
+    mocks.createObjectUrl.mockReturnValueOnce('blob:replacement');
+    await result.current.stageAvatar(file);
+    expect(mocks.revokeObjectUrl).toHaveBeenCalledWith(avatar);
+    unmount();
+    expect(mocks.revokeObjectUrl).toHaveBeenCalledWith('blob:replacement');
   });
 
-  it('reports storage failures and rethrows them', async () => {
-    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+  it('allows retrying a failed upload for the same draft', async () => {
     const error = new Error('storage down');
-    mocks.upload.mockResolvedValue({ error });
-    const hook = renderHook(() => useAvatarUpload({ userId: 'u1' }));
-    await expect(hook.result.current.uploadAvatar(new File(['x'], 'a.png'))).rejects.toBe(error);
-    expect(mocks.toastError).toHaveBeenCalled();
+    mocks.upload.mockResolvedValueOnce({ error });
+    const { result } = renderHook(() => useAvatarUpload('u1'));
+    const avatar = await result.current.stageAvatar(new File(['x'], 'a.png'));
+    await expect(result.current.resolveAvatar(avatar)).rejects.toBe(error);
+    await expect(result.current.resolveAvatar(avatar)).resolves.toBe('https://cdn/avatar');
+    expect(mocks.upload.mock.calls[0][0]).toBe(mocks.upload.mock.calls[1][0]);
   });
 });

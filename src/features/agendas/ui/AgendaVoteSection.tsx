@@ -8,13 +8,18 @@ import { CheckCircle2, Expand, Vote } from 'lucide-react';
 import { useTranslation } from '@/features/shared/hooks/use-translation';
 import { cn } from '@/features/shared/utils/utils';
 import { VoteResultsDisplay, type VoteBarOption } from '@/features/vote-cast/ui/VoteResultsDisplay';
+import { VoteResultSentence } from '@/features/vote-cast/ui/VoteResultSentence';
 import { VotingPhaseBadge as VotePhaseBadge } from '@/features/shared/ui/voting';
 import {
   computeVoteResultSummary,
   type ChoiceOfflineTally,
-  type MajorityType,
   type VoteResult,
 } from '@/features/vote-cast/logic/computeVoteResults';
+import { normalizeVoteMajorityType as normalizeMajorityType } from '@/features/votes/logic/computeVoteResult';
+import {
+  getFinalVoteElectorateSize,
+  type FinalVoteElectorate,
+} from '@/features/votes/logic/computeEligibleVoters';
 import { calculateVoteStats, getVotingPhase } from '@/features/agendas/hooks/useAgendaItemVoting';
 import type { ChoicesByVoteRow } from '@/zero/votes/queries';
 import { AmendmentForwardingNotice } from '@/features/amendments/ui/AmendmentForwardingNotice';
@@ -25,14 +30,6 @@ interface ChoiceDecision {
 }
 
 type VoteOfflineTallyLike = ChoiceOfflineTally;
-
-function normalizeMajorityType(value?: string | null): MajorityType {
-  if (value === 'absolute' || value === 'two_thirds') {
-    return value;
-  }
-
-  return 'simple';
-}
 
 // Color palette for choices
 const CHOICE_COLORS = [
@@ -74,6 +71,7 @@ interface AgendaVoteSectionProps {
   voteSharePercent?: number;
   majorityType?: string | null;
   totalEligibleVoters?: number;
+  electorate?: FinalVoteElectorate;
   voteId?: string;
   attendanceMode?: 'online' | 'hybrid' | 'offline' | null;
   offlineTallies?: readonly VoteOfflineTallyLike[];
@@ -101,6 +99,7 @@ export function AgendaVoteSection({
   voteResult,
   majorityType,
   totalEligibleVoters,
+  electorate,
   attendanceMode = 'online',
   offlineTallies = [],
   forwardingPreview = null,
@@ -122,26 +121,29 @@ export function AgendaVoteSection({
   }, [choices, finalDecisions, indicativeDecisions, offlineTallies]);
 
   const computedVoteSummary = useMemo(() => {
-    if (!isClosed || choiceStats.length === 0) {
+    if (!isClosed || totalFinal === 0) {
       return null;
     }
 
     return computeVoteResultSummary(
       choices.map((choice, idx) => ({
         id: choice.id,
+        semantic_key: choice.semantic_key,
         label:
           choice.label ||
           t('features.events.agenda.defaultChoiceLabels.choiceWithNumber', { count: idx + 1 }),
         order_index: choice.order_index ?? idx,
       })),
       finalDecisions,
-      totalEligibleVoters ?? totalFinal,
+      electorate
+        ? getFinalVoteElectorateSize(electorate, totalFinal)
+        : (totalEligibleVoters ?? totalFinal),
       normalizeMajorityType(majorityType),
       offlineTallies
     );
   }, [
-    choiceStats.length,
     choices,
+    electorate,
     finalDecisions,
     isClosed,
     majorityType,
@@ -153,29 +155,8 @@ export function AgendaVoteSection({
 
   const resolvedVoteResult: VoteResult | undefined = voteResult ?? computedVoteSummary?.result;
 
-  // Find the winning choice in final results
-  const leadingChoiceId = useMemo(() => {
-    if (choiceStats.length === 0) return null;
-    const maxVotes = Math.max(
-      ...choiceStats.map(s => (isClosed || !isIndicationPhase ? s.finalCount : s.indicativeCount))
-    );
-    if (maxVotes === 0) return null;
-    return choiceStats.find(
-      s => (isClosed || !isIndicationPhase ? s.finalCount : s.indicativeCount) === maxVotes
-    )?.choice.id;
-  }, [choiceStats, isIndicationPhase, isClosed]);
-
-  const winningChoiceId = useMemo(() => {
-    if (resolvedVoteResult === 'tie') {
-      return null;
-    }
-
-    if (isClosed) {
-      return computedVoteSummary?.winningChoiceId ?? leadingChoiceId;
-    }
-
-    return leadingChoiceId;
-  }, [computedVoteSummary?.winningChoiceId, isClosed, leadingChoiceId, resolvedVoteResult]);
+  const matchingSummary =
+    computedVoteSummary?.result === resolvedVoteResult ? computedVoteSummary : null;
 
   const isInteractive = Boolean(onOpenNamedResults);
   const visibleTotal = isIndicationPhase ? totalIndicative : totalFinal;
@@ -262,6 +243,13 @@ export function AgendaVoteSection({
               </BadgeControl>
             </div>
           ) : null}
+          {isClosed && resolvedVoteResult ? (
+            <VoteResultSentence
+              type="vote"
+              result={resolvedVoteResult}
+              unmetMajority={matchingSummary?.unmetMajority}
+            />
+          ) : null}
           {choices.length === 0 ? (
             <div className="rounded-lg border border-dashed p-6 text-center">
               <p className="text-muted-foreground">{t('features.events.agenda.noChoices')}</p>
@@ -274,7 +262,7 @@ export function AgendaVoteSection({
               totalIndication={totalIndicative}
               selectedOptionIds={userSelectedChoiceIds}
               showSelectedOptionState={isInteractive}
-              winnerOptionId={isClosed ? winningChoiceId : null}
+              winnerOptionId={matchingSummary?.winningChoiceId}
               showWinner={isClosed}
             />
           )}

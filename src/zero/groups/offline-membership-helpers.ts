@@ -2,11 +2,7 @@ import { resolveHierarchicalAncestors } from '@/features/groups/logic/hierarchy'
 import type { ZeroTransaction } from '@/server/zero-mutate';
 import { isActiveGroupStatus } from '../server-helpers';
 import { zql } from '../schema';
-import {
-  buildGroupsById,
-  filterHierarchyRelationships,
-  loadActiveHierarchyRelationships,
-} from './membership-helpers';
+import { buildGroupsById, loadActiveHierarchyRelationships } from './membership-helpers';
 import {
   HIERARCHY_DERIVED_MEMBERSHIP_SOURCE,
   SIBLING_ALL_MEMBERSHIP_SOURCE,
@@ -641,11 +637,49 @@ export async function reconcileOfflineHierarchyForBaseGroup(
   tx: ZeroTransactionLike,
   baseGroupId: string
 ) {
-  const groupsById = await buildGroupsById(tx);
-  const hierarchyRelationships = filterHierarchyRelationships(
-    await loadActiveHierarchyRelationships(tx, groupsById),
-    groupsById
+  return reconcileOfflineHierarchyMemberships(tx, baseGroupId, await loadOfflineHierarchy(tx));
+}
+
+export async function reconcileOfflineHierarchyForBaseGroups(
+  tx: ZeroTransactionLike,
+  baseGroupIds: readonly string[]
+) {
+  const memberships = await tx.run(
+    zql.group_offline_membership.where('source', 'IN', [
+      'direct',
+      HIERARCHY_DERIVED_MEMBERSHIP_SOURCE,
+    ])
   );
+  const sourceGroupIds = new Set(
+    memberships.map(membership =>
+      membership.source === 'direct' ? membership.group_id : membership.source_group_id
+    )
+  );
+  const relevantGroupIds = baseGroupIds.filter(groupId => sourceGroupIds.has(groupId));
+  const affectedGroupIds = new Set<string>();
+  if (relevantGroupIds.length === 0) return { affectedGroupIds };
+
+  const hierarchy = await loadOfflineHierarchy(tx);
+  for (const groupId of relevantGroupIds) {
+    const result = await reconcileOfflineHierarchyMemberships(tx, groupId, hierarchy);
+    for (const affectedGroupId of result.affectedGroupIds) {
+      affectedGroupIds.add(affectedGroupId);
+    }
+  }
+  return { affectedGroupIds };
+}
+
+async function loadOfflineHierarchy(tx: ZeroTransactionLike) {
+  const groupsById = await buildGroupsById(tx);
+  const hierarchyRelationships = await loadActiveHierarchyRelationships(tx, groupsById);
+  return { groupsById, hierarchyRelationships };
+}
+
+async function reconcileOfflineHierarchyMemberships(
+  tx: ZeroTransactionLike,
+  baseGroupId: string,
+  { groupsById, hierarchyRelationships }: Awaited<ReturnType<typeof loadOfflineHierarchy>>
+) {
   const ancestorGroupIds = resolveHierarchicalAncestors(
     baseGroupId,
     hierarchyRelationships,

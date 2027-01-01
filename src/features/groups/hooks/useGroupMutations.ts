@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useGroupActions } from '@/zero/groups/useGroupActions';
-import { waitForClientApply } from '@/zero/mutate-with-server-check';
+import { serverConfirmed, waitForClientApply } from '@/zero/mutate-with-server-check';
 import { toast } from '@/features/shared/ui/ui/sonner';
 import { useAuth } from '@/providers/auth-provider';
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
@@ -230,6 +230,27 @@ export function useGroupMutations(groupId: string) {
     }
   };
 
+  const endMembership = async (membershipId: string, successKey: string, errorKey: string) => {
+    setIsLoading(true);
+    try {
+      await serverConfirmed(leaveGroupAction({ id: membershipId }, { silent: true }));
+      toast.success(translateText(successKey));
+      return { success: true };
+    } catch (error) {
+      toast.error(translateText(errorKey));
+      return { success: false, error };
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const withdrawMembershipInvitation = (membershipId: string) =>
+    endMembership(
+      membershipId,
+      'features.groups.toasts.invitationWithdrawn',
+      'features.groups.toasts.invitationWithdrawFailed'
+    );
+
   /**
    * Reject a membership request
    */
@@ -245,20 +266,11 @@ export function useGroupMutations(groupId: string) {
     void senderName;
     void groupName;
 
-    setIsLoading(true);
-    try {
-      const result = leaveGroupAction({ id: membershipId });
-
-      await waitForClientApply(result);
-
-      toast.success(translateText('generated.inline.0563_membership_request_rejected_d887e10e'));
-      return { success: true };
-    } catch (error) {
-      toast.error(translateText('generated.inline.0564_failed_to_reject_membership_2c6cfce3'));
-      return { success: false, error };
-    } finally {
-      setIsLoading(false);
-    }
+    return endMembership(
+      membershipId,
+      'generated.inline.0563_membership_request_rejected_d887e10e',
+      'generated.inline.0564_failed_to_reject_membership_2c6cfce3'
+    );
   };
 
   /**
@@ -278,20 +290,11 @@ export function useGroupMutations(groupId: string) {
     void senderName;
     void groupName;
 
-    setIsLoading(true);
-    try {
-      const result = leaveGroupAction({ id: membershipId });
-
-      await waitForClientApply(result);
-
-      toast.success(translateText('generated.inline.0565_member_removed_successfully_cf2f4ee1'));
-      return { success: true };
-    } catch (error) {
-      toast.error(translateText('generated.inline.0566_failed_to_remove_member_d02ff7dc'));
-      return { success: false, error };
-    } finally {
-      setIsLoading(false);
-    }
+    return endMembership(
+      membershipId,
+      'generated.inline.0565_member_removed_successfully_cf2f4ee1',
+      'generated.inline.0566_failed_to_remove_member_d02ff7dc'
+    );
   };
 
   /**
@@ -524,6 +527,7 @@ export function useGroupMutations(groupId: string) {
     inviteUsers,
     approveMembership,
     rejectMembership,
+    withdrawMembershipInvitation,
     removeMember,
     changeMemberRole,
     changeMemberRoles,

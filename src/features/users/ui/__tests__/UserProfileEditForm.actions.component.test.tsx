@@ -25,7 +25,9 @@ vi.mock('@/features/file-upload/ui/MediaUpload', () => ({ MediaUpload: () => nul
 vi.mock('@/features/payments/ui/SubscriptionPlansGrid', () => ({
   SubscriptionPlansGrid: () => null,
 }));
-vi.mock('@/features/payments/ui/SubscriptionStatus', () => ({ SubscriptionStatus: () => null }));
+vi.mock('@/features/payments/ui/SubscriptionStatusView', () => ({
+  SubscriptionStatusView: () => null,
+}));
 vi.mock('@/features/create/ui/FormStyleSelector', () => ({ FormStyleSelector: () => null }));
 vi.mock('@/features/navigation/toggles/theme-toggle', () => ({ ThemeToggle: () => null }));
 vi.mock('@/features/navigation/toggles/language-toggle', () => ({ LanguageToggle: () => null }));
@@ -94,7 +96,8 @@ describe('UserProfileEditForm action contracts', () => {
           activeSubscriptionAmount: 0,
           pendingChange: null,
           hasStripeCustomer: true,
-          subscriptionRefreshKey: 0,
+          subscriptionStatus: { data: null, isLoading: false, error: null },
+          onRetrySubscription: vi.fn(),
           isCheckoutLoading: false,
           isPlanActive: () => false,
           hasCustomPlan: false,

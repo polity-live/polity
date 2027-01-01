@@ -6,6 +6,25 @@ import { schema } from '../schema';
 import { serverMutators } from '../server-mutators';
 
 describe('Zero registry smoke tests', () => {
+  it('joins article editors through the publishing group ID', () => {
+    expect(schema.relationships.blog.group_memberships).toEqual([
+      {
+        sourceField: ['group_id'],
+        destField: ['group_id'],
+        destSchema: 'group_membership',
+        cardinality: 'many',
+      },
+    ]);
+    expect(schema.relationships.blog.group_guest_accesses).toEqual([
+      {
+        sourceField: ['group_id'],
+        destField: ['group_id'],
+        destSchema: 'group_guest_access',
+        cardinality: 'many',
+      },
+    ]);
+  });
+
   it('loads the composed schema, query registry, and mutator registries without a database', () => {
     expect(schema.tables.user).toBeDefined();
     expect(schema.tables.group).toBeDefined();

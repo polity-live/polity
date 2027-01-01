@@ -15,3 +15,51 @@ export async function waitForAppReady(page: Page, timeout = DEFAULT_APP_READY_TI
     timeout,
   });
 }
+
+/** Delay one Zero subscription while the rest of the app continues to load. */
+export async function holdZeroSubscription(page: Page, queryName: string) {
+  const pending: (() => void)[] = [];
+  let holding = true;
+  await page.routeWebSocket(/\/sync\/v\d+\/connect(?:\?|$)/, socket => {
+    const server = socket.connectToServer();
+    socket.onMessage(message => {
+      if (!holding || typeof message !== 'string' || !message.includes(queryName)) {
+        server.send(message);
+        return;
+      }
+
+      const [type, body] = JSON.parse(message) as [
+        string,
+        { desiredQueriesPatch?: { op: string; name?: string }[] },
+      ];
+      const patches = body.desiredQueriesPatch;
+      if ((type !== 'changeDesiredQueries' && type !== 'initConnection') || !patches) {
+        server.send(message);
+        return;
+      }
+
+      const matches = (patch: (typeof patches)[number]) =>
+        patch.op === 'put' && patch.name === queryName;
+      const delayed = patches.filter(matches);
+      if (delayed.length === 0) {
+        server.send(message);
+        return;
+      }
+      pending.push(() =>
+        server.send(JSON.stringify(['changeDesiredQueries', { desiredQueriesPatch: delayed }]))
+      );
+      const ready = patches.filter(patch => !matches(patch));
+      if (type === 'initConnection' || ready.length > 0) {
+        server.send(JSON.stringify([type, { ...body, desiredQueriesPatch: ready }]));
+      }
+    });
+  });
+
+  return {
+    pending: () => pending.length,
+    release() {
+      holding = false;
+      for (const forward of pending.splice(0)) forward();
+    },
+  };
+}

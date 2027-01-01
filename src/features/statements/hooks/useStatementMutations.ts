@@ -1,7 +1,17 @@
 import { useState } from 'react';
 import { useStatementActions } from '@/zero/statements/useStatementActions';
-import { waitForClientApply } from '@/zero/mutate-with-server-check';
+import { serverConfirmed, waitForClientApply } from '@/zero/mutate-with-server-check';
 import { deriveStatementMediaType } from '@/zero/statements/content';
+import type { StatementSurveyEdit } from '@/zero/statements/schema';
+
+export interface StatementUpdateOptions {
+  imageUrl?: string | null;
+  isStory?: boolean;
+  survey?: StatementSurveyEdit;
+  title?: string | null;
+  videoUrl?: string | null;
+  visibility?: 'public' | 'authenticated' | 'private';
+}
 
 /**
  * Hook for statement mutations.
@@ -12,6 +22,7 @@ export function useStatementMutations() {
     createStatement: create,
     updateStatement: update,
     deleteStatement: remove,
+    setSupportVote,
     createSupportVote,
     updateSupportVote,
     deleteSupportVote,
@@ -67,15 +78,9 @@ export function useStatementMutations() {
   const updateStatement = async (
     statementId: string,
     text: string | null,
-    options: {
-      imageUrl?: string | null;
-      isStory?: boolean;
-      title?: string | null;
-      videoUrl?: string | null;
-      visibility?: 'public' | 'authenticated' | 'private';
-    } = {}
+    options: StatementUpdateOptions = {}
   ) => {
-    const { imageUrl, isStory, title, videoUrl, visibility } = options;
+    const { imageUrl, isStory, survey, title, videoUrl, visibility } = options;
     setIsLoading(true);
     try {
       const updateResult = update({
@@ -89,8 +94,10 @@ export function useStatementMutations() {
           : {}),
         ...(isStory !== undefined && { is_story: isStory, expires_at: null }),
         ...(visibility !== undefined && { visibility }),
+        ...(survey && { survey }),
       });
       await waitForClientApply(updateResult);
+      if (survey) await serverConfirmed(updateResult);
 
       return { success: true };
     } catch (error) {
@@ -118,6 +125,7 @@ export function useStatementMutations() {
     createStatement,
     updateStatement,
     deleteStatement,
+    setSupportVote,
     createSupportVote,
     updateSupportVote,
     deleteSupportVote,

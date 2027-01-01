@@ -234,12 +234,12 @@ describe('search result list/card branches', () => {
       />
     );
     const controls = screen.getAllByRole('button');
+    expect(controls).toHaveLength(2);
+    expect(controls[0].getAttribute('aria-pressed')).toBe('true');
+    expect(controls[1].getAttribute('aria-pressed')).toBe('false');
     fireEvent.click(controls[0]);
     fireEvent.click(controls[1]);
-    fireEvent.keyDown(controls[1], { key: 'Escape' });
-    fireEvent.keyDown(controls[1], { key: 'Enter' });
-    fireEvent.keyDown(controls[2], { key: ' ' });
-    expect(select).toHaveBeenCalledTimes(3);
+    expect(select).toHaveBeenCalledTimes(2);
     view.rerender(
       <SpatialSearchResultsList
         parentRef={ref}

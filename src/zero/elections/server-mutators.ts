@@ -4,6 +4,7 @@ import {
   parseDelegateElectionMetadata,
   type DelegateElectionAssignmentMeta,
 } from '@/features/elections/logic/electionAssignmentMetadata';
+import { collectExistingDelegateSeatRoleIds } from '@/features/elections/logic/delegateElectionScheduling';
 import { logElectionFlowServer } from '@/features/elections/logic/electionFlowLogging';
 import {
   resolveElectionMode,
@@ -614,11 +615,24 @@ async function syncConfirmedDelegatesFromSeatRoles(
     correlationId?: string | null;
   }
 ) {
-  const allSeatRoleIds = [...new Set(args.meta.allSeatRoleIds.filter(Boolean))];
-  if (allSeatRoleIds.length === 0) {
+  if (args.meta.allSeatRoleIds.length === 0) {
     return;
   }
 
+  // Elections can close in a different order than they were created.
+  const sourceGroupRoles = await tx.run(
+    zql.role
+      .where('group_id', args.meta.sourceGroupId)
+      .where('scope', 'group')
+      .whereExists('elections')
+      .related('elections')
+  );
+  const linkedSeatRoleIds = collectExistingDelegateSeatRoleIds(
+    sourceGroupRoles,
+    args.meta.sourceGroupId,
+    args.meta.targetEventId
+  );
+  const allSeatRoleIds = [...new Set([...args.meta.allSeatRoleIds, ...linkedSeatRoleIds])];
   const holderHistory = await tx.run(
     zql.role_holder_history.where('role_id', 'IN', allSeatRoleIds)
   );

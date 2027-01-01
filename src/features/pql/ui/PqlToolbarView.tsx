@@ -62,7 +62,7 @@ interface PqlToolbarViewProps<TItem, TFieldKey extends string> {
   fields: readonly PqlFieldDefinition<TItem, TFieldKey>[];
   onBuilderOpenChange: (open: boolean) => void;
   onCustomFilterDelete: (filterId: string) => void;
-  onCustomFilterSave: (filter: PqlFilter<TFieldKey>) => void;
+  onCustomFilterSave: (filter: PqlFilter<TFieldKey>) => void | Promise<void>;
   onCustomFilterToggle: (filterId: string) => void;
   onCustomFiltersOpenChange: (open: boolean) => void;
   onEditFilter: (filter: PqlFilter<TFieldKey> | null) => void;
@@ -125,12 +125,12 @@ export function PqlToolbarView<TItem, TFieldKey extends string>({
         data-slot="pql-search-row"
         className={
           compact
-            ? 'flex min-w-0 items-center gap-2'
+            ? 'flex min-w-0 flex-wrap items-center gap-2'
             : 'flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center'
         }
       >
         <SearchField
-          fieldClassName="min-w-0 flex-1"
+          fieldClassName={compact ? 'min-w-0 flex-[1_1_12rem]' : 'min-w-0 flex-1'}
           placeholder={searchPlaceholder}
           value={searchQuery}
           onValueChange={onSearchQueryChange}

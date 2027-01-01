@@ -89,6 +89,7 @@ export function EditorViewShell({ model }: EditorViewShellProps) {
     entityId,
     entityType,
     existingCollaboratorIds,
+    getLatestContent,
     hasAccess,
     hasUnsavedChanges,
     isEditingTitle,
@@ -230,6 +231,9 @@ export function EditorViewShell({ model }: EditorViewShellProps) {
     );
   }
 
+  const canSaveVersion =
+    showTopToolbar && capabilities.versioning && !plateReadOnly && !isAmendmentEventPhase;
+
   return (
     <DocumentEditorSurface
       compact={compactToolbarSpacing}
@@ -248,21 +252,17 @@ export function EditorViewShell({ model }: EditorViewShellProps) {
             )}
 
             {/* Version Control */}
-            {capabilities.versioning &&
-              userId &&
-              contentEntityId &&
-              !plateReadOnly &&
-              !isAmendmentEventPhase && (
-                <VersionControl
-                  entityType={entityType}
-                  entityId={contentEntityId}
-                  currentContent={content}
-                  currentUserId={userId}
-                  onRestoreVersion={restoreVersion}
-                  amendmentId={amendmentId}
-                  amendmentTitle={amendmentTitle}
-                />
-              )}
+            {canSaveVersion && userId && contentEntityId && (
+              <VersionControl
+                entityType={entityType}
+                entityId={contentEntityId}
+                currentContent={getLatestContent}
+                currentUserId={userId}
+                onRestoreVersion={restoreVersion}
+                amendmentId={amendmentId}
+                amendmentTitle={amendmentTitle}
+              />
+            )}
 
             {/* Suggestion View Toggle (visible in suggest/vote modes) */}
             {(mode === 'suggest_internal' ||
@@ -306,6 +306,7 @@ export function EditorViewShell({ model }: EditorViewShellProps) {
           isSavingTitle={isSavingTitle}
           saveStatus={saveStatus}
           hasUnsavedChanges={hasUnsavedChanges}
+          canSaveVersion={Boolean(canSaveVersion && userId && contentEntityId)}
           presenceSlot={
             <OnlineCollaboratorAvatars
               collaborators={entity.collaborators}

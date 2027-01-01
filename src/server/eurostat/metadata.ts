@@ -242,7 +242,7 @@ export async function getEurostatDatasetMetadata(
     entry ?? (await findEurostatCatalogueEntry(normalizedCode, language, signal));
   const [structureResponse, constraintResponse] = await Promise.all([
     fetch(
-      `${EUROSTAT_BASE_URL}/sdmx/2.1/datastructure/ESTAT/${encodeURIComponent(normalizedCode)}/latest?references=children`,
+      `${EUROSTAT_BASE_URL}/sdmx/2.1/dataflow/ESTAT/${encodeURIComponent(normalizedCode)}/latest?references=descendants&detail=referencepartial`,
       { signal }
     ),
     fetch(

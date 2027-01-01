@@ -7,6 +7,10 @@ import type { CalendarEvent } from '@/features/events/hooks/useCalendarView';
 import { cn } from '@/features/shared/utils/utils';
 
 export function getCompactCalendarEventClassName(event: CalendarEvent): string {
+  if (event.status === 'cancelled') {
+    return 'border-border bg-muted text-foreground';
+  }
+
   if (event.isMeeting && event.isBookedByMe) {
     return getSemanticToneClasses('success').surface;
   }
@@ -23,7 +27,7 @@ export function getCompactCalendarEventClassName(event: CalendarEvent): string {
 }
 
 export function getCompactCalendarEventMetaClassName(event: CalendarEvent): string {
-  if (event.isMeeting) {
+  if (event.status === 'cancelled' || event.isMeeting) {
     return 'text-muted-foreground';
   }
 

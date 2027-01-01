@@ -22,6 +22,7 @@ import {
   isBranchEditable,
   type AmendmentProcessBranchSource,
 } from '@/features/amendments/logic/amendmentBranchDisplay';
+import { getAmendmentPermissionFlags } from '@/features/amendments/logic/amendmentPermissions';
 import type { EventSuggestionTarget } from './ChangeRequestsView';
 import { useChangeRequests } from '../hooks/useChangeRequests';
 import {
@@ -202,7 +203,6 @@ export function useChangeRequestsPageContainerController({
   const { ensureEventSuggestionChangeRequestVotes } = useAgendaActions();
   const agendaCrVoting = useAgendaItemCRVoting(agendaItemId, userId);
   const { verifyVotingPassword } = useVotingPasswordActions();
-  const amendmentPermissions = usePermissions({ amendment: amendment as never });
   const eventId = agendaItem?.event_id ?? agendaItem?.event?.id ?? undefined;
   const eventPermissions = usePermissions({ eventId });
   const eventSuggestionPermissions = usePermissionEvaluator();
@@ -260,8 +260,10 @@ export function useChangeRequestsPageContainerController({
     isVotingEditingMode(selectedBranchEditingMode) ||
     isEventVoteCardsMode(selectedBranchEditingMode) ||
     isEventVoteCardsMode(amendmentEditingMode);
-  const canManageInternalVotes = Boolean(amendment) && amendmentPermissions.canManage('amendments');
-  const canVoteInternal = Boolean(amendment) && amendmentPermissions.can('vote', 'amendments');
+  const {
+    canManageChangeRequestVotes: canManageInternalVotes,
+    canVoteOnChangeRequests: canVoteInternal,
+  } = getAmendmentPermissionFlags(amendment, userId);
   const canVoteEvent = Boolean(eventId) && eventPermissions.canVote();
   const internalVotingBranchIds = useMemo(
     () =>

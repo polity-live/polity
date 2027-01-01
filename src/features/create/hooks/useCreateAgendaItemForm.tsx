@@ -1123,10 +1123,8 @@ export function useCreateAgendaItemForm(): CreateFormConfig {
                   props: {
                     delegateAssignment: Boolean(linkedAssignment),
                     type,
-                    lockedTitle: translateText('generated.inline.0308_typ_edcaf9aa'),
-                    lockedDescription: translateText(
-                      'generated.inline.0309_dieser_auftrag_erstellt_immer_einen_tagesordn_3d58b481'
-                    ),
+                    lockedTitle: t('pages.create.agendaItem.typeLabel'),
+                    lockedDescription: t('pages.create.agendaItem.assignmentElectionType'),
                     onTypeChange: setType,
                   },
                 },
@@ -1220,17 +1218,9 @@ export function useCreateAgendaItemForm(): CreateFormConfig {
                             kind: 'customComponent' as const,
                             component: AgendaDelegateSeatNotice,
                             props: {
-                              prefix: translateText(
-                                'generated.inline.0312_es_werden_automatisch_1599e87a'
-                              ),
-                              seatCount: delegateSeatCount,
-                              seatLabel:
-                                delegateSeatCount === 1
-                                  ? translateText('generated.inline.0043_einzelwahl_8c93376c')
-                                  : translateText('generated.inline.0044_einzelwahlen_c5379380'),
-                              suffix: translateText(
-                                'generated.inline.0313_fuer_die_aus_dem_auftrag_berechneten_delegier_67926bfc'
-                              ),
+                              text: t('pages.create.agendaItem.seatCount.singleElectionNotice', {
+                                count: delegateSeatCount,
+                              }),
                             },
                           },
                         ]

@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -372,10 +372,10 @@ describe('VoteCastDialog', () => {
       context?.reportProgress('sync', 'complete');
     });
 
-    render(
+    const renderDialog = (handleOpenChange: (open: boolean) => void) => (
       <VoteCastDialog
         open
-        onOpenChange={onOpenChange}
+        onOpenChange={handleOpenChange}
         phase="indication"
         title="Budget vote"
         choices={[
@@ -387,6 +387,7 @@ describe('VoteCastDialog', () => {
         onCastVote={onCastVote}
       />
     );
+    const { rerender } = render(renderDialog(onOpenChange));
 
     fireEvent.click(screen.getByRole('button', { name: /support/i }));
     expect(screen.getAllByText('Support')).toHaveLength(2);
@@ -431,9 +432,23 @@ describe('VoteCastDialog', () => {
 
     expect(screen.queryByText('Stimme abgegeben')).toBeNull();
     expect(onOpenChange).not.toHaveBeenCalledWith(false);
-    confirmServer();
-    expect(await screen.findByText('Stimme abgegeben')).toBeTruthy();
-    await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false), { timeout: 1500 });
+    vi.useFakeTimers();
+    try {
+      await act(async () => confirmServer());
+      expect(screen.getByText('Stimme abgegeben').getAttribute('role')).toBe('status');
+
+      act(() => vi.advanceTimersByTime(350));
+      expect(screen.getByText('Stimme abgegeben')).toBeTruthy();
+      expect(onOpenChange).not.toHaveBeenCalledWith(false);
+
+      const currentOnOpenChange = vi.fn();
+      rerender(renderDialog(currentOnOpenChange));
+      act(() => vi.advanceTimersByTime(100));
+      expect(currentOnOpenChange).toHaveBeenCalledWith(false);
+      expect(onOpenChange).not.toHaveBeenCalledWith(false);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('returns to PIN entry without casting when password verification fails', async () => {

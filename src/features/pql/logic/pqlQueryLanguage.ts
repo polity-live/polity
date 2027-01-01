@@ -6,7 +6,6 @@ import {
   type PqlOperator,
   type PqlScalar,
 } from './applyPqlFilter';
-import { translate as translateText } from '@/features/shared/hooks/use-translation';
 import { toLocalTimestamp } from '@/features/shared/logic/localDateTime';
 
 type PqlTokenType =
@@ -670,7 +669,11 @@ export function getCursorContext<TItem, TFieldKey extends string>(
   let partialStart = cursor;
   let tokensForState = tokens;
 
-  if (lastToken && lastToken.end === beforeCursor.length && !hasTrailingWhitespace) {
+  if (
+    lastToken &&
+    lastToken.end === beforeCursor.length &&
+    (!hasTrailingWhitespace || lastToken.type === 'string')
+  ) {
     if (lastToken.type === 'comparison') {
       partial = lastToken.value;
       partialStart = lastToken.start;
@@ -818,7 +821,13 @@ export function getPqlSuggestions<TItem, TFieldKey extends string>(
   fields: readonly PqlFieldDefinition<TItem, TFieldKey>[]
 ): PqlSuggestion[] {
   const context = getCursorContext(query, cursor, fields);
-  const replacementEnd = cursor;
+  const activeToken =
+    context.partialStart < cursor && cursor < query.length
+      ? tokenizePql(query).find(
+          token => token.start === context.partialStart && token.end >= cursor
+        )
+      : undefined;
+  const replacementEnd = activeToken?.end ?? cursor;
   const suggestions: PqlSuggestion[] = [];
   const field = context.lastField;
 
@@ -847,13 +856,14 @@ export function getPqlSuggestions<TItem, TFieldKey extends string>(
   }
 
   if (context.state === 'EXPECT_OPERATOR' && field) {
+    const followingQuery = query.slice(replacementEnd);
     const operatorSuggestions = field.operators.map(operator => {
       const token = getOperatorLabel(operator);
       const insertText =
-        operator === translateText('generated.inline.0137_in_af10ef20')
-          ? translateText('generated.inline.0138_in_d9850243')
-          : operator === 'is_set'
-            ? translateText('generated.inline.0139_is_set_20c41b90')
+        operator === 'in' && !/^\s*\(/.test(followingQuery)
+          ? 'IN ('
+          : operator === 'is_set' && /^\s+SET\b/i.test(followingQuery)
+            ? 'IS '
             : `${token} `;
 
       return {
@@ -878,12 +888,15 @@ export function getPqlSuggestions<TItem, TFieldKey extends string>(
   }
 
   if (context.state === 'EXPECT_SET') {
+    const precedingCharacter = query[context.partialStart - 1] ?? '';
+    const existingSet =
+      context.partialStart === cursor ? /^\s*SET\b/i.exec(query.slice(cursor))?.[0] : undefined;
     suggestions.push({
-      label: translateText('generated.inline.0140_set_55c5d810'),
-      insertText: 'SET ',
+      label: 'SET',
+      insertText: /\s/.test(precedingCharacter) ? 'SET ' : ' SET ',
       kind: 'operator',
       replaceStart: context.partialStart,
-      replaceEnd: replacementEnd,
+      replaceEnd: existingSet ? cursor + existingSet.length : replacementEnd,
     });
   }
 
@@ -907,7 +920,7 @@ export function getPqlSuggestions<TItem, TFieldKey extends string>(
         entry => `${entry.label} ${entry.value}`,
         context.partial
       )) {
-        const literal = formatSuggestionValue(option.label);
+        const literal = formatSuggestionValue(option.value);
         suggestions.push({
           label: option.label,
           insertText: context.state === 'EXPECT_VALUE' ? `${literal} ` : literal,
@@ -975,9 +988,13 @@ export function applyPqlSuggestion(
   cursor: number,
   suggestion: PqlSuggestion
 ): { value: string; caretPosition: number } {
-  const nextValue = `${value.slice(0, suggestion.replaceStart)}${suggestion.insertText}${value.slice(suggestion.replaceEnd)}`;
+  const suffix = value.slice(suggestion.replaceEnd);
+  const replacement =
+    suggestion.insertText.endsWith(' ') && /^\s/.test(suffix)
+      ? suggestion.insertText.slice(0, -1)
+      : suggestion.insertText;
   return {
-    value: nextValue,
+    value: `${value.slice(0, suggestion.replaceStart)}${replacement}${suffix}`,
     caretPosition: suggestion.replaceStart + suggestion.insertText.length,
   };
 }

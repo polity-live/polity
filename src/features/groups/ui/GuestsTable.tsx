@@ -67,13 +67,11 @@ function getGuestDisplayName(user: GuestAccessUserLike | null | undefined) {
 function getGuestStatusLabel(status: string | null | undefined) {
   switch (status) {
     case 'active':
-      return 'Active';
     case 'invited':
-      return 'Invited';
     case 'requested':
-      return 'Requested';
+      return translateText(`features.groups.memberships.guestStatuses.${status}`);
     default:
-      return 'Unknown';
+      return translateText('features.groups.memberships.guestStatuses.unknown');
   }
 }
 
@@ -242,19 +240,21 @@ export function GuestsTable<TGuestAccess extends GuestAccessLike>({
         <span className="flex items-center gap-2">
           <UserRoundCheck className="h-5 w-5" />
           {title}
-          <CountBadge count={guests.length} />
+          {virtualSource ? null : <CountBadge count={guests.length} />}
         </span>
       }
       description={description}
     >
       {virtualSource ? (
         <VirtualDataTable
+          ariaLabel={title}
           columns={columns}
           source={virtualSource}
           emptyTitle={translateText('generated.inline.0687_no_guests_yet_a19e5185')}
         />
       ) : (
         <DataTable
+          ariaLabel={title}
           columns={columns}
           data={[...guests]}
           getRowId={guest => guest.id}

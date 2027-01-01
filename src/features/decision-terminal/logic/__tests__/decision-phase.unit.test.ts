@@ -10,8 +10,9 @@ describe('normalizeDecisionVotingPhase', () => {
 
   it('normalizes final and closed statuses', () => {
     expect(normalizeDecisionVotingPhase('final')).toBe('final');
-    expect(normalizeDecisionVotingPhase('final')).toBe('final');
     expect(normalizeDecisionVotingPhase('closed')).toBe('closed');
     expect(normalizeDecisionVotingPhase('completed')).toBe('closed');
+    expect(normalizeDecisionVotingPhase('runoff_required')).toBe('closed');
+    expect(normalizeDecisionVotingPhase('no_winner')).toBe('closed');
   });
 });

@@ -1,10 +1,64 @@
-import type { Browser } from '@playwright/test';
+import { pbkdf2Sync } from 'node:crypto';
+import type { Browser, Page } from '@playwright/test';
 
 import { authenticateActor, type E2EActorUser } from '../auth';
 import type { E2EDatabase } from '../db';
 import type { E2ERunFixture } from '../test';
 import type { SeedData } from '../seed';
 import { deterministicE2EUuid } from '../run';
+
+export const E2E_VOTING_PIN = '2468';
+
+/** Start observing before entering the last PIN digit so a brief confirmation cannot be missed. */
+export function waitForVoteConfirmationAndClose(page: Page) {
+  return page.evaluate(() => {
+    return new Promise<{ selectionReappeared: boolean; confirmationToCloseMs: number }>(
+      (resolve, reject) => {
+        let confirmedAt: number | undefined;
+        let selectionReappeared = false;
+        let frame: number;
+        const timeout = window.setTimeout(() => {
+          window.cancelAnimationFrame(frame);
+          reject(new Error('The ballot did not show confirmation and close.'));
+        }, 60_000);
+
+        function observe(currentTime: number) {
+          const status = document.querySelector(
+            '[data-slot="vote-submission-overlay"] [role="status"]'
+          );
+          if (
+            status &&
+            /^(Vote submitted|Stimme abgegeben)$/i.test(status.textContent?.trim() ?? '')
+          ) {
+            confirmedAt ??= currentTime;
+          }
+          if (confirmedAt !== undefined) {
+            const closingDialog = document.querySelector(
+              '[data-slot="dialog-content"][data-state="closed"]'
+            );
+            selectionReappeared ||= Boolean(
+              closingDialog?.querySelector('[data-slot="vote-cast-centered-shell"]')
+            );
+            if (!status && !closingDialog) {
+              window.clearTimeout(timeout);
+              resolve({ selectionReappeared, confirmationToCloseMs: currentTime - confirmedAt });
+              return;
+            }
+          }
+          frame = window.requestAnimationFrame(observe);
+        }
+
+        frame = window.requestAnimationFrame(observe);
+      }
+    );
+  });
+}
+
+export function fixtureVotingPasswordHash(pin: string) {
+  const salt = Buffer.alloc(16, 11);
+  const hash = pbkdf2Sync(pin, salt, 100_000, 32, 'sha256');
+  return `${salt.toString('base64')}:${hash.toString('base64')}`;
+}
 
 export type GovernanceActorRole = 'agenda-manager' | 'collaborator' | 'voter-a' | 'voter-b';
 

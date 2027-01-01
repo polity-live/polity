@@ -74,8 +74,8 @@ export function ConversationHeader({
 
   const avatarContent = (
     <div className="relative h-10 w-10 flex-shrink-0">
-      <Avatar className="h-10 w-10 rounded-md">
-        <AvatarImage src={display.avatar || undefined} />
+      <Avatar aria-hidden="true" className="h-10 w-10 rounded-md">
+        <AvatarImage src={display.avatar || undefined} alt="" />
         <AvatarFallback className="rounded-md">
           {display.name?.[0]?.toUpperCase() || 'U'}
         </AvatarFallback>

@@ -1,5 +1,5 @@
 import { featureThemeClassName } from '@/features/shared/theme';
-import type { FormEventHandler } from 'react';
+import { useEffect, useRef, type FormEventHandler } from 'react';
 import { ArrowRight, Mail, MailCheck, UserPlus } from 'lucide-react';
 
 import { FormButton, FormCard, PasswordField, TextField } from '@/features/shared/ui/form';
@@ -106,11 +106,22 @@ export function SignUpFormView({
   onGoToSignIn,
   onUseDifferentEmail,
 }: SignUpFormViewProps) {
+  const emailInput = useRef<HTMLInputElement>(null);
+  const returningToEmail = useRef(false);
+
+  useEffect(() => {
+    if (!pendingConfirmationEmail && returningToEmail.current) {
+      returningToEmail.current = false;
+      emailInput.current?.focus();
+    }
+  }, [pendingConfirmationEmail]);
+
   if (pendingConfirmationEmail) {
     return (
       <FormCard
         title={copy.confirmationPendingTitle}
         description={copy.confirmationPendingDescription}
+        focusTitle
         icon={<MailCheck className={featureThemeClassName('authForgotPasswordFormInfoIcon')} />}
         contentClassName="space-y-4"
       >
@@ -129,7 +140,10 @@ export function SignUpFormView({
           type="button"
           variant="outline"
           className="w-full"
-          onClick={onUseDifferentEmail}
+          onClick={() => {
+            returningToEmail.current = true;
+            onUseDifferentEmail();
+          }}
         >
           {copy.useDifferentEmail}
         </FormButton>
@@ -146,6 +160,7 @@ export function SignUpFormView({
       <form data-action-id="auth.sign-up.submit.password" onSubmit={onSubmit} className="space-y-4">
         <TextField
           id="email"
+          ref={emailInput}
           type="email"
           label={copy.emailLabel}
           placeholder={copy.emailPlaceholder}
@@ -198,7 +213,11 @@ export function SignUpFormView({
           data-valid={showConfirmPasswordSuccess ? 'true' : undefined}
         />
 
-        {displayError ? <InlineNotice variant="destructive">{displayError}</InlineNotice> : null}
+        {displayError ? (
+          <InlineNotice variant="destructive" role="alert">
+            {displayError}
+          </InlineNotice>
+        ) : null}
 
         <FormButton
           data-action-id="auth.sign-up.submit.password"

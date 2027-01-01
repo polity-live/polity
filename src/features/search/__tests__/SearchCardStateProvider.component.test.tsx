@@ -7,6 +7,7 @@ const mocks = vi.hoisted(() => ({
   rows: new Map<string, readonly Record<string, unknown>[]>(),
   activeQueries: new Set<string>(),
   subscriptionResult: 'complete' as 'cached' | 'complete',
+  delegationResult: 'complete' as 'unknown' | 'complete',
 }));
 
 vi.mock('@/providers/auth-provider', () => ({
@@ -31,7 +32,14 @@ vi.mock('@rocicorp/zero/react', () => ({
     if (query) mocks.activeQueries.add(query);
     return [
       mocks.rows.get(query) ?? [],
-      { type: query === 'subscriptions' ? mocks.subscriptionResult : 'complete' },
+      {
+        type:
+          query === 'subscriptions'
+            ? mocks.subscriptionResult
+            : query === 'delegations'
+              ? mocks.delegationResult
+              : 'complete',
+      },
     ];
   },
 }));
@@ -48,6 +56,7 @@ afterEach(() => {
   mocks.rows.clear();
   mocks.activeQueries.clear();
   mocks.subscriptionResult = 'complete';
+  mocks.delegationResult = 'complete';
   vi.unstubAllGlobals();
 });
 
@@ -156,6 +165,38 @@ describe('SearchCardStateProvider', () => {
       'participations',
       'subscriptions',
     ]);
+  });
+
+  it('keeps only delegate assembly participation pending while delegations load', () => {
+    let state: ReturnType<typeof useSearchCardState> = null;
+    function CaptureState() {
+      state = useSearchCardState();
+      return null;
+    }
+    mocks.delegationResult = 'unknown';
+    const page = () => (
+      <SearchCardStateProvider contentTypes={['event']}>
+        <CaptureState />
+      </SearchCardStateProvider>
+    );
+    const view = render(page());
+    const project = (eventType: string) =>
+      requireCardState(state).getEventState({
+        id: 'event-1',
+        eventType,
+        visibility: 'public',
+        groupId: 'group-1',
+        participantCount: 0,
+      });
+
+    expect(project('delegate_assembly').isLoading).toBe(true);
+    expect(project('general_assembly').isLoading).toBe(false);
+    expect(project('open').isLoading).toBe(false);
+    expect(project('on_invite').isLoading).toBe(false);
+
+    mocks.delegationResult = 'complete';
+    view.rerender(page());
+    expect(project('delegate_assembly').isLoading).toBe(false);
   });
 
   it('projects viewer state from entity indexes without mixing unrelated rows', () => {

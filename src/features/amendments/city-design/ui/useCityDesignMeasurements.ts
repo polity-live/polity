@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import type {
   CityDesignComparisonLayer,
+  CityDesignInteractionMode,
   CityDesignLocalPoint,
   CityDesignStateV1,
   CityDesignObjectCategory,
@@ -20,6 +21,8 @@ export interface CityDesignSelectionRef {
 }
 export function useCityDesignMeasurements({
   design,
+  interactionMode,
+  onInteractionModeChange,
   selectedObjectId,
   selectedOsmWayId,
   onObjectSelect,
@@ -29,6 +32,8 @@ export function useCityDesignMeasurements({
   sceneControllerRef,
 }: {
   design: CityDesignStateV1;
+  interactionMode: CityDesignInteractionMode;
+  onInteractionModeChange: (mode: CityDesignInteractionMode) => void;
   selectedObjectId: string | null;
   selectedOsmWayId: string | null;
   onObjectSelect: (id: string | null) => void;
@@ -40,8 +45,8 @@ export function useCityDesignMeasurements({
   const [selection, setSelection] = useState<CityDesignSelectionRef[]>([]);
   const selectionRef = useRef(selection);
   selectionRef.current = selection;
-  const [multiSelectActive, setMultiSelectActive] = useState(false);
-  const [measurementActive, setMeasurementActive] = useState(false);
+  const multiSelectActive = interactionMode === 'multiple-selection';
+  const measurementActive = interactionMode === 'measure';
   const [measurement, setMeasurement] = useState<StreetMeasurement | null>(null);
   const [awaitingEnd, setAwaitingEnd] = useState(false);
   const [measurementLayer, setMeasurementLayer] = useState<CityDesignComparisonLayer>('design');
@@ -207,9 +212,11 @@ export function useCityDesignMeasurements({
     selectObject,
     selectOsm,
     multiSelectActive,
-    setMultiSelectActive,
+    setMultiSelectActive: (active: boolean) =>
+      onInteractionModeChange(active ? 'multiple-selection' : 'select'),
     measurementActive,
-    setMeasurementActive,
+    setMeasurementActive: (active: boolean) =>
+      onInteractionModeChange(active ? 'measure' : 'select'),
     measurement,
     measurementResult: result,
     awaitingEnd,

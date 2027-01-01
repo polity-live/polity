@@ -125,10 +125,12 @@ describe('useVotingPasswordTabController', () => {
   it('covers short password and empty-confirmation validation boundaries', () => {
     const { result } = renderHook(() => useVotingPasswordTabController({ userId: 'user-1' }));
     act(() => result.current.votingPasswordProps.onPasswordChange('12'));
+    act(() => result.current.votingPasswordProps.onConfirmPasswordChange('12'));
     expect(result.current.votingPasswordProps).toMatchObject({
       isValid: false,
       showPasswordError: true,
       showPasswordSuccess: false,
+      showConfirmPasswordSuccess: false,
     });
     act(() => result.current.votingPasswordProps.onConfirmPasswordChange(''));
     expect(result.current.votingPasswordProps.showConfirmPasswordError).toBe(false);

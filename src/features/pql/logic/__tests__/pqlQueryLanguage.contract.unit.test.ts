@@ -299,7 +299,7 @@ describe('PQL cursor and suggestion state machine', () => {
     );
     expect(getPqlSuggestions('text C', 6, FIELDS).map(entry => entry.label)).toEqual(['CONTAINS']);
     expect(getPqlSuggestions('text IS ', 8, FIELDS)).toEqual([
-      expect.objectContaining({ label: expect.any(String), insertText: 'SET ' }),
+      expect.objectContaining({ label: 'SET', insertText: 'SET ' }),
     ]);
     expect(getPqlSuggestions('enabled == ', 11, FIELDS).map(entry => entry.label)).toEqual([
       'true',
@@ -320,8 +320,8 @@ describe('PQL cursor and suggestion state machine', () => {
     );
     expect(getPqlSuggestions('status == ', 10, FIELDS)).toEqual(
       expect.arrayContaining([
-        expect.objectContaining({ label: 'Open', insertText: 'Open ', detail: 'open' }),
-        expect.objectContaining({ label: 'In progress', insertText: '"In progress" ' }),
+        expect.objectContaining({ label: 'Open', insertText: 'open ', detail: 'open' }),
+        expect.objectContaining({ label: 'In progress', insertText: '"in progress" ' }),
       ])
     );
     expect(getPqlSuggestions('status == Op', 12, FIELDS).map(entry => entry.label)).toEqual([
@@ -332,8 +332,8 @@ describe('PQL cursor and suggestion state machine', () => {
     ]);
     expect(getPqlSuggestions('status IN (', 11, FIELDS)).toEqual(
       expect.arrayContaining([
-        expect.objectContaining({ label: 'Open', insertText: 'Open' }),
-        expect.objectContaining({ label: 'In progress', insertText: '"In progress"' }),
+        expect.objectContaining({ label: 'Open', insertText: 'open' }),
+        expect.objectContaining({ label: 'In progress', insertText: '"in progress"' }),
       ])
     );
     expect(getPqlSuggestions('status IN (Open ', 16, FIELDS).map(entry => entry.label)).toEqual([
@@ -361,5 +361,19 @@ describe('PQL cursor and suggestion state machine', () => {
         replaceEnd: 9,
       })
     ).toEqual({ value: 'before replacement after', caretPosition: 18 });
+  });
+
+  it('completes IS SET when the caret immediately follows IS', () => {
+    const cursor = 'text IS'.length;
+
+    for (const query of ['text IS', 'text IS SET']) {
+      const [suggestion] = getPqlSuggestions(query, cursor, FIELDS);
+
+      expect(suggestion.label).toBe('SET');
+      expect(applyPqlSuggestion(query, cursor, suggestion)).toEqual({
+        value: 'text IS SET ',
+        caretPosition: 'text IS SET '.length,
+      });
+    }
   });
 });

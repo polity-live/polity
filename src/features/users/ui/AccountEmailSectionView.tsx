@@ -21,6 +21,7 @@ interface AccountEmailSectionCopy {
 interface AccountEmailSectionViewProps {
   copy: AccountEmailSectionCopy;
   currentEmailValue: string;
+  pendingConfirmation?: string;
   newEmail: string;
   requiresInitialPassword: boolean;
   isBusy: boolean;
@@ -36,6 +37,7 @@ interface AccountEmailSectionViewProps {
 export function AccountEmailSectionView({
   copy,
   currentEmailValue,
+  pendingConfirmation,
   newEmail,
   requiresInitialPassword,
   isBusy,
@@ -61,6 +63,11 @@ export function AccountEmailSectionView({
           disabled
           className="bg-muted"
         />
+        {pendingConfirmation ? (
+          <div role="status">
+            <InlineNotice variant="info">{pendingConfirmation}</InlineNotice>
+          </div>
+        ) : null}
 
         <form onSubmit={onSubmit} className="space-y-4" data-action-id="users.account.email.submit">
           {requiresInitialPassword ? (

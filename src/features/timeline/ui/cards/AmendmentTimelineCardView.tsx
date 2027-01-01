@@ -16,6 +16,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/features/shared/ui/ui
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/features/shared/ui/ui/tooltip';
 import { ShareButton } from '@/features/shared/ui/action-buttons/ShareButton.tsx';
 import { HashtagDisplay } from '@/features/shared/ui/hashtags';
+import type { EditingMode } from '@/zero/amendments/editing-mode-policy';
 import {
   TimelineCardBase,
   TimelineCardHeader,
@@ -23,56 +24,7 @@ import {
   TimelineCardActions,
   TimelineCardBadge,
 } from './TimelineCardBase';
-import type { EditingMode } from '@/zero/amendments/editing-mode-policy';
 
-type AmendmentTimelineStatus = EditingMode | 'accepted' | 'approved' | 'pending' | 'withdrawn';
-
-export interface AmendmentTimelineCardProps {
-  amendment: {
-    id: string;
-    title: string;
-    subtitle?: string;
-    description?: string;
-    status: AmendmentTimelineStatus;
-    supportPercentage?: number;
-    supportCount?: number;
-    opposeCount?: number;
-    commentCount?: number;
-    groupName?: string;
-    /** Group ID for linking to group page */
-    groupId?: string;
-    /** Stats for collaborators count */
-    collaboratorCount?: number;
-    /** Stats for supporting groups count */
-    supportingGroupsCount?: number;
-    /** Stats for change requests count */
-    changeRequestCount?: number;
-    /** Hashtags for the amendment */
-    hashtags?: { id: string; tag: string }[];
-    /** User's collaboration status */
-    collaborationStatus?: 'member' | 'admin' | 'invited' | 'requested' | null;
-    /** Whether user is subscribed to this amendment */
-    isSubscribed?: boolean;
-  };
-  /** Called when user requests collaboration */
-  onRequestCollaboration?: () => void;
-  /** Called when user leaves collaboration */
-  onLeaveCollaboration?: () => void;
-  /** Called when user accepts invitation */
-  onAcceptInvitation?: () => void;
-  /** Called when user withdraws request */
-  onWithdrawRequest?: () => void;
-  /** Called when user toggles subscription */
-  onToggleSubscription?: () => void;
-  /** Loading state for collaboration actions */
-  isCollaborationLoading?: boolean;
-  /** Loading state for subscription action */
-  isSubscriptionLoading?: boolean;
-  onSupport?: () => void;
-  onOppose?: () => void;
-  href?: string;
-  className?: string;
-}
 export interface AmendmentTimelineCardViewProps {
   amendment: any;
   onRequestCollaboration: any;

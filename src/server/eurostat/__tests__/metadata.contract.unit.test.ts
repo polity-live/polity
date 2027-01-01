@@ -190,6 +190,11 @@ describe('getEurostatDatasetDetails', () => {
     const { getEurostatDatasetDetails } = await loadModule();
     const details = await getEurostatDatasetDetails(' data ', 'de');
 
+    expect(mocks.fetch).toHaveBeenNthCalledWith(
+      1,
+      'https://eurostat.test/sdmx/2.1/dataflow/ESTAT/DATA/latest?references=descendants&detail=referencepartial',
+      { signal: undefined }
+    );
     expect(details).toMatchObject({
       code: 'DATA',
       language: 'de',

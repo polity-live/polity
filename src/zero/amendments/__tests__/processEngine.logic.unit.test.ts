@@ -333,6 +333,21 @@ describe('process-engine pure business rules', () => {
       })
     ).toMatchObject({ result: 'tie', totalEligible: 0 });
   });
+
+  it('uses the frozen electorate when deciding whether to advance an amendment', () => {
+    expect(
+      resolveDecisionVoteOutcome({
+        majority_type: 'absolute',
+        offline_electorate_size: 6,
+        electorate_snapshotted_at: 100,
+        choices: [
+          { id: 'yes', label: 'Yes', order_index: 0 },
+          { id: 'no', label: 'No', order_index: 1 },
+        ],
+        offline_tallies: [{ choice_id: 'yes', phase: 'final', count: 3 }],
+      })
+    ).toMatchObject({ result: 'rejected', totalEligible: 6 });
+  });
 });
 
 test.prop(

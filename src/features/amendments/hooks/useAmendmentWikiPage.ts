@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 import { toast } from '@/features/shared/ui/ui/sonner';
 import { useAuth } from '@/providers/auth-provider';
@@ -26,7 +26,7 @@ import {
 } from '../logic/supporterDirectory';
 import type { VoteValue } from '@/features/shared/ui/voting/VoteButtons';
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
-import { waitForClientApply } from '@/zero/mutate-with-server-check';
+import { serverConfirmed } from '@/zero/mutate-with-server-check';
 
 export function useAmendmentWikiPage(amendmentId: string) {
   const navigate = useNavigate();
@@ -38,7 +38,9 @@ export function useAmendmentWikiPage(amendmentId: string) {
   // Collaboration hook
   const collaborationData = useAmendmentCollaboration(amendmentId);
 
-  const { supportAmendment, updateSupportVote, deleteSupportVote } = useAmendmentActions();
+  const { setSupportVote } = useAmendmentActions();
+  const votePending = useRef(false);
+  const [isVotePending, setIsVotePending] = useState(false);
 
   // All data via facade
   const facadeResult = useAmendmentState({
@@ -126,6 +128,7 @@ export function useAmendmentWikiPage(amendmentId: string) {
   );
 
   const handleVote = async (voteValue: VoteValue) => {
+    if (votePending.current) return;
     if (!user?.id) {
       toast.error(translateText('generated.inline.0138_please_log_in_to_vote_59574e84'));
       return;
@@ -135,27 +138,18 @@ export function useAmendmentWikiPage(amendmentId: string) {
       return;
     }
 
+    votePending.current = true;
+    setIsVotePending(true);
     try {
-      if (voteState.userVote) {
-        if (voteValue === 0) {
-          await waitForClientApply(deleteSupportVote(voteState.userVote.id));
-        } else {
-          await waitForClientApply(
-            updateSupportVote({ id: voteState.userVote.id, vote: voteValue })
-          );
-        }
-      } else if (voteValue !== 0) {
-        await waitForClientApply(
-          supportAmendment({
-            id: crypto.randomUUID(),
-            amendment_id: amendmentId,
-            vote: voteValue,
-          })
-        );
-      }
+      await serverConfirmed(
+        setSupportVote({ id: crypto.randomUUID(), amendment_id: amendmentId, vote: voteValue })
+      );
     } catch (error) {
       console.error('Error voting:', error);
       toast.error(translateText('generated.inline.0140_failed_to_vote_68d9f4e2'));
+    } finally {
+      votePending.current = false;
+      setIsVotePending(false);
     }
   };
 
@@ -207,6 +201,7 @@ export function useAmendmentWikiPage(amendmentId: string) {
     // Vote
     ...voteState,
     handleVote,
+    isVotePending,
 
     // Clone
     ...cloneData,

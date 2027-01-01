@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 interface SurveyVote {
   id: string;
@@ -62,19 +62,31 @@ export function useStatementSurvey({ survey, userId }: UseStatementSurveyOptions
     return null;
   }, [userId, options]);
 
-  const isExpired = survey ? Date.now() > survey.ends_at : false;
+  const deadline = survey?.ends_at;
+  const remaining = deadline === undefined ? 0 : deadline - Date.now();
+  const isExpired = deadline !== undefined && remaining <= 0;
+  const [, setClockTick] = useState(0);
+  useEffect(() => {
+    if (deadline === undefined || isExpired) return;
+    let timer: ReturnType<typeof setTimeout>;
+    const scheduleTick = () => {
+      const delay = Math.max(0, Math.min(60_000, deadline - Date.now()));
+      timer = setTimeout(() => {
+        setClockTick(tick => tick + 1);
+        if (Date.now() < deadline) scheduleTick();
+      }, delay);
+    };
+    scheduleTick();
+    return () => clearTimeout(timer);
+  }, [deadline, isExpired]);
 
-  const timeRemaining = useMemo(() => {
-    if (!survey || isExpired) return null;
-    const diff = survey.ends_at - Date.now();
-    const hours = Math.floor(diff / 3_600_000);
-    const minutes = Math.floor((diff % 3_600_000) / 60_000);
-    if (hours >= 24) {
-      const days = Math.floor(hours / 24);
-      return `${days}d`;
-    }
-    return hours > 0 ? `${hours}h ${minutes}m` : `${minutes}m`;
-  }, [survey, isExpired]);
+  let timeRemaining: string | null = null;
+  if (remaining > 0) {
+    const hours = Math.floor(remaining / 3_600_000);
+    const minutes = Math.floor((remaining % 3_600_000) / 60_000);
+    if (hours >= 24) timeRemaining = `${Math.floor(hours / 24)}d`;
+    else timeRemaining = hours > 0 ? `${hours}h ${minutes}m` : `${minutes}m`;
+  }
 
   return {
     survey,

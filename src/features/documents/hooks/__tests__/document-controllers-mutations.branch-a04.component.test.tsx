@@ -4,13 +4,8 @@ import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const state = vi.hoisted(() => ({
-  addCollaborator: vi.fn(),
-  combine: vi.fn((..._args: unknown[]) => ({
-    client: Promise.resolve(),
-    server: Promise.resolve(),
-  })),
-  createAmendment: vi.fn(),
-  createDocument: vi.fn(),
+  confirm: vi.fn(),
+  createFullAmendment: vi.fn(),
   deleteDocument: vi.fn(),
   facadeDocuments: [] as any[],
   navigate: vi.fn(),
@@ -28,19 +23,17 @@ vi.mock('@/features/shared/ui/ui/sonner', () => ({
 vi.mock('@/features/shared/hooks/use-translation', () => ({ translate: (key: string) => key }));
 vi.mock('@/zero/documents/useDocumentActions', () => ({
   useDocumentActions: () => ({
-    addCollaborator: state.addCollaborator,
-    createDocument: state.createDocument,
     deleteDocument: state.deleteDocument,
   }),
 }));
 vi.mock('@/zero/amendments/useAmendmentActions', () => ({
-  useAmendmentActions: () => ({ createAmendment: state.createAmendment }),
+  useAmendmentActions: () => ({ createFullAmendment: state.createFullAmendment }),
 }));
 vi.mock('@/zero/mutate-with-server-check', () => ({
+  serverConfirmed: (...args: unknown[]) => state.confirm(...args),
   waitForClientApply: (...args: unknown[]) => state.wait(...args),
 }));
 vi.mock('@/features/notifications/utils/mutation-finalization', () => ({
-  combineMutationResults: (...args: unknown[]) => state.combine(...args),
   trackMutationFinalization: (...args: unknown[]) => state.track(...args),
 }));
 vi.mock('../useGroupDocuments', () => ({
@@ -57,10 +50,12 @@ import { useGroupDocumentsList } from '../useGroupDocumentsList';
 beforeEach(() => {
   vi.clearAllMocks();
   state.facadeDocuments = [];
-  state.createAmendment.mockReturnValue({ client: Promise.resolve(), server: Promise.resolve() });
-  state.createDocument.mockReturnValue({ client: Promise.resolve(), server: Promise.resolve() });
-  state.addCollaborator.mockReturnValue({ client: Promise.resolve(), server: Promise.resolve() });
+  state.createFullAmendment.mockReturnValue({
+    client: Promise.resolve(),
+    server: Promise.resolve(),
+  });
   state.deleteDocument.mockReturnValue({ client: Promise.resolve(), server: Promise.resolve() });
+  state.confirm.mockResolvedValue(undefined);
   state.wait.mockResolvedValue(undefined);
   vi.spyOn(crypto, 'randomUUID')
     .mockReturnValueOnce('00000000-0000-4000-8000-000000000001')
@@ -72,7 +67,7 @@ afterEach(() => vi.restoreAllMocks());
 
 describe('create document dialog controller remaining branches', () => {
   it('rejects blank titles and accepts a valid title', async () => {
-    const onCreateDocument = vi.fn(async () => undefined);
+    const onCreateDocument = vi.fn(async () => true);
     const { result } = renderHook(() =>
       useCreateDocumentDialogController({ onCreateDocument, isCreating: false })
     );
@@ -87,14 +82,38 @@ describe('create document dialog controller remaining branches', () => {
     expect(result.current).toMatchObject({ isOpen: false, title: '' });
   });
 
-  it('handles Enter, busy Enter, and unrelated keys independently', () => {
-    const onCreateDocument = vi.fn(async () => undefined);
+  it('keeps the original title and dialog open until a retry succeeds', async () => {
+    const onCreateDocument = vi.fn().mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+    const { result } = renderHook(() =>
+      useCreateDocumentDialogController({ onCreateDocument, isCreating: false })
+    );
+    act(() => {
+      result.current.onOpenChange(true);
+      result.current.onTitleChange('  Draft council briefing  ');
+    });
+    await act(() => result.current.onCreate());
+    expect(result.current).toMatchObject({
+      isOpen: true,
+      hasError: true,
+      title: '  Draft council briefing  ',
+    });
+
+    await act(() => result.current.onCreate());
+    expect(onCreateDocument.mock.calls).toEqual([
+      ['Draft council briefing'],
+      ['Draft council briefing'],
+    ]);
+    expect(result.current).toMatchObject({ isOpen: false, hasError: false, title: '' });
+  });
+
+  it('handles Enter, busy Enter, and unrelated keys independently', async () => {
+    const onCreateDocument = vi.fn(async () => true);
     const idle = renderHook(() =>
       useCreateDocumentDialogController({ onCreateDocument, isCreating: false })
     );
     act(() => idle.result.current.onTitleChange('Enter title'));
     act(() => idle.result.current.onKeyDown({ key: 'Other' } as never));
-    act(() => idle.result.current.onKeyDown({ key: 'Enter' } as never));
+    await act(async () => idle.result.current.onKeyDown({ key: 'Enter' } as never));
 
     const busy = renderHook(() =>
       useCreateDocumentDialogController({ onCreateDocument, isCreating: true })
@@ -115,6 +134,7 @@ describe('document mutation remaining branches', () => {
       '00000000-0000-4000-8000-000000000002'
     );
     expect(state.track).toHaveBeenCalledOnce();
+    expect(state.confirm).toHaveBeenCalledOnce();
     expect(state.navigate).toHaveBeenCalledWith({
       to: '/group/group-1/editor/00000000-0000-4000-8000-000000000002',
     });
@@ -122,7 +142,7 @@ describe('document mutation remaining branches', () => {
 
   it('reports pre-finalization failure but suppresses duplicate post-finalization errors', async () => {
     const pre = renderHook(() => useDocumentMutations('group-1'));
-    state.createAmendment.mockImplementationOnce(() => {
+    state.createFullAmendment.mockImplementationOnce(() => {
       throw new Error('early');
     });
     await expect(
@@ -131,16 +151,14 @@ describe('document mutation remaining branches', () => {
     expect(state.toastError).toHaveBeenCalledOnce();
 
     vi.clearAllMocks();
-    state.createAmendment.mockReturnValue({ client: Promise.resolve(), server: Promise.resolve() });
-    state.createDocument.mockReturnValue({ client: Promise.resolve(), server: Promise.resolve() });
-    state.addCollaborator.mockReturnValue({ client: Promise.resolve(), server: Promise.resolve() });
-    state.wait.mockRejectedValueOnce(new Error('late'));
+    state.confirm.mockRejectedValueOnce(new Error('late'));
     const post = renderHook(() => useDocumentMutations('group-1'));
     await expect(
       post.result.current.createDocument('Title', 'group-1', 'user-1')
     ).resolves.toBeNull();
     expect(state.track).toHaveBeenCalledOnce();
     expect(state.toastError).not.toHaveBeenCalled();
+    expect(state.navigate).not.toHaveBeenCalled();
   });
 
   it('deletes successfully and reports delete failures', async () => {
@@ -155,17 +173,33 @@ describe('document mutation remaining branches', () => {
 
 describe('group documents list remaining branches', () => {
   it('skips creation without a user and creates when a user is present', async () => {
-    const createDocument = state.createDocument;
     const missing = renderHook(() => useGroupDocumentsList({ groupId: 'group-1' }));
     await act(() => missing.result.current.onCreateDocument('Title'));
-    expect(createDocument).not.toHaveBeenCalled();
+    expect(state.createFullAmendment).not.toHaveBeenCalled();
 
     const present = renderHook(() =>
       useGroupDocumentsList({ groupId: 'group-1', groupName: 'Group', userId: 'user-1' })
     );
     await act(() => present.result.current.onCreateDocument('Title'));
-    expect(createDocument).toHaveBeenLastCalledWith(
-      expect.objectContaining({ content: expect.any(Array), editing_mode: 'single' }),
+    expect(state.createFullAmendment).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        group_document: true,
+        amendment: expect.objectContaining({
+          id: '00000000-0000-4000-8000-000000000001',
+          group_id: 'group-1',
+          document_id: null,
+        }),
+        document: expect.objectContaining({
+          id: '00000000-0000-4000-8000-000000000002',
+          amendment_id: '00000000-0000-4000-8000-000000000001',
+          content: expect.any(Array),
+          editing_mode: 'single',
+        }),
+        document_collaborator: expect.objectContaining({
+          user_id: 'user-1',
+          document_id: '00000000-0000-4000-8000-000000000002',
+        }),
+      }),
       { notificationMode: 'silent' }
     );
   });

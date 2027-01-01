@@ -26,6 +26,7 @@ export interface MeetupTimelineCardProps {
   meetup: {
     id: string;
     title: string;
+    status?: string | null;
     description?: unknown;
     startDate: MeetupDate;
     endDate?: MeetupDate;
@@ -91,7 +92,7 @@ export function getMeetupStateClassName(options: {
   }
 
   if (options.isPast) {
-    return 'opacity-70';
+    return 'border-border';
   }
 
   return undefined;
@@ -113,14 +114,16 @@ export function MeetupTimelineCard({
   const bookingCount = meetup.bookingCount ?? meetup.participants?.length ?? 0;
   const maxBookings = Math.max(1, meetup.maxBookings ?? 1);
   const state = getMeetupTimelineState(startDate, endDate);
+  const isCancelled = meetup.status === 'cancelled';
   const isPast = state === 'past';
   const isFull = bookingCount >= maxBookings;
   const isBookedByMe = Boolean(meetup.isBookedByMe);
   const isOwner = Boolean(meetup.isOwner);
-  const isBookable = Boolean(meetup.isBookable);
+  const isBookable = Boolean(meetup.isBookable) && !isCancelled;
   const canBook = Boolean(onBook) && !isOwner && isBookable && !isBookedByMe && !isFull && !isPast;
   const canCancel = Boolean(onCancel) && !isOwner && isBookedByMe && !isPast;
-  const canDelete = Boolean(onDelete) && isOwner && !isPast && !meetup.isRecurringInstance;
+  const canDelete =
+    Boolean(onDelete) && isOwner && !isCancelled && !isPast && !meetup.isRecurringInstance;
   const dateLabel = getMeetupDateLabel(startDate);
   const participantLabel =
     bookingCount === 1
@@ -143,7 +146,7 @@ export function MeetupTimelineCard({
       className={cn(
         getMeetupStateClassName({
           isPast,
-          isBookedByMe,
+          isBookedByMe: isBookedByMe && !isCancelled,
           isBookable,
           isFull,
         }),
@@ -158,7 +161,11 @@ export function MeetupTimelineCard({
         href={href}
         subtitle={meetup.organizerName}
         badge={
-          state === 'live' ? (
+          isCancelled ? (
+            <BadgeControl variant="secondary">
+              {t('features.events.detail.status.cancelled')}
+            </BadgeControl>
+          ) : state === 'live' ? (
             <BadgeControl variant="destructive" pulse>
               <span className={cn('h-2 w-2 rounded-full', dangerTone.dot)} />
               {t('features.timeline.cards.happeningNow')}
@@ -175,8 +182,7 @@ export function MeetupTimelineCard({
           <div
             className={cn(
               'min-w-20 rounded-xl border px-3 py-2 text-center shadow-sm',
-              eventTone.softSurface,
-              isPast && 'opacity-60'
+              eventTone.softSurface
             )}
           >
             <span className="text-muted-foreground text-xs font-medium uppercase">
@@ -207,7 +213,7 @@ export function MeetupTimelineCard({
             </div>
           )}
 
-          {meetup.onlineUrl && (
+          {meetup.onlineUrl && !isCancelled && (
             <div className="flex items-center justify-center gap-1.5">
               <Video className="h-3.5 w-3.5 flex-shrink-0" />
               <span>
@@ -229,10 +235,10 @@ export function MeetupTimelineCard({
               {t('features.calendar.eventCard.yourMeeting')}
             </BadgeControl>
           )}
-          {!isOwner && isBookedByMe && (
+          {!isCancelled && !isOwner && isBookedByMe && (
             <BadgeControl tone="successTint">{t('features.calendar.meeting.booked')}</BadgeControl>
           )}
-          {!isBookedByMe && isFull && (
+          {!isCancelled && !isBookedByMe && isFull && (
             <BadgeControl variant="outline">
               {t('features.calendar.meeting.fullyBooked')}
             </BadgeControl>
@@ -242,7 +248,7 @@ export function MeetupTimelineCard({
               {t('features.calendar.meeting.available')}
             </BadgeControl>
           )}
-          {isPast && (
+          {!isCancelled && isPast && (
             <BadgeControl variant="secondary">
               {translateText('generated.inline.1161_past_405c12fb')}
             </BadgeControl>
@@ -272,7 +278,7 @@ export function MeetupTimelineCard({
           </div>
         )}
 
-        {meetup.onlineUrl && (
+        {meetup.onlineUrl && !isCancelled && (
           <div className="mt-3">
             <a
               data-action-id="timeline.meetup.online.open"

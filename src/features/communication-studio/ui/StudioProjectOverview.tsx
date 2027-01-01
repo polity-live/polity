@@ -9,7 +9,7 @@ import { SearchField } from '@/features/shared/ui/form';
 import { ScrollableTabsList } from '@/features/shared/ui/navigation';
 import { SmartLink } from '@/features/shared/ui/navigation/SmartLink';
 import { Card, CardContent } from '@/features/shared/ui/ui/card';
-import { Tabs, TabsTrigger } from '@/features/shared/ui/ui/tabs';
+import { Tabs, TabsContent, TabsTrigger } from '@/features/shared/ui/ui/tabs';
 import { useTranslation } from '@/features/shared/hooks/use-translation';
 import type { useStudioController } from '../hooks/useStudioController';
 import { StudioInvitations } from './StudioInvitations';
@@ -50,6 +50,58 @@ export function StudioProjectOverview({
     });
   }, [groupId, ownerFilter, ownerId, searchQuery, studioProjects]);
 
+  const projectResults = (
+    <section aria-label={tr('projects')}>
+      {isLoading ? (
+        <p role="status" className="text-muted-foreground py-8 text-center">
+          {tr('loading')}
+        </p>
+      ) : visibleProjects.length === 0 ? (
+        <Card>
+          <CardContent className="text-muted-foreground py-12 text-center text-sm">
+            {studioProjects.length === 0 ? tr('empty') : tr('noMatchingProjects')}
+          </CardContent>
+        </Card>
+      ) : view === 'compact' ? (
+        <div className="bg-card overflow-hidden rounded-xl border">
+          {visibleProjects.map(project => (
+            <EntityListRow
+              key={project.id}
+              type="document"
+              typeLabel={tr(project.kind)}
+              title={project.title}
+              summary={project.is_template ? tr('templateSaved') : undefined}
+              metadata={!groupId && project.owner_id !== ownerId ? tr('sharedWithMe') : undefined}
+              href={projectHref(project.id)}
+              actionId="communication-studio.studio-workspace.open"
+            />
+          ))}
+        </div>
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {visibleProjects.map(project => (
+            <SmartLink
+              data-action-id="communication-studio.studio-workspace.open"
+              key={project.id}
+              className="bg-card hover:border-primary rounded-xl border p-5 text-left"
+              href={projectHref(project.id)}
+            >
+              <div className="mb-4 flex h-28 items-center justify-center rounded bg-[#12362D] font-serif text-xl text-[#FFFCF6]">
+                {project.title}
+              </div>
+              <span className="font-semibold">{project.title}</span>
+              <p className="text-muted-foreground text-sm">
+                {tr(project.kind)}
+                {project.is_template ? ` · ${tr('templateSaved')}` : ''}
+                {!groupId && project.owner_id !== ownerId ? ` · ${tr('sharedWithMe')}` : ''}
+              </p>
+            </SmartLink>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+
   return (
     <main className="mx-auto max-w-6xl space-y-5 p-4 md:p-8">
       <h1 className="sr-only">{tr('title')}</h1>
@@ -88,7 +140,9 @@ export function StudioProjectOverview({
           ) : null
         }
       />
-      {!groupId && (
+      {groupId ? (
+        projectResults
+      ) : (
         <Tabs value={ownerFilter} onValueChange={value => setOwnerFilter(value as OwnerFilter)}>
           <ScrollableTabsList>
             <TabsTrigger
@@ -110,57 +164,13 @@ export function StudioProjectOverview({
               {tr('sharedWithMe')}
             </TabsTrigger>
           </ScrollableTabsList>
+          {(['all', 'mine', 'shared'] as const).map(filter => (
+            <TabsContent key={filter} value={filter} className="mt-5">
+              {projectResults}
+            </TabsContent>
+          ))}
         </Tabs>
       )}
-      <section aria-label={tr('projects')}>
-        {isLoading ? (
-          <p role="status" className="text-muted-foreground py-8 text-center">
-            {tr('loading')}
-          </p>
-        ) : visibleProjects.length === 0 ? (
-          <Card>
-            <CardContent className="text-muted-foreground py-12 text-center text-sm">
-              {studioProjects.length === 0 ? tr('empty') : tr('noMatchingProjects')}
-            </CardContent>
-          </Card>
-        ) : view === 'compact' ? (
-          <div className="bg-card overflow-hidden rounded-xl border">
-            {visibleProjects.map(project => (
-              <EntityListRow
-                key={project.id}
-                type="document"
-                typeLabel={tr(project.kind)}
-                title={project.title}
-                summary={project.is_template ? tr('templateSaved') : undefined}
-                metadata={!groupId && project.owner_id !== ownerId ? tr('sharedWithMe') : undefined}
-                href={projectHref(project.id)}
-                actionId="communication-studio.studio-workspace.open"
-              />
-            ))}
-          </div>
-        ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {visibleProjects.map(project => (
-              <SmartLink
-                data-action-id="communication-studio.studio-workspace.open"
-                key={project.id}
-                className="bg-card hover:border-primary rounded-xl border p-5 text-left"
-                href={projectHref(project.id)}
-              >
-                <div className="mb-4 flex h-28 items-center justify-center rounded bg-[#12362D] font-serif text-xl text-[#FFFCF6]">
-                  {project.title}
-                </div>
-                <span className="font-semibold">{project.title}</span>
-                <p className="text-muted-foreground text-sm">
-                  {tr(project.kind)}
-                  {project.is_template ? ` · ${tr('templateSaved')}` : ''}
-                  {!groupId && project.owner_id !== ownerId ? ` · ${tr('sharedWithMe')}` : ''}
-                </p>
-              </SmartLink>
-            ))}
-          </div>
-        )}
-      </section>
       {!groupId && <StudioInvitations />}
     </main>
   );

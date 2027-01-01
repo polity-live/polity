@@ -1,4 +1,4 @@
-import { render, screen, waitFor, fireEvent, cleanup } from '@testing-library/react';
+import { act, render, screen, waitFor, fireEvent, cleanup } from '@testing-library/react';
 import { beforeEach, afterEach, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import { DatasetExplorer } from '../DatasetExplorer';
@@ -463,3 +463,62 @@ it('validates a one-sided quick period before committing, preserving filters on 
     })
   );
 });
+
+it.each([1280, 320])(
+  'keeps the applied period distinct from edits during validation at width %s',
+  async width => {
+    await page.viewport(width, 740);
+    const apply = vi.fn();
+    render(
+      <div style={{ height: '100dvh', display: 'flex', flexDirection: 'column' }}>
+        <DatasetExplorer
+          request={{ ...request, filters: { period: { start: 2022, end: 2022 } } }}
+          title="Quick period"
+          onBack={() => undefined}
+          onApply={apply}
+        />
+      </div>
+    );
+    const adopt = screen.getByRole('button', { name: 'Apply selection' });
+    const applyQuick = screen.getByRole('button', { name: 'Apply quick filters' });
+    const from = screen.getByRole('textbox', { name: 'From year' });
+    const to = screen.getByRole('textbox', { name: 'To year' });
+    await waitFor(() => expect(adopt).toBeEnabled());
+
+    const loadPreview = vi.mocked(loadDatasetPreview);
+    const loadNormally = loadPreview.getMockImplementation()!;
+    let finishValidation!: () => Promise<void>;
+    loadPreview.mockImplementationOnce(
+      (...args) =>
+        new Promise(resolve => {
+          finishValidation = async () => resolve(await loadNormally(...args));
+        })
+    );
+    await userEvent.fill(to, '2024');
+    await userEvent.fill(from, '2024');
+    await userEvent.click(applyQuick);
+    expect(applyQuick).toBeDisabled();
+    const validationSignal = loadPreview.mock.lastCall?.[2];
+
+    await userEvent.fill(to, '2025');
+    await userEvent.fill(from, '2025');
+    expect.soft(screen.queryByText('Data period: 2022–2022')).toBeVisible();
+    expect.soft(validationSignal?.aborted).toBe(true);
+    await act(finishValidation);
+    await waitFor(() => expect(adopt).toBeEnabled());
+    expect.soft(screen.queryByText('Data period: 2022–2022')).toBeVisible();
+    expect
+      .soft(screen.queryByText('Only applied quick filters are included when you continue.'))
+      .toBeVisible();
+
+    await userEvent.click(applyQuick);
+    await waitFor(() => expect(adopt).toBeEnabled());
+    expect(screen.getByText('Data period: 2025–2025')).toBeVisible();
+    await userEvent.click(adopt);
+    expect(apply).toHaveBeenCalledWith(
+      expect.objectContaining({
+        filters: expect.objectContaining({ period: { start: 2025, end: 2025 } }),
+      })
+    );
+  }
+);

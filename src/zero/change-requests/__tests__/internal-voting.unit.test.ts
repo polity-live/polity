@@ -124,10 +124,10 @@ describe('internal change request voting close rules', () => {
       openChangeRequest,
       {
         id: 'amendment-1',
+        created_by_id: 'user-1',
         internal_cr_voting_close_trigger: 'all_collaborators_voted',
       },
       [
-        votingCollaborator('user-1'),
         votingCollaborator('user-2', 'admin'),
         {
           user_id: 'user-3',
@@ -137,12 +137,13 @@ describe('internal change request voting close rules', () => {
       ],
       votes,
       openChangeRequest,
-      [votingCollaborator('user-1'), votingCollaborator('user-2', 'admin')],
-      votes,
       {
         id: 'amendment-1',
+        created_by_id: 'user-1',
         internal_cr_resolution_visibility: 'public',
       },
+      [votingCollaborator('user-2', 'admin')],
+      votes,
     ]);
 
     await maybeFinalizeInternalChangeRequestVote({
@@ -162,6 +163,9 @@ describe('internal change request voting close rules', () => {
         visibilityScope: 'public',
       })
     );
+    expect(tx.mutate.change_request.update).toHaveBeenLastCalledWith(
+      expect.objectContaining({ votes_for: 2, votes_against: 0 })
+    );
   });
 
   it('finalizes expired minute-based votes and rejects ties', async () => {
@@ -176,12 +180,12 @@ describe('internal change request voting close rules', () => {
         internal_cr_voting_close_trigger: 'after_minutes',
       },
       { ...openChangeRequest, voting_deadline: 4_000 },
-      [votingCollaborator('user-1'), votingCollaborator('user-2')],
-      votes,
       {
         id: 'amendment-1',
         internal_cr_resolution_visibility: 'public',
       },
+      [votingCollaborator('user-1'), votingCollaborator('user-2')],
+      votes,
     ]);
 
     await maybeFinalizeInternalChangeRequestVote({
@@ -266,43 +270,61 @@ describe('internal change request voting close rules', () => {
 
   it('deduplicates eligible collaborators and honors scoped vote rights', async () => {
     const collaborators = [
-      { user_id: 'missing-role' },
-      { user_id: 'missing-rights', role: {} },
+      { user_id: 'missing-role', status: 'admin' },
+      { user_id: 'missing-rights', status: 'active', role: {} },
       {
         user_id: 'wrong-resource',
+        status: 'active',
         role: { action_rights: [{ resource: 'blogs', action: 'vote' }] },
       },
       {
         user_id: 'wrong-action',
+        status: 'active',
         role: { action_rights: [{ resource: 'amendments', action: 'view' }] },
       },
       {
         user_id: 'wrong-amendment',
+        status: 'active',
         role: {
           action_rights: [{ resource: 'amendments', action: 'vote', amendment_id: 'other' }],
         },
       },
       {
         user_id: 'wrong-nested-amendment',
+        status: 'active',
         role: {
           action_rights: [{ resource: 'amendments', action: 'vote', amendment: { id: 'other' } }],
         },
       },
       votingCollaborator('eligible'),
       votingCollaborator('eligible'),
+      votingCollaborator('invited', 'invited'),
       {
         user_id: 42,
+        status: 'active',
         role: { action_rights: [{ resource: 'amendments', action: 'vote' }] },
       },
     ];
     const tx = createTx([
       openChangeRequest,
+      null,
       collaborators,
       [
         { id: 'eligible-vote', user_id: 'eligible', vote: 'accept' },
-        { id: 'ignored-vote', user_id: 'wrong-action', vote: 'reject' },
+        ...[
+          'missing-role',
+          'missing-rights',
+          'wrong-resource',
+          'wrong-action',
+          'wrong-amendment',
+          'wrong-nested-amendment',
+          'invited',
+        ].map(userId => ({
+          id: `ignored-vote-${userId}`,
+          user_id: userId,
+          vote: 'reject',
+        })),
       ],
-      null,
     ]);
 
     await resolveInternalChangeRequestVote({
@@ -314,6 +336,9 @@ describe('internal change request voting close rules', () => {
 
     expect(resolveChangeRequestByVoteResultMock).toHaveBeenCalledWith(
       expect.objectContaining({ voteResult: 'passed', visibilityScope: 'public' })
+    );
+    expect(tx.mutate.change_request.update).toHaveBeenCalledWith(
+      expect.objectContaining({ votes_for: 1, votes_against: 0, votes_abstain: 0 })
     );
   });
 
@@ -402,16 +427,26 @@ describe('internal change request voting close rules', () => {
   });
 
   it('does not finalize all-collaborator voting with no voters or an incomplete ballot', async () => {
-    for (const [collaborators, votes] of [
-      [[], []],
+    for (const [collaborators, votes, authorId] of [
+      [[], [], null],
       [
         [votingCollaborator('user-1'), votingCollaborator('user-2')],
         [{ id: 'vote-1', user_id: 'user-1', vote: 'accept' }],
+        null,
+      ],
+      [
+        [votingCollaborator('user-1')],
+        [{ id: 'vote-1', user_id: 'user-1', vote: 'accept' }],
+        'legacy-author',
       ],
     ] as const) {
       const tx = createTx([
         openChangeRequest,
-        { id: 'amendment-1', internal_cr_voting_close_trigger: 'all_collaborators_voted' },
+        {
+          id: 'amendment-1',
+          created_by_id: authorId,
+          internal_cr_voting_close_trigger: 'all_collaborators_voted',
+        },
         collaborators,
         votes,
       ]);
@@ -451,9 +486,9 @@ describe('internal change request voting close rules', () => {
         { ...openChangeRequest, id: 'final', status: 'rejected', voting_deadline: 1_000 },
       ],
       { ...openChangeRequest, id: 'expired', voting_deadline: 4_000 },
+      { id: 'amendment-1' },
       [votingCollaborator('user-1')],
       [{ id: 'vote', user_id: 'user-1', vote: 'accept' }],
-      { id: 'amendment-1' },
     ]);
     await finalizeExpiredInternalChangeRequestVotesForAmendment({
       tx: tx as never,

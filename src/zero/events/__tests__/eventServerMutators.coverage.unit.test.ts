@@ -208,7 +208,8 @@ function queueTx(responses: Record<string, unknown[]>) {
   return tx;
 }
 
-const ctx = { userID: 'actor', email: 'actor@example.test' } as never;
+const actorId = 'actor';
+const ctx = { userID: actorId, email: 'actor@example.test' } as never;
 
 function eventArgs(overrides: Record<string, unknown> = {}) {
   return {
@@ -1179,28 +1180,37 @@ describe('server event mutator orchestration', () => {
   });
 
   it('enforces meeting capacity and records booking changes', async () => {
-    const missing = queueTx({ event_participant: [[]], event: [null] });
-    await mutators.bookMeeting.fn({
-      tx: missing,
-      ctx,
-      args: { event_id: 'event', instance_date: null } as never,
-    });
-    const unbookable = queueTx({ event_participant: [[]], event: [{ is_bookable: false }] });
-    await mutators.bookMeeting.fn({
-      tx: unbookable,
-      ctx,
-      args: { event_id: 'event', instance_date: null } as never,
-    });
+    const bookingArgs = { event_id: 'event', instance_date: null };
+    for (const event of [
+      null,
+      { is_bookable: false },
+      { is_bookable: true, status: 'cancelled' },
+      { is_bookable: true, creator_id: actorId },
+    ]) {
+      await expect(
+        mutators.bookMeeting.fn({ tx: queueTx({ event: [event] }), ctx, args: bookingArgs })
+      ).rejects.toMatchObject({ payload: { code: 'action_blocked' } });
+    }
 
     const full = queueTx({
       event_participant: [[{ user_id: 'creator' }, { user_id: 'user', instance_date: 0 }]],
       event: [{ is_bookable: true, creator_id: 'creator', max_bookings: 1 }],
     });
-    await mutators.bookMeeting.fn({
-      tx: full,
-      ctx,
-      args: { event_id: 'event', instance_date: null } as never,
+    await expect(
+      mutators.bookMeeting.fn({ tx: full, ctx, args: bookingArgs })
+    ).rejects.toMatchObject({
+      payload: { code: 'action_blocked' },
     });
+
+    await mutators.bookMeeting.fn({
+      tx: queueTx({
+        event_participant: [[{ user_id: actorId, instance_date: 0 }]],
+        event: [{ is_bookable: true, creator_id: 'creator', max_bookings: 1 }],
+      }),
+      ctx,
+      args: bookingArgs,
+    });
+    expect(mocks.shared.bookMeeting.fn).not.toHaveBeenCalled();
 
     const appointment = Date.UTC(2026, 6, 1, 10, 0);
     const available = queueTx({

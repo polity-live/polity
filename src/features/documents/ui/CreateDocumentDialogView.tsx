@@ -1,5 +1,5 @@
 import { Loader2, Plus } from 'lucide-react';
-import type { KeyboardEvent } from 'react';
+import { useEffect, useId, useRef, type KeyboardEvent } from 'react';
 
 import { FormControlInput, FormControlLabel } from '@/features/shared/ui/form';
 import { ScrollableDialogContent } from '@/features/shared/ui/dialog';
@@ -15,6 +15,7 @@ import { translate as translateText } from '@/features/shared/hooks/use-translat
 
 interface CreateDocumentDialogViewProps {
   groupName?: string;
+  hasError: boolean;
   isCreating: boolean;
   isOpen: boolean;
   onCreate: () => void;
@@ -26,6 +27,7 @@ interface CreateDocumentDialogViewProps {
 
 export function CreateDocumentDialogView({
   groupName,
+  hasError,
   isCreating,
   isOpen,
   onCreate,
@@ -34,6 +36,14 @@ export function CreateDocumentDialogView({
   onTitleChange,
   title,
 }: CreateDocumentDialogViewProps) {
+  const titleId = useId();
+  const errorId = `${titleId}-error`;
+  const titleInput = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (hasError && !isCreating) titleInput.current?.focus();
+  }, [hasError, isCreating]);
+
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogTrigger asChild>
@@ -59,11 +69,13 @@ export function CreateDocumentDialogView({
         </DialogHeader>
         <div className="space-y-4 py-4">
           <div className="space-y-2">
-            <FormControlLabel htmlFor="title">
+            <FormControlLabel htmlFor={titleId}>
               {translateText('generated.inline.0407_document_title_73ee9605')}
             </FormControlLabel>
             <FormControlInput
-              id="title"
+              id={titleId}
+              ref={titleInput}
+              aria-describedby={hasError ? errorId : undefined}
               placeholder={translateText('generated.inline.0408_my_document_3916ed57')}
               value={title}
               onChange={event => onTitleChange(event.target.value)}
@@ -71,6 +83,11 @@ export function CreateDocumentDialogView({
               disabled={isCreating}
               autoFocus
             />
+            {hasError ? (
+              <p id={errorId} role="alert" className="text-destructive text-sm">
+                {translateText('generated.inline.0401_failed_to_create_document_c9b3aacf')}
+              </p>
+            ) : null}
           </div>
           <Button
             data-action-id="documents.create.submit"

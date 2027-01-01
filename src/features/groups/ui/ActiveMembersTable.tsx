@@ -274,6 +274,7 @@ export function ActiveMembersTable<TMembership extends ParticipationLike>({
     >
       {virtualSource ? (
         <VirtualDataTable
+          ariaLabel={resolvedTitle}
           columns={columns}
           source={virtualSource}
           emptyTitle={t('components.membershipTables.noActiveMembers')}
@@ -281,6 +282,7 @@ export function ActiveMembersTable<TMembership extends ParticipationLike>({
       ) : scrollRestorationId ? (
         <LocalVirtualDataTable
           key={scrollRestorationId}
+          ariaLabel={resolvedTitle}
           columns={columns}
           rows={members}
           getRowKey={membership => membership.id}
@@ -290,6 +292,7 @@ export function ActiveMembersTable<TMembership extends ParticipationLike>({
         />
       ) : (
         <DataTable
+          ariaLabel={resolvedTitle}
           columns={columns}
           data={members}
           getRowId={membership => membership.id}

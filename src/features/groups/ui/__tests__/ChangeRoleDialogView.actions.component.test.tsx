@@ -32,7 +32,6 @@ describe('ChangeRoleDialogView actions', () => {
         cancelLabel="Cancel"
         submitLabel="Confirm"
         selectedRoleIds={[]}
-        setSelectedRoleIds={vi.fn()}
         rightsOpen={false}
         setRightsOpen={setRightsOpen}
         sortedRoles={[{ id: 'role-1', name: 'Chair', description: 'Leads' }]}

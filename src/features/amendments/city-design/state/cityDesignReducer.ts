@@ -41,6 +41,7 @@ import {
   normalizeCityDesignOsmSnapshot,
 } from '../logic/cityDesignOsm';
 import { updateCityDesignBuildingProperties } from '../logic/cityDesignBuildingUse';
+import { formatCityDesignSelectionAddress } from '../logic/cityDesignSelectionAddress';
 
 export interface CityDesignEditorState {
   design: CityDesignStateV1;
@@ -58,7 +59,12 @@ export interface CityDesignEditorState {
 }
 
 export type CityDesignEditorAction =
-  | { type: 'replace_design'; design: CityDesignStateV1; dirty?: boolean }
+  | {
+      type: 'replace_design';
+      design: CityDesignStateV1;
+      dirty?: boolean;
+      preserveSelection?: boolean;
+    }
   | {
       type: 'set_map_context';
       mapSelection: CityDesignMapSelection;
@@ -66,7 +72,14 @@ export type CityDesignEditorAction =
       invalidateOsm?: boolean;
     }
   | { type: 'set_selection_address'; selectionAddress?: CityDesignSelectionAddress }
-  | { type: 'set_osm_snapshot'; osmSnapshot: CityDesignOsmSnapshot; origin: CityDesignOrigin }
+  | {
+      type: 'set_osm_snapshot';
+      osmSnapshot: CityDesignOsmSnapshot;
+      mapSelection: CityDesignMapSelection;
+      expectedMapSelection: CityDesignStateV1['mapSelection'];
+      selectionAddress?: CityDesignSelectionAddress;
+      fallbackAddressLabel?: string;
+    }
   | { type: 'set_comparison_mode'; comparisonMode: CityDesignComparisonMode }
   | { type: 'set_interaction_mode'; interactionMode: CityDesignInteractionMode }
   | {
@@ -400,13 +413,32 @@ export function cityDesignReducer(
   action: CityDesignEditorAction
 ): CityDesignEditorState {
   switch (action.type) {
-    case 'replace_design':
+    case 'replace_design': {
+      const next = createInitialCityDesignEditorState(action.design);
+      const selectedObjectId =
+        action.preserveSelection &&
+        next.design.objects.some(object => object.id === state.selectedObjectId)
+          ? state.selectedObjectId
+          : null;
+      const selectedOsmWayId =
+        action.preserveSelection &&
+        state.selectedOsmWayId &&
+        getCityDesignOsmFeatures(next.design.osmSnapshot).some(
+          feature => feature.id === state.selectedOsmWayId
+        )
+          ? state.selectedOsmWayId
+          : null;
       return {
-        ...createInitialCityDesignEditorState(normalizeCityDesignStateV1(action.design)),
+        ...next,
         selectedTool: state.selectedTool,
+        selectedObjectId,
+        selectedOsmWayId,
+        selectedObjectFocusRequestKey: selectedObjectId ? state.selectedObjectFocusRequestKey : 0,
+        selectedOsmFocusRequestKey: selectedOsmWayId ? state.selectedOsmFocusRequestKey : 0,
         placementSettings: createPlacementSettings(state.selectedTool),
         isDirty: action.dirty ?? false,
       };
+    }
 
     case 'set_map_context':
       return {
@@ -449,21 +481,34 @@ export function cityDesignReducer(
         isDirty: true,
       };
 
-    case 'set_osm_snapshot':
+    case 'set_osm_snapshot': {
+      if (state.design.mapSelection !== action.expectedMapSelection) return state;
+      const { center } = action.mapSelection;
+      const selectionAddress = action.selectionAddress ?? state.design.selectionAddress;
       return {
         ...state,
         design: {
           ...state.design,
-          origin: action.origin,
+          origin: {
+            ...center,
+            label: formatCityDesignSelectionAddress(
+              selectionAddress,
+              state.design.origin.label ?? action.fallbackAddressLabel,
+              center
+            ),
+          },
+          mapSelection: action.mapSelection,
+          selectionAddress,
           osmSnapshot: normalizeCityDesignOsmSnapshot(action.osmSnapshot),
           hiddenOsmWayIds: [],
           hiddenOsmFeatureIds: [],
+          comparisonMode: 'overlay',
         },
         selectedOsmWayId: null,
-        selectedObjectFocusRequestKey: 0,
         selectedOsmFocusRequestKey: 0,
         isDirty: true,
       };
+    }
 
     case 'set_comparison_mode':
       return {
@@ -794,7 +839,8 @@ export function cityDesignReducer(
         selectedOsmWayId: null,
         placementDraft: null,
         placementSettings: resetPlacementSettings(state),
-        interactionMode: 'select',
+        interactionMode:
+          state.interactionMode === 'multiple-selection' ? 'multiple-selection' : 'select',
       };
 
     case 'select_osm_way':
@@ -804,7 +850,8 @@ export function cityDesignReducer(
         selectedOsmWayId: action.osmWayId,
         placementDraft: null,
         placementSettings: resetPlacementSettings(state),
-        interactionMode: 'select',
+        interactionMode:
+          state.interactionMode === 'multiple-selection' ? 'multiple-selection' : 'select',
       };
 
     case 'set_object_visibility':
@@ -900,6 +947,7 @@ export function cityDesignReducer(
           item => item.key === action.key
         );
       if (!object || object.properties[action.key] === action.value) return state;
+      if (field?.integer && !Number.isInteger(action.value)) return state;
       if (
         typeof action.value === 'number' &&
         (!Number.isFinite(action.value) ||

@@ -127,7 +127,12 @@ vi.mock('../KonvaStudioCanvas', async () => {
       if (!p.editable && p.fit === 'contain')
         return <div data-testid="preview-canvas" data-page-id={p.activeFrameId} />;
       return (
-        <div data-testid="canvas" data-canvas-engine="konva" data-page-id={p.activeFrameId}>
+        <div
+          data-testid="canvas"
+          data-canvas-engine="konva"
+          data-page-id={p.activeFrameId}
+          tabIndex={p.editable ? 0 : undefined}
+        >
           {p.inspector && (
             <section aria-label="properties" className="polity-inspector-extension">
               {p.inspector}

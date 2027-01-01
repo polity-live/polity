@@ -221,12 +221,14 @@ export function PendingInvitationsTable<TParticipation extends ParticipationLike
     >
       {virtualSource ? (
         <VirtualDataTable
+          ariaLabel={title}
           columns={columns}
           source={virtualSource}
           tableClassName="[&_td:last-child]:text-right"
         />
       ) : (
         <DataTable
+          ariaLabel={title}
           columns={columns}
           data={invitations}
           getRowId={membership => membership.id}

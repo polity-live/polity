@@ -297,6 +297,12 @@ export function useAmendmentActions() {
   );
 
   // ── Support ────────────────────────────────────────────────────────
+  const setSupportVote = useCallback(
+    (args: Parameters<typeof mutators.amendments.setSupportVote>[0]) =>
+      zero.mutate(mutators.amendments.setSupportVote(args)),
+    [zero]
+  );
+
   const supportAmendment = useCallback(
     (args: Parameters<typeof mutators.amendments.supportAmendment>[0]) => {
       const result = zero.mutate(mutators.amendments.supportAmendment(args));
@@ -663,6 +669,7 @@ export function useAmendmentActions() {
     repairInternalChangeRequestResolution,
 
     // Support
+    setSupportVote,
     supportAmendment,
     updateSupportVote,
     deleteSupportVote,

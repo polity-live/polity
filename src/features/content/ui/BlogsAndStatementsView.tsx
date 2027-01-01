@@ -62,7 +62,8 @@ interface BlogsAndStatementsViewProps {
   setFilter: (filter: ContentFilter) => void;
   searchQuery: string;
   setSearchQuery: (query: string) => void;
-  canManage: boolean;
+  canEditBlog: (blogId: string) => boolean;
+  canDeleteBlog: (blogId: string) => boolean;
   canCreateBlog: boolean;
   canCreateStatement: boolean;
   getEditorUrl: (blogId: string) => string;
@@ -72,13 +73,14 @@ interface BlogsAndStatementsViewProps {
 function VirtualBlogGrid({
   groupId,
   searchQuery,
-  canManage,
+  canEditBlog,
+  canDeleteBlog,
   getEditorUrl,
   onDeleteBlog,
   compact,
 }: Pick<
   BlogsAndStatementsViewProps,
-  'groupId' | 'searchQuery' | 'canManage' | 'getEditorUrl' | 'onDeleteBlog'
+  'groupId' | 'searchQuery' | 'canEditBlog' | 'canDeleteBlog' | 'getEditorUrl' | 'onDeleteBlog'
 > & { compact: boolean }) {
   const { t } = useTranslation();
   const context = useMemo(() => ({ groupId, query: searchQuery.trim() }), [groupId, searchQuery]);
@@ -104,54 +106,62 @@ function VirtualBlogGrid({
         }),
         []
       )}
-      renderRow={blog => (
-        <div className="relative">
-          <BlogTimelineCard
-            blog={{
-              id: blog.id,
-              title: blog.title ?? '',
-              excerpt: blog.description ?? undefined,
-              coverImageUrl: blog.image_url ?? undefined,
-              commentCount: blog.comment_count ?? undefined,
-              groupId: blog.group_id,
-              authorId: blog.user_id ?? undefined,
-              publishedAt: blog.date ?? undefined,
-              hashtags: (blog.blog_hashtags ?? [])
-                .map(link => link.hashtag)
-                .filter((tag): tag is { id: string; tag: string } => Boolean(tag)),
-            }}
-          />
-          {canManage ? (
-            <div className="absolute top-2 right-2 flex gap-1">
-              <Button
-                asChild
-                variant="ghost"
-                size="icon"
-                className="bg-background/80 h-7 w-7"
-                data-action-id="content.blogs-and-statements.blog.edit"
-              >
-                <Link
-                  to={getEditorUrl(blog.id)}
-                  aria-label={t('features.blogs.edit')}
-                  data-action-id="content.blogs-and-statements.blog.edit"
-                >
-                  <Edit className="h-3.5 w-3.5" />
-                </Link>
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="bg-background/80 text-destructive h-7 w-7"
-                aria-label={t('features.blogs.delete')}
-                onClick={() => onDeleteBlog(blog.id, blog.title ?? '')}
-                data-action-id="content.blogs-and-statements.blog.delete"
-              >
-                <Trash2 className="h-3.5 w-3.5" />
-              </Button>
-            </div>
-          ) : null}
-        </div>
-      )}
+      renderRow={blog => {
+        const canEdit = canEditBlog(blog.id);
+        const canDelete = canDeleteBlog(blog.id);
+        return (
+          <div className="relative">
+            <BlogTimelineCard
+              blog={{
+                id: blog.id,
+                title: blog.title ?? '',
+                excerpt: blog.description ?? undefined,
+                coverImageUrl: blog.image_url ?? undefined,
+                commentCount: blog.comment_count ?? undefined,
+                groupId: blog.group_id,
+                authorId: blog.user_id ?? undefined,
+                publishedAt: blog.date ?? undefined,
+                hashtags: (blog.blog_hashtags ?? [])
+                  .map(link => link.hashtag)
+                  .filter((tag): tag is { id: string; tag: string } => Boolean(tag)),
+              }}
+            />
+            {canEdit || canDelete ? (
+              <div className="absolute top-2 right-2 flex gap-1">
+                {canEdit ? (
+                  <Button
+                    asChild
+                    variant="ghost"
+                    size="icon"
+                    className="bg-background/80 h-7 w-7"
+                    data-action-id="content.blogs-and-statements.blog.edit"
+                  >
+                    <Link
+                      to={getEditorUrl(blog.id)}
+                      aria-label={t('features.blogs.edit')}
+                      data-action-id="content.blogs-and-statements.blog.edit"
+                    >
+                      <Edit className="h-3.5 w-3.5" />
+                    </Link>
+                  </Button>
+                ) : null}
+                {canDelete ? (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="bg-background/80 text-destructive h-7 w-7"
+                    aria-label={t('features.blogs.delete')}
+                    onClick={() => onDeleteBlog(blog.id, blog.title ?? '')}
+                    data-action-id="content.blogs-and-statements.blog.delete"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </Button>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
+        );
+      }}
       renderSkeleton={() => <Skeleton className="h-72 w-full rounded-xl" />}
       renderEmpty={() => null}
       viewportClassName={compact ? 'h-[36rem] min-h-80 overflow-auto' : undefined}
@@ -231,7 +241,8 @@ function BlogsAndStatementsViewContent({
   setFilter,
   searchQuery,
   setSearchQuery,
-  canManage,
+  canEditBlog,
+  canDeleteBlog,
   canCreateBlog,
   canCreateStatement,
   getEditorUrl,
@@ -327,7 +338,8 @@ function BlogsAndStatementsViewContent({
           <VirtualBlogGrid
             groupId={groupId}
             searchQuery={searchQuery}
-            canManage={canManage}
+            canEditBlog={canEditBlog}
+            canDeleteBlog={canDeleteBlog}
             getEditorUrl={getEditorUrl}
             onDeleteBlog={onDeleteBlog}
             compact={filter === 'all'}

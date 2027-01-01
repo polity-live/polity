@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const mocks = vi.hoisted(() => ({
   session: null as any,
   wait: vi.fn(async (value: any) => value),
+  confirm: vi.fn(async (value: any) => value),
   actions: {
     inviteMember: vi.fn((args: any) => args),
     inviteGuest: vi.fn((args: any) => args),
@@ -22,7 +23,10 @@ const mocks = vi.hoisted(() => ({
   error: vi.fn(),
 }));
 vi.mock('@/zero/groups/useGroupActions', () => ({ useGroupActions: () => mocks.actions }));
-vi.mock('@/zero/mutate-with-server-check', () => ({ waitForClientApply: mocks.wait }));
+vi.mock('@/zero/mutate-with-server-check', () => ({
+  waitForClientApply: mocks.wait,
+  serverConfirmed: mocks.confirm,
+}));
 vi.mock('@/providers/auth-provider', () => ({ useAuth: () => ({ session: mocks.session }) }));
 vi.mock('@/features/shared/ui/ui/sonner', () => ({
   toast: { success: mocks.success, error: mocks.error },
@@ -35,6 +39,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   mocks.session = null;
   mocks.wait.mockImplementation(async value => value);
+  mocks.confirm.mockImplementation(async value => value);
   vi.spyOn(globalThis.crypto, 'randomUUID').mockReturnValue('uuid' as any);
   vi.spyOn(console, 'warn').mockImplementation(() => undefined);
   vi.spyOn(console, 'error').mockImplementation(() => undefined);
@@ -84,6 +89,15 @@ describe('useGroupMutations', () => {
     await expect(result.current.rejectMembership('m', 'u')).resolves.toMatchObject({
       success: true,
     });
+    await expect(result.current.withdrawMembershipInvitation('invitation')).resolves.toMatchObject({
+      success: true,
+    });
+    expect(mocks.actions.leaveGroup).toHaveBeenLastCalledWith(
+      { id: 'invitation' },
+      { silent: true }
+    );
+    expect(mocks.confirm).toHaveBeenLastCalledWith({ id: 'invitation' });
+    expect(mocks.success).toHaveBeenLastCalledWith('features.groups.toasts.invitationWithdrawn');
     await expect(result.current.removeMember('m', 'u')).resolves.toMatchObject({ success: true });
     await expect(result.current.changeMemberRole('m', '', 'u')).resolves.toMatchObject({
       success: true,
@@ -149,6 +163,7 @@ describe('useGroupMutations', () => {
       ['revokeGuest', ['g']],
       ['approveMembership', ['m', 'u']],
       ['rejectMembership', ['m', 'u']],
+      ['withdrawMembershipInvitation', ['m']],
       ['removeMember', ['m', 'u']],
       ['changeMemberRoles', ['m', ['r'], 'u']],
       ['createRole', ['R', 'D', []]],
@@ -157,7 +172,14 @@ describe('useGroupMutations', () => {
       ['demoteToMember', ['m']],
     ];
     for (const [name, args] of cases) {
-      mocks.wait.mockRejectedValueOnce(new Error(`${String(name)} failed`));
+      const completion = [
+        'rejectMembership',
+        'withdrawMembershipInvitation',
+        'removeMember',
+      ].includes(name)
+        ? mocks.confirm
+        : mocks.wait;
+      completion.mockRejectedValueOnce(new Error(`${String(name)} failed`));
       let response: any;
       await act(async () => {
         response = await (result.current[name] as any)(...args);

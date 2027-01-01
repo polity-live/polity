@@ -5,7 +5,7 @@ export const cueChannel = (cue: ShowCue) => cue.channel ?? 'music';
 export const cueScope = (cue: ShowCue) => cue.scope ?? 'frame';
 export const cueFadeIn = (cue: ShowCue) => cue.fadeInSeconds ?? cue.fadeSeconds;
 export const cueFadeOut = (cue: ShowCue) => cue.fadeOutSeconds ?? cue.fadeSeconds;
-export function cueConflictKey(cue: ShowCue) {
+function cueConflictKey(cue: ShowCue) {
   return `${cueChannel(cue)}:${cueScope(cue)}:${cueScope(cue) === 'global' ? '' : cue.frameId}:${cue.trigger}`;
 }
 export function conflictingCue(cues: ShowCue[], cue: ShowCue) {

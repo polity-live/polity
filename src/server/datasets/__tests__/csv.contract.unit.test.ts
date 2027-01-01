@@ -45,8 +45,15 @@ describe('dataset CSV parsing and serialization', () => {
     });
   });
 
+  it('keeps values when a generated header suffix is already present in the file', () => {
+    expect(parseDatasetCsv('Amount;Amount;Amount_1;Amount\n12;14;16;18')).toEqual({
+      columns: ['Amount', 'Amount_2', 'Amount_1', 'Amount_3'],
+      rows: [{ Amount: '12', Amount_2: '14', Amount_1: '16', Amount_3: '18' }],
+    });
+  });
+
   it('rejects unparseable, column-less, over-wide and over-long input', () => {
-    expect(() => parseDatasetCsv('"unterminated')).toThrow('CSV_PARSE_FAILED');
+    expect(() => parseDatasetCsv('"unterminated')).toThrow('dataset_csv_invalid');
     expect(() => parseDatasetCsv('')).toThrow('CSV_HAS_NO_COLUMNS');
 
     const columns = Array.from({ length: MAX_MANUAL_CHART_COLUMNS + 1 }, (_, index) => `c${index}`);

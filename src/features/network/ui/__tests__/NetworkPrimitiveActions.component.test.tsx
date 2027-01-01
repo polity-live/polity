@@ -2,6 +2,7 @@
 
 import { cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { APP_TUTORIAL_ACTION_EVENT } from '@/features/app-tutorial/events';
 
 import { AmendmentPathVisualization } from '../AmendmentPathVisualization';
 import { FilteredNetworkFlow } from '../FilteredNetworkFlow';
@@ -277,6 +278,7 @@ describe('network primitive stable actions', () => {
 
   it('selects network tabs and right filters through semantic state actions', () => {
     const onTabChange = vi.fn();
+    const reportTutorialAction = vi.spyOn(window, 'dispatchEvent');
     render(
       <NetworkTabs
         activeTab="current-network"
@@ -297,6 +299,13 @@ describe('network primitive stable actions', () => {
       key: 'Enter',
     });
     expect(onTabChange.mock.calls).toEqual([['manage-network'], ['manage-workflows']]);
+    const tutorialActions = reportTutorialAction.mock.calls
+      .map(([event]) => event)
+      .filter(event => event.type === APP_TUTORIAL_ACTION_EVENT);
+    reportTutorialAction.mockRestore();
+    expect(tutorialActions).toMatchObject([
+      { detail: { type: 'action', event: 'network.manage-opened' } },
+    ]);
 
     cleanup();
     const toggleRight = vi.fn();

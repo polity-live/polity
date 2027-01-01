@@ -21,6 +21,7 @@ describe('PqlFilterBuilderDialogView actions', () => {
       filter: null,
       isLabelValid: true,
       isQueryValid: true,
+      isSaving: false,
       isValid: false,
       issues: [],
       label: 'Open work',
@@ -31,6 +32,7 @@ describe('PqlFilterBuilderDialogView actions', () => {
       open: true,
       query: 'status = open',
       queryPlaceholder: 'PQL',
+      saveFailed: false,
     };
     const { container, rerender } = render(<PqlFilterBuilderDialogView {...props} />);
 

@@ -7,7 +7,7 @@ interface PqlFilterBuilderDialogProps<TItem, TFieldKey extends string> {
   onOpenChange: (open: boolean) => void;
   fields: readonly PqlFieldDefinition<TItem, TFieldKey>[];
   filter?: PqlFilter<TFieldKey> | null;
-  onSave: (filter: PqlFilter<TFieldKey>) => void;
+  onSave: (filter: PqlFilter<TFieldKey>) => void | Promise<void>;
 }
 
 export function PqlFilterBuilderDialog<TItem, TFieldKey extends string>({
@@ -21,7 +21,6 @@ export function PqlFilterBuilderDialog<TItem, TFieldKey extends string>({
     <PqlFilterBuilderDialogView
       fields={fields}
       filter={filter}
-      onOpenChange={onOpenChange}
       open={open}
       {...usePqlFilterBuilderDialogController({
         open,

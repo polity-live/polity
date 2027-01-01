@@ -47,7 +47,7 @@ import type {
   TDataViewElement,
 } from '../types';
 import { canRecoverDatasetFile } from '../logic/datasetRawDownload';
-import { localizeAppError } from '@/features/shared/errors/app-error';
+import { localizeAppError, parseAppError } from '@/features/shared/errors/app-error';
 import { DataViewInsertionError } from '../logic/dataViewInsertion';
 import { interpretDatasetSearch } from '../logic/datasetSearch';
 import { applyDatasetTableSelection } from '../logic/datasetTableSelection';
@@ -193,6 +193,14 @@ export function useDataViewBuilderModel(options: DataViewBuilderOptions) {
   const [manualTable, setManualTable] = React.useState<ParsedChartTable>(() =>
     createEmptyManualTable(t)
   );
+  const replaceUploadFile = (file: File | null) => {
+    const previousSuggestedTitle = uploadFile?.name.replace(/\.[^.]+$/, '') ?? '';
+    const nextSuggestedTitle = file?.name.replace(/\.[^.]+$/, '') ?? '';
+    setUploadFile(file);
+    setUploadTitle(title =>
+      !title.trim() || title === previousSuggestedTitle ? nextSuggestedTitle : title
+    );
+  };
   const setSearchQuery = React.useCallback((value: string) => {
     setSearchQueryState(value);
     setSelectedResult(null);
@@ -519,6 +527,7 @@ export function useDataViewBuilderModel(options: DataViewBuilderOptions) {
       setPreparing(true);
       setError(null);
       setErrorDownloadAvailable(false);
+      let canAdjustImport = false;
       try {
         let result: DatasetSnapshotImportResult;
         if (
@@ -563,6 +572,7 @@ export function useDataViewBuilderModel(options: DataViewBuilderOptions) {
             setStage('prepare');
             return;
           }
+          canAdjustImport = true;
         }
         if (selectedResult.snapshotId) {
           const details = await loadDatasetDetails(
@@ -635,13 +645,14 @@ export function useDataViewBuilderModel(options: DataViewBuilderOptions) {
         if (version === requestVersion.current) activateSnapshot(result, selectedResult);
       } catch (prepareError) {
         if (version === requestVersion.current) {
-          setError(localizeAppError(prepareError));
+          const tooLarge = parseAppError(prepareError)?.code === 'dataset_scope_too_large';
+          setError(
+            tooLarge && selectedResult.provider === 'GOVDATA'
+              ? t('plateJs.dataView.govDataImportTooLarge')
+              : localizeAppError(prepareError)
+          );
           setErrorDownloadAvailable(canRecoverDatasetFile(prepareError));
-          if (
-            (prepareError as { payload?: { code?: string } })?.payload?.code ===
-            'dataset_scope_too_large'
-          )
-            setStage('prepare');
+          if (tooLarge && canAdjustImport) setStage('prepare');
         }
       } finally {
         if (version === requestVersion.current) setPreparing(false);
@@ -1133,6 +1144,8 @@ export function useDataViewBuilderModel(options: DataViewBuilderOptions) {
     setSelectedResult: (value: React.SetStateAction<DatasetSearchResult | null>) => {
       invalidateDatasetLoads();
       setDatasetExplorerOpen(false);
+      setError(null);
+      setErrorDownloadAvailable(false);
       pendingTableSelection.current = null;
       setPreparation(null);
       chosenIntent.current = searchIntent;
@@ -1182,6 +1195,7 @@ export function useDataViewBuilderModel(options: DataViewBuilderOptions) {
     uploadDownloadAvailable,
     rejectedUploadFile,
     rejectUploadFile: (file: File | null, message: string) => {
+      replaceUploadFile(null);
       setRejectedUploadFile(file);
       setUploadDownloadAvailable(Boolean(file));
       setUploadError(message);
@@ -1232,17 +1246,10 @@ export function useDataViewBuilderModel(options: DataViewBuilderOptions) {
     uploadGroups,
     uploadGroupsLoading,
     setUploadFile: (file: File | null) => {
-      const previousAutomaticTitle = uploadFile?.name.replace(/\.[^.]+$/, '') ?? '';
-      setUploadFile(file);
+      replaceUploadFile(file);
       setUploadError(null);
       setUploadDownloadAvailable(false);
       setRejectedUploadFile(null);
-      if (file) {
-        const nextAutomaticTitle = file.name.replace(/\.[^.]+$/, '');
-        setUploadTitle(current =>
-          !current.trim() || current === previousAutomaticTitle ? nextAutomaticTitle : current
-        );
-      }
     },
     uploadTitle,
     setUploadTitle,

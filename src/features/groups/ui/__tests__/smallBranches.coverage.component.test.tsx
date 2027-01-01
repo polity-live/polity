@@ -63,6 +63,7 @@ vi.mock('@/features/groups/hooks/useGroupBlogsAndStatementsPage', () => ({
 }));
 vi.mock('@/zero/rbac', () => ({
   usePermissions: () => ({ canCreate: () => true, canManage: () => false }),
+  usePermissionEvaluator: () => ({ can: () => false }),
 }));
 vi.mock('@/zero/blogs/useBlogActions', () => ({
   useBlogActions: () => ({ deleteBlog: mocks.deleteBlog }),

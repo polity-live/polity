@@ -120,7 +120,7 @@ export function OfflineElectionTallyDialog({
         submitError={submitError}
         step={step}
         onConfirmCounts={() => {
-          if (!controller.isOverLimit) {
+          if (!controller.isOverLimit && controller.invalidEntryIds.length === 0) {
             setStep('password');
           }
         }}

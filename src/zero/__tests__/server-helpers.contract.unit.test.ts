@@ -467,10 +467,11 @@ describe('counter recomputation', () => {
     setRows('amendment', [{ clone_source_id: 'amendment-1' }]);
     setRows('change_request', [{ amendment_id: 'amendment-1' }]);
     setRows('amendment_support_vote', [
-      { amendment_id: 'amendment-1', vote: null },
-      { amendment_id: 'amendment-1', vote: 1 },
-      { amendment_id: 'amendment-1', vote: -1 },
-      { amendment_id: 'amendment-1', vote: 0 },
+      { amendment_id: 'amendment-1', user_id: 'first', id: '1', created_at: 1, vote: null },
+      { amendment_id: 'amendment-1', user_id: 'second', id: '2', created_at: 1, vote: 1 },
+      { amendment_id: 'amendment-1', user_id: 'third', id: '3', created_at: 1, vote: -1 },
+      { amendment_id: 'amendment-1', user_id: 'third', id: '4', created_at: 0, vote: 1 },
+      { amendment_id: 'amendment-1', user_id: 'fourth', id: '5', created_at: 1, vote: 0 },
     ]);
     await recomputeAmendmentCounters(tx as never, 'amendment-1');
     expect(lastMutation('amendment')).toMatchObject({
@@ -481,13 +482,21 @@ describe('counter recomputation', () => {
 
     setRows('subscriber', [{ blog_id: 'blog-1' }]);
     setRows('blog_support_vote', [
-      { blog_id: 'blog-1', vote: null },
-      { blog_id: 'blog-1', vote: 1 },
-      { blog_id: 'blog-1', vote: -1 },
+      { blog_id: 'blog-1', user_id: 'first', id: '1', created_at: 1, vote: 1 },
+      { blog_id: 'blog-1', user_id: 'first', id: '2', created_at: 2, vote: 0 },
+      { blog_id: 'blog-1', user_id: 'second', id: '3', created_at: 1, vote: 1 },
+      { blog_id: 'blog-1', user_id: 'third', id: '4', created_at: 1, vote: -1 },
+      { blog_id: 'blog-1', user_id: 'fourth', id: '5', created_at: 1, vote: null },
     ]);
     setRows('thread', []);
     await recomputeBlogCounters(tx as never, 'blog-1');
-    expect(lastMutation('blog')).toMatchObject({ supporter_count: 1, comment_count: 0 });
+    expect(lastMutation('blog')).toMatchObject({
+      upvotes: 1,
+      downvotes: 1,
+      supporter_count: 1,
+      like_count: 1,
+      comment_count: 0,
+    });
     setRows('thread', [{ id: 'thread-1', blog_id: 'blog-1' }]);
     setRows('comment', [{ thread_id: 'thread-1' }, { thread_id: 'thread-1' }]);
     await recomputeBlogCounters(tx as never, 'blog-1');

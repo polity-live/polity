@@ -107,6 +107,7 @@ describe('useGroupEventsPage', () => {
         meeting_type: 'video',
         is_bookable: false,
         participants: [{ user_id: 'user' }],
+        meeting_booking_counts: { 30: 4 },
         creator_id: 'creator',
         creator: { id: 'creator', first_name: 'Ada', last_name: 'Lovelace', avatar: 'avatar' },
         group: { name: 'Group' },
@@ -184,7 +185,9 @@ describe('useGroupEventsPage', () => {
     });
     expect(result.current.viewMode).toBe('list');
     expect(result.current.filteredEvents).toEqual(result.current.events);
-    expect(mocks.bookingCount).toHaveBeenCalledWith([{ user_id: 'user' }], 'creator', 30);
+    expect(mocks.bookingCount).toHaveBeenCalledWith([{ user_id: 'user' }], 'creator', 30, {
+      30: 4,
+    });
     expect(mocks.booked).toHaveBeenCalledWith([{ user_id: 'user' }], 'user', 30);
   });
 
@@ -216,7 +219,7 @@ describe('useGroupEventsPage', () => {
       bookingCount: 4,
       isBookedByMe: undefined,
     });
-    expect(mocks.bookingCount).toHaveBeenCalledWith([], 'creator', null);
+    expect(mocks.bookingCount).toHaveBeenCalledWith([], 'creator', null, undefined);
     expect(mocks.booked).not.toHaveBeenCalled();
   });
 });

@@ -203,7 +203,7 @@ interface TodoKanbanCardViewProps {
   isDragging: boolean;
 }
 
-export function TodoKanbanCardView({
+function TodoKanbanCardView({
   'data-action-id': actionId,
   canManageTodos,
   todo,

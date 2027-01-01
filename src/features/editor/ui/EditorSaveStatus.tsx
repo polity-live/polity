@@ -5,11 +5,13 @@ import { Eye, Loader2 } from 'lucide-react';
 import { featureThemeClassName } from '@/features/shared/theme';
 import { useTranslation } from '@/features/shared/hooks/use-translation';
 import { cn } from '@/features/shared/utils/utils';
+import type { EditorState } from '../types';
 
 interface EditorSaveStatusProps {
-  saveStatus: 'saved' | 'saving' | 'error';
+  saveStatus: EditorState['saveStatus'];
   hasUnsavedChanges: boolean;
   isSavingTitle?: boolean;
+  canSaveVersion?: boolean;
   className?: string;
 }
 
@@ -17,6 +19,7 @@ export function EditorSaveStatus({
   saveStatus,
   hasUnsavedChanges,
   isSavingTitle = false,
+  canSaveVersion = false,
   className,
 }: EditorSaveStatusProps) {
   const { t } = useTranslation();
@@ -29,7 +32,16 @@ export function EditorSaveStatus({
       )}
       role="status"
     >
-      {saveStatus === 'saving' || isSavingTitle ? (
+      {saveStatus === 'conflict' ? (
+        <span className="text-destructive">
+          {t('features.editor.header.saveConflict')}{' '}
+          {t(
+            canSaveVersion
+              ? 'features.editor.header.backUpDraft'
+              : 'features.editor.header.copyDraft'
+          )}
+        </span>
+      ) : saveStatus === 'saving' || isSavingTitle ? (
         <>
           <Loader2 className="h-3 w-3 animate-spin" />
           <span>{t('features.editor.header.saving')}</span>

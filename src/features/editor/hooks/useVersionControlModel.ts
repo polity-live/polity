@@ -8,6 +8,7 @@ import { toast } from '@/features/shared/ui/ui/sonner';
 import { useBlogState } from '@/zero/blogs/useBlogState';
 import { useDocumentActions } from '@/zero/documents/useDocumentActions';
 import { useDocumentState } from '@/zero/documents/useDocumentState';
+import { serverConfirmed } from '@/zero/mutate-with-server-check';
 import { useTranslation } from '@/features/shared/hooks/use-translation';
 
 import type { EditorEntityType, EditorVersion } from '../types';
@@ -16,7 +17,7 @@ export interface VersionControlProps {
   entityType: EditorEntityType;
   /** Document ID for amendments/documents, blog ID for blogs */
   entityId: string;
-  currentContent: Value;
+  currentContent: Value | (() => Value);
   currentUserId: string;
   onRestoreVersion: (content: Value) => void;
   onVersionCreated?: (details: {
@@ -91,9 +92,8 @@ export function useVersionControlModel({
 
   // Filter versions based on search query
   const filteredVersions = useMemo(() => {
-    if (!searchQuery.trim()) return sortedVersions;
-
-    const query = searchQuery.toLowerCase();
+    const query = searchQuery.trim().toLowerCase();
+    if (!query) return sortedVersions;
     return sortedVersions.filter(
       version =>
         (version.change_summary ?? '').toLowerCase().includes(query) ||
@@ -119,17 +119,25 @@ export function useVersionControlModel({
         versions.length > 0 ? Math.max(...versions.map(v => v.version_number ?? 0)) + 1 : 1;
 
       const versionId = crypto.randomUUID();
-      if (source) await source.create(versionTitle);
-      else
-        await doCreateVersion({
-          id: versionId,
-          version_number: nextVersionNumber,
-          change_summary: versionTitle,
-          content: toMutableJSONValue(currentContent),
-          document_id: entityType === 'blog' ? '' : entityId,
-          amendment_id: null,
-          blog_id: entityType === 'blog' ? entityId : null,
-        });
+      if (source) {
+        await source.create(versionTitle);
+      } else {
+        const draft = typeof currentContent === 'function' ? currentContent() : currentContent;
+        await serverConfirmed(
+          doCreateVersion(
+            {
+              id: versionId,
+              version_number: nextVersionNumber,
+              change_summary: versionTitle,
+              content: toMutableJSONValue(draft),
+              document_id: entityType === 'blog' ? '' : entityId,
+              amendment_id: null,
+              blog_id: entityType === 'blog' ? entityId : null,
+            },
+            { notificationMode: 'silent' }
+          )
+        );
+      }
 
       if (!source)
         await onVersionCreated?.({

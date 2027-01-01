@@ -1,6 +1,7 @@
 /* @vitest-environment jsdom */
 
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { StatementDetail } from '../StatementDetail';
@@ -73,6 +74,7 @@ function readyModel(overrides: Record<string, unknown> = {}) {
       editTitle: 'Statement title',
       editVideoUrl: '',
       editVisibility: 'public',
+      originalSurvey: { id: 'survey-1' },
     },
     group: null,
     hashtags: [],
@@ -89,13 +91,14 @@ function readyModel(overrides: Record<string, unknown> = {}) {
       deleteAction: 'Delete',
       deleteConfirmDescription: 'This cannot be undone',
       deleteConfirmTitle: 'Delete statement?',
-      duration: 'Duration',
+      editDeadline: 'Duration',
       edit: 'Edit',
       formText: 'Text',
       formTitle: 'Title',
       option: 'Option',
       question: 'Question',
       removeSurvey: 'Remove survey',
+      undoSurveyRemoval: 'Keep survey',
       save: 'Save',
       storyDescription: 'Story description',
       storyExpired: 'Expired',
@@ -123,6 +126,7 @@ function readyModel(overrides: Record<string, unknown> = {}) {
     onDeleteOpenChange: vi.fn(),
     onPrepareEdit: vi.fn(),
     onRemoveSurvey: vi.fn(),
+    onUndoSurveyRemoval: vi.fn(),
     onSaveEdit: vi.fn(),
     onSurveyDurationChange: vi.fn(),
     onSurveyOptionChange: vi.fn(),
@@ -183,6 +187,21 @@ describe('StatementDetail action contracts', () => {
     expect(model.onAddSurveyOption).toHaveBeenCalledOnce();
     expect(model.onCloseEdit).toHaveBeenCalledOnce();
     expect(model.onSaveEdit).toHaveBeenCalledOnce();
+  });
+
+  it('keeps the existing survey when the user undoes its removal with the keyboard', async () => {
+    const model = readyModel({ isEditOpen: true });
+    render(
+      <StatementDetail
+        model={{ ...model, editDialog: { ...model.editDialog, surveyRemoved: true } }}
+      />
+    );
+    const keep = screen.getByRole('button', { name: 'Keep survey' });
+    expect(keep.getAttribute('data-action-id')).toBe('statements.detail.survey-removal.undo');
+    keep.focus();
+    expect(document.activeElement).toBe(keep);
+    await userEvent.setup().keyboard('{Enter}');
+    expect(model.onUndoSurveyRemoval).toHaveBeenCalledOnce();
   });
 
   it('dispatches survey removal from the edit dialog through a stable intent', () => {

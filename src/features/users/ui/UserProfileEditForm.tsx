@@ -16,7 +16,10 @@ import { ContactInformationSection } from './ContactInformationSection';
 import { LocationInformationSection } from './LocationInformationSection';
 import { HashtagsSection } from './HashtagsSection';
 import { SubscriptionPlansGrid } from '@/features/payments/ui/SubscriptionPlansGrid';
-import { SubscriptionStatus } from '@/features/payments/ui/SubscriptionStatus';
+import {
+  SubscriptionStatusView,
+  type SubscriptionStatusViewProps,
+} from '@/features/payments/ui/SubscriptionStatusView';
 import { FormStyleSelector } from '@/features/create/ui/FormStyleSelector';
 import { ThemeToggle } from '@/features/navigation/toggles/theme-toggle';
 import { LanguageToggle } from '@/features/navigation/toggles/language-toggle';
@@ -49,7 +52,8 @@ interface UserProfileEditFormProps {
   activeSubscriptionAmount: number;
   pendingChange: PendingPlanChange;
   hasStripeCustomer: boolean;
-  subscriptionRefreshKey: number;
+  subscriptionStatus: SubscriptionStatusViewProps;
+  onRetrySubscription: () => void;
   isCheckoutLoading: boolean;
   isPlanActive: (amount: number) => boolean;
   hasCustomPlan: boolean;
@@ -76,7 +80,8 @@ export function UserProfileEditForm({
   activeSubscriptionAmount,
   pendingChange,
   hasStripeCustomer,
-  subscriptionRefreshKey,
+  subscriptionStatus,
+  onRetrySubscription,
   isCheckoutLoading,
   isPlanActive,
   hasCustomPlan,
@@ -279,16 +284,18 @@ export function UserProfileEditForm({
         {/* Subscriptions Tab */}
         <TabsContent value="subscriptions">
           <div className="space-y-6">
-            <SubscriptionPlansGrid
-              activeAmount={activeSubscriptionAmount}
-              pendingChange={pendingChange}
-              isLoading={isCheckoutLoading}
-              onSubscribe={onSubscribe}
-              onCustomAmount={onCustomAmount}
-              onCancel={onCancelSubscription}
-              isPlanActive={isPlanActive}
-              hasCustomPlan={hasCustomPlan}
-            />
+            {subscriptionStatus.data ? (
+              <SubscriptionPlansGrid
+                activeAmount={activeSubscriptionAmount}
+                pendingChange={pendingChange}
+                isLoading={isCheckoutLoading}
+                onSubscribe={onSubscribe}
+                onCustomAmount={onCustomAmount}
+                onCancel={onCancelSubscription}
+                isPlanActive={isPlanActive}
+                hasCustomPlan={hasCustomPlan}
+              />
+            ) : null}
 
             {hasStripeCustomer ? (
               <SettingsPanel
@@ -312,7 +319,7 @@ export function UserProfileEditForm({
               </SettingsPanel>
             ) : null}
 
-            <SubscriptionStatus userId={userId} refreshKey={subscriptionRefreshKey} />
+            <SubscriptionStatusView {...subscriptionStatus} onRetry={onRetrySubscription} />
           </div>
         </TabsContent>
 

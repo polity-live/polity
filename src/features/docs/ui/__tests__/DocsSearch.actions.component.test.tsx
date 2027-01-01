@@ -68,12 +68,16 @@ describe('DocsSearch action contracts', () => {
     const query = document.querySelector(
       '[data-action-id="docs.search-field.query.change"]'
     ) as HTMLInputElement;
-    const clear = document.querySelector('[data-action-id="docs.search-field.clear"]')!;
+    const clear = document.querySelector<HTMLButtonElement>(
+      '[data-action-id="docs.search-field.clear"]'
+    )!;
     query.focus();
     expect(document.activeElement).toBe(query);
     fireEvent.change(query, { target: { value: 'events' } });
     fireEvent.submit(form);
+    clear.focus();
     fireEvent.click(clear);
+    expect(document.activeElement).toBe(query);
     expect(onSearch).toHaveBeenNthCalledWith(1, 'events');
     expect(onSearch).toHaveBeenNthCalledWith(2, 'events');
     expect(onSearch).toHaveBeenNthCalledWith(3, '');

@@ -83,6 +83,8 @@ export function CityDesignPropertiesWindow({
       ? anchor.y + 44 - 16
       : canvasSize.height - anchor.y - 16
     : 400;
+  const maxHeight =
+    canvasSize && canvasSize.width < 768 ? Math.min(room, canvasSize.height * 0.6) : room;
 
   return (
     <aside
@@ -96,7 +98,7 @@ export function CityDesignPropertiesWindow({
         left: anchor.x,
         top: anchor.y,
         width: collapsed ? '14rem' : '22rem',
-        maxHeight: `min(50dvh, ${Math.max(44, room)}px)`,
+        maxHeight: `min(50dvh, ${Math.max(44, maxHeight)}px)`,
         ...(opensUp
           ? { flexDirection: 'column-reverse', transform: 'translateY(calc(-100% + 2.75rem))' }
           : {}),

@@ -250,9 +250,57 @@ describe('open assignments', () => {
     });
 
     expect(assignment.status).toBe('scheduled');
-    expect(assignment.scheduledSeatCount).toBe(2);
-    expect(assignment.remainingSeatCount).toBe(1);
+    expect(assignment.scheduledSeatCount).toBe(1);
+    expect(assignment.remainingSeatCount).toBe(2);
     expect(assignment.linkedEvent?.id).toBe('local-assembly');
+  });
+
+  it('keeps confirmed and upcoming delegate seats separate', () => {
+    const closedEvent = eventSummary('closed-election-event', {
+      start_date: REFERENCE_TIME - 10_000,
+    });
+    const pendingEvent = eventSummary('pending-election-event', {
+      start_date: REFERENCE_TIME + 10_000,
+    });
+    const target = {
+      ...eventSummary('target-event'),
+      delegates: [{ group_id: 'local-group', status: 'confirmed', seat_count: 1 }],
+    };
+    const [assignment] = buildDelegateElectionAssignments({
+      currentGroupId: 'local-group',
+      allocations: [allocation('allocation', { event: target, allocated_seats: 3 })],
+      roles: [
+        role('delegate-role', {
+          elections: [
+            { id: 'seat-1', status: 'closed', event: closedEvent },
+            { id: 'seat-2', status: 'pending', event: pendingEvent },
+          ].map(election => ({
+            id: election.id,
+            status: election.status,
+            description: buildDelegateElectionDescription({
+              meta: {
+                kind: 'delegate_election',
+                targetEventId: target.id,
+                targetGroupId: 'target-group',
+                sourceGroupId: 'local-group',
+                seatRoleIds: [election.id],
+                allSeatRoleIds: ['seat-1', 'seat-2'],
+                mode: 'single',
+              },
+            }),
+            agenda_item: { event: election.event },
+          })),
+        }),
+      ],
+      referenceTime: REFERENCE_TIME,
+    });
+
+    expect(assignment).toMatchObject({
+      completedSeatCount: 1,
+      scheduledSeatCount: 1,
+      remainingSeatCount: 1,
+      linkedEvent: { id: 'pending-election-event' },
+    });
   });
 
   it('deduplicates scheduled seats, chooses the earliest linked event, and counts delegates', () => {
@@ -324,7 +372,7 @@ describe('open assignments', () => {
     expect(assignment).toMatchObject({
       status: 'completed',
       completedSeatCount: 2,
-      scheduledSeatCount: 2,
+      scheduledSeatCount: 1,
       remainingSeatCount: 0,
       linkedEvent: { id: 'earlier' },
       sourceGroup: null,
@@ -458,6 +506,33 @@ describe('open assignments', () => {
     });
   });
 
+  it('describes a scheduled role renewal using the linked event date', () => {
+    const eventStart = new Date('2026-07-14T12:00:00Z').getTime();
+    const [assignment] = buildRoleRenewalAssignments({
+      roles: [
+        role('chairperson', {
+          scheduled_revote_date: REFERENCE_TIME,
+          elections: [
+            {
+              id: 'renewal',
+              agenda_item: {
+                event: eventSummary('renewal-event', {
+                  start_date: eventStart,
+                  end_date: eventStart + 3_600_000,
+                }),
+              },
+            },
+          ],
+        }),
+      ],
+      referenceTime: REFERENCE_TIME,
+    });
+
+    const locale = useLanguageStore.getState().language === 'de' ? 'de-DE' : 'en-US';
+    expect(assignment.status).toBe('scheduled');
+    expect(assignment.description).toContain(new Date(eventStart).toLocaleDateString(locale));
+  });
+
   it('does not create separate role-renewal assignments for delegate seat roles', () => {
     const assignments = buildRoleRenewalAssignments({
       roles: [
@@ -546,7 +621,9 @@ describe('open assignments', () => {
 
       expect(german.map(item => item.id)).toEqual(['role:fallback-title', 'role:named']);
       expect(german[0]?.title).toBeTruthy();
-      expect(german[1]?.description).toContain('2026');
+      expect(german[1]?.description).toBe(
+        'Die Rollenwahl ist für die verknüpfte Veranstaltung eingeplant.'
+      );
 
       useLanguageStore.getState().setLanguage('en');
       const english = buildRoleRenewalAssignments({

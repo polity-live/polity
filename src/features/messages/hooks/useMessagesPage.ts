@@ -375,9 +375,10 @@ export function useMessagesPage() {
         undefined,
         {
           contextJson,
+          confirmServer: true,
         }
       );
-      setIsSelectedConversationAtEnd(true);
+      if (result.success) setIsSelectedConversationAtEnd(true);
       return result.success;
     }
 

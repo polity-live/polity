@@ -54,6 +54,7 @@ describe('useUserMembershipsFilters branch campaign A07', () => {
       record('blog-role', 'writer', { blog: null, testRoles: ['Iota author'] }),
       record('blog-status', 'owner', { blog: {} }),
       record('blog-member', 'member'),
+      record('blog-admin', 'admin'),
       record('blog-requested', 'requested'),
       record('blog-other', 'inactive', { status: undefined }),
     ];
@@ -78,7 +79,12 @@ describe('useUserMembershipsFilters branch campaign A07', () => {
     ]);
     expect(result.current.participationsByStatus.active).toHaveLength(4);
     expect(result.current.collaborationsByStatus.active).toHaveLength(2);
-    expect(result.current.blogRelationsByStatus.active).toHaveLength(3);
+    expect(result.current.blogRelationsByStatus.active.map(item => item.id)).toEqual([
+      'blog-role',
+      'blog-status',
+      'blog-member',
+      'blog-admin',
+    ]);
 
     const searches: [string, keyof typeof result.current, string][] = [
       ['alpha', 'filteredMemberships', 'group-name'],

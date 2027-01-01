@@ -132,6 +132,40 @@ beforeEach(() => {
 });
 
 describe('blog query nested authorization', () => {
+  it('lets article writers and scoped group blog editors load the editor query', () => {
+    blogQueries.byIdForEditor.fn({ args: { id: 'blog-1' }, ctx });
+    const calls = lastQuery('blog').calls.flatMap(call =>
+      call[0] === 'where' ? predicateCalls(call[1]) : []
+    );
+
+    expect(calls).toEqual(
+      expect.arrayContaining([
+        ['where', 'roles.bloggers', 'user_id', ctx.userID],
+        ['where', 'roles.blog_action_rights', 'resource', 'IN', ['blogs']],
+        ['where', 'roles.blog_action_rights', 'action', 'IN', ['update', 'manage']],
+        ['exists', 'group'],
+        ['where', 'group', 'owner_id', ctx.userID],
+        ['where', 'group_memberships', 'user_id', ctx.userID],
+        [
+          'where',
+          'group_memberships.membership_roles.role.action_rights',
+          'resource',
+          'IN',
+          ['blogs'],
+        ],
+        [
+          'where',
+          'group_memberships.membership_roles.role.action_rights',
+          'action',
+          'IN',
+          ['update', 'manage'],
+        ],
+        ['where', 'group_guest_accesses', 'user_id', ctx.userID],
+      ])
+    );
+    expect(calls).not.toContainEqual(['cmp', 'visibility', '=', 'public']);
+  });
+
   it('filters subscribers and support votes in blog detail queries', () => {
     blogQueries.byIdWithDetails.fn({ args: { id: 'blog-1' }, ctx });
 
@@ -156,7 +190,7 @@ describe('blog query nested authorization', () => {
         ['where', 'roles.bloggers', 'status', 'IN', ['owner', 'admin', 'member', 'writer']],
         ['whereExists', 'roles', 'blog_action_rights'],
         ['where', 'roles.blog_action_rights', 'resource', 'IN', ['blogs', 'blogBloggers']],
-        ['where', 'roles.blog_action_rights', 'action', 'manage'],
+        ['where', 'roles.blog_action_rights', 'action', 'IN', ['manage']],
       ])
     );
   });

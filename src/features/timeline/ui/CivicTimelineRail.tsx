@@ -29,11 +29,13 @@ import { TodoLinkedTargets } from '@/features/todos/ui/TodoLinkedTargets';
 interface CivicTimelineRailProps {
   sections: CivicTimelineSection[];
   activeItemId?: string | null;
+  selectedMapItem?: CivicTimelineItem;
   isLoading?: boolean;
   onActiveItemChange?: (itemId: string | null) => void;
   onItemSelect?: (item: CivicTimelineItem) => void;
   queryContext?: {
     entityIds?: string[];
+    followedEntityIds?: ReadonlySet<string>;
     contentTypes: string[];
     dateRange?: DateRangeFilter;
     permalinkId?: string;
@@ -50,6 +52,8 @@ const REASON_LABELS: Record<CivicTimelineReason, string> = {
   public_discovery: 'features.timeline.around.reasons.publicDiscovery',
   urgent_decision: 'features.timeline.around.reasons.urgentDecision',
 };
+
+const EMPTY_FOLLOWED_ENTITY_IDS = new Set<string>();
 
 const REASON_FALLBACKS: Record<CivicTimelineReason, string> = {
   subscribed: 'Following',
@@ -137,12 +141,16 @@ function TimelineArticle({
   const isActive = activeItemId === item.id;
   const reasonLabel = getReasonLabel(item, t);
   const distanceLabel = formatDistanceKm(item.distanceKm);
+  const sourceHref = item.sourceHref ?? item.href;
+  const showSourceLink =
+    item.sourceName && (item.sourceName !== item.title || sourceHref !== item.href);
 
   return (
     <article
       data-action-scope="presentation"
       data-timeline-item-id={item.id}
       data-workspace-row
+      aria-current={isActive ? 'true' : undefined}
       onKeyDown={handleWorkspaceListKeyDown}
       className={cn(
         'bg-background border-border/60 relative rounded-md border-b px-2 py-3 transition-colors',
@@ -219,13 +227,13 @@ function TimelineArticle({
               </SmartLink>
             </h3>
             <TodoLinkedTargets links={item.todoLinks} />
-            {item.sourceName || item.locationLabel ? (
+            {showSourceLink || item.locationLabel ? (
               <div className="text-muted-foreground mt-1 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-                {item.sourceName ? (
+                {showSourceLink ? (
                   <SmartLink
                     data-action-id="timeline.rail.source.open"
                     data-action-kind="navigation"
-                    href={item.sourceHref ?? item.href}
+                    href={sourceHref}
                     className="hover:text-foreground min-w-0 break-words hover:underline"
                   >
                     {item.sourceName}
@@ -299,6 +307,7 @@ function TimelineArticle({
 export function CivicTimelineRail({
   sections,
   activeItemId,
+  selectedMapItem,
   isLoading = false,
   onActiveItemChange,
   onItemSelect,
@@ -313,6 +322,16 @@ export function CivicTimelineRail({
     const feedFilters = { contentTypes: queryContext.contentTypes, dateBounds, now };
     return (
       <div data-testid="civic-timeline-rail" data-workspace-list>
+        {selectedMapItem ? (
+          <div className="mb-3 pl-4">
+            <TimelineArticle
+              item={selectedMapItem}
+              revealIndex={0}
+              activeItemId={selectedMapItem.id}
+              onItemSelect={onItemSelect}
+            />
+          </div>
+        ) : null}
         <PolityZeroListView<any, { created_at: number; id: string }, any>
           context={{ entityIds, ...feedFilters }}
           historyKey="home-civic-timeline"
@@ -335,7 +354,10 @@ export function CivicTimelineRail({
           })}
           permalinkID={queryContext.permalinkId}
           renderRow={(row, index) => {
-            const item = mapTimelineEvent(row);
+            const item = mapTimelineEvent(
+              row,
+              queryContext.followedEntityIds ?? EMPTY_FOLLOWED_ENTITY_IDS
+            );
             return item ? (
               <TimelineArticle
                 item={item}

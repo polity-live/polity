@@ -39,7 +39,7 @@ export function GroupMembershipsPageContainer({
   );
 }
 
-export function useGroupMembershipsPageController({
+function useGroupMembershipsPageController({
   groupId,
   defaultTab,
   focusAssignmentId,

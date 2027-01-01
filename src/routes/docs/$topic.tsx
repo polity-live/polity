@@ -1,14 +1,10 @@
-import { createFileRoute, Navigate } from '@tanstack/react-router';
-import { NotFound } from '@/features/shared/ui/feedback';
+import { createFileRoute, notFound, redirect } from '@tanstack/react-router';
 import { getLegacyTopicCanonicalRoute } from '@/features/docs/logic/docsRegistry';
 
 export const Route = createFileRoute('/docs/$topic')({
-  component: DocsTopicRoute,
+  beforeLoad: ({ params }) => {
+    const canonicalRoute = getLegacyTopicCanonicalRoute(params.topic);
+    if (!canonicalRoute) throw notFound();
+    throw redirect({ to: canonicalRoute as never, replace: true });
+  },
 });
-
-function DocsTopicRoute() {
-  const { topic } = Route.useParams();
-  const canonicalRoute = getLegacyTopicCanonicalRoute(topic);
-
-  return canonicalRoute ? <Navigate to={canonicalRoute as never} replace /> : <NotFound />;
-}

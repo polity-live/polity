@@ -7,6 +7,7 @@ const mocks = vi.hoisted(() => ({
   user: { email: 'current@example.test', hasPassword: true } as {
     email?: string;
     hasPassword?: boolean;
+    pendingEmail?: string;
   } | null,
   authStateLoading: false,
   isUpdating: false,
@@ -114,6 +115,26 @@ describe('useAccountEmailSectionController', () => {
     act(() => result.current.accountEmailProps.onNewEmailChange('invalid'));
     await act(async () => result.current.accountEmailProps.onSubmit(formEvent()));
     expect(result.current.accountEmailProps.error).toBe('auth.signUp.emailHint');
+    expect(mocks.updateEmail).not.toHaveBeenCalled();
+  });
+
+  it('treats a case-only email change as unchanged and exposes a pending replacement', async () => {
+    mocks.user = {
+      email: 'current@example.test',
+      hasPassword: true,
+      pendingEmail: 'pending@example.test',
+    };
+    const { result } = renderHook(() => useAccountEmailSectionController());
+    act(() => result.current.accountEmailProps.onNewEmailChange(' CURRENT@EXAMPLE.TEST '));
+
+    expect(result.current.accountEmailProps).toMatchObject({
+      currentEmailValue: 'current@example.test',
+      pendingConfirmation: 'pages.user.accountEmail.pendingConfirmation',
+      isValid: false,
+      showEmailSuccess: false,
+    });
+    await act(async () => result.current.accountEmailProps.onSubmit(formEvent()));
+    expect(result.current.confirmationDialogProps.open).toBe(false);
     expect(mocks.updateEmail).not.toHaveBeenCalled();
   });
 

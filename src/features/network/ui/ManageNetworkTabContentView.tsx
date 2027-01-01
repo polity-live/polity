@@ -1052,12 +1052,14 @@ export function ManageNetworkTabContentView({
         >
           {virtualize ? (
             <VirtualDataTable
+              ariaLabel={t('common.network.activeRelationships')}
               columns={activeRelationshipColumns as ColumnDef<any>[]}
               source={activeRelationshipSource}
               emptyTitle={t('common.network.activeRelationships')}
             />
           ) : (
             <DataTable
+              ariaLabel={t('common.network.activeRelationships')}
               columns={activeRelationshipColumns}
               data={filteredRelationships}
               getRowId={(relationship, index) =>

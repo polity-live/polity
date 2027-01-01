@@ -16,6 +16,7 @@ interface StatementSurveyProps {
     }[];
   };
   userId?: string;
+  isVotePending?: boolean;
   onVote?: (optionId: string, existingVoteId?: string) => void;
   onRetract?: (voteId: string) => void;
   className?: string;
@@ -24,6 +25,7 @@ interface StatementSurveyProps {
 export function StatementSurvey({
   survey,
   userId,
+  isVotePending,
   onVote,
   onRetract,
   className,
@@ -38,6 +40,7 @@ export function StatementSurvey({
     <StatementSurveyView
       className={className}
       isExpired={isExpired}
+      isVotePending={isVotePending}
       onRetract={onRetract}
       onVote={onVote}
       options={percentages}

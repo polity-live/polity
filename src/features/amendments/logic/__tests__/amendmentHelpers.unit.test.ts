@@ -14,7 +14,7 @@ describe('amendmentHelpers', () => {
     expect(getSupportStatus('group-1', [...confirmations])).toBe(expected);
   });
 
-  it('uses legacy counters when no normalized support votes exist', () => {
+  it('uses stored totals when a reader has not voted', () => {
     expect(
       deriveVoteState({ upvotes: 7, downvotes: 2, support_votes: [] } as never, undefined)
     ).toEqual({
@@ -32,15 +32,14 @@ describe('amendmentHelpers', () => {
     ).toMatchObject({ score: 0, upvotes: 0, downvotes: 0, currentVoteValue: 0 });
   });
 
-  it('normalizes support votes and resolves a related user id', () => {
-    const currentUserVote = { vote: -1, user: { id: 'user-1' }, user_id: 'legacy-id' };
+  it('keeps global totals when the query only includes the reader’s own ballots', () => {
+    const currentUserVote = { id: 'latest', vote: -1, user_id: 'user-1', created_at: 20 };
     const state = deriveVoteState(
       {
-        upvotes: 99,
-        downvotes: 99,
+        upvotes: 2,
+        downvotes: 1,
         support_votes: [
-          { vote: 1, user_id: 'user-2' },
-          { vote: null, user_id: 'user-3' },
+          { id: 'older', vote: 1, user_id: 'user-1', created_at: 10 },
           currentUserVote,
         ],
       } as never,
@@ -59,11 +58,11 @@ describe('amendmentHelpers', () => {
     });
   });
 
-  it('falls back to user_id and treats a legacy missing value as support', () => {
-    const currentUserVote = { vote: undefined, user_id: 'user-1' };
+  it('treats a legacy null vote as support', () => {
+    const currentUserVote = { vote: null, user_id: 'user-1' };
     expect(
       deriveVoteState(
-        { upvotes: 0, downvotes: 0, support_votes: [currentUserVote] } as never,
+        { upvotes: 1, downvotes: 0, support_votes: [currentUserVote] } as never,
         'user-1'
       )
     ).toMatchObject({
@@ -77,10 +76,7 @@ describe('amendmentHelpers', () => {
   it('leaves a stored zero vote neutral in the selection and aggregate', () => {
     const userVote = { vote: 0, user_id: 'user-1' };
     expect(
-      deriveVoteState(
-        { upvotes: 0, downvotes: 0, support_votes: [userVote, { vote: -1 }] } as never,
-        'user-1'
-      )
+      deriveVoteState({ upvotes: 0, downvotes: 1, support_votes: [userVote] } as never, 'user-1')
     ).toMatchObject({
       score: -1,
       upvotes: 0,

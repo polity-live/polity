@@ -20,6 +20,7 @@ interface PqlFilterBuilderDialogViewProps<TItem, TFieldKey extends string> {
   filter?: PqlFilter<TFieldKey> | null;
   isLabelValid: boolean;
   isQueryValid: boolean;
+  isSaving: boolean;
   isValid: boolean;
   issues: readonly PqlQueryIssue[];
   label: string;
@@ -30,6 +31,7 @@ interface PqlFilterBuilderDialogViewProps<TItem, TFieldKey extends string> {
   open: boolean;
   query: string;
   queryPlaceholder: string;
+  saveFailed: boolean;
 }
 
 export function PqlFilterBuilderDialogView<TItem, TFieldKey extends string>({
@@ -37,6 +39,7 @@ export function PqlFilterBuilderDialogView<TItem, TFieldKey extends string>({
   filter,
   isLabelValid,
   isQueryValid,
+  isSaving,
   isValid,
   issues,
   label,
@@ -47,6 +50,7 @@ export function PqlFilterBuilderDialogView<TItem, TFieldKey extends string>({
   open,
   query,
   queryPlaceholder,
+  saveFailed,
 }: PqlFilterBuilderDialogViewProps<TItem, TFieldKey>) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -64,7 +68,7 @@ export function PqlFilterBuilderDialogView<TItem, TFieldKey extends string>({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-4 py-4">
+        <fieldset disabled={isSaving} className="min-w-0 space-y-4 py-4">
           <div className="grid gap-4 md:grid-cols-[2fr_auto] md:items-end">
             <div className="space-y-2">
               <FormControlLabel htmlFor="pql-filter-label">
@@ -122,7 +126,18 @@ export function PqlFilterBuilderDialogView<TItem, TFieldKey extends string>({
               )}
             </p>
           </div>
-        </div>
+        </fieldset>
+
+        {saveFailed ? (
+          <p role="alert" className="text-destructive text-sm">
+            {translateText('common.workspace.saveFailed')}
+          </p>
+        ) : null}
+        {isSaving ? (
+          <p role="status" className="sr-only">
+            {translateText('common.workspace.saving')}
+          </p>
+        ) : null}
 
         <DialogFooter>
           <Button
@@ -131,15 +146,19 @@ export function PqlFilterBuilderDialogView<TItem, TFieldKey extends string>({
             variant="ghost"
             onClick={() => onOpenChange(false)}
           >
-            {translateText('generated.inline.0065_cancel_77dfd213')}
+            {translateText(
+              isSaving ? 'common.actions.close' : 'generated.inline.0065_cancel_77dfd213'
+            )}
           </Button>
           <Button
             type="button"
             data-action-id="pql.filter-builder.save"
             onClick={onSave}
-            disabled={!isValid}
+            disabled={!isValid || isSaving}
           >
-            {translateText('generated.inline.1093_save_filter_f7f579af')}
+            {translateText(
+              isSaving ? 'common.workspace.saving' : 'generated.inline.1093_save_filter_f7f579af'
+            )}
           </Button>
         </DialogFooter>
       </ScrollableDialogContent>

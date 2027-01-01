@@ -197,9 +197,7 @@ export function useNavigation() {
       const canUpdateAmendment = canUpdate('amendments');
       const canManageAmendment = canManage('amendments');
 
-      // For blog, we check if user can manage bloggers (which is the Owner permission)
-      // The blog creator gets the Owner role with 'manage' permission for 'blogBloggers'
-      const isBlogOwner = blogId ? canManage('blogBloggers') : false;
+      const canEditBlog = blogId ? canUpdate('blogs') : false;
 
       const isOwnUser = isMe(userId);
 
@@ -231,7 +229,7 @@ export function useNavigation() {
         canUpdateAmendment,
         canManageAmendment,
         blogId,
-        isBlogOwner,
+        canEditBlog,
         isGroupMember,
         canManageMembers,
         canViewNotifications,

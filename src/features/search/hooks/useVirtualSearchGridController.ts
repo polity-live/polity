@@ -1,4 +1,3 @@
-import { useHistoryScrollState } from '@rocicorp/zero-virtual/react';
 import {
   startTransition,
   useCallback,
@@ -10,7 +9,7 @@ import {
 } from 'react';
 
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
-import { usePolityZeroGrid } from '@/features/shared/virtualization';
+import { usePolityHistoryScrollState, usePolityZeroGrid } from '@/features/shared/virtualization';
 import { queries } from '@/zero/queries';
 import { searchDocumentPageArgs } from '@/zero/shared/search-query-helpers';
 import { SEARCH_GRID_PAGE_SIZE } from '@/zero/preloads/search-context';
@@ -74,9 +73,10 @@ export function useVirtualSearchGridController({
   const geometryKey = viewportKey(compact);
   const [width, setWidth] = useState(() => measuredWidths.get(geometryKey) ?? 0);
   const [hasNewResults, setHasNewResults] = useState(false);
+  const [initialWindowPainted, setInitialWindowPainted] = useState(false);
   const isAwayFromTopRef = useRef(false);
   const previousHeadKeyRef = useRef<string | null>(null);
-  const [scrollState, setScrollState] = useHistoryScrollState<SearchStart>(
+  const [scrollState, setScrollState] = usePolityHistoryScrollState<SearchStart>(
     compact ? 'search-compact' : 'search-grid'
   );
 
@@ -133,6 +133,9 @@ export function useVirtualSearchGridController({
 
   const lanes = compact ? 1 : getSearchGridLanes(width);
   const rowHeight = compact ? 84 : SEARCH_CARD_HEIGHT;
+  // The multi-lane virtualizer already includes the adjacent row. Extra rows
+  // mount full interactive cards outside the viewport during navigation.
+  const overscan = lanes > 1 ? 0 : compact ? 2 : 1;
   const columnWidth = Math.max(0, (width - SEARCH_GRID_GAP * (lanes - 1)) / lanes);
 
   const listContextParams = useStableSearchListContext(context);
@@ -174,7 +177,7 @@ export function useVirtualSearchGridController({
     listContextParams,
     getScrollElement: useCallback(() => parentRef.current, []),
     estimateSize: useCallback(() => rowHeight + SEARCH_GRID_GAP, [rowHeight]),
-    overscan: 2,
+    overscan,
     minPageSize: SEARCH_GRID_PAGE_SIZE,
     maxPageSize: SEARCH_GRID_PAGE_SIZE,
     useFlushSync: false,
@@ -209,6 +212,24 @@ export function useVirtualSearchGridController({
 
   const virtualItems = virtualizer.getVirtualItems();
   const headKey = rowAt(0)?.id ?? null;
+  const viewportHeight = virtualizer.scrollRect?.height ?? 0;
+  const canPaintInitialWindow =
+    !initialWindowPainted && !compact && lanes > 1 && viewportHeight > 0;
+  const visibleResultReady = headKey !== null;
+
+  useEffect(() => {
+    if (!canPaintInitialWindow || !visibleResultReady) return;
+    const scrollWindow = parentRef.current?.ownerDocument.defaultView;
+    if (!scrollWindow) return;
+
+    // Let the visible cards paint before mounting the adjacent row.
+    let frame = scrollWindow.requestAnimationFrame(() => {
+      frame = scrollWindow.requestAnimationFrame(() => {
+        startTransition(() => setInitialWindowPainted(true));
+      });
+    });
+    return () => scrollWindow.cancelAnimationFrame(frame);
+  }, [canPaintInitialWindow, visibleResultReady]);
 
   useEffect(() => {
     onTotalChange?.(total ?? null);
@@ -234,18 +255,20 @@ export function useVirtualSearchGridController({
     setHasNewResults(false);
   }, [virtualizer]);
 
-  const cells = useMemo<VirtualSearchGridCell[]>(
-    () =>
-      virtualItems.map(virtualItem => ({
-        key: virtualItem.key,
-        index: virtualItem.index,
-        top: virtualItem.start,
-        left: (virtualItem.lane ?? 0) * (columnWidth + SEARCH_GRID_GAP),
-        width: columnWidth,
-        document: rowAt(virtualItem.index),
-      })),
-    [columnWidth, rowAt, virtualItems]
-  );
+  const limitInitialWindow = canPaintInitialWindow && (virtualizer.scrollOffset ?? 0) === 0;
+  const cells = useMemo<VirtualSearchGridCell[]>(() => {
+    const visibleItems = limitInitialWindow
+      ? virtualItems.filter(item => item.start < viewportHeight)
+      : virtualItems;
+    return visibleItems.map(virtualItem => ({
+      key: virtualItem.key,
+      index: virtualItem.index,
+      top: virtualItem.start,
+      left: (virtualItem.lane ?? 0) * (columnWidth + SEARCH_GRID_GAP),
+      width: columnWidth,
+      document: rowAt(virtualItem.index),
+    }));
+  }, [columnWidth, limitInitialWindow, rowAt, viewportHeight, virtualItems]);
   observeRouteReadiness('search.searchDocumentPage', complete);
   return {
     compact,

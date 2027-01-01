@@ -6,9 +6,13 @@ import {
   DecisionStatusBadge as StatusBadge,
   type DecisionStatus,
 } from '@/features/shared/ui/status';
-import { DecisionResultCompact as ResultCompact } from '@/features/shared/ui/voting';
+import {
+  DecisionResultCompact as ResultCompact,
+  type DecisionResultType,
+} from '@/features/shared/ui/voting';
 import { TrendIndicator } from './TrendIndicator';
 import { CountdownTimer, EndedAgo } from './CountdownTimer';
+import { DecisionResultsNotice } from './DecisionResultsNotice';
 import { CandidateBarCompact, VoteBarCompact } from './VoteProgressBar';
 import type { DecisionItem } from './types';
 import { SmartLink } from '@/features/shared/ui/navigation/SmartLink';
@@ -157,7 +161,7 @@ export function DecisionRowView({
       <div className="flex min-w-0 items-center">
         {decision.isClosed ? (
           <ResultCompact
-            result={decision.status as 'passed' | 'failed' | 'tied' | 'elected'}
+            result={decision.status as DecisionResultType}
             winnerName={decision.winnerName}
           />
         ) : (
@@ -170,7 +174,9 @@ export function DecisionRowView({
 
       {/* Votes */}
       <div className="flex items-center">
-        {decision.type === 'election' && electionBarData ? (
+        {decision.resultsState ? (
+          <DecisionResultsNotice state={decision.resultsState} />
+        ) : decision.type === 'election' && electionBarData ? (
           <div className="flex w-full items-center gap-2 overflow-hidden">
             {decision.isIndicationPhase && (
               <span className="text-primary shrink-0 font-mono text-[9px] font-semibold uppercase">
@@ -229,7 +235,8 @@ export function DecisionRowView({
 
       {/* Trend */}
       <div className="flex items-center">
-        {decision.isClosed && decision.supportPercentage !== undefined ? (
+        {decision.resultsState ? null : decision.isClosed &&
+          decision.supportPercentage !== undefined ? (
           <span className="text-muted-foreground font-mono text-xs">
             {decision.supportPercentage}%
           </span>

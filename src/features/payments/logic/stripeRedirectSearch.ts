@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const stripeRedirectFlagSchema = z.preprocess(value => {
+const stripeRedirectFlagSchema = z.preprocess(value => {
   if (value === 'true') return true;
   if (value === 'false') return false;
   return value;

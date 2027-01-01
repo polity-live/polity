@@ -86,6 +86,33 @@ afterEach(() => {
 });
 
 describe('useMessageInputController branch contract', () => {
+  it('keeps the composer available for retry after a rejected send without submitting twice', async () => {
+    let finishSend!: (success: boolean) => void;
+    const onSendMessage = vi
+      .fn()
+      .mockImplementationOnce(() => new Promise<boolean>(resolve => (finishSend = resolve)))
+      .mockResolvedValueOnce(true);
+    const { result } = renderController({ onSendMessage });
+    act(() => result.current?.setMessageText('Keep this reply'));
+
+    let send!: Promise<void>;
+    act(() => {
+      send = result.current!.handleSendMessage();
+      void result.current!.handleSendMessage();
+    });
+    expect(onSendMessage).toHaveBeenCalledOnce();
+
+    await act(async () => {
+      finishSend(false);
+      await send;
+    });
+    expect(result.current?.messageText).toBe('Keep this reply');
+
+    await act(async () => result.current?.handleSendMessage());
+    expect(onSendMessage).toHaveBeenCalledTimes(2);
+    expect(result.current?.messageText).toBe('');
+  });
+
   it('activates the attachment catalog only while an entity mention is being entered', () => {
     const { result } = renderController();
     expect(mocks.attachmentCatalog).toHaveBeenLastCalledWith('conversation-1', false);

@@ -145,7 +145,7 @@ describe('docs page adapters', () => {
       excerpt: 'Manage roles',
     };
     docsSearch.searchDocs.mockReturnValue([match]);
-    const { unmount } = render(<DocsSearchPage initialQuery="groups" />);
+    const { rerender } = render(<DocsSearchPage initialQuery="groups" />);
     expect(screen.getByText('Roles')).toBeTruthy();
     expect(screen.getByText('Groups guide')).toBeTruthy();
     expect(screen.getByText('Manage roles')).toBeTruthy();
@@ -158,9 +158,9 @@ describe('docs page adapters', () => {
       replace: true,
     });
 
-    unmount();
     docsSearch.searchDocs.mockReturnValue([]);
-    render(<DocsSearchPage initialQuery="missing" />);
+    rerender(<DocsSearchPage initialQuery="missing" />);
+    expect(screen.queryByText('Roles')).toBeNull();
     expect(screen.getByText('pages.docs.hub.noResults')).toBeTruthy();
   });
 

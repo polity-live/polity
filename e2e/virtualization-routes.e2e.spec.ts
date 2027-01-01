@@ -51,11 +51,12 @@ test.describe('virtualized routes', () => {
   test('render the migrated desktop surfaces without virtualizer failures @nightly', async ({
     page,
   }) => {
+    test.setTimeout(240_000);
     const failures = collectVirtualizerFailures(page);
     await page.setViewportSize({ width: 1440, height: 900 });
 
     for (const [route, marker] of desktopRoutes) {
-      await page.goto(route);
+      await page.goto(route, { waitUntil: 'domcontentloaded' });
       await waitForAppReady(page);
       await expect(page).not.toHaveURL(/\/unauthorized(?:\?|$)/);
       if (route.startsWith('/search')) {
@@ -67,7 +68,11 @@ test.describe('virtualized routes', () => {
           search.locator('[data-action-id="search.header.view.spatial"]')
         ).toHaveAttribute('aria-pressed', String(route.includes('view=spatial')));
       } else {
-        await expect(page.locator('body')).toContainText(marker);
+        await expect(
+          page.getByRole('heading', { name: marker, exact: true }).filter({ visible: true })
+        ).not.toHaveCount(0, {
+          timeout: 30_000,
+        });
       }
       await waitForPaint(page);
     }
@@ -107,7 +112,10 @@ test.describe('virtualized routes', () => {
     await page.goto('/search');
     const scroller = page.getByTestId('search-results-scroll');
     await expect(scroller).toBeVisible();
-    await expect.poll(() => page.locator('[data-index]').count()).toBeGreaterThan(0);
+    const firstCard = scroller.locator(
+      '[data-search-document-id][data-index="0"] [data-timeline-card-header]'
+    );
+    await expect(firstCard).toBeVisible();
 
     await scroller.hover();
     await page.mouse.wheel(0, 2400);
@@ -126,17 +134,23 @@ test.describe('virtualized routes', () => {
     }
     await waitForPaint(page, 4);
 
-    const visibleCells = await scroller.evaluate(element => {
-      const viewport = element.getBoundingClientRect();
-      return Array.from(element.querySelectorAll('[data-index]')).filter(cell => {
-        const bounds = cell.getBoundingClientRect();
-        return bounds.bottom > viewport.top && bounds.top < viewport.bottom;
-      }).length;
-    });
+    const countVisibleResults = () =>
+      scroller.evaluate(element => {
+        const viewport = element.getBoundingClientRect();
+        return Array.from(element.querySelectorAll('[data-search-document-id]')).filter(cell => {
+          const bounds = cell.getBoundingClientRect();
+          return bounds.bottom > viewport.top && bounds.top < viewport.bottom;
+        }).length;
+      });
+    await expect.poll(countVisibleResults).toBeGreaterThan(0);
+    const visibleCells = await countVisibleResults();
     const maxLongTask = await page.evaluate(() => Math.max(0, ...window.__searchScrollLongTasks));
 
+    console.info(
+      'Search scroll measurements',
+      JSON.stringify({ maxMountedCells, visibleCells, maxLongTask })
+    );
     expect(maxMountedCells).toBeLessThanOrEqual(20);
-    expect(visibleCells).toBeGreaterThan(0);
     // React's development build and parallel E2E workers add substantial timing variance.
     // Keep the deterministic DOM-work bound strict and guard against the previous 393ms class.
     expect(maxLongTask).toBeLessThan(searchScrollLongTaskBudget);

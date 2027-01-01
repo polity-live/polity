@@ -6,7 +6,7 @@ import type {
 } from '../types';
 import { normalizeDatasetArea } from './datasetSearch';
 
-export function snapshotDimensions(snapshot: DatasetSnapshotImportResult): EurostatDimension[] {
+function snapshotDimensions(snapshot: DatasetSnapshotImportResult): EurostatDimension[] {
   const values = snapshot.provenance?.providerDimensions;
   return Array.isArray(values) ? (values as EurostatDimension[]) : [];
 }

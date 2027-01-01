@@ -3,5 +3,4 @@ export {
   FilterToggleGroupItem,
   getFilterButtonClassName,
   getFilterToggleGroupItemClassName,
-  type FilterButtonProps,
 } from './FilterControls';

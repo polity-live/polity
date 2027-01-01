@@ -2,28 +2,11 @@
  * Date helper functions for calendar views
  */
 import { useLanguageStore } from '@/features/shared/global-state/language.store';
+import { endOfMonth, endOfWeek, startOfMonth, startOfWeek } from 'date-fns';
 
 const currentLocale = () => (useLanguageStore.getState().language === 'de' ? 'de-DE' : 'en-US');
 
-export const startOfWeek = (date: Date): Date => {
-  const d = new Date(date);
-  const day = d.getDay();
-  const diff = d.getDate() - day;
-  return new Date(d.setDate(diff));
-};
-
-export const endOfWeek = (date: Date): Date => {
-  const d = startOfWeek(date);
-  return new Date(d.setDate(d.getDate() + 6));
-};
-
-export const startOfMonth = (date: Date): Date => {
-  return new Date(date.getFullYear(), date.getMonth(), 1);
-};
-
-export const endOfMonth = (date: Date): Date => {
-  return new Date(date.getFullYear(), date.getMonth() + 1, 0);
-};
+export { endOfMonth, endOfWeek, startOfMonth, startOfWeek };
 
 export const isSameDay = (date1: Date | string | number, date2: Date): boolean => {
   const d1 = new Date(date1);

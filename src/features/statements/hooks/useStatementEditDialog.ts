@@ -5,8 +5,12 @@ type StatementVisibility = 'public' | 'authenticated' | 'private';
 interface StatementEditSnapshot {
   imageUrl?: string | null;
   isStory?: boolean | null;
-  surveyOptions?: readonly { label: string }[] | null;
-  surveyQuestion?: string | null;
+  survey?: {
+    id: string;
+    ends_at: number;
+    question: string;
+    options?: readonly { label: string; position: number }[] | null;
+  } | null;
   text?: string | null;
   title?: string | null;
   videoUrl?: string | null;
@@ -23,7 +27,9 @@ export function useStatementEditDialog() {
   const [editVisibility, setEditVisibility] = useState<StatementVisibility>('public');
   const [editSurveyQuestion, setEditSurveyQuestion] = useState('');
   const [editSurveyOptions, setEditSurveyOptions] = useState<string[]>(['', '']);
-  const [editSurveyDuration, setEditSurveyDuration] = useState(24);
+  const [editSurveyDuration, setEditSurveyDuration] = useState<number | ''>(24);
+  const [originalSurvey, setOriginalSurvey] = useState<StatementEditSnapshot['survey']>(null);
+  const [surveyRemoved, setSurveyRemoved] = useState(false);
 
   const prepareEdit = (snapshot: StatementEditSnapshot) => {
     setEditTitle(snapshot.title ?? '');
@@ -32,16 +38,12 @@ export function useStatementEditDialog() {
     setEditVideoUrl(snapshot.videoUrl ?? '');
     setEditIsStory(Boolean(snapshot.isStory));
     setEditVisibility((snapshot.visibility ?? 'public') as StatementVisibility);
-    setEditSurveyQuestion(snapshot.surveyQuestion ?? '');
-    setEditSurveyOptions(
-      snapshot.surveyOptions?.length ? snapshot.surveyOptions.map(option => option.label) : ['', '']
-    );
-    setEditSurveyDuration(24);
-  };
-
-  const resetSurvey = () => {
-    setEditSurveyQuestion('');
-    setEditSurveyOptions(['', '']);
+    const options = [...(snapshot.survey?.options ?? [])].sort((a, b) => a.position - b.position);
+    setOriginalSurvey(snapshot.survey ? { ...snapshot.survey, options } : null);
+    setSurveyRemoved(false);
+    setEditSurveyQuestion(snapshot.survey?.question ?? '');
+    setEditSurveyOptions(options.length ? options.map(option => option.label) : ['', '']);
+    setEditSurveyDuration(snapshot.survey ? '' : 24);
   };
 
   return {
@@ -55,8 +57,8 @@ export function useStatementEditDialog() {
     editTitle,
     editVideoUrl,
     editVisibility,
+    originalSurvey,
     prepareEdit,
-    resetSurvey,
     setDeleteOpen,
     setEditImageUrl,
     setEditIsStory,
@@ -67,5 +69,7 @@ export function useStatementEditDialog() {
     setEditTitle,
     setEditVideoUrl,
     setEditVisibility,
+    setSurveyRemoved,
+    surveyRemoved,
   };
 }

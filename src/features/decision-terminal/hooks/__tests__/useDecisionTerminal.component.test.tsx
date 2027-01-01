@@ -96,7 +96,8 @@ vi.mock('../../logic/trend-calculation', () => ({
   calculateTurnout: (voted: number, total: number) => (voted / total) * 100,
 }));
 
-vi.mock('@/features/vote-cast/logic/computeVoteResults', () => ({
+vi.mock('@/features/vote-cast/logic/computeVoteResults', async importOriginal => ({
+  ...(await importOriginal<typeof import('@/features/vote-cast/logic/computeVoteResults')>()),
   computeVoteResultSummary: (choices: any[]) => ({ result: choices[0]?.label ?? 'passed' }),
 }));
 
@@ -319,6 +320,40 @@ beforeEach(() => {
 });
 
 describe('useDecisionTerminal', () => {
+  it.each([true, false])(
+    'pairs tally labels with choice IDs and preserves ballot order (semantic keys: %s)',
+    withKeys => {
+      mocks.data['vote-overview'][0].choices = [
+        { id: 'no', label: 'Nein', order_index: 0, semantic_key: withKeys ? 'reject' : null },
+        {
+          id: 'skip',
+          label: 'Enthaltung',
+          order_index: 1,
+          semantic_key: withKeys ? 'abstain' : null,
+        },
+        { id: 'yes', label: 'Ja', order_index: 2, semantic_key: withKeys ? 'accept' : null },
+      ];
+      mocks.data['vote-manager'][0].final_decisions = [
+        { choice_id: 'yes' },
+        { choice_id: 'yes' },
+        { choice_id: 'no' },
+      ];
+      mocks.data['vote-manager'][0].indicative_decisions = [{ choice_id: 'skip' }];
+
+      const { result } = renderHook(() => useDecisionTerminal());
+      expect(result.current.decisions.find(item => item.sourceId === 'v-rejected')).toMatchObject({
+        choices: [
+          { id: 'no', label: 'Nein' },
+          { id: 'skip', label: 'Enthaltung' },
+          { id: 'yes', label: 'Ja' },
+        ],
+        voteChoiceLabels: { support: 'Ja', oppose: 'Nein', abstain: 'Enthaltung' },
+        votes: { support: 2, oppose: 1, abstain: 0 },
+        indicationVotes: { support: 0, oppose: 0, abstain: 1 },
+      });
+    }
+  );
+
   it('maps complete election and vote projections into decision rows', () => {
     const { result } = renderHook(() =>
       useDecisionTerminal({ groupIds: ['group-b', 'group-a', 'group-a'] })
@@ -329,7 +364,12 @@ describe('useDecisionTerminal', () => {
     expect(result.current.decisions).toHaveLength(12);
     expect(result.current.decisions.find(item => item.sourceId === 'e-full')).toMatchObject({
       status: 'elected',
-      winnerName: 'Ada Lovelace',
+      winnerName: undefined,
+      candidates: [
+        expect.objectContaining({ name: 'Ada Lovelace', isWinner: true }),
+        expect.objectContaining({ name: 'Grace', isWinner: true }),
+        expect.objectContaining({ isWinner: false }),
+      ],
       href: '/event/event-1/agenda/agenda-election',
       electionMode: 'list',
       seatCount: 2,
@@ -353,7 +393,7 @@ describe('useDecisionTerminal', () => {
       'passed'
     );
     expect(result.current.decisions.find(item => item.sourceId === 'v-no-result')?.status).toBe(
-      'tied'
+      'closed'
     );
     expect(result.current.decisions.find(item => item.sourceId === 'v-future')?.href).toBe(
       '/amendment/amendment-2'
@@ -362,6 +402,49 @@ describe('useDecisionTerminal', () => {
     expect(result.current.activeCount).toBeGreaterThan(0);
     expect(result.current.recentlyClosedCount).toBeGreaterThan(0);
     act(() => result.current.refetch());
+  });
+
+  it('distinguishes loading, available and restricted tallies without hiding voting eligibility', () => {
+    mocks.types['vote-manager'] = 'unknown';
+    mocks.types['election-manager'] = 'unknown';
+    const { result, rerender } = renderHook(() => useDecisionTerminal());
+    const vote = () => result.current.decisions.find(item => item.sourceId === 'v-rejected');
+    const election = () => result.current.decisions.find(item => item.sourceId === 'e-full');
+
+    expect(vote()).toMatchObject({
+      status: 'closed',
+      resultsState: 'loading',
+      voterId: 'voter-1',
+    });
+    expect(vote()?.votes).toBeUndefined();
+    expect(vote()?.votedCount).toBeUndefined();
+    expect(election()).toMatchObject({ status: 'closed', resultsState: 'loading' });
+    expect(election()?.candidates?.[0]).toMatchObject({ name: 'Ada Lovelace' });
+    expect(election()?.candidates?.[0]?.votes).toBeUndefined();
+
+    mocks.types['vote-manager'] = 'complete';
+    mocks.types['election-manager'] = 'complete';
+    rerender();
+    expect(vote()).toMatchObject({ status: 'failed', votedCount: 2 });
+    expect(vote()?.resultsState).toBeUndefined();
+    expect(election()).toMatchObject({ status: 'elected', votedCount: 3 });
+    expect(election()?.resultsState).toBeUndefined();
+
+    mocks.data['vote-manager'] = [];
+    mocks.data['election-manager'] = [];
+    rerender();
+    expect(vote()).toMatchObject({
+      status: 'closed',
+      resultsState: 'unavailable',
+      voterId: 'voter-1',
+    });
+    expect(vote()?.votedCount).toBeUndefined();
+    expect(election()).toMatchObject({
+      status: 'closed',
+      resultsState: 'unavailable',
+      electorId: 'elector-1',
+    });
+    expect(election()?.votedCount).toBeUndefined();
   });
 
   it('covers anonymous, empty, loading, and restricted projection states', () => {

@@ -46,8 +46,8 @@ SELECT is(
       AND column_definition.attnum > 0
       AND NOT column_definition.attisdropped
   ),
-  1935,
-  'all 1935 application columns are installed'
+  1936,
+  'all 1936 application columns are installed'
 );
 
 SELECT is(
@@ -160,8 +160,8 @@ SELECT is(
           AND dependency.deptype = 'e'
       )
   ),
-  122,
-  'all 122 application functions are installed'
+  124,
+  'all 124 application functions are installed'
 );
 
 SELECT is(
@@ -179,8 +179,8 @@ SELECT is(
           AND dependency.deptype = 'e'
       )
   ),
-  93,
-  'all 93 privileged functions are SECURITY DEFINER'
+  94,
+  'all 94 privileged functions are SECURITY DEFINER'
 );
 
 SELECT is(
@@ -236,8 +236,8 @@ SELECT is(
     WHERE namespace.nspname IN ('public', 'auth')
       AND NOT trigger_definition.tgisinternal
   ),
-  124,
-  'all 124 application triggers are installed'
+  126,
+  'all 126 application triggers are installed'
 );
 
 SELECT is(

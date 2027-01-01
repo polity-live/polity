@@ -48,6 +48,8 @@ it('isolates additive selections and measurement endpoints across layers, visibi
     }) =>
       useCityDesignMeasurements({
         design: { ...base, comparisonMode: mode },
+        interactionMode: 'select',
+        onInteractionModeChange: vi.fn(),
         selectedObjectId: selected,
         selectedOsmWayId: osm,
         onObjectSelect,

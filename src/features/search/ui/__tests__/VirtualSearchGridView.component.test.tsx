@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { SearchDocument } from '../../types/search-document.types';
 import { VirtualSearchGridView } from '../VirtualSearchGridView';
+import { handleSearchResultsKeyDown } from '../searchResultsKeyboard';
 import { useCompactCard } from '@/features/shared/ui/collections/CollectionCard';
 import { EntityListRow } from '@/features/shared/ui/collections/EntityListRow';
 
@@ -28,6 +29,42 @@ vi.mock('@/features/shared/ui/preview/WorkspacePreview', () => ({
 
 afterEach(() => {
   cleanup();
+});
+
+describe('search results keyboard paging', () => {
+  it('keeps focus in the results while paging and tabs to the first visible control', () => {
+    render(
+      <div role="region" aria-label="Results" tabIndex={0} onKeyDown={handleSearchResultsKeyDown}>
+        <div data-search-document-id="previous">
+          <a href="/group/previous">Previous result</a>
+        </div>
+        <div data-search-document-id="visible">
+          <a href="/group/visible">Visible result</a>
+        </div>
+        <input aria-label="Edit result" />
+      </div>
+    );
+
+    const region = screen.getByRole('region', { name: 'Results' });
+    const previous = screen.getByRole('link', { name: 'Previous result' });
+    const visible = screen.getByRole('link', { name: 'Visible result' });
+    const editor = screen.getByRole('textbox', { name: 'Edit result' });
+    vi.spyOn(region, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 100, 300, 250));
+    vi.spyOn(previous, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 20, 200, 30));
+    vi.spyOn(visible, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 120, 200, 30));
+
+    editor.focus();
+    fireEvent.keyDown(editor, { key: 'PageDown' });
+    expect(document.activeElement).toBe(editor);
+
+    previous.focus();
+    fireEvent.keyDown(previous, { key: 'PageDown', shiftKey: true });
+    expect(document.activeElement).toBe(previous);
+    expect(fireEvent.keyDown(previous, { key: 'PageDown' })).toBe(true);
+    expect(document.activeElement).toBe(region);
+    expect(fireEvent.keyDown(region, { key: 'Tab' })).toBe(false);
+    expect(document.activeElement).toBe(visible);
+  });
 });
 
 describe('VirtualSearchGridView', () => {
@@ -140,7 +177,8 @@ describe('VirtualSearchGridView', () => {
     expect(scrollContainer?.className).toContain('min-h-0');
     expect(scrollContainer?.className).not.toContain('100dvh');
     expect(positionWrapper).toBeTruthy();
-    expect(positionWrapper?.style.transform).toBe('translate(40px, 20px)');
+    expect(positionWrapper?.style.left).toBe('40px');
+    expect(positionWrapper?.style.top).toBe('20px');
     expect(positionWrapper?.style.height).toBe('360px');
     expect(positionWrapper?.dataset.searchDocumentId).toBe('search-doc-1');
     expect(screen.getByTestId('search-result-card').textContent).toBe('Civic Assembly');

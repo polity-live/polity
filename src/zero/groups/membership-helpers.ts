@@ -500,7 +500,8 @@ async function upsertAutomaticSiblingMembership(
 export async function recomputeSiblingGroupMemberships(
   tx: ZeroTransactionLike,
   groupId: string,
-  assignedById?: string | null
+  assignedById?: string | null,
+  deferredUserCounters?: Set<string>
 ) {
   const existingMemberships = await tx.run(zql.group_membership.where('group_id', groupId));
   const affectedUserIds = new Set(existingMemberships.map(membership => membership.user_id));
@@ -540,7 +541,8 @@ export async function recomputeSiblingGroupMemberships(
 
   await recomputeGroupCounters(asServerHelperTx(tx), groupId);
   for (const userId of affectedUserIds) {
-    await recomputeUserCounters(asServerHelperTx(tx), userId);
+    if (deferredUserCounters) deferredUserCounters.add(userId);
+    else await recomputeUserCounters(asServerHelperTx(tx), userId);
     await syncUserWithGroupConversation(asServerHelperTx(tx), { groupId, userId });
   }
 }

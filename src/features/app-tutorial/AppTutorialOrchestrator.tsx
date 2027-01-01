@@ -511,7 +511,7 @@ export function visibleTutorialTarget(anchor: string) {
           anchor === 'avatar-profile' &&
           Boolean(
             element
-              .closest('[role="menu"]')
+              .closest('[data-user-menu-content]')
               ?.querySelector('[data-testid="user-menu-navigation-loading"]')
           );
         return bounds.width > 0 && bounds.height > 0 && style.display !== 'none' && !menuIsLoading;
@@ -533,7 +533,7 @@ export function tutorialTargetIsLoading(anchor: string) {
     ).some(element =>
       Boolean(
         element
-          .closest('[role="menu"]')
+          .closest('[data-user-menu-content]')
           ?.querySelector('[data-testid="user-menu-navigation-loading"]')
       )
     )

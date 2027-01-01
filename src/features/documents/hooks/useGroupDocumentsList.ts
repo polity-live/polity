@@ -8,7 +8,6 @@ import {
   buildDocumentPqlFields,
   getDocumentSearchValues,
   sortDocuments,
-  type DocumentFieldKey,
 } from '../logic/groupDocumentsList';
 import { useDocumentMutations } from './useDocumentMutations';
 import { useGroupDocuments } from './useGroupDocuments';
@@ -22,7 +21,6 @@ export interface UseGroupDocumentsListOptions {
 }
 
 export type GroupDocumentItem = ReturnType<typeof useGroupDocuments>['documents'][number];
-export type { DocumentFieldKey };
 
 export function useGroupDocumentsList({
   groupId,
@@ -58,8 +56,7 @@ export function useGroupDocumentsList({
   });
 
   const handleCreateDocument = async (title: string) => {
-    if (!userId) return;
-    await createDocument(title, groupId, userId);
+    return userId ? (await createDocument(title, groupId, userId)) !== null : false;
   };
 
   return {

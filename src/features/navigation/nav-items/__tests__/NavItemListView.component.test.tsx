@@ -54,7 +54,6 @@ const navigationItems: NavigationItem[] = [
     icon: 'Home',
     label: 'Home',
     href: '/home',
-    badge: 2,
   },
 ];
 
@@ -145,7 +144,7 @@ describe('NavItemListView', () => {
       view
     );
 
-    const link = screen.getByRole('link', { name: 'Notifications' });
+    const link = screen.getByRole('link', { name: 'Notifications, 99+' });
     const icon = link.querySelector('[data-slot="navigation-item-icon"]');
     const badge = link.querySelector('[data-slot="navigation-item-badge"]');
 

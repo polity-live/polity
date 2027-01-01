@@ -1,5 +1,6 @@
 'use client';
 
+import type { LeafletEventHandlerFnMap, Marker as LeafletMarker } from 'leaflet';
 import {
   type ComponentType,
   type ReactNode,
@@ -29,9 +30,15 @@ interface SpatialSearchMapProps {
   onItemSelect: (documentId: string) => void;
 }
 
+interface ClusterKeyboardEvent {
+  originalEvent: KeyboardEvent;
+  layer: LeafletMarker;
+}
+
 interface MarkerClusterGroupProps {
   children: ReactNode;
   chunkedLoading?: boolean;
+  eventHandlers?: { clusterkeydown: (event: ClusterKeyboardEvent) => void };
   iconCreateFunction?: (cluster: { getChildCount: () => number }) => LeafletDivIcon;
   maxClusterRadius?: number;
   showCoverageOnHover?: boolean;
@@ -44,10 +51,6 @@ interface MarkerClusterGroupProps {
     weight: number;
   };
   zoomToBoundsOnClick?: boolean;
-}
-
-interface LeafletMouseEventLike {
-  originalEvent?: Event;
 }
 
 function getMarkerColor(type: string) {
@@ -80,14 +83,35 @@ function clusterCountLabel(count: number) {
 function createClusterIcon(leafletModule: LeafletModule, cluster: { getChildCount: () => number }) {
   const count = cluster.getChildCount();
   const size = count > 99 ? 44 : count > 9 ? 40 : 34;
+  const content = document.createElement('span');
+  const badge = document.createElement('span');
+  badge.setAttribute('aria-hidden', 'true');
+  badge.style.cssText = `display:flex;align-items:center;justify-content:center;width:${size}px;height:${size}px;border-radius:9999px;background:hsl(var(--primary));color:hsl(var(--primary-foreground));border:2px solid white;box-shadow:0 2px 10px rgba(15,23,42,.35);font-size:12px;font-weight:700;`;
+  badge.textContent = clusterCountLabel(count);
+  const label = document.createElement('span');
+  label.className = 'sr-only';
+  label.textContent = translateText('features.search.showMapCluster', { count });
+  content.append(badge, label);
 
   return leafletModule.divIcon({
     className: '',
-    html: `<span style="display:flex;align-items:center;justify-content:center;width:${size}px;height:${size}px;border-radius:9999px;background:hsl(var(--primary));color:hsl(var(--primary-foreground));border:2px solid white;box-shadow:0 2px 10px rgba(15,23,42,.35);font-size:12px;font-weight:700;">${clusterCountLabel(count)}</span>`,
+    html: content,
     iconAnchor: [size / 2, size / 2],
     iconSize: [size, size],
   });
 }
+
+const clusterEventHandlers = {
+  clusterkeydown: ({ originalEvent, layer }: ClusterKeyboardEvent) => {
+    if (originalEvent.key !== ' ') return;
+    originalEvent.preventDefault();
+    if (originalEvent.repeat) return;
+
+    const map = layer.getElement()?.closest<HTMLElement>('.leaflet-container');
+    layer.fire('click', { originalEvent }, true);
+    map?.focus({ preventScroll: true });
+  },
+};
 
 function SpatialSearchMapMessageView({ message }: { message: string }) {
   return (
@@ -157,21 +181,87 @@ function SpatialSearchActiveMarkerContainer({
   useMap: ReactLeafletModule['useMap'];
 }) {
   const map = useMap();
+  const latitude = active?.coordinates.latitude;
+  const longitude = active?.coordinates.longitude;
 
   useEffect(() => {
-    if (!active) return;
+    if (latitude === undefined || longitude === undefined) return;
 
-    map.flyTo(
-      [active.coordinates.latitude, active.coordinates.longitude],
-      Math.max(map.getZoom(), 9),
-      {
-        animate: true,
-        duration: 0.35,
-      }
-    );
-  }, [active, map]);
+    map.flyTo([latitude, longitude], Math.max(map.getZoom(), 9), {
+      animate: true,
+      duration: 0.35,
+    });
+  }, [latitude, longitude, map]);
 
   return null;
+}
+
+function SpatialSearchMarker({
+  item,
+  isActive,
+  icon,
+  reactLeafletModule,
+  leafletModule,
+  onActiveDocumentChange,
+  onItemSelect,
+}: {
+  item: SearchSpatialItem;
+  isActive: boolean;
+  icon: LeafletDivIcon;
+  reactLeafletModule: ReactLeafletModule;
+  leafletModule: LeafletModule;
+  onActiveDocumentChange?: SpatialSearchMapProps['onActiveDocumentChange'];
+  onItemSelect: SpatialSearchMapProps['onItemSelect'];
+}) {
+  const { Marker, Tooltip } = reactLeafletModule;
+  const { id, title, locationLabel } = item;
+  const { latitude, longitude } = item.coordinates;
+  // MarkerCluster removes and re-adds a marker when React Leaflet reports a new position.
+  const position = useMemo<[number, number]>(() => [latitude, longitude], [latitude, longitude]);
+  const updateTitle = useCallback(
+    (marker: LeafletMarker | null) => {
+      if (!marker) return;
+      marker.options.title = title;
+      marker.getElement()?.setAttribute('title', title);
+    },
+    [title]
+  );
+  const eventHandlers = useMemo<LeafletEventHandlerFnMap>(() => {
+    const selectMarker = (originalEvent?: Event) => {
+      if (originalEvent) leafletModule.DomEvent.stopPropagation(originalEvent);
+      onActiveDocumentChange?.(id);
+      onItemSelect(id);
+    };
+
+    return {
+      click: event => selectMarker(event?.originalEvent),
+      keydown: ({ originalEvent }) => {
+        if (originalEvent.key !== 'Enter' && originalEvent.key !== ' ') return;
+        originalEvent.preventDefault();
+        if (!originalEvent.repeat) selectMarker(originalEvent);
+      },
+    };
+  }, [id, leafletModule, onActiveDocumentChange, onItemSelect]);
+
+  return (
+    <Marker
+      position={position}
+      icon={icon}
+      title={title}
+      ref={updateTitle}
+      bubblingMouseEvents={false}
+      eventHandlers={eventHandlers}
+    >
+      <Tooltip permanent={isActive} direction="top" offset={[0, -12]} opacity={1}>
+        <div className="max-w-48">
+          <div className="text-xs font-semibold">{title}</div>
+          {locationLabel ? (
+            <div className="text-muted-foreground text-[11px]">{locationLabel}</div>
+          ) : null}
+        </div>
+      </Tooltip>
+    </Marker>
+  );
 }
 
 function SpatialSearchMarkers({
@@ -195,7 +285,6 @@ function SpatialSearchMarkers({
   onActiveDocumentChange?: (documentId: string | null) => void;
   onItemSelect: (documentId: string) => void;
 }) {
-  const { Marker, Tooltip } = reactLeafletModule;
   const iconCreateFunction = useCallback(
     (cluster: { getChildCount: () => number }) => createClusterIcon(leafletModule, cluster),
     [leafletModule]
@@ -212,6 +301,7 @@ function SpatialSearchMarkers({
   return (
     <MarkerClusterGroup
       chunkedLoading
+      eventHandlers={clusterEventHandlers}
       iconCreateFunction={iconCreateFunction}
       maxClusterRadius={44}
       showCoverageOnHover={false}
@@ -227,30 +317,16 @@ function SpatialSearchMarkers({
         if (!markerIcon) return null;
 
         return (
-          <Marker
+          <SpatialSearchMarker
             key={item.id}
-            position={[item.coordinates.latitude, item.coordinates.longitude]}
+            item={item}
+            isActive={isActive}
             icon={markerIcon}
-            bubblingMouseEvents={false}
-            eventHandlers={{
-              click: (event?: LeafletMouseEventLike) => {
-                if (event?.originalEvent) {
-                  leafletModule.DomEvent.stopPropagation(event.originalEvent);
-                }
-                onActiveDocumentChange?.(item.id);
-                onItemSelect(item.id);
-              },
-            }}
-          >
-            <Tooltip permanent={isActive} direction="top" offset={[0, -12]} opacity={1}>
-              <div className="max-w-48">
-                <div className="text-xs font-semibold">{item.title}</div>
-                {item.locationLabel ? (
-                  <div className="text-muted-foreground text-[11px]">{item.locationLabel}</div>
-                ) : null}
-              </div>
-            </Tooltip>
-          </Marker>
+            reactLeafletModule={reactLeafletModule}
+            leafletModule={leafletModule}
+            onActiveDocumentChange={onActiveDocumentChange}
+            onItemSelect={onItemSelect}
+          />
         );
       })}
     </MarkerClusterGroup>

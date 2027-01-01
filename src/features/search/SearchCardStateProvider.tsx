@@ -53,6 +53,7 @@ interface SearchCardStateContextValue {
 }
 
 const SearchCardStateContext = createContext<SearchCardStateContextValue | null>(null);
+const VIEWER_QUERY_STAGE_WAIT_MS = 500;
 
 type IdleWindow = Window &
   typeof globalThis & {
@@ -175,32 +176,33 @@ export function SearchCardStateProvider({
     enabled && eventCards && queryStage >= 6 ? queries.events.viewerDelegations({}) : undefined
   );
 
+  const activeStageStatus = [
+    subscriptionsResult.type,
+    groupCards || eventCards ? membershipsResult.type : 'complete',
+    groupCards ? guestAccessesResult.type : 'complete',
+    eventCards ? participationsResult.type : 'complete',
+    amendmentCards ? collaborationsResult.type : 'complete',
+  ][queryStage - 1];
+
   useEffect(() => {
     if (!enabled || queryStage < 1 || queryStage >= requiredStage) return;
 
-    const resultTypes = [
-      subscriptionsResult.type,
-      groupCards || eventCards ? membershipsResult.type : 'complete',
-      groupCards ? guestAccessesResult.type : 'complete',
-      eventCards ? participationsResult.type : 'complete',
-      amendmentCards ? collaborationsResult.type : 'complete',
-    ];
-    if (resultTypes[queryStage - 1] === 'unknown') return;
-
     const idleWindow = window as IdleWindow;
-    let fallbackHandle: ReturnType<typeof setTimeout> | null = null;
     const advance = () => {
       startTransition(() => {
         setQueryStage(previous => (previous === queryStage ? previous + 1 : previous));
       });
     };
+    const waitingForResult = activeStageStatus === 'unknown';
     const idleHandle =
-      typeof idleWindow.requestIdleCallback === 'function'
+      !waitingForResult && typeof idleWindow.requestIdleCallback === 'function'
         ? idleWindow.requestIdleCallback(advance, { timeout: 250 })
         : null;
-    if (idleHandle === null) {
-      fallbackHandle = setTimeout(advance, 16);
-    }
+    // Keep requests staggered, but let later cards load if this query stalls.
+    const fallbackHandle =
+      idleHandle === null
+        ? setTimeout(advance, waitingForResult ? VIEWER_QUERY_STAGE_WAIT_MS : 16)
+        : null;
 
     return () => {
       if (idleHandle !== null) {
@@ -210,19 +212,7 @@ export function SearchCardStateProvider({
         clearTimeout(fallbackHandle);
       }
     };
-  }, [
-    collaborationsResult.type,
-    amendmentCards,
-    enabled,
-    eventCards,
-    guestAccessesResult.type,
-    groupCards,
-    membershipsResult.type,
-    participationsResult.type,
-    queryStage,
-    requiredStage,
-    subscriptionsResult.type,
-  ]);
+  }, [activeStageStatus, enabled, queryStage, requiredStage]);
 
   const subscriptionsByEntity = useMemo(() => {
     const index = new Map<string, { id: string; subscriber_id: string }[]>();
@@ -316,12 +306,9 @@ export function SearchCardStateProvider({
       membershipsResult.type === 'unknown' ||
       (groupCards && guestAccessesResult.type === 'unknown'));
   const participationLoading =
-    Boolean(userId) &&
-    (!enabled ||
-      queryStage < 6 ||
-      participationsResult.type === 'unknown' ||
-      membershipsResult.type === 'unknown' ||
-      delegationsResult.type === 'unknown');
+    !enabled || queryStage < 4 || participationsResult.type === 'unknown';
+  const assemblyMembershipLoading = membershipsResult.type === 'unknown';
+  const assemblyDelegationLoading = queryStage < 6 || delegationsResult.type === 'unknown';
   const collaborationLoading =
     Boolean(userId) && (!enabled || queryStage < 5 || collaborationsResult.type === 'unknown');
 
@@ -375,9 +362,21 @@ export function SearchCardStateProvider({
         },
         participants: participationsByEvent.get(args.id) ?? [],
         participantCount: args.participantCount,
-        isLoading: participationLoading,
+        isLoading:
+          Boolean(userId) &&
+          (participationLoading ||
+            (args.eventType === 'general_assembly' && assemblyMembershipLoading) ||
+            (args.eventType === 'delegate_assembly' && assemblyDelegationLoading)),
       })),
-    [membershipsByGroup, delegationsByEvent, participationsByEvent, participationLoading, userId]
+    [
+      membershipsByGroup,
+      delegationsByEvent,
+      participationsByEvent,
+      participationLoading,
+      assemblyMembershipLoading,
+      assemblyDelegationLoading,
+      userId,
+    ]
   );
   const getAmendmentState = useMemo<SearchCardStateContextValue['getAmendmentState']>(
     () =>

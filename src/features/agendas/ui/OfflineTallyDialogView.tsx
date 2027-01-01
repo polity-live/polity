@@ -43,6 +43,7 @@ interface OfflineTallyDialogViewProps {
   isOverEntryLimit: boolean;
   isOverLimit: boolean;
   overLimitEntryIds: string[];
+  invalidEntryIds?: string[];
   onDraftValueChange: (id: string, value: string) => void;
   onConfirmCounts: () => void;
   onBackToCounts: () => void;
@@ -72,6 +73,7 @@ export function OfflineTallyDialogView({
   isOverEntryLimit,
   isOverLimit,
   overLimitEntryIds,
+  invalidEntryIds = [],
   onDraftValueChange,
   onConfirmCounts,
   onBackToCounts,
@@ -147,18 +149,18 @@ export function OfflineTallyDialogView({
               {step === 'counts' ? (
                 <div className="grid gap-3">
                   {choices.map((choice: any) => {
-                    const isEntryOverLimit = overLimitEntryIds.includes(choice.id);
+                    const isInvalidCount = invalidEntryIds.includes(choice.id);
+                    const isInvalid = isInvalidCount || overLimitEntryIds.includes(choice.id);
+                    const inputId = `offline-tally-${choice.id}`;
 
                     return (
                       <div
                         key={choice.id}
                         className="grid gap-2 md:grid-cols-[1fr_120px] md:items-center"
                       >
-                        <FormControlLabel htmlFor={`offline-tally-${choice.id}`}>
-                          {choice.label}
-                        </FormControlLabel>
+                        <FormControlLabel htmlFor={inputId}>{choice.label}</FormControlLabel>
                         <FormControlInput
-                          id={`offline-tally-${choice.id}`}
+                          id={inputId}
                           type="number"
                           min="0"
                           max={maxPerEntryVotes ?? undefined}
@@ -166,9 +168,18 @@ export function OfflineTallyDialogView({
                           value={draft[choice.id] ?? '0'}
                           onChange={event => onDraftValueChange(choice.id, event.target.value)}
                           disabled={isSubmitting}
-                          aria-invalid={isEntryOverLimit || undefined}
-                          className={isEntryOverLimit ? 'border-destructive' : undefined}
+                          aria-invalid={isInvalid || undefined}
+                          aria-describedby={isInvalidCount ? `${inputId}-error` : undefined}
+                          className={isInvalid ? 'border-destructive' : undefined}
                         />
+                        {isInvalidCount ? (
+                          <p
+                            id={`${inputId}-error`}
+                            className="text-destructive text-sm md:col-span-2"
+                          >
+                            {translateText('common.validation.nonNegativeIntegerHint')}
+                          </p>
+                        ) : null}
                       </div>
                     );
                   })}
@@ -229,7 +240,7 @@ export function OfflineTallyDialogView({
                   data-action-id="agendas.offline-tally.counts.confirm"
                   data-action-kind="async-action"
                   type="button"
-                  disabled={isSubmitting || isOverLimit}
+                  disabled={isSubmitting || isOverLimit || invalidEntryIds.length > 0}
                   onClick={onConfirmCounts}
                 >
                   {translateText('generated.inline.0948_confirm_04a21221', 'Confirm')}

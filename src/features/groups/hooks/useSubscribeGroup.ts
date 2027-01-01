@@ -86,7 +86,7 @@ export function useSubscribeGroup(
 
   // Subscribe to a group
   const subscribe = async () => {
-    if (projectedState?.isLoading || isLoading) return;
+    if (subscriptionLoading || isLoading) return;
     if (!authUser?.id || !targetGroupId) {
       return;
     }
@@ -145,7 +145,7 @@ export function useSubscribeGroup(
 
   // Unsubscribe from a group
   const unsubscribe = async () => {
-    if (projectedState?.isLoading || isLoading) return;
+    if (subscriptionLoading || isLoading) return;
     if (!authUser?.id || !targetGroupId) {
       return;
     }
@@ -195,7 +195,7 @@ export function useSubscribeGroup(
 
   // Toggle subscribe/unsubscribe
   const toggleSubscribe = async () => {
-    if (projectedState?.isLoading || isLoading) return;
+    if (subscriptionLoading || isLoading) return;
     if (resolvedIsSubscribed) {
       await unsubscribe();
     } else {
@@ -209,7 +209,7 @@ export function useSubscribeGroup(
       projectedState && optimisticTargetRef.current === null
         ? (resolvedPersistedSubscriberCount ?? subscriptionData.subscribers.length)
         : subscriberCount,
-    isLoading: Boolean(projectedState?.isLoading) || isLoading,
+    isLoading: subscriptionLoading || isLoading,
     subscribe,
     unsubscribe,
     toggleSubscribe,

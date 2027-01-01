@@ -19,7 +19,7 @@ interface PqlToolbarProps<TItem, TFieldKey extends string> {
   activeCustomFilterIds: readonly string[];
   onCustomFilterToggle: (filterId: string) => void;
   onCustomFilterDelete: (filterId: string) => void;
-  onCustomFilterSave: (filter: PqlFilter<TFieldKey>) => void;
+  onCustomFilterSave: (filter: PqlFilter<TFieldKey>) => void | Promise<void>;
   surface?: SurfaceMode;
   actions?: ReactNode;
   compact?: boolean;

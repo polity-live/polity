@@ -502,6 +502,37 @@ export function amendmentMutationCases(): MutationCase[] {
       },
       operation === 'supportAmendment' ? 'anonymous' : 'outsider'
     );
+  add(
+    'setSupportVote',
+    'amendments.byIdFull',
+    'switches the existing ballot in place and updates both amendment counters',
+    (ctx, id) => {
+      const amendmentID = id('amendment');
+      const requestID = id('request');
+      const ballot = { amendment_id: amendmentID, user_id: ctx.ownerID, vote: 1 };
+      return {
+        table: 'amendment_support_vote',
+        query: 'amendments.byIdFull',
+        request: queries.amendments.byIdFull({ id: amendmentID }),
+        args: { id: requestID, amendment_id: amendmentID, vote: -1 },
+        setup: async f => {
+          await baseFixture(f, ctx, amendmentID);
+          await f.update('amendment', { id: amendmentID, upvotes: 1, downvotes: 0 });
+          await f.track('amendment_support_vote', requestID);
+        },
+        initial: ballot,
+        expected: { ...ballot, vote: -1 },
+        verifyAdditional: async (f, successful) => {
+          await f.expect('amendment_support_vote', requestID, null);
+          await f.expect('amendment', amendmentID, {
+            upvotes: successful ? 0 : 1,
+            downvotes: successful ? 1 : 0,
+          });
+        },
+      };
+    },
+    'anonymous'
+  );
   cases.push(...internalProcessCases());
   cases.push(...changeRequestCases());
   cases.push(...workflowCases());

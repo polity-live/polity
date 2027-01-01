@@ -630,13 +630,24 @@ export const initializeAmendmentProcessPathSchema = z.object({
   evaluation_offset_years: z.number().nullable().optional(),
 });
 
-export const createAmendmentFullSchema = z.object({
-  amendment: createAmendmentSchema,
-  document: createDocumentSchema,
-  document_collaborator: createDocumentCollaboratorSchema.nullable().optional(),
-  hashtags: z.array(z.string()).optional(),
-  process_path: initializeAmendmentProcessPathSchema.nullable().optional(),
-});
+export const createAmendmentFullSchema = z
+  .object({
+    amendment: createAmendmentSchema,
+    document: createDocumentSchema,
+    document_collaborator: createDocumentCollaboratorSchema.nullable().optional(),
+    hashtags: z.array(z.string()).optional(),
+    process_path: initializeAmendmentProcessPathSchema.nullable().optional(),
+    group_document: z.literal(true).optional(),
+  })
+  .refine(
+    ({ group_document, amendment, document, document_collaborator }) =>
+      !group_document ||
+      (!!amendment.group_id &&
+        amendment.document_id === null &&
+        document.amendment_id === amendment.id &&
+        document_collaborator?.document_id === document.id),
+    { message: 'A group document requires a group and matching document and collaborator records.' }
+  );
 
 export const resolveAmendmentProcessVoteSchema = z.object({
   agenda_item_id: z.string(),

@@ -104,6 +104,7 @@ describe('CityDesignChangeRequestPanel A04 branch accountability', () => {
         changeRequest={request()}
         currentUserId="current"
         currentUserDisplayName={null}
+        onCommentSubmit={vi.fn()}
         discussions={[
           {
             id: 'different',

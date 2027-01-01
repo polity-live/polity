@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 import { useZero } from '@rocicorp/zero/react';
 import type { Value } from 'platejs';
@@ -15,8 +15,9 @@ import { useAuth } from '@/providers/auth-provider';
 import { extractHashtags } from '@/zero/common/hashtagHelpers';
 import { useDocumentActions } from '@/zero/documents/useDocumentActions';
 import { mutators } from '@/zero/mutators';
-import { usePermissions } from '@/zero/rbac/usePermissions';
 import { useBlogActions } from '@/zero/blogs/useBlogActions';
+import { blogSupportChoice } from '@/zero/blogs/support-votes';
+import { latestSupportVotesByUser } from '@/zero/votes/support-votes';
 import { useBlogState } from '@/zero/blogs/useBlogState';
 import { serverConfirmed, waitForClientApply } from '@/zero/mutate-with-server-check';
 import { useSubscribeBlog } from './useSubscribeBlog';
@@ -78,9 +79,10 @@ export function useBlogDetailController({ blogId }: UseBlogDetailControllerOptio
   const { user } = useAuth();
   const { t } = useTranslation();
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [isVoting, setIsVoting] = useState(false);
+  const votePending = useRef(false);
   const recoveryDraft = useCreateRecoveryDraft('blog', blogId);
 
-  const { canEdit: blogCanEdit, canDelete: blogCanDelete } = useBlogPermissions(blogId);
   const blogActions = useBlogActions();
   const { addComment: addCommentAction, voteComment } = useDocumentActions();
   const {
@@ -103,72 +105,34 @@ export function useBlogDetailController({ blogId }: UseBlogDetailControllerOptio
   const blog = blogWithDetails;
   const comments = useMemo(() => mapBlogComments(commentsRows || []), [commentsRows]);
 
-  const { can: canGroup } = usePermissions({ groupId: blog?.group_id ?? undefined });
-  const groupCanManage = blog?.group_id ? canGroup('manage', 'groups') : false;
-  const canEdit = blogCanEdit || groupCanManage;
-  const canDelete = blogCanDelete || groupCanManage;
+  const { canEdit, canDelete } = useBlogPermissions(blogId, blog?.group_id);
 
-  const score = (blog?.upvotes || 0) - (blog?.downvotes || 0);
-  const userVote = blog?.support_votes?.find(vote => vote.user?.id === user?.id);
-  const currentVoteValue: VoteValue = userVote ? (userVote.vote === 1 ? 1 : -1) : 0;
+  const userVote = user?.id
+    ? latestSupportVotesByUser(blog?.support_votes ?? []).get(user.id)
+    : undefined;
+  const currentVoteValue = blogSupportChoice(userVote?.vote);
 
   const handleVote = async (voteValue: VoteValue) => {
     if (!user?.id) {
       toast.error(translateText('generated.inline.0138_please_log_in_to_vote_59574e84'));
       return;
     }
-    if (!blog) return;
+    if (!blog || votePending.current || currentVoteValue === voteValue) return;
 
+    votePending.current = true;
+    setIsVoting(true);
     try {
-      if (userVote) {
-        if (userVote.vote === voteValue) {
-          await Promise.all([
-            waitForClientApply(blogActions.deleteSupportVote(userVote.id)),
-            waitForClientApply(
-              blogActions.updateBlog({
-                id: blogId,
-                upvotes: voteValue === 1 ? (blog.upvotes || 1) - 1 : blog.upvotes,
-                downvotes: voteValue === -1 ? (blog.downvotes || 1) - 1 : blog.downvotes,
-              })
-            ),
-          ]);
-        } else {
-          await Promise.all([
-            waitForClientApply(blogActions.updateSupportVote({ id: userVote.id, vote: voteValue })),
-            waitForClientApply(
-              blogActions.updateBlog({
-                id: blogId,
-                upvotes:
-                  voteValue === 1 ? (blog.upvotes || 0) + 1 : Math.max(0, (blog.upvotes || 1) - 1),
-                downvotes:
-                  voteValue === -1
-                    ? (blog.downvotes || 0) + 1
-                    : Math.max(0, (blog.downvotes || 1) - 1),
-              })
-            ),
-          ]);
-        }
-      } else {
-        await Promise.all([
-          waitForClientApply(
-            blogActions.createSupportVote({
-              id: crypto.randomUUID(),
-              vote: voteValue,
-              blog_id: blogId,
-            })
-          ),
-          waitForClientApply(
-            blogActions.updateBlog({
-              id: blogId,
-              upvotes: voteValue === 1 ? (blog.upvotes || 0) + 1 : blog.upvotes,
-              downvotes: voteValue === -1 ? (blog.downvotes || 0) + 1 : blog.downvotes,
-            })
-          ),
-        ]);
-      }
+      await serverConfirmed(
+        blogActions.setSupportVote({ id: crypto.randomUUID(), blog_id: blogId, vote: voteValue })
+      );
+      if (voteValue === 0) toast.success(t('features.blogs.toasts.supportVoteRemoved'));
+      else if (currentVoteValue === 0) toast.success(t('features.blogs.toasts.supportVoteAdded'));
     } catch (error) {
       console.error('Error voting:', error);
       toast.error(translateText('generated.inline.0140_failed_to_vote_68d9f4e2'));
+    } finally {
+      votePending.current = false;
+      setIsVoting(false);
     }
   };
 
@@ -307,7 +271,8 @@ export function useBlogDetailController({ blogId }: UseBlogDetailControllerOptio
     },
     subscriberCount,
     subscribeLoading,
-    supporterCount: blog?.supporter_count ?? score,
+    isVoting,
+    supporterCount: blog?.supporter_count ?? blog?.upvotes ?? 0,
     title: blog?.title,
     visibility: blog?.visibility,
     upvotes: blog?.upvotes ?? 0,

@@ -1,4 +1,5 @@
 'use client';
+import { useId } from 'react';
 import { featureThemeClassName } from '@/features/shared/theme';
 import { PageSkeleton } from '@/features/shared/ui/feedback';
 import {
@@ -115,6 +116,9 @@ export function AmendmentEditContentView({
   onFormSubmit,
   confirmCreate,
 }: AmendmentEditContentViewProps) {
+  const votingPolicyId = useId();
+  const visibilityPolicyId = useId();
+
   if (isLoading) {
     return (
       <div data-tutorial-loading-anchor="amendment-text-editor">
@@ -485,14 +489,22 @@ export function AmendmentEditContentView({
 
                 <div className="space-y-3 rounded-lg border p-4">
                   <div className="space-y-0.5">
-                    <FormControlLabel htmlFor="internalCRVotingCloseTrigger">
+                    <p id={`${votingPolicyId}-label`} className="text-sm font-medium">
                       {t('features.amendments.editContent.internalCRVotingCloseTitle')}
-                    </FormControlLabel>
-                    <p className="text-muted-foreground text-xs">
+                    </p>
+                    <p
+                      id={`${votingPolicyId}-description`}
+                      className="text-muted-foreground text-xs"
+                    >
                       {t('features.amendments.editContent.internalCRVotingCloseDescription')}
                     </p>
                   </div>
-                  <div className="grid gap-2">
+                  <div
+                    role="radiogroup"
+                    aria-labelledby={`${votingPolicyId}-label`}
+                    aria-describedby={`${votingPolicyId}-description`}
+                    className="grid gap-2"
+                  >
                     {[
                       {
                         value: 'all_collaborators_voted',
@@ -514,26 +526,44 @@ export function AmendmentEditContentView({
                       },
                     ].map(option => {
                       const selected = formData.internalCRVotingCloseTrigger === option.value;
+                      const optionId = `${votingPolicyId}-${option.value}`;
                       return (
-                        <button
-                          data-action-id="amendments.edit.select.cr-voting-close-trigger"
+                        <label
                           key={option.value}
-                          type="button"
-                          className={`rounded-md border p-3 text-left transition-colors ${
+                          htmlFor={optionId}
+                          className={`flex cursor-pointer items-start gap-3 rounded-md border p-3 transition-colors ${
                             selected ? 'border-primary bg-primary/5' : 'hover:bg-muted/50'
                           }`}
-                          onClick={() =>
-                            setFormData({
-                              ...formData,
-                              internalCRVotingCloseTrigger: option.value,
-                            })
-                          }
                         >
-                          <span className="block text-sm font-medium">{option.label}</span>
-                          <span className="text-muted-foreground mt-1 block text-xs">
-                            {option.description}
+                          <input
+                            data-action-id="amendments.edit.select.cr-voting-close-trigger"
+                            type="radio"
+                            id={optionId}
+                            name={votingPolicyId}
+                            value={option.value}
+                            checked={selected}
+                            onChange={() =>
+                              setFormData({
+                                ...formData,
+                                internalCRVotingCloseTrigger: option.value,
+                              })
+                            }
+                            aria-labelledby={`${optionId}-label`}
+                            aria-describedby={`${optionId}-description`}
+                            className="accent-primary mt-0.5 size-4 shrink-0"
+                          />
+                          <span className="min-w-0">
+                            <span id={`${optionId}-label`} className="block text-sm font-medium">
+                              {option.label}
+                            </span>
+                            <span
+                              id={`${optionId}-description`}
+                              className="text-muted-foreground mt-1 block text-xs"
+                            >
+                              {option.description}
+                            </span>
                           </span>
-                        </button>
+                        </label>
                       );
                     })}
                   </div>
@@ -568,16 +598,24 @@ export function AmendmentEditContentView({
 
                 <div className="space-y-3 rounded-lg border p-4">
                   <div className="space-y-0.5">
-                    <FormControlLabel htmlFor="internalCRResolutionVisibility">
+                    <p id={`${visibilityPolicyId}-label`} className="text-sm font-medium">
                       {t('features.amendments.editContent.internalCRResolutionVisibilityTitle')}
-                    </FormControlLabel>
-                    <p className="text-muted-foreground text-xs">
+                    </p>
+                    <p
+                      id={`${visibilityPolicyId}-description`}
+                      className="text-muted-foreground text-xs"
+                    >
                       {t(
                         'features.amendments.editContent.internalCRResolutionVisibilityDescription'
                       )}
                     </p>
                   </div>
-                  <div className="grid gap-2 sm:grid-cols-2">
+                  <div
+                    role="radiogroup"
+                    aria-labelledby={`${visibilityPolicyId}-label`}
+                    aria-describedby={`${visibilityPolicyId}-description`}
+                    className="grid gap-2 sm:grid-cols-2"
+                  >
                     {[
                       {
                         value: 'public',
@@ -599,26 +637,44 @@ export function AmendmentEditContentView({
                       },
                     ].map(option => {
                       const selected = formData.internalCRResolutionVisibility === option.value;
+                      const optionId = `${visibilityPolicyId}-${option.value}`;
                       return (
-                        <button
-                          data-action-id="amendments.edit.select.cr-resolution-visibility"
+                        <label
                           key={option.value}
-                          type="button"
-                          className={`rounded-md border p-3 text-left transition-colors ${
+                          htmlFor={optionId}
+                          className={`flex cursor-pointer items-start gap-3 rounded-md border p-3 transition-colors ${
                             selected ? 'border-primary bg-primary/5' : 'hover:bg-muted/50'
                           }`}
-                          onClick={() =>
-                            setFormData({
-                              ...formData,
-                              internalCRResolutionVisibility: option.value,
-                            })
-                          }
                         >
-                          <span className="block text-sm font-medium">{option.label}</span>
-                          <span className="text-muted-foreground mt-1 block text-xs">
-                            {option.description}
+                          <input
+                            data-action-id="amendments.edit.select.cr-resolution-visibility"
+                            type="radio"
+                            id={optionId}
+                            name={visibilityPolicyId}
+                            value={option.value}
+                            checked={selected}
+                            onChange={() =>
+                              setFormData({
+                                ...formData,
+                                internalCRResolutionVisibility: option.value,
+                              })
+                            }
+                            aria-labelledby={`${optionId}-label`}
+                            aria-describedby={`${optionId}-description`}
+                            className="accent-primary mt-0.5 size-4 shrink-0"
+                          />
+                          <span className="min-w-0">
+                            <span id={`${optionId}-label`} className="block text-sm font-medium">
+                              {option.label}
+                            </span>
+                            <span
+                              id={`${optionId}-description`}
+                              className="text-muted-foreground mt-1 block text-xs"
+                            >
+                              {option.description}
+                            </span>
                           </span>
-                        </button>
+                        </label>
                       );
                     })}
                   </div>

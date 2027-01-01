@@ -137,7 +137,7 @@ function createProps(overrides: Partial<AmendmentEditContentViewProps> = {}) {
       workflowStatus: 'view',
       internalCRVotingCloseTrigger: 'all_collaborators_voted',
       internalCRVotingDurationMinutes: 60,
-      internalCRResolutionVisibility: 'immediate',
+      internalCRResolutionVisibility: 'public',
       locationName: '',
       locationAddress: '',
       locationLatitude: null,
@@ -220,11 +220,20 @@ describe('AmendmentEditContentView actions', () => {
       'amendments.edit.select.cr-voting-close-trigger',
       'amendments.edit.select.cr-resolution-visibility',
     ]) {
-      const choices = container.querySelectorAll(`[data-action-id="${actionId}"]`);
-      expect(choices.length).toBeGreaterThan(0);
-      fireEvent.click(choices[0]);
+      const choices = container.querySelectorAll<HTMLInputElement>(
+        `[data-action-id="${actionId}"]`
+      );
+      expect(choices).toHaveLength(2);
+      expect(choices[0].checked).toBe(true);
+      expect(choices[1].checked).toBe(false);
+      fireEvent.click(choices[1]);
     }
-    expect(props.setFormData).toHaveBeenCalled();
+    expect(props.setFormData).toHaveBeenCalledWith(
+      expect.objectContaining({ internalCRVotingCloseTrigger: 'after_minutes' })
+    );
+    expect(props.setFormData).toHaveBeenCalledWith(
+      expect.objectContaining({ internalCRResolutionVisibility: 'collaborators' })
+    );
 
     fireEvent.click(container.querySelector('[data-action-id="amendments.edit.cancel.form"]')!);
     expect(props.navigate).toHaveBeenCalled();

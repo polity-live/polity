@@ -227,7 +227,7 @@ export function NetworkFlowBaseView<T extends Node = Node>({
               miniMapProps?.maskColor ?? 'color-mix(in oklab, var(--background) 74%, transparent)'
             }
             className={cn(
-              '!bg-card/95 !border-border/70 !border !shadow-[var(--shadow-panel)]',
+              '!bg-card/95 !border-border/70 hidden !border !shadow-[var(--shadow-panel)] sm:block',
               miniMapProps?.className
             )}
           />

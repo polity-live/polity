@@ -1,4 +1,12 @@
-import { startTransition, useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  startTransition,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { useQuery } from '@/zero/observed-query';
 import { useSearch } from '@tanstack/react-router';
 
@@ -165,10 +173,16 @@ export function useSearchPage() {
     () => JSON.stringify({ searchContext, view }),
     [searchContext, view]
   );
+  const activeResultsContextKey = useRef(resultsContextKey);
+  useLayoutEffect(() => {
+    activeResultsContextKey.current = resultsContextKey;
+  }, [resultsContextKey]);
+
   const totalResults =
     totalResultsState.contextKey === resultsContextKey ? totalResultsState.total : null;
   const setTotalResults = useCallback(
     (total: number | null) => {
+      if (activeResultsContextKey.current !== resultsContextKey) return;
       // An unknown count remains unknown across contexts. Keep null reports
       // idempotent, while exact counts still belong to their search context.
       setTotalResultsState(current =>

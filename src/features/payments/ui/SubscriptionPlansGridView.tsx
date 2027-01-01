@@ -274,6 +274,8 @@ export function SubscriptionPlansGridView({
                     <FormControlInput
                       type="text"
                       inputMode="numeric"
+                      aria-label={translateText('features.payments.plans.customAmount')}
+                      disabled={isLoading}
                       maxLength={3}
                       value={customAmount}
                       onChange={e => onAmountChange(e.currentTarget.value)}

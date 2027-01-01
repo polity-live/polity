@@ -19,6 +19,7 @@ const mocks = vi.hoisted(() => ({
   columnDropTarget: { current: null as HTMLDivElement | null },
   setNodes: vi.fn(),
   mentionSelect: vi.fn(),
+  mentionQuery: vi.fn((args: { query: string }) => args),
   calendarProps: undefined as Record<string, any> | undefined,
   columnGroupProps: undefined as unknown,
   media: {
@@ -57,6 +58,18 @@ vi.mock('@platejs/media/react', () => ({ useMediaState: () => mocks.media }));
 vi.mock('@platejs/mention', () => ({
   getMentionOnSelectItem: () => mocks.mentionSelect,
 }));
+vi.mock('@rocicorp/zero/react', () => ({
+  useQuery: (query?: { query: string }) => [
+    query?.query === 'needle'
+      ? [{ id: 'real-user-id', first_name: 'Ada', last_name: 'Needle', handle: 'ada-needle' }]
+      : [],
+    { type: 'complete' },
+  ],
+}));
+vi.mock('@/zero/queries', () => ({
+  queries: { users: { mentionSuggestions: mocks.mentionQuery } },
+}));
+vi.mock('@/features/shared/hooks/use-debounce', () => ({ useDebounce: (value: string) => value }));
 vi.mock('platejs', () => ({
   get IS_APPLE() {
     return mocks.apple;
@@ -91,6 +104,7 @@ vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => k
 vi.mock('@/features/shared/hooks/use-mounted.ts', () => ({ useMounted: () => mocks.mounted }));
 vi.mock('@/features/shared/hooks/use-translation', () => ({
   translate: (key: string) => key,
+  useTranslation: () => ({ t: (key: string) => key }),
 }));
 vi.mock('@/features/shared/ui/ui/button.tsx', () => ({
   Button: ({ children, ...props }: any) => <button {...props}>{children}</button>,
@@ -127,7 +141,7 @@ vi.mock('@/features/shared/ui/rich-text', () => ({
   mediaResizeHandleVariants: ({ direction }: { direction: string }) => direction,
   InlineCombobox: ({ children, setValue, value }: any) => (
     <div data-value={value}>
-      <button type="button" onClick={() => setValue('needle')}>
+      <button type="button" onClick={() => setValue('  needle  ')}>
         search-mention
       </button>
       {children}
@@ -328,10 +342,11 @@ describe('mention nodes branch campaign A02', () => {
   it('searches mentionables and selects an item with current search', () => {
     render(<MentionInputElement {...props({ id: 'input' })} />);
     fireEvent.click(screen.getByText('search-mention'));
-    fireEvent.click(screen.getByRole('button', { name: 'Aayla Secura' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Ada Needle @ada-needle' }));
+    expect(mocks.mentionQuery).toHaveBeenCalledWith({ query: 'needle' });
     expect(mocks.mentionSelect).toHaveBeenCalledWith(
       expect.anything(),
-      { key: '0', text: 'Aayla Secura' },
+      { key: 'real-user-id', text: 'Ada Needle' },
       'needle'
     );
   });

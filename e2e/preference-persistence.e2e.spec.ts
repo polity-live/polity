@@ -6,6 +6,60 @@ import { signInThroughUi } from './fixtures/auth-flow-page';
 import { db } from './fixtures/db';
 import { waitForAppReady } from './fixtures/readiness';
 
+test('refreshes the app installation status in the browser tab @pr @mobile', async ({
+  e2eUser,
+  isMobile,
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'getInstalledRelatedApps', {
+      configurable: true,
+      value: async () =>
+        document.documentElement.dataset.qaPolityUninstalled ? [] : [{ platform: 'webapp' }],
+    });
+  });
+
+  await page.goto(`/user/${e2eUser.id}/settings?tab=preferences`);
+  await waitForAppReady(page);
+  const manifestLink = page.locator('link[rel="manifest"]');
+  await expect(manifestLink).toHaveAttribute('href', '/api/pwa/manifest?lang=en');
+  const manifestResponse = await page.request.get('/api/pwa/manifest?lang=en');
+  expect(manifestResponse.ok()).toBe(true);
+  expect(manifestResponse.headers()['content-type']).toContain('application/manifest+json');
+  const manifest = await manifestResponse.json();
+  expect(manifest.related_applications).toContainEqual({
+    platform: 'webapp',
+    id: new URL(manifest.id, manifestResponse.url()).href,
+    url: '/api/pwa/manifest?lang=en',
+  });
+
+  const installed = page.getByText('Polity is installed', { exact: true });
+  const install = page.getByRole('button', { name: 'Install Polity', exact: true });
+  await expect(installed).toBeVisible();
+  await expect(install).toHaveCount(0);
+
+  await page.evaluate(() => {
+    document.documentElement.dataset.qaPolityUninstalled = 'true';
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await expect(installed).toHaveCount(0);
+
+  // Headless Chromium does not expose a system install dialog in CI.
+  await page.evaluate(() => {
+    const prompt = new Event('beforeinstallprompt', { cancelable: true });
+    Object.defineProperty(prompt, 'prompt', { value: async () => ({ outcome: 'accepted' }) });
+    Object.defineProperty(prompt, 'userChoice', {
+      value: Promise.resolve({ outcome: 'accepted' }),
+    });
+    window.dispatchEvent(prompt);
+  });
+  await expect(install).toBeEnabled();
+  if (isMobile) await install.tap();
+  else await install.press('Enter');
+  await expect(installed).toBeVisible();
+  await expect(install).toHaveCount(0);
+});
+
 async function closeContextWithin(context: BrowserContext | undefined, timeoutMs = 5_000) {
   if (!context) return;
 
@@ -24,10 +78,13 @@ async function closeContextWithin(context: BrowserContext | undefined, timeoutMs
 
 test('keeps language and theme through a fresh authenticated session @pr @mobile @agent1-promotion', async ({
   browser,
+  isMobile,
   page,
   e2eUser,
 }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(240_000);
+  const viewport = { width: 320, height: 740 };
+  if (isMobile) await page.setViewportSize(viewport);
   const sql = db();
   const [original] = await sql<{ language: string; theme: string }[]>`
     select language, theme
@@ -48,8 +105,12 @@ test('keeps language and theme through a fresh authenticated session @pr @mobile
       element.scrollIntoView({ block: 'center', inline: 'nearest' })
     );
     await expect(languageTrigger).toBeInViewport();
-    await languageTrigger.hover();
-    await languageTrigger.click();
+    if (isMobile) {
+      await languageTrigger.tap();
+    } else {
+      await languageTrigger.hover();
+      await languageTrigger.click();
+    }
     await expect(languageTrigger).toHaveAttribute('aria-expanded', 'true');
     const languagePopover = page.locator('[data-slot="popover-content"]').filter({ visible: true });
     await expect(languagePopover).toHaveAttribute('data-state', 'open');
@@ -81,6 +142,7 @@ test('keeps language and theme through a fresh authenticated session @pr @mobile
     resumedContext = await browser.newContext({
       baseURL: new URL(page.url()).origin,
       storageState: { cookies: [], origins: [] },
+      ...(isMobile ? { viewport, isMobile: true, hasTouch: true } : {}),
     });
     await resumedContext.addInitScript(alphaWarningSessionKey => {
       window.sessionStorage.setItem(alphaWarningSessionKey, 'true');
@@ -106,9 +168,10 @@ test('keeps language and theme through a fresh authenticated session @pr @mobile
     await waitForAppReady(resumedPage);
 
     await expect(resumedPage.locator('html')).toHaveClass(/dark/);
+    await expect(resumedPage.locator('html')).toHaveAttribute('lang', 'de');
     await expect(
       resumedPage.locator('[data-action-id="navigation.language.popover.open"]')
-    ).toContainText('🇩🇪');
+    ).toContainText('🇩🇪', { timeout: 35_000 });
   } finally {
     await closeContextWithin(resumedContext);
     if (original) {

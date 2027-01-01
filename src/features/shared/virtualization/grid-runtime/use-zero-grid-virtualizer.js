@@ -444,12 +444,12 @@ function useZeroGridVirtualizerImplementation({
   const total =
     count ??
     (atStart && atEnd ? rowsLength : hasReachedStart && hasReachedEnd ? estimatedTotal : undefined);
+  const scrollOffset = virtualizer.scrollOffset;
   const virtualItems = virtualizer.getVirtualItems();
   useEffect(() => {
     if (
       !isListContextCurrent ||
       virtualItems.length === 0 ||
-      !complete ||
       pagingPhase !== 'idle' ||
       pendingScrollAdjustment !== 0
     ) {
@@ -461,6 +461,14 @@ function useZeroGridVirtualizerImplementation({
     // position. Acting on stale items would cause spurious anchor updates
     // and cascading shifts.
     if (awaitingScrollSettleRef.current) {
+      return;
+    }
+    // At the known start, reopen the first page even if the current cursor is still loading.
+    if (scrollOffset === 0 && hasReachedStart && anchor.kind !== 'permalink' && firstRowIndex > 0) {
+      dispatch({ type: 'UPDATE_ANCHOR', anchor: TOP_ANCHOR });
+      return;
+    }
+    if (!complete) {
       return;
     }
     if (atStart) {
@@ -491,15 +499,18 @@ function useZeroGridVirtualizerImplementation({
       updateAnchorForEdge(lastItem.index + 2 * nearPageEdgeThreshold, 'backward', 0);
       return;
     }
-    if (!atEnd && distanceFromEnd <= nearPageEdgeThreshold) {
+    if (!atEnd && (!atStart || scrollOffset !== 0) && distanceFromEnd <= nearPageEdgeThreshold) {
       updateAnchorForEdge(firstItem.index - 2 * nearPageEdgeThreshold, 'forward', 1);
       return;
     }
   }, [
     isListContextCurrent,
+    scrollOffset,
     virtualItems,
     pagingPhase,
     pendingScrollAdjustment,
+    hasReachedStart,
+    anchor.kind,
     complete,
     pageSize,
     firstRowIndex,

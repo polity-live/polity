@@ -188,6 +188,13 @@ export function studioValueAtPath(root: unknown, path: string[]): unknown {
   }
   return value;
 }
+
+export function withStudioChangeBase(current: StudioDocumentV3, changes: readonly StudioChange[]) {
+  return changes.map(change => ({
+    ...change,
+    before: entry(studioValueAtPath(current, change.path)),
+  }));
+}
 function mergeChanges<T>(
   current: T,
   changes: StudioChange[],

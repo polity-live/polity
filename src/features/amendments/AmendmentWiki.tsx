@@ -47,6 +47,7 @@ export function AmendmentWiki({ amendmentId }: AmendmentWikiProps) {
     downvotes,
     currentVoteValue,
     handleVote,
+    isVotePending,
     cloneDialogOpen,
     setCloneDialogOpen,
     isCloning,
@@ -123,6 +124,7 @@ export function AmendmentWiki({ amendmentId }: AmendmentWikiProps) {
       downvotes={downvotes}
       currentVoteValue={currentVoteValue}
       handleVote={handleVote}
+      isVotePending={isVotePending}
       cloneDialogOpen={cloneDialogOpen}
       setCloneDialogOpen={setCloneDialogOpen}
       isCloning={isCloning}

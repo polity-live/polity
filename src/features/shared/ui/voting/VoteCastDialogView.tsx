@@ -122,11 +122,15 @@ export function VoteCastDialogView({
   const dialogContentClassName = submissionActive
     ? '!z-[140] h-dvh max-h-none !max-h-none w-screen max-w-none overflow-hidden rounded-none border-0 bg-transparent p-0 shadow-none sm:max-w-none'
     : '!z-[140] h-dvh max-h-none !max-h-none w-screen max-w-none overflow-y-auto rounded-none border-0 bg-background p-0 shadow-none sm:max-w-none';
+  // The ballot resets as it closes. Keeping the surface mounted for an exit animation
+  // briefly shows the reset selection and delays returning control to the agenda.
+  const dialogMotionClassName = 'data-[state=closed]:animate-none! motion-reduce:animate-none!';
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange} modal={!tutorialAnchor}>
       <ScrollableDialogContent
-        className={dialogContentClassName}
+        className={cn(dialogContentClassName, dialogMotionClassName)}
+        overlayClassName={dialogMotionClassName}
         showCloseButton={!submissionActive}
         onInteractOutside={event => {
           if (tutorialAnchor) event.preventDefault();

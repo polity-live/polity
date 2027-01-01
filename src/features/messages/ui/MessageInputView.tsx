@@ -10,6 +10,7 @@ export interface MessageInputViewProps {
   t: any;
   textareaRef: any;
   attachments: any;
+  isSending?: boolean;
   messageText: any;
   setMessageText: any;
   caretPosition: any;
@@ -36,6 +37,7 @@ export function MessageInputView({
   t,
   textareaRef,
   attachments,
+  isSending = false,
   messageText,
   setMessageText,
   setCaretPosition,
@@ -73,33 +75,41 @@ export function MessageInputView({
             <BadgeControl
               key={`${attachment.entityType}:${attachment.entityId}`}
               variant="outline"
-              className="gap-1 pr-1 text-xs"
+              className="max-w-full min-w-0 gap-1 pr-1 text-xs"
             >
               {attachment.entityType === 'document' ? (
-                <Paperclip className="h-3 w-3" />
+                <Paperclip className="h-3 w-3 shrink-0" />
               ) : (
-                <AtSign className="h-3 w-3" />
+                <AtSign className="h-3 w-3 shrink-0" />
               )}
-              {attachment.title}
+              <span className="min-w-0 truncate" title={attachment.title}>
+                {attachment.title}
+              </span>
               <Button
                 type="button"
                 variant="ghost"
                 size="icon"
-                className="h-5 w-5 rounded-md"
+                className="size-6 shrink-0 rounded-md"
+                disabled={isSending}
                 onClick={() =>
                   attachments.removeAttachment(attachment.entityType, attachment.entityId)
                 }
-                aria-label={t('features.messages.compose.removeAttachment')}
+                aria-label={t('features.messages.compose.removeAttachment', {
+                  name: attachment.title,
+                })}
                 data-action-id="messages.composer.attachment.remove"
+                data-action-kind="interaction"
               >
                 <X className="h-3 w-3" />
               </Button>
             </BadgeControl>
           ))}
           {attachments.isUploadingAttachments && attachments.uploadingAttachmentName ? (
-            <BadgeControl variant="secondary" size="xs" className="gap-1">
-              <LoaderCircle className="h-3 w-3 animate-spin" />
-              {t('features.messages.compose.uploading')}:{attachments.uploadingAttachmentName}
+            <BadgeControl variant="secondary" size="xs" className="max-w-full min-w-0 gap-1">
+              <LoaderCircle className="h-3 w-3 shrink-0 animate-spin" />
+              <span className="truncate">
+                {t('features.messages.compose.uploading')} {attachments.uploadingAttachmentName}
+              </span>
             </BadgeControl>
           ) : null}
         </>
@@ -111,7 +121,7 @@ export function MessageInputView({
             variant="ghost"
             size="icon"
             className="h-8 w-8 rounded-md"
-            disabled={attachments.isUploadingAttachments}
+            disabled={isSending || attachments.isUploadingAttachments}
             title={t('features.messages.compose.uploadFiles')}
             aria-label={t('features.messages.compose.uploadFiles')}
             inputProps={{ multiple: true, accept: MESSAGE_ATTACHMENT_ACCEPT }}
@@ -130,6 +140,8 @@ export function MessageInputView({
             type="submit"
             size="icon"
             className="ml-auto h-8 w-8 rounded-md"
+            loading={isSending}
+            loadingLabel={t('features.messages.compose.sending')}
             disabled={
               (!messageText.trim() && attachments.selectedAttachments.length === 0) ||
               attachments.isUploadingAttachments
@@ -148,6 +160,7 @@ export function MessageInputView({
           ref={textareaRef}
           placeholder={t('features.messages.compose.messagePlaceholder')}
           value={messageText}
+          readOnly={isSending}
           onChange={event => {
             setMessageText(event.target.value);
             setCaretPosition(event.target.selectionStart ?? event.target.value.length);
@@ -168,6 +181,7 @@ export function MessageInputView({
             }
 
             event.preventDefault();
+            if (isSending) return;
 
             if (attachmentSuggestions.length > 0) {
               handleAttachmentSelect(attachmentSuggestions[0]);
@@ -183,7 +197,7 @@ export function MessageInputView({
           }}
         />
 
-        {hasSuggestionPanel && suggestionAnchorPosition && (
+        {!isSending && hasSuggestionPanel && suggestionAnchorPosition && (
           <Card
             className="absolute z-30 border shadow-lg"
             style={{

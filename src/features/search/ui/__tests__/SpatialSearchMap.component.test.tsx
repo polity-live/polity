@@ -45,17 +45,25 @@ vi.mock('react-leaflet', () => ({
   Marker: ({
     children,
     eventHandlers,
+    ref,
+    title,
   }: {
     children?: ReactNode;
+    ref?: (marker: { options: { title?: string }; getElement: () => HTMLElement } | null) => void;
+    title?: string;
     eventHandlers?: {
       click?: (event: { originalEvent: Event }) => void;
+      keydown?: (event: { originalEvent: KeyboardEvent }) => void;
       mouseover?: () => void;
     };
   }) => (
     <button
       type="button"
       data-testid="mock-spatial-marker"
+      aria-label={title}
+      ref={element => ref?.(element && { options: {}, getElement: () => element })}
       onClick={() => eventHandlers?.click?.({ originalEvent: new Event('click') })}
+      onKeyDown={event => eventHandlers?.keydown?.({ originalEvent: event.nativeEvent })}
       onMouseEnter={() => eventHandlers?.mouseover?.()}
     >
       {children}
@@ -142,20 +150,49 @@ describe('SpatialSearchMap', () => {
       zoomToBoundsOnClick: true,
     });
 
-    clusterProps.iconCreateFunction({ getChildCount: () => 12 });
-    expect(mockDivIcon).toHaveBeenCalledWith(
-      expect.objectContaining({ html: expect.stringContaining('12') })
+    const clusterIcon = clusterProps.iconCreateFunction({ getChildCount: () => 12 });
+    expect(clusterIcon.options.html.querySelector('[aria-hidden="true"]').textContent).toBe('12');
+    expect(clusterIcon.options.html.querySelector('.sr-only').textContent).toBe(
+      'Show 12 results on the map'
     );
 
+    const map = document.createElement('div');
+    map.className = 'leaflet-container';
+    const focusMap = vi.spyOn(map, 'focus');
+    map.append(clusterIcon.options.html);
+    const layer = { getElement: () => clusterIcon.options.html, fire: vi.fn() };
+    const repeat = new KeyboardEvent('keydown', { key: ' ', repeat: true, cancelable: true });
+    clusterProps.eventHandlers.clusterkeydown({ layer, originalEvent: repeat });
+    clusterProps.eventHandlers.clusterkeydown({
+      layer,
+      originalEvent: new KeyboardEvent('keydown', { key: 'ArrowDown' }),
+    });
+    expect(repeat.defaultPrevented).toBe(true);
+    expect(layer.fire).not.toHaveBeenCalled();
+
+    const space = new KeyboardEvent('keydown', { key: ' ', cancelable: true });
+    clusterProps.eventHandlers.clusterkeydown({ layer, originalEvent: space });
+    expect(space.defaultPrevented).toBe(true);
+    expect(layer.fire).toHaveBeenCalledOnce();
+    expect(layer.fire).toHaveBeenCalledWith('click', { originalEvent: space }, true);
+    expect(focusMap).toHaveBeenCalledWith({ preventScroll: true });
+
     const marker = screen.getByTestId('mock-spatial-marker');
+    expect(marker.getAttribute('title')).toBe('Town hall');
     fireEvent.mouseEnter(marker);
+    fireEvent.keyDown(marker, { key: 'ArrowDown' });
+    fireEvent.keyDown(marker, { key: 'Enter', repeat: true });
     expect(onActiveDocumentChange).not.toHaveBeenCalled();
+    expect(onItemSelect).not.toHaveBeenCalled();
 
     fireEvent.click(marker);
+    fireEvent.keyDown(marker, { key: 'Enter' });
+    expect(fireEvent.keyDown(marker, { key: ' ' })).toBe(false);
 
     expect(mockStopPropagation).toHaveBeenCalled();
     expect(onActiveDocumentChange).toHaveBeenCalledWith('event:event-1');
     expect(onItemSelect).toHaveBeenCalledWith('event:event-1');
+    expect(onItemSelect).toHaveBeenCalledTimes(3);
   });
 
   it('centers the map when a list selection activates an item', async () => {

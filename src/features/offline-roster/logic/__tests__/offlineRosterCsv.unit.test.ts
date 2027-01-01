@@ -61,5 +61,26 @@ describe('offline roster CSV helpers', () => {
     expect(parseOfflineRosterCsv('Ada,Lovelace,Offline', new Set()).rows).toEqual([
       { firstName: 'Ada', lastName: 'Lovelace', reasonNotSignedUp: 'Offline' },
     ]);
+    expect(parseOfflineRosterCsv('Ada,Reason,Offline', new Set()).rows).toEqual([
+      { firstName: 'Ada', lastName: 'Reason', reasonNotSignedUp: 'Offline' },
+    ]);
+  });
+
+  it('uses the named columns when a spreadsheet exports them in another order', () => {
+    const result = parseOfflineRosterCsv(
+      [
+        'last_name,unused,reason_not_signed_up,first_name',
+        'Hopper,31,"Paper, please",Grace',
+        'Hopper,32,"Paper, please",Grace',
+        ',33,Incomplete,Ada',
+      ].join('\n'),
+      new Set()
+    );
+
+    expect(result).toEqual({
+      rows: [{ firstName: 'Grace', lastName: 'Hopper', reasonNotSignedUp: 'Paper, please' }],
+      skippedDuplicates: 1,
+      skippedMissingNames: 1,
+    });
   });
 });

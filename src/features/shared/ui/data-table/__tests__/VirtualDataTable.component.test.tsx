@@ -70,7 +70,8 @@ vi.mock('@/features/shared/ui/ui/skeleton', () => ({
   Skeleton: () => <span data-testid="skeleton" />,
 }));
 
-vi.mock('@/features/shared/ui/ui/table', () => ({
+vi.mock('@/features/shared/ui/ui/table', async importOriginal => ({
+  ...(await importOriginal<typeof import('@/features/shared/ui/ui/table')>()),
   Table: ({ children, containedInScrollViewport, ...props }: any) => (
     <table data-contained={containedInScrollViewport} {...props}>
       {children}

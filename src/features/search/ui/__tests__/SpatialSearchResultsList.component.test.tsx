@@ -90,6 +90,7 @@ describe('SpatialSearchResultsList', () => {
     }
     expect(virtualRow.getAttribute('data-vrow-index')).toBe('0');
     expect(virtualRow.getAttribute('data-vrow-key')).toBe('cell-0');
+    expect(virtualRow.style.height).toBe('404px');
     const content = virtualRow.parentElement;
     const beforeSpacer = content?.querySelector('[data-zero-virtual-spacer="before"]');
     const afterSpacer = content?.querySelector('[data-zero-virtual-spacer="after"]');
@@ -103,7 +104,7 @@ describe('SpatialSearchResultsList', () => {
     expect(wrapper?.className).toContain('bg-primary/5');
   });
 
-  it('selects the document when a result card is clicked', () => {
+  it('selects the document using the map button', () => {
     const onDocumentSelect = vi.fn();
     const searchDocument = makeDocument('group:2', 'Clickable Group');
 
@@ -127,20 +128,16 @@ describe('SpatialSearchResultsList', () => {
       />
     );
 
-    const action = screen.getByRole('button');
+    const action = screen.getByRole('button', { name: 'Show on map (Clickable Group)' });
 
     expect(action.getAttribute('data-action-id')).toBe('search.spatial-result.select');
     expect(action.getAttribute('aria-pressed')).toBe('false');
     action.focus();
     expect(document.activeElement).toBe(action);
-    fireEvent.keyDown(action, { key: 'Enter' });
-    fireEvent.keyDown(action, { key: ' ' });
     fireEvent.click(action);
 
-    expect(onDocumentSelect).toHaveBeenCalledTimes(3);
-    expect(onDocumentSelect).toHaveBeenNthCalledWith(1, searchDocument);
-    expect(onDocumentSelect).toHaveBeenNthCalledWith(2, searchDocument);
-    expect(onDocumentSelect).toHaveBeenNthCalledWith(3, searchDocument);
+    expect(onDocumentSelect).toHaveBeenCalledTimes(1);
+    expect(onDocumentSelect).toHaveBeenCalledWith(searchDocument);
     expect(
       screen
         .getByTestId('spatial-search-results-list')
@@ -171,12 +168,10 @@ describe('SpatialSearchResultsList', () => {
       />
     );
 
-    const skeleton = container.querySelector(
-      '[data-action-id="search.spatial-result.select"]'
-    ) as HTMLElement;
-    expect(skeleton.getAttribute('tabindex')).toBe('-1');
-    expect(skeleton.getAttribute('data-search-document-id')).toBeNull();
-    fireEvent.keyDown(skeleton, { key: 'Enter' });
+    const skeleton = container.querySelector('[data-vrow-index="0"]') as HTMLElement;
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(skeleton.querySelector('[data-search-document-id]')).toBeNull();
+    expect(skeleton.querySelector('[aria-hidden="true"]')).toBeTruthy();
     fireEvent.click(skeleton);
     expect(onDocumentSelect).not.toHaveBeenCalled();
   });
@@ -197,8 +192,12 @@ describe('SpatialSearchResultsList', () => {
     );
 
     const link = screen.getByRole('link', { name: 'Nested link' });
+    const action = screen.getByRole('button', { name: 'Show on map (Nested link)' });
+    expect(action.contains(link)).toBe(false);
     link.focus();
     expect(fireEvent.keyDown(link, { key: 'Enter' })).toBe(true);
+    link.addEventListener('click', event => event.preventDefault(), { once: true });
+    fireEvent.click(link);
     expect(onDocumentSelect).not.toHaveBeenCalled();
   });
 });

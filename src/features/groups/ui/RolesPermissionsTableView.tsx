@@ -157,7 +157,11 @@ export function RolesPermissionsTableView({
                             const disabledReason =
                               isPermissionDisabled?.(role, resource, action) ?? null;
                             return (
-                              <MatrixTableCell key={role.id} className="text-center">
+                              <MatrixTableCell
+                                key={role.id}
+                                data-role-id={role.id}
+                                className="text-center"
+                              >
                                 <TooltipHint
                                   content={disabledReason ?? ''}
                                   disabled={!disabledReason}

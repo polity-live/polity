@@ -24,7 +24,7 @@ const ACTIVE_GROUP_GUEST_NOTIFICATION_STATUSES = ['active'];
 const ACTIVE_EVENT_NOTIFICATION_STATUSES = ['active', 'confirmed', 'member', 'admin'];
 const NOTIFICATION_VIEW_ACTIONS = ['viewNotifications', 'manageNotifications'];
 
-function excludeEntityActivityFromInbox<T>(q: T): T {
+export function excludeEntityActivityFromInbox<T>(q: T): T {
   return (q as NotificationBaseQuery).where(({ or, cmp }) =>
     or(cmp('category', 'IS', null), cmp('category', '!=', ENTITY_ACTIVITY_CATEGORY))
   ) as T;

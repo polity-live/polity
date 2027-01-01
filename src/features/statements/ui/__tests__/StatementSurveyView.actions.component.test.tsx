@@ -86,6 +86,41 @@ describe('StatementSurveyView action contracts', () => {
     expect(onRetract).toHaveBeenCalledWith('vote-1');
   });
 
+  it('disables survey actions while a vote is being saved', () => {
+    const onVote = vi.fn();
+    const onRetract = vi.fn();
+    const props = {
+      isExpired: false,
+      isVotePending: true,
+      onRetract,
+      onVote,
+      options,
+      question: 'Decision',
+      retractLabel: 'Retract vote',
+      timeLabel: '1 hour left',
+      totalVotesLabel: '10 votes',
+    };
+    const view = render(<StatementSurveyView {...props} />);
+
+    const initialVote = screen.getByRole('button', { name: 'Approve' });
+    expect(initialVote).toHaveProperty('disabled', true);
+    expect(initialVote.closest('[aria-busy="true"]')).not.toBeNull();
+    fireEvent.click(initialVote);
+
+    view.rerender(
+      <StatementSurveyView {...props} userVote={{ id: 'vote-1', option_id: 'option-1' }} />
+    );
+    const changeVote = screen.getByRole('button', { name: /Reject40%/ });
+    const retractVote = screen.getByRole('button', { name: 'Retract vote' });
+    expect(changeVote).toHaveProperty('disabled', true);
+    expect(retractVote).toHaveProperty('disabled', true);
+    expect(retractVote.closest('[aria-busy="true"]')).not.toBeNull();
+    fireEvent.click(changeVote);
+    fireEvent.click(retractVote);
+    expect(onVote).not.toHaveBeenCalled();
+    expect(onRetract).not.toHaveBeenCalled();
+  });
+
   it('does not expose change or retract actions after the survey expires', () => {
     render(
       <StatementSurveyView

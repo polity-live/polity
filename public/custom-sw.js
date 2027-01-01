@@ -37,11 +37,15 @@ const LOCALIZED_FALLBACK_COPY = {
     notificationTitle: 'New notification',
     notificationBody: 'You have a new message',
     offline: 'Polity is currently offline.',
+    offlineInstructions: 'Connect to the internet to open this page.',
+    retryNavigation: 'Try again',
   },
   de: {
     notificationTitle: 'Neue Benachrichtigung',
     notificationBody: 'Du hast eine neue Nachricht',
     offline: 'Polity ist derzeit offline.',
+    offlineInstructions: 'Stelle eine Internetverbindung her, um diese Seite zu öffnen.',
+    retryNavigation: 'Erneut versuchen',
   },
 };
 
@@ -355,35 +359,77 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(handleNavigationRequest(event.request));
 });
 
-async function handleNavigationRequest(request) {
-  const cache = await caches.open(NAVIGATION_CACHE);
-
-  try {
-    const response = await fetch(request);
-
-    if (response.ok && response.type === 'basic') {
-      await cache.put(request, response.clone());
+function offlineNavigationResponse(language) {
+  const copy = LOCALIZED_FALLBACK_COPY[language];
+  return new Response(
+    `<!doctype html>
+<html lang="${language}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>${copy.offline}</title>
+    <style>
+      :root { color-scheme: light dark; font-family: system-ui, sans-serif; line-height: 1.5; }
+      body { box-sizing: border-box; display: grid; margin: 0; min-height: 100vh; padding: 1.5rem; place-items: center; }
+      main { max-width: 32rem; }
+      h1 { font-size: clamp(1.5rem, 5vw, 2rem); line-height: 1.2; margin: 0; }
+      p { margin: 0.75rem 0 1.25rem; }
+      a { align-items: center; border: 1px solid; border-radius: 0.5rem; display: inline-flex; min-height: 44px; padding: 0 1rem; }
+      a:focus-visible { outline: 2px solid; outline-offset: 3px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>${copy.offline}</h1>
+      <p>${copy.offlineInstructions}</p>
+      <a href="">${copy.retryNavigation}</a>
+    </main>
+    <script>
+      document.querySelector('main a').addEventListener('click', event => {
+        event.preventDefault();
+        location.reload();
+      });
+    </script>
+  </body>
+</html>`,
+    {
+      status: 503,
+      headers: {
+        'Cache-Control': 'no-store',
+        'Content-Type': 'text/html; charset=utf-8',
+      },
     }
+  );
+}
 
-    return response;
+async function handleNavigationRequest(request) {
+  let response;
+  try {
+    response = await fetch(request);
   } catch (error) {
     console.warn('[Service Worker] Navigation request failed:', error);
 
-    const cachedResponse = await cache.match(request);
-    const cachedRoot = await cache.match('/');
-
-    if (cachedResponse || cachedRoot) {
-      return cachedResponse || cachedRoot;
+    try {
+      const cache = await caches.open(NAVIGATION_CACHE);
+      const cachedResponse = await cache.match(request);
+      if (cachedResponse) return cachedResponse;
+    } catch (cacheError) {
+      console.warn('[Service Worker] Could not read the cached page:', cacheError);
     }
 
-    const language = await readPersistedLanguage();
-    return new Response(LOCALIZED_FALLBACK_COPY[language].offline, {
-      status: 503,
-      headers: {
-        'Content-Type': 'text/plain; charset=utf-8',
-      },
-    });
+    return offlineNavigationResponse(await readPersistedLanguage());
   }
+
+  if (response.ok && response.type === 'basic') {
+    try {
+      const cache = await caches.open(NAVIGATION_CACHE);
+      await cache.put(request, response.clone());
+    } catch (cacheError) {
+      console.warn('[Service Worker] Could not cache the page:', cacheError);
+    }
+  }
+
+  return response;
 }
 
 // ============================================================================

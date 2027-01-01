@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { createRef } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -93,7 +93,7 @@ describe('UserMenuView', () => {
     expect(onLogout).toHaveBeenCalledOnce();
   });
 
-  it('renders role-based groups, events, and amendments in accordion sections', () => {
+  it('renders role-based groups, events, and amendments in expandable menu sections', () => {
     render(
       <UserMenuView
         open
@@ -151,6 +151,7 @@ describe('UserMenuView', () => {
           searchGroupsPlaceholder: 'Search groups...',
           searchEventsPlaceholder: 'Search events...',
           searchAmendmentsPlaceholder: 'Search amendments...',
+          searchNoResults: 'No results found',
           clear: 'Clear',
           loading: 'Loading...',
           logout: 'Log out',
@@ -174,9 +175,9 @@ describe('UserMenuView', () => {
     const amendmentsTrigger = screen.getByRole('button', { name: 'Amendments' });
     const sections = screen.getByTestId('user-menu-navigation-sections');
 
-    expect(screen.getByTestId('user-menu-groups-accordion')).toBeTruthy();
-    expect(screen.getByTestId('user-menu-events-accordion')).toBeTruthy();
-    expect(screen.getByTestId('user-menu-amendments-accordion')).toBeTruthy();
+    expect(screen.getByTestId('user-menu-groups-section')).toBeTruthy();
+    expect(screen.getByTestId('user-menu-events-section')).toBeTruthy();
+    expect(screen.getByTestId('user-menu-amendments-section')).toBeTruthy();
     expect(sections.className).toContain('overflow-x-hidden');
     expect(groupsTrigger.getAttribute('data-state')).toBe('open');
     expect(eventsTrigger.getAttribute('data-state')).toBe('closed');
@@ -190,7 +191,7 @@ describe('UserMenuView', () => {
     expect(screen.getByPlaceholderText('Search amendments...')).toBeTruthy();
     expect(screen.getByText('Open Motion')).toBeTruthy();
     expect(screen.getByText(/Policy Board/)).toBeTruthy();
-    const hrefs = screen.getAllByRole('menuitem').map(item => item.getAttribute('href'));
+    const hrefs = screen.getAllByRole('link').map(item => item.getAttribute('href'));
 
     expect(hrefs).toEqual(
       expect.arrayContaining(['/group/group-1', '/event/event-1', '/amendment/amendment-1'])
@@ -216,7 +217,7 @@ describe('UserMenuView', () => {
     render(<UserMenuView {...buildMinimalProps(onOpenChange)} />);
 
     fireEvent.click(
-      screen.getByRole('menuitem', {
+      screen.getByRole('button', {
         name: 'Documentation & Feedback',
       })
     );
@@ -308,7 +309,7 @@ describe('UserMenuView', () => {
       'Documentation',
       'Feedback, Feature Requests & Bugs',
     ]) {
-      fireEvent.click(screen.getByRole('menuitem', { name: 'Documentation & Feedback' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Documentation & Feedback' }));
       fireEvent.click(screen.getByRole('link', { name: label }));
     }
   });
@@ -317,13 +318,82 @@ describe('UserMenuView', () => {
     render(<UserMenuView {...buildMinimalProps(vi.fn())} navigationEntitiesLoading />);
     const loading = screen.getByTestId('user-menu-navigation-loading');
     expect(loading.textContent).toBe('Loading...');
-    expect(loading.getAttribute('aria-live')).toBe('polite');
-    expect(loading.getAttribute('role')).toBe('menuitem');
-    expect(loading.getAttribute('aria-disabled')).toBe('true');
     expect(loading.closest('[aria-hidden="true"]')).toBeNull();
-    expect(screen.getByRole('menu').querySelector('[role="status"]')).toBeNull();
-    expect(screen.getByRole('menuitem', { name: 'Loading...' })).toBe(loading);
+    expect(screen.getByRole('status')).toBe(loading);
     expect(screen.queryByTestId('user-menu-navigation-sections')).toBeNull();
+  });
+
+  it('keeps already loaded group links usable while other shortcuts load', () => {
+    render(
+      <UserMenuView
+        {...buildMinimalProps(vi.fn())}
+        navigationEntitiesLoading
+        groups={[{ id: 'group-ready', name: 'Ready group', image_url: null }]}
+      />
+    );
+
+    expect(screen.getByRole('status').textContent).toBe('Loading...');
+    expect(screen.getByRole('link', { name: /Ready group/ }).getAttribute('href')).toBe(
+      '/group/group-ready'
+    );
+  });
+
+  it('moves focus between the group search, its results and the section trigger with the arrow keys', () => {
+    const base = buildMinimalProps(vi.fn());
+    const view = render(
+      <UserMenuView
+        {...base}
+        showGroupSearch
+        groups={[
+          { id: 'group-1', name: 'Budget committee', image_url: null },
+          { id: 'group-2', name: 'Transport committee', image_url: null },
+        ]}
+      />
+    );
+    const section = screen.getByRole('button', { name: 'Groups' });
+    const search = screen.getByRole('textbox', { name: 'Search groups...' });
+    const budget = screen.getByRole('link', { name: /Budget committee/ });
+    const transport = screen.getByRole('link', { name: /Transport committee/ });
+
+    section.focus();
+    for (const modifier of ['altKey', 'ctrlKey', 'metaKey', 'shiftKey']) {
+      expect(fireEvent.keyDown(section, { key: 'ArrowDown', [modifier]: true })).toBe(true);
+      expect(document.activeElement).toBe(section);
+    }
+    fireEvent.keyDown(section, { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(search);
+    fireEvent.keyDown(search, { key: 'ArrowUp' });
+    expect(document.activeElement).toBe(section);
+    fireEvent.keyDown(section, { key: 'ArrowDown' });
+    fireEvent.keyDown(search, { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(budget);
+    fireEvent.keyDown(budget, { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(transport);
+    fireEvent.keyDown(transport, { key: 'ArrowUp' });
+    expect(document.activeElement).toBe(budget);
+    fireEvent.keyDown(budget, { key: 'ArrowUp' });
+    expect(document.activeElement).toBe(search);
+
+    view.rerender(<UserMenuView {...base} showGroupSearch groupSearchQuery="Missing group" />);
+    expect(screen.getByRole('status').textContent).toBe('No results found');
+    search.focus();
+    expect(fireEvent.keyDown(search, { key: 'ArrowDown' })).toBe(true);
+    expect(document.activeElement).toBe(search);
+  });
+
+  it('focuses the profile link when the menu opens with ArrowDown', async () => {
+    const onOpenChange = vi.fn();
+    const base = buildMinimalProps(onOpenChange);
+    const view = render(<UserMenuView {...base} open={false} />);
+    const trigger = screen.getByRole('button', { name: /Profile/ });
+    trigger.focus();
+
+    fireEvent.keyDown(trigger, { key: 'ArrowDown' });
+    expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(true);
+    view.rerender(<UserMenuView {...base} />);
+
+    const profile = screen.getByRole('link', { name: 'Profile' });
+    await waitFor(() => expect(document.activeElement).toBe(profile));
   });
 
   it('renders each entity section independently with search disabled', () => {
@@ -334,13 +404,13 @@ describe('UserMenuView', () => {
         events={[{ id: 'event-only', key: 'event-only:key', start_date: 0, title: 'Event only' }]}
       />
     );
-    expect(screen.queryByTestId('user-menu-groups-accordion')).toBeNull();
-    expect(screen.queryByTestId('user-menu-amendments-accordion')).toBeNull();
+    expect(screen.queryByTestId('user-menu-groups-section')).toBeNull();
+    expect(screen.queryByTestId('user-menu-amendments-section')).toBeNull();
 
     view.rerender(
       <UserMenuView {...base} amendments={[{ id: 'amendment-only', title: 'Amendment only' }]} />
     );
-    expect(screen.queryByTestId('user-menu-events-accordion')).toBeNull();
+    expect(screen.queryByTestId('user-menu-events-section')).toBeNull();
 
     view.rerender(
       <UserMenuView
@@ -348,8 +418,8 @@ describe('UserMenuView', () => {
         groups={[{ id: 'group-only', name: 'Group only', image_url: null }]}
       />
     );
-    expect(screen.queryByTestId('user-menu-events-accordion')).toBeNull();
-    expect(screen.queryByTestId('user-menu-amendments-accordion')).toBeNull();
+    expect(screen.queryByTestId('user-menu-events-section')).toBeNull();
+    expect(screen.queryByTestId('user-menu-amendments-section')).toBeNull();
   });
 });
 
@@ -392,6 +462,7 @@ function buildMinimalProps(onOpenChange: (open: boolean) => void) {
       searchGroupsPlaceholder: 'Search groups...',
       searchEventsPlaceholder: 'Search events...',
       searchAmendmentsPlaceholder: 'Search amendments...',
+      searchNoResults: 'No results found',
       clear: 'Clear',
       loading: 'Loading...',
       logout: 'Log out',

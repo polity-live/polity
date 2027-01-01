@@ -233,12 +233,19 @@ it.each(['conflict', 'offline', 'unavailable', 'error'])(
   async status => {
     c.status = status;
     c.recovery = { title: 'Local draft' };
+    session.phase = 'suggest_internal';
     tools();
     expect(screen.getByText(/Local draft/)).toBeTruthy();
     const user = userEvent.setup();
     await user.click(screen.getByRole('button', { name: 'Download draft' }));
     expect(c.downloadLocalDraft).toHaveBeenCalledTimes(1);
-    await user.click(screen.getByRole('button', { name: 'Recover as a new proposal' }));
+    const recover = screen.getByRole('button', { name: 'Recover as a new proposal' });
+    if (status === 'offline') {
+      expect((recover as HTMLButtonElement).disabled).toBe(true);
+      expect(screen.getByText('Reconnect to save a proposal.')).toBeTruthy();
+      return;
+    }
+    await user.click(recover);
     await waitFor(() => expect(choose).toHaveBeenCalledExactlyOnceWith('recovered'));
     expect(c.run).toHaveBeenCalledTimes(1);
   }
@@ -248,7 +255,9 @@ it('shows recovery with no stored fields and denies proposal recovery without su
   c.status = 'offline';
   session.capabilities.suggest = false;
   tools();
-  expect(screen.getByRole('button', { name: 'Download draft' })).toBeTruthy();
+  expect(
+    (screen.getByRole('button', { name: 'Download draft' }) as HTMLButtonElement).disabled
+  ).toBe(true);
   expect(screen.queryByRole('button', { name: 'Recover as a new proposal' })).toBeNull();
 });
 

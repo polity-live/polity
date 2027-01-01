@@ -1,6 +1,6 @@
 import { useGroupBlogsAndStatementsPage } from '@/features/groups/hooks/useGroupBlogsAndStatementsPage';
 import { useTranslation } from '@/features/shared/hooks/use-translation';
-import { usePermissions } from '@/zero/rbac';
+import { usePermissionEvaluator, usePermissions } from '@/zero/rbac';
 import { useBlogActions } from '@/zero/blogs/useBlogActions';
 import { toast } from '@/features/shared/ui/ui/sonner';
 import { serverConfirmed } from '@/zero/mutate-with-server-check';
@@ -16,7 +16,9 @@ export function useGroupBlogsAndStatementsPageController({
     useGroupBlogsAndStatementsPage({ groupId });
 
   const { canCreate, canManage } = usePermissions({ groupId });
-  const canManageBlogs = canManage('blogs');
+  const { can } = usePermissionEvaluator();
+  const canEditBlog = (blogId: string) => can({ groupId, blogId }, 'update', 'blogs');
+  const canDeleteBlog = (blogId: string) => can({ groupId, blogId }, 'delete', 'blogs');
   const canCreateBlogs = canCreate('blogs');
   // Statements do not have a separate group-scoped RBAC resource yet, so they
   // currently follow the same group content permission as blogs.
@@ -46,7 +48,8 @@ export function useGroupBlogsAndStatementsPageController({
     setSearchQuery,
     canCreate,
     canManage,
-    canManageBlogs,
+    canEditBlog,
+    canDeleteBlog,
     canCreateBlogs,
     canCreateStatements,
     deleteBlog,

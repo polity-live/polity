@@ -4,9 +4,31 @@ import {
   computeEligibleFinalVoterCount,
   computeEligibleVoters,
   countConfirmedOfflineAttendees,
+  getFinalVoteElectorateSize,
   getHybridOfflineOverrideUserIds,
   participantHasActiveVotingRight,
 } from '../computeEligibleVoters';
+
+describe('getFinalVoteElectorateSize', () => {
+  it('uses the greater of the saved roster and recorded ballots for votes without a snapshot', () => {
+    const electorate = {
+      offline_electorate_size: 0,
+      electorate_snapshotted_at: null,
+      voters: [{ participation_channel: 'online' }, { participation_channel: 'offline' }],
+    };
+    expect(getFinalVoteElectorateSize(electorate, 6)).toBe(6);
+    expect(getFinalVoteElectorateSize(electorate, 1)).toBe(2);
+  });
+
+  it('uses the frozen electorate even when its offline size is zero', () => {
+    const electorate = {
+      electorate_snapshotted_at: 100,
+      voters: [{ participation_channel: 'online' }, { participation_channel: 'offline' }],
+    };
+    expect(getFinalVoteElectorateSize({ ...electorate, offline_electorate_size: 0 }, 3)).toBe(1);
+    expect(getFinalVoteElectorateSize({ ...electorate, offline_electorate_size: 5 }, 3)).toBe(6);
+  });
+});
 
 const activeVotingRight = { action: 'active_voting', resource: 'events' };
 const passiveVotingRight = { action: 'passive_voting', resource: 'events' };

@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { DelegateElectionAssignmentMeta } from '@/features/elections/logic/electionAssignmentMetadata';
 
 const mocks = vi.hoisted(() => ({
   parseMetadata: vi.fn(),
@@ -80,7 +81,7 @@ import { electionServerMutatorTestApi as api, electionServerMutators } from '../
 function txWith(rows: unknown[] = []) {
   const queue = [...rows];
   return {
-    run: vi.fn(async () => queue.shift()),
+    run: vi.fn(async (_query?: { ast: { table: string; where?: unknown } }) => queue.shift()),
     mutate: {
       election: { update: vi.fn() },
       indicative_elector_participation: { insert: vi.fn() },
@@ -417,6 +418,7 @@ describe('election server internal branch contracts', () => {
     });
 
     const tx = txWith([
+      [],
       [
         { role_id: 'seat-1', user_id: 'user-1', end_date: null },
         { role_id: 'seat-2', user_id: 'user-1', end_date: null },
@@ -446,6 +448,7 @@ describe('election server internal branch contracts', () => {
     expect(tx.mutate.event_delegate.delete).toHaveBeenCalledWith({ id: 'delegate-old' });
 
     const insertion = txWith([
+      [],
       [{ role_id: 'seat-1', user_id: 'user-1', end_date: null }],
       [],
       { id: null, status: 'active' },
@@ -461,6 +464,59 @@ describe('election server internal branch contracts', () => {
       } as never,
     });
     expect(insertion.mutate.event_delegate.insert).toHaveBeenCalled();
+  });
+
+  it('keeps already confirmed delegates when an older election is closed later', async () => {
+    const tx = txWith();
+    const olderElection: DelegateElectionAssignmentMeta = {
+      kind: 'delegate_election',
+      mode: 'single',
+      targetEventId: 'target-event',
+      targetGroupId: 'target-group',
+      sourceGroupId: 'group-1',
+      seatRoleIds: ['older-seat'],
+      allSeatRoleIds: ['older-seat'],
+    };
+    const laterElection = {
+      ...olderElection,
+      seatRoleIds: ['later-seat'],
+      allSeatRoleIds: ['older-seat', 'later-seat'],
+    };
+    mocks.parseMetadata.mockImplementation(description =>
+      description === 'later-election' ? laterElection : null
+    );
+    const holders = [
+      { role_id: 'older-seat', user_id: 'older-winner', end_date: null },
+      { role_id: 'later-seat', user_id: 'later-winner', end_date: null },
+    ];
+    tx.run.mockImplementation(async query => {
+      switch (query?.ast.table) {
+        case 'role':
+          return [{ elections: [{ description: 'later-election' }] }];
+        case 'role_holder_history':
+          return holders.filter(holder => JSON.stringify(query.ast.where).includes(holder.role_id));
+        case 'event_delegate':
+          return [{ id: 'later-delegate', user_id: 'later-winner' }];
+        case 'event_participant':
+          return { id: 'participant', status: 'active' };
+        default:
+          return null;
+      }
+    });
+
+    await api.syncConfirmedDelegatesFromSeatRoles(tx as never, {
+      meta: olderElection,
+    });
+
+    expect(tx.mutate.event_delegate.insert).toHaveBeenCalledWith(
+      expect.objectContaining({ user_id: 'older-winner', status: 'confirmed', seat_count: 1 })
+    );
+    expect(tx.mutate.event_delegate.update).toHaveBeenCalledWith({
+      id: 'later-delegate',
+      status: 'confirmed',
+      seat_count: 1,
+    });
+    expect(tx.mutate.event_delegate.delete).not.toHaveBeenCalled();
   });
 
   it('applies skipped, no-winner, runoff, group, event, and delegate assignments', async () => {

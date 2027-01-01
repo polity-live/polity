@@ -205,6 +205,39 @@ describe('decision terminal view action contracts', () => {
     ).toBe('/event/event-1/agenda/agenda-1');
   });
 
+  it('names the compact results link and loading vote button', () => {
+    const decision = {
+      href: '/event/event-1/agenda/agenda-1',
+      eventId: 'event-1',
+      canOpenVoteDialog: true,
+    };
+    const onVote = vi.fn();
+    const canVote = () => true;
+    const view = render(
+      <DecisionVoteButtonView
+        decision={{ ...decision, isClosed: true }}
+        compact
+        onVote={onVote}
+        canVote={canVote}
+        isLoading={false}
+      />
+    );
+    expect(view.getByRole('link', { name: /view results/i }).getAttribute('href')).toBe(
+      decision.href
+    );
+
+    view.rerender(
+      <DecisionVoteButtonView
+        decision={decision}
+        compact
+        onVote={onVote}
+        canVote={canVote}
+        isLoading
+      />
+    );
+    expect(view.getByRole('button', { name: 'Vote' }).hasAttribute('disabled')).toBe(true);
+  });
+
   it('dispatches terminal type, visibility, and search filters through stable intents', () => {
     const onFilterChange = vi.fn();
     const onVisibilityFilterChange = vi.fn();

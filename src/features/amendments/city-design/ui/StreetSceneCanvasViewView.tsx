@@ -245,7 +245,7 @@ export function StreetSceneCanvasViewView({
   return (
     <div
       className={cn(
-        'bg-background relative overflow-hidden',
+        'bg-background @container relative flex flex-col overflow-hidden',
         fillContainer
           ? 'h-full min-h-0'
           : embeddedWorkspace
@@ -257,11 +257,14 @@ export function StreetSceneCanvasViewView({
       data-swipe-lock
       data-tutorial-anchor="city-design-map-canvas"
     >
+      {!embeddedPreview && measurements && (
+        <CityDesignMeasurementTools measurements={measurements} />
+      )}
       <div
         className={cn(
           'bg-muted/10 relative overflow-hidden',
           fillContainer
-            ? 'h-full min-h-0'
+            ? 'min-h-0 flex-1'
             : embeddedWorkspace
               ? 'min-h-[34rem]'
               : embeddedPreview
@@ -271,8 +274,11 @@ export function StreetSceneCanvasViewView({
       >
         <canvas
           ref={canvasRef}
+          tabIndex={0}
+          role="region"
+          aria-label={t('features.amendments.cityDesign.canvas.mapLabel')}
           className={cn(
-            'w-full',
+            'focus-visible:ring-ring w-full focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset',
             fillContainer
               ? 'block h-full min-h-0'
               : embeddedWorkspace
@@ -289,9 +295,6 @@ export function StreetSceneCanvasViewView({
                   : 'cursor-crosshair'
           )}
         />
-        {!embeddedPreview && measurements && (
-          <CityDesignMeasurementTools measurements={measurements} />
-        )}
         <StreetSceneCameraOverlay
           measurements={measurements}
           design={design}
@@ -351,7 +354,7 @@ export function StreetSceneCanvasViewView({
           onClose={() => {
             closeSelection();
             measurements?.clearMeasurement();
-            measurements?.setMeasurementActive(false);
+            if (measurements?.measurementActive) measurements.setMeasurementActive(false);
           }}
         >
           {measurements && (
@@ -896,6 +899,7 @@ export function CityDesignObjectPopover({
                     min={field.min}
                     max={field.max}
                     step={field.step}
+                    integer={field.integer}
                     value={asInputValue(value)}
                     disabled={readOnly}
                     onCommit={next => onPropertyChange(object.id, field.key, next)}

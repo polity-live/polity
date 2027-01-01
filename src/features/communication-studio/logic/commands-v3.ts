@@ -37,7 +37,7 @@ function regenerateNestedIds(value: unknown): unknown {
   );
 }
 
-export const studioCommandV3Schema = z.discriminatedUnion('type', [
+const studioCommandV3Schema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('createNodes'), nodes: z.array(studioNodeSchema).min(1).max(1_000) }),
   z.object({
     type: z.literal('updateNode'),

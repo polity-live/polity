@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
   tools: [] as any[],
   toastError: vi.fn(),
   toastSuccess: vi.fn(),
+  toastDismiss: vi.fn(),
   createSkill: vi.fn(),
   updateSkill: vi.fn(),
   deleteSkill: vi.fn(),
@@ -42,7 +43,7 @@ vi.mock('@/features/shared/hooks/use-translation', () => ({
 }));
 
 vi.mock('@/features/shared/ui/ui/sonner', () => ({
-  toast: { error: mocks.toastError, success: mocks.toastSuccess },
+  toast: { error: mocks.toastError, success: mocks.toastSuccess, dismiss: mocks.toastDismiss },
 }));
 
 function response(options: { ok?: boolean; text?: string; json?: Record<string, unknown> }) {
@@ -70,6 +71,35 @@ beforeEach(() => {
 });
 
 describe('useAiSettingsTab', () => {
+  it('ignores a failed catalog request after a newer session has loaded its catalog', async () => {
+    let finishOldRequest: (response: Response) => void = () => undefined;
+    mocks.session = { access_token: 'old-token' };
+    vi.mocked(fetch)
+      .mockImplementationOnce(
+        () =>
+          new Promise(resolve => {
+            finishOldRequest = resolve;
+          })
+      )
+      .mockResolvedValueOnce(
+        response({
+          json: { models: [{ provider: 'openai', id: 'new-model', label: 'New model' }] },
+        })
+      );
+
+    const { result, rerender } = renderHook(() => useAiSettingsTab());
+    mocks.session = { access_token: 'new-token' };
+    rerender();
+    await waitFor(() =>
+      expect(result.current.models.map(model => model.id)).toEqual(['new-model'])
+    );
+
+    await act(async () => finishOldRequest(response({ ok: false, text: 'old request failed' })));
+    expect(result.current.isCatalogLoading).toBe(false);
+    expect(result.current.models.map(model => model.id)).toEqual(['new-model']);
+    expect(mocks.toastError).not.toHaveBeenCalled();
+  });
+
   it('provides credential defaults and exposes validation only after touch or submit', async () => {
     const { result } = renderHook(() => useAiSettingsTab());
 
@@ -141,9 +171,11 @@ describe('useAiSettingsTab', () => {
       key_hint: 'sk-…1234',
     });
     expect(result.current.models).toHaveLength(1);
-    expect(fetchMock).toHaveBeenNthCalledWith(1, '/api/ai/catalog', {
-      headers: { Authorization: 'Bearer token-1' },
-    });
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      1,
+      '/api/ai/catalog',
+      expect.objectContaining({ headers: { Authorization: 'Bearer token-1' } })
+    );
 
     await act(async () => result.current.saveCredential('anthropic'));
     expect(mocks.toastError).toHaveBeenCalledWith('pages.user.ai.credentials.validation');
@@ -171,7 +203,8 @@ describe('useAiSettingsTab', () => {
 
     await act(async () => result.current.loadCatalog());
     expect(mocks.toastError).toHaveBeenCalledWith(
-      'generated.inline.1179_failed_to_load_ai_settings_809836c9'
+      'generated.inline.1179_failed_to_load_ai_settings_809836c9',
+      { id: 'ai-settings-catalog-error' }
     );
 
     act(() => result.current.updateProviderInput('openrouter', 'key'));
@@ -184,6 +217,7 @@ describe('useAiSettingsTab', () => {
     await act(async () => result.current.loadCatalog());
     expect(result.current.models).toEqual([]);
     expect(result.current.credentialsByProvider.openai.has_key).toBe(false);
+    expect(mocks.toastDismiss).toHaveBeenCalledWith('ai-settings-catalog-error');
 
     act(() => result.current.updateProviderInput('openai', 'key'));
     fetchMock.mockResolvedValueOnce(response({ ok: false, text: 'save rejected' }));
@@ -345,6 +379,91 @@ describe('useAiSettingsTab', () => {
     await act(async () => result.current.deleteSkill('custom-1'));
     expect(result.current.isSkillDialogOpen).toBe(false);
     act(() => result.current.cancelSkillEdit());
+  });
+
+  it('reports a reserved built-in slug on the field when editing a custom skill', async () => {
+    mocks.skills = [
+      {
+        id: 'my-skill',
+        slug: 'my-skill',
+        name: 'My skill',
+        aliases: '',
+        system_prompt: 'Summarize meeting notes.',
+      },
+    ];
+    const { result } = renderHook(() => useAiSettingsTab());
+
+    act(() => result.current.startEditSkill('my-skill'));
+    act(() => {
+      result.current.touchSkillField('slug');
+      result.current.updateSkillForm('slug', result.current.builtInSkills[0].slug);
+    });
+    expect(result.current.visibleSkillFormErrors.slug).toBe('pages.user.ai.skills.slugExists');
+    expect(result.current.isSkillFormValid).toBe(false);
+    await act(() => result.current.saveSkill());
+    expect(mocks.updateSkill).not.toHaveBeenCalled();
+    expect(result.current.isSkillDialogOpen).toBe(true);
+  });
+
+  it('waits for the pending credential mutation before starting another', async () => {
+    mocks.session = { access_token: 'fixture-token' };
+    let finishSave!: (value: Response) => void;
+    const pending = new Promise<Response>(resolve => {
+      finishSave = resolve;
+    });
+    const fetchMock = vi.mocked(fetch);
+    fetchMock.mockResolvedValue(response({ json: { credentials: [], models: [] } }));
+    const { result } = renderHook(() => useAiSettingsTab());
+    await waitFor(() => expect(result.current.isCatalogLoading).toBe(false));
+    act(() => result.current.updateProviderInput('openai', 'fixture-value'));
+
+    fetchMock.mockReturnValueOnce(pending);
+    let saving: Promise<void> | undefined;
+    act(() => {
+      saving = result.current.saveCredential('openai');
+    });
+    await act(() => result.current.deleteCredential('openai'));
+    await act(() => result.current.saveCredential('openai'));
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(result.current.savingProvider).toBe('openai');
+    expect(result.current.deletingProvider).toBeNull();
+
+    await act(async () => {
+      finishSave(response({ json: { credentials: [], models: [] } }));
+      await saving;
+    });
+    await act(() => result.current.deleteCredential('openai'));
+    expect(fetchMock).toHaveBeenLastCalledWith(
+      '/api/ai/credentials',
+      expect.objectContaining({
+        method: 'DELETE',
+      })
+    );
+  });
+
+  it('does not replace a saved credential with an older catalog response', async () => {
+    mocks.session = { access_token: 'fixture-token' };
+    let finishCatalog!: (value: Response) => void;
+    const pending = new Promise<Response>(resolve => {
+      finishCatalog = resolve;
+    });
+    const fetchMock = vi.mocked(fetch);
+    fetchMock.mockReturnValueOnce(pending).mockResolvedValueOnce(
+      response({
+        json: { credentials: [{ provider: 'openai', has_key: true, key_hint: '••••test' }] },
+      })
+    );
+    const { result } = renderHook(() => useAiSettingsTab());
+    act(() => result.current.updateProviderInput('openai', 'fixture-value'));
+
+    await act(() => result.current.saveCredential('openai'));
+    expect(fetchMock.mock.calls[0]?.[1]?.signal?.aborted).toBe(true);
+    expect(result.current.isCatalogLoading).toBe(false);
+    await act(async () => finishCatalog(response({ json: { credentials: [] } })));
+    expect(result.current.credentialsByProvider.openai).toMatchObject({
+      has_key: true,
+      key_hint: '••••test',
+    });
   });
 
   it('retains the skill draft after a rejected mutation and closes after a confirmed retry', async () => {

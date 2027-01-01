@@ -165,7 +165,7 @@
       {
         "file": "src/features/blogs/hooks/__tests__/useBlogDetailController.component.test.tsx",
         "project": "component",
-        "caseId": "creates, removes, or switches support votes and recalculates counters"
+        "caseId": "sends the selected choice, including withdrawal, as a single mutation"
       },
       {
         "file": "src/features/blogs/hooks/__tests__/useBlogDetailController.component.test.tsx",
@@ -287,7 +287,7 @@
       {
         "file": "src/features/statements/hooks/__tests__/useStatementDetail.component.test.tsx",
         "project": "component",
-        "caseId": "replaces surveys, trims valid options, and supports vote change, retract, and removal"
+        "caseId": "supports changing and retracting a survey vote"
       },
       {
         "file": "src/features/statements/hooks/__tests__/useStatementDetail.component.test.tsx",
@@ -2720,20 +2720,6 @@
           "report": "coverage/coverage-final.json",
           "coveredStatements": 112,
           "totalStatements": 112
-        }
-      }
-    ],
-    "src/features/agendas/hooks/useAgendaItemDetail.ts": [
-      {
-        "file": "src/features/shared/hooks/__tests__/facade-hooks.contract.unit.test.ts",
-        "project": "unit",
-        "caseId": "forwards agenda item ids to the Zero facade",
-        "evidence": {
-          "kind": "instrumented-full-suite",
-          "relation": "direct",
-          "report": "coverage/coverage-final.json",
-          "coveredStatements": 1,
-          "totalStatements": 1
         }
       }
     ],
@@ -5217,6 +5203,11 @@
     ],
     "src/features/amendments/ui/TargetGroupEventSelectorView.tsx": [
       {
+        "file": "src/features/amendments/ui/__tests__/TargetGroupEventSelector.component.test.tsx",
+        "project": "component",
+        "caseId": "keeps the target search open when workflow results arrive"
+      },
+      {
         "file": "src/features/amendments/ui/__tests__/TargetGroupEventSelectorView.actions.component.test.tsx",
         "project": "component",
         "caseId": "renders empty source, target, workflow, collaborator, and user-network fallbacks",
@@ -6181,20 +6172,6 @@
         }
       }
     ],
-    "src/features/calendar/hooks/useCalendarNavigation.ts": [
-      {
-        "file": "src/features/events/hooks/__tests__/calendarHooks.coverage.component.test.tsx",
-        "project": "component",
-        "caseId": "covers list, week, and month ranges, navigation, titles, and date comparisons",
-        "evidence": {
-          "kind": "instrumented-full-suite",
-          "relation": "direct",
-          "report": "coverage/coverage-final.json",
-          "coveredStatements": 20,
-          "totalStatements": 20
-        }
-      }
-    ],
     "src/features/calendar/hooks/useCalendarPage.ts": [
       {
         "file": "src/features/calendar/hooks/__tests__/useCalendarPage.tutorial.component.test.tsx",
@@ -6507,7 +6484,7 @@
       {
         "file": "src/features/change-requests/ui/__tests__/useChangeRequestsPageContainerController.component.test.tsx",
         "project": "component",
-        "caseId": "bases internal vote management on amendment manage permission",
+        "caseId": "lets the creator manage and vote on internal change requests from the amendment row",
         "evidence": {
           "kind": "instrumented-full-suite",
           "relation": "direct",
@@ -6543,6 +6520,13 @@
           "coveredStatements": 104,
           "totalStatements": 104
         }
+      }
+    ],
+    "src/features/charts/logic/csvHeaders.ts": [
+      {
+        "file": "src/server/datasets/__tests__/csv.contract.unit.test.ts",
+        "project": "unit",
+        "caseId": "keeps values when a generated header suffix is already present in the file"
       }
     ],
     "src/features/charts/logic/dataView.ts": [
@@ -8421,6 +8405,16 @@
         }
       }
     ],
+    "src/features/decision-terminal/ui/DecisionResultsNotice.tsx": [
+      {
+        "file": "src/features/decision-terminal/ui/__tests__/DecisionResultsNotice.component.test.tsx",
+        "project": "component",
+        "caseId": "announces loading and shows a localized notice when results are unavailable",
+        "evidence": {
+          "relation": "direct"
+        }
+      }
+    ],
     "src/features/decision-terminal/ui/DecisionRow.tsx": [
       {
         "file": "src/zero/preloads/__tests__/route-audit.static-contract.test.ts",
@@ -8965,6 +8959,11 @@
           "coveredStatements": 2,
           "totalStatements": 2
         }
+      },
+      {
+        "file": "src/features/documents/ui/__tests__/CreateDocumentDialogView.component.test.tsx",
+        "project": "component",
+        "caseId": "links the rejection to the title and restores focus after saving ends"
       }
     ],
     "src/features/documents/ui/GroupDocumentCard.tsx": [
@@ -10057,6 +10056,21 @@
           "coveredStatements": 8,
           "totalStatements": 8
         }
+      },
+      {
+        "file": "src/features/events/ui/__tests__/EventLivestreamPlayer.component.test.tsx",
+        "project": "component",
+        "caseId": "links to %s when there is only %d px available"
+      },
+      {
+        "file": "src/features/events/ui/__tests__/EventLivestreamPlayer.ssr.component.test.tsx",
+        "project": "component",
+        "caseId": "renders the Twitch link before client width and hostname are known"
+      },
+      {
+        "file": "src/features/events/ui/__tests__/EventLivestreamPlayer.browser-component.test.tsx",
+        "project": "browser-component",
+        "caseId": "uses the exact layout width for the player at %s"
       }
     ],
     "src/features/events/ui/EventParticipants.tsx": [
@@ -13349,20 +13363,6 @@
         }
       }
     ],
-    "src/features/network/hooks/useGroupNetworkLayout.ts": [
-      {
-        "file": "src/features/shared/hooks/__tests__/facade-hooks.contract.unit.test.ts",
-        "project": "unit",
-        "caseId": "namespaces persisted group layout state",
-        "evidence": {
-          "kind": "instrumented-full-suite",
-          "relation": "direct",
-          "report": "coverage/coverage-final.json",
-          "coveredStatements": 1,
-          "totalStatements": 1
-        }
-      }
-    ],
     "src/features/network/hooks/useHierarchyLinkConflicts.ts": [
       {
         "file": "src/features/network/hooks/__tests__/useHierarchyLinkConflicts.unit.test.ts",
@@ -15321,6 +15321,26 @@
           "coveredStatements": 166,
           "totalStatements": 166
         }
+      },
+      {
+        "file": "src/features/pwa/__tests__/usePushSubscription.component.test.tsx",
+        "project": "component",
+        "caseId": "lets the user retry a stalled browser registration without saving its late result"
+      },
+      {
+        "file": "src/features/pwa/__tests__/usePushSubscription.component.test.tsx",
+        "project": "component",
+        "caseId": "shows a localized failure when the browser refuses push registration"
+      },
+      {
+        "file": "src/features/pwa/__tests__/usePushSubscription.component.test.tsx",
+        "project": "component",
+        "caseId": "lets the user try again when the browser cannot read the existing subscription"
+      },
+      {
+        "file": "src/features/pwa/__tests__/usePushSubscription.component.test.tsx",
+        "project": "component",
+        "caseId": "keeps the existing server state when a browser subscription lookup stalls"
       }
     ],
     "src/features/pwa/push-api.ts": [
@@ -15783,6 +15803,18 @@
           "coveredStatements": 4,
           "totalStatements": 5
         }
+      }
+    ],
+    "src/features/search/ui/searchResultsKeyboard.ts": [
+      {
+        "file": "src/features/search/ui/__tests__/VirtualSearchGridView.component.test.tsx",
+        "project": "component",
+        "caseId": "keeps focus in the results while paging and tabs to the first visible control"
+      },
+      {
+        "file": "e2e/search-card-lifecycle.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "continues keyboard paging after the focused search card scrolls out @pr @mobile"
       }
     ],
     "src/features/search/utils/searchUtils.ts": [
@@ -17365,6 +17397,11 @@
           "coveredStatements": 23,
           "totalStatements": 23
         }
+      },
+      {
+        "file": "src/features/shared/ui/data-table/__tests__/table-overflow.browser-component.test.tsx",
+        "project": "browser-component",
+        "caseId": "gives an overflowing virtual table its own keyboard stop before row actions"
       }
     ],
     "src/features/shared/ui/dialog/DialogShell.tsx": [
@@ -17981,6 +18018,16 @@
           "coveredStatements": 16,
           "totalStatements": 16
         }
+      },
+      {
+        "file": "src/features/shared/ui/form/__tests__/validated-input.browser-component.test.tsx",
+        "project": "browser-component",
+        "caseId": "keeps the next control in place when a focused validation hint disappears"
+      },
+      {
+        "file": "src/features/shared/ui/form/__tests__/validated-input.browser-component.test.tsx",
+        "project": "browser-component",
+        "caseId": "keeps focus in the combobox and exposes the active suggestion while using the keyboard"
       }
     ],
     "src/features/shared/ui/form/VisibilitySelector.tsx": [
@@ -20921,6 +20968,16 @@
           "coveredStatements": 22,
           "totalStatements": 24
         }
+      },
+      {
+        "file": "src/features/shared/ui/data-table/__tests__/table-overflow.browser-component.test.tsx",
+        "project": "browser-component",
+        "caseId": "lets keyboard users scroll a named read-only table when it overflows"
+      },
+      {
+        "file": "src/features/shared/ui/data-table/__tests__/table-overflow.browser-component.test.tsx",
+        "project": "browser-component",
+        "caseId": "gives an overflowing virtual table its own keyboard stop before row actions"
       }
     ],
     "src/features/shared/ui/ui/tabs.tsx": [
@@ -21341,6 +21398,13 @@
           "coveredStatements": 3,
           "totalStatements": 3
         }
+      }
+    ],
+    "src/features/shared/virtualization/usePolityHistoryScrollState.ts": [
+      {
+        "file": "src/features/shared/virtualization/__tests__/usePolityHistoryScrollState.component.test.tsx",
+        "project": "component",
+        "caseId": "keeps independent positions per entry and restores them on Back without the Navigation API"
       }
     ],
     "src/features/shared/virtualization/usePolityLocalVirtualizer.ts": [
@@ -23333,6 +23397,11 @@
     ],
     "src/features/vote-cast/ui/VoteCastDialog.tsx": [
       {
+        "file": "src/features/vote-cast/ui/__tests__/VoteCastDialog.component.test.tsx",
+        "project": "component",
+        "caseId": "shows the fullscreen submission overlay after password submit and auto-closes on success"
+      },
+      {
         "file": "src/features/vote-cast/ui/__tests__/VoteCastDialog.branch.component.test.tsx",
         "project": "component",
         "caseId": "completes a selected choice even when no cast callback is supplied",
@@ -25281,7 +25350,7 @@
       {
         "file": "src/__tests__/router.unit.test.ts",
         "project": "unit",
-        "caseId": "creates the application router with stable preload and restoration defaults",
+        "caseId": "leaves automatic link intent to the app shell and restores scroll position",
         "evidence": {
           "kind": "instrumented-full-suite",
           "relation": "direct",
@@ -25897,13 +25966,9 @@
       {
         "file": "src/routes/__tests__/editorRoutes.component.test.tsx",
         "project": "component",
-        "caseId": "requires either direct edit or group-management permission for group blogs",
+        "caseId": "handles loading, denial, defaults and tab navigation",
         "evidence": {
-          "kind": "instrumented-full-suite",
-          "relation": "direct",
-          "report": "coverage/coverage-final.json",
-          "coveredStatements": 13,
-          "totalStatements": 13
+          "relation": "direct"
         }
       }
     ],
@@ -27741,34 +27806,6 @@
         }
       }
     ],
-    "src/server/govdata/csv.ts": [
-      {
-        "file": "src/server/govdata/__tests__/csv.contract.unit.test.ts",
-        "project": "unit",
-        "caseId": "rejects invalid, empty, oversized, over-wide and over-long CSV",
-        "evidence": {
-          "kind": "instrumented-full-suite",
-          "relation": "direct",
-          "report": "coverage/coverage-final.json",
-          "coveredStatements": 39,
-          "totalStatements": 39
-        }
-      }
-    ],
-    "src/server/govdata/importer.ts": [
-      {
-        "file": "src/server/govdata/__tests__/importer.contract.unit.test.ts",
-        "project": "unit",
-        "caseId": "applies sparse provenance fallbacks",
-        "evidence": {
-          "kind": "instrumented-full-suite",
-          "relation": "direct",
-          "report": "coverage/coverage-final.json",
-          "coveredStatements": 55,
-          "totalStatements": 55
-        }
-      }
-    ],
     "src/server/govdata/safety.ts": [
       {
         "file": "src/server/govdata/__tests__/safety.unit.test.ts",
@@ -27851,6 +27888,11 @@
           "coveredStatements": 146,
           "totalStatements": 146
         }
+      },
+      {
+        "file": "src/server/__tests__/push-delivery-service.unit.test.ts",
+        "project": "unit",
+        "caseId": "sends a targeted test even when the general notification queue cannot be claimed"
       }
     ],
     "src/server/push-subscription-service.ts": [
@@ -27865,6 +27907,13 @@
           "coveredStatements": 66,
           "totalStatements": 66
         }
+      }
+    ],
+    "src/server/pwa/manifest.ts": [
+      {
+        "file": "src/server/pwa/__tests__/manifest.unit.test.ts",
+        "project": "unit",
+        "caseId": "serves localized manifests with the same app identity for native browser requests"
       }
     ],
     "src/server/resend-template-deployment.ts": [
@@ -28271,6 +28320,11 @@
           "coveredStatements": 66,
           "totalStatements": 66
         }
+      },
+      {
+        "file": "src/zero/amendments/__tests__/amendmentServerMutators.authorization.unit.test.ts",
+        "project": "unit",
+        "caseId": "creates a group document and its collaborator without linking a primary amendment document"
       }
     ],
     "src/zero/amendments/server-mutators.ts": [
@@ -28285,6 +28339,11 @@
           "coveredStatements": 604,
           "totalStatements": 610
         }
+      },
+      {
+        "file": "src/zero/amendments/__tests__/amendmentServerMutators.authorization.unit.test.ts",
+        "project": "unit",
+        "caseId": "creates a group document and its collaborator without linking a primary amendment document"
       }
     ],
     "src/zero/amendments/shared-mutators.ts": [
@@ -28299,6 +28358,18 @@
           "coveredStatements": 216,
           "totalStatements": 261
         }
+      },
+      {
+        "file": "src/zero/amendments/__tests__/shared-mutator-adapters.lsf-a04.unit.test.ts",
+        "project": "unit",
+        "caseId": "leaves the group document list unchanged until the server confirms creation"
+      }
+    ],
+    "src/zero/amendments/support-votes.ts": [
+      {
+        "file": "e2e/amendment-support-share.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "withdrawing the latest vote removes older ballots for the same amendment @nightly @mobile"
       }
     ],
     "src/zero/amendments/table.ts": [
@@ -28497,6 +28568,13 @@
         }
       }
     ],
+    "src/zero/blogs/support-votes.ts": [
+      {
+        "file": "src/zero/blogs/__tests__/blogSharedMutators.branch-a10.unit.test.ts",
+        "project": "unit",
+        "caseId": "optimistically retracts every actor ballot and reduces the score once"
+      }
+    ],
     "src/zero/blogs/table.ts": [
       {
         "file": "src/zero/blogs/__tests__/blogQueries.authorization.unit.test.ts",
@@ -28621,6 +28699,18 @@
           "coveredStatements": 228,
           "totalStatements": 228
         }
+      }
+    ],
+    "src/zero/change-requests/voting-eligibility.ts": [
+      {
+        "file": "src/zero/change-requests/__tests__/internal-voting.unit.test.ts",
+        "project": "unit",
+        "caseId": "deduplicates eligible collaborators and honors scoped vote rights"
+      },
+      {
+        "file": "src/zero/change-requests/__tests__/internal-voting.unit.test.ts",
+        "project": "unit",
+        "caseId": "finalizes once every active collaborator has voted"
       }
     ],
     "src/zero/change-requests/schema.ts": [
@@ -29649,7 +29739,7 @@
       {
         "file": "src/zero/common/__tests__/zeroActionHooks.component.test.tsx",
         "project": "component",
-        "caseId": "executes connection actions in visible and silent modes",
+        "caseId": "announces connection changes after server confirmation and keeps silent actions silent",
         "evidence": {
           "kind": "instrumented-full-suite",
           "relation": "direct",
@@ -29677,7 +29767,7 @@
       {
         "file": "src/zero/common/__tests__/zeroActionHooks.component.test.tsx",
         "project": "component",
-        "caseId": "executes connection actions in visible and silent modes",
+        "caseId": "announces connection changes after server confirmation and keeps silent actions silent",
         "evidence": {
           "kind": "instrumented-full-suite",
           "relation": "direct",
@@ -30361,6 +30451,11 @@
     ],
     "src/zero/rbac/query-access.ts": [
       {
+        "file": "src/zero/blogs/__tests__/blogQueries.results.unit.test.ts",
+        "project": "unit",
+        "caseId": "only inherits blog editing from the group that publishes the article"
+      },
+      {
         "file": "src/zero/rbac/__tests__/query-access.decision-table.unit.test.ts",
         "project": "unit",
         "caseId": "denies every row including the nil UUID while retaining contradictory primary-key predicates"
@@ -30407,6 +30502,11 @@
       }
     ],
     "src/zero/relationships.ts": [
+      {
+        "file": "src/zero/__tests__/registry-smoke.unit.test.ts",
+        "project": "unit",
+        "caseId": "joins article editors through the publishing group ID"
+      },
       {
         "file": "src/lib/__tests__/zero-client.unit.test.ts",
         "project": "unit",
@@ -30894,6 +30994,13 @@
           "coveredStatements": 233,
           "totalStatements": 233
         }
+      }
+    ],
+    "src/zero/votes/support-votes.ts": [
+      {
+        "file": "src/zero/blogs/__tests__/blogSharedMutators.branch-a10.unit.test.ts",
+        "project": "unit",
+        "caseId": "updates the latest ballot for the actor and drops superseded ballots"
       }
     ],
     "src/zero/votes/table.ts": [
@@ -32090,14 +32197,7 @@
       {
         "file": "src/features/documents/hooks/__tests__/document-controllers-mutations.branch-a04.component.test.tsx",
         "project": "component",
-        "caseId": "rejects a blank title and creates a valid document",
-        "evidence": {
-          "kind": "instrumented-full-suite",
-          "relation": "direct",
-          "report": "coverage/coverage-final.json",
-          "coveredStatements": 12,
-          "totalStatements": 12
-        }
+        "caseId": "keeps the original title and dialog open until a retry succeeds"
       }
     ],
     "src/features/documents/hooks/useDocumentMutations.ts": [
@@ -34820,7 +34920,7 @@
       {
         "file": "src/features/users/ui/__tests__/user-surfaces-rest.branch-a07.component.test.tsx",
         "project": "component",
-        "caseId": "builds pending subscription changes, avatar updates, and refresh callbacks",
+        "caseId": "builds pending subscription changes, avatar selection, and refresh callbacks",
         "evidence": {
           "kind": "instrumented-full-suite",
           "relation": "direct",
@@ -34988,7 +35088,7 @@
       {
         "file": "src/features/users/ui/__tests__/user-surfaces-rest.branch-a07.component.test.tsx",
         "project": "component",
-        "caseId": "builds pending subscription changes, avatar updates, and refresh callbacks",
+        "caseId": "builds pending subscription changes, avatar selection, and refresh callbacks",
         "evidence": {
           "kind": "instrumented-full-suite",
           "relation": "direct",
@@ -35086,7 +35186,7 @@
       {
         "file": "src/features/users/ui/__tests__/user-surfaces-rest.branch-a07.component.test.tsx",
         "project": "component",
-        "caseId": "builds pending subscription changes, avatar updates, and refresh callbacks",
+        "caseId": "builds pending subscription changes, avatar selection, and refresh callbacks",
         "evidence": {
           "kind": "instrumented-full-suite",
           "relation": "direct",
@@ -35226,14 +35326,12 @@
       {
         "file": "src/zero/statements/__tests__/useStatementActions.lsf-a10.component.test.tsx",
         "project": "component",
-        "caseId": "invokes every exposed action and its error/success callback",
-        "evidence": {
-          "kind": "instrumented-full-suite",
-          "relation": "direct",
-          "report": "coverage/coverage-final.json",
-          "coveredStatements": 73,
-          "totalStatements": 73
-        }
+        "caseId": "reports the results of statement and survey editing actions"
+      },
+      {
+        "file": "src/zero/statements/__tests__/useStatementActions.lsf-a10.component.test.tsx",
+        "project": "component",
+        "caseId": "returns vote mutation results for the caller to confirm"
       }
     ],
     "src/zero/todos/useTodoActions.ts": [
@@ -35250,31 +35348,7 @@
         }
       }
     ],
-    "src/features/agendas/ui/GroupedVoteResultBar.tsx": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
     "src/features/amendments/ui/SupporterStatusBadge.tsx": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
-    "src/features/assistant/index.ts": [
       {
         "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
         "project": "unit",
@@ -35298,43 +35372,7 @@
         }
       }
     ],
-    "src/features/auth/index.ts": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
-    "src/features/auth/onboarding/index.ts": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
     "src/features/charts/ui/ChartDialog.tsx": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
-    "src/features/create/ui/inputs/index.ts": [
       {
         "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
         "project": "unit",
@@ -35370,18 +35408,6 @@
         }
       }
     ],
-    "src/features/editor/hooks/index.ts": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
     "src/features/editor/index.ts": [
       {
         "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
@@ -35394,43 +35420,7 @@
         }
       }
     ],
-    "src/features/editor/ui/index.ts": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
-    "src/features/editor/ui/metadata/index.ts": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
     "src/features/events/logic/weekViewGrid.ts": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
-    "src/features/events/ui/calendar/index.ts": [
       {
         "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
         "project": "unit",
@@ -35790,67 +35780,7 @@
         }
       }
     ],
-    "src/features/shared/ui/ui/ActionBar.tsx": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
-    "src/features/shared/ui/ui/StatsBar.tsx": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
-    "src/features/shared/ui/ui/SubscriberStatsBar.tsx": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
-    "src/features/shared/ui/ui/contact-dialog.tsx": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
     "src/features/shared/ui/ui/create-review-card.tsx": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
-    "src/features/shared/ui/ui/editing-mode.tsx": [
       {
         "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
         "project": "unit",
@@ -35874,18 +35804,6 @@
         }
       }
     ],
-    "src/features/shared/ui/ui/entity-select-cards.tsx": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
     "src/features/shared/ui/ui/hashtag-display.tsx": [
       {
         "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
@@ -35898,139 +35816,7 @@
         }
       }
     ],
-    "src/features/shared/ui/ui/hashtag-editor.tsx": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
-    "src/features/shared/ui/ui/hashtag-input.tsx": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
-    "src/features/shared/ui/ui/inline-combobox.tsx": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
     "src/features/shared/ui/ui/not-found.tsx": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
-    "src/features/shared/ui/ui/resize-handle.tsx": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
-    "src/features/shared/ui/ui/scrollable-tabs.tsx": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
-    "src/features/shared/ui/ui/table-tag.tsx": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
-    "src/features/shared/ui/ui/toolbar.tsx": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
-    "src/features/shared/ui/ui/type-selector.tsx": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
-    "src/features/shared/ui/ui/user-select-card.tsx": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
-    "src/features/shared/ui/ui/user-table-cell.tsx": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
-    "src/features/shared/ui/ui/visibility-selector.tsx": [
       {
         "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
         "project": "unit",
@@ -36067,18 +35853,6 @@
       }
     ],
     "src/features/shared/virtualization/index.ts": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
-    "src/features/timeline/constants/index.ts": [
       {
         "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
         "project": "unit",
@@ -36174,31 +35948,7 @@
         }
       }
     ],
-    "src/zero/accreditation/index.ts": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
     "src/zero/agendas/index.ts": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
-    "src/zero/ai/index.ts": [
       {
         "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
         "project": "unit",
@@ -36222,79 +35972,7 @@
         }
       }
     ],
-    "src/zero/appearance-themes/index.ts": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
-    "src/zero/blogs/index.ts": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
-    "src/zero/calendar-subscriptions/index.ts": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
-    "src/zero/change-requests/index.ts": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
     "src/zero/common/index.ts": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
-    "src/zero/delegates/index.ts": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
-    "src/zero/discussions/index.ts": [
       {
         "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
         "project": "unit",
@@ -36318,31 +35996,7 @@
         }
       }
     ],
-    "src/zero/elections/index.ts": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
     "src/zero/events/index.ts": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
-    "src/zero/groups/index.ts": [
       {
         "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
         "project": "unit",
@@ -36366,55 +36020,7 @@
         }
       }
     ],
-    "src/zero/messages/index.ts": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
     "src/zero/network/index.ts": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
-    "src/zero/notifications/index.ts": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
-    "src/zero/payments/index.ts": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
-    "src/zero/pql/index.ts": [
       {
         "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
         "project": "unit",
@@ -36474,43 +36080,7 @@
         }
       }
     ],
-    "src/zero/statements/index.ts": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
-    "src/zero/todos/index.ts": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
     "src/zero/users/index.ts": [
-      {
-        "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-        "project": "unit",
-        "caseId": "loads every re-export-only production module through the application module graph",
-        "evidence": {
-          "kind": "module-surface-contract",
-          "relation": "dynamic-direct",
-          "report": "coverage/coverage-final.json"
-        }
-      }
-    ],
-    "src/zero/votes/index.ts": [
       {
         "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
         "project": "unit",
@@ -36651,6 +36221,12 @@
       }
     ],
     "src/features/events/ui/calendar/SharedMonthView.tsx#events.month.select-event": [
+      {
+        "file": "e2e/calendar-filter-subscription.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "opens the selected filter date in month and week views @nightly @mobile",
+        "scenarios": ["success", "keyboard"]
+      },
       {
         "file": "src/features/events/ui/calendar/__tests__/calendar-actions.contract.component.test.tsx",
         "project": "component",
@@ -36816,6 +36392,12 @@
         "project": "component",
         "caseId": "renders a secure external link for unsupported providers",
         "scenarios": ["authorized", "redirect", "deep-link", "loading", "error"]
+      },
+      {
+        "file": "e2e/agenda-live-stream.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "opens the stream in a new tab when embedded playback is unavailable @pr @mobile",
+        "scenarios": ["authorized", "redirect", "error"]
       }
     ],
     "src/features/events/ui/EventParticipationButton.tsx#events.participation.accept-invitation": [
@@ -37160,6 +36742,12 @@
         "project": "component",
         "caseId": "exposes stable chart, table, metric, upload and save configuration actions",
         "scenarios": ["idle", "loading", "success", "error", "unauthorized", "disabled"]
+      },
+      {
+        "file": "e2e/dataset-upload-chart.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "requires a new CSV after rejecting a replacement file @pr @mobile",
+        "scenarios": ["success", "error", "disabled"]
       }
     ],
     "src/features/charts/ui/DataViewDialogView.tsx#charts.data-view.use-dataset": [
@@ -37738,7 +37326,13 @@
       {
         "file": "src/features/search/ui/__tests__/SpatialSearchResultsList.component.test.tsx",
         "project": "component",
-        "caseId": "selects the document when a result card is clicked",
+        "caseId": "selects the document using the map button",
+        "scenarios": ["idle", "success", "keyboard", "focus"]
+      },
+      {
+        "file": "e2e/search-card-lifecycle.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "exposes spatial selection and result links as independent accessible controls @pr @mobile",
         "scenarios": ["idle", "success", "keyboard", "focus"]
       }
     ],
@@ -37823,6 +37417,12 @@
       }
     ],
     "src/features/meet/ui/MeetingCalendarViews.tsx#meet.month.instance.select": [
+      {
+        "file": "e2e/meeting-booking.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "opens a late meeting on the final day of a shorter month @nightly @mobile",
+        "scenarios": ["success", "keyboard"]
+      },
       {
         "file": "src/features/meet/ui/__tests__/MeetingCalendarViews.actions.component.test.tsx",
         "project": "component",
@@ -39542,6 +39142,14 @@
         "scenarios": ["idle", "success", "keyboard", "focus"]
       }
     ],
+    "src/features/statements/ui/StatementDetail.tsx#statements.detail.survey-removal.undo": [
+      {
+        "file": "src/features/statements/ui/__tests__/StatementDetail.actions.component.test.tsx",
+        "project": "component",
+        "caseId": "keeps the existing survey when the user undoes its removal with the keyboard",
+        "scenarios": ["idle", "success", "keyboard", "focus"]
+      }
+    ],
     "src/features/statements/ui/StatementStoryCarousel.tsx#statements.carousel.story.open": [
       {
         "file": "src/features/statements/ui/__tests__/StatementStoryCarousel.actions.component.test.tsx",
@@ -39588,6 +39196,24 @@
         "project": "component",
         "caseId": "votes, changes, and retracts a survey vote through keyboard-accessible actions",
         "scenarios": ["idle", "success", "keyboard", "focus"]
+      },
+      {
+        "file": "src/features/statements/ui/__tests__/StatementSurveyView.actions.component.test.tsx",
+        "project": "component",
+        "caseId": "disables survey actions while a vote is being saved",
+        "scenarios": ["loading", "disabled"]
+      },
+      {
+        "file": "src/features/statements/hooks/__tests__/useStatementDetail.component.test.tsx",
+        "project": "component",
+        "caseId": "reports failed initial votes and retractions and releases the pending state",
+        "scenarios": ["error"]
+      },
+      {
+        "file": "src/features/statements/hooks/__tests__/useStatementDetail.branch-a10.component.test.tsx",
+        "project": "component",
+        "caseId": "handles survey vote paths and ignores unauthenticated votes",
+        "scenarios": ["unauthorized"]
       }
     ],
     "src/features/statements/ui/StatementSurveyView.tsx#statements.survey.option.change": [
@@ -39596,6 +39222,12 @@
         "project": "component",
         "caseId": "votes, changes, and retracts a survey vote through keyboard-accessible actions",
         "scenarios": ["idle", "success", "keyboard", "focus"]
+      },
+      {
+        "file": "src/features/statements/ui/__tests__/StatementSurveyView.actions.component.test.tsx",
+        "project": "component",
+        "caseId": "disables survey actions while a vote is being saved",
+        "scenarios": ["disabled"]
       }
     ],
     "src/features/statements/ui/StatementSurveyView.tsx#statements.survey.vote.retract": [
@@ -39604,6 +39236,24 @@
         "project": "component",
         "caseId": "votes, changes, and retracts a survey vote through keyboard-accessible actions",
         "scenarios": ["idle", "success", "keyboard", "focus"]
+      },
+      {
+        "file": "src/features/statements/ui/__tests__/StatementSurveyView.actions.component.test.tsx",
+        "project": "component",
+        "caseId": "disables survey actions while a vote is being saved",
+        "scenarios": ["loading", "disabled"]
+      },
+      {
+        "file": "src/features/statements/hooks/__tests__/useStatementDetail.component.test.tsx",
+        "project": "component",
+        "caseId": "reports failed initial votes and retractions and releases the pending state",
+        "scenarios": ["error"]
+      },
+      {
+        "file": "src/features/statements/hooks/__tests__/useStatementDetail.branch-a10.component.test.tsx",
+        "project": "component",
+        "caseId": "handles survey vote paths and ignores unauthenticated votes",
+        "scenarios": ["unauthorized"]
       }
     ],
     "src/features/discussions/ui/CommentTreeView.tsx#discussions.comment.author.open": [
@@ -40096,9 +39746,9 @@
     ],
     "src/features/docs/ui/DocsSearch.tsx#docs.search.results.open-all": [
       {
-        "file": "src/features/docs/ui/__tests__/DocsSearch.actions.component.test.tsx",
-        "project": "component",
-        "caseId": "selects a result and opens all results through stable search intents",
+        "file": "e2e/docs.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "keeps full results in sync with a new search and preserves the section link @nightly @mobile",
         "scenarios": ["idle", "success", "keyboard", "focus"]
       }
     ],
@@ -40120,9 +39770,9 @@
     ],
     "src/features/docs/ui/DocsSearch.tsx#docs.search-field.clear": [
       {
-        "file": "src/features/docs/ui/__tests__/DocsSearch.actions.component.test.tsx",
-        "project": "component",
-        "caseId": "changes, submits, and clears the standalone docs query through stable intents",
+        "file": "e2e/docs.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "clears full results and returns focus to the search field @nightly @mobile",
         "scenarios": ["idle", "success", "keyboard", "focus"]
       }
     ],
@@ -41476,14 +41126,6 @@
         "scenarios": ["idle", "success", "keyboard", "focus"]
       }
     ],
-    "src/features/navigation/UserMenuView.tsx#navigation.user-menu.display.loading": [
-      {
-        "file": "src/features/navigation/__tests__/UserMenuView.component.test.tsx",
-        "project": "component",
-        "caseId": "shows the navigation loading state independently of empty entity sections",
-        "scenarios": ["idle", "success", "disabled", "keyboard", "focus"]
-      }
-    ],
     "src/features/navigation/UserMenuView.tsx#navigation.user-menu.profile.open": [
       {
         "file": "src/features/navigation/__tests__/UserMenuView.component.test.tsx",
@@ -41502,57 +41144,57 @@
     ],
     "src/features/navigation/UserMenuView.tsx#navigation.user-menu.docs-dialog.open": [
       {
-        "file": "src/features/navigation/__tests__/UserMenuView.component.test.tsx",
-        "project": "component",
-        "caseId": "dispatches menu, search, documentation, and logout actions through stable intents",
-        "scenarios": ["selected", "unselected", "keyboard", "focus"]
+        "file": "e2e/accessibility.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "opens and closes the authenticated user menu by keyboard @nightly @a11y",
+        "scenarios": ["idle", "success", "keyboard", "focus"]
       }
     ],
     "src/features/navigation/UserMenuView.tsx#navigation.user-menu.groups.toggle": [
       {
-        "file": "src/features/navigation/__tests__/UserMenuView.component.test.tsx",
-        "project": "component",
-        "caseId": "dispatches menu, search, documentation, and logout actions through stable intents",
+        "file": "e2e/profile-persistence.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "keeps user menu shortcuts usable as navigation data loads @nightly @a11y @mobile",
         "scenarios": ["idle", "success", "keyboard", "focus"]
       }
     ],
     "src/features/navigation/UserMenuView.tsx#navigation.user-menu.events.toggle": [
       {
-        "file": "src/features/navigation/__tests__/UserMenuView.component.test.tsx",
-        "project": "component",
-        "caseId": "dispatches menu, search, documentation, and logout actions through stable intents",
+        "file": "e2e/profile-persistence.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "keeps user menu shortcuts usable as navigation data loads @nightly @a11y @mobile",
         "scenarios": ["idle", "success", "keyboard", "focus"]
       }
     ],
     "src/features/navigation/UserMenuView.tsx#navigation.user-menu.amendments.toggle": [
       {
-        "file": "src/features/navigation/__tests__/UserMenuView.component.test.tsx",
-        "project": "component",
-        "caseId": "dispatches menu, search, documentation, and logout actions through stable intents",
+        "file": "e2e/profile-persistence.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "keeps user menu shortcuts usable as navigation data loads @nightly @a11y @mobile",
         "scenarios": ["idle", "success", "keyboard", "focus"]
       }
     ],
     "src/features/navigation/UserMenuView.tsx#navigation.user-menu.groups-search.clear": [
       {
-        "file": "src/features/navigation/__tests__/UserMenuView.component.test.tsx",
-        "project": "component",
-        "caseId": "dispatches menu, search, documentation, and logout actions through stable intents",
+        "file": "e2e/profile-persistence.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "filters and clears profile menu searches and opens a matching result @nightly @a11y @mobile",
         "scenarios": ["idle", "success", "keyboard", "focus"]
       }
     ],
     "src/features/navigation/UserMenuView.tsx#navigation.user-menu.events-search.clear": [
       {
-        "file": "src/features/navigation/__tests__/UserMenuView.component.test.tsx",
-        "project": "component",
-        "caseId": "dispatches menu, search, documentation, and logout actions through stable intents",
+        "file": "e2e/profile-persistence.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "filters and clears profile menu searches and opens a matching result @nightly @a11y @mobile",
         "scenarios": ["idle", "success", "keyboard", "focus"]
       }
     ],
     "src/features/navigation/UserMenuView.tsx#navigation.user-menu.amendments-search.clear": [
       {
-        "file": "src/features/navigation/__tests__/UserMenuView.component.test.tsx",
-        "project": "component",
-        "caseId": "dispatches menu, search, documentation, and logout actions through stable intents",
+        "file": "e2e/profile-persistence.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "filters and clears profile menu searches and opens a matching result @nightly @a11y @mobile",
         "scenarios": ["idle", "success", "keyboard", "focus"]
       }
     ],
@@ -41902,6 +41544,12 @@
         "project": "component",
         "caseId": "runs header and list-item selection, pin, delete, and back effects",
         "scenarios": ["idle", "success", "keyboard", "focus"]
+      },
+      {
+        "file": "e2e/message-search-reload.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "keeps the loading conversation list keyboard-accessible and names assistant images @pr @mobile",
+        "scenarios": ["keyboard", "focus"]
       }
     ],
     "src/features/messages/ui/ConversationHeaderView.tsx#messages.conversation.delete.open": [
@@ -41934,6 +41582,12 @@
         "project": "component",
         "caseId": "runs header and list-item selection, pin, delete, and back effects",
         "scenarios": ["idle", "success", "keyboard", "focus"]
+      },
+      {
+        "file": "e2e/message-search-reload.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "keeps the loading conversation list keyboard-accessible and names assistant images @pr @mobile",
+        "scenarios": ["keyboard", "focus"]
       }
     ],
     "src/features/messages/ui/ConversationListView.tsx#messages.ai-conversation.create": [
@@ -42021,7 +41675,7 @@
         "file": "src/features/messages/ui/__tests__/MessageComposerActions.component.test.tsx",
         "project": "component",
         "caseId": "runs regular composer input, attachment, suggestion, upload, send, and submit effects",
-        "scenarios": ["idle", "success", "keyboard", "focus"]
+        "scenarios": ["idle", "success", "disabled", "keyboard", "focus"]
       }
     ],
     "src/features/messages/ui/MessageInputView.tsx#messages.composer.file.upload": [
@@ -42066,9 +41720,9 @@
     ],
     "src/features/messages/ui/MessageListView.tsx#messages.assistant.activity.toggle": [
       {
-        "file": "src/features/messages/ui/__tests__/MessageListActions.component.test.tsx",
-        "project": "component",
-        "caseId": "toggles assistant activity and retries a failed stream through stable controls",
+        "file": "e2e/assistant-tool-confirmation.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "announces assistant activity and exposes real tool details during the stream @nightly @mobile",
         "scenarios": ["idle", "success", "keyboard", "focus"]
       }
     ],
@@ -45005,7 +44659,13 @@
         "file": "src/features/amendments/ui/__tests__/AmendmentEditContentView.actions.component.test.tsx",
         "project": "component",
         "caseId": "dispatches workflow selections, policy choices, cancellation, and submission",
-        "scenarios": ["idle", "success", "keyboard", "focus"]
+        "scenarios": ["idle", "success", "selected", "unselected"]
+      },
+      {
+        "file": "e2e/change-request-resolution.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "configures internal voting by keyboard or touch and closes a vote at its saved deadline @nightly @mobile",
+        "scenarios": ["idle", "success", "selected", "unselected", "keyboard", "focus"]
       }
     ],
     "src/features/amendments/ui/AmendmentEditContentView.tsx#amendments.edit.select.cr-voting-close-trigger": [
@@ -45013,7 +44673,13 @@
         "file": "src/features/amendments/ui/__tests__/AmendmentEditContentView.actions.component.test.tsx",
         "project": "component",
         "caseId": "dispatches workflow selections, policy choices, cancellation, and submission",
-        "scenarios": ["idle", "success", "keyboard", "focus"]
+        "scenarios": ["idle", "success", "selected", "unselected"]
+      },
+      {
+        "file": "e2e/change-request-resolution.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "configures internal voting by keyboard or touch and closes a vote at its saved deadline @nightly @mobile",
+        "scenarios": ["idle", "success", "selected", "unselected", "keyboard", "focus"]
       }
     ],
     "src/features/amendments/ui/AmendmentEditContentView.tsx#amendments.edit.select.workflow-branch": [
@@ -46333,7 +45999,13 @@
         "file": "src/features/groups/ui/__tests__/GroupDatasetsSection.actions.component.test.tsx",
         "project": "component",
         "caseId": "uploads and archives datasets through stable asynchronous actions",
-        "scenarios": ["idle", "loading", "success", "error", "unauthorized", "disabled"]
+        "scenarios": ["idle", "success"]
+      },
+      {
+        "file": "e2e/dataset-archive.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "confirms dataset archiving and removes the dataset from active search @pr @mobile",
+        "scenarios": ["idle", "success", "keyboard", "focus"]
       }
     ],
     "src/features/groups/ui/OpenAssignmentsPanel.tsx#groups.assignments.target-event.open": [
@@ -48115,9 +47787,5 @@
       }
     ]
   },
-  "actionDeclarations": {
-    "src/features/navigation/UserMenuView.tsx#DropdownMenuItem-ecf4da4c58": {
-      "actionId": "navigation.user-menu.display.loading"
-    }
-  }
+  "actionDeclarations": {}
 }

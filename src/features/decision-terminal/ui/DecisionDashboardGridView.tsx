@@ -100,6 +100,7 @@ function DecisionWidgetPanel({
           variant={onlyConfirmedEventRole ? 'default' : 'outline'}
           size="sm"
           className="h-7 shrink-0 gap-1.5 rounded-md px-2 text-xs"
+          aria-label={roleToggleLabel}
           aria-pressed={onlyConfirmedEventRole}
           title={roleToggleLabel}
           onClick={() => setOnlyConfirmedEventRole(current => !current)}

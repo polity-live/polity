@@ -40,7 +40,11 @@ function makeProps(overrides: Record<string, unknown> = {}) {
     currentMode: 'edit',
     datasetContext: null,
     documentId: 'document-1',
-    editor: { selection: null, tf: { insertText: vi.fn() } },
+    editor: {
+      selection: null,
+      api: { toSlateRange: vi.fn() },
+      tf: { insertText: vi.fn(), select: vi.fn() },
+    },
     handleEditorChange: vi.fn(),
     isOwnerOrCollaborator: true,
     readOnly: false,
@@ -52,6 +56,7 @@ function makeProps(overrides: Record<string, unknown> = {}) {
 function paste(types: string[], text = 'text') {
   const event = {
     clipboardData: { getData: vi.fn(() => text), types },
+    currentTarget: screen.getByText('editor', { exact: true }),
     preventDefault: vi.fn(),
     stopPropagation: vi.fn(),
   } as any;
@@ -83,6 +88,25 @@ describe('PlateEditorView branches', () => {
     expect(event.preventDefault).toHaveBeenCalled();
     expect(event.stopPropagation).toHaveBeenCalled();
     expect(props.editor.tf.insertText).toHaveBeenCalledWith('insert me');
+  });
+
+  it('uses the current browser selection before pasting a plain-text suggestion', () => {
+    const point = { path: [0, 0], offset: 6 };
+    const range = { anchor: point, focus: point };
+    const props = makeProps({ currentMode: 'suggest_event' });
+    props.editor.api.toSlateRange.mockReturnValue(range);
+    render(<PlateEditorView {...props} />);
+    const selection = window.getSelection()!;
+    const text = screen.getByText('editor', { exact: true }).firstChild!;
+    selection.collapse(text, point.offset);
+    try {
+      paste(['text/plain'], 'append this');
+      expect(props.editor.api.toSlateRange).toHaveBeenCalledWith(selection, { exactMatch: false });
+      expect(props.editor.tf.select).toHaveBeenCalledWith(range);
+      expect(props.editor.tf.select).toHaveBeenCalledBefore(props.editor.tf.insertText);
+    } finally {
+      selection.removeAllRanges();
+    }
   });
 
   it('renders optional remote cursors and settings and logs focus', () => {

@@ -30,6 +30,7 @@ vi.mock('../../rbac/query-access', () => {
     applyGroupManagerQueryAccess: passThrough,
     applyGroupMembershipSelfOrManagerQueryAccess: passThrough,
     applyTodoQueryAccess: passThrough,
+    applyUserQueryAccess: passThrough,
     requireRequestedViewer: passThrough,
   };
 });

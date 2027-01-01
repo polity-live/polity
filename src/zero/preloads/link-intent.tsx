@@ -71,6 +71,9 @@ export function installInternalLinkIntentDelegation(
   callbacks: LinkIntentCallbacks
 ): () => void {
   const states = new Map<HTMLAnchorElement, LinkIntentState>();
+  let awaitingPointerMovement = false;
+  let pointerX: number | undefined;
+  let pointerY: number | undefined;
 
   const stop = (anchor: HTMLAnchorElement, source: IntentSource) => {
     const state = states.get(anchor);
@@ -124,11 +127,29 @@ export function installInternalLinkIntentDelegation(
   };
 
   const onPointerOver = (event: Event) => {
+    if (awaitingPointerMovement) return;
     const anchor = closestAnchor(event.target);
     if (!anchor) return;
     const relatedAnchor = closestAnchor((event as PointerEvent).relatedTarget);
     if (relatedAnchor === anchor) return;
     start(anchor, 'pointer', LINK_INTENT_DELAY_MS);
+  };
+  const onPointerMove = (event: PointerEvent) => {
+    const moved = event.clientX !== pointerX || event.clientY !== pointerY;
+    pointerX = event.clientX;
+    pointerY = event.clientY;
+    if (!awaitingPointerMovement || !moved) return;
+
+    awaitingPointerMovement = false;
+    const anchor = closestAnchor(event.target);
+    if (anchor) start(anchor, 'pointer', LINK_INTENT_DELAY_MS);
+  };
+  const onScroll = () => {
+    if (awaitingPointerMovement) return;
+
+    // Scrolling can move new links under a stationary pointer and fire pointerover.
+    awaitingPointerMovement = true;
+    for (const anchor of states.keys()) stop(anchor, 'pointer');
   };
   const onPointerOut = (event: Event) => {
     const anchor = closestAnchor(event.target);
@@ -154,14 +175,18 @@ export function installInternalLinkIntentDelegation(
   };
 
   ownerDocument.addEventListener('pointerover', onPointerOver);
+  ownerDocument.addEventListener('pointermove', onPointerMove, { passive: true });
   ownerDocument.addEventListener('pointerout', onPointerOut);
+  ownerDocument.addEventListener('scroll', onScroll, { capture: true, passive: true });
   ownerDocument.addEventListener('focusin', onFocusIn);
   ownerDocument.addEventListener('focusout', onFocusOut);
   ownerDocument.addEventListener('touchstart', onTouchStart, { passive: true });
 
   return () => {
     ownerDocument.removeEventListener('pointerover', onPointerOver);
+    ownerDocument.removeEventListener('pointermove', onPointerMove);
     ownerDocument.removeEventListener('pointerout', onPointerOut);
+    ownerDocument.removeEventListener('scroll', onScroll, true);
     ownerDocument.removeEventListener('focusin', onFocusIn);
     ownerDocument.removeEventListener('focusout', onFocusOut);
     ownerDocument.removeEventListener('touchstart', onTouchStart);

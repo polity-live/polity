@@ -3,9 +3,11 @@ import { throwAppError } from '@/features/shared/errors';
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
 import {
   computeVoteResultSummary,
-  type MajorityType,
+  resolveVoteChoices,
   type VoteResult,
 } from '@/features/vote-cast/logic/computeVoteResults';
+import { normalizeVoteMajorityType as normalizeMajorityType } from '@/features/votes/logic/computeVoteResult';
+import { getFinalVoteElectorateSize } from '@/features/votes/logic/computeEligibleVoters';
 import { mutators } from '../mutators';
 import {
   eventAllowsOnlineVoting,
@@ -123,28 +125,6 @@ interface VoteContext {
 }
 
 const ACTIVE_EVENT_PARTICIPANT_STATUSES = ['active', 'confirmed', 'member', 'admin'];
-
-function normalizeMajorityType(value?: string | null): MajorityType {
-  if (value === 'absolute' || value === 'two_thirds') {
-    return value;
-  }
-
-  return 'simple';
-}
-
-function normalizeChoiceLabel(label?: string | null) {
-  return label?.trim().toLowerCase() ?? null;
-}
-
-function isAcceptChoice(label?: string | null) {
-  const normalized = normalizeChoiceLabel(label);
-  return normalized === 'accept' || normalized === 'yes';
-}
-
-function isRejectChoice(label?: string | null) {
-  const normalized = normalizeChoiceLabel(label);
-  return normalized === 'reject' || normalized === 'no';
-}
 
 async function assertCurrentCRVoteOrder(
   tx: VoteTx,
@@ -556,6 +536,7 @@ export async function summarizeFinalVoteResult(
     id: string;
     majority_type?: string | null;
     offline_electorate_size?: number | null;
+    electorate_snapshotted_at?: number | null;
   }
 ) {
   const [choices, finalDecisions, voters, offlineTallies] = await Promise.all([
@@ -568,54 +549,41 @@ export async function summarizeFinalVoteResult(
   const sortedChoices = [...choices].sort(
     (left, right) => (left.order_index ?? 0) - (right.order_index ?? 0)
   );
-  const acceptChoice = choices.find(choice => isAcceptChoice(choice.label)) ?? sortedChoices[0];
-  const rejectChoice = choices.find(choice => isRejectChoice(choice.label)) ?? sortedChoices[1];
+  const resultChoices = sortedChoices.map((choice, index) => ({
+    id: choice.id,
+    semantic_key: choice.semantic_key,
+    label:
+      choice.label ??
+      translateText('common.formats.numberedChoice', {
+        number: index + 1,
+      }),
+    order_index: choice.order_index ?? 0,
+  }));
+  const { accept: acceptChoice, reject: rejectChoice } = resolveVoteChoices(resultChoices);
   const offlineFinalCount = offlineTallies.reduce(
     (sum, tally) => (tally.phase === 'final' ? sum + (tally.count ?? 0) : sum),
     0
   );
   const summary = computeVoteResultSummary(
-    sortedChoices.map((choice, index) => ({
-      id: choice.id,
-      label:
-        choice.label ??
-        translateText('common.formats.numberedChoice', {
-          number: index + 1,
-        }),
-      order_index: choice.order_index ?? index,
-    })),
+    resultChoices,
     finalDecisions
       .map(decision => ({ choice_id: decision.choice_id ?? '' }))
       .filter(decision => Boolean(decision.choice_id)),
-    vote.offline_electorate_size == null
-      ? Math.max(voters.length, finalDecisions.length + offlineFinalCount)
-      : voters.filter(voter => voter.participation_channel !== 'offline').length +
-          vote.offline_electorate_size,
+    getFinalVoteElectorateSize({ ...vote, voters }, finalDecisions.length + offlineFinalCount),
     normalizeMajorityType(vote.majority_type),
     offlineTallies
   );
 
   const choiceLabels = new Map(choices.map(choice => [choice.id, choice.label ?? null]));
+  const tallyCounts = new Map(summary.choiceTallies.map(tally => [tally.choiceId, tally.count]));
   return {
     result: summary.result,
     tallies: summary.choiceTallies.map(({ choiceId, count }) => ({
       label: choiceLabels.get(choiceId) ?? null,
       count,
     })),
-    acceptVotes: acceptChoice
-      ? (
-          summary.choiceTallies.find(tally => tally.choiceId === acceptChoice.id) as {
-            count: number;
-          }
-        ).count
-      : 0,
-    rejectVotes: rejectChoice
-      ? (
-          summary.choiceTallies.find(tally => tally.choiceId === rejectChoice.id) as {
-            count: number;
-          }
-        ).count
-      : 0,
+    acceptVotes: acceptChoice ? (tallyCounts.get(acceptChoice.id) ?? 0) : 0,
+    rejectVotes: rejectChoice ? (tallyCounts.get(rejectChoice.id) ?? 0) : 0,
   };
 }
 
@@ -716,6 +684,8 @@ async function closeFinalVoteAutomatically(
     status?: string | null;
     purpose?: string | null;
     majority_type?: string | null;
+    offline_electorate_size?: number | null;
+    electorate_snapshotted_at?: number | null;
   },
   now: number,
   reason: 'time_elapsed' | 'all_voters' = 'time_elapsed'
@@ -799,15 +769,12 @@ export const voteServerMutatorTestApi = {
   closeFinalVoteAutomatically,
   findProcessBranchIdForAgendaItem,
   findProcessBranchIdsForVote,
-  isAcceptChoice,
   isFinalizingVoteStatus,
-  isRejectChoice,
   loadEligibleFinalVoteCounts,
   loadVoteContext,
   markTimelineVoteResult,
   materializeFinalVoteTiming,
   maybeCloseVoteWhenAllFinalVotersVoted,
-  normalizeChoiceLabel,
   normalizeMajorityType,
   shouldReturnEventVoteToSuggesting,
   summarizeFinalVoteResult,

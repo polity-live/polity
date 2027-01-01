@@ -351,7 +351,13 @@ describe('account view branches A07', () => {
     expect(onCodeChange).toHaveBeenCalledWith('123456');
     fireEvent.submit(document.querySelector('form')!);
     expect(onConfirm).toHaveBeenCalled();
-    expect(screen.getByText('wrong')).toBeTruthy();
+    const error = screen.getByRole('alert');
+    expect(error.textContent).toBe('wrong');
+    expect(
+      screen
+        .getByLabelText('pages.user.securityConfirmation.codeLabel')
+        .getAttribute('aria-describedby')
+    ).toBe(error.id);
 
     view.rerender(<CurrentPasswordConfirmationDialog {...base} mode="code" isSubmitting />);
     fireEvent.change(screen.getByLabelText('pages.user.securityConfirmation.codeLabel'), {

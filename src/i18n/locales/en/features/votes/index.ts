@@ -22,5 +22,7 @@ export const votesTranslations = {
     motionAccepted: 'The motion was accepted.',
     motionRejectedWithShare: 'The motion was rejected with {{share}}% of the votes.',
     motionRejected: 'The motion was rejected.',
+    motionRejectedWithRequiredSupport:
+      'The motion was rejected. It needed {{required}} votes in favor and received {{support}}.',
   },
 } as const;

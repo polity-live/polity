@@ -117,6 +117,10 @@ describe('useAmendmentActions complete adapter contract', () => {
     actions.finalizeExpiredInternalChangeRequestVotes(args);
     actions.repairInternalChangeRequestResolution(args);
 
+    const choice = { id: 'support-1', amendment_id: 'amendment-1', vote: 1 } as const;
+    expect(actions.setSupportVote(choice)).toEqual({
+      descriptor: { domain: 'amendments', name: 'setSupportVote', args: choice },
+    });
     actions.supportAmendment(args);
     actions.updateSupportVote(args);
     actions.deleteSupportVote('support-1');
@@ -133,7 +137,7 @@ describe('useAmendmentActions complete adapter contract', () => {
     actions.subscribe({ id: 'subscription-1', amendment_id: 'amendment-1' });
     actions.unsubscribe('subscription-1');
 
-    expect(Object.keys(actions)).toHaveLength(51);
+    expect(Object.keys(actions)).toHaveLength(52);
     expect(mocks.mutatorCalls.map(call => `${call.domain}.${call.name}`)).toEqual(
       expect.arrayContaining([
         'amendments.create',
@@ -141,6 +145,7 @@ describe('useAmendmentActions complete adapter contract', () => {
         'amendments.updateProcessBranch',
         'amendments.finalizeInternalChangeRequestVote',
         'amendments.replanProcessBranchEvents',
+        'amendments.setSupportVote',
         'common.subscribe',
         'common.unsubscribe',
       ])

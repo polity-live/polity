@@ -3,6 +3,7 @@ import type { MutableJSONValue } from '@/zero/shared/helpers';
 import type { Value } from 'platejs';
 import { useNavigate } from '@tanstack/react-router';
 import { toast } from '@/features/shared/ui/ui/sonner';
+import { useAvatarUpload } from './useAvatarUpload';
 import { useUserMutations } from './useUserMutations';
 import { useCommonState } from '@/zero/common/useCommonState';
 import type { UserProfile } from '../types/user.types';
@@ -103,6 +104,7 @@ export interface UseUserProfileFormReturn {
   setFormData: React.Dispatch<React.SetStateAction<UserProfileFormData>>;
   isSubmitting: boolean;
   handleSubmit: (e: React.FormEvent) => Promise<void>;
+  stageAvatar: (file: File) => Promise<string>;
   updateAboutContent: (value: Value) => void;
   updateField: <K extends keyof UserProfileFormData>(
     field: K,
@@ -117,6 +119,7 @@ export function useUserProfileForm({
 }: UseUserProfileFormOptions): UseUserProfileFormReturn {
   const navigate = useNavigate();
   const { updateCompleteProfile } = useUserMutations();
+  const { stageAvatar, resolveAvatar } = useAvatarUpload(userId);
   const {
     userHashtags,
     allHashtags,
@@ -201,15 +204,23 @@ export function useUserProfileForm({
     }
   }, [user, userId]);
 
-  // Initialize hashtags once junction data loads
+  // Refresh untouched tags when the cached junction data catches up.
   useEffect(() => {
-    if (!commonIsLoading && user?.id === userId && hashtagsInitializedRef.current !== userId) {
-      hashtagsInitializedRef.current = userId;
-      setFormData(prev => ({
-        ...prev,
-        hashtags: [...new Set([...existingTags, ...prev.hashtags])],
-      }));
-    }
+    if (commonIsLoading || user?.id !== userId) return;
+    const edited = editedFields.current.has('hashtags');
+    if (edited && hashtagsInitializedRef.current === userId) return;
+
+    hashtagsInitializedRef.current = userId;
+    setFormData(prev => {
+      const hashtags = edited ? [...new Set([...existingTags, ...prev.hashtags])] : existingTags;
+      if (
+        hashtags.length === prev.hashtags.length &&
+        hashtags.every((tag, index) => tag === prev.hashtags[index])
+      ) {
+        return prev;
+      }
+      return { ...prev, hashtags };
+    });
   }, [commonIsLoading, existingTags, user, userId]);
 
   const updateField = <K extends keyof UserProfileFormData>(
@@ -240,6 +251,15 @@ export function useUserProfileForm({
         return;
       }
 
+      let avatar: string | null;
+      try {
+        avatar = await resolveAvatar(formData.avatar);
+      } catch (error) {
+        toast.error(translateText('generated.inline.1180_failed_to_upload_avatar_65dabbbc'));
+        console.error('Avatar upload error:', error);
+        return;
+      }
+
       // Update the user using the mutations hook
       const result = await updateCompleteProfile(userId, {
         first_name: formData.firstName,
@@ -249,7 +269,7 @@ export function useUserProfileForm({
         bio: formData.subtitle,
         about: formData.about ? toZeroRichTextValue(formData.aboutContent) : null,
         aboutPlainText: formData.about,
-        avatar: formData.avatar || null,
+        avatar,
         video_url: formData.videoURL || null,
         youtube: formData.youtube,
         linkedin: formData.linkedin,
@@ -302,6 +322,7 @@ export function useUserProfileForm({
     setFormData,
     isSubmitting,
     handleSubmit,
+    stageAvatar,
     updateAboutContent,
     updateField,
   };

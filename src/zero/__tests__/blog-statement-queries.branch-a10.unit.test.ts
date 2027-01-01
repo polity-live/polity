@@ -1,6 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const state = vi.hoisted(() => ({ calls: [] as unknown[][] }));
+const state = vi.hoisted(() => ({
+  calls: [] as unknown[][],
+  blogEditorAccess: vi.fn((query: unknown, _viewerId: string | undefined) => query),
+}));
 
 function makeQuery(label: string): any {
   const query: Record<string, any> = {};
@@ -42,6 +45,7 @@ vi.mock('../schema', () => ({
 
 vi.mock('../rbac/query-access', () => ({
   applyGroupDiscoveryQueryAccess: (query: unknown) => query,
+  applyBlogEditorQueryAccess: state.blogEditorAccess,
   applyBlogManagerQueryAccess: (query: unknown) => query,
   applyBlogQueryAccess: (query: unknown) => query,
   applyStatementQueryAccess: (query: unknown) => query,
@@ -55,6 +59,7 @@ const anonymous = { userID: undefined, email: undefined } as any;
 
 beforeEach(() => {
   state.calls = [];
+  state.blogEditorAccess.mockClear();
 });
 
 describe('blog query exhaustive branch campaign A10', () => {
@@ -194,6 +199,7 @@ describe('blog query exhaustive branch campaign A10', () => {
     invoke(blogQueries.blogThread, { blog_id: 'blog' });
     invoke(blogQueries.bloggersByUser, { user_id: 'user' });
     invoke(blogQueries.byGroupWithHashtags, { group_id: 'group' });
+    expect(state.blogEditorAccess).toHaveBeenCalledExactlyOnceWith(expect.anything(), auth.userID);
     expect(state.calls.length).toBeGreaterThan(50);
   });
 });

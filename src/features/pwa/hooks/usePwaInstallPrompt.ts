@@ -23,8 +23,9 @@ declare global {
   }
 }
 
-interface NavigatorWithStandalone extends Navigator {
+interface NavigatorWithPwa extends Navigator {
   standalone?: boolean;
+  getInstalledRelatedApps?: () => Promise<{ platform: string }[]>;
 }
 
 export interface PwaInstallSnapshot {
@@ -58,6 +59,9 @@ let deferredPrompt: BeforeInstallPromptEvent | null = null;
 let initialized = false;
 let cleanupInstallListeners: (() => void) | null = null;
 let serviceWorkerRegistrationPromise: Promise<void> | null = null;
+let installConfirmedInTab = false;
+let hasInstalledRelatedApp = false;
+let relatedAppCheck = 0;
 
 const PWA_INSTALL_PROMPT_CAPTURED_EVENT = 'polity:pwa-install-prompt-captured';
 const subscribers = new Set<() => void>();
@@ -104,7 +108,7 @@ function isRunningStandalone() {
     return false;
   }
 
-  const navigator = window.navigator as NavigatorWithStandalone;
+  const navigator = window.navigator as NavigatorWithPwa;
   const displayModeStandalone =
     typeof window.matchMedia === 'function' &&
     window.matchMedia('(display-mode: standalone)').matches;
@@ -149,6 +153,39 @@ function clearEarlyCapturedPromptEvent(promptEvent: BeforeInstallPromptEvent) {
   }
 }
 
+function clearDeferredInstallPrompt() {
+  if (deferredPrompt) clearEarlyCapturedPromptEvent(deferredPrompt);
+  deferredPrompt = null;
+}
+
+function confirmInstallation() {
+  relatedAppCheck += 1;
+  installConfirmedInTab = true;
+  refreshSnapshot({ outcome: 'accepted', promptSource: null });
+}
+
+async function updateRelatedInstallation() {
+  const navigator = window.navigator as NavigatorWithPwa;
+  if (!navigator.getInstalledRelatedApps) return;
+
+  const check = ++relatedAppCheck;
+  try {
+    const apps = await navigator.getInstalledRelatedApps();
+    if (check !== relatedAppCheck) return;
+
+    const isInstalled = apps.some(app => app.platform === 'webapp');
+    if (isInstalled) {
+      clearDeferredInstallPrompt();
+    } else if (hasInstalledRelatedApp) {
+      installConfirmedInTab = false;
+    }
+    hasInstalledRelatedApp = isInstalled;
+    refreshSnapshot(isInstalled ? { promptSource: null } : undefined);
+  } catch {
+    // Keep using the display mode and install events if the browser cannot check.
+  }
+}
+
 function adoptInstallPromptEvent(
   event: BeforeInstallPromptEvent,
   promptSource: Exclude<PwaInstallPromptSource, null>
@@ -160,7 +197,7 @@ function adoptInstallPromptEvent(
 
 function buildSnapshot(partial?: Partial<PwaInstallSnapshot>): PwaInstallSnapshot {
   const platform = detectPlatform();
-  const isInstalled = isRunningStandalone();
+  const isInstalled = installConfirmedInTab || hasInstalledRelatedApp || isRunningStandalone();
   const nextSnapshot = {
     ...snapshot,
     platform,
@@ -318,23 +355,17 @@ export function initPwaInstallListener() {
   };
 
   const handleAppInstalled = () => {
-    deferredPrompt = null;
+    clearDeferredInstallPrompt();
     if (typeof window !== 'undefined') {
       delete window.__polityPwaInstallPromptEvent;
       delete window.__polityPwaInstallPromptCapturedAt;
     }
-    mergeSnapshot({
-      status: 'installed',
-      isInstalled: true,
-      canPrompt: false,
-      isInstalling: false,
-      outcome: 'accepted',
-      promptSource: null,
-    });
+    confirmInstallation();
   };
 
   const handleEnvironmentChange = () => {
     refreshSnapshot();
+    if (document.visibilityState === 'visible') void updateRelatedInstallation();
   };
 
   const handleControllerChange = () => {
@@ -374,8 +405,10 @@ export function initPwaInstallListener() {
   }
 
   void registerPwaServiceWorker();
+  void updateRelatedInstallation();
 
   cleanupInstallListeners = () => {
+    relatedAppCheck += 1;
     window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
     window.removeEventListener(PWA_INSTALL_PROMPT_CAPTURED_EVENT, handleCapturedInstallPrompt);
     window.removeEventListener('appinstalled', handleAppInstalled);
@@ -435,14 +468,7 @@ export async function triggerPwaInstall(): Promise<PwaInstallOutcome> {
     clearEarlyCapturedPromptEvent(promptEvent);
 
     if (outcome === 'accepted') {
-      mergeSnapshot({
-        status: 'installed',
-        isInstalled: true,
-        canPrompt: false,
-        isInstalling: false,
-        outcome,
-        promptSource: null,
-      });
+      confirmInstallation();
     } else {
       refreshSnapshot({ outcome, isInstalling: false, promptSource: null });
     }
@@ -498,6 +524,8 @@ export function resetPwaInstallStateForTests() {
   deferredPrompt = null;
   initialized = false;
   serviceWorkerRegistrationPromise = null;
+  installConfirmedInTab = false;
+  hasInstalledRelatedApp = false;
   snapshot = INITIAL_SNAPSHOT;
 
   if (typeof window !== 'undefined') {

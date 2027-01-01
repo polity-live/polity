@@ -437,6 +437,7 @@ describe('useZeroGridVirtualizer branch contracts', () => {
 
     const forwardVirtualizer = {
       ...baseVirtualizer(),
+      scrollOffset: 80,
       getVirtualItems: vi.fn(() => [{ index: 2 }, { index: 3 }]),
     };
     run({

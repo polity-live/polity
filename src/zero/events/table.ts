@@ -44,6 +44,7 @@ export const event = table('event')
     meeting_type: string().optional(),
     is_bookable: boolean(),
     max_bookings: number().optional(),
+    meeting_booking_counts: json<Record<string, number>>().optional(),
     is_recurring: boolean(),
     recurrence_pattern: string().optional(),
     recurrence_rule: string().optional(),

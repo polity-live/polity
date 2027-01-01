@@ -8,23 +8,6 @@ import { SectionSkeleton } from '@/features/shared/ui/feedback';
 import { Input } from '@/features/shared/ui/ui/input';
 import { cn } from '@/features/shared/utils/utils';
 
-export interface ConversationSelectorItem {
-  id: string;
-  name: string;
-  avatar?: string | null;
-  handle?: string | null;
-  isGroup?: boolean;
-  participantCount?: number;
-  status?: 'active' | 'pending' | string | null;
-  lastMessageAt?: number | null;
-}
-
-export interface ConversationSharePayload {
-  shareUrl: string;
-  shareTitle: string;
-  shareDescription?: string;
-  shareContextItem?: unknown;
-}
 export interface ConversationSelectorDialogViewProps {
   open: any;
   onOpenChange: any;

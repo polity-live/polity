@@ -89,7 +89,6 @@ interface EventLiveFocusDialogProps {
   onWithdrawCandidacy?: () => void;
   attendanceMode?: 'online' | 'hybrid' | 'offline' | null;
   confirmedOfflineParticipantCount?: number;
-  eligibleFinalVoterCount?: number;
   streamElection?: any;
   streamVote?: any;
   streamDelegateTargetEvent?: any;
@@ -416,14 +415,14 @@ export function EventLiveFocusContent({
     <div className="bg-muted/10 min-h-0 flex-1 overflow-y-auto lg:overflow-hidden">
       <div
         className={cn(
-          'mx-auto grid min-h-full w-full max-w-[1600px] gap-4 p-4 lg:h-full lg:p-5',
+          'mx-auto grid min-h-full w-full max-w-[1600px] grid-cols-1 gap-4 p-4 lg:h-full lg:p-5',
           showSpeakers &&
             (desktopSpeakersOpen
               ? 'lg:grid-cols-[minmax(0,2fr)_minmax(320px,1fr)]'
               : 'lg:grid-cols-[minmax(0,1fr)_72px]')
         )}
       >
-        <section className="space-y-4 lg:min-h-0 lg:overflow-y-auto lg:pr-1">
+        <section className="min-w-0 space-y-4 lg:min-h-0 lg:overflow-y-auto lg:pr-1">
           {!currentAgendaItem ? (
             <div className="flex min-h-[45vh] items-center justify-center rounded-lg border border-dashed p-8 text-center">
               <div className="space-y-3">
@@ -458,14 +457,14 @@ export function EventLiveFocusContent({
                       ) : null}
                     </div>
 
-                    <h2 className="mt-4 text-2xl leading-tight font-semibold md:text-4xl">
+                    <h2 className="mt-4 text-2xl leading-tight font-semibold wrap-anywhere md:text-4xl">
                       {agendaTitle}
                     </h2>
                   </div>
                 </div>
 
                 {currentAgendaItem.description ? (
-                  <p className="text-muted-foreground mt-4 whitespace-pre-wrap md:text-lg">
+                  <p className="text-muted-foreground mt-4 wrap-anywhere whitespace-pre-wrap md:text-lg">
                     {currentAgendaItem.description}
                   </p>
                 ) : null}
@@ -574,7 +573,6 @@ export function EventLiveFocusDialog({
   onWithdrawCandidacy,
   attendanceMode,
   confirmedOfflineParticipantCount = 0,
-  eligibleFinalVoterCount,
   streamElection,
   streamVote,
   streamDelegateTargetEvent,
@@ -678,6 +676,7 @@ export function EventLiveFocusDialog({
                         : null
                     }
                     seatCount={streamElection.seat_count ?? null}
+                    majorityType={streamElection.majority_type}
                     candidates={streamElection.candidates ?? []}
                     indicativeSelections={indicativeSelections}
                     finalSelections={finalSelections}
@@ -721,7 +720,7 @@ export function EventLiveFocusDialog({
                     userSelectedChoiceIds={userSelectedChoiceIds}
                     voteStatus={streamVote.status}
                     majorityType={streamVote.majority_type}
-                    totalEligibleVoters={eligibleFinalVoterCount}
+                    electorate={streamVote}
                     canManageOfflineResults={canManageAgenda}
                     offlineEligibleCount={confirmedOfflineParticipantCount}
                     forwardingPreview={streamForwardingPreview}

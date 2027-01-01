@@ -23,33 +23,32 @@ export function useSubscriptionTimeline() {
         })
       : null
   );
-  const subscriptionRows: readonly SubscriptionPageRow[] = subscriptionRowsData ?? [];
   const subscriptionsLoading = shouldQuery && subscriptionResult.type === 'unknown';
-  const subscriptionsData = { subscribers: subscriptionRows };
 
   // Get all entity IDs we're subscribed to
   const subscribedEntityIds = useMemo(() => {
+    const subscriptions: readonly SubscriptionPageRow[] = subscriptionRowsData ?? [];
     return {
-      users: subscriptionsData.subscribers
+      users: subscriptions
         .filter((sub): sub is typeof sub & { user: NonNullable<typeof sub.user> } => !!sub.user)
         .map(sub => sub.user.id),
-      groups: subscriptionsData.subscribers
+      groups: subscriptions
         .filter((sub): sub is typeof sub & { group: NonNullable<typeof sub.group> } => !!sub.group)
         .map(sub => sub.group.id),
-      amendments: subscriptionsData.subscribers
+      amendments: subscriptions
         .filter(
           (sub): sub is typeof sub & { amendment: NonNullable<typeof sub.amendment> } =>
             !!sub.amendment
         )
         .map(sub => sub.amendment.id),
-      events: subscriptionsData.subscribers
+      events: subscriptions
         .filter((sub): sub is typeof sub & { event: NonNullable<typeof sub.event> } => !!sub.event)
         .map(sub => sub.event.id),
-      blogs: subscriptionsData.subscribers
+      blogs: subscriptions
         .filter((sub): sub is typeof sub & { blog: NonNullable<typeof sub.blog> } => !!sub.blog)
         .map(sub => sub.blog.id),
     };
-  }, [subscriptionsData]);
+  }, [subscriptionRowsData]);
 
   // Fetch timeline events for subscribed entities
   // Build a flat list of entity IDs to query timeline events

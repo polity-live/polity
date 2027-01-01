@@ -6,7 +6,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const mocks = vi.hoisted(() => ({
   authUser: null as null | { email?: string | null; id: string },
   blogEdit: vi.fn(),
-  blogPermission: { canEdit: true, isLoading: false },
+  blogPermission: { canEdit: true, canManageMembers: false, isLoading: false },
+  useBlogPermissions: vi.fn(),
   can: vi.fn(),
   canManage: vi.fn(),
   canView: vi.fn(),
@@ -48,7 +49,7 @@ vi.mock('@/features/shared/ui/feedback', () => ({
   PageSkeleton: () => <div>loading</div>,
 }));
 vi.mock('@/features/blogs/hooks/useBlogPermissions', () => ({
-  useBlogPermissions: () => mocks.blogPermission,
+  useBlogPermissions: mocks.useBlogPermissions,
 }));
 vi.mock('@/features/blogs/ui/BlogEdit', () => ({
   BlogEdit: (props: Record<string, any>) => {
@@ -110,7 +111,8 @@ const component = (route: unknown) => (route as TestRoute).component;
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.authUser = { email: 'user@example.com', id: 'entity-1' };
-  mocks.blogPermission = { canEdit: true, isLoading: false };
+  mocks.blogPermission = { canEdit: true, canManageMembers: false, isLoading: false };
+  mocks.useBlogPermissions.mockImplementation(() => mocks.blogPermission);
   mocks.can.mockReturnValue(true);
   mocks.canManage.mockReturnValue(true);
   mocks.canView.mockReturnValue(true);
@@ -159,12 +161,12 @@ describe('blog editor routes', () => {
     'renders loading, denied and editable states',
     route => {
       const Component = component(route);
-      mocks.blogPermission = { canEdit: true, isLoading: true };
+      mocks.blogPermission = { canEdit: true, canManageMembers: false, isLoading: true };
       render(<Component />);
       expect(screen.getByText('loading')).toBeTruthy();
       cleanup();
 
-      mocks.blogPermission = { canEdit: false, isLoading: false };
+      mocks.blogPermission = { canEdit: false, canManageMembers: false, isLoading: false };
       mocks.authUser = null;
       render(<Component />);
       expect(screen.getByText('access-denied')).toBeTruthy();
@@ -177,8 +179,7 @@ describe('blog editor routes', () => {
         last_name: 'Lovelace',
         avatar: 'avatar.png',
       };
-      if (route === GroupBlogEditorRoute) mocks.can.mockReturnValue(true);
-      else mocks.blogPermission = { canEdit: true, isLoading: false };
+      mocks.blogPermission = { canEdit: true, canManageMembers: false, isLoading: false };
       render(<Component />);
       expect(screen.getByText('editor')).toBeTruthy();
       expect(mocks.editor).toHaveBeenLastCalledWith(
@@ -187,29 +188,34 @@ describe('blog editor routes', () => {
           entityId: 'entry-1',
           userId: 'entity-1',
           userRecord: expect.objectContaining({ name: 'Ada Lovelace' }),
+          capabilities: { invites: false },
         })
+      );
+      mocks.blogPermission.canManageMembers = true;
+      cleanup();
+      render(<Component />);
+      expect(mocks.editor).toHaveBeenLastCalledWith(
+        expect.objectContaining({ capabilities: { invites: true } })
       );
     }
   );
 
-  it('requires either direct edit or group-management permission for group blogs', () => {
+  it('passes the group and article to the shared blog permission check', () => {
     const Component = component(GroupBlogEditorRoute);
-    mocks.blogPermission = { canEdit: false, isLoading: false };
+    mocks.blogPermission = { canEdit: false, canManageMembers: false, isLoading: false };
     mocks.can.mockReturnValue(false);
     render(<Component />);
     expect(screen.getByText('access-denied')).toBeTruthy();
-    expect(mocks.can).toHaveBeenCalledWith('manage', 'groups');
+    expect(mocks.useBlogPermissions).toHaveBeenLastCalledWith('entry-1', 'entity-1');
     cleanup();
 
-    mocks.blogPermission = { canEdit: true, isLoading: false };
-    mocks.can.mockClear();
+    mocks.blogPermission = { canEdit: true, canManageMembers: false, isLoading: false };
     render(<Component />);
     expect(screen.getByText('editor')).toBeTruthy();
-    expect(mocks.can).not.toHaveBeenCalled();
   });
 
-  it('waits for group permission state independently', () => {
-    mocks.permissionsLoading = true;
+  it('waits for the shared permission state on the group blog route', () => {
+    mocks.blogPermission = { canEdit: true, canManageMembers: false, isLoading: true };
     const Component = component(GroupBlogEditorRoute);
     render(<Component />);
     expect(screen.getByText('loading')).toBeTruthy();
@@ -306,17 +312,17 @@ describe('blog settings routes', () => {
     [UserBlogEditRoute, 'userId'],
   ] as const)('handles loading, denial, defaults and tab navigation', (route, ownerProp) => {
     const Component = component(route);
-    mocks.blogPermission = { canEdit: false, isLoading: true };
+    mocks.blogPermission = { canEdit: false, canManageMembers: false, isLoading: true };
     render(<Component />);
     expect(screen.getByText('loading')).toBeTruthy();
     cleanup();
 
-    mocks.blogPermission = { canEdit: false, isLoading: false };
+    mocks.blogPermission = { canEdit: false, canManageMembers: false, isLoading: false };
     render(<Component />);
     expect(screen.getByText('access-denied')).toBeTruthy();
     cleanup();
 
-    mocks.blogPermission = { canEdit: true, isLoading: false };
+    mocks.blogPermission = { canEdit: true, canManageMembers: false, isLoading: false };
     render(<Component />);
     expect(mocks.blogEdit).toHaveBeenLastCalledWith(
       expect.objectContaining({

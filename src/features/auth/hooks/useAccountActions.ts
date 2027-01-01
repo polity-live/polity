@@ -5,7 +5,7 @@
 
 import { useState, useCallback } from 'react';
 import { toast } from '@/features/shared/ui/ui/sonner';
-import { createClient } from '@/lib/supabase/client';
+import { createClient, createPasswordVerificationClient } from '@/lib/supabase/client';
 import { useTranslation } from '@/features/shared/hooks/use-translation';
 import { useAuth } from '@/providers/auth-provider';
 import { getAuthRedirectUrl } from '@/features/auth/logic/authRedirects';
@@ -67,8 +67,8 @@ export function useAccountActions(): UseAccountActionsReturn {
       }
 
       try {
-        const supabase = createClient();
-        const { error } = await supabase.auth.signInWithPassword({
+        const verificationClient = createPasswordVerificationClient();
+        const { error } = await verificationClient.auth.signInWithPassword({
           email: user.email,
           password: currentPassword,
         });
@@ -80,6 +80,8 @@ export function useAccountActions(): UseAccountActionsReturn {
           };
         }
 
+        const { error: signOutError } = await verificationClient.auth.signOut({ scope: 'local' });
+        if (signOutError) throw signOutError;
         return { success: true };
       } catch (error) {
         console.error('Failed to verify current password:', error);
@@ -115,17 +117,21 @@ export function useAccountActions(): UseAccountActionsReturn {
         }
 
         const supabase = createClient();
-        if (!nonce) {
-          const { error } = await supabase.auth.reauthenticate();
-          if (error) throw error;
+        const { error } = await supabase.auth.updateUser({
+          password: newPassword,
+          ...(nonce ? { nonce } : {}),
+          ...(user.hasPassword && currentPassword ? { current_password: currentPassword } : {}),
+        });
+
+        if (!nonce && error?.code === 'reauthentication_needed') {
+          const { error: challengeError } = await supabase.auth.reauthenticate();
+          if (challengeError) throw challengeError;
           return { success: false, verificationRequired: true };
         }
 
-        const { error } = await supabase.auth.updateUser({
-          password: newPassword,
-          nonce,
-          ...(user.hasPassword && currentPassword ? { current_password: currentPassword } : {}),
-        });
+        if (nonce && error?.code === 'reauthentication_not_valid') {
+          return { success: false, error: t('pages.user.securityConfirmation.invalidCode') };
+        }
 
         if (error) {
           throw error;

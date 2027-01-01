@@ -7,7 +7,10 @@ import {
   type DatasetSearchResult,
 } from '@/features/charts/types';
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
+import { localizeAppError, parseAppError } from '@/features/shared/errors/app-error';
 import { FileUploadTrigger, TextField } from '@/features/shared/ui/form';
+import { ConfirmDialog } from '@/features/shared/ui/dialog';
+import { InlineNotice } from '@/features/shared/ui/feedback';
 import { StateBadge, TokenBadge } from '@/features/shared/ui/status/StatusBadges';
 import { Button } from '@/features/shared/ui/ui/button';
 import { toast } from '@/features/shared/ui/ui/sonner';
@@ -47,8 +50,13 @@ export function GroupDatasetsSection({
   const [datasets, setDatasets] = React.useState<DatasetSearchResult[]>([]);
   const [loading, setLoading] = React.useState(false);
   const [uploading, setUploading] = React.useState(false);
-  const [archivingId, setArchivingId] = React.useState<string | null>(null);
+  const [uploadError, setUploadError] = React.useState<string | null>(null);
+  const [archiveTarget, setArchiveTarget] = React.useState<DatasetSearchResult | null>(null);
+  const [archiving, setArchiving] = React.useState(false);
   const [refreshVersion, setRefreshVersion] = React.useState(0);
+  const searchRef = React.useRef<HTMLInputElement>(null);
+  const archiveTriggerRef = React.useRef<HTMLButtonElement | null>(null);
+  const archiveLabel = translateText('features.groups.datasets.archive', 'Archive dataset');
 
   React.useEffect(() => {
     const controller = new AbortController();
@@ -85,7 +93,7 @@ export function GroupDatasetsSection({
     const file = files[0];
     if (!file) return;
     if (file.size > MAX_DATASET_SNAPSHOT_BYTES) {
-      toast.error(
+      setUploadError(
         translateText(
           'features.groups.datasets.tooLarge',
           'Dataset snapshots are limited to 50 MiB'
@@ -94,6 +102,7 @@ export function GroupDatasetsSection({
       return;
     }
 
+    setUploadError(null);
     setUploading(true);
     try {
       await uploadDataset(
@@ -107,9 +116,10 @@ export function GroupDatasetsSection({
       toast.success(translateText('features.groups.datasets.uploaded', 'Dataset uploaded'));
       setRefreshVersion(version => version + 1);
     } catch (error) {
-      toast.error(
-        error instanceof Error
-          ? error.message
+      const appError = parseAppError(error);
+      setUploadError(
+        appError
+          ? localizeAppError(appError)
           : translateText('features.groups.datasets.uploadFailed', 'Dataset upload failed')
       );
     } finally {
@@ -117,12 +127,15 @@ export function GroupDatasetsSection({
     }
   };
 
-  const handleArchive = async (datasetId: string) => {
-    setArchivingId(datasetId);
+  const handleArchive = async () => {
+    if (!archiveTarget || archiving) return;
+    setArchiving(true);
     try {
-      await archiveDataset(datasetId, session?.access_token);
-      setDatasets(current => current.filter(dataset => dataset.id !== datasetId));
+      await archiveDataset(archiveTarget.id, session?.access_token);
+      archiveTriggerRef.current = null;
+      setDatasets(current => current.filter(dataset => dataset.id !== archiveTarget.id));
       setRefreshVersion(version => version + 1);
+      toast.success(translateText('features.groups.datasets.archived', 'Dataset archived'));
     } catch (error) {
       toast.error(
         error instanceof Error
@@ -130,7 +143,8 @@ export function GroupDatasetsSection({
           : translateText('features.groups.datasets.archiveFailed', 'Dataset could not be archived')
       );
     } finally {
-      setArchivingId(null);
+      setArchiving(false);
+      setArchiveTarget(null);
     }
   };
 
@@ -138,6 +152,7 @@ export function GroupDatasetsSection({
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <TextField
+          ref={searchRef}
           id={`group-datasets-search-${groupId}`}
           label={translateText('features.groups.datasets.search', 'Search datasets')}
           value={query}
@@ -166,6 +181,12 @@ export function GroupDatasetsSection({
           </FileUploadTrigger>
         ) : null}
       </div>
+
+      {uploadError ? (
+        <div role="alert">
+          <InlineNotice variant="destructive">{uploadError}</InlineNotice>
+        </div>
+      ) : null}
 
       <div className="divide-y border">
         {loading && datasets.length === 0 ? (
@@ -215,20 +236,48 @@ export function GroupDatasetsSection({
                 type="button"
                 variant="ghost"
                 size="icon"
-                title={translateText('features.groups.datasets.archive', 'Archive dataset')}
-                disabled={archivingId === dataset.id}
-                onClick={() => void handleArchive(dataset.id)}
+                aria-label={archiveLabel}
+                aria-haspopup="dialog"
+                title={archiveLabel}
+                onClick={event => {
+                  archiveTriggerRef.current = event.currentTarget;
+                  setArchiveTarget(dataset);
+                }}
               >
-                {archivingId === dataset.id ? (
-                  <Loader2Icon className="size-4 animate-spin" />
-                ) : (
-                  <ArchiveIcon className="size-4" />
-                )}
+                <ArchiveIcon className="size-4" aria-hidden="true" />
               </Button>
             ) : null}
           </div>
         ))}
       </div>
+      <ConfirmDialog
+        open={archiveTarget !== null}
+        onOpenChange={open => {
+          if (!open && !archiving) setArchiveTarget(null);
+        }}
+        onCloseAutoFocus={event => {
+          event.preventDefault();
+          (archiveTriggerRef.current?.isConnected
+            ? archiveTriggerRef.current
+            : searchRef.current
+          )?.focus();
+        }}
+        title={translateText('features.groups.datasets.archiveTitle', 'Archive dataset?')}
+        description={translateText(
+          'features.groups.datasets.archiveDescription',
+          { title: archiveTarget?.title ?? '' },
+          '“{{title}}” will be removed from active dataset searches.'
+        )}
+        cancelLabel={translateText('common.actions.cancel', 'Cancel')}
+        confirmLabel={
+          archiving
+            ? translateText('features.groups.datasets.archiving', 'Archiving dataset…')
+            : archiveLabel
+        }
+        onConfirm={() => void handleArchive()}
+        closeOnConfirm={false}
+        disabled={archiving}
+      />
     </div>
   );
 }

@@ -44,7 +44,7 @@ Optional campaign or branch qualifiers come before the style suffix, for example
 | Run focused mutation testing               | `pnpm run test:mutation`                |
 | Run the stack-independent PR aggregate     | `pnpm run test:all`                     |
 
-`test:all` combines changed-file formatting, linting, type checking, static contracts and catalogs, coverage ratchets, browser-component tests, security contracts and the production build. Database, E2E, mutation, visual, accessibility and resilience suites remain explicit because they require isolated stacks, browsers or long-running environments. Stryker is a nightly quality gate, not part of `test:all` or the normal PR gate.
+`test:all` combines changed-file formatting, linting, type checking, static contracts and catalogs, coverage ratchets, browser-component tests, security contracts and the production build. Database, E2E, mutation, visual, accessibility and resilience suites remain explicit because they require isolated stacks, browsers or long-running environments. Run Stryker locally with `pnpm run test:mutation`.
 
 ## Coverage contract
 
@@ -82,13 +82,13 @@ Runtime dependency advisories use a package-level ratchet. `pnpm run test:securi
 | Run a visible browser             | `pnpm run test:e2e:headed`     |
 | Start the Playwright debugger     | `pnpm run test:e2e:debug`      |
 
-Playwright runs one worker per stack with `fullyParallel: false` and no retries. PR CI creates seven isolated Chromium desktop stacks and two isolated Chromium mobile stacks. The scheduled `Nightly Tests` workflow adds three desktop and two mobile Chromium shards plus Firefox and WebKit golden journeys, isolated performance measurements, critical-domain Stryker mutation testing and 20 repetitions of the desktop PR suite.
+Playwright runs one worker per stack with `fullyParallel: false` and no retries. PR CI creates seven isolated Chromium desktop stacks and two isolated Chromium mobile stacks. Run `pnpm run test:e2e:nightly` locally for the extended Chromium desktop and mobile suites and the Firefox and WebKit golden journeys.
 
 The weekly and manually dispatchable `E2E Stability Acceptance` workflow runs the ten `@acceptance` journeys 20 times without retries across reused isolated stacks. It also runs them against 30 independently recreated cold stacks and stores validated evidence for both campaigns.
 
 ## E2E stack contract
 
-Each CI stack gets a fresh database, a production-built app, separate run IDs, auth state and artifacts, and an independent Zero replica. PR stacks apply migrations to a fresh project at startup with seeding disabled. Acceptance stacks are reset without seed data, and nightly golden journeys use the repository seed. Preconditions are inserted by fixture builders so that only the action under test is performed in the browser. Fixtures clean their exact test namespace, and teardown removes only the exact run namespace—never a global `E2E-%` pattern.
+Each CI stack gets a fresh database, a production-built app, separate run IDs, auth state and artifacts, and an independent Zero replica. PR stacks apply migrations to a fresh project at startup with seeding disabled. Acceptance stacks are reset without seed data. The local `test:e2e:nightly` command uses the repository seed. Preconditions are inserted by fixture builders so that only the action under test is performed in the browser. Fixtures clean their exact test namespace, and teardown removes only the exact run namespace—never a global `E2E-%` pattern.
 
 Local terminal, headed and UI runs all call the same stack preparation and production-build commands. Existing servers are reused only with `E2E_REUSE_SERVER=1`, `E2E_REUSE_COMMIT=<git sha>` and `E2E_REUSE_SCHEMA_HASH=<migration hash>`; the verifier rejects commit, schema, local-origin or Zero-readiness mismatches.
 

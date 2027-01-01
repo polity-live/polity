@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
     spaceBefore: 1,
     spaceAfter: 2,
     rowsEmpty: false,
+    scrollToItem: vi.fn(),
   },
   listOptions: null as any,
   otherUser: null as any,
@@ -73,7 +74,13 @@ function controllerProps(overrides: Record<string, unknown> = {}) {
 
 describe('useMessageListController branch coverage', () => {
   beforeEach(() => {
-    mocks.virtual = { items: [], spaceBefore: 1, spaceAfter: 2, rowsEmpty: false };
+    mocks.virtual = {
+      items: [],
+      spaceBefore: 1,
+      spaceAfter: 2,
+      rowsEmpty: false,
+      scrollToItem: vi.fn(),
+    };
     mocks.listOptions = null;
     mocks.otherUser = null;
     mocks.messagePage.mockReset().mockReturnValue('page-query');
@@ -92,6 +99,7 @@ describe('useMessageListController branch coverage', () => {
       spaceBefore: 10,
       spaceAfter: 20,
       rowsEmpty: false,
+      scrollToItem: vi.fn(),
     };
     mocks.otherUser = { first_name: 'Ada', last_name: 'Lovelace' };
     const props = controllerProps({
@@ -302,10 +310,10 @@ describe('useMessageListController branch coverage', () => {
     expect(result.current.rowsEmpty).toBe(true);
   });
 
-  it('handles missing and present scroll elements plus near-bottom thresholds', () => {
+  it('handles missing and present scroll elements plus near-bottom thresholds in an empty thread', () => {
     const onAtEndChange = vi.fn();
     const { result } = renderHook(() =>
-      useMessageListController(controllerProps({ onAtEndChange }))
+      useMessageListController(controllerProps({ onAtEndChange, messages: [] }))
     );
     act(() => result.current.scrollToBottom());
     act(() => result.current.handleScroll());
@@ -329,7 +337,7 @@ describe('useMessageListController branch coverage', () => {
     expect(onAtEndChange).toHaveBeenLastCalledWith(false);
 
     act(() => result.current.scrollToBottom());
-    expect(scrollTo).toHaveBeenCalledWith({ top: 500, behavior: 'smooth' });
+    expect(scrollTo).toHaveBeenCalledWith({ top: 500 });
     expect(onAtEndChange).toHaveBeenLastCalledWith(true);
   });
 
@@ -342,18 +350,18 @@ describe('useMessageListController branch coverage', () => {
     const { result, rerender } = renderHook(values => useMessageListController(values), {
       initialProps: initial,
     });
-    const scrollTo = vi.fn();
     act(() => {
       result.current.scrollRef.current = {
         scrollHeight: 300,
         scrollTop: 200,
         clientHeight: 100,
-        scrollTo,
       } as any;
     });
 
     rerender({ ...initial, messages: [message('first'), message('second')] });
-    await waitFor(() => expect(scrollTo).toHaveBeenCalled());
+    await waitFor(() =>
+      expect(mocks.virtual.scrollToItem).toHaveBeenLastCalledWith('second', { align: 'end' })
+    );
 
     act(() => result.current.handleScroll());
     const farElement = result.current.scrollRef.current as any;
@@ -363,7 +371,9 @@ describe('useMessageListController branch coverage', () => {
       ...initial,
       messages: [message('first'), message('second'), message('third', 'current')],
     });
-    await waitFor(() => expect(scrollTo).toHaveBeenCalledTimes(2));
+    await waitFor(() =>
+      expect(mocks.virtual.scrollToItem).toHaveBeenLastCalledWith('third', { align: 'end' })
+    );
 
     farElement.scrollTop = 0;
     act(() => result.current.handleScroll());
@@ -378,6 +388,7 @@ describe('useMessageListController branch coverage', () => {
     });
     await waitFor(() => expect(result.current.hasNewMessages).toBe(true));
     act(() => result.current.scrollToBottom());
+    expect(mocks.virtual.scrollToItem).toHaveBeenLastCalledWith('fourth', { align: 'end' });
     expect(result.current.hasNewMessages).toBe(false);
   });
 

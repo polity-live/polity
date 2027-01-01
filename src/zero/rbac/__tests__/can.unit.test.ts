@@ -112,6 +112,64 @@ describe('can', () => {
     expect(tx.run).not.toHaveBeenCalled();
   });
 
+  it.each(['update', 'delete'] as const)(
+    'uses the stored group for blog %s permissions',
+    async action => {
+      checkPermissionMock.mockReturnValue(true);
+      const tx = transaction('server');
+      tx.run.mockImplementation(async (query: { ast: QueryAst }) =>
+        query.ast.table === 'blog' ? { group_id: 'actual-group' } : []
+      );
+
+      await can(
+        tx,
+        { userID: 'actor' },
+        {
+          action,
+          resource: 'blogs',
+          blogId: 'blog',
+          groupId: 'unrelated-group',
+        }
+      );
+
+      expectQueryWhere(tx, 0, 'blog', [{ column: 'id', value: 'blog' }]);
+      expect(checkPermissionMock).toHaveBeenCalledWith(
+        expect.any(Object),
+        expect.objectContaining({ blogId: 'blog', groupId: 'actual-group' }),
+        action,
+        'blogs'
+      );
+    }
+  );
+
+  it('only uses direct blog permissions on personal posts', async () => {
+    checkPermissionMock.mockReturnValue(false);
+    const tx = transaction('server');
+    tx.run.mockImplementation(async (query: { ast: QueryAst }) =>
+      query.ast.table === 'blog' ? { group_id: null } : []
+    );
+
+    await expect(
+      can(
+        tx,
+        { userID: 'actor' },
+        {
+          action: 'update',
+          resource: 'blogs',
+          blogId: 'blog',
+          groupId: 'unrelated-group',
+        }
+      )
+    ).rejects.toMatchObject({ scope: 'blog:blog' });
+    expect(tx.run).toHaveBeenCalledTimes(2);
+    expect(checkPermissionMock).toHaveBeenCalledWith(
+      expect.any(Object),
+      expect.objectContaining({ blogId: 'blog', groupId: undefined }),
+      'update',
+      'blogs'
+    );
+  });
+
   it('loads and normalizes every supported permission scope', async () => {
     checkPermissionMock.mockReturnValue(true);
     const tx = transaction('server', [

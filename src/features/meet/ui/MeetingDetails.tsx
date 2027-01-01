@@ -15,6 +15,7 @@ interface MeetingDetailsProps {
   meetingType: string;
   isAvailable: boolean;
   isPast: boolean;
+  isCancelled?: boolean;
 }
 
 export function MeetingDetails({
@@ -23,6 +24,7 @@ export function MeetingDetails({
   meetingType,
   isAvailable,
   isPast,
+  isCancelled = false,
 }: MeetingDetailsProps) {
   const { t } = useTranslation();
   const duration = calculateDuration(startTime, endTime);
@@ -55,9 +57,11 @@ export function MeetingDetails({
         </div>
 
         <div className="flex flex-wrap gap-2">
-          <BadgeControl variant={status.variant} className={status.className}>
-            {status.label}
-          </BadgeControl>
+          {isCancelled ? null : (
+            <BadgeControl variant={status.variant} className={status.className}>
+              {status.label}
+            </BadgeControl>
+          )}
           <BadgeControl variant="outline" textTransform="capitalize">
             {formatMeetingType(meetingType)}
           </BadgeControl>

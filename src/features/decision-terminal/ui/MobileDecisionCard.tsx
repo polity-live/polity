@@ -8,7 +8,10 @@ import {
   DecisionStatusBadge as StatusBadge,
   type DecisionStatus,
 } from '@/features/shared/ui/status';
-import { DecisionResultBadge as ResultBadge } from '@/features/shared/ui/voting';
+import {
+  DecisionResultBadge as ResultBadge,
+  type DecisionResultType,
+} from '@/features/shared/ui/voting';
 import { Vote, Award, ChevronRight, Crown } from 'lucide-react';
 import {
   useTranslation,
@@ -16,6 +19,7 @@ import {
 } from '@/features/shared/hooks/use-translation';
 import { useState } from 'react';
 import { CountdownTimer, EndedAgo } from './CountdownTimer';
+import { DecisionResultsNotice } from './DecisionResultsNotice';
 import { VoteBarCompact } from './VoteProgressBar';
 import { TrendIndicator } from './TrendIndicator';
 import type { DecisionItem } from './types';
@@ -63,7 +67,7 @@ export function getMobileElectionCandidateRows(decision: DecisionItem) {
     const indicationValue = candidate.indicationVotes ?? 0;
     const value = decision.isIndicationPhase ? indicationValue : finalValue;
     const isWinner =
-      Boolean(candidate.isWinner) ||
+      candidate.isWinner ??
       (decision.isClosed && Boolean(decision.winnerName) && decision.winnerName === candidate.name);
 
     return {
@@ -250,7 +254,7 @@ export function MobileDecisionCard({ decision, onClick, className }: MobileDecis
       <div className="mb-2 flex items-center justify-between gap-2">
         {decision.isClosed ? (
           <ResultBadge
-            result={decision.status as 'passed' | 'failed' | 'tied' | 'elected'}
+            result={decision.status as DecisionResultType}
             winnerName={decision.type === 'election' ? undefined : decision.winnerName}
           />
         ) : (
@@ -288,7 +292,9 @@ export function MobileDecisionCard({ decision, onClick, className }: MobileDecis
         </div>
       </div>
 
-      {hasElectionCandidates ? (
+      {decision.resultsState ? (
+        <DecisionResultsNotice state={decision.resultsState} />
+      ) : hasElectionCandidates ? (
         <div className="mt-2 mb-2 space-y-1.5">
           <MobileElectionCandidateRows decision={decision} />
           {!decision.isClosed && <TrendIndicator trend={decision.trend} compact />}
@@ -316,7 +322,9 @@ export function MobileDecisionCard({ decision, onClick, className }: MobileDecis
         }}
       >
         {decision.isClosed
-          ? t('features.timeline.terminal.viewResults')
+          ? decision.resultsState
+            ? t('common.workspace.details')
+            : t('features.timeline.terminal.viewResults')
           : t('features.timeline.terminal.castVote')}
         <ChevronRight className="h-4 w-4" />
       </Button>

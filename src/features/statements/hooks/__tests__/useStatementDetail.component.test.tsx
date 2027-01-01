@@ -12,12 +12,7 @@ const mocks = vi.hoisted(() => ({
   mutations: {
     deleteStatement: vi.fn(),
     updateStatement: vi.fn(),
-    createSupportVote: vi.fn(),
-    updateSupportVote: vi.fn(),
-    deleteSupportVote: vi.fn(),
-    createSurvey: vi.fn(),
-    deleteSurvey: vi.fn(),
-    createSurveyOption: vi.fn(),
+    setSupportVote: vi.fn(),
     createSurveyVote: vi.fn(),
     deleteSurveyVote: vi.fn(),
   },
@@ -28,6 +23,8 @@ const mocks = vi.hoisted(() => ({
     updateCommentVote: vi.fn(),
     deleteCommentVote: vi.fn(),
   },
+  voteError: vi.fn(),
+  voteSuccess: vi.fn(),
   waitForClientApply: vi.fn(async (value: unknown) => await value),
 }));
 
@@ -42,7 +39,11 @@ vi.mock('@/zero/documents/useDocumentActions', () => ({
   useDocumentActions: () => mocks.documents,
 }));
 vi.mock('@/zero/mutate-with-server-check', () => ({
+  serverConfirmed: vi.fn(async (value: unknown) => await value),
   waitForClientApply: mocks.waitForClientApply,
+}));
+vi.mock('@/features/shared/ui/ui/sonner', () => ({
+  toast: { error: mocks.voteError, success: mocks.voteSuccess },
 }));
 
 function comment(id: string, parentId: string | null = null, replies: any[] = []) {
@@ -67,10 +68,9 @@ function statement(overrides: Record<string, unknown> = {}) {
     user_id: 'user-1',
     visibility: 'public',
     is_story: false,
-    support_votes: [
-      { id: 'support-1', user_id: 'user-1', vote: 1 },
-      { id: 'support-2', user_id: 'user-2', vote: -1 },
-    ],
+    upvotes: 1,
+    downvotes: 1,
+    support_votes: [{ id: 'support-1', user_id: 'user-1', vote: 1 }],
     surveys: [
       {
         id: 'survey-1',
@@ -91,6 +91,7 @@ beforeEach(() => {
   for (const operation of [...Object.values(mocks.mutations), ...Object.values(mocks.documents)]) {
     operation.mockResolvedValue(undefined);
   }
+  mocks.mutations.updateStatement.mockResolvedValue({ success: true });
 });
 
 describe('useStatementDetail', () => {
@@ -121,50 +122,97 @@ describe('useStatementDetail', () => {
   it('creates, updates, and removes the authenticated user support vote', async () => {
     const { result, rerender } = renderHook(() => useStatementDetail({ id: 'statement-1' }));
     await act(async () => result.current.handleVote(-1));
-    expect(mocks.mutations.updateSupportVote).toHaveBeenCalledWith({ id: 'support-1', vote: -1 });
+    expect(mocks.mutations.setSupportVote).toHaveBeenLastCalledWith(
+      expect.objectContaining({ statement_id: 'statement-1', vote: -1 })
+    );
     await act(async () => result.current.handleVote(0));
-    expect(mocks.mutations.deleteSupportVote).toHaveBeenCalledWith('support-1');
+    expect(mocks.mutations.setSupportVote).toHaveBeenLastCalledWith(
+      expect.objectContaining({ statement_id: 'statement-1', vote: 0 })
+    );
 
     mocks.statement = statement({ support_votes: [] });
     rerender();
     await act(async () => result.current.handleVote(1));
-    expect(mocks.mutations.createSupportVote).toHaveBeenCalledWith(
+    expect(mocks.mutations.setSupportVote).toHaveBeenLastCalledWith(
       expect.objectContaining({ statement_id: 'statement-1', vote: 1 })
     );
     mocks.user = null;
     rerender();
     await act(async () => result.current.handleVote(1));
-    expect(mocks.mutations.createSupportVote).toHaveBeenCalledTimes(1);
+    expect(mocks.mutations.setSupportVote).toHaveBeenCalledTimes(3);
   });
 
-  it('replaces surveys, trims valid options, and supports vote change, retract, and removal', async () => {
-    vi.spyOn(Date, 'now').mockReturnValue(2_000_000);
+  it('keeps the editor open when saving a survey change fails', async () => {
     const { result } = renderHook(() => useStatementDetail({ id: 'statement-1' }));
+    act(() => result.current.handleEditOpen());
+    mocks.mutations.updateStatement.mockResolvedValueOnce({ success: false });
     await act(async () =>
-      result.current.handleSaveSurvey(' New question ', [' Yes ', '', ' No '], 2)
+      result.current.handleUpdate('Updated', { survey: { kind: 'remove', previousId: 'survey-1' } })
     );
-    expect(mocks.mutations.deleteSurvey).toHaveBeenCalledWith('survey-1');
-    expect(mocks.mutations.createSurvey).toHaveBeenCalledWith(
-      expect.objectContaining({
-        statement_id: 'statement-1',
-        question: 'New question',
-        ends_at: 2_000_000 + 2 * 60 * 60 * 1000,
-      })
-    );
-    expect(mocks.mutations.createSurveyOption.mock.calls.map(call => call[0])).toEqual([
-      expect.objectContaining({ label: 'Yes', position: 0 }),
-      expect.objectContaining({ label: 'No', position: 1 }),
-    ]);
+    expect(result.current.isEditOpen).toBe(true);
+  });
 
+  it('supports changing and retracting a survey vote', async () => {
+    const { result } = renderHook(() => useStatementDetail({ id: 'statement-1' }));
     await act(async () => result.current.handleSurveyVote('option-2', 'old-vote'));
-    expect(mocks.mutations.deleteSurveyVote).toHaveBeenCalledWith('old-vote');
+    expect(mocks.mutations.deleteSurveyVote).not.toHaveBeenCalled();
     expect(mocks.mutations.createSurveyVote).toHaveBeenCalledWith(
-      expect.objectContaining({ option_id: 'option-2' })
+      expect.objectContaining({ option_id: 'option-2', replace_vote_id: 'old-vote' })
     );
     await act(async () => result.current.handleSurveyRetract('vote-2'));
     expect(mocks.mutations.deleteSurveyVote).toHaveBeenLastCalledWith('vote-2');
-    await act(async () => result.current.handleDeleteSurvey());
-    expect(mocks.mutations.deleteSurvey).toHaveBeenLastCalledWith('survey-1');
+  });
+
+  it('keeps the previous survey choice when saving a replacement fails', async () => {
+    mocks.mutations.createSurveyVote.mockRejectedValueOnce(new Error('Survey vote rejected'));
+    const { result } = renderHook(() => useStatementDetail({ id: 'statement-1' }));
+
+    await act(async () => result.current.handleSurveyVote('option-2', 'old-vote'));
+
+    expect(mocks.mutations.deleteSurveyVote).not.toHaveBeenCalled();
+    expect(mocks.voteError).toHaveBeenCalledOnce();
+    expect(mocks.voteSuccess).not.toHaveBeenCalled();
+    expect(result.current.isSurveyVotePending).toBe(false);
+  });
+
+  it('reports failed initial votes and retractions and releases the pending state', async () => {
+    mocks.mutations.createSurveyVote.mockRejectedValueOnce(new Error('Survey vote rejected'));
+    mocks.mutations.deleteSurveyVote.mockRejectedValueOnce(new Error('Survey retraction rejected'));
+    const { result } = renderHook(() => useStatementDetail({ id: 'statement-1' }));
+
+    await act(() => result.current.handleSurveyVote('option-1'));
+    expect(mocks.voteError).toHaveBeenCalledOnce();
+    expect(result.current.isSurveyVotePending).toBe(false);
+
+    await act(() => result.current.handleSurveyRetract('vote-1'));
+    expect(mocks.voteError).toHaveBeenCalledTimes(2);
+    expect(mocks.voteSuccess).not.toHaveBeenCalled();
+    expect(result.current.isSurveyVotePending).toBe(false);
+  });
+
+  it('prevents another survey action until the pending choice is confirmed', async () => {
+    let confirm!: () => void;
+    mocks.mutations.createSurveyVote.mockImplementationOnce(
+      () =>
+        new Promise<void>(resolve => {
+          confirm = resolve;
+        })
+    );
+    const { result } = renderHook(() => useStatementDetail({ id: 'statement-1' }));
+    let pending!: Promise<void>;
+    act(() => {
+      pending = result.current.handleSurveyVote('option-2', 'old-vote');
+    });
+    expect(result.current.isSurveyVotePending).toBe(true);
+    await act(async () => result.current.handleSurveyRetract('old-vote'));
+    expect(mocks.mutations.deleteSurveyVote).not.toHaveBeenCalled();
+    expect(mocks.voteSuccess).not.toHaveBeenCalled();
+    await act(async () => {
+      confirm();
+      await pending;
+    });
+    expect(mocks.voteSuccess).toHaveBeenCalledOnce();
+    expect(result.current.isSurveyVotePending).toBe(false);
   });
 
   it('lazily creates threads and switches comment votes before deleting the statement', async () => {

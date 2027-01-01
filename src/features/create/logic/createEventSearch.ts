@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 const dateInputPattern = /^\d{4}-\d{2}-\d{2}$/;
 const timeInputPattern = /^\d{2}:\d{2}$/;
-export const createEventTypeValues = [
+const createEventTypeValues = [
   'delegate_assembly',
   'general_assembly',
   'open',

@@ -32,7 +32,6 @@ vi.mock('../useAuthVerification', () => ({
 }));
 vi.mock('@/features/shared/hooks/use-translation', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
-  translate: () => 'text',
 }));
 
 import { useVerifyFormController } from '../useVerifyFormController';
@@ -155,6 +154,7 @@ describe('useVerifyFormController', () => {
     expect(mocks.verify).not.toHaveBeenCalled();
 
     act(() => result.current.onCodePaste(valid));
+    expect(valid.clipboardData.getData).toHaveBeenCalledWith('text/plain');
     expect(result.current.code).toEqual(['1', '2', '3', '4', '5', '6']);
     await waitFor(() => expect(mocks.verify).toHaveBeenCalledWith('person@example.test', '123456'));
   });

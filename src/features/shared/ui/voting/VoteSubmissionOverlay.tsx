@@ -179,7 +179,10 @@ export function VoteSubmissionOverlay({
             transition={{ duration: reducedMotion ? 0 : 0.28, ease: [0.16, 1, 0.3, 1] }}
           >
             <div className="w-full text-center">
-              <p className="text-muted-foreground text-xs font-semibold tracking-[0.18em] uppercase">
+              <p
+                role="status"
+                className="text-muted-foreground text-xs font-semibold tracking-[0.18em] uppercase"
+              >
                 {getStatusText(status, errorDetails)}
               </p>
               <h2 id={titleId} className="mt-2 text-2xl leading-tight font-semibold sm:text-3xl">

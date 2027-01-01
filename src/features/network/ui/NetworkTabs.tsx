@@ -1,5 +1,9 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/features/shared/ui/ui/tabs';
 import { useTranslation } from '@/features/shared/hooks/use-translation';
+import {
+  APP_TUTORIAL_NETWORK_MANAGEMENT_OPENED_ACTION,
+  reportAppTutorialAction,
+} from '@/features/app-tutorial/events';
 import type { NetworkTab } from '../types/network.types';
 
 interface NetworkTabsProps {
@@ -26,7 +30,15 @@ export function NetworkTabs({
   return (
     <Tabs
       value={activeTab}
-      onValueChange={value => onTabChange(value as NetworkTab)}
+      onValueChange={value => {
+        if (value === 'manage-network') {
+          reportAppTutorialAction({
+            type: 'action',
+            event: APP_TUTORIAL_NETWORK_MANAGEMENT_OPENED_ACTION,
+          });
+        }
+        onTabChange(value as NetworkTab);
+      }}
       className="space-y-4"
     >
       <TabsList>

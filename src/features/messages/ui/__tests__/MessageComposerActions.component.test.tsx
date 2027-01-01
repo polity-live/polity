@@ -1,7 +1,8 @@
 /* @vitest-environment jsdom */
 
-import { createRef, type ReactNode } from 'react';
+import { cloneElement, createRef, type ReactNode } from 'react';
 import { cleanup, fireEvent, render } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { AssistantMessageInputView } from '../AssistantMessageInputView';
@@ -93,7 +94,7 @@ const actions = (id: string) =>
   Array.from(document.querySelectorAll(`[data-action-id="${id}"]`)) as HTMLElement[];
 
 describe('message composer action contracts', () => {
-  it('runs regular composer input, attachment, suggestion, upload, send, and submit effects', () => {
+  it('runs regular composer input, attachment, suggestion, upload, send, and submit effects', async () => {
     const attachments = {
       selectedAttachments: [{ entityType: 'document', entityId: 'document-1', title: 'Agenda' }],
       isUploadingAttachments: false,
@@ -105,7 +106,7 @@ describe('message composer action contracts', () => {
     const handleAttachmentTypeSelect = vi.fn();
     const handleAttachmentSelect = vi.fn();
     const handleSendMessage = vi.fn();
-    render(
+    const composer = (
       <MessageInputView
         conversation={{ status: 'accepted' }}
         t={t}
@@ -133,7 +134,12 @@ describe('message composer action contracts', () => {
       />
     );
 
-    fireEvent.click(action('messages.composer.attachment.remove'));
+    const view = render(composer);
+    const removeAttachment = action('messages.composer.attachment.remove') as HTMLButtonElement;
+    expect(removeAttachment.disabled).toBe(false);
+    removeAttachment.focus();
+    expect(document.activeElement).toBe(removeAttachment);
+    await userEvent.setup().keyboard('{Enter}');
     fireEvent.change(action('messages.composer.text.change'), {
       target: { value: 'Updated', selectionStart: 7 },
     });
@@ -154,6 +160,12 @@ describe('message composer action contracts', () => {
     expect(handleSendMessage).toHaveBeenCalledTimes(2);
     expect(attachments.addUploadedFiles).toHaveBeenCalledWith([file]);
     expect(action('messages.composer.file.upload')).toBeTruthy();
+
+    view.rerender(cloneElement(composer, { isSending: true }));
+    const pendingRemove = action('messages.composer.attachment.remove') as HTMLButtonElement;
+    expect(pendingRemove.disabled).toBe(true);
+    fireEvent.click(pendingRemove);
+    expect(attachments.removeAttachment).toHaveBeenCalledTimes(1);
   });
 
   it('runs every assistant composer intent against deterministic component boundaries', () => {

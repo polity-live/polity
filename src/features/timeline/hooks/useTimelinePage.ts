@@ -76,6 +76,7 @@ export function useTimelinePage({ userId: userIdProp, groupId }: UseTimelinePage
     decisions: decisionTerminal.decisions,
     decisionsLoading: decisionTerminal.isLoading,
   });
+  const effectiveRadius = civicTimeline.userCoordinates ? radiusKm : DEFAULT_RADIUS;
 
   const activeFilterCount = useMemo(
     () =>
@@ -84,9 +85,9 @@ export function useTimelinePage({ userId: userIdProp, groupId }: UseTimelinePage
         totalContentTypeCount: CIVIC_TIMELINE_CONTENT_TYPES.length,
         dateRange: filters.dateRange,
         topicsCount: filters.topics.length,
-        radiusKm,
+        radiusKm: effectiveRadius,
       }),
-    [filters.contentTypes.length, filters.dateRange, filters.topics.length, radiusKm]
+    [filters.contentTypes.length, filters.dateRange, filters.topics.length, effectiveRadius]
   );
 
   const handleSortChange = useCallback(

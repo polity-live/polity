@@ -37,6 +37,23 @@ function handleFromPrefix(prefix: string, suffix: string) {
     .slice(0, 58);
 }
 
+export async function seedOrganizedEvent(
+  id: string,
+  title: string,
+  groupId: string,
+  userId: string
+) {
+  const sql = db();
+  const eventParticipantId = fixtureId(`event-participant:${id}:${userId}`);
+  const eventRoleId = fixtureId(`event-organizer:${id}`);
+
+  await insertEvent(sql, id, title, groupId, userId);
+  await insertEventParticipant(sql, eventParticipantId, id, userId, groupId);
+  await insertEventOrganizerRole(sql, eventRoleId, `${title} Organizer`, id);
+  await insertEventActionRights(sql, eventRoleId, id);
+  await insertEventParticipantRole(sql, eventParticipantId, eventRoleId, userId);
+}
+
 export async function seedCreatePrerequisites(prefix: string, userId: string): Promise<SeedData> {
   const sql = db();
 

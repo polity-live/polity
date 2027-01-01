@@ -8,6 +8,7 @@ export function CityDesignNumberInput({
   onCommit,
   min,
   max,
+  integer = false,
   onFocus,
   onEditEnd,
   disabled,
@@ -15,6 +16,7 @@ export function CityDesignNumberInput({
 }: Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange' | 'onBlur'> & {
   value: number | string;
   onCommit: (value: number) => void;
+  integer?: boolean;
   onEditEnd?: () => void;
 }) {
   const { t } = useTranslation();
@@ -38,6 +40,7 @@ export function CityDesignNumberInput({
     const parsed = Number(normalized);
     if (
       !Number.isFinite(parsed) ||
+      (integer && !Number.isInteger(parsed)) ||
       (min != null && parsed < Number(min)) ||
       (max != null && parsed > Number(max))
     ) {
@@ -50,7 +53,7 @@ export function CityDesignNumberInput({
       <Input
         {...props}
         type="text"
-        inputMode="decimal"
+        inputMode={integer && min != null && Number(min) >= 0 ? 'numeric' : 'decimal'}
         disabled={disabled}
         min={min}
         max={max}
@@ -101,7 +104,11 @@ export function CityDesignNumberInput({
       />
       {invalid && (
         <p id={errorId} role="alert" className="text-destructive text-xs">
-          {t('features.amendments.cityDesign.inspector.invalidValue')}
+          {t(
+            integer
+              ? 'features.amendments.cityDesign.inspector.invalidInteger'
+              : 'features.amendments.cityDesign.inspector.invalidValue'
+          )}
         </p>
       )}
     </>

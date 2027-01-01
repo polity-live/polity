@@ -16,9 +16,7 @@ import { formatNamedLocation } from '@/features/shared/logic/locationHelpers';
 export const useCalendarData = () => {
   const { user } = useAuth();
 
-  const { events: eventsData } = useEventsForCalendarWithExceptions();
-
-  const isLoading = false;
+  const { events: eventsData, isLoading } = useEventsForCalendarWithExceptions();
 
   const calendarEvents: CalendarEvent[] = useMemo(() => {
     if (!user) return [];
@@ -39,7 +37,12 @@ export const useCalendarData = () => {
         return instances.map(instance => {
           const instanceDate = instance.isRecurringInstance ? instance.start_date : null;
           const bookingCount = isMeeting
-            ? getInstanceBookingCount(participants, event.creator_id, instanceDate)
+            ? getInstanceBookingCount(
+                participants,
+                event.creator_id,
+                instanceDate,
+                event.meeting_booking_counts
+              )
             : undefined;
           const bookedByMe = isMeeting
             ? isBookedByUser(participants, user.id, instanceDate)
@@ -90,5 +93,5 @@ export const useCalendarData = () => {
     return userEvents;
   }, [eventsData, user]);
 
-  return { events: calendarEvents, isLoading };
+  return { events: calendarEvents, isLoading: Boolean(user) && isLoading };
 };

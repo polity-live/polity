@@ -6,6 +6,8 @@ import type { EventParticipantsByUserRow } from '@/zero/events/queries';
 import type { AmendmentCollaboratorsByUserRow } from '@/zero/amendments/queries';
 import type { BloggersByUserRow } from '@/zero/blogs/queries';
 
+export const ACTIVE_BLOG_RELATION_STATUSES = ['writer', 'member', 'admin', 'owner'];
+
 /** Union of all membership-like zero row types */
 export type FilterableRecord =
   | GroupMembershipsByUserRow
@@ -152,8 +154,8 @@ export function useUserMembershipsFilters({
   const blogRelationsByStatus: MembershipsByStatus = useMemo(
     () => ({
       invited: filteredBlogRelations.filter(b => b.status === 'invited'),
-      active: filteredBlogRelations.filter(
-        b => b.status === 'writer' || b.status === 'owner' || b.status === 'member'
+      active: filteredBlogRelations.filter(b =>
+        ACTIVE_BLOG_RELATION_STATUSES.includes(b.status ?? '')
       ),
       requested: filteredBlogRelations.filter(b => b.status === 'requested'),
     }),

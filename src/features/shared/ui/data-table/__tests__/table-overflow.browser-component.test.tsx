@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
-import { page } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 
 import '@/styles.css';
 
@@ -64,6 +64,140 @@ const layouts = [
   { width: 375, virtual: false },
   { width: 375, virtual: true },
 ];
+
+it('lets keyboard users scroll a named read-only table when it overflows', async () => {
+  await page.viewport(1095, 800);
+  const columns: ColumnDef<(typeof windowRows)[number]>[] = [
+    { id: 'description', header: 'Description', cell: ({ row }) => row.original.description },
+  ];
+  render(
+    <div data-testid="models-layout" style={{ width: 320 }}>
+      <DataTable
+        ariaLabel="Available models"
+        columns={columns}
+        data={windowRows.slice(0, 1)}
+        tableClassName="min-w-[36rem]"
+        enablePagination={false}
+      />
+    </div>
+  );
+  const viewport = screen.getByRole('table').parentElement!;
+
+  expect(viewport.scrollWidth).toBeGreaterThan(viewport.clientWidth);
+  expect(screen.getByRole('region', { name: 'Available models' })).toBe(viewport);
+  await userEvent.tab();
+  expect(document.activeElement).toBe(viewport);
+  await userEvent.keyboard('{ArrowRight}');
+  await expect.poll(() => viewport.scrollLeft).toBeGreaterThan(0);
+
+  const observedWidths: number[] = [];
+  const observer = new ResizeObserver(entries => {
+    for (const entry of entries) observedWidths.push(entry.contentRect.width);
+  });
+  observer.observe(viewport);
+  try {
+    screen.getByTestId('models-layout').style.width = '100%';
+    await expect
+      .poll(() => ({
+        horizontal: viewport.scrollWidth - viewport.clientWidth,
+        vertical: viewport.scrollHeight - viewport.clientHeight,
+      }))
+      .toEqual({ horizontal: 0, vertical: 0 });
+    await expect
+      .poll(() => ({
+        hasTabStop: viewport.hasAttribute('tabindex'),
+        observedWidths: [...observedWidths],
+        layoutWidth: viewport.clientWidth,
+        swipeLocked: viewport.hasAttribute('data-swipe-lock'),
+        focused: document.activeElement === viewport,
+        documentVisibility: document.visibilityState,
+      }))
+      .toMatchObject({ hasTabStop: false });
+  } finally {
+    observer.disconnect();
+  }
+  expect(screen.queryByRole('region', { name: 'Available models' })).toBeNull();
+});
+
+it('does not add a vertical tab stop for visual overflow below the table rows', async () => {
+  await page.viewport(1095, 800);
+  const columns: ColumnDef<(typeof windowRows)[number]>[] = [
+    {
+      id: 'description',
+      header: 'Description',
+      cell: ({ row }) => (
+        <>
+          {row.original.description}
+          <span
+            aria-hidden
+            style={{ position: 'absolute', bottom: -8, left: 0, width: 8, height: 8 }}
+          />
+        </>
+      ),
+    },
+  ];
+  render(
+    <DataTable
+      ariaLabel="Available models"
+      columns={columns}
+      data={windowRows.slice(0, 1)}
+      enablePagination={false}
+    />
+  );
+  const table = screen.getByRole('table');
+  const viewport = table.parentElement!;
+  expect(viewport.scrollHeight).toBeGreaterThan(viewport.clientHeight);
+  expect(table.offsetHeight).toBe(viewport.clientHeight);
+  expect(viewport.hasAttribute('tabindex')).toBe(false);
+  expect(screen.queryByRole('region', { name: 'Available models' })).toBeNull();
+});
+
+it('gives an overflowing virtual table its own keyboard stop before row actions', async () => {
+  await page.viewport(320, 740);
+  const columns: ColumnDef<(typeof windowRows)[number]>[] = [
+    { id: 'description', header: 'Description', cell: ({ row }) => row.original.description },
+    { id: 'actions', header: 'Actions', cell: () => <Button>Manage</Button> },
+  ];
+  render(
+    <VirtualDataTable
+      ariaLabel="Group members"
+      columns={columns}
+      source={{
+        context: {},
+        historyKey: 'window-test',
+        getPageQuery: vi.fn(),
+        getSingleQuery: vi.fn(),
+        getRowKey: row => row.id,
+        toStartRow: row => row.id,
+      }}
+      tableClassName="min-w-[36rem]"
+      viewportClassName="max-h-60"
+    />
+  );
+  const viewport = screen.getByRole('table').parentElement!;
+
+  expect(viewport.scrollWidth).toBeGreaterThan(viewport.clientWidth);
+  expect(viewport.scrollHeight).toBeGreaterThan(viewport.clientHeight);
+  await userEvent.tab();
+  expect(document.activeElement).toBe(viewport);
+  expect(screen.getByRole('region', { name: 'Group members' })).toBe(viewport);
+  await userEvent.keyboard('{ArrowRight}');
+  await expect.poll(() => viewport.scrollLeft).toBeGreaterThan(0);
+  await userEvent.keyboard('{ArrowDown}');
+  await expect.poll(() => viewport.scrollTop).toBeGreaterThan(0);
+  await userEvent.tab();
+  expect(document.activeElement).toBe(screen.getAllByRole('button', { name: 'Manage' })[0]);
+
+  await page.viewport(1095, 800);
+  await expect.poll(() => viewport.scrollWidth - viewport.clientWidth).toBe(0);
+  await expect.poll(() => viewport.hasAttribute('data-swipe-lock')).toBe(false);
+  expect(viewport.scrollHeight).toBeGreaterThan(viewport.clientHeight);
+  expect(viewport.tabIndex).toBe(0);
+  viewport.style.maxHeight = 'none';
+  await expect.poll(() => viewport.scrollHeight - viewport.clientHeight).toBe(0);
+  await expect.poll(() => viewport.hasAttribute('tabindex')).toBe(false);
+  expect(screen.queryByRole('region', { name: 'Group members' })).toBeNull();
+});
 
 it.each(layouts.flatMap(layout => ['light', 'dark'].map(theme => ({ ...layout, theme }))))(
   'matches the $theme table surface and exposes pinned actions at $width px (virtual: $virtual)',

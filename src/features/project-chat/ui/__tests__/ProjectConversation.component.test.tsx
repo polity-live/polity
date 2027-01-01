@@ -14,6 +14,7 @@ const state = vi.hoisted(() => ({
   editorWorkspaceId: null as string | null,
   contextReferences: [] as any[],
   sourceContext: undefined as any,
+  isCompressing: false,
   mutate: vi.fn(),
   fetch: vi.fn(),
   flush: vi.fn(),
@@ -128,7 +129,7 @@ vi.mock('@/features/messages/hooks/useAssistantChat', async () => {
         streamingText: '',
         isThinking: false,
         isToolCalling: false,
-        isCompressing: false,
+        isCompressing: state.isCompressing,
         streamError: error,
         activeToolName: null,
         activeToolCall: null,
@@ -163,6 +164,7 @@ vi.mock('@/features/messages/ui/AssistantMessageContentView', () => ({
       data-testid="shared-assistant-chat"
       data-compact={String(props.compact)}
       data-active={String(props.active)}
+      data-compressing={String(Boolean(props.streamingAssistantMessage?.isCompressing))}
     >
       <button
         type="button"
@@ -225,6 +227,7 @@ beforeEach(() => {
   state.editorWorkspaceId = null;
   state.contextReferences = [];
   state.sourceContext = undefined;
+  state.isCompressing = false;
   state.navigate.mockReset();
   state.focus.mockReset().mockResolvedValue(undefined);
   state.amendment = false;
@@ -489,6 +492,13 @@ it('uses the shared assistant view, flushes the editor and sends through the exi
   expect(screen.getByRole('link', { name: 'messages' }).getAttribute('href')).toBe(
     `/messages?conversationId=${chatId}`
   );
+});
+
+it('passes history compression to the chat before any reply text arrives', () => {
+  state.isCompressing = true;
+  render(<ProjectConversation conversationId={chatId} context={{ surface: 'studio' }} />);
+
+  expect(screen.getByTestId('shared-assistant-chat').getAttribute('data-compressing')).toBe('true');
 });
 
 it('does not start an AI run if the editor cannot confirm its save', async () => {

@@ -4,10 +4,16 @@ import {
   usePqlCollection,
   type PqlQuickFilterDefinition,
 } from '@/features/pql/hooks/usePqlCollection';
-import type { PqlFieldDefinition } from '@/features/pql/logic/applyPqlFilter';
+import {
+  createTranslatedPqlOption,
+  type PqlFieldDefinition,
+} from '@/features/pql/logic/applyPqlFilter';
 import type { GroupPaymentRow } from '@/zero/groups/queries';
 import type { ChartData, FinancialSummary } from '../types/group.types';
-import { translate as translateText } from '@/features/shared/hooks/use-translation';
+import {
+  translate as translateText,
+  useTranslation,
+} from '@/features/shared/hooks/use-translation';
 import { usePreferenceState } from '@/zero/preferences/usePreferenceState';
 import { usePaymentConversions } from '../hooks/usePaymentConversions';
 import { useFinancialData } from '../hooks/useFinancialData';
@@ -138,6 +144,7 @@ export function PaymentsSection({
   void _summary;
   void _incomeData;
   void _expenditureData;
+  const { t } = useTranslation();
   const { displayCurrency } = usePreferenceState();
   const [targetCurrency, setTargetCurrency] = useState<CurrencyCode>(displayCurrency);
   useEffect(() => setTargetCurrency(displayCurrency), [displayCurrency]);
@@ -178,29 +185,31 @@ export function PaymentsSection({
     () => [
       {
         key: 'label',
-        label: translateText('generated.inline.0167_label_74341e3c'),
+        label: t('generated.inline.0167_label_74341e3c'),
         kind: 'text',
         operators: ['contains', 'eq'],
         getValue: payment => payment.label,
       },
       {
         key: 'type',
-        label: translateText('generated.inline.0168_type_3deb7456'),
+        label: t('generated.inline.0168_type_3deb7456'),
         kind: 'enum',
         operators: ['eq', 'in'],
-        options: PAYMENT_TYPES.map(value => ({ value, label: getPaymentTypeLabel(value) })),
+        options: PAYMENT_TYPES.map(value =>
+          createTranslatedPqlOption(value, `features.groups.paymentTypes.${value}`, t)
+        ),
         getValue: payment => payment.type,
       },
       {
         key: 'amount',
-        label: translateText('generated.inline.0169_amount_43dc8532'),
+        label: t('generated.inline.0169_amount_43dc8532'),
         kind: 'number',
         operators: ['eq', 'gt', 'gte', 'lt', 'lte'],
         getValue: payment => payment.amount,
       },
       {
         key: 'currency',
-        label: translateText('pages.create.payment.currency'),
+        label: t('pages.create.payment.currency'),
         kind: 'enum',
         operators: ['eq', 'in'],
         options: Array.from(new Set(payments.map(payment => payment.currency || 'EUR'))).map(
@@ -210,18 +219,18 @@ export function PaymentsSection({
       },
       {
         key: 'direction',
-        label: translateText('generated.inline.0170_direction_fd8e45ba'),
+        label: t('generated.inline.0170_direction_fd8e45ba'),
         kind: 'enum',
         operators: ['eq', 'in'],
         options: [
-          { value: 'income', label: translateText('generated.inline.0171_income_1c89b1f2') },
-          { value: 'expense', label: translateText('generated.inline.0172_expense_a0db8e68') },
+          createTranslatedPqlOption('income', 'generated.inline.0171_income_1c89b1f2', t),
+          createTranslatedPqlOption('expense', 'generated.inline.0172_expense_a0db8e68', t),
         ],
         getValue: payment => getPaymentDirection(payment, groupId),
       },
       {
         key: 'counterparty_keys',
-        label: translateText('generated.inline.0173_counterparty_97b2be49'),
+        label: t('generated.inline.0173_counterparty_97b2be49'),
         kind: 'entity',
         operators: ['in'],
         options: counterpartyOptions,
@@ -232,22 +241,22 @@ export function PaymentsSection({
       },
       {
         key: 'created_at',
-        label: translateText('generated.inline.0089_created_accf40c8'),
+        label: t('generated.inline.0089_created_accf40c8'),
         kind: 'date',
         operators: ['gt', 'gte', 'lt', 'lte'],
         getValue: payment => payment.created_at,
       },
     ],
-    [counterpartyOptions, groupId, payments]
+    [counterpartyOptions, groupId, payments, t]
   );
 
   const quickFilters = useMemo<readonly PqlQuickFilterDefinition<PaymentFieldKey>[]>(
     () => [
-      { fieldKey: 'direction', label: translateText('generated.inline.0170_direction_fd8e45ba') },
-      { fieldKey: 'type', label: translateText('generated.inline.0168_type_3deb7456') },
-      { fieldKey: 'currency', label: translateText('pages.create.payment.currency') },
+      { fieldKey: 'direction', label: t('generated.inline.0170_direction_fd8e45ba') },
+      { fieldKey: 'type', label: t('generated.inline.0168_type_3deb7456') },
+      { fieldKey: 'currency', label: t('pages.create.payment.currency') },
     ],
-    []
+    [t]
   );
 
   const {

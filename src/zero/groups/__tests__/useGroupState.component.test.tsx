@@ -481,7 +481,7 @@ describe('focused group query hooks', () => {
     mocks.results.set('groups.subscribersByGroup', [{ id: 'subscriber' }]);
     expect(renderHook(() => subject.useGroupSubscribers('group-a')).result.current).toEqual({
       groupName: 'Alpha',
-      subscriberCount: 1,
+      subscriberCount: 9,
       subscribers: [{ id: 'subscriber' }],
       isLoading: false,
     });
@@ -492,7 +492,13 @@ describe('focused group query hooks', () => {
       subscribers: [],
       isLoading: false,
     });
+    mocks.results.set('groups.byIdBasic', [{ name: 'Alpha' }]);
+    mocks.results.set('groups.subscribersByGroup', [{ id: 'subscriber' }]);
+    expect(
+      renderHook(() => subject.useGroupSubscribers('group-a')).result.current.subscriberCount
+    ).toBe(1);
     mocks.results.delete('groups.byIdBasic');
+    mocks.results.delete('groups.subscribersByGroup');
     expect(renderHook(() => subject.useGroupSubscribers(undefined)).result.current).toEqual({
       groupName: 'Group',
       subscriberCount: 0,

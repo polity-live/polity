@@ -116,6 +116,7 @@ export const notificationsTranslations = {
   },
   generated: {
     titles: {
+      groupInvitationWithdrawn: 'Group invitation withdrawn',
       agendaItemUnassigned: 'Agenda assignment removed',
       candidateNominated: 'You were nominated',
       studioCollaborationChanged: 'Studio collaboration updated',
@@ -140,6 +141,8 @@ export const notificationsTranslations = {
       blogDownvoted: 'Blog downvoted',
     },
     messages: {
+      yourGroupInvitationWithdrawn: 'Your invitation to join {{groupName}} was withdrawn.',
+      groupInvitationWithdrawn: 'An invitation to join {{groupName}} was withdrawn.',
       todoDueWithinDay: '“{{todoTitle}}” is due within the next 24 hours.',
       agendaItemUnassigned: 'You are no longer leading “{{agendaItemTitle}}”.',
       agendaItemUnassignedGeneric: 'An agenda item is no longer assigned to you.',

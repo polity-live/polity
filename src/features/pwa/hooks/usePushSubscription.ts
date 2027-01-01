@@ -11,14 +11,16 @@ interface UsePushSubscriptionReturn {
   isSupported: boolean;
   isSubscribed: boolean;
   isLoading: boolean;
+  isOnline: boolean;
   permission: NotificationPermission;
   error: string | null;
   serviceWorkerReady: boolean;
   serverSynchronized: boolean;
+  serverRemovalPending: boolean;
   requiresIosInstall: boolean;
   deviceId: string | null;
   subscribe: () => Promise<void>;
-  unsubscribe: () => Promise<void>;
+  unsubscribe: () => Promise<'removed' | 'pending'>;
   requestPermission: () => Promise<NotificationPermission>;
   refresh: () => Promise<void>;
 }
@@ -26,6 +28,8 @@ interface UsePushSubscriptionReturn {
 interface ServerSubscriptionResponse {
   subscription: { id: string; endpoint: string; device_id: string } | null;
 }
+
+const BROWSER_PUSH_OPERATION_TIMEOUT_MS = 15_000;
 
 function urlBase64ToUint8Array(base64String: string): Uint8Array<ArrayBuffer> {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
@@ -59,20 +63,74 @@ function subscriptionKeys(subscription: PushSubscription) {
   return keys as { auth: string; p256dh: string };
 }
 
+async function runBrowserPushOperation<T>(
+  operation: () => Promise<T>,
+  failureMessage: string,
+  timeoutMessage = failureMessage
+) {
+  let timeout: ReturnType<typeof setTimeout> | undefined;
+  try {
+    const result = operation();
+    const deadline = new Promise<never>((_, reject) => {
+      timeout = setTimeout(
+        () => reject(new Error(timeoutMessage)),
+        BROWSER_PUSH_OPERATION_TIMEOUT_MS
+      );
+    });
+    return await Promise.race([result, deadline]);
+  } catch (error) {
+    if (error instanceof DOMException) {
+      throw new Error(failureMessage, { cause: error });
+    }
+    throw error;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+function getBrowserSubscription(
+  registration: ServiceWorkerRegistration | undefined,
+  t: ReturnType<typeof useTranslation>['t']
+) {
+  if (!registration) return null;
+  return runBrowserPushOperation(
+    () => registration.pushManager.getSubscription(),
+    t('components.pushNotifications.errors.subscriptionLookupFailed')
+  );
+}
+
+function subscribeBrowserDevice(
+  registration: ServiceWorkerRegistration,
+  applicationServerKey: Uint8Array<ArrayBuffer>,
+  t: ReturnType<typeof useTranslation>['t']
+) {
+  return runBrowserPushOperation(
+    () => registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey }),
+    t('components.pushNotifications.errors.subscribeFailed'),
+    t('components.pushNotifications.errors.subscriptionTimeout')
+  );
+}
+
 export function usePushSubscription(): UsePushSubscriptionReturn {
   const { t } = useTranslation();
   const { user } = useAuth();
   const [isSupported, setIsSupported] = useState(false);
   const [isSubscribed, setIsSubscribed] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [isOnline, setIsOnline] = useState(
+    () => typeof navigator === 'undefined' || navigator.onLine
+  );
   const [permission, setPermission] = useState<NotificationPermission>('default');
   const [error, setError] = useState<string | null>(null);
   const [serviceWorkerReady, setServiceWorkerReady] = useState(false);
   const [serverSynchronized, setServerSynchronized] = useState(false);
+  const [pendingRemovalUser, setPendingRemovalUser] = useState<string | null>(null);
   const [requiresIosInstall, setRequiresIosInstall] = useState(false);
   const [deviceId, setDeviceId] = useState<string | null>(null);
   const tRef = useRef(t);
   const refreshSequence = useRef(0);
+  const changingSubscription = useRef(false);
+  const refreshAfterChange = useRef(false);
   tRef.current = t;
 
   const unregisterServerDevice = useCallback(async (currentDeviceId: string) => {
@@ -100,6 +158,10 @@ export function usePushSubscription(): UsePushSubscriptionReturn {
   );
 
   const refresh = useCallback(async () => {
+    if (changingSubscription.current) {
+      refreshAfterChange.current = true;
+      return;
+    }
     const sequence = ++refreshSequence.current;
     const iosInstallRequired = requiresIosHomeScreenInstall();
     const supported =
@@ -126,13 +188,23 @@ export function usePushSubscription(): UsePushSubscriptionReturn {
     try {
       const registration = await navigator.serviceWorker.getRegistration('/');
       setServiceWorkerReady(Boolean(registration?.active));
-      let subscription = await registration?.pushManager.getSubscription();
-
-      if (Notification.permission !== 'granted' || !subscription) {
-        await unregisterServerDevice(currentDeviceId);
-        if (sequence === refreshSequence.current) {
+      let subscription = await getBrowserSubscription(registration, tRef.current);
+      if (sequence !== refreshSequence.current) return;
+      if (!navigator.onLine) {
+        if (Notification.permission !== 'granted' || !subscription) {
           setIsSubscribed(false);
           setServerSynchronized(false);
+        }
+        return;
+      }
+
+      if (Notification.permission !== 'granted' || !subscription) {
+        setIsSubscribed(false);
+        setServerSynchronized(false);
+        await unregisterServerDevice(currentDeviceId);
+        if (sequence === refreshSequence.current) {
+          setServerSynchronized(true);
+          setPendingRemovalUser(null);
           setError(null);
         }
         return;
@@ -146,10 +218,7 @@ export function usePushSubscription(): UsePushSubscriptionReturn {
         await subscription.unsubscribe();
         await unregisterServerDevice(currentDeviceId);
         const readyRegistration = await ensureServiceWorker();
-        subscription = await readyRegistration.pushManager.subscribe({
-          userVisibleOnly: true,
-          applicationServerKey: expectedKey,
-        });
+        subscription = await subscribeBrowserDevice(readyRegistration, expectedKey, tRef.current);
       }
 
       await synchronizeServer(subscription, currentDeviceId);
@@ -157,6 +226,7 @@ export function usePushSubscription(): UsePushSubscriptionReturn {
         setServiceWorkerReady(true);
         setServerSynchronized(true);
         setIsSubscribed(true);
+        setPendingRemovalUser(null);
         setError(null);
       }
     } catch (refreshError) {
@@ -174,6 +244,15 @@ export function usePushSubscription(): UsePushSubscriptionReturn {
     }
   }, [synchronizeServer, unregisterServerDevice, user]);
 
+  const finishSubscriptionChange = useCallback(() => {
+    changingSubscription.current = false;
+    setIsLoading(false);
+    if (refreshAfterChange.current) {
+      refreshAfterChange.current = false;
+      void refresh();
+    }
+  }, [refresh]);
+
   useEffect(() => {
     void refresh();
   }, [refresh]);
@@ -182,11 +261,19 @@ export function usePushSubscription(): UsePushSubscriptionReturn {
     const handleEnvironmentChange = () => {
       if (document.visibilityState === 'visible') void refresh();
     };
+    const handleNetworkChange = () => {
+      setIsOnline(navigator.onLine);
+      if (navigator.onLine) void refresh();
+    };
     window.addEventListener('focus', handleEnvironmentChange);
     document.addEventListener('visibilitychange', handleEnvironmentChange);
+    window.addEventListener('online', handleNetworkChange);
+    window.addEventListener('offline', handleNetworkChange);
     return () => {
       window.removeEventListener('focus', handleEnvironmentChange);
       document.removeEventListener('visibilitychange', handleEnvironmentChange);
+      window.removeEventListener('online', handleNetworkChange);
+      window.removeEventListener('offline', handleNetworkChange);
     };
   }, [refresh]);
 
@@ -218,7 +305,12 @@ export function usePushSubscription(): UsePushSubscriptionReturn {
       setError(unsupportedError);
       throw new Error(unsupportedError);
     }
+    if (!navigator.onLine) {
+      throw new Error(tRef.current('components.pushNotifications.errors.offlineActivation'));
+    }
 
+    changingSubscription.current = true;
+    refreshSequence.current += 1;
     setIsLoading(true);
     setError(null);
     try {
@@ -240,20 +332,18 @@ export function usePushSubscription(): UsePushSubscriptionReturn {
         throw new Error(tRef.current('components.pushNotifications.errors.vapidMissing'));
       const expectedKey = urlBase64ToUint8Array(vapidPublicKey);
       const registration = await ensureServiceWorker();
-      let subscription = await registration.pushManager.getSubscription();
+      let subscription = await getBrowserSubscription(registration, tRef.current);
       if (subscription && !keysMatch(subscription.options.applicationServerKey, expectedKey)) {
         await subscription.unsubscribe();
         subscription = null;
       }
-      subscription ??= await registration.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: expectedKey,
-      });
+      subscription ??= await subscribeBrowserDevice(registration, expectedKey, tRef.current);
 
       await synchronizeServer(subscription, deviceId);
       setServiceWorkerReady(true);
       setServerSynchronized(true);
       setIsSubscribed(true);
+      setPendingRemovalUser(null);
       setPermission(Notification.permission);
     } catch (subscribeError) {
       const subscribeMessage =
@@ -265,24 +355,46 @@ export function usePushSubscription(): UsePushSubscriptionReturn {
       setServerSynchronized(false);
       throw subscribeError;
     } finally {
-      setIsLoading(false);
+      finishSubscriptionChange();
     }
-  }, [deviceId, isSupported, requestPermission, requiresIosInstall, synchronizeServer, user]);
+  }, [
+    deviceId,
+    finishSubscriptionChange,
+    isSupported,
+    requestPermission,
+    requiresIosInstall,
+    synchronizeServer,
+    user,
+  ]);
 
-  const unsubscribe = useCallback(async () => {
+  const unsubscribe = useCallback(async (): Promise<'removed' | 'pending'> => {
     if (!user || !deviceId) {
       throw new Error(tRef.current('components.pushNotifications.errors.notLoggedIn'));
     }
+    changingSubscription.current = true;
+    refreshSequence.current += 1;
     setIsLoading(true);
     setError(null);
+    let browserUnsubscribed = false;
     try {
       const registration = await navigator.serviceWorker.getRegistration('/');
-      const subscription = await registration?.pushManager.getSubscription();
-      if (subscription) await subscription.unsubscribe();
-      await unregisterServerDevice(deviceId);
+      const subscription = await getBrowserSubscription(registration, tRef.current);
+      if (subscription && !(await subscription.unsubscribe())) {
+        const remaining = await getBrowserSubscription(registration, tRef.current);
+        if (remaining)
+          throw new Error(tRef.current('components.pushNotifications.errors.unsubscribeFailed'));
+      }
+      browserUnsubscribed = true;
       setIsSubscribed(false);
       setServerSynchronized(false);
+      setPendingRemovalUser(user.id);
+      if (!navigator.onLine) return 'pending';
+      await unregisterServerDevice(deviceId);
+      setServerSynchronized(true);
+      setPendingRemovalUser(null);
+      return 'removed';
     } catch (unsubscribeError) {
+      if (browserUnsubscribed && !navigator.onLine) return 'pending';
       const unsubscribeMessage =
         unsubscribeError instanceof Error
           ? unsubscribeError.message
@@ -290,18 +402,20 @@ export function usePushSubscription(): UsePushSubscriptionReturn {
       setError(unsubscribeMessage);
       throw unsubscribeError;
     } finally {
-      setIsLoading(false);
+      finishSubscriptionChange();
     }
-  }, [deviceId, unregisterServerDevice, user]);
+  }, [deviceId, finishSubscriptionChange, unregisterServerDevice, user]);
 
   return {
     isSupported,
     isSubscribed,
     isLoading,
+    isOnline,
     permission,
     error,
     serviceWorkerReady,
     serverSynchronized,
+    serverRemovalPending: pendingRemovalUser !== null && pendingRemovalUser === user?.id,
     requiresIosInstall,
     deviceId,
     subscribe,

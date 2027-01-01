@@ -39,6 +39,7 @@ const requiredProps = {
   selectedOsmWay: null,
   selectedOsmFocusRequestKey: 0,
   interactionMode: 'select',
+  onInteractionModeChange: vi.fn(),
   readOnly: false,
   onPointerDown: vi.fn(),
   onPointerMove: vi.fn(),

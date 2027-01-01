@@ -63,7 +63,7 @@ export function ChangeRoleDialog<TRole extends ParticipationRoleLike>({
 }: ChangeRoleDialogProps<TRole>) {
   const language = useLanguageStore(state => state.language);
   const displayRole = (role: TRole) => localizeRoleCopy(roleScope, role, language);
-  const [selectedRoleIds, setSelectedRoleIds] = useState<string[]>([]);
+  const [roleEdits, setRoleEdits] = useState(() => new Map<string, boolean>());
   const [rightsOpen, setRightsOpen] = useState(true);
   const selectedMemberId = memberSelection?.selectedMemberId;
   const memberReady = !memberSelection || Boolean(selectedMemberId);
@@ -73,15 +73,26 @@ export function ChangeRoleDialog<TRole extends ParticipationRoleLike>({
   const canConfirm = memberReady && (!initialRoleId || Boolean(availableInitialRoleId));
 
   useEffect(() => {
-    if (!isOpen) return;
-
-    const roleIds = currentRoles.map(role => role.id).filter(Boolean);
-    if (availableInitialRoleId) roleIds.push(availableInitialRoleId);
-    setSelectedRoleIds(memberReady ? [...new Set(roleIds)] : []);
+    setRoleEdits(new Map());
     setRightsOpen(true);
-  }, [availableInitialRoleId, currentRoles, isOpen, memberReady, selectedMemberId]);
+  }, [initialRoleId, isOpen, selectedMemberId]);
 
   const sortedRoles = useMemo(() => sortGroupRoles(roles), [roles]);
+  const baseRoleIds = useMemo(() => {
+    const ids = new Set(currentRoles.map(role => role.id).filter(Boolean));
+    if (availableInitialRoleId) ids.add(availableInitialRoleId);
+    return ids;
+  }, [availableInitialRoleId, currentRoles]);
+
+  const selectedRoleIds = useMemo(() => {
+    if (!isOpen || !memberReady) return [];
+    const ids = new Set(baseRoleIds);
+    for (const [id, checked] of roleEdits) {
+      if (!checked) ids.delete(id);
+      if (checked && roles.some(role => role.id === id)) ids.add(id);
+    }
+    return [...ids];
+  }, [baseRoleIds, isOpen, memberReady, roleEdits, roles]);
 
   const selectedRoles = useMemo(
     () => sortedRoles.filter(role => selectedRoleIds.includes(role.id)),
@@ -170,23 +181,27 @@ export function ChangeRoleDialog<TRole extends ParticipationRoleLike>({
   const handleConfirm = () => {
     if (!canConfirm) return;
     onConfirm(selectedRoleIds);
-    setSelectedRoleIds([]);
-    setRightsOpen(true);
-    onOpenChange(false);
+    handleOpenChange(false);
   };
 
   const handleOpenChange = (open: boolean) => {
     if (!open) {
-      setSelectedRoleIds([]);
+      setRoleEdits(new Map());
       setRightsOpen(true);
     }
     onOpenChange(open);
   };
 
   const toggleRoleSelection = (roleId: string, checked: boolean) => {
-    setSelectedRoleIds(previous =>
-      checked ? [...new Set([...previous, roleId])] : previous.filter(id => id !== roleId)
-    );
+    setRoleEdits(previous => {
+      const edits = new Map(previous);
+      if (checked === baseRoleIds.has(roleId)) {
+        edits.delete(roleId);
+      } else {
+        edits.set(roleId, checked);
+      }
+      return edits;
+    });
   };
   return (
     <ChangeRoleDialogView
@@ -207,7 +222,6 @@ export function ChangeRoleDialog<TRole extends ParticipationRoleLike>({
       cancelLabel={cancelLabel}
       submitLabel={submitLabel}
       selectedRoleIds={selectedRoleIds}
-      setSelectedRoleIds={setSelectedRoleIds}
       rightsOpen={rightsOpen}
       setRightsOpen={setRightsOpen}
       sortedRoles={sortedRoles}

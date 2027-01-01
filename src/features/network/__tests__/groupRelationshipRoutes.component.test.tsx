@@ -108,7 +108,8 @@ vi.mock('@/features/auth/ui/AccessDenied', () => ({
   AccessDenied: () => <div data-testid="access-denied" />,
 }));
 
-vi.mock('@/features/shared/ui/feedback', () => ({
+vi.mock('@/features/shared/ui/feedback', async importOriginal => ({
+  ...(await importOriginal<typeof import('@/features/shared/ui/feedback')>()),
   PageSkeleton: () => <div data-testid="page-skeleton" />,
 }));
 
@@ -135,6 +136,7 @@ function createBaseNetworkPageState() {
     handleRejectRequest: vi.fn(),
     handleDeleteRelationship: vi.fn(),
     isWorkflowEditorOpen: false,
+    workflowsLoading: false,
     editingWorkflow: null,
     workflowIncomingRequests: [],
     workflowAcceptedPendingRequests: [],
@@ -244,18 +246,15 @@ describe('group relationship routes', () => {
     );
   });
 
-  it.each([
-    ['workflow-2', 'workflow-2'],
-    ['removed', 'workflow-1,workflow-2'],
-  ])('opens the requested workflow or the available list for %s', (workflowId, visible) => {
+  it('opens the workflow tab directly for a focused workflow without a tab parameter', () => {
     vi.spyOn(NetworkRoute, 'useParams').mockReturnValue({ id: 'group-1' } as never);
     vi.spyOn(NetworkRoute, 'useSearch').mockReturnValue({
-      tab: 'manage-workflows',
-      workflowId,
+      workflowId: 'workflow-2',
     } as never);
     useNetworkPageMock.mockReturnValue({
       ...createBaseNetworkPageState(),
       activeTab: 'manage-workflows',
+      workflowsLoading: true,
       workflowIncomingRequests: [{ id: 'workflow-1' }, { id: 'workflow-2' }],
     });
     usePermissionsMock.mockReturnValue(
@@ -264,31 +263,44 @@ describe('group relationship routes', () => {
 
     render(<GroupNetworkPage />);
 
-    expect(screen.getByTestId('manage-workflows-tab').getAttribute('data-incoming')).toBe(visible);
-    expect(Boolean(screen.queryByRole('link', { name: /show all workflows/i }))).toBe(
-      workflowId !== 'removed'
+    expect(screen.getByTestId('network-tabs').getAttribute('data-active-tab')).toBe(
+      'manage-workflows'
     );
+    expect(screen.getByTestId('manage-workflows-tab').getAttribute('data-incoming')).toBe(
+      'workflow-2'
+    );
+    expect(screen.getByRole('link', { name: /show all workflows/i })).toBeDefined();
   });
 
-  it('reveals the show-all link once the requested workflow loads', () => {
+  it('shows loading and unavailable states for a workflow link before opening the full list', () => {
     vi.spyOn(NetworkRoute, 'useParams').mockReturnValue({ id: 'group-1' } as never);
     vi.spyOn(NetworkRoute, 'useSearch').mockReturnValue({
       tab: 'manage-workflows',
-      workflowId: 'workflow-1',
+      workflowId: 'removed',
     } as never);
     usePermissionsMock.mockReturnValue(createPermissions({ canView: true }));
-    const state = createBaseNetworkPageState();
-    useNetworkPageMock.mockReturnValue(state);
+    const state = {
+      ...createBaseNetworkPageState(),
+      workflowIncomingRequests: [{ id: 'workflow-1' }],
+    };
+    useNetworkPageMock.mockReturnValue({ ...state, workflowsLoading: true });
 
     const { rerender } = render(<GroupNetworkPage />);
-    expect(screen.queryByRole('link', { name: /show all workflows/i })).toBeNull();
-
-    useNetworkPageMock.mockReturnValue({
-      ...state,
-      workflowIncomingRequests: [{ id: 'workflow-1' }],
-    });
-    rerender(<GroupNetworkPage />);
+    expect(screen.getByRole('status').textContent).toContain('Loading workflow');
+    expect(screen.queryByTestId('manage-workflows-tab')).toBeNull();
     expect(screen.getByRole('link', { name: /show all workflows/i })).toBeDefined();
+
+    useNetworkPageMock.mockReturnValue(state);
+    rerender(<GroupNetworkPage />);
+    expect(screen.getByRole('status').textContent).toContain('This workflow is unavailable.');
+    expect(screen.queryByTestId('manage-workflows-tab')).toBeNull();
+    expect(screen.getByRole('link', { name: /show all workflows/i })).toBeDefined();
+
+    vi.spyOn(NetworkRoute, 'useSearch').mockReturnValue({ tab: 'manage-workflows' } as never);
+    rerender(<GroupNetworkPage />);
+    expect(screen.getByTestId('manage-workflows-tab').getAttribute('data-incoming')).toBe(
+      'workflow-1'
+    );
   });
 
   it('keeps the network page on the current tab when relationship view rights are missing', () => {

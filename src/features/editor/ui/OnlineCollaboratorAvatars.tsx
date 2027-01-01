@@ -1,8 +1,7 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 
-import { featureThemeClassName } from '@/features/shared/theme';
 import { useTranslation } from '@/features/shared/hooks/use-translation';
 import { SmartLink } from '@/features/shared/ui/navigation/SmartLink.tsx';
 import { Avatar, AvatarFallback, AvatarImage } from '@/features/shared/ui/ui/avatar';
@@ -76,6 +75,7 @@ export function OnlineCollaboratorAvatars({
   className,
 }: OnlineCollaboratorAvatarsProps) {
   const { t } = useTranslation();
+  const labelId = useId();
   const [openUserId, setOpenUserId] = useState<string | null>(null);
   const closeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -120,6 +120,8 @@ export function OnlineCollaboratorAvatars({
         const { user } = collaborator;
         const displayName = getDisplayName(user);
         const initials = getInitials(user);
+        const nameId = `${labelId}-${user.id}-name`;
+        const initialsId = `${labelId}-${user.id}-initials`;
         const userColor =
           presenceColorByUserId?.get(user.id) ??
           onlinePeerMap.get(user.id)?.color ??
@@ -136,7 +138,7 @@ export function OnlineCollaboratorAvatars({
               <button
                 type="button"
                 data-action-id="editor.presence.collaborator.open"
-                aria-label={displayName}
+                aria-labelledby={`${initialsId} ${nameId}`}
                 className="focus-visible:ring-ring focus-visible:ring-offset-background relative rounded-md focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
                 onFocus={event => {
                   if (event.currentTarget.matches(':focus-visible')) {
@@ -153,17 +155,17 @@ export function OnlineCollaboratorAvatars({
                   if (event.pointerType === 'mouse') scheduleClose();
                 }}
               >
+                <span id={nameId} className="sr-only">
+                  {displayName}
+                </span>
                 <Avatar
                   className="border-background h-8 w-8 rounded-md border-2 shadow-sm"
                   style={{ borderColor: userColor }}
                 >
-                  {user.avatarUrl ? <AvatarImage src={user.avatarUrl} alt={displayName} /> : null}
+                  {user.avatarUrl ? <AvatarImage src={user.avatarUrl} alt="" /> : null}
                   <AvatarFallback
-                    className={cn(
-                      'rounded-md text-xs font-semibold',
-                      featureThemeClassName('documentPresenceIndicatorsContrastText')
-                    )}
-                    style={{ backgroundColor: userColor }}
+                    id={initialsId}
+                    className="text-foreground rounded-md text-xs font-semibold"
                   >
                     {initials}
                   </AvatarFallback>
@@ -187,17 +189,12 @@ export function OnlineCollaboratorAvatars({
             >
               <div className="flex items-start gap-3">
                 <Avatar
+                  aria-hidden="true"
                   className="h-12 w-12 rounded-lg border-2"
                   style={{ borderColor: userColor }}
                 >
-                  {user.avatarUrl ? <AvatarImage src={user.avatarUrl} alt={displayName} /> : null}
-                  <AvatarFallback
-                    className={cn(
-                      'rounded-lg text-sm font-semibold',
-                      featureThemeClassName('documentPresenceIndicatorsContrastText')
-                    )}
-                    style={{ backgroundColor: userColor }}
-                  >
+                  {user.avatarUrl ? <AvatarImage src={user.avatarUrl} alt="" /> : null}
+                  <AvatarFallback className="text-foreground rounded-lg text-sm font-semibold">
                     {initials}
                   </AvatarFallback>
                 </Avatar>

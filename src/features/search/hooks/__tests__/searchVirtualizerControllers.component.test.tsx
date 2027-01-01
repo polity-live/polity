@@ -12,7 +12,6 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('@rocicorp/zero-virtual/react', () => ({
-  useHistoryScrollState: mocks.useHistoryScrollState,
   useZeroVirtualizer: mocks.useZeroVirtualizer,
 }));
 
@@ -21,6 +20,7 @@ vi.mock('@rocicorp/zero/react', () => ({
 }));
 
 vi.mock('@/features/shared/virtualization', () => ({
+  usePolityHistoryScrollState: mocks.useHistoryScrollState,
   usePolityZeroGrid: mocks.usePolityZeroGrid,
 }));
 
@@ -138,9 +138,11 @@ describe('search virtualizer controller contracts', () => {
       { initialProps: { compact: false } }
     );
     expect(mocks.useHistoryScrollState).toHaveBeenLastCalledWith('search-grid');
+    expect(mocks.usePolityZeroGrid.mock.calls.at(-1)?.[0].overscan).toBe(1);
     rerender({ compact: true });
     expect(mocks.useHistoryScrollState).toHaveBeenLastCalledWith('search-compact');
     expect(mocks.usePolityZeroGrid.mock.calls.at(-1)?.[0].lanes).toBe(1);
+    expect(mocks.usePolityZeroGrid.mock.calls.at(-1)?.[0].overscan).toBe(2);
     expect(virtualizer.scrollToIndex).toHaveBeenLastCalledWith(4, { align: 'start' });
     rerender({ compact: false });
     expect(mocks.useHistoryScrollState).toHaveBeenLastCalledWith('search-grid');
@@ -189,6 +191,7 @@ describe('search virtualizer controller contracts', () => {
       resized?.([{ contentRect: { width: 1500 } } as ResizeObserverEntry], {} as ResizeObserver)
     );
     expect(mocks.usePolityZeroGrid.mock.calls.at(-1)?.[0].lanes).toBe(4);
+    expect(mocks.usePolityZeroGrid.mock.calls.at(-1)?.[0].overscan).toBe(0);
     const readScrollTop = vi.fn(() => {
       throw new Error('Outgoing layout must not be read');
     });
@@ -248,7 +251,6 @@ describe('search virtualizer controller contracts', () => {
 
     expect(mocks.usePolityZeroGrid).toHaveBeenCalled();
     const options = mocks.usePolityZeroGrid.mock.calls.at(-1)?.[0];
-    expect(options.overscan).toBe(2);
     expect(options.minPageSize).toBe(SEARCH_GRID_PAGE_SIZE);
     expect(options.maxPageSize).toBe(SEARCH_GRID_PAGE_SIZE);
     expect(options.useFlushSync).toBe(false);

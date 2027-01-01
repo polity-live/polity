@@ -518,7 +518,7 @@ describe('useMessagesPage branch contract', () => {
       'current-user',
       'hello',
       undefined,
-      { contextJson: '{}' }
+      { contextJson: '{}', confirmServer: true }
     );
 
     mocks.mutations.updateConversationName.mockResolvedValue({ success: true });

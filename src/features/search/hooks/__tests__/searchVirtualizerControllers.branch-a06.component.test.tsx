@@ -16,11 +16,11 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock('@rocicorp/zero-virtual/react', () => ({
-  useHistoryScrollState: () => [null, vi.fn()],
   useZeroVirtualizer: mocks.useZeroVirtualizer,
 }));
 vi.mock('@rocicorp/zero/react', () => ({ useQuery: mocks.useQuery }));
 vi.mock('@/features/shared/virtualization', () => ({
+  usePolityHistoryScrollState: () => [null, vi.fn()],
   usePolityZeroGrid: mocks.usePolityZeroGrid,
 }));
 vi.mock('@/zero/queries', () => ({
@@ -194,7 +194,7 @@ describe('search virtualizer controller branch matrix', () => {
       trending_score: 3,
     });
     expect(options.getScrollElement()).toBeNull();
-    expect(options.estimateSize()).toBe(376);
+    expect(options.estimateSize()).toBe(420);
     expect(onTotalChange).toHaveBeenCalledWith(null);
     expect(result.current.mapCenter).toEqual([51, 11]);
     expect(result.current.activeMapItem?.id).toBe('first');
@@ -304,6 +304,49 @@ describe('search virtualizer controller branch matrix', () => {
     vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(1_602);
     render(<GridProbe />);
     expect(mocks.usePolityZeroGrid.mock.calls.at(-1)?.[0].lanes).toBe(1);
+  });
+
+  it('paints the visible search rows first and keeps restored scroll windows intact', () => {
+    vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(1_603);
+    const items = Array.from({ length: 9 }, (_, index) => ({
+      key: index,
+      index,
+      start: Math.floor(index / 3) * 376,
+      lane: index % 3,
+    }));
+    const virtualizer = {
+      scrollOffset: null as number | null,
+      scrollRect: { width: 1_100, height: 600 },
+      getVirtualItems: () => items,
+      getTotalSize: () => 1_128,
+      measure: vi.fn(),
+      scrollToIndex,
+    };
+    mocks.usePolityZeroGrid.mockReturnValue({
+      virtualizer,
+      rowAt: (index: number) => (index === 0 ? first : undefined),
+      complete: true,
+      rowsEmpty: false,
+      total: 9,
+    });
+    const initialVisit = render(<GridProbe />);
+    act(() =>
+      resizeCallback?.(
+        [{ contentRect: { width: 1_100 } } as ResizeObserverEntry],
+        {} as ResizeObserver
+      )
+    );
+    expect(latestGridController?.cells).toHaveLength(6);
+    expect(latestGridController?.totalHeight).toBe(1_128);
+    act(() => animationCallback?.(0));
+    expect(latestGridController?.cells).toHaveLength(6);
+    act(() => animationCallback?.(16));
+    expect(latestGridController?.cells).toHaveLength(9);
+
+    initialVisit.unmount();
+    virtualizer.scrollOffset = 376;
+    render(<GridProbe />);
+    expect(latestGridController?.cells).toHaveLength(9);
   });
 
   it('bounds retained geometry and renders without a browser viewport', () => {

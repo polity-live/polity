@@ -2829,7 +2829,7 @@ const generatedInlineTranslations: Record<string, string> = {
   '1090_query_a618b4be': 'Abfrage',
   '1091_syntax_17c7ba76': 'Syntax',
   '1092_field_value_and_other_field_in_value1_value2__8cf94dee':
-    'Feld == Wert UND (anderes_Feld IN (Wert1, Wert2) ODER drittes_Feld ist gesetzt)',
+    'feld == wert AND (anderes_feld IN (wert1, wert2) OR drittes_feld IS SET)',
   '1093_save_filter_f7f579af': 'Filter speichern',
   '1094_suggestions_support_fields_in_contains_and_or_72aca790':
     'Vorschläge unterstützen die Felder ==, !=, <, >, <=, >=, IN, CONTAINS, AND, OR, () und IS SET.',

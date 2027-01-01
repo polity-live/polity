@@ -2338,6 +2338,16 @@ export const blogRelationships = relationships(blog, ({ one, many }) => ({
     destField: ['id'],
   }),
   group: one({ sourceField: ['group_id'], destSchema: group, destField: ['id'] }),
+  group_memberships: many({
+    sourceField: ['group_id'],
+    destSchema: groupMembership,
+    destField: ['group_id'],
+  }),
+  group_guest_accesses: many({
+    sourceField: ['group_id'],
+    destSchema: groupGuestAccess,
+    destField: ['group_id'],
+  }),
   bloggers: many({ sourceField: ['id'], destSchema: blogBlogger, destField: ['blog_id'] }),
   support_votes: many({ sourceField: ['id'], destSchema: blogSupportVote, destField: ['blog_id'] }),
   roles: many({ sourceField: ['id'], destSchema: role, destField: ['blog_id'] }),

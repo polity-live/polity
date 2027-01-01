@@ -1,6 +1,5 @@
 'use client';
 
-import type { CandidatesByElectionRow } from '@/zero/elections/queries';
 import type { ChoicesByVoteRow } from '@/zero/votes/queries';
 
 interface CandidateSelectionEntry {
@@ -13,8 +12,8 @@ interface CandidateOfflineTallyEntry {
   count?: number | null;
 }
 
-interface CandidateStats {
-  candidate: CandidatesByElectionRow;
+interface CandidateStats<TCandidate> {
+  candidate: TCandidate;
   indicativeCount: number;
   finalCount: number;
   indicativePercentage: number;
@@ -56,12 +55,12 @@ export function getVotingPhase(status?: string | null): VotingPhase {
 /**
  * Calculate election stats from candidates + indicative/final selections.
  */
-export function calculateElectionStats(
-  candidates: CandidatesByElectionRow[],
+export function calculateElectionStats<TCandidate extends { id: string }>(
+  candidates: readonly TCandidate[],
   indicativeSelections: readonly CandidateSelectionEntry[],
   finalSelections: readonly CandidateSelectionEntry[],
   offlineTallies: readonly CandidateOfflineTallyEntry[] = []
-): { candidates: CandidateStats[]; totalIndicative: number; totalFinal: number } {
+): { candidates: CandidateStats<TCandidate>[]; totalIndicative: number; totalFinal: number } {
   if (!candidates?.length) {
     return { candidates: [], totalIndicative: 0, totalFinal: 0 };
   }

@@ -238,6 +238,35 @@ export function applyGroupQueryAccess<T>(
   ) as T;
 }
 
+function groupAssignmentsWithRoleRight<T>(
+  q: T,
+  userID: string,
+  statuses: readonly string[],
+  roleLinks: 'membership_roles' | 'guest_roles',
+  actions: readonly string[],
+  resources: readonly string[]
+): T {
+  return whereAnyOf((q as any).where('user_id', userID), 'status', statuses).whereExists(
+    roleLinks,
+    (assignmentRole: any) =>
+      assignmentRole.whereExists(
+        'role',
+        (role: any) =>
+          role
+            .where('scope', 'group')
+            .whereExists(
+              'action_rights',
+              (right: any) =>
+                whereAnyOf(whereAnyOf(right, 'resource', resources), 'action', actions),
+              { flip: false }
+            ),
+        // The link already identifies a single role by its indexed PK.
+        { flip: true }
+      ),
+    { flip: false }
+  ) as T;
+}
+
 function applyGroupRoleRightAccess<T>(
   q: T,
   userID: string | undefined | null,
@@ -260,51 +289,26 @@ function applyGroupRoleRightAccess<T>(
       exists(
         'memberships',
         (membership: any) =>
-          whereAnyOf(membership.where('user_id', userID), 'status', membershipStatuses).whereExists(
+          groupAssignmentsWithRoleRight(
+            membership,
+            userID,
+            membershipStatuses,
             'membership_roles',
-            (membershipRole: any) =>
-              membershipRole.whereExists(
-                'role',
-                (role: any) =>
-                  role
-                    .where('scope', 'group')
-                    .whereExists(
-                      'action_rights',
-                      (right: any) =>
-                        whereAnyOf(whereAnyOf(right, 'resource', resources), 'action', actions),
-                      { flip: false }
-                    ),
-                // The link already identifies a single role by its indexed PK.
-                { flip: true }
-              ),
-            { flip: false }
+            actions,
+            resources
           ),
         { flip: false }
       ),
       exists(
         'guest_accesses',
         (guestAccess: any) =>
-          whereAnyOf(
-            guestAccess.where('user_id', userID),
-            'status',
-            guestAccessStatuses
-          ).whereExists(
+          groupAssignmentsWithRoleRight(
+            guestAccess,
+            userID,
+            guestAccessStatuses,
             'guest_roles',
-            (guestRole: any) =>
-              guestRole.whereExists(
-                'role',
-                (role: any) =>
-                  role
-                    .where('scope', 'group')
-                    .whereExists(
-                      'action_rights',
-                      (right: any) =>
-                        whereAnyOf(whereAnyOf(right, 'resource', resources), 'action', actions),
-                      { flip: false }
-                    ),
-                { flip: true }
-              ),
-            { flip: false }
+            actions,
+            resources
           ),
         { flip: false }
       )
@@ -764,20 +768,75 @@ export function applyBlogManagerQueryAccess<T>(
       exists(
         'roles',
         (role: any) =>
-          role
-            .where('scope', 'blog')
-            .whereExists(
-              'bloggers',
-              (blogger: any) =>
-                whereAnyOf(blogger.where('user_id', userID), 'status', ACTIVE_BLOGGER_STATUSES),
-              plan
-            )
-            .whereExists(
-              'blog_action_rights',
-              (right: any) =>
-                whereAnyOf(right, 'resource', ['blogs', 'blogBloggers']).where('action', 'manage'),
-              plan
-            ),
+          blogRolesWithActiveRight(role, userID, ['blogs', 'blogBloggers'], ['manage'], plan),
+        plan
+      )
+    )
+  ) as T;
+}
+
+function blogRolesWithActiveRight<T>(
+  q: T,
+  userID: string,
+  resources: readonly string[],
+  actions: readonly string[],
+  plan: { flip: boolean } | undefined
+): T {
+  return (q as any)
+    .where('scope', 'blog')
+    .whereExists(
+      'bloggers',
+      (blogger: any) =>
+        whereAnyOf(blogger.where('user_id', userID), 'status', ACTIVE_BLOGGER_STATUSES),
+      plan
+    )
+    .whereExists(
+      'blog_action_rights',
+      (right: any) => whereAnyOf(whereAnyOf(right, 'resource', resources), 'action', actions),
+      plan
+    ) as T;
+}
+
+export function applyBlogEditorQueryAccess<T>(q: T, userID: string | undefined | null): T {
+  if (!isAuthenticatedUserId(userID)) return denyAllRows(q);
+  const query = applyTutorialRunOwnerQueryAccess(q, userID) as any;
+  const actions = ['update', 'manage'];
+  const resources = ['blogs'];
+  const plan = { flip: false };
+
+  return query.where(({ or, exists }: any) =>
+    or(
+      exists(
+        'roles',
+        (role: any) => blogRolesWithActiveRight(role, userID, resources, actions, plan),
+        plan
+      ),
+      exists('group', (group: any) => group.where('owner_id', userID), plan),
+      // Resolve group role links by the blog's publishing group ID.
+      exists(
+        'group_memberships',
+        (membership: any) =>
+          groupAssignmentsWithRoleRight(
+            membership,
+            userID,
+            ACTIVE_GROUP_MEMBERSHIP_STATUSES,
+            'membership_roles',
+            actions,
+            resources
+          ),
+        plan
+      ),
+      exists(
+        'group_guest_accesses',
+        (guestAccess: any) =>
+          groupAssignmentsWithRoleRight(
+            guestAccess,
+            userID,
+            ACTIVE_GROUP_GUEST_ACCESS_STATUSES,
+            'guest_roles',
+            actions,
+            resources
+          ),
         plan
       )
     )
@@ -1376,6 +1435,8 @@ export function applyAccreditationQueryAccess<T>(q: T, userID: string | undefine
 export interface DocumentQueryAccessProfile {
   collaboratorFlip?: boolean;
   amendmentFlip?: boolean;
+  /** Scope the query to the group's own editor documents. */
+  groupId?: string;
 }
 
 function flipOption(flip: boolean | undefined) {
@@ -1388,27 +1449,42 @@ export function applyDocumentQueryAccess<T>(
   profile: DocumentQueryAccessProfile = {}
 ): T {
   const query = q as any;
+  const { groupId } = profile;
+  const groupAmendment = (amendment: any) =>
+    amendment.where('group_id', groupId).where('document_id', 'IS', null);
 
   if (!isAuthenticatedUserId(userID)) {
     return query.whereExists(
       'amendment',
-      (amendment: any) => applyAmendmentQueryAccess(amendment, userID),
-      flipOption(profile.amendmentFlip)
+      (amendment: any) =>
+        applyAmendmentQueryAccess(
+          groupId === undefined ? amendment : groupAmendment(amendment),
+          userID
+        ),
+      flipOption(groupId === undefined ? profile.amendmentFlip : true)
     ) as T;
   }
 
   // A direct collaborator link must not bypass a retired or another user's
   // tutorial sandbox, even though its decision history is retained.
-  const scoped = query.where(({ or, cmp, exists }: any) =>
-    or(
-      cmp('amendment_id', 'IS', null),
-      exists(
-        'amendment',
-        (amendment: any) => applyTutorialRunOwnerQueryAccess(amendment, userID),
-        flipOption(profile.amendmentFlip)
-      )
-    )
-  );
+  // When the group listing already requires the amendment, check the run in that lookup.
+  const scoped =
+    groupId === undefined
+      ? query.where(({ or, cmp, exists }: any) =>
+          or(
+            cmp('amendment_id', 'IS', null),
+            exists(
+              'amendment',
+              (amendment: any) => applyTutorialRunOwnerQueryAccess(amendment, userID),
+              flipOption(profile.amendmentFlip)
+            )
+          )
+        )
+      : query.whereExists(
+          'amendment',
+          (amendment: any) => applyTutorialRunOwnerQueryAccess(groupAmendment(amendment), userID),
+          { flip: true }
+        );
   return scoped.where(({ or, exists }: any) =>
     or(
       exists(

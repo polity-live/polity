@@ -153,6 +153,69 @@ describe('vendored grid runtime contracts', () => {
     unmount();
   });
 
+  it('returns to the first page while a later page is still loading', () => {
+    const documents = Array.from({ length: 49 }, (_, id) => ({ id: String(id) }));
+    const getPageQuery = vi.fn((query: { start: { id: string } | null; dir: string }) => ({
+      query,
+    }));
+    mocks.useQuery.mockImplementation(query => {
+      if (!query) return [undefined, complete];
+      if (query.start) return [undefined, { type: 'unknown' }];
+      return [documents, complete];
+    });
+    const windowAt = (first: number, last: number) =>
+      Array.from({ length: last - first + 1 }, (_, offset) => ({ index: first + offset }));
+    let visibleItems = windowAt(0, 8);
+    const virtualizer = {
+      scrollOffset: 0,
+      scrollRect: { width: 1200, height: 634 },
+      scrollToOffset: vi.fn(),
+      scrollToIndex: vi.fn(),
+      getVirtualItems: () => visibleItems,
+    };
+    mocks.useVirtualizer.mockReturnValue(virtualizer);
+    const options = {
+      listContextParams: { scope: 'all' },
+      estimateSize: () => 376,
+      getScrollElement: () => null,
+      getPageQuery,
+      getSingleQuery: () => ({ query: null }),
+      toStartRow: (row: { id: string }) => row,
+      minPageSize: 48,
+      maxPageSize: 48,
+      lanes: 3,
+      overscan: 2,
+    };
+    const { result, rerender } = renderHook(
+      () =>
+        useZeroGridVirtualizer(options) as {
+          rowAt: (index: number) => { id: string } | undefined;
+          complete: boolean;
+        }
+    );
+    expect(result.current.rowAt(0)).toEqual(documents[0]);
+
+    virtualizer.scrollOffset = 13 * 376;
+    visibleItems = windowAt(33, 47);
+    rerender();
+    expect(getPageQuery.mock.lastCall?.[0]).toMatchObject({
+      dir: 'forward',
+      start: expect.objectContaining({ id: expect.any(String) }),
+    });
+    expect(result.current.complete).toBe(false);
+
+    virtualizer.scrollOffset = 0;
+    visibleItems = windowAt(0, 8);
+    rerender();
+    expect(result.current.rowAt(0)).toEqual(documents[0]);
+    expect(getPageQuery.mock.lastCall?.[0]).toMatchObject({ dir: 'forward', start: null });
+
+    visibleItems = windowAt(0, 47);
+    rerender();
+    expect(result.current.rowAt(0)).toEqual(documents[0]);
+    expect(getPageQuery.mock.lastCall?.[0]).toMatchObject({ dir: 'forward', start: null });
+  });
+
   it('enforces assertions and unreachable branches with deterministic messages', () => {
     expect(() => assert(true)).not.toThrow();
     expect(() => assert(false)).toThrow('Assertion failed');

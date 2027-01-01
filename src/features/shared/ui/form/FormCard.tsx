@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useId, useRef, type ReactNode } from 'react';
 
 import {
   Card,
@@ -12,6 +12,7 @@ import { cn } from '@/features/shared/utils/utils';
 interface FormCardProps {
   title: ReactNode;
   description?: ReactNode;
+  focusTitle?: boolean;
   icon?: ReactNode;
   children: ReactNode;
   className?: string;
@@ -22,12 +23,20 @@ interface FormCardProps {
 export function FormCard({
   title,
   description,
+  focusTitle = false,
   icon,
   children,
   className,
   contentClassName,
   pageClassName,
 }: FormCardProps) {
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const descriptionId = useId();
+
+  useEffect(() => {
+    if (focusTitle) headingRef.current?.focus();
+  }, [focusTitle]);
+
   return (
     <div
       className={cn(
@@ -38,8 +47,19 @@ export function FormCard({
       <Card className={cn('w-full max-w-md', className)}>
         <CardHeader className="text-center">
           {icon ? <div className="mb-4 flex justify-center">{icon}</div> : null}
-          <CardTitle className="text-2xl font-bold">{title}</CardTitle>
-          {description ? <CardDescription>{description}</CardDescription> : null}
+          <CardTitle
+            ref={headingRef}
+            tabIndex={focusTitle ? -1 : undefined}
+            aria-describedby={focusTitle && description ? descriptionId : undefined}
+            className="text-2xl font-bold"
+          >
+            {title}
+          </CardTitle>
+          {description ? (
+            <CardDescription id={focusTitle ? descriptionId : undefined}>
+              {description}
+            </CardDescription>
+          ) : null}
         </CardHeader>
         <CardContent className={contentClassName}>{children}</CardContent>
       </Card>

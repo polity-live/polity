@@ -21,6 +21,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  TableScrollViewport,
 } from '@/features/shared/ui/ui/table';
 import { cn } from '@/features/shared/utils/utils';
 
@@ -48,6 +49,7 @@ export interface VirtualDataTableSource<TRow extends RowData, TStart, TContext> 
 export interface VirtualDataTableProps<TRow extends RowData, TStart, TContext> {
   columns: DataTableColumnDef<TRow, any>[];
   source: VirtualDataTableSource<TRow, TStart, TContext>;
+  ariaLabel?: string;
   estimateRowSize?: number;
   overscan?: number;
   emptyTitle?: ReactNode;
@@ -173,6 +175,7 @@ export function LocalVirtualDataTable<TRow extends RowData>({
 
 function VirtualDataTableView<TRow extends RowData>({
   columns,
+  ariaLabel,
   list,
   scrollRef,
   scrollRestorationId,
@@ -210,13 +213,15 @@ function VirtualDataTableView<TRow extends RowData>({
       className={cn('bg-card min-w-0 overflow-hidden rounded-md border', className)}
       data-slot="virtual-data-table"
     >
-      <div
-        ref={scrollRef}
+      <TableScrollViewport
+        scrollRef={scrollRef}
+        aria-label={ariaLabel}
         data-scroll-restoration-id={scrollRestorationId}
-        className={cn('overflow-auto', viewportClassName)}
+        className={viewportClassName}
       >
         <Table
           containedInScrollViewport
+          aria-label={ariaLabel}
           className={tableClassName}
           aria-rowcount={list.total || undefined}
         >
@@ -312,7 +317,7 @@ function VirtualDataTableView<TRow extends RowData>({
             ) : null}
           </TableBody>
         </Table>
-      </div>
+      </TableScrollViewport>
     </div>
   );
 }

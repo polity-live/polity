@@ -274,7 +274,7 @@ describe('EventStreamSectionView action contracts', () => {
       expect.objectContaining({
         voteTitle: 'Vote',
         offlineTallies: [],
-        totalEligibleVoters: undefined,
+        electorate: voteEntity,
       })
     );
     expect(mocks.accreditationSection).toHaveBeenCalledWith({
@@ -312,7 +312,7 @@ describe('EventStreamSectionView action contracts', () => {
       expect.objectContaining({
         voteTitle: 'Budget vote',
         offlineTallies: [{ choice_id: 'choice-1', count: 1 }],
-        totalEligibleVoters: 3,
+        electorate: hydratedVote,
       })
     );
     expect(mocks.electionSection).toHaveBeenLastCalledWith(
@@ -332,7 +332,9 @@ describe('EventStreamSectionView action contracts', () => {
       />
     );
     expect(mocks.voteSection).toHaveBeenLastCalledWith(
-      expect.objectContaining({ totalEligibleVoters: 2 })
+      expect.objectContaining({
+        electorate: expect.objectContaining({ offline_electorate_size: 2, voters: undefined }),
+      })
     );
   });
 

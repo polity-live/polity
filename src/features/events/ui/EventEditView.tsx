@@ -574,7 +574,7 @@ export function EventEditView({
               </CardContent>
             </Card>
 
-            {!isCreating && canDeleteEvent ? (
+            {!isCreating && canDeleteEvent && event.status !== 'cancelled' ? (
               <SettingsPanel
                 variant="danger"
                 title={t('features.events.cancel.cancelEvent')}

@@ -3,7 +3,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { useCalendarNavigation } from '@/features/calendar/hooks/useCalendarNavigation';
+import { useLanguageStore } from '@/features/shared/global-state/language.store';
 import { useCalendarEventFilter } from '../useCalendarEventFilter';
 import { useCalendarView } from '../useCalendarView';
 
@@ -20,24 +20,6 @@ describe('calendar navigation hooks', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date(2026, 7, 9, 12));
-  });
-
-  it.each([
-    ['day', new Date(2026, 7, 8, 12), new Date(2026, 7, 10, 12)],
-    ['week', new Date(2026, 7, 2, 12), new Date(2026, 7, 16, 12)],
-    ['month', new Date(2026, 6, 9, 12), new Date(2026, 8, 9, 12)],
-  ] as const)('moves the %s view backward, forward, and to today', (view, previous, next) => {
-    const setSelectedDate = vi.fn();
-    const selectedDate = new Date(2026, 7, 9, 12);
-    const { result } = renderHook(() => useCalendarNavigation(view, selectedDate, setSelectedDate));
-
-    act(() => result.current.goToPrevious());
-    act(() => result.current.goToNext());
-    act(() => result.current.goToToday());
-
-    expect(setSelectedDate.mock.calls[0][0]).toEqual(previous);
-    expect(setSelectedDate.mock.calls[1][0]).toEqual(next);
-    expect(setSelectedDate.mock.calls[2][0]).toEqual(selectedDate);
   });
 
   it('tracks each active filter independently and clears local filters', () => {
@@ -131,5 +113,29 @@ describe('calendar navigation hooks', () => {
 
   it('defaults to the list view', () => {
     expect(renderHook(() => useCalendarView()).result.current.viewMode).toBe('list');
+  });
+
+  it('only moves one month when its neighbor has fewer days', () => {
+    const { result } = renderHook(() => useCalendarView('month'));
+    act(() => result.current.setSelectedDate(new Date(2027, 0, 31, 12)));
+    act(() => result.current.goToNext());
+    expect(result.current.selectedDate).toEqual(new Date(2027, 1, 28, 12));
+
+    act(() => result.current.setSelectedDate(new Date(2028, 2, 31, 12)));
+    act(() => result.current.goToPrevious());
+    expect(result.current.selectedDate).toEqual(new Date(2028, 1, 29, 12));
+  });
+
+  it('updates calendar period titles when the app language changes', () => {
+    const { result } = renderHook(() => useCalendarView('month'));
+    act(() => result.current.setSelectedDate(new Date(2027, 2, 9, 12)));
+    try {
+      act(() => useLanguageStore.setState({ language: 'de' }));
+      expect(result.current.currentViewTitle).toBe('März 2027');
+      act(() => result.current.setViewMode('week'));
+      expect(result.current.currentViewTitle).toMatch(/März/);
+    } finally {
+      act(() => useLanguageStore.setState({ language: 'en' }));
+    }
   });
 });

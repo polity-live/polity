@@ -278,10 +278,12 @@ export function AssistantMessageInputView({
                 <BadgeControl
                   key={`${attachment.entityType}:${attachment.entityId}`}
                   variant="outline"
-                  className="gap-1 pr-1 text-xs"
+                  className="max-w-full min-w-0 gap-1 pr-1 text-xs"
                 >
-                  <AtSign className="h-3 w-3" />
-                  {attachment.title}
+                  <AtSign className="h-3 w-3 shrink-0" />
+                  <span className="min-w-0 truncate" title={attachment.title}>
+                    {attachment.title}
+                  </span>
                   {assistantChat.sharesAttachmentsWithProject && (
                     <span className="text-muted-foreground">
                       · {t('features.projectChat.shareWithProject')}
@@ -291,11 +293,13 @@ export function AssistantMessageInputView({
                     type="button"
                     variant="ghost"
                     size="icon"
-                    className="h-5 w-5 rounded-md"
+                    className="size-6 shrink-0 rounded-md"
                     onClick={() =>
                       assistantChat.removeAttachment(attachment.entityType, attachment.entityId)
                     }
-                    aria-label={t('features.messages.compose.removeAttachment')}
+                    aria-label={t('features.messages.compose.removeAttachment', {
+                      name: attachment.title,
+                    })}
                     data-action-id="messages.assistant.attachment.remove"
                   >
                     <X className="h-3 w-3" />

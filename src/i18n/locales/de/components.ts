@@ -339,6 +339,8 @@ export const componentsTranslations = {
     error: 'Fehler beim Ändern der Einstellung',
     description: 'Erhalten Sie Benachrichtigungen auch wenn die App geschlossen ist.',
     enabledDescription: 'Sie erhalten Push-Benachrichtigungen auf diesem Gerät',
+    deactivatedOnDevice:
+      'Benachrichtigungen sind auf diesem Gerät aus. Die Aktualisierung auf dem Server steht aus.',
     disabledDescription: 'Aktivieren Sie Push-Benachrichtigungen für dieses Gerät',
     enabledDescriptionShort: 'Sie erhalten Benachrichtigungen auch wenn die App geschlossen ist',
     disabledDescriptionShort: 'Aktivieren Sie Benachrichtigungen für dieses Gerät',
@@ -357,6 +359,7 @@ export const componentsTranslations = {
       missing: 'Nicht bereit',
       synchronized: 'Synchronisiert',
       notSynchronized: 'Nicht synchronisiert',
+      removalPending: 'Entfernung ausstehend',
       permissionValues: {
         default: 'Noch nicht erteilt',
         granted: 'Erteilt',
@@ -406,6 +409,12 @@ export const componentsTranslations = {
       vapidMissing: 'VAPID Public Key nicht konfiguriert',
       invalidKeys: 'Ungültige Abonnement-Schlüssel',
       subscribeFailed: 'Fehler beim Aktivieren der Push-Benachrichtigungen',
+      subscriptionLookupFailed:
+        'Das Push-Abonnement auf diesem Gerät konnte nicht geprüft werden. Bitte erneut versuchen.',
+      subscriptionTimeout:
+        'Der Browser braucht zu lange, um Push-Benachrichtigungen zu aktivieren. Bitte erneut versuchen.',
+      offlineActivation:
+        'Stellen Sie eine Verbindung her, um Push-Benachrichtigungen zu aktivieren.',
       unsubscribeFailed: 'Fehler beim Deaktivieren der Push-Benachrichtigungen',
       iosInstallRequired:
         'Installieren Sie Polity zuerst als Home-Screen-App und öffnen Sie es von dort.',

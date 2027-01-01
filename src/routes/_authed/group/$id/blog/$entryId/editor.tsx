@@ -5,7 +5,6 @@ import { EditorView } from '@/features/editor/ui/EditorView';
 import { PageSkeleton } from '@/features/shared/ui/feedback';
 import { useAuth } from '@/providers/auth-provider';
 import { useUserState } from '@/zero/users/useUserState';
-import { usePermissions } from '@/zero/rbac/usePermissions';
 import { mapEditorUserRecord } from '@/routes/_authed';
 
 export const Route = createFileRoute('/_authed/group/$id/blog/$entryId/editor')({
@@ -13,25 +12,28 @@ export const Route = createFileRoute('/_authed/group/$id/blog/$entryId/editor')(
 });
 
 function GroupBlogEditorPage() {
-  const { entryId } = Route.useParams();
+  const { id, entryId } = Route.useParams();
   const { user } = useAuth();
   const { currentUser } = useUserState();
-  const { canEdit, isLoading: isBlogPermissionLoading } = useBlogPermissions(entryId);
-  const { can, isLoading: isGroupPermissionLoading } = usePermissions({
-    groupId: Route.useParams().id,
-  });
+  const { canEdit, canManageMembers, isLoading } = useBlogPermissions(entryId, id);
 
-  if (isBlogPermissionLoading || isGroupPermissionLoading) {
+  if (isLoading) {
     return <PageSkeleton />;
   }
 
-  if (!user || (!canEdit && !can('manage', 'groups'))) {
+  if (!user || !canEdit) {
     return <AccessDenied />;
   }
 
   const userRecord = mapEditorUserRecord(currentUser, user?.email);
 
   return (
-    <EditorView entityType="blog" entityId={entryId} userId={user?.id} userRecord={userRecord} />
+    <EditorView
+      entityType="blog"
+      entityId={entryId}
+      userId={user.id}
+      userRecord={userRecord}
+      capabilities={{ invites: canManageMembers }}
+    />
   );
 }

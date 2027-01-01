@@ -47,6 +47,40 @@ describe('ChatGPT callback service integration', () => {
     }
   );
 
+  it('allows the original signed-in account to return to settings after declining the link', async () => {
+    await expect(
+      completeAuthCallback({
+        gateway,
+        pendingLanguage: null,
+        search: '?chatgpt=link&error=access_denied',
+        expectedLinkUserId: 'callback-user',
+      })
+    ).resolves.toMatchObject({
+      ok: false,
+      reason: 'oauth-denied',
+      linkSettingsUserId: 'callback-user',
+    });
+    expect(gateway.getUser).toHaveBeenCalledOnce();
+    expect(gateway.exchangeCodeForSession).not.toHaveBeenCalled();
+    expect(gateway.updateLanguage).not.toHaveBeenCalled();
+  });
+
+  it('does not open settings for an account that is no longer signed in', async () => {
+    await expect(
+      completeAuthCallback({
+        gateway,
+        pendingLanguage: null,
+        search: '?chatgpt=link&error=access_denied',
+        expectedLinkUserId: 'previous-user',
+      })
+    ).resolves.toEqual({
+      ok: false,
+      destination: '/auth/sign-in',
+      source: 'external',
+      reason: 'oauth-denied',
+    });
+  });
+
   it('never falls back to an old session after a failed ChatGPT code exchange', async () => {
     gateway.exchangeCodeForSession.mockResolvedValue({ error: { message: 'expired' } });
     expect(

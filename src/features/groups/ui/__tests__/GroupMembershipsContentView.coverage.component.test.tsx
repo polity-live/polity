@@ -217,6 +217,7 @@ function props(
     pendingInvitations: [],
     pendingRequests: [],
     rejectMembership: fn,
+    withdrawMembershipInvitation: fn,
     removeMember: fn,
     reorderRoles: fn,
     requestedGuestAccesses: [],
@@ -404,6 +405,9 @@ describe('GroupMembershipsContentView', () => {
     expect(guestSource.getSingleQuery({ id: 'requested', settled: true }).options.ttl).toBe('5m');
     expect(guestSource.mapRow({ id: 'requested' })).toBe(guests[0]);
     expect(guestSource.mapRow({ id: 'unknown' })).toEqual({ id: 'unknown' });
+    expect(guestSource.mapRow({ id: 'another-guest', guest_roles: [{ role: guestRole }] })).toEqual(
+      expect.objectContaining({ roles: [guestRole] })
+    );
     expect(guestSource.getRowKey({ id: 'guest' })).toBe('guest');
     expect(guestSource.toStartRow({ id: 'guest', created_at: 1 })).toEqual({
       id: 'guest',
@@ -467,6 +471,7 @@ describe('GroupMembershipsContentView', () => {
   it('runs membership, offline roster, role, dialog, and navigation callbacks', async () => {
     const approve = vi.fn(),
       reject = vi.fn(),
+      withdrawInvitation = vi.fn(),
       remove = vi.fn(),
       rights = vi.fn(),
       change = vi.fn();
@@ -494,6 +499,7 @@ describe('GroupMembershipsContentView', () => {
     const viewProps = props({
       approveMembership: approve,
       rejectMembership: reject,
+      withdrawMembershipInvitation: withdrawInvitation,
       removeMember: remove,
       handleOpenMemberRights: rights,
       handleOpenChangeRoleDialog: change,
@@ -517,7 +523,7 @@ describe('GroupMembershipsContentView', () => {
     });
     requests.onApprove('membership', 'user');
     requests.onReject('membership', 'user');
-    last('PendingInvitationsTable').onWithdraw('membership', 'user');
+    last('PendingInvitationsTable').onWithdraw('invitation', 'user');
     last('ActiveMembersTable').onRemove('membership', 'user');
     expect(approve).toHaveBeenCalledWith(
       'membership',
@@ -535,6 +541,14 @@ describe('GroupMembershipsContentView', () => {
       undefined,
       'Group'
     );
+    expect(reject).toHaveBeenCalledExactlyOnceWith(
+      'membership',
+      'user',
+      undefined,
+      undefined,
+      'Group'
+    );
+    expect(withdrawInvitation).toHaveBeenCalledExactlyOnceWith('invitation', 'user');
 
     const offline = last('OfflineRosterCard');
     offline.onOpenRightsDialog({});

@@ -69,6 +69,38 @@ describe('internal link intent delegation', () => {
     cleanup();
   });
 
+  it('cancels pointer preloads on scroll and waits for movement while preserving focus', () => {
+    const beginIntent = vi.fn();
+    const cancelIntent = vi.fn();
+    const initial = anchor('/group/group-1');
+    const revealed = anchor('/event/event-1');
+    const keyboard = anchor('/search');
+    const scroller = document.body.appendChild(document.createElement('div'));
+    scroller.append(initial, revealed, keyboard);
+    const cleanup = installInternalLinkIntentDelegation(document, CURRENT_HREF, isRoute, {
+      beginIntent,
+      cancelIntent,
+    });
+    const stationary = { bubbles: true, clientX: 20, clientY: 40 };
+
+    initial.dispatchEvent(new MouseEvent('pointerover', stationary));
+    initial.dispatchEvent(new MouseEvent('pointermove', stationary));
+    keyboard.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+    vi.advanceTimersByTime(25);
+    scroller.dispatchEvent(new Event('scroll'));
+    revealed.dispatchEvent(new MouseEvent('pointerover', stationary));
+    revealed.dispatchEvent(new MouseEvent('pointermove', stationary));
+    vi.advanceTimersByTime(50);
+
+    expect(beginIntent.mock.calls).toEqual([['/search']]);
+    expect(cancelIntent.mock.calls).toEqual([['/group/group-1']]);
+
+    revealed.dispatchEvent(new MouseEvent('pointermove', { ...stationary, clientX: 21 }));
+    vi.advanceTimersByTime(50);
+    expect(beginIntent).toHaveBeenLastCalledWith('/event/event-1');
+    cleanup();
+  });
+
   it('does not restart while moving between descendants of the same anchor', () => {
     const beginIntent = vi.fn();
     const link = anchor('/search');

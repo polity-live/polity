@@ -10,6 +10,9 @@ export const searchTranslations = {
   viewToggle: 'Search view',
   listView: 'List view',
   spatialView: 'Spatial view',
+  showMapAction: 'Show on map',
+  showOnMap: 'Show on map ({{title}})',
+  showMapCluster: 'Show {{count}} results on the map',
   removeItem: 'Remove {{label}}',
   entityLabels: {
     user: 'User',
@@ -54,6 +57,7 @@ export const searchTranslations = {
     alphabetical: 'Alphabetical',
   },
   results: {
+    region: 'Search results',
     showing: 'Showing {{count}} results',
     showingFor: 'Showing {{count}} results for "{{query}}"',
     searchingFor: 'Searching for "{{query}}"…',

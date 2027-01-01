@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { expect, it } from 'vitest';
-import { render } from '@testing-library/react';
-import { page } from 'vitest/browser';
+import { act, render } from '@testing-library/react';
+import { page, userEvent } from 'vitest/browser';
 import { ValidatedInputField } from '../ValidatedInputField';
 import '@/styles.css';
 
@@ -26,7 +26,9 @@ function Form() {
 it('keeps the next control in place when a focused validation hint disappears', async () => {
   const view = await render(<Form />);
   try {
-    await page.getByRole('combobox', { name: 'Group name' }).fill('Updated group');
+    const name = page.getByRole('textbox', { name: 'Group name' });
+    await expect.element(name).not.toHaveAttribute('aria-expanded');
+    await name.fill('Updated group');
     const button = page.getByRole('button', { name: 'Private' });
     const before = button.element().getBoundingClientRect().top;
     await button.click();
@@ -35,4 +37,58 @@ it('keeps the next control in place when a focused validation hint disappears', 
   } finally {
     await view.unmount();
   }
+});
+
+it('keeps focus in the combobox and exposes the active suggestion while using the keyboard', async () => {
+  function VenueField() {
+    const [venue, setVenue] = useState('');
+    return (
+      <>
+        <ValidatedInputField
+          label="Venue"
+          value={venue}
+          onChange={setVenue}
+          suggestions={venue ? [{ value: 'Town Hall' }, { value: 'Town Library' }] : []}
+        />
+        <button type="button">Next field</button>
+      </>
+    );
+  }
+
+  render(<VenueField />);
+
+  const field = page.getByRole('combobox', { name: 'Venue' });
+  await expect.element(field).toHaveAttribute('aria-autocomplete', 'list');
+  await expect.element(field).toHaveAttribute('aria-expanded', 'false');
+  await field.fill('Town');
+
+  const hall = page.getByRole('option', { name: 'Town Hall' });
+  await expect.element(hall).toBeVisible();
+  await expect.element(field).toHaveAttribute('aria-activedescendant', hall.element().id);
+  await userEvent.keyboard('{ArrowDown}');
+  const library = page.getByRole('option', { name: 'Town Library' });
+  await expect.element(field).toHaveAttribute('aria-activedescendant', library.element().id);
+  await expect.element(library).toHaveAttribute('aria-selected', 'true');
+  expect(document.activeElement).toBe(field.element());
+
+  // Layout can move an option under the pointer without the user moving it.
+  act(() => {
+    hall.element().dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+  });
+  await expect.element(field).toHaveAttribute('aria-activedescendant', library.element().id);
+
+  await userEvent.hover(hall);
+  await expect.element(field).toHaveAttribute('aria-activedescendant', hall.element().id);
+  await userEvent.keyboard('{ArrowDown}');
+
+  await userEvent.keyboard('{Enter}');
+  await expect.element(field).toHaveValue('Town Library');
+  await expect.element(field).toHaveAttribute('aria-expanded', 'false');
+  await expect.element(field).not.toHaveAttribute('aria-activedescendant');
+
+  await userEvent.keyboard('{ArrowDown}');
+  await expect.element(field).toHaveAttribute('aria-expanded', 'true');
+  await userEvent.keyboard('{Tab}');
+  await expect.element(page.getByRole('button', { name: 'Next field' })).toHaveFocus();
+  await expect.element(field).toHaveAttribute('aria-expanded', 'false');
 });

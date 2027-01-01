@@ -184,6 +184,7 @@ afterEach(() => {
   resetPwaInstallStateForTests();
   vi.useRealTimers();
   vi.unstubAllGlobals();
+  Reflect.deleteProperty(window.navigator, 'getInstalledRelatedApps');
   vi.restoreAllMocks();
 });
 
@@ -254,6 +255,24 @@ describe('usePwaInstall', () => {
 
     await waitFor(() => expect(result.current.status).toBe('installed'));
     expect(result.current.isInstalled).toBe(true);
+
+    act(() => document.dispatchEvent(new Event('visibilitychange')));
+    expect(result.current.status).toBe('installed');
+  });
+
+  it('updates the browser tab when Polity is installed or removed outside the tab', async () => {
+    const getInstalledRelatedApps = vi.fn().mockResolvedValue([{ platform: 'webapp' }]);
+    Object.defineProperty(window.navigator, 'getInstalledRelatedApps', {
+      configurable: true,
+      value: getInstalledRelatedApps,
+    });
+    const { result } = renderHook(() => usePwaInstall());
+
+    await waitFor(() => expect(result.current.status).toBe('installed'));
+
+    getInstalledRelatedApps.mockResolvedValue([]);
+    act(() => document.dispatchEvent(new Event('visibilitychange')));
+    await waitFor(() => expect(result.current.status).toBe('unavailable'));
   });
 
   it('detects standalone display mode as installed', async () => {

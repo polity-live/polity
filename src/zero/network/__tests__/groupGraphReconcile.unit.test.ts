@@ -104,6 +104,57 @@ function directMembership(id: string, groupId: string, userId: string) {
 }
 
 describe('group graph hierarchy membership projection', () => {
+  it('retains an unchanged origin and replaces a changed path', async () => {
+    const unchanged = {
+      id: 'existing-origin',
+      group_membership_id: 'membership-a',
+      origin_kind: 'direct',
+      source_group_id: 'B1',
+      source_membership_id: 'membership-a',
+      connection_id: null,
+      membership_rule_id: null,
+      source_role_id: null,
+      part_group_id: 'B1',
+      base_group_id: 'B1',
+      depth: 0,
+      path_group_ids: ['B1'],
+      created_at: 10,
+    };
+    const tx = createTx(
+      [
+        directMembership('membership-a', 'B1', 'user-a'),
+        directMembership('membership-b', 'B2', 'user-b'),
+      ],
+      [],
+      {
+        existingOrigins: [
+          unchanged,
+          {
+            ...unchanged,
+            id: 'stale-origin',
+            group_membership_id: 'membership-b',
+            source_group_id: 'B2',
+            source_membership_id: 'membership-b',
+            part_group_id: 'B2',
+            base_group_id: 'B2',
+          },
+        ],
+      }
+    );
+
+    await reconcileGroupGraph(tx as never);
+
+    expect(tx.mutate.group_membership_origin.delete).toHaveBeenCalledExactlyOnceWith({
+      id: 'stale-origin',
+    });
+    expect(tx.mutate.group_membership_origin.insert).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ group_membership_id: 'membership-b', path_group_ids: ['B2'] })
+    );
+    expect(tx.mutate.group_membership_origin.delete.mock.invocationCallOrder[0]).toBeLessThan(
+      tx.mutate.group_membership_origin.insert.mock.invocationCallOrder[0]!
+    );
+  });
+
   it('projects all active child base memberships into a hierarchical parent', async () => {
     const tx = createTx(
       [

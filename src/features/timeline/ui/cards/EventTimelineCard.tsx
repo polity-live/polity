@@ -17,6 +17,7 @@ export interface EventTimelineCardProps {
   event: {
     id: string;
     title: string;
+    status?: string | null;
     description?: string;
     startDate: string | Date;
     endDate?: string | Date;

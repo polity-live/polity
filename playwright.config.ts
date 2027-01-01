@@ -116,7 +116,7 @@ export default defineConfig({
     {
       command: appCommand,
       stdout: 'pipe',
-      env: {},
+      env: { E2E_DATASET_PROVIDER_FIXTURES: '1' },
       url: appBaseUrl,
       reuseExistingServer,
       timeout: 300 * 1000,

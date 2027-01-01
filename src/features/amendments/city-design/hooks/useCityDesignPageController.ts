@@ -1,6 +1,6 @@
 import { getCityDesignOsmFeatures } from '../logic/cityDesignOsm';
 import { useProjectEditorBridge } from '@/features/project-chat/hooks/editor-bridge';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useAuth } from '@/providers/auth-provider';
 import { generateDistinctUserColorMap } from '@/features/editor/logic/editor-helpers';
 import { useEditorPresence } from '@/features/editor/hooks/useEditorPresence';
@@ -20,7 +20,6 @@ import {
 import {
   isSuggestingMode,
   isTerminalEditingMode,
-  isVotingMode,
   normalizeEditingMode,
   type NonTerminalEditingMode,
 } from '@/zero/amendments/editing-mode-policy';
@@ -37,7 +36,6 @@ import { getCityDesignAccess } from '../logic/cityDesignPermissions';
 import type {
   CityDesignGeoPoint,
   CityDesignMapSelection,
-  CityDesignOrigin,
   CityDesignSelectionAddress,
 } from '../types';
 import {
@@ -74,13 +72,6 @@ import {
 } from '@/features/app-tutorial/city-design-fixture';
 
 const OSM_LOAD_ERROR_TOAST_ID = 'city-design-osm-load-error';
-
-function originFromCenter(center: CityDesignGeoPoint, label?: string): CityDesignOrigin {
-  return {
-    ...center,
-    ...(label ? { label } : {}),
-  };
-}
 
 function isSameCenter(left: CityDesignGeoPoint, right: CityDesignGeoPoint) {
   return left.lat === right.lat && left.lon === right.lon;
@@ -148,6 +139,8 @@ export function useCityDesignPageController(amendmentId: string, requestedBranch
   );
   const editor = useCityDesignEditorState(persistedDesign);
   const cityBaseRevision = useRef(primaryCityDesign?.content_revision ?? 0);
+  const lastSyncedDesignId = useRef(primaryCityDesign?.id);
+  const osmLoadRef = useRef<AbortController | null>(null);
   const [isLoadingOsm, setIsLoadingOsm] = useState(false);
   const [osmError, setOsmError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -157,11 +150,15 @@ export function useCityDesignPageController(amendmentId: string, requestedBranch
 
   useEffect(() => {
     if (editor.state.isDirty) return;
+    const designId = primaryCityDesign?.id;
+    const preserveSelection = Boolean(designId && lastSyncedDesignId.current === designId);
+    lastSyncedDesignId.current = designId;
     cityBaseRevision.current = primaryCityDesign?.content_revision ?? 0;
-    editor.replaceDesign(persistedDesign, false);
+    editor.replaceDesign(persistedDesign, false, { preserveSelection });
   }, [
     editor.replaceDesign,
     persistedDesign,
+    primaryCityDesign?.id,
     primaryCityDesign?.content_revision,
     editor.state.isDirty,
   ]);
@@ -271,8 +268,11 @@ export function useCityDesignPageController(amendmentId: string, requestedBranch
   const invalidBranch =
     !!requestedBranchId && !processBranches.some(branch => branch.id === requestedBranchId);
   const readOnly = !canMutateDesign || invalidBranch;
-  const canVoteOnStreetChangeRequests = cityDesignAccess.canEdit && isVotingMode(mode);
-  const canFinalizeStreetChangeRequests = cityDesignAccess.canEdit && mode === 'vote_internal';
+  const isInternalVoting = !invalidBranch && mode === 'vote_internal';
+  const canVoteOnStreetChangeRequests =
+    isInternalVoting && cityDesignAccess.canVoteOnChangeRequests;
+  const canFinalizeStreetChangeRequests =
+    isInternalVoting && cityDesignAccess.canManageChangeRequestVotes;
   const canEdit = cityDesignAccess.canEdit;
   const canChangeMode = cityDesignAccess.canChangeMode;
   const collaborationDocumentId =
@@ -359,6 +359,23 @@ export function useCityDesignPageController(amendmentId: string, requestedBranch
     () => getCityDesignMapSelectionBoundingBox(selectedMapSelection),
     [selectedMapSelection]
   );
+  const expectedMapSelection = editor.design.mapSelection;
+  const { applyOsmSnapshot } = editor;
+
+  useLayoutEffect(() => {
+    setIsLoadingOsm(false);
+    return () => {
+      osmLoadRef.current?.abort();
+      osmLoadRef.current = null;
+    };
+  }, [
+    amendmentId,
+    canEditMapContext,
+    expectedMapSelection,
+    primaryCityDesign?.id,
+    selectedProcessBranch?.id,
+  ]);
+
   const placementDraft = editor.state.placementDraft;
   const placementPreview = placementDraft?.preview ?? null;
   const canFinishPathPlacement =
@@ -396,8 +413,10 @@ export function useCityDesignPageController(amendmentId: string, requestedBranch
   );
 
   const handleLoadOsm = useCallback(async () => {
-    if (!canEditMapContext) return;
+    if (!canEditMapContext || osmLoadRef.current) return;
 
+    const request = new AbortController();
+    osmLoadRef.current = request;
     setIsLoadingOsm(true);
     setOsmError(null);
 
@@ -405,37 +424,25 @@ export function useCityDesignPageController(amendmentId: string, requestedBranch
       const isTutorialLoad = Boolean(amendment?.tutorial_run_id);
       const snapshot = isTutorialLoad
         ? createAppTutorialOsmSnapshot()
-        : await overpassStreetSceneFn({ data: { bbox: selectedBbox } });
+        : await overpassStreetSceneFn({ data: { bbox: selectedBbox }, signal: request.signal });
+      if (request.signal.aborted) return;
 
       if (!isTutorialLoad && isCityDesignFallbackSnapshot(snapshot)) {
         throw new Error(translateText('features.amendments.cityDesign.errors.loadOsmFailed'));
       }
 
-      const loadedCenter = isTutorialLoad ? APP_TUTORIAL_CITY_DESIGN_CENTER : selectedCenter;
-      const loadedSelection = isTutorialLoad
-        ? {
-            ...APP_TUTORIAL_CITY_DESIGN_MAP_SELECTION,
-            center: { ...APP_TUTORIAL_CITY_DESIGN_CENTER },
-          }
-        : selectedMapSelection;
-      const loadedAddressLabel = isTutorialLoad
-        ? APP_TUTORIAL_CITY_DESIGN_ADDRESS.formatted
-        : selectionAddressLabel;
-
-      editor.replaceDesign(
-        {
-          ...editor.design,
-          origin: originFromCenter(loadedCenter, loadedAddressLabel),
-          mapSelection: loadedSelection,
-          ...(isTutorialLoad ? { selectionAddress: { ...APP_TUTORIAL_CITY_DESIGN_ADDRESS } } : {}),
-          osmLayerVisibility: getCityDesignOsmLayerVisibility(editor.design.osmLayerVisibility),
-          hiddenOsmWayIds: [],
-          hiddenOsmFeatureIds: [],
-          osmSnapshot: snapshot,
-          comparisonMode: 'overlay',
-        },
-        true
-      );
+      applyOsmSnapshot({
+        osmSnapshot: snapshot,
+        expectedMapSelection,
+        fallbackAddressLabel: amendmentLocationOrigin?.label,
+        mapSelection: isTutorialLoad
+          ? {
+              ...APP_TUTORIAL_CITY_DESIGN_MAP_SELECTION,
+              center: { ...APP_TUTORIAL_CITY_DESIGN_CENTER },
+            }
+          : selectedMapSelection,
+        ...(isTutorialLoad ? { selectionAddress: { ...APP_TUTORIAL_CITY_DESIGN_ADDRESS } } : {}),
+      });
       if (isTutorialLoad) {
         reportAppTutorialAction({
           type: 'action',
@@ -443,6 +450,7 @@ export function useCityDesignPageController(amendmentId: string, requestedBranch
         });
       }
     } catch (error) {
+      if (request.signal.aborted) return;
       const errorMessage =
         error instanceof Error
           ? error.message
@@ -459,16 +467,19 @@ export function useCityDesignPageController(amendmentId: string, requestedBranch
         });
       }
     } finally {
-      setIsLoadingOsm(false);
+      if (osmLoadRef.current === request) {
+        osmLoadRef.current = null;
+        setIsLoadingOsm(false);
+      }
     }
   }, [
     amendment?.tutorial_run_id,
+    amendmentLocationOrigin?.label,
+    applyOsmSnapshot,
     canEditMapContext,
-    editor,
+    expectedMapSelection,
     selectedBbox,
-    selectedCenter,
     selectedMapSelection,
-    selectionAddressLabel,
   ]);
 
   const designForPersistence = useMemo(
@@ -986,7 +997,6 @@ function getString(value: unknown) {
 }
 
 export const cityDesignPageControllerInternals = {
-  originFromCenter,
   isSameCenter,
   getCityDesignDiscussionArray,
   mapCityDesignCollaborators,

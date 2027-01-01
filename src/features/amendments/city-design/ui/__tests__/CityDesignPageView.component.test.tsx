@@ -135,16 +135,19 @@ vi.mock('../StreetSceneCanvasView', () => ({
     fillContainer,
     onOsmWayImport,
     onOsmImportUndo,
+    onChangeRequestTitleChange,
   }: {
     initialLegendOpen: boolean;
     fillContainer: boolean;
     onOsmWayImport: (id: string) => void;
     onOsmImportUndo: (id: string) => void;
+    onChangeRequestTitleChange?: (id: string, title: string) => void;
   }) => (
     <div
       data-testid="street-scene-canvas"
       data-initial-legend-open={String(initialLegendOpen)}
       data-fill-container={String(fillContainer)}
+      data-can-rename-request={String(Boolean(onChangeRequestTitleChange))}
     >
       <button type="button" onClick={() => onOsmWayImport('osm-1')}>
         Import OSM
@@ -161,6 +164,21 @@ afterEach(() => {
 });
 
 describe('CityDesignPageView', () => {
+  it('only offers to rename a proposal to its author or an amendment editor', () => {
+    const props = createPageProps({ streetChangeRequests: [{ id: 'cr-1', user_id: 'author' }] });
+    const { rerender } = render(<CityDesignPageView {...props} currentUserId="reader" />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Select CR' }));
+    const canvas = screen.getByTestId('street-scene-canvas');
+    expect(canvas.getAttribute('data-can-rename-request')).toBe('false');
+
+    rerender(<CityDesignPageView {...props} currentUserId="author" />);
+    expect(canvas.getAttribute('data-can-rename-request')).toBe('true');
+
+    rerender(<CityDesignPageView {...props} currentUserId="editor" canEdit />);
+    expect(canvas.getAttribute('data-can-rename-request')).toBe('true');
+  });
+
   it('keeps the area picker dialog open when its map section collapses', () => {
     render(<CityDesignPageView {...createPageProps()} />);
 
@@ -245,7 +263,7 @@ describe('CityDesignPageView', () => {
     expect(screen.getByText('Pan left / right: A / D or Left / Right arrow.')).toBeTruthy();
     expect(screen.getByText('Zoom in: + or =. Zoom out: − (minus key).')).toBeTruthy();
     expect(screen.getByText('Rotate left / right: Q / E.')).toBeTruthy();
-    expect(screen.getByText(/no input field or button has focus/)).toBeTruthy();
+    expect(screen.getByText(/press Tab or click the map to focus it/i)).toBeTruthy();
   });
 
   it('forwards the dirty state to the toolbar', () => {

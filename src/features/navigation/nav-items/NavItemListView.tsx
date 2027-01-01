@@ -14,7 +14,7 @@ import React from 'react';
 import { Link } from '@tanstack/react-router';
 import { isItemActive } from './nav-helpers.ts';
 import { Loader2 } from 'lucide-react';
-import type { ScreenType } from '@/features/navigation/types/navigation.types';
+import type { NavigationItem, ScreenType } from '@/features/navigation/types/navigation.types';
 
 export interface NavItemListViewProps {
   navigationItems: any;
@@ -55,15 +55,24 @@ function NavigationItemTooltip({
   );
 }
 
-function NavigationItemIcon({ item, className }: { item: any; className: string }) {
+function getNavigationBadgeLabel(badge: NavigationItem['badge']) {
+  if (!(typeof badge === 'number' && badge > 0)) return undefined;
+  return badge > 99 ? '99+' : String(badge);
+}
+
+function getNavigationLinkLabel(item: NavigationItem) {
+  const badgeLabel = getNavigationBadgeLabel(item.badge);
+  return badgeLabel ? `${item.label}, ${badgeLabel}` : item.label;
+}
+
+function NavigationItemIcon({ item, className }: { item: NavigationItem; className: string }) {
   const Icon = iconMap[item.icon as keyof typeof iconMap];
-  const badge = typeof item.badge === 'number' && item.badge > 0 ? item.badge : undefined;
-  const badgeLabel = badge !== undefined && badge > 99 ? '99+' : badge;
+  const badgeLabel = getNavigationBadgeLabel(item.badge);
 
   return (
     <span data-slot="navigation-item-icon" className="relative inline-flex shrink-0">
       {React.createElement(Icon, { className })}
-      {badge !== undefined && (
+      {badgeLabel !== undefined && (
         <BadgeControl
           aria-hidden="true"
           data-slot="navigation-item-badge"
@@ -120,7 +129,7 @@ const NavigationIconItem = React.memo(function NavigationIconItem({
       <Link
         to={item.href || '#'}
         preload="intent"
-        aria-label={item.label}
+        aria-label={getNavigationLinkLabel(item)}
         data-navigation-item-id={item.id}
         data-slot="button"
         data-tutorial-anchor={tutorialAnchor(item, isPrimary)}
@@ -195,7 +204,7 @@ export function NavItemListView({
                       to={item.href || '#'}
                       preload="intent"
                       className="inline-block"
-                      aria-label={item.label}
+                      aria-label={getNavigationLinkLabel(item)}
                       aria-disabled={loadingItem === item.id}
                       data-navigation-item-id={item.id}
                       data-tutorial-anchor={tutorialAnchor(item, isPrimary)}
@@ -211,6 +220,7 @@ export function NavItemListView({
                         }
                       }}
                     >
+                      <span className="order-last text-sm">{item.label}</span>
                       {loadingItem === item.id ? (
                         <Loader2 className="h-8 w-8 animate-spin" />
                       ) : (
@@ -222,7 +232,6 @@ export function NavItemListView({
                           )}
                         />
                       )}
-                      <span className="text-sm">{item.label}</span>
                     </Link>
                   </Button>
                 </NavigationItemTooltip>
@@ -252,7 +261,7 @@ export function NavItemListView({
                     to={item.href || '#'}
                     preload="intent"
                     className="inline-block"
-                    aria-label={item.label}
+                    aria-label={getNavigationLinkLabel(item)}
                     aria-disabled={loadingItem === item.id}
                     data-navigation-item-id={item.id}
                     data-tutorial-anchor={tutorialAnchor(item, isPrimary)}
@@ -268,6 +277,7 @@ export function NavItemListView({
                       }
                     }}
                   >
+                    <span className="order-last text-sm">{item.label}</span>
                     {loadingItem === item.id ? (
                       <Loader2 className="h-8 w-8 animate-spin" />
                     ) : (
@@ -279,7 +289,6 @@ export function NavItemListView({
                         )}
                       />
                     )}
-                    <span className="text-sm">{item.label}</span>
                   </Link>
                 </Button>
               </NavigationItemTooltip>
@@ -389,7 +398,7 @@ export function NavItemListView({
                   to={item.href || '#'}
                   preload="intent"
                   className={linkClasses}
-                  aria-label={item.label}
+                  aria-label={getNavigationLinkLabel(item)}
                   data-navigation-item-id={item.id}
                   data-tutorial-anchor={tutorialAnchor(item, isPrimary)}
                   data-action-id="navigation.item.labeled.open"
@@ -400,6 +409,7 @@ export function NavItemListView({
                     }
                   }}
                 >
+                  <span className={cn('order-last', labelClasses)}>{item.label}</span>
                   <NavigationItemIcon
                     item={item}
                     className={cn(
@@ -407,7 +417,6 @@ export function NavItemListView({
                       isItemActive(item, currentRoute, isPrimary) && 'text-primary'
                     )}
                   />
-                  <span className={labelClasses}>{item.label}</span>
                 </Link>
               </Button>
             </NavigationItemTooltip>

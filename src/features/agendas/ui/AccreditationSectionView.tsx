@@ -7,6 +7,7 @@ import { ShieldCheck, CheckCircle2, Users, XCircle, RotateCcw } from 'lucide-rea
 import { useTranslation } from '@/features/shared/hooks/use-translation';
 import { SectionSkeleton } from '@/features/shared/ui/feedback';
 import { VotePasswordInput } from '@/features/vote-cast/ui/VotePasswordInput';
+import { getUserDisplayName } from '@/features/search/utils/searchUtils';
 import type { AccreditationSectionController } from '../hooks/useAccreditationSectionController';
 
 interface AccreditationSectionViewProps {
@@ -32,6 +33,12 @@ export function AccreditationSectionView({ controller }: AccreditationSectionVie
     rejectAccreditation,
     revokeAccreditation,
   } = controller;
+  const statusLabels = new Map([
+    ['pending', t('features.events.agenda.accreditation.status.pending')],
+    ['approved', t('features.events.agenda.accreditation.status.approved')],
+    ['rejected', t('features.events.agenda.accreditation.status.rejected')],
+    ['revoked', t('features.events.agenda.accreditation.status.revoked')],
+  ]);
 
   if (isLoading) {
     return (
@@ -105,62 +112,73 @@ export function AccreditationSectionView({ controller }: AccreditationSectionVie
             <p className="text-muted-foreground text-sm font-medium">
               {t('features.events.agenda.accreditation.participants')}
             </p>
-            <div className="flex flex-wrap gap-2">
-              {accreditationsByAgendaItem.map((acc: any) => (
-                <div
-                  key={acc.id}
-                  className="flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-sm"
-                >
-                  <Avatar className="h-5 w-5">
-                    <AvatarFallback
-                      className={featureThemeClassName('agendaAccreditationSectionThemedText')}
-                    >
-                      {acc.user_id?.charAt(0)?.toUpperCase() ?? '?'}
-                    </AvatarFallback>
-                  </Avatar>
-                  <CheckCircle2
-                    className={featureThemeClassName('agendaAccreditationSectionSuccessIconAlpha')}
-                  />
-                  <span>{acc.status}</span>
-                  {canManageAccreditations && acc.status === 'pending' ? (
-                    <>
+            <ul className="flex flex-wrap gap-2">
+              {accreditationsByAgendaItem.map(acc => {
+                const displayName = getUserDisplayName(acc.user);
+                const name = displayName || t('common.unknownUser');
+                return (
+                  <li
+                    key={acc.id}
+                    className="flex max-w-full flex-wrap items-center gap-1.5 rounded-md border px-2.5 py-1 text-sm"
+                  >
+                    <Avatar aria-hidden="true" className="h-5 w-5">
+                      <AvatarFallback
+                        className={featureThemeClassName('agendaAccreditationSectionThemedText')}
+                      >
+                        {displayName.charAt(0).toUpperCase() || '?'}
+                      </AvatarFallback>
+                    </Avatar>
+                    <span className="font-medium [overflow-wrap:anywhere]">{name}</span>
+                    <span className="text-muted-foreground">
+                      {statusLabels.get(acc.status) ??
+                        t('features.events.agenda.accreditation.status.unknown')}
+                    </span>
+                    {canManageAccreditations && acc.status === 'pending' ? (
+                      <>
+                        <Button
+                          data-action-id="agendas.accreditation.request.approve"
+                          data-action-kind="async-action"
+                          aria-label={t('features.events.agenda.accreditation.approveRequestFor', {
+                            name,
+                          })}
+                          size="sm"
+                          variant="outline"
+                          onClick={() => approveAccreditation({ accreditation_id: acc.id })}
+                        >
+                          <CheckCircle2 className="h-3 w-3" />
+                        </Button>
+                        <Button
+                          data-action-id="agendas.accreditation.request.reject"
+                          data-action-kind="async-action"
+                          aria-label={t('features.events.agenda.accreditation.rejectRequestFor', {
+                            name,
+                          })}
+                          size="sm"
+                          variant="outline"
+                          onClick={() => rejectAccreditation({ accreditation_id: acc.id })}
+                        >
+                          <XCircle className="h-3 w-3" />
+                        </Button>
+                      </>
+                    ) : null}
+                    {canManageAccreditations && acc.status === 'approved' ? (
                       <Button
-                        data-action-id="agendas.accreditation.request.approve"
+                        data-action-id="agendas.accreditation.approval.revoke"
                         data-action-kind="async-action"
-                        aria-label={t('features.events.agenda.accreditation.approveRequest')}
+                        aria-label={t('features.events.agenda.accreditation.revokeApprovalFor', {
+                          name,
+                        })}
                         size="sm"
                         variant="outline"
-                        onClick={() => approveAccreditation({ accreditation_id: acc.id })}
+                        onClick={() => revokeAccreditation({ accreditation_id: acc.id })}
                       >
-                        <CheckCircle2 className="h-3 w-3" />
+                        <RotateCcw className="h-3 w-3" />
                       </Button>
-                      <Button
-                        data-action-id="agendas.accreditation.request.reject"
-                        data-action-kind="async-action"
-                        aria-label={t('features.events.agenda.accreditation.rejectRequest')}
-                        size="sm"
-                        variant="outline"
-                        onClick={() => rejectAccreditation({ accreditation_id: acc.id })}
-                      >
-                        <XCircle className="h-3 w-3" />
-                      </Button>
-                    </>
-                  ) : null}
-                  {canManageAccreditations && acc.status === 'approved' ? (
-                    <Button
-                      data-action-id="agendas.accreditation.approval.revoke"
-                      data-action-kind="async-action"
-                      aria-label={t('features.events.agenda.accreditation.revokeApproval')}
-                      size="sm"
-                      variant="outline"
-                      onClick={() => revokeAccreditation({ accreditation_id: acc.id })}
-                    >
-                      <RotateCcw className="h-3 w-3" />
-                    </Button>
-                  ) : null}
-                </div>
-              ))}
-            </div>
+                    ) : null}
+                  </li>
+                );
+              })}
+            </ul>
           </div>
         )}
       </CardContent>

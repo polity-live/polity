@@ -73,7 +73,7 @@ async function openUserMenu(page: Page) {
   await expect(trigger).toHaveCount(1);
   await trigger.click();
 
-  const menu = page.getByRole('menu');
+  const menu = page.getByRole('dialog', { name: 'Profile', exact: true });
   await expect(menu).toBeVisible();
   return menu;
 }
@@ -97,7 +97,7 @@ authenticatedTest.describe('deterministic authenticated visual baselines', () =>
       });
       const actorIdentity = menu.getByText(e2eRun.actor().email, { exact: true });
       await expect(actorIdentity).toBeVisible();
-      await expect(menu.getByRole('menuitem', { name: 'Profile', exact: true })).toBeVisible();
+      await expect(menu.getByRole('link', { name: 'Profile', exact: true })).toBeVisible();
       await expect(
         menu.locator('[data-action-id="navigation.user-menu.docs-dialog.open"]')
       ).toBeVisible();

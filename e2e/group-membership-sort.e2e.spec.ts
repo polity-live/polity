@@ -59,4 +59,14 @@ test('sorts and filters active group members by the displayed name and role @pr'
   await expectMembers(['Zeta Member']);
   await page.getByRole('button', { name: 'All roles', exact: true }).click();
   await expectMembers(['Alpha Organizer', 'Zeta Member']);
+
+  await page.setViewportSize({ width: 320, height: 740 });
+  const memberList = page.getByRole('region', { name: /^Active Members$/i });
+  await expect(memberList).toHaveAttribute('tabindex', '0');
+  await sortByUser.focus();
+  await page.keyboard.press('Shift+Tab');
+  await expect(memberList).toBeFocused();
+  await page.keyboard.press('ArrowRight');
+  await expect.poll(() => memberList.evaluate(element => element.scrollLeft)).toBeGreaterThan(0);
+  await expect(page).toHaveURL(/\/memberships\?tab=membershipsByUser$/);
 });

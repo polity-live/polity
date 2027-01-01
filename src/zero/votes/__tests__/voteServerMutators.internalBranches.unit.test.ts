@@ -107,7 +107,7 @@ beforeEach(() => {
 });
 
 describe('vote server pure helpers', () => {
-  it('normalizes statuses, majority types, and choice labels', () => {
+  it('normalizes statuses and majority types', () => {
     expect(api.isFinalizingVoteStatus('final')).toBe(true);
     expect(api.isFinalizingVoteStatus('closed')).toBe(true);
     expect(api.isFinalizingVoteStatus('indicative')).toBe(false);
@@ -115,14 +115,6 @@ describe('vote server pure helpers', () => {
     expect(api.normalizeMajorityType('two_thirds')).toBe('two_thirds');
     expect(api.normalizeMajorityType('unknown')).toBe('simple');
     expect(api.normalizeMajorityType(null)).toBe('simple');
-    expect(api.normalizeChoiceLabel(' YES ')).toBe('yes');
-    expect(api.normalizeChoiceLabel(null)).toBeNull();
-    expect(api.isAcceptChoice('accept')).toBe(true);
-    expect(api.isAcceptChoice('yes')).toBe(true);
-    expect(api.isAcceptChoice('no')).toBe(false);
-    expect(api.isRejectChoice('reject')).toBe(true);
-    expect(api.isRejectChoice('no')).toBe(true);
-    expect(api.isRejectChoice('yes')).toBe(false);
   });
 
   it('identifies only eligible event votes for returning to suggesting mode', () => {
@@ -701,6 +693,77 @@ describe('vote server result and lifecycle helpers', () => {
       offline_electorate_size: 0,
     });
     expect(empty).toEqual(expect.objectContaining({ acceptVotes: 0, rejectVotes: 0 }));
+  });
+
+  it('includes abstentions in the denominator of a legacy vote with the default offline size', async () => {
+    const outcome = await api.summarizeFinalVoteResult(
+      txWith([
+        [
+          { id: 'accept', label: 'Yes', semantic_key: 'accept' },
+          { id: 'reject', label: 'No', semantic_key: 'reject' },
+          { id: 'abstain', label: 'Abstain', semantic_key: 'abstain' },
+        ],
+        [],
+        [],
+        [
+          { phase: 'final', choice_id: 'accept', count: 3 },
+          { phase: 'final', choice_id: 'abstain', count: 3 },
+        ],
+      ]) as never,
+      { id: 'vote-1', majority_type: 'absolute', offline_electorate_size: 0 }
+    );
+    expect(outcome).toMatchObject({ result: 'rejected', acceptVotes: 3, rejectVotes: 0 });
+  });
+
+  it.each([
+    [2, 'rejected'],
+    [3, 'passed'],
+  ] as const)(
+    'uses the saved two-thirds rule with %s of four offline votes',
+    async (yes, result) => {
+      const tx = txWith([
+        [
+          { id: 'accept', label: 'Yes', order_index: 0 },
+          { id: 'reject', label: 'No', order_index: 1 },
+        ],
+        [],
+        [],
+        [
+          { phase: 'final', choice_id: 'accept', count: yes },
+          { phase: 'final', choice_id: 'reject', count: 1 },
+        ],
+      ]);
+      await expect(
+        api.summarizeFinalVoteResult(tx as never, {
+          id: 'vote-1',
+          majority_type: 'two_thirds_absolute',
+          offline_electorate_size: 4,
+        })
+      ).resolves.toMatchObject({ result, acceptVotes: yes, rejectVotes: 1 });
+    }
+  );
+
+  it('summarizes reordered offline choices consistently for the workflow and its notifications', async () => {
+    const tx = txWith([
+      [
+        { id: 'reject', label: 'Nein', order_index: 0, semantic_key: 'reject' },
+        { id: 'accept', label: 'Ja', order_index: 1, semantic_key: 'accept' },
+      ],
+      [],
+      [],
+      [
+        { phase: 'final', choice_id: 'accept', count: 2 },
+        { phase: 'final', choice_id: 'reject', count: 1 },
+      ],
+    ]);
+
+    await expect(
+      api.summarizeFinalVoteResult(tx as never, {
+        id: 'vote-1',
+        majority_type: 'absolute',
+        offline_electorate_size: 3,
+      })
+    ).resolves.toMatchObject({ result: 'passed', acceptVotes: 2, rejectVotes: 1 });
   });
 
   it('materializes explicit, argument, vote, event, and invalid closing durations', async () => {

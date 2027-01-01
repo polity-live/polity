@@ -17,10 +17,7 @@ vi.mock('../../hooks/useUserData', () => ({
   useUserData: () => ({ user: { id: 'user' }, isLoading: false }),
 }));
 vi.mock('../../hooks/useUserProfileForm', () => ({
-  useUserProfileForm: () => ({ formData: {}, updateField: vi.fn() }),
-}));
-vi.mock('../../hooks/useAvatarUpload', () => ({
-  useAvatarUpload: () => ({ uploadAvatar: vi.fn() }),
+  useUserProfileForm: () => ({ formData: {}, updateField: vi.fn(), stageAvatar: vi.fn() }),
 }));
 vi.mock('@/features/payments/hooks/useStripeCheckout', () => ({
   useStripeCheckout: () => ({}),
@@ -51,6 +48,7 @@ it('loads billing only when opening subscriptions and refreshes when returning',
   expect(status).toHaveBeenCalledWith({
     data: { userId: 'user' },
     headers: { Authorization: 'Bearer session-token' },
+    signal: expect.any(AbortSignal),
   });
 
   view.rerender(<UserEdit {...editProps} activeTab="preferences" />);

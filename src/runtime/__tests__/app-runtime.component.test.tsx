@@ -47,6 +47,14 @@ describe('AppRuntime', () => {
     expect(screen.queryByText(/Connected:/)).toBeNull();
   });
 
+  it('renders documentation while authentication is loading', () => {
+    mocks.pathname = '/docs/guides/groups';
+    mocks.loading = true;
+    render(<AppRuntime>Guide</AppRuntime>);
+    expect(screen.getByText('Guide')).toBeTruthy();
+    expect(mocks.connected).not.toHaveBeenCalled();
+  });
+
   it('loads the connected runtime for other routes', async () => {
     mocks.pathname = '/group/one';
     render(<AppRuntime>Private</AppRuntime>);

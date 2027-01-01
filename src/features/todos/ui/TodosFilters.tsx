@@ -22,7 +22,7 @@ interface TodosFiltersProps {
   activeCustomFilterIds: readonly string[];
   onCustomFilterToggle: (filterId: string) => void;
   onCustomFilterDelete: (filterId: string) => void;
-  onCustomFilterSave: (filter: PqlFilter<TodoFieldKey>) => void;
+  onCustomFilterSave: (filter: PqlFilter<TodoFieldKey>) => void | Promise<void>;
   actions?: ReactNode;
 }
 

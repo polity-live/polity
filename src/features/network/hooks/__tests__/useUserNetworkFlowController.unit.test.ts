@@ -366,6 +366,45 @@ describe('useUserNetworkFlowController', () => {
     expect(state.editable.syncGeneratedLayoutState).toHaveBeenCalled();
   });
 
+  it('updates renamed groups without requiring membership or relationship IDs to change', () => {
+    configureFullState('direct');
+    const { rerender } = renderHook(() => useUserNetworkFlowController({ userId: 'user' }));
+    const [user] = state.users;
+    state.users = [
+      {
+        ...user,
+        group_memberships: user.group_memberships.map((membership: any) =>
+          membership.id === 'm-a'
+            ? { ...membership, group: { ...membership.group, name: 'Renamed member group' } }
+            : membership
+        ),
+      },
+    ];
+    state.relationships = state.relationships.map(relationship =>
+      relationship.id === 'a-s1-none'
+        ? { ...relationship, related_group: group('S1', { name: 'Renamed sibling group' }) }
+        : relationship
+    );
+    state.allConnections = [{ id: 'existing-connection' }];
+    rerender();
+
+    expect(mocks.setNodes).toHaveBeenLastCalledWith(
+      expect.arrayContaining([
+        expect.objectContaining({
+          id: 'A',
+          position: { x: 3, y: 4 },
+          data: expect.objectContaining({ label: 'current:Renamed member group' }),
+        }),
+        expect.objectContaining({
+          id: 'S1',
+          data: expect.objectContaining({
+            label: expect.stringContaining('Renamed sibling group'),
+          }),
+        }),
+      ])
+    );
+  });
+
   it.each([
     ['direct', false],
     ['all', false],

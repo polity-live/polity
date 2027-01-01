@@ -79,6 +79,14 @@ export default {
     table: 'user',
     anchor: '20000000-0000-4000-8000-000000000002',
   },
+  'users.mentionSuggestions': {
+    revision: 1,
+    reason: 'The editor searches visible account names and handles for a mention.',
+    args: { query: 'benchmark' },
+    noArgs: false,
+    table: 'user',
+    anchor: '20000000-0000-4000-8000-000000000002',
+  },
   'users.publicUsers': {
     revision: 1,
     reason: 'Initial minimal fixture; positive result and denied access are enforced at runtime.',

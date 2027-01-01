@@ -138,7 +138,9 @@ describe('StatementListTab branch campaign A07', () => {
       group_id: 'group-1',
       group: { name: 'Climate Group', image_url: 'group.png' },
       comment_count: 7,
-      support_votes: [{ vote: 1 }, { vote: 1 }, { vote: -1 }, { vote: 0 }],
+      upvotes: 2,
+      downvotes: 1,
+      support_votes: [{ vote: 1 }],
       surveys: [
         {
           question: 'Where?',

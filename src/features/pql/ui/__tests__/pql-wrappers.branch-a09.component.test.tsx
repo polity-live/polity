@@ -63,6 +63,7 @@ it('renders edit/valid builder states and dispatches label and cancel callbacks'
       filter={{ id: 'one', label: 'One', query: 'x' }}
       isLabelValid
       isQueryValid
+      isSaving={false}
       isValid
       issues={[]}
       label="One"
@@ -73,6 +74,7 @@ it('renders edit/valid builder states and dispatches label and cancel callbacks'
       open
       query="x"
       queryPlaceholder="q"
+      saveFailed={false}
     />
   );
   fireEvent.change(document.querySelector('#pql-filter-label')!, { target: { value: 'Changed' } });
@@ -86,6 +88,7 @@ it('renders edit/valid builder states and dispatches label and cancel callbacks'
       filter={null}
       isLabelValid={false}
       isQueryValid={false}
+      isSaving={false}
       isValid={false}
       issues={[]}
       label=""
@@ -96,6 +99,7 @@ it('renders edit/valid builder states and dispatches label and cancel callbacks'
       open
       query=""
       queryPlaceholder="q"
+      saveFailed={false}
     />
   );
 });

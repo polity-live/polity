@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PermissionError } from '../../rbac/errors';
+import type { StatementSurveyEdit } from '../schema';
 
 const auth = vi.hoisted(() => ({
   can: vi.fn(),
@@ -526,6 +527,167 @@ describe('statement shared mutators A10 branch contracts', () => {
     ).rejects.toThrow('Statement survey option not found');
   });
 
+  it('moves an existing survey ballot atomically and updates both optimistic option counts', async () => {
+    const target = { id: 'target', survey_id: 'survey', vote_count: 1 };
+    const source = { id: 'source', survey_id: 'survey', vote_count: 2 };
+    const vote = { id: 'original', option_id: source.id, user_id: 'viewer' };
+    const statement = { id: 'statement', user_id: 'viewer' };
+    const args = { id: 'request', option_id: target.id, replace_vote_id: vote.id };
+    const client = createTx('client', [target, vote, source, source, target]);
+    const server = createTx('server', [
+      target,
+      { statement_id: statement.id },
+      statement,
+      statement,
+      vote,
+      source,
+    ]);
+
+    for (const tx of [client, server]) {
+      await statementSharedMutators.createSurveyVote.fn({ tx: tx as never, ctx, args });
+      expect(tx.mutate.statement_survey_vote.update).toHaveBeenCalledExactlyOnceWith({
+        id: vote.id,
+        option_id: target.id,
+      });
+      expect(tx.mutate.statement_survey_vote.insert).not.toHaveBeenCalled();
+      expect(tx.mutate.statement_survey_vote.delete).not.toHaveBeenCalled();
+    }
+    expect(client.mutate.statement_survey_option.update.mock.calls).toEqual([
+      [{ id: source.id, vote_count: 1 }],
+      [{ id: target.id, vote_count: 2 }],
+    ]);
+    expect(server.mutate.statement_survey_option.update).not.toHaveBeenCalled();
+  });
+
+  it('updates survey deadlines in place and leaves an already removed survey alone', async () => {
+    const statement = { id: 'statement', user_id: 'viewer', title: 'Choose a route' };
+    const survey = { id: 'survey' };
+    const tx = createTx('server', [statement, survey, statement, survey, statement, undefined]);
+    const update = (edit: StatementSurveyEdit) =>
+      statementSharedMutators.update.fn({
+        tx: tx as never,
+        ctx,
+        args: { id: statement.id, survey: edit },
+      });
+
+    await update({ kind: 'deadline', previousId: survey.id, endsAt: 4_000 });
+    expect(tx.mutate.statement_survey.update).toHaveBeenCalledExactlyOnceWith({
+      id: survey.id,
+      ends_at: 4_000,
+    });
+    expect(tx.mutate.statement_survey.delete).not.toHaveBeenCalled();
+
+    await update({ kind: 'remove', previousId: survey.id });
+    await update({ kind: 'remove', previousId: survey.id });
+    expect(tx.mutate.statement_survey.delete).toHaveBeenCalledExactlyOnceWith({ id: survey.id });
+    expect(tx.mutate.statement_survey.insert).not.toHaveBeenCalled();
+  });
+
+  it.each([null, 'old-survey'])(
+    'creates a replacement for %s and preserves it when retried',
+    async previousId => {
+      const statement = { id: 'statement', user_id: 'viewer', title: 'Choose a route' };
+      const survey = {
+        kind: 'replace' as const,
+        previousId,
+        id: 'new-survey',
+        question: 'Choose a route',
+        endsAt: 4_000,
+        options: [
+          { id: 'park', label: 'Park' },
+          { id: 'river', label: 'River' },
+        ],
+      };
+      const tx = createTx('server', [
+        statement,
+        previousId ? { id: previousId } : undefined,
+        statement,
+        { id: survey.id },
+      ]);
+      const update = () =>
+        statementSharedMutators.update.fn({
+          tx: tx as never,
+          ctx,
+          args: { id: statement.id, survey },
+        });
+
+      await update();
+      await update();
+      expect(tx.mutate.statement_survey.delete.mock.calls).toEqual(
+        previousId ? [[{ id: previousId }]] : []
+      );
+      expect(tx.mutate.statement_survey.insert).toHaveBeenCalledExactlyOnceWith({
+        id: survey.id,
+        statement_id: statement.id,
+        question: survey.question,
+        ends_at: survey.endsAt,
+        created_at: 1_000,
+      });
+      expect(tx.mutate.statement_survey_option.insert.mock.calls).toEqual(
+        survey.options.map((option, position) => [
+          {
+            ...option,
+            position,
+            survey_id: survey.id,
+            vote_count: 0,
+            created_at: 1_000,
+          },
+        ])
+      );
+    }
+  );
+
+  it('preserves a survey changed by another editor after the editing session started', async () => {
+    const tx = createTx('server', [
+      { id: 'statement', user_id: 'viewer', title: 'Choose a route' },
+      { id: 'new-survey' },
+    ]);
+
+    await expect(
+      statementSharedMutators.update.fn({
+        tx: tx as never,
+        ctx,
+        args: {
+          id: 'statement',
+          survey: { kind: 'deadline', previousId: 'old-survey', endsAt: 4_000 },
+        },
+      })
+    ).rejects.toThrow('The survey changed during editing');
+
+    expect(tx.mutate.statement_survey.update).not.toHaveBeenCalled();
+    expect(tx.mutate.statement_survey.delete).not.toHaveBeenCalled();
+  });
+
+  it('keeps the previous survey ballot if a replacement crosses surveys or repeats its option', async () => {
+    const target = { id: 'target', survey_id: 'survey' };
+    const previous = { id: 'ballot', option_id: 'other', user_id: 'viewer' };
+    const otherOption = { id: previous.option_id, survey_id: 'different-survey' };
+    const statement = { id: 'statement', user_id: 'viewer' };
+    const args = { id: 'request', option_id: target.id, replace_vote_id: previous.id };
+    const server = createTx('server', [
+      target,
+      { statement_id: statement.id },
+      statement,
+      statement,
+      previous,
+      otherOption,
+    ]);
+    const staleClient = createTx('client', [target, previous, otherOption]);
+    const sameOptionClient = createTx('client', [target, { ...previous, option_id: target.id }]);
+
+    await expect(
+      statementSharedMutators.createSurveyVote.fn({ tx: server as never, ctx, args })
+    ).rejects.toThrow('Replacement must belong to the same statement survey');
+    await statementSharedMutators.createSurveyVote.fn({ tx: staleClient as never, ctx, args });
+    await statementSharedMutators.createSurveyVote.fn({ tx: sameOptionClient as never, ctx, args });
+
+    for (const tx of [server, staleClient, sameOptionClient]) {
+      expect(tx.mutate.statement_survey_vote.update).not.toHaveBeenCalled();
+      expect(tx.mutate.statement_survey_vote.insert).not.toHaveBeenCalled();
+      expect(tx.mutate.statement_survey_vote.delete).not.toHaveBeenCalled();
+    }
+  });
+
   it('deletes survey votes and creates, updates, and deletes support votes on client and server', async () => {
     const surveyClient = createTx('client', [
       { id: 'vote', option_id: 'option', user_id: 'viewer' },
@@ -574,11 +736,19 @@ describe('statement shared mutators A10 branch contracts', () => {
       args: { id: 'support' },
     });
 
-    const updateServer = createTx('server', [{ id: 'support', user_id: 'viewer' }]);
+    const updateServer = createTx('server', [
+      { id: 'support', user_id: 'viewer', statement_id: 'statement' },
+      [{ id: 'support', user_id: 'viewer', vote: 1, created_at: 1 }],
+    ]);
     await statementSharedMutators.updateSupportVote.fn({
       tx: updateServer as never,
       ctx,
       args: { id: 'support', vote: 1 },
+    });
+    expect(updateServer.mutate.statement.update).toHaveBeenCalledWith({
+      id: 'statement',
+      upvotes: 1,
+      downvotes: 0,
     });
     const deleteServer = createTx('server', [undefined]);
     await statementSharedMutators.deleteSupportVote.fn({
@@ -592,5 +762,76 @@ describe('statement shared mutators A10 branch contracts', () => {
       undefined,
       expect.objectContaining({ action: 'delete' })
     );
+  });
+
+  it('withdraws every ballot for the active voter and preserves the other voter’s count', async () => {
+    const tx = createTx('server', [
+      { id: 'statement', user_id: 'viewer' },
+      [
+        { id: 'older', user_id: 'viewer', vote: -1, created_at: 1 },
+        { id: 'newer', user_id: 'viewer', vote: 1, created_at: 2 },
+      ],
+      [{ id: 'other', user_id: 'reader', vote: -1, created_at: 3 }],
+    ]);
+
+    await statementSharedMutators.setSupportVote.fn({
+      tx: tx as never,
+      ctx,
+      args: { id: 'withdrawal', statement_id: 'statement', vote: 0 },
+    });
+
+    expect(tx.mutate.statement_support_vote.delete.mock.calls).toEqual([
+      [{ id: 'older' }],
+      [{ id: 'newer' }],
+    ]);
+    expect(tx.mutate.statement.update).toHaveBeenCalledWith({
+      id: 'statement',
+      upvotes: 0,
+      downvotes: 1,
+    });
+  });
+
+  it('moves the cached support count on a new vote and a change to that vote', async () => {
+    const statement = { id: 'statement', upvotes: 1, downvotes: 2 };
+    const tx = createTx('client', [
+      [],
+      { ...statement, upvotes: null, downvotes: null },
+      [
+        { id: 'older', user_id: 'viewer', vote: -1, created_at: 1 },
+        { id: 'current', user_id: 'viewer', vote: 1, created_at: 2 },
+      ],
+      statement,
+      [{ id: 'current', user_id: 'viewer', vote: -1, created_at: 2 }],
+      undefined,
+    ]);
+    const castVote = (vote: -1 | 1) =>
+      statementSharedMutators.setSupportVote.fn({
+        tx: tx as never,
+        ctx,
+        args: { id: 'requested', statement_id: statement.id, vote },
+      });
+
+    await castVote(1);
+    await castVote(-1);
+    await castVote(-1);
+
+    expect(tx.mutate.statement_support_vote.insert).toHaveBeenCalledExactlyOnceWith({
+      id: 'requested',
+      statement_id: statement.id,
+      user_id: 'viewer',
+      vote: 1,
+      created_at: 1_000,
+    });
+    expect(tx.mutate.statement_support_vote.delete).toHaveBeenCalledExactlyOnceWith({
+      id: 'older',
+    });
+    expect(tx.mutate.statement_support_vote.update).toHaveBeenCalledExactlyOnceWith({
+      id: 'current',
+      vote: -1,
+    });
+    expect(tx.mutate.statement.update.mock.calls).toEqual([
+      [{ id: statement.id, upvotes: 1, downvotes: 0 }],
+      [{ id: statement.id, upvotes: 0, downvotes: 3 }],
+    ]);
   });
 });

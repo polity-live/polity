@@ -139,6 +139,7 @@ export function VersionControlView({ model }: VersionControlViewProps) {
           <div className="relative">
             <Search className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
             <FormControlInput
+              aria-label={t('features.editor.versionControl.searchVersions')}
               placeholder={t('features.editor.versionControl.searchVersions')}
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
@@ -163,19 +164,20 @@ export function VersionControlView({ model }: VersionControlViewProps) {
                 {filteredVersions.map((version: any) => (
                   <div
                     key={version.id}
-                    className="hover:bg-muted/50 flex items-start justify-between rounded-lg border p-3"
+                    className="hover:bg-muted/50 flex min-w-0 items-start justify-between gap-2 rounded-lg border p-3"
                   >
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2">
-                        <BadgeControl variant="outline">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex min-w-0 items-center gap-2">
+                        <BadgeControl variant="outline" className="shrink-0">
                           v{version.version_number ?? 0}
                         </BadgeControl>
                         {editingVersionId === version.id ? (
-                          <div className="flex items-center gap-1">
+                          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1">
                             <FormControlInput
+                              aria-label={t('features.editor.versionControl.versionTitle')}
                               value={editingTitle}
                               onChange={e => setEditingTitle(e.target.value)}
-                              className="h-7 w-48"
+                              className="h-7 w-48 max-w-full min-w-0"
                               autoFocus
                             />
                             <Button
@@ -207,7 +209,9 @@ export function VersionControlView({ model }: VersionControlViewProps) {
                           </div>
                         ) : (
                           <>
-                            <span className="font-medium">{version.change_summary ?? ''}</span>
+                            <span className="min-w-0 font-medium [overflow-wrap:anywhere]">
+                              {version.change_summary ?? ''}
+                            </span>
                             {!readOnly && (
                               <Button
                                 data-action-id="editor.version.title.edit"
@@ -217,7 +221,7 @@ export function VersionControlView({ model }: VersionControlViewProps) {
                                   'features.editor.versionControl.editTitle',
                                   'Edit title'
                                 )}
-                                className="h-6 w-6 p-0"
+                                className="h-6 w-6 shrink-0 p-0"
                                 onClick={() => startEditingTitle(version)}
                               >
                                 <Pencil className="h-3 w-3" />
@@ -226,7 +230,7 @@ export function VersionControlView({ model }: VersionControlViewProps) {
                           </>
                         )}
                       </div>
-                      <div className="text-muted-foreground mt-1 flex items-center gap-4 text-xs">
+                      <div className="text-muted-foreground mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
                         <span className="flex items-center gap-1">
                           <Clock className="h-3 w-3" />
                           {formatDate(version.created_at)}
@@ -246,6 +250,7 @@ export function VersionControlView({ model }: VersionControlViewProps) {
                         data-action-id="editor.version.restore"
                         variant="outline"
                         size="sm"
+                        className="shrink-0"
                         onClick={() => handleRestoreVersion(version)}
                       >
                         {t('features.editor.versionControl.restore')}

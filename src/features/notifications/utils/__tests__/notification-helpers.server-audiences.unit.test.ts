@@ -143,6 +143,7 @@ import {
   notifyEventCancelled,
   notifyGroupEventAssigned,
   notifyGroupInvite,
+  notifyGroupInvitationWithdrawn,
   notifyBlogNewSubscriber,
   notifyBlogVoted,
   notifyAmendmentVoted,
@@ -406,6 +407,39 @@ describe('server notification audiences', () => {
     expect(recipients).toContain('member-user');
     expect(recipients).toContain('event-member');
     expect(serverMocks.executePushDelivery).toHaveBeenCalled();
+  });
+
+  it('notifies the invitee and the group managers when a group invitation is withdrawn', async () => {
+    await notifyGroupInvitationWithdrawn({
+      senderId: 'sender-user',
+      recipientUserId: 'invitee-user',
+      groupId: 'group-1',
+      groupName: 'Group One',
+    });
+
+    const notifications = serverMocks.state.tables.notification;
+    expect(notifications.filter(row => row.recipient_id === 'invitee-user')).toEqual([
+      expect.objectContaining({
+        type: 'group_invitation_withdrawn',
+        related_group_id: 'group-1',
+        action_url: null,
+      }),
+    ]);
+    expect(notifications).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          recipient_id: 'manager-user',
+          type: 'group_invitation_withdrawn',
+          action_url: '/group/group-1/memberships',
+        }),
+        expect.objectContaining({
+          recipient_group_id: 'group-1',
+          type: 'group_invitation_withdrawn',
+          related_user_id: 'invitee-user',
+        }),
+      ])
+    );
+    expect(notifications.map(row => row.recipient_id)).not.toContain('member-user');
   });
 
   it('handles direct push, muted types, self personalization, generic entity keys, and dispatch errors', async () => {

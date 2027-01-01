@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import type { ComponentType, ReactNode, Ref } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -243,6 +243,13 @@ describe('DecisionTerminal dashboard', () => {
     expect(
       dragHandles.every(handle => handle.dataset.actionId === 'decision-terminal.widget.drag')
     ).toBe(true);
+
+    const widget = screen.getByRole('region', { name: 'All global votes and elections' });
+    const controls = within(widget);
+    expect(
+      controls.getByRole('button', { name: 'Move All global votes and elections' })
+    ).toBeTruthy();
+    expect(controls.getByRole('button', { name: 'My event roles', pressed: false })).toBeTruthy();
   });
 
   it('enables basic drag and southeast resize without edit mode', () => {
@@ -419,6 +426,24 @@ describe('DecisionTerminal dashboard', () => {
     ).toBeGreaterThan(0);
   });
 
+  it('shows the vote tally without a turnout fraction before the electorate is known', () => {
+    render(
+      <DecisionTerminal
+        decisions={[
+          decision({
+            votedCount: 1,
+            totalMembers: 0,
+            turnout: undefined,
+            votes: { support: 1, oppose: 0, abstain: 0 },
+          }),
+        ]}
+      />
+    );
+
+    expect(screen.getAllByText('1 votes').length).toBeGreaterThan(0);
+    expect(screen.queryAllByText(/^1\/0\b/)).toHaveLength(0);
+  });
+
   it('hides delegate election metadata and technical IDs from election cards', () => {
     const electionHref = '/event/event-1/agenda/delegate-election';
     render(
@@ -492,18 +517,21 @@ describe('DecisionTerminal dashboard', () => {
         decisions={[
           decision({
             id: 'V-public',
+            sourceId: 'vote-public',
             title: 'Global policy vote',
             eventRoleFilterApplies: false,
             hasConfirmedEventRole: false,
           }),
           decision({
             id: 'V-role',
+            sourceId: 'vote-role',
             title: 'Confirmed role vote',
             eventRoleFilterApplies: true,
             hasConfirmedEventRole: true,
           }),
           decision({
             id: 'V-invited',
+            sourceId: 'vote-invited',
             title: 'Invited only vote',
             eventRoleFilterApplies: true,
             hasConfirmedEventRole: false,

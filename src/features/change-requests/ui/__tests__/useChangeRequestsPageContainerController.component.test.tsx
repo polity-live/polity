@@ -81,7 +81,7 @@ vi.mock('@/features/app-tutorial/events', () => ({
 
 import { useChangeRequestsPageContainerController } from '../useChangeRequestsPageContainerController';
 
-function setDefaultHookData() {
+function setDefaultHookData(amendmentOverrides: Record<string, unknown> = {}) {
   mocks.useAgendaItemByAmendment.mockReturnValue({ agendaItem: null, agendaItemId: null });
   mocks.useAgendaItemCRVoting.mockReturnValue({
     crTimeline: [],
@@ -94,6 +94,7 @@ function setDefaultHookData() {
     amendment: {
       id: 'amendment-1',
       internal_cr_voting_close_trigger: null,
+      ...amendmentOverrides,
     },
     document: null,
     openChangeRequests: [],
@@ -122,14 +123,8 @@ describe('useChangeRequestsPageContainerController permissions', () => {
     cleanup();
   });
 
-  it('bases internal vote management on amendment manage permission', () => {
-    const permissions = {
-      can: vi.fn().mockReturnValue(true),
-      canManage: vi.fn().mockReturnValue(true),
-      canVote: vi.fn().mockReturnValue(false),
-      canUpdate: vi.fn().mockReturnValue(false),
-    };
-    mocks.usePermissions.mockReturnValue(permissions);
+  it('lets the creator manage and vote on internal change requests from the amendment row', () => {
+    setDefaultHookData({ created_by_id: 'user-1' });
 
     const { result } = renderHook(() =>
       useChangeRequestsPageContainerController({
@@ -139,8 +134,7 @@ describe('useChangeRequestsPageContainerController permissions', () => {
     );
 
     expect(result.current.canManageInternalVotes).toBe(true);
-    expect(permissions.canManage).toHaveBeenCalledWith('amendments');
-    expect(permissions.canUpdate).not.toHaveBeenCalledWith('amendments');
+    expect(result.current.canVoteInternal).toBe(true);
   });
 
   it('allows creating suggestions only in writable paths for the participant’s current event', () => {
@@ -208,14 +202,26 @@ describe('useChangeRequestsPageContainerController permissions', () => {
     ]);
   });
 
-  it('does not allow update-only amendment rights to manage internal votes', () => {
-    const permissions = {
-      can: vi.fn().mockReturnValue(true),
-      canManage: vi.fn().mockReturnValue(false),
-      canVote: vi.fn().mockReturnValue(false),
-      canUpdate: vi.fn().mockReturnValue(true),
-    };
-    mocks.usePermissions.mockReturnValue(permissions);
+  it.each([
+    ['update', false, false],
+    ['vote', true, false],
+    ['manage', false, true],
+  ])('applies the collaborator’s %s right to internal voting', (action, canVote, canManage) => {
+    setDefaultHookData({
+      collaborators: [
+        {
+          id: 'collaboration-1',
+          user: { id: 'user-1' },
+          status: 'active',
+          role: {
+            id: 'role-1',
+            action_rights: [
+              { id: 'right-1', resource: 'amendments', action, amendment_id: 'amendment-1' },
+            ],
+          },
+        },
+      ],
+    });
 
     const { result } = renderHook(() =>
       useChangeRequestsPageContainerController({
@@ -224,9 +230,8 @@ describe('useChangeRequestsPageContainerController permissions', () => {
       })
     );
 
-    expect(result.current.canManageInternalVotes).toBe(false);
-    expect(permissions.canManage).toHaveBeenCalledWith('amendments');
-    expect(permissions.canUpdate).not.toHaveBeenCalledWith('amendments');
+    expect(result.current.canManageInternalVotes).toBe(canManage);
+    expect(result.current.canVoteInternal).toBe(canVote);
   });
 
   it('prefers real event vote timeline rows for the selected branch', async () => {
@@ -474,19 +479,12 @@ describe('useChangeRequestsPageContainerController permissions', () => {
   });
 
   it('initializes main-branch event voting and exposes event permissions', async () => {
-    const amendmentPermissions = {
-      can: vi.fn().mockReturnValue(false),
-      canManage: vi.fn().mockReturnValue(false),
-      canVote: vi.fn().mockReturnValue(false),
-    };
     const eventPermissions = {
       can: vi.fn(),
       canManage: vi.fn(),
       canVote: vi.fn().mockReturnValue(true),
     };
-    mocks.usePermissions
-      .mockReturnValueOnce(amendmentPermissions)
-      .mockReturnValueOnce(eventPermissions);
+    mocks.usePermissions.mockReturnValue(eventPermissions);
     mocks.useAgendaItemByAmendment.mockReturnValue({
       agendaItem: { id: 'agenda-1', event: { id: 'event-nested' } },
       agendaItemId: 'agenda-1',
@@ -510,7 +508,7 @@ describe('useChangeRequestsPageContainerController permissions', () => {
     expect(result.current.canManageInternalVotes).toBe(false);
     expect(result.current.canVoteInternal).toBe(false);
     expect(result.current.canVoteEvent).toBe(true);
-    expect(mocks.usePermissions).toHaveBeenNthCalledWith(2, { eventId: 'event-nested' });
+    expect(mocks.usePermissions).toHaveBeenCalledWith({ eventId: 'event-nested' });
     await waitFor(() =>
       expect(mocks.ensureEventSuggestionChangeRequestVotes).toHaveBeenCalledWith({
         amendment_id: 'amendment-1',

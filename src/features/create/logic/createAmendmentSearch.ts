@@ -2,12 +2,8 @@ import { z } from 'zod';
 
 const dateInputPattern = /^\d{4}-\d{2}-\d{2}$/;
 
-export const createAmendmentPathModeValues = ['hierarchy', 'workflow'] as const;
-export const createAmendmentEvaluationModeValues = [
-  'none',
-  'fixed_date',
-  'relative_to_vote',
-] as const;
+const createAmendmentPathModeValues = ['hierarchy', 'workflow'] as const;
+const createAmendmentEvaluationModeValues = ['none', 'fixed_date', 'relative_to_vote'] as const;
 
 export const createAmendmentSearchSchema = z.object({
   groupId: z.string().optional(),

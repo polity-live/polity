@@ -56,12 +56,18 @@ export function parseOfflineRosterCsv(
   }
 
   const firstLineColumns = parseCsvLine(lines[0]).map(column => column.toLowerCase());
-  const hasHeader =
-    firstLineColumns.includes('firstname') ||
-    firstLineColumns.includes('first_name') ||
-    firstLineColumns.includes('lastname') ||
-    firstLineColumns.includes('last_name');
-
+  const columnIndex = (...names: string[]) =>
+    firstLineColumns.findIndex(column => names.includes(column));
+  const namedFirstName = columnIndex('firstname', 'first_name', 'given');
+  const namedLastName = columnIndex('lastname', 'last_name', 'surname');
+  const namedReason = columnIndex('reasonnotsignedup', 'reason_not_signed_up', 'reason');
+  const hasHeader = namedFirstName !== -1 || namedLastName !== -1;
+  const firstNameColumn = hasHeader ? namedFirstName : 0;
+  const lastNameColumn = hasHeader ? namedLastName : 1;
+  const reasonColumn =
+    !hasHeader || (namedReason === -1 && firstNameColumn === 0 && lastNameColumn === 1)
+      ? 2
+      : namedReason;
   const rows = hasHeader ? lines.slice(1) : lines;
   const seenKeys = new Set(existingKeys);
   const parsedRows: DraftRosterEntry[] = [];
@@ -69,11 +75,11 @@ export function parseOfflineRosterCsv(
   let skippedMissingNames = 0;
 
   for (const line of rows) {
-    const [rawFirstName = '', rawLastName = '', rawReason = ''] = parseCsvLine(line);
+    const values = parseCsvLine(line);
     const entry: DraftRosterEntry = {
-      firstName: rawFirstName.trim(),
-      lastName: rawLastName.trim(),
-      reasonNotSignedUp: rawReason.trim(),
+      firstName: values[firstNameColumn] ?? '',
+      lastName: values[lastNameColumn] ?? '',
+      reasonNotSignedUp: values[reasonColumn] ?? '',
     };
 
     if (!entry.firstName || !entry.lastName) {

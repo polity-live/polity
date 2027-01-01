@@ -3,6 +3,7 @@
 import { FormControlInput, FormControlLabel } from '@/features/shared/ui/form';
 import { ScrollableDialogContent } from '@/features/shared/ui/dialog';
 import { Loader2 } from 'lucide-react';
+import { useEffect, useId, useRef } from 'react';
 import { useTranslation } from '@/features/shared/hooks/use-translation';
 import { Button } from '@/features/shared/ui/ui/button';
 import {
@@ -39,6 +40,15 @@ export function CurrentPasswordConfirmationDialog({
   onConfirm,
 }: CurrentPasswordConfirmationDialogProps) {
   const { t } = useTranslation();
+  const errorId = useId();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const openerRef = useRef<HTMLElement | null>(null);
+  const previousMode = useRef(mode);
+
+  useEffect(() => {
+    if (open && previousMode.current !== mode) inputRef.current?.focus();
+    previousMode.current = mode;
+  }, [open, mode]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -47,7 +57,25 @@ export function CurrentPasswordConfirmationDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <ScrollableDialogContent className="sm:max-w-md">
+      <ScrollableDialogContent
+        className="sm:max-w-md"
+        onOpenAutoFocus={event => {
+          openerRef.current =
+            document.activeElement instanceof HTMLElement ? document.activeElement : null;
+          if (inputRef.current) {
+            event.preventDefault();
+            inputRef.current.focus();
+          }
+        }}
+        onCloseAutoFocus={event => {
+          const opener = openerRef.current;
+          openerRef.current = null;
+          if (opener?.isConnected) {
+            event.preventDefault();
+            opener.focus();
+          }
+        }}
+      >
         <form
           onSubmit={handleSubmit}
           className="space-y-4"
@@ -73,15 +101,16 @@ export function CurrentPasswordConfirmationDialog({
                   {t('pages.user.securityConfirmation.codeLabel')}
                 </FormControlLabel>
                 <FormControlInput
+                  ref={inputRef}
                   id="account-verification-code"
                   type="text"
                   inputMode="numeric"
                   autoComplete="one-time-code"
-                  maxLength={6}
                   placeholder={t('pages.user.securityConfirmation.codePlaceholder')}
                   value={code}
+                  aria-invalid={Boolean(error)}
+                  aria-describedby={error ? errorId : undefined}
                   onChange={e => onCodeChange?.(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                  autoFocus
                 />
               </>
             ) : (
@@ -90,19 +119,25 @@ export function CurrentPasswordConfirmationDialog({
                   {t('pages.user.securityConfirmation.currentPassword')}
                 </FormControlLabel>
                 <FormControlInput
+                  ref={inputRef}
                   id="current-account-password"
                   type="password"
                   autoComplete="current-password"
                   placeholder={t('pages.user.securityConfirmation.currentPasswordPlaceholder')}
                   value={password}
+                  aria-invalid={Boolean(error)}
+                  aria-describedby={error ? errorId : undefined}
                   onChange={e => onPasswordChange(e.target.value)}
-                  autoFocus
                 />
               </>
             )}
           </div>
 
-          {error ? <p className="text-destructive text-sm">{error}</p> : null}
+          {error ? (
+            <p id={errorId} role="alert" className="text-destructive text-sm">
+              {error}
+            </p>
+          ) : null}
 
           <DialogFooter>
             <Button

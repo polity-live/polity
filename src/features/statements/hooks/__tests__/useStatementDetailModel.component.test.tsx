@@ -30,8 +30,10 @@ function baseEdit() {
     editSurveyQuestion: '',
     editSurveyOptions: ['', ''],
     editSurveyDuration: 24,
+    originalSurvey: null,
+    surveyRemoved: false,
     prepareEdit: vi.fn(),
-    resetSurvey: vi.fn(),
+    setSurveyRemoved: vi.fn(),
     setDeleteOpen: vi.fn(),
     setEditSurveyOptions: vi.fn(),
     setEditSurveyQuestion: vi.fn(),
@@ -89,6 +91,7 @@ describe('useStatementDetailModel', () => {
       editSurveyQuestion: 'Choose?',
       editSurveyOptions: ['Yes', '', 'No'],
       editSurveyDuration: 12,
+      originalSurvey: { id: 'survey-1', question: 'Old?', options: [{ label: 'Old' }] },
     };
     mocks.detail = {
       isLoading: false,
@@ -106,9 +109,7 @@ describe('useStatementDetailModel', () => {
       handleEditOpen: vi.fn(),
       handleEditClose: vi.fn(),
       handleDelete: vi.fn(async () => undefined),
-      handleDeleteSurvey: vi.fn(async () => undefined),
       handleUpdate: vi.fn(async () => undefined),
-      handleSaveSurvey: vi.fn(async () => undefined),
       handleAddComment: vi.fn(),
       handleCommentVote: vi.fn(),
       handleSurveyRetract: vi.fn(),
@@ -128,7 +129,7 @@ describe('useStatementDetailModel', () => {
 
     act(() => result.current.onPrepareEdit!());
     expect(mocks.edit.prepareEdit).toHaveBeenCalledWith(
-      expect.objectContaining({ title: 'Headline', surveyQuestion: 'Old?' })
+      expect.objectContaining({ title: 'Headline', survey: mocks.detail.survey })
     );
     expect(mocks.detail.handleEditOpen).toHaveBeenCalled();
     act(() => result.current.onAddSurveyOption!());
@@ -139,12 +140,23 @@ describe('useStatementDetailModel', () => {
     await act(async () => result.current.onSaveEdit!());
     expect(mocks.detail.handleUpdate).toHaveBeenCalledWith(
       'Edited body',
-      expect.objectContaining({ title: 'Edited headline', visibility: 'public' })
+      expect.objectContaining({
+        title: 'Edited headline',
+        visibility: 'public',
+        survey: expect.objectContaining({
+          kind: 'replace',
+          previousId: 'survey-1',
+          question: 'Choose?',
+          options: [
+            expect.objectContaining({ label: 'Yes' }),
+            expect.objectContaining({ label: 'No' }),
+          ],
+        }),
+      })
     );
-    expect(mocks.detail.handleSaveSurvey).toHaveBeenCalledWith('Choose?', ['Yes', '', 'No'], 12);
-    await act(async () => result.current.onRemoveSurvey!());
-    expect(mocks.detail.handleDeleteSurvey).toHaveBeenCalled();
-    expect(mocks.edit.resetSurvey).toHaveBeenCalled();
+    act(() => result.current.onRemoveSurvey!());
+    expect(mocks.edit.setSurveyRemoved).toHaveBeenCalledWith(true);
+    expect(mocks.detail.handleUpdate).toHaveBeenCalledTimes(1);
     await act(async () => result.current.onConfirmDelete!());
     expect(mocks.edit.setDeleteOpen).toHaveBeenCalledWith(false);
     expect(mocks.detail.handleDelete).toHaveBeenCalled();

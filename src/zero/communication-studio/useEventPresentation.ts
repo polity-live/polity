@@ -15,6 +15,8 @@ export function useEventPresentation(eventId: string, portrait = false) {
   const zero = useZero();
   const studio = useStudioClient();
   const [exportId, setExportId] = useState('');
+  const [exportSubmitting, setExportSubmitting] = useState(false);
+  const exportRequestActive = useRef(false);
   const [deviceId] = useState(() => {
     if (typeof window === 'undefined') return '';
     const key = `polity-show:${eventId}:device`;
@@ -36,6 +38,11 @@ export function useEventPresentation(eventId: string, portrait = false) {
   const [exports] = useQuery(
     project && manager ? queries.studio.exports({ projectId: project.id }) : undefined
   );
+  const exportJob = exportSubmitting ? undefined : exports?.find(job => job.id === exportId);
+  const exportPending =
+    exportSubmitting ||
+    (Boolean(exportId) &&
+      (!exportJob || exportJob.status === 'queued' || exportJob.status === 'running'));
   const [online, setOnline] = useState(() => typeof navigator === 'undefined' || navigator.onLine);
   const [connectionChecked, setConnectionChecked] = useState(false);
   const [now, setNow] = useState(Date.now());
@@ -160,7 +167,9 @@ export function useEventPresentation(eventId: string, portrait = false) {
     return () => clearInterval(t);
   }, []);
   const exportSnapshot = async (frameId: string, format: 'png' | 'pdf' | 'pptx') => {
-    if (!project || !stored) return;
+    if (!project || !stored || exportPending || exportRequestActive.current) return;
+    exportRequestActive.current = true;
+    setExportSubmitting(true);
     try {
       const result = await studio.requestExport({
         projectId: project.id,
@@ -172,6 +181,9 @@ export function useEventPresentation(eventId: string, portrait = false) {
       setExportId(result.id);
     } catch (error) {
       studio.notifyError(error);
+    } finally {
+      exportRequestActive.current = false;
+      setExportSubmitting(false);
     }
   };
   return {
@@ -200,6 +212,7 @@ export function useEventPresentation(eventId: string, portrait = false) {
     page,
     setPage,
     exportSnapshot,
-    exportJob: exports?.find(job => job.id === exportId),
+    exportJob,
+    exportPending,
   };
 }

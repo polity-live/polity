@@ -131,8 +131,14 @@ function OnboardingGroupMapView({
               key={group.id}
               position={[group.latitude, group.longitude]}
               icon={markerIcon}
+              title={group.name}
               eventHandlers={{
                 click: () => onActiveGroupChange?.(group.id),
+                keydown: ({ originalEvent }) => {
+                  if (originalEvent.key !== 'Enter' && originalEvent.key !== ' ') return;
+                  originalEvent.preventDefault();
+                  if (!originalEvent.repeat) onActiveGroupChange?.(group.id);
+                },
               }}
             >
               <Tooltip permanent={isActive} direction="top" offset={[0, -12]} opacity={1}>

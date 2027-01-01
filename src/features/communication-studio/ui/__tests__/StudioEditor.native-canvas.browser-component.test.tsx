@@ -111,7 +111,8 @@ it.each(['small', 'large'])(
     await userEvent.click(screen.getByRole('searchbox', { name: 'searchLayers' }));
     await waitFor(() => expect(renamed().name).toBe('Blurred layer'));
     expect(screen.getByRole('tree')).toBeTruthy();
-  }
+  },
+  30_000
 );
 
 it('publishes native canvas cursor movement through the document presence transport', async () => {

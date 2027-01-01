@@ -112,7 +112,8 @@ function rootCallName(callee) {
   if (!callee) return undefined;
   if (callee.type === 'Identifier') return callee.name;
   if (callee.type === 'MemberExpression') {
-    if (callee.property.name === 'describe' || callee.property.value === 'describe') return;
+    const member = callee.property.name ?? callee.property.value;
+    if (member === 'describe' || member === 'step') return undefined;
     return rootCallName(callee.object);
   }
   if (callee.type === 'CallExpression') return rootCallName(callee.callee);

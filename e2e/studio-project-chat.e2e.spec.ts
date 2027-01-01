@@ -65,7 +65,8 @@ test('keeps Studio interactive while project chat receives messages and awaits A
     await reply;
     await route.fulfill({
       contentType: 'application/x-ndjson',
-      body: JSON.stringify({ type: 'text-delta', text: 'Local test response.' }) + '\n',
+      body:
+        JSON.stringify({ type: 'text-delta', text: `Local response to ${body.content}.` }) + '\n',
     });
   });
 
@@ -82,17 +83,18 @@ test('keeps Studio interactive while project chat receives messages and awaits A
     const messages = page.locator('[data-tutorial-anchor="tutorial-assistant-chat"]');
 
     for (let round = 1; round <= 2; round++) {
+      const requestText = `Local responsiveness check ${round}`;
       requestReceived = new Promise<void>(resolve => {
         notifyReceived = resolve;
       });
-      await prompt.fill(`Local responsiveness check ${round}`);
+      await prompt.fill(requestText);
       await expect(send).toBeEnabled();
       await send.click();
       await requestReceived;
-      await expect(page.getByText(/is thinking/)).toBeVisible();
-      await expect(
-        messages.getByText(`Local responsiveness check ${round}`, { exact: true })
-      ).toBeVisible({ timeout: 30_000 });
+      await expect(messages.getByRole('status')).toHaveText(/is thinking/);
+      await expect(messages.getByText(requestText, { exact: true })).toBeVisible({
+        timeout: 30_000,
+      });
       await expect
         .poll(
           async () => {
@@ -125,7 +127,9 @@ test('keeps Studio interactive while project chat receives messages and awaits A
       expect(currentRead.value).toBe(initialRead.value);
       releaseReply!();
       await expect(send).toHaveAttribute('aria-label', 'Send');
-      await expect(page.getByText('Local test response.')).toBeVisible();
+      await expect(
+        messages.getByText(`Local response to ${requestText}.`, { exact: true })
+      ).toBeVisible();
     }
     expect(pageErrors).toEqual([]);
     await page.screenshot({ path: 'output/playwright/studio-chat-freeze-fixed.png' });

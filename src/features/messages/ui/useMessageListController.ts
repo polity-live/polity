@@ -190,6 +190,8 @@ export function useMessageListController({
   const [isAtEnd, setIsAtEnd] = useState(true);
   const [hasNewMessages, setHasNewMessages] = useState(false);
   const previousLastMessageIdRef = useRef<string | null>(displayMessages.at(-1)?.id ?? null);
+  const latestMessageId = displayMessages.at(-1)?.id;
+  const { scrollToItem } = virtualList;
 
   const updateAtEnd = useCallback(
     (nextIsAtEnd: boolean) => {
@@ -202,9 +204,11 @@ export function useMessageListController({
   const scrollToBottom = useCallback(() => {
     const element = scrollRef.current;
     if (!element) return;
-    element.scrollTo({ top: element.scrollHeight, behavior: 'smooth' });
+    // The total height can include a spacer for the page with the latest message.
+    if (latestMessageId) scrollToItem(latestMessageId, { align: 'end' });
+    else element.scrollTo({ top: element.scrollHeight });
     updateAtEnd(true);
-  }, [updateAtEnd]);
+  }, [latestMessageId, scrollToItem, updateAtEnd]);
   const handleScroll = useCallback(() => {
     const element = scrollRef.current;
     if (element) updateAtEnd(isNearBottom(element));

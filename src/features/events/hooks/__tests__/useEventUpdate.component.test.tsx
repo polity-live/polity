@@ -153,7 +153,7 @@ beforeEach(() => {
 });
 
 describe('useEventUpdate', () => {
-  it('initializes complete recurring event data and merges hashtags only once', async () => {
+  it('initializes recurring event data and preserves local edits and hydrated hashtags', async () => {
     mocks.currentEvent = completeEvent();
     mocks.eventLoading = true;
     mocks.eventHashtags = [
@@ -188,15 +188,52 @@ describe('useEventUpdate', () => {
       tags: ['assembly', 'berlin'],
     });
 
+    act(() => result.current.updateField('title', 'Local edit'));
     mocks.currentEvent = completeEvent({ title: 'Replacement' });
     mocks.eventHashtags = [{ hashtag: { tag: 'replacement' } }];
     rerender({ eventId: 'event-1' });
-    expect(result.current.formData.title).toBe('Assembly');
+    expect(result.current.formData.title).toBe('Local edit');
     expect(result.current.formData.tags).toEqual(['assembly', 'berlin']);
 
     rerender({ eventId: 'event-2' });
     await waitFor(() => expect(result.current.formData.title).toBe('Replacement'));
     await waitFor(() => expect(result.current.formData.tags).toEqual(['replacement']));
+  });
+
+  it('refreshes an untouched recurring series when the replica updates', () => {
+    mocks.currentEvent = completeEvent({ recurrence_rule: 'FREQ=WEEKLY;BYDAY=MO' });
+    const { result, rerender } = renderHook(() => useEventUpdate('event-1'));
+    expect(result.current.formData.recurrenceInterval).toBe(1);
+
+    mocks.currentEvent = completeEvent({ recurrence_rule: 'FREQ=WEEKLY;INTERVAL=2;BYDAY=WE' });
+    rerender();
+    expect(result.current.formData).toMatchObject({
+      recurrenceInterval: 2,
+      recurrenceWeekdays: [2],
+    });
+
+    mocks.currentEvent = completeEvent({ is_recurring: false });
+    rerender();
+    expect(result.current.formData).toMatchObject({
+      recurrencePattern: 'none',
+      recurrenceInterval: 1,
+      recurrenceWeekdays: [],
+      recurrenceEndDate: '',
+    });
+  });
+
+  it('preserves unsaved series edits when the replica updates', () => {
+    mocks.currentEvent = completeEvent();
+    const hook = renderHook(() => useEventUpdate('event-1'));
+    setFields(hook.result, { recurrenceInterval: 3 });
+
+    mocks.currentEvent = completeEvent({ is_recurring: false });
+    hook.rerender();
+    expect(hook.result.current.formData).toMatchObject({
+      recurrencePattern: 'weekly',
+      recurrenceInterval: 3,
+      recurrenceWeekdays: [0, 2],
+    });
   });
 
   it('falls back from malformed recurrence and absent optional event fields', async () => {
@@ -615,6 +652,7 @@ describe('useEventUpdate', () => {
       event_type: 'conference',
       start_date: Date.UTC(2026, 7, 10, 9, 30),
       end_date: Date.UTC(2026, 7, 10, 11),
+      recurrence_rule: 'FREQ=WEEKLY;COUNT=3',
     });
     rerender();
     act(() => result.current.updateField('title', 'Revised assembly'));
@@ -624,6 +662,55 @@ describe('useEventUpdate', () => {
     expect(updates.title).toBe('Revised assembly');
     expect(updates).not.toHaveProperty('start_date');
     expect(updates).not.toHaveProperty('end_date');
+    expect(updates).not.toHaveProperty('recurrence_rule');
+    expect(updates).not.toHaveProperty('is_recurring');
+  });
+
+  it('reschedules without saving a stale title and refreshes the title until it is edited', async () => {
+    mocks.currentEvent = completeEvent({ event_type: 'conference' });
+    const { result, rerender } = renderHook(() => useEventUpdate('event-1'));
+    await waitFor(() => expect(result.current.formData.title).toBe('Assembly'));
+
+    act(() => result.current.updateField('startTime', '09:30'));
+    await act(() => result.current.handleSubmit(submitEvent()));
+    expect(mocks.updateEvent.mock.lastCall![0]).toHaveProperty('start_date');
+    expect(mocks.updateEvent.mock.lastCall![0]).not.toHaveProperty('title');
+
+    mocks.currentEvent = { ...mocks.currentEvent, title: 'Renamed in another tab' };
+    rerender();
+    expect(result.current.formData.title).toBe('Renamed in another tab');
+
+    act(() => result.current.updateField('title', 'My new title'));
+    mocks.currentEvent = { ...mocks.currentEvent, title: 'Another remote title' };
+    rerender();
+    await act(() => result.current.handleSubmit(submitEvent()));
+    expect(result.current.formData.title).toBe('My new title');
+    expect(mocks.updateEvent.mock.lastCall![0]).toHaveProperty('title', 'My new title');
+  });
+
+  it('updates the stored recurrence when its settings are explicitly changed', async () => {
+    mocks.currentEvent = completeEvent({
+      start_date: Date.UTC(2026, 7, 10, 16, 0, 47),
+      timezone: 'Europe/Berlin',
+      recurrence_rule: 'DTSTART;TZID=Europe/Berlin:20260810T180047\nRRULE:FREQ=DAILY;COUNT=3',
+    });
+    const { result } = renderHook(() => useEventUpdate('event-1'));
+    await waitFor(() => expect(result.current.formData.recurrencePattern).toBe('daily'));
+
+    act(() => result.current.updateField('recurrenceEndDate', '2026-08-15'));
+    await act(() => result.current.handleSubmit(submitEvent()));
+    const [updatedSeries] = mocks.updateEvent.mock.lastCall!;
+    expect(updatedSeries.recurrence_rule).toContain('DTSTART;TZID=Europe/Berlin:20260810T180047');
+    expect(updatedSeries.recurrence_rule).toContain('UNTIL=20260815T215959Z');
+    expect(updatedSeries.recurrence_rule).not.toContain('COUNT=');
+    expect(updatedSeries).not.toHaveProperty('start_date');
+
+    act(() => result.current.updateField('recurrencePattern', 'none'));
+    await act(() => result.current.handleSubmit(submitEvent()));
+    expect(mocks.updateEvent.mock.lastCall![0]).toMatchObject({
+      is_recurring: false,
+      recurrence_rule: null,
+    });
   });
 
   it('updates sparse offline delegate assemblies across total and ratio allocations', async () => {

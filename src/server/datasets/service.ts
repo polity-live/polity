@@ -8,6 +8,7 @@ import type {
   DatasetSearchResult,
   DatasetSnapshotImportResult,
 } from '@/features/charts/types';
+import { MAX_DATASET_SNAPSHOT_ROWS } from '@/features/charts/types';
 import { normalizeGovDataText } from '@/server/govdata/catalogue';
 import {
   aggregateDatasetValues,
@@ -411,7 +412,7 @@ export async function loadSnapshotTable(
 
   const text = await downloadSnapshotText(snapshot.storage_path, signal);
   signal?.throwIfAborted();
-  let table = parseDatasetCsv(text, { maxRows: 1_000_000 });
+  let table = parseDatasetCsv(text, { maxRows: MAX_DATASET_SNAPSHOT_ROWS });
   if (snapshot.dataset.provider === 'GENESIS_DESTATIS') {
     const semantic = genesisSemantics(
       table,

@@ -147,6 +147,24 @@ describe('TimelineCardBase', () => {
     expect(openCard).toHaveBeenCalledOnce();
   });
 
+  it('uses the card title as a native action without nesting interactive controls', () => {
+    const open = vi.fn();
+    const { container } = render(
+      <TimelineCardBase contentType="event" onClick={open}>
+        <TimelineCardHeader contentType="event" title="Assembly" />
+        <button type="button">Subscribe</button>
+      </TimelineCardBase>
+    );
+
+    expect(container.firstElementChild?.getAttribute('role')).toBeNull();
+    const title = screen.getByRole('button', { name: 'Assembly' });
+    expect(title.tagName).toBe('BUTTON');
+    fireEvent.click(screen.getByRole('button', { name: 'Subscribe' }));
+    expect(open).not.toHaveBeenCalled();
+    fireEvent.click(title);
+    expect(open).toHaveBeenCalledOnce();
+  });
+
   it('uses a link surface when href is provided', () => {
     render(
       <TimelineCardBase contentType="blog" href="/blog/blog-1">

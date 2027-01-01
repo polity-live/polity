@@ -97,7 +97,9 @@ import {
   createAmendmentSupportVoteSchema,
   updateAmendmentSupportVoteSchema,
   deleteAmendmentSupportVoteSchema,
+  setAmendmentSupportVoteSchema,
 } from '../votes/schema';
+import { applyAmendmentSupportVote } from './support-votes';
 import { zql } from '../schema';
 import { denyPublicApiMutation } from '../rbac/authorize';
 import { DEFAULT_AMENDMENT_ROLES } from '../rbac/constants';
@@ -623,6 +625,8 @@ export const amendmentSharedMutators = {
   }),
 
   createFull: defineMutator(createAmendmentFullMutatorSchema, async ({ tx, ctx, args }) => {
+    // Applying a draft locally can replace the empty-list dialog before the server replies.
+    if (args.group_document) return;
     await amendmentSharedMutators.create.fn({ tx, ctx, args: args.amendment });
   }),
 
@@ -1022,6 +1026,10 @@ export const amendmentSharedMutators = {
       return;
     }
   ),
+
+  setSupportVote: defineMutator(setAmendmentSupportVoteSchema, async ({ tx, ctx, args }) => {
+    await applyAmendmentSupportVote(tx, ctx.userID, args);
+  }),
 
   supportAmendment: defineMutator(
     createAmendmentSupportVoteSchema,

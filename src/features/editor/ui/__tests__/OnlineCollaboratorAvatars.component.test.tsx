@@ -90,12 +90,12 @@ function renderAvatars() {
   );
 }
 
-function getRenderedPresenceDotColor(accessibleName: string) {
-  const button = screen.getByRole('button', { name: accessibleName });
+function getRenderedPresenceDotColor(displayName: string) {
+  const button = screen.getByRole('button', { name: name => name.endsWith(` ${displayName}`) });
   const dot = button.querySelector('span[aria-hidden="true"]') as HTMLElement | null;
 
   if (!dot) {
-    throw new Error(`Presence dot for ${accessibleName} was not rendered`);
+    throw new Error(`Presence dot for ${displayName} was not rendered`);
   }
 
   return dot.style.backgroundColor;
@@ -105,11 +105,14 @@ describe('OnlineCollaboratorAvatars', () => {
   it('shows only collaborators who are online, active, or the current user', () => {
     renderAvatars();
 
-    expect(screen.getByRole('button', { name: 'Tobias Hassebrock' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Charly Cursor' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Mia Current' })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Fabian Offline' })).toBeNull();
-    expect(screen.getByText('TH')).toBeTruthy();
+    const presence = screen.getByRole('button', { name: 'TH Tobias Hassebrock' });
+    expect(screen.getByRole('button', { name: 'CC Charly Cursor' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'MC Mia Current' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Fabian Offline/ })).toBeNull();
+    const initials = screen.getByText('TH');
+    expect(presence.contains(initials)).toBe(true);
+    expect(initials.className).toContain('text-foreground');
+    expect(initials.style.backgroundColor).toBe('');
     expect(screen.queryByText(/user online/i)).toBeNull();
     expect(screen.queryByText(/Mitarbeiter|Collaborators/i)).toBeNull();
   });
@@ -117,7 +120,7 @@ describe('OnlineCollaboratorAvatars', () => {
   it('opens the profile popup on click with name details and a real profile link', async () => {
     renderAvatars();
 
-    const presence = screen.getByRole('button', { name: 'Tobias Hassebrock' });
+    const presence = screen.getByRole('button', { name: 'TH Tobias Hassebrock' });
     expect(presence.dataset.actionId).toBe('editor.presence.collaborator.open');
     fireEvent.click(presence);
 
@@ -132,7 +135,7 @@ describe('OnlineCollaboratorAvatars', () => {
   it('opens the profile popup on hover', async () => {
     renderAvatars();
 
-    fireEvent.pointerOver(screen.getByRole('button', { name: 'Tobias Hassebrock' }), {
+    fireEvent.pointerOver(screen.getByRole('button', { name: 'TH Tobias Hassebrock' }), {
       pointerType: 'mouse',
     });
 
@@ -141,7 +144,7 @@ describe('OnlineCollaboratorAvatars', () => {
 
   it('opens the profile on a touch click when pointer focus arrives first', async () => {
     renderAvatars();
-    const presence = screen.getByRole('button', { name: 'Tobias Hassebrock' });
+    const presence = screen.getByRole('button', { name: 'TH Tobias Hassebrock' });
     const matches = presence.matches.bind(presence);
     vi.spyOn(presence, 'matches').mockImplementation(selector =>
       selector === ':focus-visible' ? false : matches(selector)

@@ -116,7 +116,6 @@ export function VotingPasswordTabView({
                   id={id}
                   type="password"
                   inputMode="numeric"
-                  maxLength={4}
                   pattern="\d{4}"
                   placeholder="••••"
                   value={password}
@@ -147,7 +146,6 @@ export function VotingPasswordTabView({
                   id={id}
                   type="password"
                   inputMode="numeric"
-                  maxLength={4}
                   pattern="\d{4}"
                   placeholder="••••"
                   value={confirmPassword}

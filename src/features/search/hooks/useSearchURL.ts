@@ -79,6 +79,14 @@ export function useSearchURL() {
   const [engagement, setEngagement] = useState<EngagementFilter>(parsedEngagement);
   const [sortBy, setSortBy] = useState<TimelineSortOption>(parsedSort);
   const [view, setView] = useState<SearchViewMode>(parsedView);
+  const hasLocalChanges =
+    searchQuery !== queryParam ||
+    contentTypes.join(',') !== parsedContentTypes.join(',') ||
+    dateRange !== parsedDateRange ||
+    topics.join(',') !== parsedTopics.join(',') ||
+    engagement !== parsedEngagement ||
+    sortBy !== parsedSort ||
+    view !== parsedView;
 
   // History navigation restores the controls without remounting the results or preview.
   const urlKey = JSON.stringify(searchParams);
@@ -95,55 +103,44 @@ export function useSearchURL() {
     setView(parsedView);
   }, [urlKey]);
 
-  // Update URL when search parameters change
-  const updateURL = (updates: Record<string, string>) => {
-    const params = new URLSearchParams(
-      Object.entries(searchParams)
-        .filter(([, v]) => v != null)
-        .map(([k, v]) => [k, String(v)])
-    );
-    Object.entries(updates).forEach(([key, value]) => {
-      if (value) {
-        params.set(key, value);
-      } else {
-        params.delete(key);
-      }
-    });
-    const current = new URLSearchParams(
-      Object.entries(searchParams)
-        .filter(([, value]) => value != null)
-        .map(([key, value]) => [key, String(value)])
-    );
-    params.sort();
-    current.sort();
-    if (params.toString() === current.toString()) return;
-    void navigate({
-      to: `/search?${params.toString()}`,
-      hash: true,
-      resetScroll: false,
-    });
-  };
-
   // Type-ahead search: Update URL as user types (with debouncing)
   useEffect(() => {
-    // A pending search update must not add another history entry above the preview.
-    // Keep local controls intact and flush their URL once the preview closes.
-    if (previewOpen) return;
+    // History navigation and preview opening should not push another search entry.
+    if (!hasLocalChanges || previewOpen) return;
     const timer = setTimeout(() => {
       const allTypesSelected = contentTypes.length === ALL_CONTENT_TYPES.length;
-      updateURL({
-        q: searchQuery,
-        types: allTypesSelected ? '' : contentTypes.join(',') || NO_SEARCH_CONTENT_TYPES,
-        range: dateRange !== 'all' ? dateRange : '',
-        topics: topics.length > 0 ? topics.join(',') : '',
-        engagement: engagement !== 'all' ? engagement : '',
-        sort: sortBy !== 'recent' ? sortBy : '',
-        view: view !== 'list' ? view : '',
+      void navigate({
+        to: '/search',
+        search: {
+          ...searchParams,
+          q: searchQuery || undefined,
+          types: allTypesSelected ? undefined : contentTypes.join(',') || NO_SEARCH_CONTENT_TYPES,
+          range: dateRange !== 'all' ? dateRange : undefined,
+          topics: topics.length > 0 ? topics.join(',') : undefined,
+          hashtag: undefined,
+          engagement: engagement !== 'all' ? engagement : undefined,
+          sort: sortBy !== 'recent' ? sortBy : undefined,
+          view: view !== 'list' ? view : undefined,
+        },
+        hash: true,
+        resetScroll: false,
       });
     }, 250);
 
     return () => clearTimeout(timer);
-  }, [searchQuery, contentTypes, dateRange, topics, engagement, sortBy, view, urlKey, previewOpen]);
+  }, [
+    searchQuery,
+    contentTypes,
+    dateRange,
+    topics,
+    engagement,
+    sortBy,
+    view,
+    urlKey,
+    hasLocalChanges,
+    previewOpen,
+    navigate,
+  ]);
 
   return {
     searchQuery,

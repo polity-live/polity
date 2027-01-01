@@ -649,6 +649,7 @@ export const createPageTranslations = {
     assignmentLookupFailed:
       'The linked assignment could not be loaded. Please restart the flow from the assignments tab.',
     assignmentLabel: 'Assignment',
+    assignmentElectionType: 'This assignment creates an election agenda item.',
     roleRenewalAssignmentNotice:
       'This role election will be created from the open assignment for {{roleTitle}}.',
     roleRenewalRoleNotice:
@@ -676,6 +677,9 @@ export const createPageTranslations = {
     seatCount: {
       assignmentHint: 'The number comes directly from the delegate assignment.',
       defaultHint: 'This many positions can be filled in this list election.',
+      singleElectionNotice_one: 'One election will be created for the remaining delegate seat.',
+      singleElectionNotice_other:
+        '{{count}} elections will be created, one for each remaining delegate seat.',
     },
     ballotVisibility: {
       electionHint: 'Delegate and person elections are secret by default.',

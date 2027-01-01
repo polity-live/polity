@@ -52,9 +52,11 @@ export function generateICalString(
 
     // Add RRULE if recurring
     if (event.is_recurring && event.recurrence_rule) {
-      const rruleStr = event.recurrence_rule.startsWith('RRULE:')
-        ? event.recurrence_rule.substring(6)
-        : event.recurrence_rule;
+      const rruleStr =
+        event.recurrence_rule
+          .split(/\r?\n/)
+          .find(line => line.startsWith('RRULE:'))
+          ?.slice(6) ?? event.recurrence_rule;
 
       // Parse RRULE parts for ical-generator
       const parts = Object.fromEntries(

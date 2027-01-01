@@ -1,8 +1,9 @@
-import { useHistoryScrollState, useZeroVirtualizer } from '@rocicorp/zero-virtual/react';
+import { useZeroVirtualizer } from '@rocicorp/zero-virtual/react';
 import { useQuery } from '@/zero/observed-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
+import { usePolityHistoryScrollState } from '@/features/shared/virtualization';
 import { queries } from '@/zero/queries';
 import { searchDocumentPageArgs } from '@/zero/shared/search-query-helpers';
 import {
@@ -17,7 +18,7 @@ import type {
   SearchListContext,
   SearchStart,
 } from '../types/search-document.types';
-import { SEARCH_CARD_HEIGHT, SEARCH_GRID_GAP } from '../ui/VirtualSearchGridView';
+import { SEARCH_GRID_GAP, SPATIAL_SEARCH_RESULT_HEIGHT } from '../ui/VirtualSearchGridView';
 import { useStableSearchListContext } from './useStableSearchListContext';
 
 export interface SpatialSearchListCell {
@@ -81,7 +82,8 @@ export function useSpatialSearchController({
   const parentRef = useRef<HTMLDivElement>(null);
   const [bounds, setBounds] = useState<SearchBounds>(GERMANY_SEARCH_BOUNDS);
   const [activeDocumentId, setActiveDocumentId] = useState<string | null>(permalinkID ?? null);
-  const [scrollState, setScrollState] = useHistoryScrollState<SearchStart>('search-spatial-list');
+  const [scrollState, setScrollState] =
+    usePolityHistoryScrollState<SearchStart>('search-spatial-list');
 
   const spatialContext = useStableSearchListContext({ ...context, bounds });
 
@@ -127,7 +129,7 @@ export function useSpatialSearchController({
   >({
     listContextParams,
     getScrollElement: useCallback(() => parentRef.current, []),
-    estimateSize: useCallback(() => SEARCH_CARD_HEIGHT + SEARCH_GRID_GAP, []),
+    estimateSize: useCallback(() => SPATIAL_SEARCH_RESULT_HEIGHT + SEARCH_GRID_GAP, []),
     overscan: 8,
     getPageQuery,
     getSingleQuery,

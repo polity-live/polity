@@ -43,7 +43,16 @@ vi.mock('../useSubscribedTimeline', () => ({
 }));
 
 vi.mock('../useSubscriptionTimeline', () => ({
-  useSubscriptionTimeline: () => mocks.subscription,
+  useSubscriptionTimeline: () => ({
+    ...mocks.subscription,
+    subscribedEntityIds: {
+      users: [],
+      groups: ['followed-group'],
+      amendments: [],
+      events: [],
+      blogs: [],
+    },
+  }),
 }));
 
 import { useCivicTimeline, type UseCivicTimelineOptions } from '../useCivicTimeline';

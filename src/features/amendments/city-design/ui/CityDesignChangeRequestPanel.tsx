@@ -163,7 +163,8 @@ export function CityDesignChangeRequestPanel({
       ? t('features.amendments.changeRequests.actions.accept', 'Accept')
       : t('features.amendments.changeRequests.actions.reject', 'Reject');
   const propertyRows = useMemo(() => buildPropertyRows(changeRequest, t), [changeRequest, t]);
-  const canSubmitComment = Boolean(currentUserId && commentValue.trim());
+  const canComment = Boolean(currentUserId && onCommentSubmit);
+  const canSubmitComment = canComment && Boolean(commentValue.trim());
 
   const saveTitle = async () => {
     const nextTitle = titleValue.trim();
@@ -290,7 +291,7 @@ export function CityDesignChangeRequestPanel({
             </span>
           </div>
         </div>
-      ) : (
+      ) : canVote ? (
         <div className={cn('rounded-md border p-3', getBadgeToneClasses('info'))}>
           <p className="mb-1 text-sm font-semibold">
             {t('plateJs.blockSuggestion.voteRequired', 'Voting Required')}
@@ -302,7 +303,7 @@ export function CityDesignChangeRequestPanel({
             )}
           </p>
         </div>
-      )}
+      ) : null}
 
       {canVote ? (
         <CanvasVoteButtons
@@ -434,7 +435,7 @@ export function CityDesignChangeRequestPanel({
           {t('features.amendments.cityDesign.changeRequests.comments', 'Comments')}
         </div>
         <DiscussionActionBar>
-          {!isCommenting && currentUserId ? (
+          {!isCommenting && canComment ? (
             <Button
               data-action-id="amendments.city-cr.open.reply"
               type="button"
@@ -449,7 +450,7 @@ export function CityDesignChangeRequestPanel({
             </Button>
           ) : null}
         </DiscussionActionBar>
-        {isCommenting ? (
+        {isCommenting && canComment ? (
           <div className="flex items-end gap-2">
             <Avatar className="size-7">
               <AvatarImage

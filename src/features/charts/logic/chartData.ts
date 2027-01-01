@@ -1,4 +1,5 @@
 import { parse } from 'csv-parse/browser/esm/sync';
+import { normalizeCsvHeaders } from './csvHeaders';
 import {
   MAX_CHART_POINTS,
   MAX_MANUAL_CHART_COLUMNS,
@@ -12,18 +13,6 @@ import {
 export interface ParsedChartTable {
   columns: string[];
   rows: Record<string, string>[];
-}
-
-function normalizeHeaderRow(headerRow: readonly string[]): string[] {
-  const seen = new Map<string, number>();
-
-  return headerRow.map((header, index) => {
-    const baseName = header.trim() || `Column ${index + 1}`;
-    const previousCount = seen.get(baseName) ?? 0;
-    seen.set(baseName, previousCount + 1);
-
-    return previousCount === 0 ? baseName : `${baseName}_${previousCount}`;
-  });
 }
 
 export function parseChartCsv(text: string): ParsedChartTable {
@@ -43,7 +32,7 @@ export function parseChartCsv(text: string): ParsedChartTable {
   }
 
   const [headerRow = [], ...dataRows] = parsedRows;
-  const columns = normalizeHeaderRow(headerRow);
+  const columns = normalizeCsvHeaders(headerRow);
   if (columns.length === 0) {
     throw new Error('CSV_HAS_NO_COLUMNS');
   }

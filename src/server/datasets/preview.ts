@@ -6,6 +6,7 @@ import type {
   DatasetColumnProfile,
   EurostatDimension,
 } from '@/features/charts/types';
+import { MAX_DATASET_SNAPSHOT_ROWS } from '@/features/charts/types';
 import { normalizeDatasetArea } from '@/features/charts/logic/datasetSearch';
 import { createStableHash } from '@/server/eurostat/hash';
 import { createEurostatDataUrl } from '@/server/eurostat/metadata';
@@ -15,7 +16,7 @@ import { getGenesisTableMetadata, readGenesisTable, loadGenesisSelection } from 
 import { genesisSemantics, totalIdentity } from './semantics';
 import { prepareEurostatDataset } from './providers';
 import { loadSnapshotTable } from './service';
-import { datasetYear, resolveImportFilters } from './importScope';
+import { datasetYear, matchingDatasetAreas, resolveImportFilters } from './importScope';
 import { cachedPublicDatasetSearch } from './searchRuntime';
 import {
   parseDatasetCsv,
@@ -52,18 +53,14 @@ function result(
     const dimension = (metadata.providerDimensions as EurostatDimension[] | undefined)?.find(
       item => item.id === geo.name
     );
-    const matches = new Set([
-      ...(dimension?.values
-        .filter(
-          value =>
-            normalizeDatasetArea(value.id) === normalized ||
-            normalizeDatasetArea(value.label ?? '') === normalized
-        )
-        .map(value => value.id) ?? []),
-      ...table.rows
-        .filter(row => normalizeDatasetArea(row[geo.name] ?? '') === normalized)
-        .map(row => row[geo.name]),
-    ]);
+    const metadataMatches = matchingDatasetAreas(dimension?.values ?? [], appliedFilters.area);
+    const matches = new Set(
+      metadataMatches.length
+        ? metadataMatches.map(value => value.id)
+        : table.rows
+            .filter(row => normalizeDatasetArea(row[geo.name] ?? '') === normalized)
+            .map(row => row[geo.name])
+    );
     // GENESIS semantics confirm national totals independently of their intentionally empty source key.
     if (
       request.provider === 'GENESIS_DESTATIS' &&
@@ -340,7 +337,7 @@ async function externalPreview(
           ? gunzipSync(bytes, { maxOutputLength: DATASET_PREVIEW_BYTES })
           : bytes;
       const table = parseDatasetCsv(bytesToText(decoded, response.headers.get('content-type')), {
-        maxRows: 1_000_000,
+        maxRows: MAX_DATASET_SNAPSHOT_ROWS,
       });
       if (!table.columns.includes('OBS_VALUE'))
         throw new DatasetProviderFailure('Invalid sample columns', 'invalid_response');
@@ -414,7 +411,7 @@ async function externalPreview(
         // Only complete CSV records, including quoted multiline fields, are considered.
         try {
           table = parseDatasetCsv(csv, {
-            maxRows: 1_000_000,
+            maxRows: MAX_DATASET_SNAPSHOT_ROWS,
           });
         } catch {
           if (done) throw new DatasetProviderFailure('Invalid CSV sample', 'invalid_response');

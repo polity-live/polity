@@ -133,7 +133,7 @@ beforeEach(() => {
   mocks.blogLoading = false;
   mocks.documentStateOptions = [];
   mocks.blogStateOptions = [];
-  mocks.createVersion.mockResolvedValue(undefined);
+  mocks.createVersion.mockReturnValue({ server: Promise.resolve({ type: 'success' }) });
   mocks.updateVersion.mockResolvedValue(undefined);
   mocks.deleteVersion.mockResolvedValue(undefined);
 });
@@ -486,7 +486,7 @@ describe('useVersionControlModel branch campaign A03', () => {
     expect(result.current.versionCount).toBe(3);
     expect(result.current.filteredVersions).toHaveLength(3);
     expect(result.current.isLoading).toBe(true);
-    act(() => result.current.setSearchQuery('budget'));
+    act(() => result.current.setSearchQuery('  BUDGET  '));
     expect(result.current.filteredVersions.map(item => item.id)).toEqual(['summary']);
     act(() => result.current.setSearchQuery('22'));
     expect(result.current.filteredVersions.map(item => item.id)).toEqual(['number']);
@@ -499,11 +499,13 @@ describe('useVersionControlModel branch campaign A03', () => {
 
   it('creates first document version, validates a title, and handles callbacks and failure', async () => {
     const created = vi.fn().mockResolvedValue(undefined);
+    const draft = [{ type: 'p', children: [{ text: 'Unsaved changes' }] }];
+    const getDraft = vi.fn(() => draft);
     const { result } = renderHook(() =>
       useVersionControlModel({
         entityType: 'document' as any,
         entityId: 'doc',
-        currentContent: content,
+        currentContent: getDraft,
         currentUserId: 'user',
         onRestoreVersion: vi.fn(),
         onVersionCreated: created,
@@ -515,9 +517,29 @@ describe('useVersionControlModel branch campaign A03', () => {
       result.current.setVersionTitle('First');
       result.current.setIsCreateDialogOpen(true);
     });
-    await act(() => result.current.handleCreateVersion());
+    let confirmVersion!: (value: { type: 'success' }) => void;
+    const server = new Promise<{ type: 'success' }>(resolve => {
+      confirmVersion = resolve;
+    });
+    mocks.createVersion.mockReturnValueOnce({ server });
+    let saving!: Promise<void>;
+    act(() => {
+      saving = result.current.handleCreateVersion();
+    });
+    expect(result.current.isCreateDialogOpen).toBe(true);
+    expect(created).not.toHaveBeenCalled();
+    await act(async () => {
+      confirmVersion({ type: 'success' });
+      await saving;
+    });
     expect(mocks.createVersion).toHaveBeenCalledWith(
-      expect.objectContaining({ version_number: 1, document_id: 'doc', blog_id: null })
+      expect.objectContaining({
+        version_number: 1,
+        document_id: 'doc',
+        blog_id: null,
+        content: draft,
+      }),
+      { notificationMode: 'silent' }
     );
     expect(created).toHaveBeenCalledWith({
       changeSummary: 'First',
@@ -527,11 +549,21 @@ describe('useVersionControlModel branch campaign A03', () => {
     expect(result.current.versionTitle).toBe('');
     expect(result.current.isCreateDialogOpen).toBe(false);
 
-    act(() => result.current.setVersionTitle('Failure'));
-    mocks.createVersion.mockRejectedValueOnce(new Error('failure'));
+    act(() => {
+      result.current.setVersionTitle('Failure');
+      result.current.setIsCreateDialogOpen(true);
+    });
+    mocks.createVersion.mockReturnValueOnce({
+      server: Promise.resolve({
+        type: 'error',
+        error: { type: 'app', message: 'Save rejected' },
+      }),
+    });
     await act(() => result.current.handleCreateVersion());
     expect(mocks.toastError).toHaveBeenCalledWith('features.editor.versionControl.createFailed');
     expect(result.current.isCreating).toBe(false);
+    expect(result.current.isCreateDialogOpen).toBe(true);
+    expect(result.current.versionTitle).toBe('Failure');
   });
 
   it('creates the next blog version with nullable numbers and no callback', async () => {
@@ -551,7 +583,8 @@ describe('useVersionControlModel branch campaign A03', () => {
     act(() => result.current.setVersionTitle('Blog version'));
     await act(() => result.current.handleCreateVersion());
     expect(mocks.createVersion).toHaveBeenCalledWith(
-      expect.objectContaining({ version_number: 5, document_id: '', blog_id: 'blog' })
+      expect.objectContaining({ version_number: 5, document_id: '', blog_id: 'blog' }),
+      { notificationMode: 'silent' }
     );
     expect(mocks.blogStateOptions.at(-1)).toEqual({ blogId: 'blog', includeVersions: true });
   });

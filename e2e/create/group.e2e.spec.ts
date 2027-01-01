@@ -98,7 +98,8 @@ test.describe('create/group', () => {
     const descriptionEditor = form
       .field('description')
       .locator('[data-slate-editor="true"][contenteditable="true"]');
-    await descriptionEditor.fill(description);
+    await descriptionEditor.click();
+    await page.keyboard.type(description);
     await expect(descriptionEditor).toHaveText(description);
     await expect(page.getByText(backendError, { exact: true })).toHaveCount(0);
     expect(backendErrors).toEqual([]);

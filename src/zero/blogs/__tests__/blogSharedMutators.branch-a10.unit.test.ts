@@ -56,6 +56,52 @@ beforeEach(() => {
 });
 
 describe('blogSharedMutators A10 branch contracts', () => {
+  it('updates the latest ballot for the actor and drops superseded ballots', async () => {
+    auth.canReadVisibility.mockReturnValueOnce(true);
+    const tx = createTx('server', [
+      { id: 'blog', visibility: 'public' },
+      [
+        { id: 'older', user_id: ctx.userID, created_at: 1, vote: -1 },
+        { id: 'latest', user_id: ctx.userID, created_at: 2, vote: 1 },
+      ],
+    ]);
+    await blogSharedMutators.setSupportVote.fn({
+      tx: tx as never,
+      ctx,
+      args: { id: 'new', blog_id: 'blog', vote: -1 },
+    });
+    expect(tx.mutate.blog_support_vote.insert).not.toHaveBeenCalled();
+    expect(tx.mutate.blog_support_vote.delete).toHaveBeenCalledWith({ id: 'older' });
+    expect(tx.mutate.blog_support_vote.update).toHaveBeenCalledWith({ id: 'latest', vote: -1 });
+    expect(tx.mutate.blog.update).not.toHaveBeenCalled();
+  });
+
+  it('optimistically retracts every actor ballot and reduces the score once', async () => {
+    const tx = createTx('client', [
+      [
+        { id: 'latest', user_id: ctx.userID, created_at: 2, vote: 1 },
+        { id: 'older', user_id: ctx.userID, created_at: 1, vote: 1 },
+      ],
+      { upvotes: 2, downvotes: 1 },
+    ]);
+    await blogSharedMutators.setSupportVote.fn({
+      tx: tx as never,
+      ctx,
+      args: { id: 'unused', blog_id: 'blog', vote: 0 },
+    });
+    expect(tx.mutate.blog_support_vote.delete.mock.calls).toEqual([
+      [{ id: 'latest' }],
+      [{ id: 'older' }],
+    ]);
+    expect(tx.mutate.blog.update).toHaveBeenCalledWith({
+      id: 'blog',
+      upvotes: 1,
+      downvotes: 1,
+      supporter_count: 1,
+      like_count: 1,
+    });
+  });
+
   it('rejects creator bootstrap without the canonical Owner role', async () => {
     const roles = DEFAULT_BLOG_ROLES as unknown as any[];
     const ownerIndex = roles.findIndex(role => role.name === 'Owner');
@@ -218,7 +264,7 @@ describe('blogSharedMutators A10 branch contracts', () => {
       expect.objectContaining({ id: 'entry-1', created_at: 1234 })
     );
 
-    const manager = createTx('server');
+    const manager = createTx('server', [{ id: 'writer-role' }]);
     await blogSharedMutators.createEntry.fn({
       tx: manager as never,
       ctx,
@@ -227,9 +273,27 @@ describe('blogSharedMutators A10 branch contracts', () => {
     await blogSharedMutators.createEntry.fn({
       tx: manager as never,
       ctx,
+      args: {
+        id: 'reader-entry',
+        blog_id: 'blog-1',
+        user_id: 'reader',
+        status: 'invited',
+        role_id: 'reader-role',
+      } as never,
+    });
+    await blogSharedMutators.createEntry.fn({
+      tx: manager as never,
+      ctx,
       args: { id: 'entry-3', blog_id: 'blog-1', user_id: 'user-1', status: 'active' } as never,
     });
-    expect(auth.can).toHaveBeenCalledTimes(2);
+    expect(manager.run).toHaveBeenCalledOnce();
+    expect(manager.mutate.blog_blogger.insert).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'entry-2', role_id: 'writer-role' })
+    );
+    expect(manager.mutate.blog_blogger.insert).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'reader-entry', role_id: 'reader-role' })
+    );
+    expect(auth.can).toHaveBeenCalledTimes(3);
   });
 
   it('handles update-entry client, missing relation, self status, role and visibility management', async () => {
@@ -249,13 +313,35 @@ describe('blogSharedMutators A10 branch contracts', () => {
       })
     ).rejects.toThrow('Blog relation not found');
 
-    const self = createTx('server', [{ id: 'entry-1', user_id: 'user-1', blog_id: 'blog-1' }]);
+    const self = createTx('server', [
+      {
+        id: 'entry-1',
+        user_id: 'user-1',
+        blog_id: 'blog-1',
+        status: 'invited',
+        role_id: 'writer-role',
+      },
+    ]);
     await blogSharedMutators.updateEntry.fn({
       tx: self as never,
       ctx,
-      args: { id: 'entry-1', status: 'active' } as never,
+      args: { id: 'entry-1', status: 'writer' },
     });
     expect(auth.can).not.toHaveBeenCalled();
+    expect(self.mutate.blog_blogger.update).toHaveBeenCalledWith({
+      id: 'entry-1',
+      status: 'writer',
+    });
+
+    const retry = createTx('server', [
+      { id: 'entry-1', user_id: 'user-1', blog_id: 'blog-1', status: 'writer' },
+    ]);
+    await blogSharedMutators.updateEntry.fn({
+      tx: retry as never,
+      ctx,
+      args: { id: 'entry-1', status: 'writer' },
+    });
+    expect(retry.mutate.blog_blogger.update).not.toHaveBeenCalled();
 
     for (const [index, args] of [
       { id: 'entry-2', status: 'active', role_id: 'role-1' },
@@ -268,6 +354,39 @@ describe('blogSharedMutators A10 branch contracts', () => {
       await blogSharedMutators.updateEntry.fn({ tx: tx as never, ctx, args: args as never });
     }
     expect(auth.can).toHaveBeenCalledTimes(3);
+  });
+
+  it('restores a missing Writer role when an older invitation is accepted', async () => {
+    const tx = createTx('server', [
+      { id: 'older', user_id: ctx.userID, blog_id: 'blog', status: 'invited', role_id: null },
+      undefined,
+      { id: 'writer-role' },
+    ]);
+    await blogSharedMutators.updateEntry.fn({
+      tx: tx as never,
+      ctx,
+      args: { id: 'older', status: 'writer' },
+    });
+    expect(tx.mutate.blog_blogger.update).toHaveBeenCalledWith({
+      id: 'older',
+      status: 'writer',
+      role_id: 'writer-role',
+    });
+  });
+
+  it('keeps approval of blog writing requests scoped to a blog manager', async () => {
+    const tx = createTx('server', [
+      { id: 'entry', user_id: ctx.userID, blog_id: 'blog', status: 'requested' },
+    ]);
+    auth.can.mockRejectedValueOnce(new PermissionError('manage', 'blogBloggers'));
+    await expect(
+      blogSharedMutators.updateEntry.fn({
+        tx: tx as never,
+        ctx,
+        args: { id: 'entry', status: 'writer' },
+      })
+    ).rejects.toBeInstanceOf(PermissionError);
+    expect(tx.mutate.blog_blogger.update).not.toHaveBeenCalled();
   });
 
   it('handles delete-entry client, missing relation, self delete and manager delete', async () => {

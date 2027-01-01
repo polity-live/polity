@@ -138,6 +138,15 @@ CREATE TRIGGER sync_statement_survey_vote_count
   AFTER INSERT OR UPDATE OF option_id OR DELETE ON public.statement_survey_vote
   FOR EACH ROW EXECUTE FUNCTION public.sync_statement_survey_vote_count();
 
+CREATE TRIGGER sync_meeting_booking_counts
+  AFTER INSERT OR UPDATE OF event_id, user_id, instance_date OR DELETE ON public.event_participant
+  FOR EACH ROW EXECUTE FUNCTION public.sync_meeting_booking_counts();
+
+CREATE TRIGGER sync_meeting_booking_counts_on_event
+  AFTER UPDATE OF creator_id, meeting_type ON public.event
+  FOR EACH ROW WHEN (OLD.creator_id IS DISTINCT FROM NEW.creator_id OR OLD.meeting_type IS DISTINCT FROM NEW.meeting_type)
+  EXECUTE FUNCTION public.sync_meeting_booking_counts();
+
 CREATE TRIGGER sync_user_subscriber_count
   AFTER INSERT OR UPDATE OF user_id OR DELETE ON public.subscriber
   FOR EACH ROW EXECUTE FUNCTION public.sync_user_subscriber_count();

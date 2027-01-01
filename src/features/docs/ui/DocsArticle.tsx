@@ -164,7 +164,7 @@ export function DocsArticle({ page }: { page: DocsPage }) {
       : primaryAction?.label;
 
   return (
-    <main className="mx-auto grid w-full max-w-[86rem] gap-10 px-5 py-8 md:px-8 md:py-12 xl:grid-cols-[minmax(0,52rem)_15rem] xl:px-12">
+    <div className="mx-auto grid w-full max-w-[86rem] gap-10 px-5 py-8 md:px-8 md:py-12 xl:grid-cols-[minmax(0,52rem)_15rem] xl:px-12">
       <article className="min-w-0">
         <div className="text-muted-foreground mb-8 flex flex-wrap items-center gap-2 text-sm">
           <Link
@@ -317,6 +317,6 @@ export function DocsArticle({ page }: { page: DocsPage }) {
           <TableOfContents page={page} activeSection={activeSection} />
         </div>
       </aside>
-    </main>
+    </div>
   );
 }

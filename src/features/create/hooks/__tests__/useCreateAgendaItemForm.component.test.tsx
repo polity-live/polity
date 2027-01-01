@@ -86,18 +86,25 @@ vi.mock('@/providers/auth-provider', () => ({
   useAuth: () => ({ user: { id: 'user-1' } }),
 }));
 
-vi.mock('@/features/shared/hooks/use-translation', () => ({
-  translate: (key: string, values?: Record<string, unknown>) => {
-    if (typeof values?.roleTitle === 'string') {
-      return values.roleTitle;
-    }
+vi.mock('@/features/shared/hooks/use-translation', async importOriginal => {
+  const { translateWithLanguage } =
+    await importOriginal<typeof import('@/features/shared/hooks/use-translation')>();
+  return {
+    translate: (key: string, values?: Record<string, unknown>) => {
+      if (typeof values?.roleTitle === 'string') {
+        return values.roleTitle;
+      }
 
-    return values ? `${key}:${JSON.stringify(values)}` : key;
-  },
-  useTranslation: () => ({
-    t: (key: string) => key,
-  }),
-}));
+      return values ? `${key}:${JSON.stringify(values)}` : key;
+    },
+    useTranslation: () => ({
+      t: (key: string, values?: Record<string, number>) =>
+        key === 'pages.create.agendaItem.seatCount.singleElectionNotice'
+          ? translateWithLanguage('en', key, values)
+          : key,
+    }),
+  };
+});
 
 vi.mock(import('@/features/shared/logic/richText'), async importOriginal => ({
   ...(await importOriginal()),
@@ -779,7 +786,10 @@ describe('useCreateAgendaItemForm', () => {
     });
   });
 
-  it('labels multiple automatic single-election delegate seats', async () => {
+  it.each([
+    [1, 'One election will be created for the remaining delegate seat.'],
+    [2, '2 elections will be created, one for each remaining delegate seat.'],
+  ])('describes the number of elections for %i remaining delegate seats', async (count, notice) => {
     searchParams = {
       eventId: 'event-member',
       sourceGroupId: 'group-1',
@@ -789,7 +799,7 @@ describe('useCreateAgendaItemForm', () => {
     sourceAllocations = [
       {
         id: 'plural',
-        allocated_seats: 2,
+        allocated_seats: count,
         group: { id: 'group-1' },
         event: {
           id: 'plural-target',
@@ -804,10 +814,9 @@ describe('useCreateAgendaItemForm', () => {
     await waitFor(() =>
       expect(findAnyField(result.current, 'delegate-seat-count', 'customComponent')).toBeTruthy()
     );
-    expect(
-      (findAnyField(result.current, 'delegate-seat-count', 'customComponent').props as any)
-        .seatLabel
-    ).toBe('generated.inline.0044_einzelwahlen_c5379380');
+    expect(findAnyField(result.current, 'delegate-seat-count', 'customComponent').props).toEqual({
+      text: notice,
+    });
   });
 
   it('submits a minimal vote with null optional links', async () => {

@@ -159,6 +159,7 @@ vi.mock('../../change-requests/document-integrity', async importOriginal => ({
 vi.mock('../../change-requests/internal-voting', () => internalVotingMocks);
 
 import { amendmentServerMutatorInternals, amendmentServerMutators } from '../server-mutators';
+import { createAmendmentFullSchema } from '../schema';
 
 type AmendmentMutatorInput = Parameters<typeof amendmentServerMutators.delete.fn>[0];
 type AmendmentMutatorTx = AmendmentMutatorInput['tx'];
@@ -3136,6 +3137,59 @@ describe('amendmentServerMutators authorization', () => {
       createSpy.mockRestore();
       updateSpy.mockRestore();
       pathSpy.mockRestore();
+    }
+  });
+
+  it('creates a group document and its collaborator without linking a primary amendment document', async () => {
+    const tx = createTx();
+    const ctx = createCtx();
+    const args = {
+      group_document: true as const,
+      amendment: createAmendmentArgs({ group_id: 'group-1', visibility: 'group' }),
+      document: {
+        id: 'group-document',
+        amendment_id: 'amendment-1',
+        content: [],
+        editing_mode: 'single',
+      },
+      document_collaborator: {
+        id: 'creator',
+        document_id: 'group-document',
+        user_id: ctx.userID,
+        role_id: null,
+        status: 'active',
+        visibility: 'group',
+      },
+    };
+
+    expect(createAmendmentFullSchema.safeParse(args).success).toBe(true);
+    for (const invalid of [
+      { amendment: { ...args.amendment, group_id: null } },
+      { amendment: { ...args.amendment, document_id: args.document.id } },
+      { document: { ...args.document, amendment_id: 'unrelated-amendment' } },
+      { document_collaborator: undefined },
+      {
+        document_collaborator: { ...args.document_collaborator, document_id: 'unrelated-document' },
+      },
+    ]) {
+      expect(createAmendmentFullSchema.safeParse({ ...args, ...invalid }).success).toBe(false);
+    }
+
+    const createSpy = vi.spyOn(amendmentServerMutators.create, 'fn').mockResolvedValue(undefined);
+    const updateSpy = vi.spyOn(amendmentServerMutators.update, 'fn').mockResolvedValue(undefined);
+    try {
+      await amendmentServerMutators.createFull.fn({ tx: tx as never, ctx, args });
+      expect(createSpy).toHaveBeenCalledExactlyOnceWith({ tx, ctx, args: args.amendment });
+      expect(documentCreateMock).toHaveBeenCalledExactlyOnceWith({ tx, ctx, args: args.document });
+      expect(documentAddCollaboratorMock).toHaveBeenCalledExactlyOnceWith({
+        tx,
+        ctx,
+        args: args.document_collaborator,
+      });
+      expect(updateSpy).not.toHaveBeenCalled();
+    } finally {
+      createSpy.mockRestore();
+      updateSpy.mockRestore();
     }
   });
 

@@ -78,9 +78,7 @@ export function getSelectedRights(
   return RELATIONSHIP_RIGHTS.filter(right => directions[right] !== 'none');
 }
 
-export function hasSelectedRights(
-  directions: Record<GroupRelationshipRight, GroupRelationshipDirection>
-) {
+function hasSelectedRights(directions: Record<GroupRelationshipRight, GroupRelationshipDirection>) {
   return getSelectedRights(directions).length > 0;
 }
 
@@ -88,7 +86,7 @@ export function createEmptyMembershipRule(): GroupConnectionComposerMembershipRu
   return { membershipMode: 'none', roleId: '', sourceGroupIds: [] };
 }
 
-export function hasSelectedMembership(args: {
+function hasSelectedMembership(args: {
   membershipDirection: RelativeMembershipDirection | null;
   membershipRule: GroupConnectionComposerMembershipRuleValue;
 }) {

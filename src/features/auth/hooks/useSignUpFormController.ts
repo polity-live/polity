@@ -60,7 +60,9 @@ export function useSignUpFormController() {
     debouncedConfirmPassword.length > 0 &&
     !passwordsMatch(debouncedPassword, debouncedConfirmPassword);
   const showConfirmPasswordSuccess =
-    confirmPasswordTouched && passwordsMatch(debouncedPassword, debouncedConfirmPassword);
+    confirmPasswordTouched &&
+    isValidPassword(debouncedPassword) &&
+    passwordsMatch(debouncedPassword, debouncedConfirmPassword);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();

@@ -78,6 +78,30 @@ describe('role assignment component flow', () => {
     expect(screen.getAllByText('Admin').length).toBeGreaterThan(1);
   });
 
+  it('keeps unsaved role changes while reflecting the latest assigned roles', () => {
+    const onConfirm = vi.fn();
+    const moderator = { id: 'moderator', name: 'Moderator' };
+    const dialog = (currentRoles: typeof roles) => (
+      <ChangeRoleDialog
+        isOpen
+        onOpenChange={vi.fn()}
+        onConfirm={onConfirm}
+        memberName="Ada"
+        currentRoles={currentRoles}
+        roles={[...roles, moderator]}
+      />
+    );
+
+    const view = render(dialog([roles[0]]));
+    fireEvent.click(screen.getByLabelText('Member'));
+    view.rerender(dialog([{ ...roles[0] }, moderator]));
+
+    expect(screen.getByLabelText('Member').getAttribute('aria-checked')).toBe('true');
+    expect(screen.getByLabelText('Moderator').getAttribute('aria-checked')).toBe('true');
+    fireEvent.click(screen.getByRole('button', { name: /save_roles/i }));
+    expect(onConfirm).toHaveBeenCalledExactlyOnceWith(['admin', 'moderator', 'member']);
+  });
+
   it('loads the chosen member’s roles and includes the initial role once when opened from Roles', () => {
     const onConfirm = vi.fn();
     const onOpenChange = vi.fn();

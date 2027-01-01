@@ -120,7 +120,15 @@ export function SupporterLocalityMapView({
               key={item.groupId}
               position={[item.latitude, item.longitude]}
               icon={isActive ? activeMarkerIcon : markerIcon}
-              eventHandlers={eventHandlers}
+              title={item.name}
+              eventHandlers={{
+                ...eventHandlers,
+                keydown: ({ originalEvent }) => {
+                  if (originalEvent.key !== 'Enter' && originalEvent.key !== ' ') return;
+                  originalEvent.preventDefault();
+                  if (!originalEvent.repeat) onSelect?.(item.groupId);
+                },
+              }}
             >
               {isActive ? (
                 <Tooltip permanent direction="top" offset={[0, -12]} opacity={1}>

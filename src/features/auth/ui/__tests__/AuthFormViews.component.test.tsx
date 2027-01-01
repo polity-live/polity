@@ -205,7 +205,7 @@ describe('auth form view contracts', () => {
     expect(onEmailChange).toHaveBeenCalledWith('grace@example.test');
     expect(onSubmit).toHaveBeenCalledTimes(1);
     expect(onBackToSignIn).toHaveBeenCalledTimes(1);
-    expect(screen.getByText('Reset unavailable')).toBeTruthy();
+    expect(screen.getByRole('alert').textContent).toBe('Reset unavailable');
 
     rerender(
       <ForgotPasswordFormView
@@ -265,7 +265,7 @@ describe('auth form view contracts', () => {
     expect(onPasswordChange).toHaveBeenCalledWith('secret2');
     expect(onConfirmPasswordChange).toHaveBeenCalledWith('secret2');
     expect(onSubmit).toHaveBeenCalledTimes(1);
-    expect(screen.getByText('Token expired')).toBeTruthy();
+    expect(screen.getByRole('alert').textContent).toBe('Token expired');
 
     rerender(
       <ResetPasswordFormView
@@ -327,7 +327,7 @@ describe('auth form view contracts', () => {
     });
     fireEvent.change(inputs[0], { target: { value: '9' } });
     fireEvent.keyDown(inputs[1], { key: 'Backspace' });
-    fireEvent.paste(inputs[0], { clipboardData: { getData: () => '654321' } });
+    fireEvent.paste(inputs[2], { clipboardData: { getData: () => '654321' } });
     fireEvent.click(screen.getByRole('button', { name: 'Verify' }));
     fireEvent.click(screen.getByRole('button', { name: 'Resend' }));
     fireEvent.click(screen.getByRole('button', { name: 'Back' }));
@@ -339,7 +339,7 @@ describe('auth form view contracts', () => {
     expect(callbacks.onVerify).toHaveBeenCalledTimes(1);
     expect(callbacks.onResendCode).toHaveBeenCalledTimes(1);
     expect(callbacks.onBackToEmail).toHaveBeenCalledTimes(1);
-    expect(screen.getByText('Wrong code')).toBeTruthy();
+    expect(screen.getByRole('alert').textContent).toContain('Wrong code');
 
     expectNativeKeyboardAndFocusContract('auth.verify.submit.code');
     expectNativeKeyboardAndFocusContract('auth.verify.resend.code');
@@ -412,7 +412,7 @@ describe('auth form view contracts', () => {
     expect(callbacks.onGoogleAuth).toHaveBeenCalledTimes(1);
     expect(callbacks.onMagicLink).toHaveBeenCalledTimes(1);
     expect(callbacks.onGoToSignUp).toHaveBeenCalledTimes(1);
-    expect(screen.getByText('Sign in failed')).toBeTruthy();
+    expect(screen.getByRole('alert').textContent).toBe('Sign in failed');
     expect(screen.getByText('Magic link sent')).toBeTruthy();
     expectNativeKeyboardAndFocusContract('auth.sign-in.navigate.forgot-password');
     expectNativeKeyboardAndFocusContract('auth.sign-in.navigate.sign-up');
@@ -552,7 +552,7 @@ describe('auth form view contracts', () => {
         {...callbacks}
       />
     );
-    expect(screen.getByText('Not authorized')).toBeTruthy();
+    expect(screen.getByRole('alert').textContent).toBe('Not authorized');
     expect(screen.getByRole('button', { name: 'Creating account' }).hasAttribute('disabled')).toBe(
       true
     );
@@ -585,6 +585,9 @@ describe('auth form view contracts', () => {
         showConfirmPasswordSuccess={false}
         {...callbacks}
       />
+    );
+    expect(document.activeElement).toBe(
+      screen.getByRole('heading', { name: signUpCopy.confirmationPendingTitle })
     );
     fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
     fireEvent.click(screen.getByRole('button', { name: 'Use another email' }));

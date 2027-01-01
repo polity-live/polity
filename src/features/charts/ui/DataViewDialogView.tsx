@@ -161,7 +161,7 @@ function ResultRow({
               className="text-muted-foreground mt-1 line-clamp-2 text-xs whitespace-pre-line"
               content={result.descriptionContent}
             />
-          ) : result.description ? (
+          ) : result.description && result.description !== result.title ? (
             <p className="text-muted-foreground mt-1 line-clamp-2 text-xs whitespace-pre-line">
               {datasetDescriptionText(result.description)}
             </p>
@@ -350,7 +350,7 @@ function DatasetDetails({ model }: DataViewDialogViewProps) {
             className="text-muted-foreground text-sm leading-6 whitespace-pre-line"
             content={result.descriptionContent}
           />
-        ) : result.description ? (
+        ) : result.description && result.description !== result.title ? (
           <p className="text-muted-foreground text-sm leading-6 whitespace-pre-line">
             {datasetDescriptionText(result.description)}
           </p>
@@ -1906,7 +1906,10 @@ function UploadSheet({ model }: DataViewDialogViewProps) {
             data-action-id="charts.data-view.upload.submit"
             type="button"
             disabled={
-              model.uploading || model.uploadGroupsLoading || model.uploadGroups.length === 0
+              model.uploading ||
+              model.uploadGroupsLoading ||
+              model.uploadGroups.length === 0 ||
+              (model.uploadMode === 'file' && !model.uploadFile)
             }
             onClick={() => void model.submitUpload()}
           >

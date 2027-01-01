@@ -420,6 +420,7 @@ export function useEditorViewModel({
     entityType,
     existingCollaboratorIds,
     goBack,
+    getLatestContent,
     hasAccess,
     hasUnsavedChanges,
     isEditingTitle,

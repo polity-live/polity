@@ -104,6 +104,7 @@ vi.mock('@/features/shared/ui/ui/dialog.tsx', async () => {
         { 'data-testid': 'dialog', onDoubleClick: () => onOpenChange(false) },
         children
       ),
+    DialogClose: ({ children }: any) => children,
     DialogContent: ({ children, onCloseAutoFocus, onInteractOutside, onOpenAutoFocus }: any) =>
       ReactModule.createElement(
         'aside',
@@ -115,6 +116,7 @@ vi.mock('@/features/shared/ui/ui/dialog.tsx', async () => {
         },
         children
       ),
+    DialogHeader: ({ children }: any) => ReactModule.createElement('header', {}, children),
     DialogTitle: ({ children }: any) => ReactModule.createElement('h2', {}, children),
     DialogTrigger: ({ children }: any) => children,
   };

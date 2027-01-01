@@ -3,12 +3,11 @@ import { useZero } from '@rocicorp/zero/react';
 import { gatedToast as toast } from '@/features/notifications/utils/gated-toast';
 import { useTranslation } from '@/features/shared/hooks/use-translation';
 import { mutators } from '../mutators';
-import { onServerError } from '../mutate-with-server-check';
+import { trackServerFinalization } from '../mutate-with-server-check';
 
 /**
  * Action hook for meeting bookings (meetings as events).
- * Every function wraps a mutator + toast feedback.
- * Mutations are optimistic — toasts show instantly, server errors appear in the background.
+ * The booking state updates optimistically. Feedback follows server confirmation.
  */
 export function useMeetingActions() {
   const zero = useZero();
@@ -22,8 +21,10 @@ export function useMeetingActions() {
           instance_date: instanceDate ?? null,
         })
       );
-      toast.success(t('features.meet.toasts.booked'));
-      onServerError(result, () => toast.error(t('features.meet.toasts.bookFailed')));
+      trackServerFinalization(result, {
+        onSuccess: () => toast.success(t('features.meet.toasts.booked')),
+        onError: () => toast.error(t('features.meet.toasts.bookFailed')),
+      });
       return result;
     },
     [zero, t]
@@ -37,8 +38,10 @@ export function useMeetingActions() {
           instance_date: instanceDate ?? null,
         })
       );
-      toast.success(t('features.meet.toasts.bookingCancelled'));
-      onServerError(result, () => toast.error(t('features.meet.toasts.cancelFailed')));
+      trackServerFinalization(result, {
+        onSuccess: () => toast.success(t('features.meet.toasts.bookingCancelled')),
+        onError: () => toast.error(t('features.meet.toasts.cancelFailed')),
+      });
       return result;
     },
     [zero, t]

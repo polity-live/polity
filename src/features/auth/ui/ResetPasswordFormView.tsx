@@ -65,7 +65,11 @@ export function ResetPasswordFormView({
           required
           disabled={isSubmitting}
         />
-        {error ? <InlineNotice variant="destructive">{error}</InlineNotice> : null}
+        {error ? (
+          <InlineNotice variant="destructive">
+            <span role="alert">{error}</span>
+          </InlineNotice>
+        ) : null}
         <FormButton
           data-action-id="auth.reset-password.submit.password"
           type="submit"

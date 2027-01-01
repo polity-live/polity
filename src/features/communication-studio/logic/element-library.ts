@@ -9,7 +9,7 @@ import {
 
 const uuid = z.string().uuid();
 
-export const elementLibraryAssetSchema = z.object({
+const elementLibraryAssetSchema = z.object({
   sourceAssetId: uuid,
   name: z.string().min(1).max(200),
   mime: z.enum(['image/png', 'image/jpeg', 'image/webp', 'video/mp4']),

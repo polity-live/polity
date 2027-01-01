@@ -39,7 +39,6 @@ describe('useSearchURL branch matrix', () => {
       sort: 'trending',
       view: 'spatial',
       keep: 'yes',
-      nullable: null as unknown as string,
     };
     const { result } = renderHook(() => useSearchURL());
 
@@ -52,14 +51,20 @@ describe('useSearchURL branch matrix', () => {
     expect(result.current.view).toBe('spatial');
 
     act(() => vi.advanceTimersByTime(250));
-    const destination = navigateMock.mock.lastCall?.[0].to as string;
-    expect(destination).toContain('keep=yes');
-    expect(destination).not.toContain('nullable');
-    expect(destination).toContain('types=');
-    expect(destination).toContain('range=today');
-    expect(destination).toContain('engagement=popular');
-    expect(destination).toContain('sort=trending');
-    expect(destination).toContain('view=spatial');
+    expect(navigateMock).not.toHaveBeenCalled();
+    act(() => result.current.setTopics(['local']));
+    act(() => vi.advanceTimersByTime(250));
+    expect(navigateMock.mock.lastCall?.[0].search).toEqual({
+      q: 'assembly',
+      types: `${ALL_CONTENT_TYPES[0]},${ALL_CONTENT_TYPES[1]}`,
+      range: 'today',
+      topics: 'local',
+      hashtag: undefined,
+      engagement: 'popular',
+      sort: 'trending',
+      view: 'spatial',
+      keep: 'yes',
+    });
   });
 
   it.each(['week', 'month', 'year'] as const)('accepts the %s date range', range => {
@@ -118,7 +123,17 @@ describe('useSearchURL branch matrix', () => {
     });
     act(() => vi.advanceTimersByTime(250));
     expect(navigateMock).toHaveBeenLastCalledWith({
-      to: '/search?',
+      to: '/search',
+      search: {
+        q: undefined,
+        types: undefined,
+        range: undefined,
+        topics: undefined,
+        hashtag: undefined,
+        engagement: undefined,
+        sort: undefined,
+        view: undefined,
+      },
       hash: true,
       resetScroll: false,
     });
@@ -134,14 +149,16 @@ describe('useSearchURL branch matrix', () => {
     });
     act(() => vi.advanceTimersByTime(250));
 
-    const destination = navigateMock.mock.lastCall?.[0].to as string;
-    expect(destination).toContain('q=new');
-    expect(destination).toContain(`types=${ALL_CONTENT_TYPES[0]}`);
-    expect(destination).toContain('range=month');
-    expect(destination).toContain('topics=topic');
-    expect(destination).toContain('engagement=discussed');
-    expect(destination).toContain('sort=trending');
-    expect(destination).toContain('view=spatial');
+    expect(navigateMock.mock.lastCall?.[0].search).toEqual({
+      q: 'new',
+      types: ALL_CONTENT_TYPES[0],
+      range: 'month',
+      topics: 'topic',
+      hashtag: undefined,
+      engagement: 'discussed',
+      sort: 'trending',
+      view: 'spatial',
+    });
   });
 
   it('round-trips an explicit empty type selection separately from the default', () => {
@@ -150,7 +167,7 @@ describe('useSearchURL branch matrix', () => {
 
     act(() => result.current.setContentTypes([]));
     act(() => vi.advanceTimersByTime(250));
-    expect(navigateMock.mock.lastCall?.[0].to).toBe('/search?q=assembly&types=none');
+    expect(navigateMock.mock.lastCall?.[0].search).toMatchObject({ q: 'assembly', types: 'none' });
 
     searchParams = { q: 'assembly', types: 'none' };
     rerender();
@@ -159,7 +176,8 @@ describe('useSearchURL branch matrix', () => {
   });
 
   it('cancels a pending URL update when unmounted', () => {
-    const { unmount } = renderHook(() => useSearchURL());
+    const { result, unmount } = renderHook(() => useSearchURL());
+    act(() => result.current.setSearchQuery('assembly'));
     unmount();
     act(() => vi.advanceTimersByTime(250));
     expect(navigateMock).not.toHaveBeenCalled();

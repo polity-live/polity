@@ -4,6 +4,7 @@ export const APP_TUTORIAL_ACTION_EVENT = 'polity:app-tutorial-action';
 export const APP_TUTORIAL_ACCEPT_NETWORK_EVENT = 'polity:app-tutorial-accept-network';
 export const APP_TUTORIAL_ACTIVE_BODY_ATTRIBUTE = 'data-app-tutorial-active';
 export const APP_TUTORIAL_AVATAR_MENU_OPENED_ACTION = 'avatar-menu.opened';
+export const APP_TUTORIAL_NETWORK_MANAGEMENT_OPENED_ACTION = 'network.manage-opened';
 export const APP_TUTORIAL_OSM_LOAD_FAILED_ACTION = 'city-design.osm-load-failed';
 export const APP_TUTORIAL_RECOVER_TARGET_EVENT = 'polity:app-tutorial-recover-target';
 export const APP_TUTORIAL_SESSION_CHANGE_EVENT = 'polity:app-tutorial-session-change';

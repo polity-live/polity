@@ -807,6 +807,7 @@ export function EventParticipants({
                     importOfflineParticipants({
                       event_id: eventId,
                       entries: entries.map(entry => ({
+                        id: crypto.randomUUID(),
                         first_name: entry.firstName,
                         last_name: entry.lastName,
                         reason_not_signed_up: entry.reasonNotSignedUp || null,

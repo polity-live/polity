@@ -78,6 +78,7 @@ interface NoticeProps {
   variant?: NoticeVariant;
   icon?: ReactNode;
   className?: string;
+  role?: 'alert' | 'status';
 }
 
 export function InlineNotice({
@@ -86,11 +87,13 @@ export function InlineNotice({
   variant = 'default',
   icon,
   className,
+  role,
 }: NoticeProps) {
   const Icon = noticeIcons[variant];
 
   return (
     <div
+      role={role}
       className={cn(
         'flex gap-3 rounded-md border p-3 text-sm',
         getNoticeVariantClass(variant),

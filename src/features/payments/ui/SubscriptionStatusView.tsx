@@ -10,6 +10,7 @@ import { StatusBadge, type BadgeTone } from '@/features/shared/ui/status';
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
 import { ConvertedCurrencyAmount } from '@/features/shared/ui/currency';
 import { minorToMajor } from '@/features/shared/logic/currency';
+import { Button } from '@/features/shared/ui/ui/button';
 
 export interface SubscriptionData {
   hasCustomer: boolean;
@@ -43,10 +44,12 @@ export interface SubscriptionData {
   }[];
 }
 
-interface SubscriptionStatusViewProps {
+export interface SubscriptionStatusViewProps {
   data: SubscriptionData | null;
   isLoading: boolean;
+  isReconciling?: boolean;
   error: string | null;
+  onRetry?: () => void;
 }
 
 const statusLabels: Record<string, string> = {
@@ -107,13 +110,25 @@ function PaymentStatusIcon({ status }: { status: string }) {
   }
 }
 
-export function SubscriptionStatusView({ data, isLoading, error }: SubscriptionStatusViewProps) {
+export function SubscriptionStatusView({
+  data,
+  isLoading,
+  isReconciling,
+  error,
+  onRetry,
+}: SubscriptionStatusViewProps) {
   const language = useLanguageStore(state => state.language);
   const dateLocale = language === 'de' ? de : enUS;
   if (isLoading) {
     return (
       <SettingsPanel title={translateText('generated.inline.1001_subscription_status_aa5794ad')}>
-        <SectionSkeleton rows={2} />
+        {isReconciling ? (
+          <p className="text-muted-foreground text-sm" role="status">
+            {translateText('features.payments.billing.syncing')}
+          </p>
+        ) : (
+          <SectionSkeleton rows={2} />
+        )}
       </SettingsPanel>
     );
   }
@@ -124,6 +139,16 @@ export function SubscriptionStatusView({ data, isLoading, error }: SubscriptionS
         <InlineNotice variant="destructive">
           {translateText('generated.inline.1003_failed_to_load_subscription_data_86573459')}
         </InlineNotice>
+        {onRetry ? (
+          <Button
+            type="button"
+            variant="outline"
+            onClick={onRetry}
+            data-action-id="payments.subscription.status.retry"
+          >
+            {translateText('common.actions.retry')}
+          </Button>
+        ) : null}
       </SettingsPanel>
     );
   }

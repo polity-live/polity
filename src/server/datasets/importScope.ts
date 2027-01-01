@@ -1,8 +1,15 @@
 import { z } from 'zod';
-import type { DatasetImportFilters, DatasetPreparation } from '@/features/charts/types';
+import type {
+  DatasetImportFilters,
+  DatasetPreparation,
+  EurostatDimensionValue,
+} from '@/features/charts/types';
 import { createStableHash } from '@/server/eurostat/hash';
 import { DatasetProviderFailure } from './providerError';
-import { normalizeDatasetArea } from '@/features/charts/logic/datasetSearch';
+import {
+  normalizeDatasetArea,
+  normalizeDatasetSearchText,
+} from '@/features/charts/logic/datasetSearch';
 
 export const importFiltersSchema = z.object({
   area: z.string().trim().min(1).max(200).nullable().optional(),
@@ -22,6 +29,25 @@ export function datasetYear(value: string): number | null {
   return match ? Number(match[1]) : null;
 }
 
+export function matchingDatasetAreas(values: readonly EurostatDimensionValue[], area: string) {
+  const code = area.trim().toUpperCase();
+  const exactCodes = values.filter(value => value.id.toUpperCase() === code);
+  if (exactCodes.length) return exactCodes;
+
+  const label = normalizeDatasetSearchText(area);
+  if (!label) return [];
+  const exactLabels = values.filter(
+    value => normalizeDatasetSearchText(value.label ?? '') === label
+  );
+  if (exactLabels.length) return exactLabels;
+
+  const areaAlias = normalizeDatasetArea(area);
+  const codeAliases = values.filter(value => normalizeDatasetArea(value.id) === areaAlias);
+  return codeAliases.length
+    ? codeAliases
+    : values.filter(value => normalizeDatasetArea(value.label ?? '') === areaAlias);
+}
+
 export function resolveImportFilters(
   preparation: DatasetPreparation,
   filters: DatasetImportFilters = {}
@@ -35,13 +61,8 @@ export function resolveImportFilters(
   }
   if (filters.area) {
     const geo = preparation.dimensions.find(item => item.id === preparation.geoDimension);
-    const requested = normalizeDatasetArea(filters.area);
-    const values = geo?.values.filter(
-      value =>
-        normalizeDatasetArea(value.id) === requested ||
-        normalizeDatasetArea(value.label ?? '') === requested
-    );
-    if (!geo || values?.length !== 1)
+    const values = matchingDatasetAreas(geo?.values ?? [], filters.area);
+    if (!geo || values.length !== 1)
       throw new DatasetProviderFailure(
         'The selected area is unavailable or ambiguous',
         'invalid_scope',

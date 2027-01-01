@@ -3,7 +3,7 @@ import { useZero } from '@rocicorp/zero/react';
 import { gatedToast as toast } from '@/features/notifications/utils/gated-toast';
 import { useTranslation } from '@/features/shared/hooks/use-translation';
 import { mutators } from '../mutators';
-import { onServerError } from '../mutate-with-server-check';
+import { onServerError, trackServerFinalization } from '../mutate-with-server-check';
 import {
   trackCreationUnlessSilent,
   type CreationMutationOptions,
@@ -72,14 +72,22 @@ export function useBlogActions() {
   const deleteEntry = useCallback(
     (id: string) => {
       const result = zero.mutate(mutators.blogs.deleteEntry({ id }));
-      toast.success(t('features.blogs.toasts.entryDeleted'));
-      onServerError(result, () => toast.error(t('features.blogs.toasts.entryDeleteFailed')));
+      trackServerFinalization(result, {
+        onSuccess: () => toast.success(t('features.blogs.toasts.entryDeleted')),
+        onError: () => toast.error(t('features.blogs.toasts.entryDeleteFailed')),
+      });
       return result;
     },
     [zero, t]
   );
 
   // ── Support Votes ──────────────────────────────────────────────────
+  const setSupportVote = useCallback(
+    (args: Parameters<typeof mutators.blogs.setSupportVote>[0]) =>
+      zero.mutate(mutators.blogs.setSupportVote(args)),
+    [zero]
+  );
+
   const createSupportVote = useCallback(
     (args: Parameters<typeof mutators.blogs.createSupportVote>[0]) => {
       const result = zero.mutate(mutators.blogs.createSupportVote(args));
@@ -166,6 +174,7 @@ export function useBlogActions() {
     deleteEntry,
 
     // Support Votes
+    setSupportVote,
     createSupportVote,
     updateSupportVote,
     deleteSupportVote,

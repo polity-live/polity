@@ -511,15 +511,6 @@ export function useCreateEventForm(): CreateFormConfig {
     setIsSubmitting(true);
     try {
       context?.reportProgress({ key: 'create', status: 'active' });
-      const recurringFields = buildRecurringEventFields({
-        isRecurring,
-        recurrence: {
-          pattern: recurrencePattern,
-          interval: recurrenceInterval,
-          weekdays: recurrenceWeekdays,
-          endDate: recurrenceEndDate || null,
-        },
-      });
       const { start_date, end_date, amendment_deadline, delegates_nomination_deadline } =
         buildEventTemporalFields({
           startDate,
@@ -529,6 +520,17 @@ export function useCreateEventForm(): CreateFormConfig {
           amendmentDeadline,
           delegatesNominationDeadline,
         });
+      const recurringFields = buildRecurringEventFields({
+        isRecurring,
+        startAt: start_date,
+        timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        recurrence: {
+          pattern: recurrencePattern,
+          interval: recurrenceInterval,
+          weekdays: recurrenceWeekdays,
+          endDate: recurrenceEndDate || null,
+        },
+      });
 
       const locationFields = geoLocationFieldsFromShape(locationShape);
       const eventPayload = {

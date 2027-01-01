@@ -199,8 +199,8 @@ describe('CityDesignTopBarView', () => {
     });
     expect(screen.getByRole('button', { name: 'Share' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Invite' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Objects' }).textContent).toContain('1');
-    expect(screen.getByRole('button', { name: 'Costs' }).textContent).toContain('450');
+    expect(screen.getByRole('button', { name: 'Objects 1' }).textContent).toBe('1');
+    expect(screen.getByRole('button', { name: '€450.00, Costs' }).textContent).toContain('€450.00');
     expect(screen.getByRole('status').textContent).toMatch(/unsaved changes/i);
     expect(screen.getByText('Online collaborator')).toBeTruthy();
     fireEvent.pointerDown(screen.getByRole('button', { name: '1 CR' }));
@@ -256,7 +256,10 @@ describe('CityDesignTopBarView', () => {
     expect(props.onInteractionModeChange).toHaveBeenCalledWith('camera');
 
     const mapSectionButton = screen.getByRole('button', { name: 'Map section' });
-    const costsButton = screen.getByRole('button', { name: 'Costs' });
+    const costsButton = screen.getByRole('button', { name: /, Costs$/ });
+    expect(costsButton.getAttribute('aria-label')).toBe(
+      `${costsButton.textContent?.trim()}, Costs`
+    );
     expect(mapSectionButton.getAttribute('aria-pressed')).toBe('false');
     expect(costsButton.getAttribute('aria-pressed')).toBe('false');
     fireEvent.pointerDown(mapSectionButton);
@@ -315,7 +318,7 @@ describe('CityDesignTopBarView', () => {
       screen.getByRole('button', { name: 'Collaborative Editing' }).getAttribute('aria-pressed')
     ).toBe('false');
     expect(screen.getByRole('button', { name: /layers/i })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Objects' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Objects 1' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Comparison' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Green' }).getAttribute('aria-pressed')).toBe(
       'false'
@@ -341,15 +344,15 @@ describe('CityDesignTopBarView', () => {
     await selectMenuAction('Layers', 'amendments.city-layers.toggle.street-markings');
     expect(props.onShowStreetMarkingsChange).toHaveBeenCalledWith(false);
 
-    await selectMenuAction('Objects', 'amendments.city-objects.toggle.category-visibility');
+    await selectMenuAction('Objects 1', 'amendments.city-objects.toggle.category-visibility');
     expect(props.onObjectCategoryVisibilityChange).toHaveBeenCalledWith('greenery', false);
-    await selectMenuAction('Objects', 'amendments.city-objects.select.object');
+    await selectMenuAction('Objects 1', 'amendments.city-objects.select.object');
     expect(props.onObjectSelect).toHaveBeenCalledWith('tree-1');
-    await selectMenuAction('Objects', 'amendments.city-objects.toggle.object-visibility');
+    await selectMenuAction('Objects 1', 'amendments.city-objects.toggle.object-visibility');
     expect(props.onObjectVisibilityChange).toHaveBeenCalledWith('tree-1', false);
-    await selectMenuAction('Objects', 'amendments.city-objects.delete.object');
+    await selectMenuAction('Objects 1', 'amendments.city-objects.delete.object');
     expect(props.onObjectDelete).toHaveBeenCalledWith('tree-1');
-    await selectMenuAction('Objects', 'amendments.city-objects.delete.category');
+    await selectMenuAction('Objects 1', 'amendments.city-objects.delete.category');
     expect(props.onObjectCategoryDelete).toHaveBeenCalledWith('greenery');
 
     await selectMenuAction('Comparison', 'amendments.city-comparison.select.mode');
@@ -514,7 +517,7 @@ describe('CityDesignTopBarView', () => {
 
   it('renders empty object and change-request menus and enables collaboration invitations', async () => {
     const topBar = renderTopBar({ objects: [], selectedObjectId: null });
-    fireEvent.pointerDown(screen.getByRole('button', { name: 'Objects' }));
+    fireEvent.pointerDown(screen.getByRole('button', { name: 'Objects 0' }));
     const noObjects = await vi.waitFor(() => {
       const item = document.querySelector<HTMLElement>('[data-action-scope="presentation"]');
       expect(item?.textContent).toContain('No objects');
@@ -612,7 +615,7 @@ describe('CityDesignTopBarView', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: /show street lamp/i }));
     expect(hiddenProps.onObjectVisibilityChange).toHaveBeenCalledWith('lamp-1', true);
-    fireEvent.pointerDown(screen.getByRole('button', { name: 'Objects' }));
+    fireEvent.pointerDown(screen.getByRole('button', { name: 'Objects 1' }));
     expect(await screen.findByText('Furniture')).toBeTruthy();
     expect(screen.getAllByText(/show street lamp/i).length).toBeGreaterThan(0);
 
@@ -624,7 +627,7 @@ describe('CityDesignTopBarView', () => {
       hiddenObjectIds: ['lamp-1'],
       hiddenObjectCategories: ['furniture'],
     });
-    fireEvent.pointerDown(screen.getByRole('button', { name: 'Objects' }));
+    fireEvent.pointerDown(screen.getByRole('button', { name: 'Objects 1' }));
     await screen.findByText('Furniture');
     expect(
       document.querySelector('[data-action-id="amendments.city-objects.delete.object"]')

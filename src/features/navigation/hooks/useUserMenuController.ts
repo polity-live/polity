@@ -141,6 +141,7 @@ export function useUserMenuController({
       searchGroupsPlaceholder: t('navigation.userMenu.searchGroupsPlaceholder'),
       searchEventsPlaceholder: t('navigation.userMenu.searchEventsPlaceholder'),
       searchAmendmentsPlaceholder: t('navigation.userMenu.searchAmendmentsPlaceholder'),
+      searchNoResults: t('components.empty.noResults'),
       clear: t('common.actions.clear'),
       loading: t('common.loading.general'),
       logout: t('auth.logout.button'),

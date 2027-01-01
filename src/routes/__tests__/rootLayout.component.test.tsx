@@ -30,6 +30,6 @@ describe('root layout contract', () => {
     expect(head.links).toContainEqual(
       expect.objectContaining({ rel: 'stylesheet', href: expect.any(String) })
     );
-    expect(head.links).toContainEqual({ rel: 'manifest', href: '/manifest.en.json' });
+    expect(head.links).toContainEqual({ rel: 'manifest', href: '/api/pwa/manifest?lang=en' });
   });
 });

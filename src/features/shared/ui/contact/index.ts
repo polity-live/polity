@@ -1,2 +1,2 @@
 export { ContactDialog } from './ContactDialog';
-export { ContactLinksSection, type ContactLinksField } from './ContactLinksSection';
+export { ContactLinksSection } from './ContactLinksSection';

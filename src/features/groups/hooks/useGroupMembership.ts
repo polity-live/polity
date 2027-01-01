@@ -77,7 +77,8 @@ export function useGroupMembership(
   // Handle multiple memberships - prioritize admin, then member, then invited, then requested
   const memberships = data.groupMemberships;
   let membership = memberships[0];
-  const guestAccess = projectedState?.guestAccesses[0] ?? (guestAccessesData || [])[0] ?? null;
+  const guestAccessRecord = projectedState?.guestAccesses[0] ?? guestAccessesData?.[0] ?? null;
+  const guestAccess = guestAccessRecord?.status === 'revoked' ? null : guestAccessRecord;
 
   if (memberships.length > 1) {
     const adminMembership = memberships.find(
@@ -237,24 +238,16 @@ export function useGroupMembership(
   };
 
   const leaveGroup = async () => {
+    const accessId = membership?.id || guestAccess?.id;
     if (projectedState?.isLoading) return;
-    if (!membership?.id && !guestAccess?.id) return;
+    if (!accessId) return;
     if (effectiveStatus === 'requested' && group?.tutorial_run_id) return;
-    const guestAccessId = guestAccess?.id;
 
     setIsLoading(true);
     try {
       const result = membership?.id
-        ? zero.mutate(
-            mutators.groups.leaveGroup({
-              id: membership.id,
-            })
-          )
-        : zero.mutate(
-            mutators.groups.revokeGuestAccess({
-              id: guestAccessId,
-            })
-          );
+        ? zero.mutate(mutators.groups.leaveGroup({ id: accessId }))
+        : zero.mutate(mutators.groups.revokeGuestAccess({ id: accessId }));
 
       trackServerFinalization(result, {
         onError: error =>
@@ -281,41 +274,33 @@ export function useGroupMembership(
   };
 
   const acceptInvitation = async () => {
-    if ((!membership?.id && !guestAccess?.id) || !canAcceptInvitation || !user?.id) return;
-    const guestAccessId = guestAccess?.id;
+    const accessId = membership?.id || guestAccess?.id;
+    if (!accessId || !canAcceptInvitation || !user?.id) return;
 
     setIsLoading(true);
     try {
       console.info('Client mutation started', {
         flow: 'group-membership-invitation-accept',
-        membershipId: membership?.id ?? guestAccess?.id,
+        membershipId: accessId,
         groupId,
         actorUserId: user.id,
       });
 
       const result = membership?.id
-        ? zero.mutate(
-            mutators.groups.acceptInvitation({
-              id: membership.id,
-            })
-          )
-        : zero.mutate(
-            mutators.groups.acceptGuestInvitation({
-              id: guestAccessId,
-            })
-          );
+        ? zero.mutate(mutators.groups.acceptInvitation({ id: accessId }))
+        : zero.mutate(mutators.groups.acceptGuestInvitation({ id: accessId }));
       trackServerFinalization(result, {
         onSuccess: () =>
           console.info('Server successful', {
             flow: 'group-membership-invitation-accept',
-            membershipId: membership?.id ?? guestAccess?.id,
+            membershipId: accessId,
             groupId,
             actorUserId: user.id,
           }),
         onError: error => {
           console.error('Server error', {
             flow: 'group-membership-invitation-accept',
-            membershipId: membership?.id ?? guestAccess?.id,
+            membershipId: accessId,
             groupId,
             actorUserId: user.id,
             error,
@@ -330,7 +315,7 @@ export function useGroupMembership(
     } catch (error) {
       console.error('Client error', {
         flow: 'group-membership-invitation-accept',
-        membershipId: membership?.id ?? guestAccess?.id,
+        membershipId: accessId,
         groupId,
         actorUserId: user.id,
         error,

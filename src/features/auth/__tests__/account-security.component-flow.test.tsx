@@ -10,6 +10,7 @@ const account = vi.hoisted(() => ({
   reauthenticate: vi.fn(),
   signInWithPassword: vi.fn(),
   signOut: vi.fn(),
+  signOutVerification: vi.fn(),
   updateUser: vi.fn(),
 }));
 
@@ -29,8 +30,13 @@ vi.mock('@/lib/supabase/client', () => ({
   createClient: () => ({
     auth: {
       reauthenticate: account.reauthenticate,
-      signInWithPassword: account.signInWithPassword,
       updateUser: account.updateUser,
+    },
+  }),
+  createPasswordVerificationClient: () => ({
+    auth: {
+      signInWithPassword: account.signInWithPassword,
+      signOut: account.signOutVerification,
     },
   }),
 }));
@@ -65,8 +71,12 @@ async function requestVerificationCode() {
 beforeEach(() => {
   vi.clearAllMocks();
   account.signInWithPassword.mockResolvedValue({ error: null });
+  account.signOutVerification.mockResolvedValue({ error: null });
   account.reauthenticate.mockResolvedValue({ error: null });
-  account.updateUser.mockResolvedValue({ error: null });
+  account.updateUser
+    .mockReset()
+    .mockResolvedValueOnce({ error: { code: 'reauthentication_needed' } })
+    .mockResolvedValue({ error: null });
   account.signOut.mockResolvedValue(undefined);
 });
 
@@ -81,8 +91,12 @@ describe('account password security flow', () => {
       email: 'person@example.test',
       password: 'current-password',
     });
+    expect(account.signOutVerification).toHaveBeenCalledWith({ scope: 'local' });
     expect(account.reauthenticate).toHaveBeenCalledOnce();
-    expect(account.updateUser).not.toHaveBeenCalled();
+    expect(account.updateUser).toHaveBeenCalledExactlyOnceWith({
+      password: 'new-secure-password',
+      current_password: 'current-password',
+    });
   });
 
   it('updates with the verification nonce and globally signs out the current client', async () => {

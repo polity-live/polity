@@ -406,9 +406,9 @@ describe('useNavigation', () => {
     expect((mocks.secondaryArgs.at(-1) ?? [])[7]).toBe(true);
   });
 
-  it('handles direct and user-nested blog ownership and notification decisions', () => {
+  it('handles direct and user-nested blog edit and notification permissions', () => {
     mocks.location = { pathname: '/blog/blog-direct' };
-    mocks.manage = new Set(['blogBloggers']);
+    mocks.update = new Set(['blogs']);
     mocks.blogger = true;
     mocks.canPairs = new Set(['viewNotifications:notifications']);
     mocks.secondaryItems = [{ id: 'posts', label: 'Posts' }];
@@ -418,7 +418,7 @@ describe('useNavigation', () => {
     direct.unmount();
 
     mocks.location = { pathname: '/user/user-1/blog/blog-user' };
-    mocks.manage = new Set();
+    mocks.update = new Set();
     mocks.blogger = false;
     mocks.canPairs = new Set();
     mocks.secondaryArgs = [];

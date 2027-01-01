@@ -24,7 +24,7 @@ import {
 import { isNamedBallot } from '@/zero/shared';
 import type { VoteSubmissionContext } from '@/features/shared/ui/voting';
 import { reportAppTutorialAction } from '@/features/app-tutorial/events';
-import { localizeAppError } from '@/features/shared/errors/app-error';
+import { localizeAppError, throwAppError } from '@/features/shared/errors/app-error';
 
 interface UseVoteCastingOptions {
   agendaItemId: string;
@@ -72,7 +72,11 @@ export function useVoteCasting(options: UseVoteCastingOptions) {
   // Cast an election vote (creates participation + selection(s))
   const castElectionVote = useCallback(
     async (candidateIds: string[], context?: VoteSubmissionContext) => {
-      if (!userId || !userCanVote || !electionId) return;
+      if (!userId || !userCanVote || !electionId) {
+        if (context)
+          throwAppError(!userId || !userCanVote ? 'vote_not_eligible' : 'resource_not_found');
+        return;
+      }
 
       const correlationId = createElectionFlowCorrelationId('election-vote-cast');
       logElectionFlowClient('election-vote-cast', 'submit-started', {
@@ -174,7 +178,11 @@ export function useVoteCasting(options: UseVoteCastingOptions) {
   // Cast an amendment/discussion vote (creates participation + decision)
   const castAmendmentVote = useCallback(
     async (choiceId: string, context?: VoteSubmissionContext) => {
-      if (!userId || !userCanVote || !voteId) return;
+      if (!userId || !userCanVote || !voteId) {
+        if (context)
+          throwAppError(!userId || !userCanVote ? 'vote_not_eligible' : 'resource_not_found');
+        return;
+      }
 
       const correlationId = createElectionFlowCorrelationId('vote-cast');
       logElectionFlowClient('vote-cast', 'submit-started', {

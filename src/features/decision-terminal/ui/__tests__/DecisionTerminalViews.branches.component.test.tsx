@@ -464,6 +464,36 @@ describe('MobileDecisionCard branch matrix', () => {
 describe('DecisionWidgetContent branch matrix', () => {
   const widget = { id: 'widget-1', title: 'Decisions' } as any;
 
+  it('shows closed results while data for open decisions is loading', () => {
+    const decisions = [
+      baseDecision({ id: 'closed', title: 'Closed result', isClosed: true, status: 'passed' }),
+      baseDecision({ id: 'open', title: 'Open vote', canOpenVoteDialog: true }),
+    ];
+    const onVoteDecision = vi.fn();
+    const { rerender } = render(
+      <DecisionWidgetContent
+        widget={widget}
+        decisions={decisions}
+        isLoading
+        onVoteDecision={onVoteDecision}
+      />
+    );
+
+    expect(screen.getByText('Closed result')).toBeTruthy();
+    expect(screen.queryByText('Open vote')).toBeNull();
+    expect(screen.queryByTestId('widget-vote')).toBeNull();
+
+    rerender(
+      <DecisionWidgetContent
+        widget={widget}
+        decisions={decisions}
+        onVoteDecision={onVoteDecision}
+      />
+    );
+    expect(screen.getByText('Open vote')).toBeTruthy();
+    expect(screen.getByTestId('widget-vote')).toBeTruthy();
+  });
+
   it('renders loading, empty, rich decisions, and live delta replacements', () => {
     vi.useFakeTimers();
     const onVoteDecision = vi.fn();

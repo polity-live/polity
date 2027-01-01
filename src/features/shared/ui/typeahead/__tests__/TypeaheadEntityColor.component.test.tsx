@@ -1,6 +1,8 @@
 /* @vitest-environment jsdom */
 
 import { cleanup, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { TypeaheadResultCard } from '../TypeaheadResultCard';
@@ -88,5 +90,32 @@ describe('typeahead entity color', () => {
     expect(document.activeElement).toBe(filter);
     expect(filter.className).toContain('text-[var(--badge-info-fg)]');
     expect(filter.className).not.toContain('text-white');
+  });
+});
+
+describe('entity search bar', () => {
+  it('returns keyboard focus to the search input after clearing the query', async () => {
+    function SearchWithState() {
+      const [query, setQuery] = useState('Budget');
+      return <EntitySearchBar searchQuery={query} onSearchQueryChange={setQuery} />;
+    }
+
+    const user = userEvent.setup();
+    render(<SearchWithState />);
+
+    const search = screen.getByRole<HTMLInputElement>('textbox');
+    const clear = screen.getByRole('button', { name: 'Clear search' });
+    await user.tab();
+    expect(document.activeElement).toBe(search);
+    await user.tab();
+    expect(document.activeElement).toBe(clear);
+
+    await user.keyboard('{Enter}');
+    expect(search.value).toBe('');
+    expect(document.activeElement).toBe(search);
+    expect(screen.queryByRole('button', { name: 'Clear search' })).toBeNull();
+
+    await user.keyboard('Minutes');
+    expect(search.value).toBe('Minutes');
   });
 });

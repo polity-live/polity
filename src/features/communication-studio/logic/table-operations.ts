@@ -15,7 +15,7 @@ export interface TableSelection {
 export type TableBorderAction = 'top' | 'right' | 'bottom' | 'left' | 'outer' | 'none';
 export type TableSide = 'top' | 'right' | 'bottom' | 'left';
 
-export const visibleTableBorders = { top: true, right: true, bottom: true, left: true } as const;
+const visibleTableBorders = { top: true, right: true, bottom: true, left: true } as const;
 
 export function createTableData({ rowCount, colCount }: TableDimensions): StudioTable {
   if (!Number.isInteger(rowCount) || rowCount < 1 || rowCount > 50) {

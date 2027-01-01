@@ -156,11 +156,10 @@ describe('GroupDocumentsListView branch contract', () => {
   });
 
   it('provides complete virtual-grid contracts for responsive and settled states', () => {
-    const pql = { ...model().pql, searchQuery: '  budget  ', activeCustomFilterIds: [] };
-    render(<GroupDocumentsListView {...model({ pql, canManageDocuments: true })} />);
+    render(<GroupDocumentsListView {...model({ canManageDocuments: true })} />);
 
     const grid = mocks.gridProps;
-    expect(grid?.context).toEqual({ groupId: 'group-1', query: 'budget' });
+    expect(grid?.context).toEqual({ groupId: 'group-1' });
     expect([500, 640, 1024].map(width => grid?.getLanes(width))).toEqual([1, 2, 3]);
     expect(grid?.getRowKey({ id: 'doc-1' })).toBe('doc-1');
     expect(grid?.toStartRow({ id: 'doc-1', updated_at: 9 })).toEqual({
@@ -181,7 +180,7 @@ describe('GroupDocumentsListView branch contract', () => {
       expect.objectContaining({ options: { ttl: 'none' } })
     );
     expect(mocks.pageByGroup).toHaveBeenCalledWith(
-      expect.objectContaining({ groupId: 'group-1', query: 'budget' })
+      expect.objectContaining({ groupId: 'group-1', limit: 10 })
     );
     expect(mocks.byId).toHaveBeenCalledWith({ id: 'doc-1' });
 
@@ -199,7 +198,7 @@ describe('GroupDocumentsListView branch contract', () => {
     skeleton.unmount();
     const empty = render(grid?.renderEmpty() as ReactNode);
     expect(empty.container.textContent).toContain(
-      'generated.inline.0062_no_documents_match_the_current_search_and_fil_9fe5ffdc'
+      'generated.inline.0060_no_documents_yet_create_your_first_document_t_bb860ef3'
     );
   });
 
@@ -207,6 +206,7 @@ describe('GroupDocumentsListView branch contract', () => {
     const pql = {
       ...model().pql,
       activeCustomFilterIds: ['saved-1'],
+      hasActiveFilters: true,
       filteredItems: [
         { id: 'one', title: 'One' },
         { id: 'two', title: null },
@@ -221,5 +221,20 @@ describe('GroupDocumentsListView branch contract', () => {
     expect(screen.getAllByTestId('document-card')).toHaveLength(2);
     expect(screen.getByText('One').getAttribute('href')).toBe('/group/group-1/editor/one');
     expect(screen.getByText('untitled').getAttribute('href')).toBe('/group/group-1/editor/two');
+  });
+
+  it('uses the collaborator-aware search results for a text query', () => {
+    const pql = {
+      ...model().pql,
+      searchQuery: 'Ada Lovelace',
+      hasActiveFilters: true,
+      filteredItems: [{ id: 'budget', title: 'Budget briefing' }],
+    };
+    render(<GroupDocumentsListView {...model({ pql })} />);
+
+    expect(screen.queryByTestId('virtual-grid')).toBeNull();
+    expect(screen.getByText('Budget briefing').getAttribute('href')).toBe(
+      '/group/group-1/editor/budget'
+    );
   });
 });

@@ -133,10 +133,7 @@ describe('push delivery default dependencies', () => {
       { data: status, error: null },
       { data: status, error: null },
     ];
-    mocks.rpcResults = [
-      { data: null, error: null },
-      { data: null, error: null },
-    ];
+    mocks.rpcResults = [{ data: null, error: null }];
     await expect(processPushTest('user-a', '9')).resolves.toMatchObject({ jobId: '9' });
   });
 });

@@ -8,7 +8,7 @@ import type { RecurrenceFormState } from '@/features/events/logic/rruleHelpers';
 import type { CalendarViewMode } from '@/features/events/hooks/useCalendarView';
 import { buildRecurringEventFields } from '@/features/events/logic/buildRecurringEventFields';
 import { waitForClientApply } from '@/zero/mutate-with-server-check';
-import { addHours } from 'date-fns';
+import { addHours, addMonths, addWeeks, addYears } from 'date-fns';
 import {
   isSameDay,
   isDateInRange,
@@ -101,20 +101,16 @@ export function useMeetPage(userId: string) {
   // Dialog state
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [isBookingDialogOpen, setIsBookingDialogOpen] = useState(false);
-  const [selectedInstance, setSelectedInstance] = useState<MeetingInstance | null>(null);
+  const [bookingSelection, setBookingSelection] = useState<Pick<
+    MeetingInstance,
+    'parentEventId' | 'instanceDate'
+  > | null>(null);
 
   // Expand all meetings (recurring + one-time) into instances within a generous window
   const allInstances = useMemo(() => {
-    const rangeStart = view === 'list' ? new Date() : new Date(selectedDate);
-    const rangeEnd = view === 'list' ? new Date() : new Date(selectedDate);
-
-    if (view === 'list') {
-      rangeStart.setFullYear(rangeStart.getFullYear() - 1);
-      rangeEnd.setFullYear(rangeEnd.getFullYear() + 1);
-    } else {
-      rangeStart.setMonth(rangeStart.getMonth() - 1);
-      rangeEnd.setMonth(rangeEnd.getMonth() + 3);
-    }
+    const anchor = view === 'list' ? new Date() : selectedDate;
+    const rangeStart = view === 'list' ? addYears(anchor, -1) : addMonths(anchor, -1);
+    const rangeEnd = view === 'list' ? addYears(anchor, 1) : addMonths(anchor, 3);
 
     const instances: MeetingInstance[] = [];
 
@@ -126,7 +122,12 @@ export function useMeetPage(userId: string) {
       for (const inst of expanded) {
         const instDateMs = inst.isRecurringInstance ? inst.start_date : null;
         const participants = [...(meeting.participants ?? [])] as MeetingInstance['participants'];
-        const bookingCount = getInstanceBookingCount(participants, meeting.creator_id, instDateMs);
+        const bookingCount = getInstanceBookingCount(
+          participants,
+          meeting.creator_id,
+          instDateMs,
+          meeting.meeting_booking_counts
+        );
         const bookedByMe = currentUser
           ? isBookedByUser(participants, currentUser.id, instDateMs)
           : false;
@@ -157,6 +158,14 @@ export function useMeetPage(userId: string) {
     return instances.sort((a, b) => a.startDate - b.startDate);
   }, [meetings, selectedDate, currentUser, view, t]);
 
+  const selectedInstance = bookingSelection
+    ? (allInstances.find(
+        instance =>
+          instance.parentEventId === bookingSelection.parentEventId &&
+          instance.instanceDate === bookingSelection.instanceDate
+      ) ?? null)
+    : null;
+
   // Filter instances based on current view
   const filteredInstances = useMemo(() => {
     if (view === 'list') {
@@ -184,10 +193,7 @@ export function useMeetPage(userId: string) {
     setSelectedDate(prev => {
       if (view === 'list') return prev;
 
-      const d = new Date(prev);
-      if (view === 'week') d.setDate(d.getDate() - 7);
-      else d.setMonth(d.getMonth() - 1);
-      return d;
+      return view === 'week' ? addWeeks(prev, -1) : addMonths(prev, -1);
     });
   }, [view]);
 
@@ -195,10 +201,7 @@ export function useMeetPage(userId: string) {
     setSelectedDate(prev => {
       if (view === 'list') return prev;
 
-      const d = new Date(prev);
-      if (view === 'week') d.setDate(d.getDate() + 7);
-      else d.setMonth(d.getMonth() + 1);
-      return d;
+      return view === 'week' ? addWeeks(prev, 1) : addMonths(prev, 1);
     });
   }, [view]);
 
@@ -218,7 +221,7 @@ export function useMeetPage(userId: string) {
         meetingActions.bookMeeting(instance.parentEventId, instance.instanceDate)
       );
       setIsBookingDialogOpen(false);
-      setSelectedInstance(null);
+      setBookingSelection(null);
     },
     [currentUser?.id, meetingActions]
   );
@@ -243,6 +246,8 @@ export function useMeetPage(userId: string) {
       const recurringFields = buildRecurringEventFields({
         isRecurring: args.isRecurring,
         recurrence: args.recurrence ?? null,
+        startAt: args.startDate.getTime(),
+        timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       });
 
       await waitForClientApply(
@@ -307,7 +312,10 @@ export function useMeetPage(userId: string) {
   const openBookingDialog = useCallback(
     (instance: MeetingInstance) => {
       if (!currentUser?.id) return;
-      setSelectedInstance(instance);
+      setBookingSelection({
+        parentEventId: instance.parentEventId,
+        instanceDate: instance.instanceDate,
+      });
       setIsBookingDialogOpen(true);
     },
     [currentUser?.id]
@@ -343,7 +351,6 @@ export function useMeetPage(userId: string) {
     isBookingDialogOpen,
     setIsBookingDialogOpen,
     selectedInstance,
-    setSelectedInstance,
 
     // Handlers
     handleBookMeeting,

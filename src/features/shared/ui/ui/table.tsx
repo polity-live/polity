@@ -6,16 +6,68 @@ interface TableProps extends React.HTMLAttributes<HTMLTableElement> {
   containedInScrollViewport?: boolean;
 }
 
+interface TableScrollViewportProps extends React.ComponentPropsWithoutRef<'div'> {
+  scrollRef?: React.RefObject<HTMLDivElement | null>;
+}
+
+export function TableScrollViewport({
+  scrollRef,
+  className,
+  'aria-label': label,
+  ...props
+}: TableScrollViewportProps) {
+  const internalRef = React.useRef<HTMLDivElement>(null);
+  const viewportRef = scrollRef ?? internalRef;
+  const [horizontalOverflow, setHorizontalOverflow] = React.useState(false);
+  const [verticalOverflow, setVerticalOverflow] = React.useState(false);
+  const scrollable = horizontalOverflow || verticalOverflow;
+
+  React.useLayoutEffect(() => {
+    const viewport = viewportRef.current;
+    const table = viewport?.firstElementChild;
+    if (!viewport || !(table instanceof HTMLTableElement)) return;
+
+    const measure = () => {
+      setHorizontalOverflow(viewport.scrollWidth > viewport.clientWidth);
+      // Only clipped rows need a vertical tab stop. A decoration or animation
+      // can extend the scroll area without changing the table's layout height.
+      setVerticalOverflow(table.offsetHeight > viewport.clientHeight);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(viewport);
+    observer.observe(table);
+    return () => observer.disconnect();
+  }, [viewportRef]);
+
+  const scrollLabel = scrollable ? label : undefined;
+  return (
+    <div
+      {...props}
+      ref={viewportRef}
+      tabIndex={scrollable ? 0 : undefined}
+      data-swipe-lock={horizontalOverflow || undefined}
+      role={scrollLabel ? 'region' : undefined}
+      aria-label={scrollLabel}
+      className={cn(
+        'focus-visible:inset-ring-ring overflow-auto focus-visible:inset-ring-2',
+        className
+      )}
+    />
+  );
+}
+
 const Table = React.forwardRef<HTMLTableElement, TableProps>(
   ({ className, containedInScrollViewport, ...props }, ref) => {
     const table = (
       <table ref={ref} className={cn('w-full caption-bottom text-sm', className)} {...props} />
     );
-
     return containedInScrollViewport ? (
       table
     ) : (
-      <div className="relative w-full overflow-auto">{table}</div>
+      <TableScrollViewport aria-label={props['aria-label']} className="relative w-full">
+        {table}
+      </TableScrollViewport>
     );
   }
 );

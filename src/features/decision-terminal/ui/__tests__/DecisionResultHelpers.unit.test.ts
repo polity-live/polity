@@ -116,6 +116,25 @@ describe('DecisionWidgetContent result helpers', () => {
     expect(getResultSnapshot(decision())).toEqual([]);
   });
 
+  it('uses the labels paired with the tally roles when the ballot order differs', () => {
+    const rows = getResultSnapshot(
+      decision({
+        votes: { support: 2, oppose: 1, abstain: 0 },
+        choices: [
+          { id: 'no', label: 'Nein' },
+          { id: 'yes', label: 'Ja' },
+        ],
+        voteChoiceLabels: { support: 'Ja', oppose: 'Nein' },
+      })
+    );
+
+    expect(rows.map(({ label, value }) => [label, value])).toEqual([
+      ['Ja', 2],
+      ['Nein', 1],
+      ['Abstain', 0],
+    ]);
+  });
+
   it('finds deltas and assigns all result tones', () => {
     const deltas = [{ key: 'vote:support', label: 'Support', value: 1, tone: 'success' as const }];
     expect(getDelta(deltas, 'vote:support')).toEqual(deltas[0]);

@@ -1,4 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { translate as translateText } from '@/features/shared/hooks/use-translation';
+import { toast } from '@/features/shared/ui/ui/sonner';
 
 import {
   serializePqlFilter,
@@ -50,7 +52,7 @@ interface UsePqlFilterBuilderDialogControllerOptions<TItem, TFieldKey extends st
   onOpenChange: (open: boolean) => void;
   fields: readonly PqlFieldDefinition<TItem, TFieldKey>[];
   filter?: PqlFilter<TFieldKey> | null;
-  onSave: (filter: PqlFilter<TFieldKey>) => void;
+  onSave: (filter: PqlFilter<TFieldKey>) => void | Promise<void>;
 }
 
 export function usePqlFilterBuilderDialogController<TItem, TFieldKey extends string>({
@@ -62,12 +64,16 @@ export function usePqlFilterBuilderDialogController<TItem, TFieldKey extends str
 }: UsePqlFilterBuilderDialogControllerOptions<TItem, TFieldKey>) {
   const [label, setLabel] = useState('');
   const [query, setQuery] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
+  const pendingSave = useRef<{ dismissed: boolean } | null>(null);
 
   useEffect(() => {
     if (!open) {
       return;
     }
 
+    setSaveFailed(false);
     if (filter) {
       setLabel(filter.label);
       setQuery(serializePqlFilter(filter));
@@ -94,8 +100,15 @@ export function usePqlFilterBuilderDialogController<TItem, TFieldKey extends str
 
   const isValid = isLabelValid && isQueryValid;
 
-  const handleSave = () => {
-    if (!isValid) {
+  const handleOpenChange = (nextOpen: boolean) => {
+    if (!nextOpen && pendingSave.current) {
+      pendingSave.current.dismissed = true;
+    }
+    onOpenChange(nextOpen);
+  };
+
+  const handleSave = async () => {
+    if (!isValid || pendingSave.current) {
       return;
     }
 
@@ -106,22 +119,43 @@ export function usePqlFilterBuilderDialogController<TItem, TFieldKey extends str
       fields,
     });
 
-    // isValid is derived from the same pure parser and validation rules used by
-    // buildPqlCodeFilter, so a valid submission always produces a filter.
-    onSave(nextFilter.filter as PqlFilter<TFieldKey>);
-    onOpenChange(false);
+    if (!nextFilter.filter) return;
+
+    const attempt = { dismissed: false };
+    pendingSave.current = attempt;
+    setIsSaving(true);
+    setSaveFailed(false);
+    try {
+      const save = onSave(nextFilter.filter);
+      if (save) await save;
+    } catch {
+      if (attempt.dismissed) {
+        toast.error(translateText('common.workspace.saveFailed'));
+      } else {
+        setSaveFailed(true);
+      }
+      return;
+    } finally {
+      pendingSave.current = null;
+      setIsSaving(false);
+    }
+
+    if (!attempt.dismissed) onOpenChange(false);
   };
 
   return {
     isLabelValid,
     isQueryValid,
+    isSaving,
     isValid,
     issues: parseResult.issues,
     label,
     onLabelChange: setLabel,
+    onOpenChange: handleOpenChange,
     onQueryChange: setQuery,
     onSave: handleSave,
     query,
     queryPlaceholder,
+    saveFailed,
   };
 }

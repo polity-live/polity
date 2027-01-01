@@ -4,7 +4,8 @@ import { featureThemeClassName } from '@/features/shared/theme';
  */
 
 import type { AmendmentFullRow } from '@/zero/amendments/queries';
-import type { VoteValue } from '@/features/shared/ui/voting/VoteButtons';
+import { amendmentSupportChoice } from '@/zero/amendments/support-votes';
+import { latestSupportVotesByUser } from '@/zero/votes/support-votes';
 
 export function getSupportStatus(
   groupId: string,
@@ -24,36 +25,20 @@ type VotableAmendment = Pick<
   'upvotes' | 'downvotes' | 'support_votes'
 >;
 
-type SupportVoteRow = NonNullable<NonNullable<AmendmentFullRow>['support_votes']>[number];
-
-function normalizeVoteValue(vote: number | null | undefined): VoteValue {
-  if (vote === 0 || vote === -1) return vote;
-  return 1;
-}
-
 export function deriveVoteState(amendment: VotableAmendment, userId: string | undefined) {
-  const supportVotes = amendment.support_votes ?? [];
-  const hasSupportVotes = supportVotes.length > 0;
-
-  const upvotes = hasSupportVotes
-    ? supportVotes.filter(vote => normalizeVoteValue(vote.vote) === 1).length
-    : amendment.upvotes || 0;
-  const downvotes = hasSupportVotes
-    ? supportVotes.filter(vote => normalizeVoteValue(vote.vote) === -1).length
-    : amendment.downvotes || 0;
-  const score = upvotes - downvotes;
-
+  const upvotes = amendment.upvotes ?? 0;
+  const downvotes = amendment.downvotes ?? 0;
   const userVote = userId
-    ? supportVotes.find(vote => (vote.user?.id ?? vote.user_id) === userId)
+    ? latestSupportVotesByUser(amendment.support_votes ?? []).get(userId)
     : undefined;
-  const currentVoteValue: VoteValue = userVote ? normalizeVoteValue(userVote.vote) : 0;
+  const currentVoteValue = userVote ? amendmentSupportChoice(userVote.vote) : 0;
 
   return {
-    score,
+    score: upvotes - downvotes,
     upvotes,
     downvotes,
     supporterCount: upvotes,
-    userVote: userVote as SupportVoteRow | undefined,
+    userVote,
     currentVoteValue,
     hasUpvoted: currentVoteValue === 1,
     hasDownvoted: currentVoteValue === -1,

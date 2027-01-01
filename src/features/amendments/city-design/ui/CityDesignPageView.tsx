@@ -66,6 +66,7 @@ interface CityDesignPageViewProps {
   isLoading: boolean;
   showActionBars: boolean;
   readOnly: boolean;
+  canEdit?: boolean;
   canEditMapContext: boolean;
   mode: SelectableEditingMode;
   modeDisabledReasons: Partial<Record<SelectableEditingMode, string>>;
@@ -180,6 +181,7 @@ export function CityDesignPageView({
   isLoading,
   showActionBars,
   readOnly,
+  canEdit = false,
   canEditMapContext,
   mode,
   modeDisabledReasons,
@@ -274,6 +276,13 @@ export function CityDesignPageView({
   const [costSummaryOpen, setCostSummaryOpen] = useState(false);
   const [showChangeRequests, setShowChangeRequests] = useState(true);
   const [selectedChangeRequestId, setSelectedChangeRequestId] = useState<string | null>(null);
+  const selectedRequest = streetChangeRequests.find(
+    request => request.id === selectedChangeRequestId
+  );
+  const selectedRequestAuthor =
+    selectedRequest?.user_id ?? selectedRequest?.userId ?? selectedRequest?.user?.id;
+  const canRenameChangeRequest =
+    canEdit || Boolean(currentUserId && selectedRequestAuthor === currentUserId);
   const [pendingCategoryDeletion, setPendingCategoryDeletion] =
     useState<CityDesignObjectCategory | null>(null);
   const osmWayCount = useMemo(
@@ -540,6 +549,7 @@ export function CityDesignPageView({
           selectedOsmWay={selectedOsmWay}
           selectedOsmFocusRequestKey={selectedOsmFocusRequestKey}
           interactionMode={interactionMode}
+          onInteractionModeChange={onInteractionModeChange}
           readOnly={readOnly}
           mapContextReadOnly={!canEditMapContext}
           changeRequests={streetChangeRequests}
@@ -579,8 +589,10 @@ export function CityDesignPageView({
           onChangeRequestSelect={selectChangeRequest}
           onChangeRequestVote={onChangeRequestVote}
           onChangeRequestFinalize={onChangeRequestFinalize}
-          onChangeRequestTitleChange={onChangeRequestTitleChange}
-          onChangeRequestCommentSubmit={onChangeRequestCommentSubmit}
+          onChangeRequestTitleChange={
+            canRenameChangeRequest ? onChangeRequestTitleChange : undefined
+          }
+          onChangeRequestCommentSubmit={canEdit ? onChangeRequestCommentSubmit : undefined}
         />
       </div>
     </div>

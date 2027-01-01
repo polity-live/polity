@@ -2,7 +2,10 @@ import { useCallback, useState } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 
 import { useTranslation } from '@/features/shared/hooks/use-translation.ts';
-import { getNotificationNavigationTarget } from '@/features/notifications/logic/notificationHelpers.ts';
+import {
+  formatTime,
+  getNotificationNavigationTarget,
+} from '@/features/notifications/logic/notificationHelpers.ts';
 import type { Notification } from '@/features/notifications/types/notification.types.ts';
 import { useNotificationActions as useZeroNotificationActions } from '@/zero/notifications/useNotificationActions.ts';
 import {
@@ -104,31 +107,6 @@ export function useEntityNotificationsController({
         read: true,
       });
     }
-  };
-
-  const formatTime = (date: string | number) => {
-    const now = new Date();
-    const notificationDate = new Date(date);
-    const diffInHours = (now.getTime() - notificationDate.getTime()) / (1000 * 60 * 60);
-
-    if (diffInHours < 1) {
-      return t('pages.notifications.time.minutesAgo', {
-        count: Math.floor(diffInHours * 60),
-      });
-    }
-
-    if (diffInHours < 24) {
-      return t('pages.notifications.time.hoursAgo', { count: Math.floor(diffInHours) });
-    }
-
-    if (diffInHours < 168) {
-      return t('pages.notifications.time.daysAgo', { count: Math.floor(diffInHours / 24) });
-    }
-
-    return notificationDate.toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric',
-    });
   };
 
   const statusDescription =

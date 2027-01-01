@@ -29,7 +29,11 @@ export function FloatingToolbarButtonsView({ readOnly, t }: FloatingToolbarButto
       {!readOnly && (
         <>
           <ToolbarGroup>
-            <AIToolbarButton tooltip={t('plateJs.toolbar.aiCommands')}>
+            <AIToolbarButton
+              tooltip={t('plateJs.toolbar.aiCommands')}
+              aria-label={t('plateJs.toolbar.askAI')}
+              data-action-id="shared.floating-toolbar-buttons-view.activate.plate-js-toolbar-ask-ai"
+            >
               <WandSparklesIcon />
               {t('plateJs.toolbar.askAI')}
             </AIToolbarButton>

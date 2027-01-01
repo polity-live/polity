@@ -81,7 +81,7 @@ describe('SectionProgressTopBar', () => {
   });
 
   it('scrolls the active item into view when activeId changes', () => {
-    const { rerender } = render(
+    const { container, rerender } = render(
       <SectionProgressTopBar
         activeId="one"
         items={[
@@ -93,6 +93,13 @@ describe('SectionProgressTopBar', () => {
     );
 
     scrollIntoView.mockClear();
+    const list = container.querySelector('ol')!;
+    const scrollBy = vi.fn();
+    Object.defineProperty(list, 'scrollBy', { value: scrollBy });
+    vi.spyOn(list, 'getBoundingClientRect').mockReturnValue(new DOMRect(10, 0, 200, 30));
+    vi.spyOn(screen.getByRole('button', { name: 'Two' }), 'getBoundingClientRect').mockReturnValue(
+      new DOMRect(240, 0, 80, 30)
+    );
 
     rerender(
       <SectionProgressTopBar
@@ -105,10 +112,7 @@ describe('SectionProgressTopBar', () => {
       />
     );
 
-    expect(scrollIntoView).toHaveBeenCalledWith({
-      block: 'nearest',
-      inline: 'center',
-      behavior: 'smooth',
-    });
+    expect(scrollBy).toHaveBeenCalledWith({ left: 170, behavior: 'smooth' });
+    expect(scrollIntoView).not.toHaveBeenCalled();
   });
 });

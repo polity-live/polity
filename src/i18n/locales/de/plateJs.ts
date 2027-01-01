@@ -41,6 +41,10 @@ export const plateJsTranslations = {
       tryAgain: 'Erneut versuchen',
     },
   },
+  mention: {
+    searchPeople: 'Personen zum Erwähnen suchen',
+    searching: 'Personen werden gesucht…',
+  },
   equation: {
     addTex: 'TeX-Gleichung hinzufügen',
     newEquation: 'Neue Gleichung',
@@ -361,6 +365,8 @@ export const plateJsTranslations = {
     dataAsOf: 'Datenstand {{date}}',
     useDataset: 'Datensatz verwenden',
     datasetUnavailable: 'Dieser Datensatz kann derzeit nicht vorbereitet werden.',
+    govDataImportTooLarge:
+      'Diese GovData-Datei ist für den Import zu groß. Lade die Originaldatei herunter oder wähle einen kleineren Datensatz.',
     tooLarge: 'Dieser Datensatz überschreitet die Grenze von 50 MiB.',
     changeDataset: 'Datensatz wechseln',
     chart: 'Diagramm',

@@ -3,7 +3,8 @@ import { richTextNodeSchema, type StudioDocumentV3, type StudioNode } from './do
 import { type LiveSource, type LiveResult, type LiveBinding } from './live-contract';
 import { activePalette, paletteColor, themeFontFamily } from './theme';
 import { computeVoteResultSummary } from '@/features/vote-cast/logic/computeVoteResults';
-import { getWinningCandidateIds } from '@/features/agendas/logic/getWinningCandidateIds';
+import { normalizeVoteMajorityType } from '@/features/votes/logic/computeVoteResult';
+import { getElectionResult } from '@/features/agendas/logic/getWinningCandidateIds';
 import { frameIntro } from './event-intro';
 
 export function liveSourceKey(type: string, id: string) {
@@ -69,17 +70,19 @@ export function resultSummary(result: LiveResult) {
       return `${result.title} · ${translateText('features.studio.eventLive.noWinner')}`;
     if (result.status === 'runoff_required')
       return `${result.title} · ${translateText('features.studio.eventLive.runoff')}`;
-    const ids = getWinningCandidateIds({
+    const { winnerIds, tied } = getElectionResult({
       candidateStats: result.options.map((o, i) => ({
         candidate: { id: o.id, order_index: i },
         finalCount: o.final,
       })),
       electionMode: result.election_mode === 'list' ? 'list' : 'single',
       seatCount: result.seat_count,
+      majorityType: result.majority_type,
+      totalFinalVotes: total,
     });
-    const selected = result.options.filter(o => ids.includes(o.id));
+    const selected = result.options.filter(o => winnerIds.includes(o.id));
     if (!selected.length)
-      return `${result.title} · ${result.options.some(o => o.final > 0) ? translateText('features.studio.eventLive.runoff') : translateText('features.studio.eventLive.noWinner')}`;
+      return `${result.title} · ${tied ? translateText('features.studio.eventLive.runoff') : translateText('features.studio.eventLive.noWinner')}`;
     return translateText('features.studio.eventLive.resultCount', {
       title: result.title,
       status: selected.map(o => o.label).join(', '),
@@ -87,12 +90,15 @@ export function resultSummary(result: LiveResult) {
     });
   }
   const summary = computeVoteResultSummary(
-    result.options.map((o, i) => ({ id: o.id, label: o.label, order_index: i })),
+    result.options.map((option, index) => ({
+      id: option.id,
+      label: option.label,
+      semantic_key: option.semantic_key,
+      order_index: index,
+    })),
     [],
     result.eligible,
-    result.majority_type === 'absolute' || result.majority_type === 'two_thirds'
-      ? result.majority_type
-      : 'simple',
+    normalizeVoteMajorityType(result.majority_type),
     result.options.map(o => ({ choice_id: o.id, phase: 'final', count: o.final }))
   );
   return translateText('features.studio.eventLive.resultCount', {

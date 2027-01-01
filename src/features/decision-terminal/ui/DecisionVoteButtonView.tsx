@@ -20,6 +20,10 @@ export function DecisionVoteButtonView({
   isLoading,
 }: DecisionVoteButtonViewProps) {
   if (decision.isClosed || !decision.canOpenVoteDialog || !decision.eventId) {
+    const viewLabel = translateText('generated.inline.0347_view_69bd4ef9');
+    const linkLabel = decision.isClosed
+      ? translateText('features.timeline.terminal.viewResults')
+      : viewLabel;
     return (
       <Button
         data-action-id="decision-terminal.vote.results.open"
@@ -28,9 +32,13 @@ export function DecisionVoteButtonView({
         className="text-muted-foreground gap-2 rounded-md"
         asChild
       >
-        <SmartLink href={decision.href} data-action-id="decision-terminal.vote.results.open">
+        <SmartLink
+          href={decision.href}
+          aria-label={compact ? linkLabel : undefined}
+          data-action-id="decision-terminal.vote.results.open"
+        >
           <ExternalLink className="h-4 w-4" />
-          {!compact ? <span>{translateText('generated.inline.0347_view_69bd4ef9')}</span> : null}
+          {!compact ? <span>{viewLabel}</span> : null}
         </SmartLink>
       </Button>
     );
@@ -44,6 +52,8 @@ export function DecisionVoteButtonView({
         size={compact ? 'sm' : 'default'}
         className="gap-2 rounded-md"
         disabled
+        aria-label={compact ? translateText('common.entities.vote') : undefined}
+        aria-busy="true"
       >
         <Loader2 className="h-4 w-4 animate-spin" />
         {!compact ? <span>{translateText('generated.inline.0011_vote_64f87291')}</span> : null}

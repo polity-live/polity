@@ -15,6 +15,7 @@ const mocks = vi.hoisted(() => ({
   fire: vi.fn(),
   userName: vi.fn(async () => 'Sender'),
   recompute: vi.fn(async () => undefined),
+  setSupportVote: vi.fn(async () => 0),
   hashtags: vi.fn(async () => undefined),
 }));
 
@@ -44,6 +45,7 @@ vi.mock('../../schema', () => {
   return { zql: table };
 });
 vi.mock('../../server-notify', () => ({ fireNotification: mocks.fire }));
+vi.mock('../shared-mutators', () => ({ setBlogSupportVote: mocks.setSupportVote }));
 vi.mock('../../server-helpers', () => ({
   userName: (...args: unknown[]) => (mocks.userName as (...values: unknown[]) => unknown)(...args),
   recomputeBlogCounters: (...args: unknown[]) =>
@@ -73,6 +75,7 @@ vi.mock('../schema', () => ({
   deleteBlogSchema: {},
 }));
 vi.mock('../../votes/schema', () => ({
+  setBlogSupportVoteSchema: {},
   createBlogSupportVoteSchema: {},
   updateBlogSupportVoteSchema: {},
   deleteBlogSupportVoteSchema: {},
@@ -337,6 +340,22 @@ describe('blog server mutators', () => {
       blogId: 'blog',
       blogTitle: 'Delete me',
     });
+  });
+
+  it('refreshes the vote totals and only notifies an actual nonzero choice change', async () => {
+    const tx = transaction([{ title: 'Blog' }, { user_id: 'owner' }]);
+    await invoke('setSupportVote', tx, { id: 'vote-1', blog_id: 'blog', vote: 1 });
+    expect(mocks.recompute).toHaveBeenCalledWith(tx, 'blog');
+    expect(mocks.fire).toHaveBeenCalledWith(
+      'notifyBlogVoted',
+      expect.objectContaining({ voteType: 'upvote' })
+    );
+
+    mocks.setSupportVote.mockResolvedValueOnce(1).mockResolvedValueOnce(1);
+    mocks.fire.mockClear();
+    await invoke('setSupportVote', transaction(), { id: 'vote-2', blog_id: 'blog', vote: 1 });
+    await invoke('setSupportVote', transaction(), { id: 'vote-3', blog_id: 'blog', vote: 0 });
+    expect(mocks.fire).not.toHaveBeenCalled();
   });
 
   it('creates positive-default and negative support votes', async () => {

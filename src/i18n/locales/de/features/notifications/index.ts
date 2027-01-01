@@ -116,6 +116,7 @@ export const notificationsTranslations = {
   },
   generated: {
     titles: {
+      groupInvitationWithdrawn: 'Gruppeneinladung zurückgezogen',
       agendaItemUnassigned: 'Tagesordnungsleitung aufgehoben',
       candidateNominated: 'Du wurdest nominiert',
       studioCollaborationChanged: 'Studio-Mitarbeit aktualisiert',
@@ -140,6 +141,10 @@ export const notificationsTranslations = {
       blogDownvoted: 'Blog negativ bewertet',
     },
     messages: {
+      yourGroupInvitationWithdrawn:
+        'Deine Einladung zum Beitritt zur Gruppe {{groupName}} wurde zurückgezogen.',
+      groupInvitationWithdrawn:
+        'Eine Einladung zum Beitritt zur Gruppe {{groupName}} wurde zurückgezogen.',
       todoDueWithinDay: '„{{todoTitle}}“ ist innerhalb der nächsten 24 Stunden fällig.',
       agendaItemUnassigned: 'Du leitest „{{agendaItemTitle}}“ nicht mehr.',
       agendaItemUnassignedGeneric: 'Dir ist ein Tagesordnungspunkt nicht mehr zugewiesen.',

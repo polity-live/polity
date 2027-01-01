@@ -90,6 +90,7 @@ interface BlogDetailViewProps {
   imageUrl?: string | null;
   isLoaded: boolean;
   isSubscribed: boolean;
+  isVoting?: boolean;
   onAddComment: (text: string, parentId?: string) => Promise<void>;
   onConfirmDelete: () => Promise<void>;
   onDeleteOpenChange: (open: boolean) => void;
@@ -127,6 +128,7 @@ export function BlogDetailView({
   imageUrl,
   isLoaded,
   isSubscribed,
+  isVoting,
   onAddComment,
   onCommentVote,
   onConfirmDelete,
@@ -280,6 +282,7 @@ export function BlogDetailView({
                 downvotes={downvotes}
                 userVote={currentVoteValue}
                 onVote={onVote}
+                isPending={isVoting}
                 orientation="horizontal"
               />
             </>

@@ -80,10 +80,14 @@ describe('A01 interaction branches', () => {
     };
     const { rerender } = render(<CommentInputView {...props} replyTo="Alice" />);
     expect(screen.getByText(/Alice/)).toBeTruthy();
-    expect(screen.getByRole('button', { name: '' }).hasAttribute('disabled')).toBe(true);
+    const postCommentName = 'generated.inline.0398_post_comment_54cc0b90';
+    const submit = screen.getByRole('button', { name: postCommentName });
+    expect(submit.hasAttribute('disabled')).toBe(true);
 
-    rerender(<CommentInputView {...props} />);
+    rerender(<CommentInputView {...props} isBusy={false} />);
     expect(screen.getByRole('button', { name: /cancel/i })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: postCommentName }));
+    expect(props.onSubmit).toHaveBeenCalledOnce();
   });
 
   it('renders internal sharing with its fallback label and copied state', () => {

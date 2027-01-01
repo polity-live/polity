@@ -117,6 +117,23 @@ describe('useSubscribeGroup', () => {
     expect(defaults.result.current.subscriberCount).toBe(0);
   });
 
+  it('blocks subscription actions until the viewer subscription has loaded', async () => {
+    mocks.queriedLoading = true;
+    const hook = renderHook(() => useSubscribeGroup('group'));
+    expect(hook.result.current.isLoading).toBe(true);
+    await act(() => hook.result.current.toggleSubscribe());
+    await act(() => hook.result.current.subscribe());
+    await act(() => hook.result.current.unsubscribe());
+    expect(mocks.subscribe).not.toHaveBeenCalled();
+    expect(mocks.unsubscribe).not.toHaveBeenCalled();
+
+    mocks.queriedLoading = false;
+    mocks.subscribers = [{ id: 'existing', subscriber_id: 'user' }];
+    hook.rerender();
+    await act(() => hook.result.current.toggleSubscribe());
+    expect(mocks.unsubscribe).toHaveBeenCalledWith({ id: 'existing' });
+  });
+
   it('guards subscribe and skips duplicate rows in both supported projections', async () => {
     mocks.user = null;
     const anonymous = renderHook(() => useSubscribeGroup('group'));

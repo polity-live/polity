@@ -67,7 +67,7 @@ export const createTodoAssignmentSchema = baseTodoAssignmentSchema
   .extend({ id: z.string() });
 export const deleteTodoAssignmentSchema = z.object({ id: z.string() });
 
-export const createTodoFullSchema = z.object({
+const createTodoFullSchema = z.object({
   todo: createTodoSchema,
   assignment: createTodoAssignmentSchema.nullable().optional(),
   timeline_event: createTimelineEventSchema.nullable().optional(),

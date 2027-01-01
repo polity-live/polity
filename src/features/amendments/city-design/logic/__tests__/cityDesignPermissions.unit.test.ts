@@ -90,6 +90,30 @@ describe('getCityDesignAccess', () => {
     expect(access.canChangeMode).toBe(false);
   });
 
+  it('keeps proposal voting and finalization independent from design editing', () => {
+    const votingBranch = { ...editableBranch, editing_mode: 'vote_internal' };
+    const accessFor = (action: string) =>
+      getCityDesignAccess({
+        amendment: amendmentWithCollaborator(action),
+        selectedProcessBranch: votingBranch,
+        userId: 'user-1',
+      });
+
+    expect(accessFor('vote')).toMatchObject({
+      canVoteOnChangeRequests: true,
+      canManageChangeRequestVotes: false,
+      readOnly: true,
+    });
+    expect(accessFor('update')).toMatchObject({
+      canVoteOnChangeRequests: false,
+      canManageChangeRequestVotes: false,
+    });
+    expect(accessFor('manage')).toMatchObject({
+      canVoteOnChangeRequests: false,
+      canManageChangeRequestVotes: true,
+    });
+  });
+
   it('allows event suggestions with active voting rights but no amendment update right', () => {
     const access = getCityDesignAccess({
       amendment: amendmentWithCollaborator('view', 'active'),

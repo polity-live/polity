@@ -40,6 +40,7 @@ import { translate as translateText } from '@/features/shared/hooks/use-translat
 import { ShareButton } from '@/features/shared/ui/action-buttons/ShareButton.tsx';
 import { getDelegateMembersPerSeatInfo } from '@/features/delegates/logic/delegateRatio';
 import { EventDeadlinesCard } from './ui/EventDeadlinesCard';
+import { CancelledEventBanner } from './ui/CancelledEventBanner';
 import { CandidacyPasswordDialog } from '@/features/elections/ui/CandidacyPasswordDialog';
 import { getEventTypeTranslationKey } from './logic/getEventTypeTranslationKey';
 import { normalizeEventStreamUrl } from './logic/eventStreamUrl';
@@ -193,6 +194,7 @@ export function EventWikiContentView({
   ]);
   const delegateRatioInfo = getDelegateMembersPerSeatInfo(event);
   const eventVisibility = normalizeRouteVisibility(event.visibility);
+  const isCancelled = event.status === 'cancelled';
 
   return (
     <>
@@ -313,6 +315,13 @@ export function EventWikiContentView({
         </div>
       </div>
 
+      {isCancelled ? (
+        <CancelledEventBanner
+          cancellationReason={event.cancel_reason ?? undefined}
+          cancelledAt={event.cancelled_at ?? undefined}
+        />
+      ) : null}
+
       {/* Stats Bar */}
       {eventDescription ? (
         <p className="text-muted-foreground mb-4 line-clamp-3 max-w-3xl text-sm">
@@ -371,22 +380,24 @@ export function EventWikiContentView({
               isLoading={subscribeLoading}
               compactOnMobile
             />
-            <MembershipButton
-              data-action-id="events.wiki.participation"
-              actionType="participate"
-              status={participation.status as MembershipStatus | null}
-              isMember={participation.isParticipant}
-              hasRequested={participation.hasRequested}
-              isInvited={participation.isInvited}
-              onRequest={participation.requestParticipation}
-              onLeave={participation.leaveEvent}
-              onAcceptInvitation={participation.acceptInvitation}
-              isLoading={participation.isLoading}
-              disabled={shouldDisableParticipationRequest}
-              disabledReason={participationDisabledReason}
-              compactOnMobile
-            />
-            {elections.length > 0 ? (
+            {!isCancelled ? (
+              <MembershipButton
+                data-action-id="events.wiki.participation"
+                actionType="participate"
+                status={participation.status as MembershipStatus | null}
+                isMember={participation.isParticipant}
+                hasRequested={participation.hasRequested}
+                isInvited={participation.isInvited}
+                onRequest={participation.requestParticipation}
+                onLeave={participation.leaveEvent}
+                onAcceptInvitation={participation.acceptInvitation}
+                isLoading={participation.isLoading}
+                disabled={shouldDisableParticipationRequest}
+                disabledReason={participationDisabledReason}
+                compactOnMobile
+              />
+            ) : null}
+            {!isCancelled && elections.length > 0 ? (
               <Button
                 data-action-id="events.wiki.candidacy.open"
                 variant="outline"
@@ -453,8 +464,8 @@ export function EventWikiContentView({
           startDate: event.start_date ?? undefined,
           endDate: event.end_date ?? undefined,
           location: formattedLocation || undefined,
-          meetingHref: normalizeEventStreamUrl(event.location_url),
-          livestreamHref: normalizeEventStreamUrl(event.stream_url),
+          meetingHref: isCancelled ? undefined : normalizeEventStreamUrl(event.location_url),
+          livestreamHref: isCancelled ? undefined : normalizeEventStreamUrl(event.stream_url),
         }}
         contact={{
           location: formattedLocation || undefined,

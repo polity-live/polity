@@ -31,6 +31,7 @@ const entityNotification = {
 async function loadMutators() {
   const harness = createQueryHarness();
   const can = vi.fn(async () => undefined);
+  const excludeEntityActivityFromInbox = vi.fn((query: unknown) => query);
   const authorize = {
     denyPublicApiMutation: vi.fn(),
     requireActorMatches: vi.fn(),
@@ -46,9 +47,10 @@ async function loadMutators() {
   vi.doMock('../queries', () => ({
     applyActiveNotificationState: (query: unknown) => query,
     applyNotificationViewAccess: (query: unknown) => query,
+    excludeEntityActivityFromInbox,
   }));
   const mod = await import('../shared-mutators');
-  return { ...mod, harness, can, authorize };
+  return { ...mod, harness, can, authorize, excludeEntityActivityFromInbox };
 }
 
 function createTx(harness: ReturnType<typeof createQueryHarness>, location: 'client' | 'server') {
@@ -110,7 +112,8 @@ const ctx = { userID: 'user-1', email: 'user@example.com' };
 
 describe('notification shared mutator state machine', () => {
   it('covers read, dismissal, batch, settings, push, dispatch, and global entity lifecycles', async () => {
-    const { notificationSharedMutators, can, authorize, harness } = await loadMutators();
+    const { notificationSharedMutators, can, authorize, harness, excludeEntityActivityFromInbox } =
+      await loadMutators();
     const server = createTx(harness, 'server');
     const client = createTx(harness, 'client');
     const registry = notificationSharedMutators as any;
@@ -182,12 +185,14 @@ describe('notification shared mutator state machine', () => {
         read: true,
       },
     });
+    expect(excludeEntityActivityFromInbox).not.toHaveBeenCalled();
     server.config.stateQueue = [undefined, undefined, undefined];
     await registry.setAllNotificationsRead.fn({
       tx: server.tx,
       ctx,
       args: { scope: { kind: 'inbox' }, read: false },
     });
+    expect(excludeEntityActivityFromInbox).toHaveBeenCalledOnce();
     await registry.markAllRead.fn({ tx: server.tx, ctx, args: { id: 'ignored' } });
     server.config.userState = { dismissed_at: 1 };
     await registry.markAllRead.fn({ tx: server.tx, ctx, args: { id: 'ignored' } });

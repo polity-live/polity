@@ -143,7 +143,7 @@ describe('useOfflineTallyDialogController', () => {
     });
   });
 
-  it('submits normalized counts and flags totals over the limit', async () => {
+  it('blocks invalid counts and over-limit totals until the entries are corrected', async () => {
     const { result, onSubmit } = renderController(buildProps({ maxTotalVotes: 3 }));
 
     act(() => {
@@ -154,15 +154,31 @@ describe('useOfflineTallyDialogController', () => {
     expect(result.current.totalVotes).toBe(4);
     expect(result.current.isOverTotalLimit).toBe(true);
     expect(result.current.isOverLimit).toBe(true);
+    expect(result.current.invalidEntryIds).toEqual(['reject']);
 
     await act(async () => {
       await result.current.onPasswordSubmit('1234');
     });
+    expect(onSubmit).not.toHaveBeenCalled();
 
+    act(() => {
+      result.current.onDraftValueChange('accept', '2');
+      result.current.onDraftValueChange('reject', '0.5');
+    });
+    await act(async () => {
+      await result.current.onPasswordSubmit('1234');
+    });
+    expect(result.current.invalidEntryIds).toEqual(['reject']);
+    expect(onSubmit).not.toHaveBeenCalled();
+
+    act(() => result.current.onDraftValueChange('reject', ''));
+    await act(async () => {
+      await result.current.onPasswordSubmit('1234');
+    });
     expect(onSubmit).toHaveBeenCalledWith({
       password: '1234',
       counts: {
-        accept: 4,
+        accept: 2,
         reject: 0,
       },
     });

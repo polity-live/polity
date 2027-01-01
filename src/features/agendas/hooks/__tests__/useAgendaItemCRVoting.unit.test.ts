@@ -77,6 +77,26 @@ afterEach(() => {
 });
 
 describe('getVoteResult', () => {
+  it('counts abstentions toward a legacy change request vote with an absolute majority', () => {
+    expect(
+      getVoteResult({
+        vote: {
+          majority_type: 'absolute',
+          offline_electorate_size: 0,
+          electorate_snapshotted_at: null,
+          choices: [
+            { id: 'yes', label: 'Yes', order_index: 0 },
+            { id: 'no', label: 'No', order_index: 1 },
+            { id: 'abstain', label: 'Abstain', order_index: 2 },
+          ],
+          offline_tallies: [
+            { choice_id: 'yes', phase: 'final', count: 3 },
+            { choice_id: 'abstain', phase: 'final', count: 3 },
+          ],
+        },
+      } as never)
+    ).toBe('rejected');
+  });
   it('handles missing votes, empty choices, nullable fields, and explicit offline electorates', () => {
     expect(getVoteResult({ vote: null } as never)).toBe('tie');
     expect(getVoteResult({ vote: { choices: [] } } as never)).toBe('tie');

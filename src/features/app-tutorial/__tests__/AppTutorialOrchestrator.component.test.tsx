@@ -291,7 +291,7 @@ describe('AppTutorialOrchestrator', () => {
     explicitLoading.remove();
 
     const menu = document.createElement('div');
-    menu.setAttribute('role', 'menu');
+    menu.setAttribute('data-user-menu-content', '');
     const profile = document.createElement('a');
     profile.dataset.tutorialAnchor = 'avatar-profile';
     const loading = document.createElement('div');
@@ -2206,7 +2206,7 @@ describe('AppTutorialOrchestrator', () => {
 
   it('defers the profile target until the avatar menu has finished loading', () => {
     const menu = document.createElement('div');
-    menu.setAttribute('role', 'menu');
+    menu.setAttribute('data-user-menu-content', '');
     const profile = document.createElement('a');
     profile.dataset.tutorialAnchor = 'avatar-profile';
     const loading = document.createElement('div');

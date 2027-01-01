@@ -86,8 +86,8 @@ vi.mock('@/features/create/ui/inputs/VisibilityInput', () => ({
 vi.mock('@/features/payments/ui/SubscriptionPlansGrid', () => ({
   SubscriptionPlansGrid: capture('plans', 'plans'),
 }));
-vi.mock('@/features/payments/ui/SubscriptionStatus', () => ({
-  SubscriptionStatus: () => <div>subscription-status</div>,
+vi.mock('@/features/payments/ui/SubscriptionStatusView', () => ({
+  SubscriptionStatusView: () => <div>subscription-status</div>,
 }));
 vi.mock('@/features/shared/ui/ui/button', () => ({
   Button: ({ children, ...props }: any) => <button {...props}>{children}</button>,
@@ -261,7 +261,8 @@ describe('profile and content branches A07', () => {
       activeSubscriptionAmount: 0,
       pendingChange: null,
       hasStripeCustomer: false,
-      subscriptionRefreshKey: 1,
+      subscriptionStatus: { data: null, isLoading: false, error: null },
+      onRetrySubscription: vi.fn(),
       isCheckoutLoading: false,
       isPlanActive: vi.fn(),
       hasCustomPlan: false,

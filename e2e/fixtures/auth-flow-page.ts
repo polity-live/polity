@@ -15,7 +15,7 @@ export async function signInThroughUi(
   user: E2EActorUser,
   expectedPath: string | RegExp = '/home'
 ) {
-  const form = page.locator('form[data-action-id="auth.sign-in.submit.password"]');
+  const form = page.locator('form[data-action-id="auth.sign-in.submit.password"]:visible');
   const email = form.locator('#email');
   const password = form.locator('#password');
   const submit = form.locator('button[data-action-id="auth.sign-in.submit.password"]');

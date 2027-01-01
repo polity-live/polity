@@ -17,6 +17,8 @@ interface MessageInputProps {
 export function useMessageInputController({ conversation, onSendMessage }: MessageInputProps) {
   const { t } = useTranslation();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const sendInFlight = useRef(false);
+  const [isSending, setIsSending] = useState(false);
   const [messageText, setMessageText] = useState('');
   const [caretPosition, setCaretPosition] = useState(0);
   const [suggestionAnchorPosition, setSuggestionAnchorPosition] =
@@ -172,22 +174,30 @@ export function useMessageInputController({ conversation, onSendMessage }: Messa
     const trimmedMessage = messageText.trim();
     const hasAttachments = attachments.selectedAttachments.length > 0;
 
-    if ((!trimmedMessage && !hasAttachments) || attachments.isUploadingAttachments) {
+    if (
+      sendInFlight.current ||
+      (!trimmedMessage && !hasAttachments) ||
+      attachments.isUploadingAttachments
+    ) {
       return;
     }
 
-    const didSend = await onSendMessage(
-      trimmedMessage,
-      JSON.stringify(attachments.selectedAttachments)
-    );
-
-    if (!didSend) {
-      return;
+    sendInFlight.current = true;
+    setIsSending(true);
+    try {
+      const didSend = await onSendMessage(
+        trimmedMessage,
+        JSON.stringify(attachments.selectedAttachments)
+      );
+      if (didSend) {
+        setMessageText('');
+        setCaretPosition(0);
+        attachments.clearAttachments();
+      }
+    } finally {
+      sendInFlight.current = false;
+      setIsSending(false);
     }
-
-    setMessageText('');
-    setCaretPosition(0);
-    attachments.clearAttachments();
   };
 
   if (conversation.type === 'direct' && conversation.status === 'pending') {
@@ -198,6 +208,7 @@ export function useMessageInputController({ conversation, onSendMessage }: Messa
     t,
     textareaRef,
     attachments,
+    isSending,
     messageText,
     setMessageText,
     caretPosition,

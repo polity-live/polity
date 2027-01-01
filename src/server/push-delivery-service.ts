@@ -320,22 +320,24 @@ export async function executePushDelivery(
       mutationBenchmarkDelivery('web-push', () => webpush.sendNotification(subscription, payload)));
   const limit = Math.min(Math.max(options.limit ?? 100, 1), 100);
 
-  const { data: notificationJobs, error: notificationClaimError } = await (supabase.rpc as any)(
-    'claim_push_notification_jobs',
-    { job_limit: limit, notification_filter: options.notificationId ?? null }
-  );
-  if (notificationClaimError) throw new Error(notificationClaimError.message);
+  if (options.deliveryId === undefined) {
+    const { data: notificationJobs, error: notificationClaimError } = await (supabase.rpc as any)(
+      'claim_push_notification_jobs',
+      { job_limit: limit, notification_filter: options.notificationId ?? null }
+    );
+    if (notificationClaimError) throw new Error(notificationClaimError.message);
 
-  for (const job of (notificationJobs ?? []) as NotificationJob[]) {
-    try {
-      const { data, error } = await (supabase.rpc as any)('expand_push_notification_job', {
-        target_job_id: job.id,
-      });
-      if (error) throw new Error(error.message);
-      result.expanded += Number(data ?? 0);
-    } catch (error) {
-      await retryNotificationJob(supabase, job, error);
-      console.error('[PushDelivery] Audience expansion failed:', message(error));
+    for (const job of (notificationJobs ?? []) as NotificationJob[]) {
+      try {
+        const { data, error } = await (supabase.rpc as any)('expand_push_notification_job', {
+          target_job_id: job.id,
+        });
+        if (error) throw new Error(error.message);
+        result.expanded += Number(data ?? 0);
+      } catch (error) {
+        await retryNotificationJob(supabase, job, error);
+        console.error('[PushDelivery] Audience expansion failed:', message(error));
+      }
     }
   }
 

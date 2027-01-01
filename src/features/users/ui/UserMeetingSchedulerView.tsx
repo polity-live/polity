@@ -32,6 +32,7 @@ import {
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { MeetingInstanceCard } from '@/features/meet/ui/MeetingInstanceCard';
+import type { MeetingInstance } from '@/features/meet/hooks/useMeetPage';
 import { SharedCalendarHeader } from '@/features/events/ui/calendar/SharedCalendarHeader';
 import {
   MeetingListView,
@@ -79,7 +80,7 @@ export interface UserMeetingSchedulerViewProps {
   owner: any;
   resetEditForm: any;
   selectedDate: any;
-  selectedInstance: any;
+  selectedInstance: MeetingInstance | null;
   setEditDate: any;
   setEditDescription: any;
   setEditDuration: any;
@@ -160,6 +161,7 @@ export function UserMeetingSchedulerView({
     isOwner ? inst.bookingCount > 0 : inst.isBookedByMe
   );
   const selectedInstanceOnlineUrl = selectedInstance?.locationUrl ?? selectedInstance?.streamUrl;
+  const bookingStatus = getBookingStatus(selectedInstance);
 
   return (
     <div>
@@ -402,6 +404,9 @@ export function UserMeetingSchedulerView({
                 </div>
               </div>
             )}
+            <p className="text-muted-foreground text-sm" role="status">
+              {translateText(`features.meet.bookingStatus.${bookingStatus}`)}
+            </p>
             <DialogFooter>
               <Button
                 variant="outline"
@@ -412,11 +417,7 @@ export function UserMeetingSchedulerView({
               </Button>
               <Button
                 onClick={() => selectedInstance && handleBookMeeting(selectedInstance)}
-                disabled={
-                  !selectedInstance ||
-                  selectedInstance.isBookedByMe ||
-                  selectedInstance.bookingCount >= selectedInstance.maxBookings
-                }
+                disabled={bookingStatus !== 'available'}
                 data-action-id="users.meet.booking.confirm"
               >
                 {translateText('generated.inline.1215_confirm_booking_eb9e1e0e')}
@@ -605,4 +606,11 @@ export function UserMeetingSchedulerView({
       ) : null}
     </div>
   );
+}
+
+function getBookingStatus(instance: MeetingInstance | null) {
+  if (!instance?.isBookable || isPast(instance.endDate)) return 'unavailable';
+  if (instance.isBookedByMe) return 'booked';
+  if (instance.bookingCount >= instance.maxBookings) return 'full';
+  return 'available';
 }

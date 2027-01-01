@@ -37,12 +37,12 @@ describe('router bootstrap', () => {
     expect(mocks.connectedCode).toHaveBeenCalledTimes(1);
     expect(mocks.authenticatedCode).toHaveBeenCalledTimes(1);
   });
-  it('creates the application router with stable preload and restoration defaults', () => {
+  it('leaves automatic link intent to the app shell and restores scroll position', () => {
     expect(getRouter()).toEqual({ id: 'router' });
     expect(mocks.createRouter).toHaveBeenCalledWith({
       routeTree: mocks.routeTree,
       scrollRestoration: true,
-      defaultPreload: 'intent',
+      defaultPreload: false,
       defaultPreloadDelay: 50,
       defaultPreloadStaleTime: 0,
     });

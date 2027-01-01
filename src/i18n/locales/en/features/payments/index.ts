@@ -23,7 +23,9 @@ export const paymentsTranslations = {
     title: 'Billing',
     description: 'Manage invoices, payment methods, and cancellations securely with Stripe.',
     manage: 'Manage payments',
+    syncing: 'Updating billing data…',
     synced: 'Billing data has been updated.',
+    syncFailed: 'Billing data could not be updated.',
     portalError: 'The customer portal could not be opened.',
   },
   plans: {
@@ -33,6 +35,7 @@ export const paymentsTranslations = {
     freeFrom: 'Free from {{date}}',
     changeScheduled: 'Change scheduled',
     period: '/month',
+    customAmount: 'Monthly amount in EUR',
     exchangeRateNotice:
       'Checkout is charged in EUR. Converted values are estimates using Frankfurter rates.',
     cancellationScheduled:

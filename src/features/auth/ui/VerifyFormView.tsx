@@ -70,18 +70,22 @@ export function VerifyFormView({
               inputMode="numeric"
               aria-label={copy.digitLabel(index + 1)}
               maxLength={1}
-              className="h-12 w-12 text-center text-lg font-semibold"
+              className="h-12 w-12 px-1 text-center text-lg font-semibold"
               value={digit}
               onChange={event => onCodeChange(index, event.target.value)}
               onKeyDown={event => onCodeKeyDown(index, event)}
-              onPaste={index === 0 ? onCodePaste : undefined}
+              onPaste={onCodePaste}
               disabled={isVerifying}
             />
           ))}
         </div>
       </fieldset>
 
-      {displayError ? <InlineNotice variant="destructive">{displayError}</InlineNotice> : null}
+      {displayError ? (
+        <div role="alert">
+          <InlineNotice variant="destructive">{displayError}</InlineNotice>
+        </div>
+      ) : null}
 
       <div className="space-y-3">
         <FormButton

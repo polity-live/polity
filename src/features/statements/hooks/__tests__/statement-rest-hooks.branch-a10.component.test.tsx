@@ -47,7 +47,7 @@ function createEditDialog(overrides: Record<string, unknown> = {}) {
     editVideoUrl: '',
     editVisibility: 'public',
     prepareEdit: vi.fn(),
-    resetSurvey: vi.fn(),
+    setSurveyRemoved: vi.fn(),
     setDeleteOpen: vi.fn(),
     setEditImageUrl: vi.fn(),
     setEditIsStory: vi.fn(),
@@ -79,9 +79,7 @@ function createDetail(overrides: Record<string, unknown> = {}) {
     handleEditOpen: vi.fn(),
     handleEditClose: vi.fn(),
     handleDelete: vi.fn(),
-    handleDeleteSurvey: vi.fn(),
     handleUpdate: vi.fn(),
-    handleSaveSurvey: vi.fn(),
     handleAddComment: vi.fn(),
     handleCommentVote: vi.fn(),
     handleSurveyRetract: vi.fn(),
@@ -221,9 +219,12 @@ describe('remaining statement hooks A10', () => {
     await result.current.onSaveEdit();
     expect(mocks.detail.handleUpdate).toHaveBeenCalledWith(
       'Text',
-      expect.objectContaining({ title: 'Title' })
+      expect.objectContaining({
+        title: 'Title',
+        survey: expect.objectContaining({ kind: 'replace' }),
+      })
     );
-    expect(mocks.detail.handleSaveSurvey).toHaveBeenCalled();
+    expect(mocks.editDialog.setSurveyRemoved).toHaveBeenCalledWith(true);
     for (const callback of [
       'onDeleteOpenChange',
       'onSurveyDurationChange',
@@ -247,10 +248,10 @@ describe('remaining statement hooks A10', () => {
       (result.current[callback] as (...args: any[]) => void)();
   });
 
-  it('skips invalid surveys and normalizes empty edit media fields', async () => {
+  it('blocks saving an incomplete survey draft', async () => {
     mocks.editDialog = createEditDialog({
       editTitle: ' ',
-      editText: ' ',
+      editText: 'A valid statement body',
       editImageUrl: '',
       editVideoUrl: '',
       editSurveyQuestion: ' ',
@@ -275,11 +276,8 @@ describe('remaining statement hooks A10', () => {
     const { result } = renderHook(() => useStatementDetailModel({ statementId: 's1' }));
     if (result.current.status !== 'ready') throw new Error('expected ready');
     await result.current.onSaveEdit();
-    expect(mocks.detail.handleUpdate).toHaveBeenCalledWith(
-      null,
-      expect.objectContaining({ title: null, imageUrl: null, videoUrl: null })
-    );
-    expect(mocks.detail.handleSaveSurvey).not.toHaveBeenCalled();
+    expect(result.current.canSaveEdit).toBe(false);
+    expect(mocks.detail.handleUpdate).not.toHaveBeenCalled();
   });
 
   it('creates, updates, and deletes statements across success/error and optional media branches', async () => {

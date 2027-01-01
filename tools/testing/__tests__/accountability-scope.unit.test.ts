@@ -24,7 +24,9 @@ describe('test accountability contracts', () => {
       test(\`dynamic \${value}\`, () => {});
       it.each([1, 2])('matrix case %s', () => {});
       test.describe.serial('suite title', () => {
-        test('nested case', () => {});
+        test('nested case', async () => {
+          await test.step('named step', () => {});
+        });
       });
     `);
 

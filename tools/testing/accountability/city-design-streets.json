@@ -110,6 +110,12 @@
     ],
     "src/features/amendments/city-design/ui/CityDesignMeasurementPanel.tsx#amendments.city-measurement.toggle.multiselect": [
       {
+        "file": "e2e/city-design-path-placement.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "switches from placement to multiple selection and measures the selected streets without edits @nightly @mobile",
+        "scenarios": ["idle", "success", "selected", "unselected", "keyboard", "focus"]
+      },
+      {
         "file": "src/features/amendments/city-design/ui/__tests__/CityDesignMeasurements.browser-component.test.tsx",
         "project": "browser-component",
         "caseId": "selects multiple real surfaces, measures without dirtying the document and commits dimensions",
@@ -123,6 +129,12 @@
       }
     ],
     "src/features/amendments/city-design/ui/CityDesignMeasurementPanel.tsx#amendments.city-measurement.toggle.tool": [
+      {
+        "file": "e2e/city-design-path-placement.e2e.spec.ts",
+        "project": "playwright",
+        "caseId": "switches from placement to multiple selection and measures the selected streets without edits @nightly @mobile",
+        "scenarios": ["idle", "success", "selected", "unselected", "keyboard", "focus"]
+      },
       {
         "file": "src/features/amendments/city-design/ui/__tests__/CityDesignMeasurements.browser-component.test.tsx",
         "project": "browser-component",

@@ -109,8 +109,18 @@ describe('agenda workflow action contracts', () => {
           isAccredited: true,
           canManageAccreditations: true,
           accreditationsByAgendaItem: [
-            { id: 'pending-1', user_id: 'ada', status: 'pending' },
-            { id: 'approved-1', user_id: 'bert', status: 'approved' },
+            {
+              id: 'pending-1',
+              user_id: 'ada',
+              status: 'pending',
+              user: { first_name: 'Ada', last_name: 'Example' },
+            },
+            {
+              id: 'approved-1',
+              user_id: 'bert',
+              status: 'approved',
+              user: { handle: 'bert-example' },
+            },
           ],
           approveAccreditation,
           rejectAccreditation,
@@ -118,6 +128,8 @@ describe('agenda workflow action contracts', () => {
         })}
       />
     );
+    expect(screen.getByText('Ada Example')).toBeTruthy();
+    expect(screen.getByText('bert-example')).toBeTruthy();
     fireEvent.click(action(container, 'agendas.accreditation.request.approve'));
     fireEvent.click(action(container, 'agendas.accreditation.request.reject'));
     fireEvent.click(action(container, 'agendas.accreditation.approval.revoke'));

@@ -671,6 +671,7 @@ export const createPageTranslations = {
     assignmentLookupFailed:
       'Der verlinkte Auftrag konnte nicht geladen werden. Bitte starte den Flow erneut aus dem Aufträge-Tab.',
     assignmentLabel: 'Auftrag',
+    assignmentElectionType: 'Dieser Auftrag erstellt einen Tagesordnungspunkt vom Typ Wahl.',
     roleRenewalAssignmentNotice:
       'Diese Rollenwahl wird aus dem offenen Auftrag für {{roleTitle}} erstellt.',
     roleRenewalRoleNotice:
@@ -698,6 +699,10 @@ export const createPageTranslations = {
     seatCount: {
       assignmentHint: 'Die Anzahl kommt direkt aus dem Delegiertenauftrag.',
       defaultHint: 'So viele Positionen können in dieser Listenwahl vergeben werden.',
+      singleElectionNotice_one:
+        'Für den verbleibenden Delegiertensitz wird eine Einzelwahl angelegt.',
+      singleElectionNotice_other:
+        'Für die {{count}} verbleibenden Delegiertensitze wird je eine Einzelwahl angelegt.',
     },
     ballotVisibility: {
       electionHint: 'Delegierten- und Personenwahlen sind standardmäßig geheim.',

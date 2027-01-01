@@ -34,7 +34,7 @@ export function ValidatedInputField({
   valid,
   invalid,
   icon,
-  suggestions = [],
+  suggestions,
   showHint = 'focus',
   className,
   onFocus,

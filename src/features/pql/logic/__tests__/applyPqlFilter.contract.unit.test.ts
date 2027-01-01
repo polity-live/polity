@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import { translateWithLanguage } from '@/features/shared/hooks/use-translation';
 import {
   applyPqlFilter,
   countPqlRules,
   createPqlCondition,
   createPqlFieldRegistry,
+  createTranslatedPqlOption,
   formatPqlScalar,
   getPqlFilterExpression,
   getPqlQueryOperatorToken,
@@ -137,6 +139,36 @@ describe('PQL normalization contracts', () => {
     ]);
     expect(normalizePqlRuleValues(fieldsByKey.status, null)).toEqual([]);
     expect(normalizePqlRuleValues(fieldsByKey.status, 'Open')).toEqual(['open']);
+  });
+
+  it('resolves a stored value before interpreting another option label or alias', () => {
+    const field = {
+      ...fieldsByKey.status,
+      options: [
+        { value: 'closed', label: 'Closed', keywords: ['open'] },
+        { value: 'open', label: 'Open', keywords: ['Offen'] },
+      ],
+    };
+
+    expect(normalizePqlRuleScalar(field, 'OPEN')).toBe('open');
+    expect(normalizePqlRuleScalar(field, ' Offen ')).toBe('open');
+  });
+
+  it('resolves saved German and English option names in either interface language', () => {
+    for (const language of ['en', 'de'] as const) {
+      const option = createTranslatedPqlOption(
+        'in_progress',
+        'features.todos.status.in_progress',
+        key => translateWithLanguage(language, key)
+      );
+      const field = { ...fieldsByKey.status, options: [option] };
+
+      expect(option.label).toBe(language === 'en' ? 'In Progress' : 'In Bearbeitung');
+      expect(normalizePqlRuleValues(field, ['In Progress', 'In Bearbeitung'])).toEqual([
+        'in_progress',
+        'in_progress',
+      ]);
+    }
   });
 });
 

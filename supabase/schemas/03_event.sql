@@ -55,6 +55,7 @@ CREATE TABLE public.event (
     meeting_type text,
     is_bookable boolean DEFAULT false NOT NULL,
     max_bookings integer DEFAULT 1,
+    meeting_booking_counts jsonb DEFAULT '{}'::jsonb NOT NULL,
     is_recurring boolean DEFAULT false NOT NULL,
     recurrence_pattern text,
     recurrence_rule text,
@@ -347,3 +348,58 @@ CREATE POLICY service_role_all ON public.event_participant TO service_role USING
 CREATE POLICY service_role_all ON public.event_participant_role TO service_role USING (true);
 
 CREATE POLICY service_role_all ON public.participant TO service_role USING (true);
+
+CREATE FUNCTION public.refresh_meeting_booking_counts(target_event_ids uuid[]) RETURNS void
+LANGUAGE plpgsql SET search_path TO '' AS $$
+BEGIN
+  -- Serialize refreshes for the same meeting while allowing participant FK checks.
+  PERFORM id FROM public.event
+  WHERE id = ANY(target_event_ids)
+    AND (nullif(meeting_type, '') IS NOT NULL OR meeting_booking_counts <> '{}'::jsonb)
+  ORDER BY id FOR NO KEY UPDATE;
+
+  UPDATE public.event AS meeting
+  SET meeting_booking_counts = counts.by_instance
+  FROM (
+    SELECT event.id, coalesce((
+      SELECT jsonb_object_agg(per_instance.instance_key, per_instance.total)
+      FROM (
+        SELECT coalesce(trunc(extract(epoch FROM participant.instance_date) * 1000), 0)::bigint::text AS instance_key,
+               count(*) AS total
+        FROM public.event_participant AS participant
+        WHERE participant.event_id = event.id
+          AND participant.user_id <> event.creator_id
+          AND nullif(event.meeting_type, '') IS NOT NULL
+        GROUP BY 1
+      ) AS per_instance
+    ), '{}'::jsonb) AS by_instance
+    FROM public.event AS event
+    WHERE event.id = ANY(target_event_ids)
+      AND (nullif(event.meeting_type, '') IS NOT NULL OR event.meeting_booking_counts <> '{}'::jsonb)
+  ) AS counts
+  WHERE meeting.id = counts.id
+    AND meeting.meeting_booking_counts IS DISTINCT FROM counts.by_instance;
+END;
+$$;
+
+CREATE FUNCTION public.sync_meeting_booking_counts() RETURNS trigger
+LANGUAGE plpgsql SECURITY DEFINER SET search_path TO '' AS $$
+BEGIN
+  IF TG_TABLE_NAME = 'event' THEN
+    PERFORM public.refresh_meeting_booking_counts(ARRAY[NEW.id]);
+  ELSIF TG_OP = 'INSERT' THEN
+    PERFORM public.refresh_meeting_booking_counts(ARRAY[NEW.event_id]);
+  ELSIF TG_OP = 'DELETE' THEN
+    PERFORM public.refresh_meeting_booking_counts(ARRAY[OLD.event_id]);
+  ELSIF ROW(OLD.event_id, OLD.user_id, OLD.instance_date)
+    IS DISTINCT FROM ROW(NEW.event_id, NEW.user_id, NEW.instance_date) THEN
+    PERFORM public.refresh_meeting_booking_counts(ARRAY[OLD.event_id, NEW.event_id]);
+  END IF;
+  RETURN NULL;
+END;
+$$;
+
+REVOKE EXECUTE ON FUNCTION public.refresh_meeting_booking_counts(uuid[])
+  FROM PUBLIC, anon, authenticated, service_role;
+REVOKE EXECUTE ON FUNCTION public.sync_meeting_booking_counts()
+  FROM PUBLIC, anon, authenticated, service_role;

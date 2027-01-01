@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 
 import { AmendmentForwardingPreview } from '@/features/amendments/ui/AmendmentForwardingPreview';
@@ -56,7 +56,7 @@ interface VoteCastDialogProps {
   isLoading?: boolean;
 }
 
-const SUBMISSION_SUCCESS_CLOSE_DELAY_MS = 80;
+const SUBMISSION_SUCCESS_CLOSE_DELAY_MS = 450;
 const AMENDMENT_TUTORIAL_ANCHOR = 'agenda-amendment-vote';
 const ELECTION_TUTORIAL_ANCHOR = 'agenda-election-vote';
 
@@ -394,16 +394,19 @@ export function VoteCastDialog({
     candidates?.filter((candidate: any) => selectedCandidateIds.includes(candidate.id)) ?? [];
   const selectedChoice = choices?.find((choice: any) => choice.id === selectedChoiceId);
 
+  const closeSuccessfulSubmission = useEffectEvent(() => {
+    resetSubmissionOnly();
+    onOpenChange(false);
+  });
+
   useEffect(() => {
     if (submissionStatus !== 'success') return;
-
-    const timeoutId = window.setTimeout(() => {
-      resetSubmissionOnly();
-      onOpenChange(false);
-    }, SUBMISSION_SUCCESS_CLOSE_DELAY_MS);
-
+    const timeoutId = window.setTimeout(
+      () => closeSuccessfulSubmission(),
+      SUBMISSION_SUCCESS_CLOSE_DELAY_MS
+    );
     return () => window.clearTimeout(timeoutId);
-  }, [onOpenChange, resetSubmissionOnly, submissionStatus]);
+  }, [submissionStatus]);
 
   return (
     <VoteCastDialogView

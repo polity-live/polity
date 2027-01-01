@@ -23,15 +23,17 @@ export function useAccountEmailSectionController() {
   const trimmedNewEmail = newEmail.trim();
   const debouncedNewEmail = useDebounce(trimmedNewEmail);
   const emailIsValid = isValidEmailAddress(trimmedNewEmail);
+  const currentEmail = user?.email?.toLowerCase();
+  const emailChanged = trimmedNewEmail.toLowerCase() !== currentEmail;
 
-  const isValid = trimmedNewEmail.length > 0 && trimmedNewEmail !== user?.email && emailIsValid;
+  const isValid = trimmedNewEmail.length > 0 && emailChanged && emailIsValid;
   const showEmailError =
     emailTouched && debouncedNewEmail.length > 0 && !isValidEmailAddress(debouncedNewEmail);
   const showEmailSuccess =
     emailTouched &&
     debouncedNewEmail.length > 0 &&
     isValidEmailAddress(debouncedNewEmail) &&
-    debouncedNewEmail !== (user?.email ?? '');
+    debouncedNewEmail.toLowerCase() !== currentEmail;
 
   const resetForm = () => {
     setNewEmail('');
@@ -63,6 +65,7 @@ export function useAccountEmailSectionController() {
       setError(t('auth.signUp.emailHint'));
       return;
     }
+    if (!emailChanged) return;
 
     if (requiresInitialPassword) {
       const result = await updateAccountEmail(trimmedNewEmail);
@@ -106,6 +109,9 @@ export function useAccountEmailSectionController() {
     accountEmailProps: {
       copy,
       currentEmailValue: user?.email ?? '',
+      pendingConfirmation: user?.pendingEmail
+        ? t('pages.user.accountEmail.pendingConfirmation', { email: user.pendingEmail })
+        : undefined,
       newEmail,
       requiresInitialPassword,
       isBusy: isUpdating || authStateLoading,

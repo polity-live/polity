@@ -38,20 +38,20 @@ export function useUploadFile({
     setUploadingFile(file);
     setProgress(0);
 
+    // Supabase Storage does not report upload progress.
+    const progressInterval = setInterval(() => {
+      setProgress(prev => {
+        const next = Math.min(prev + 10, 90);
+        onUploadProgress?.(next);
+        return next;
+      });
+    }, 100);
+
     try {
       // Generate a unique path for the file
       const timestamp = Date.now();
       const sanitizedName = file.name.replace(/[^a-zA-Z0-9.-]/g, '_');
       const path = `editor-uploads/${timestamp}-${sanitizedName}`;
-
-      // Supabase Storage doesn't provide native upload progress tracking; using simulated progress.
-      const progressInterval = setInterval(() => {
-        setProgress(prev => {
-          const next = Math.min(prev + 10, 90);
-          onUploadProgress?.(next);
-          return next;
-        });
-      }, 100);
 
       // Upload to Supabase Storage
       const { data: uploadData, error: uploadError } = await supabase.storage
@@ -59,8 +59,6 @@ export function useUploadFile({
         .upload(path, file, {
           contentType: file.type,
         });
-
-      clearInterval(progressInterval);
 
       if (uploadError) throw uploadError;
 
@@ -100,6 +98,7 @@ export function useUploadFile({
 
       throw error;
     } finally {
+      clearInterval(progressInterval);
       setProgress(0);
       setIsUploading(false);
       setUploadingFile(undefined);

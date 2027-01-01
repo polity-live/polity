@@ -6355,6 +6355,47 @@ export async function notifyGroupInvitationDeclined(params: {
   });
 }
 
+export async function notifyGroupInvitationWithdrawn(params: {
+  senderId: string;
+  recipientUserId: string;
+  groupId: string;
+  groupName: string;
+}) {
+  const title = translateText('features.notifications.generated.titles.groupInvitationWithdrawn');
+  await createNotification({
+    senderId: params.senderId,
+    recipientUserId: params.recipientUserId,
+    onBehalfOfEntityType: 'group',
+    onBehalfOfEntityId: params.groupId,
+    type: 'group_invitation_withdrawn',
+    title,
+    message: translateText(
+      'features.notifications.generated.messages.yourGroupInvitationWithdrawn',
+      { groupName: params.groupName }
+    ),
+    relatedEntityType: 'group',
+    relatedGroupId: params.groupId,
+  });
+
+  return notifyGroupMembershipManagerAudience(
+    {
+      senderId: params.senderId,
+      recipientEntityType: 'group',
+      recipientEntityId: params.groupId,
+      type: 'group_invitation_withdrawn',
+      title,
+      message: translateText('features.notifications.generated.messages.groupInvitationWithdrawn', {
+        groupName: params.groupName,
+      }),
+      actionUrl: `/group/${params.groupId}/memberships`,
+      relatedEntityType: 'group',
+      relatedGroupId: params.groupId,
+      relatedUserId: params.recipientUserId,
+    },
+    { excludeUserIds: [params.recipientUserId] }
+  );
+}
+
 /**
  * Send notification to group when a user withdraws their membership request
  */

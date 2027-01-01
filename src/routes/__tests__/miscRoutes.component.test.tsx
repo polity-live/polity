@@ -43,6 +43,7 @@ vi.mock('@tanstack/react-router', () => ({
   Navigate: (props: Record<string, unknown>) => (
     <div data-navigate={JSON.stringify(props)}>navigate</div>
   ),
+  notFound: () => new Error('not-found'),
   Outlet: () => <div>outlet</div>,
   redirect: (input: unknown) => mocks.redirect(input),
   useRouterState: ({ select }: { select: (state: any) => unknown }) =>
@@ -404,24 +405,26 @@ describe('authenticated layout and simple routes', () => {
 });
 
 describe('docs and redirect routes', () => {
-  it('redirects legacy docs topics or renders not found', () => {
-    const Component = component(DocsTopicRoute);
-    render(<Component />);
-    expect(screen.getByText('not-found')).toBeTruthy();
-    cleanup();
+  it('redirects known legacy docs topics and rejects unknown topics before rendering', () => {
+    const load = () => (DocsTopicRoute as any).beforeLoad({ params: { topic: 'topic' } });
+    expect(load).toThrow('not-found');
     mocks.docsCanonical = '/docs/guides/topic';
-    render(<Component />);
-    expect(screen.getByText('navigate')).toBeTruthy();
+    expect(load).toThrow('redirect');
+    expect(mocks.redirect).toHaveBeenLastCalledWith({ to: '/docs/guides/topic', replace: true });
   });
 
   it('normalizes and renders docs search', () => {
     const validate = (DocsSearchRoute as any).validateSearch;
-    expect(validate({ q: 'climate' })).toEqual({ q: 'climate' });
-    expect(validate({ q: 3 })).toEqual({ q: '' });
+    expect(validate({ q: ' climate ' })).toEqual({ q: 'climate' });
+    expect(validate({ q: ' ' })).toEqual({ q: undefined });
+    expect(validate({ q: 3 })).toEqual({ q: undefined });
     mocks.search = { q: 'climate' };
     const Component = component(DocsSearchRoute);
-    render(<Component />);
-    expect(mocks.docsSearch).toHaveBeenCalledWith({ initialQuery: 'climate' });
+    const { rerender } = render(<Component />);
+    expect(mocks.docsSearch).toHaveBeenLastCalledWith({ initialQuery: 'climate' });
+    mocks.search = {};
+    rerender(<Component />);
+    expect(mocks.docsSearch).toHaveBeenLastCalledWith({ initialQuery: '' });
   });
 
   it.each([NotificationsRoute, NotificationSettingsRoute])(
@@ -519,9 +522,7 @@ describe('network and membership adapters', () => {
     const Component = component(MembershipsRoute);
     render(<Component />);
     expect(screen.getByText('entity-search')).toBeTruthy();
-    expect(mocks.blogRelations.mock.calls.at(-1)?.[0].getBlogHref('blog-1')).toBe(
-      '/user/entity-1/blog/blog-1'
-    );
+    expect(mocks.blogRelations.mock.calls.at(-1)?.[0].getBlogHref('blog-1')).toBe('/blog/blog-1');
     mocks.membershipsTab.mock.calls
       .find(call => call[0] === 'GroupMembershipsTab')?.[1]
       .onLeave('membership-1');

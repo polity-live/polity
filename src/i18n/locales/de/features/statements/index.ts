@@ -121,6 +121,15 @@ export const statementsTranslations = {
     question: 'Umfragefrage',
     option: 'Option',
     duration: 'Dauer',
+    editDeadline: 'Neue Laufzeit in Stunden ab jetzt',
+    keepDeadline: 'Aktuelles Ende beibehalten',
+    remove: 'Umfrage entfernen',
+    removedOnSave: 'Die Umfrage und ihre Stimmen werden beim Speichern gelöscht.',
+    undoRemoval: 'Umfrage behalten',
+    votesReset:
+      'Wenn du die Frage oder die Optionen änderst, werden vorhandene Stimmen beim Speichern gelöscht.',
+    invalidEdit:
+      'Gib eine Frage, mindestens zwei Optionen und eine Laufzeit von 1 bis 168 Stunden ein.',
   },
   story: {
     label: 'Story',

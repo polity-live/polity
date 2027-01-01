@@ -393,6 +393,7 @@ export const eventQueries = {
     z.object({
       groupId: z.string().optional(),
       creatorId: z.string().optional(),
+      meetingOffersOnly: z.boolean().optional(),
       from: z.number().nullable().default(null),
       to: z.number().nullable().default(null),
       query: z.string().default(''),
@@ -402,12 +403,20 @@ export const eventQueries = {
       dir: eventPageDirectionSchema,
     }),
     ({
-      args: { groupId, creatorId, from, to, query, order, limit, start, dir },
+      args: { groupId, creatorId, meetingOffersOnly, from, to, query, order, limit, start, dir },
       ctx: { userID },
     }) => {
       let q: any = applyEventAccess(zql.event, userID);
       if (groupId) q = q.where('group_id', groupId);
       if (creatorId) q = q.where('creator_id', creatorId);
+      if (meetingOffersOnly) {
+        q = q
+          .where('meeting_type', 'IS NOT', null)
+          .where('meeting_type', '!=', '')
+          .where(({ or, cmp }: any) =>
+            or(cmp('status', 'IS', null), cmp('status', '!=', 'cancelled'))
+          );
+      }
       if (from != null)
         q = q.where(({ or, cmp }: any) =>
           or(cmp('start_date', '>=', from), cmp('is_recurring', true))
