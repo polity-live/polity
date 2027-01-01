@@ -130,7 +130,7 @@ test('rejects an incorrect code and signs in with the code delivered by email @p
 
   async function enterCode(value: string) {
     for (const [index, digit] of Array.from(value).entries()) {
-      await digits.nth(index).fill(digit);
+      await page.getByRole('textbox', { name: `Digit ${index + 1}`, exact: true }).fill(digit);
     }
   }
 

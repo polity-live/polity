@@ -19,7 +19,7 @@ test('follows the public privacy, terms and imprint links without an account @pr
 }) => {
   await page.goto('/privacy-policy');
   await expect(
-    page.getByRole('heading', { name: 'Privacy Policy', exact: true }).first()
+    page.getByRole('heading', { name: 'Privacy Policy', level: 1, exact: true })
   ).toBeVisible();
 
   await page
@@ -27,10 +27,12 @@ test('follows the public privacy, terms and imprint links without an account @pr
     .click();
   await expect(page).toHaveURL(/\/terms-and-conditions$/);
   await expect(
-    page.getByRole('heading', { name: 'Terms & Conditions', exact: true }).first()
+    page.getByRole('heading', { name: 'Terms & Conditions', level: 1, exact: true })
   ).toBeVisible();
 
   await page.locator('[data-action-id="public-pages.legal.related.open"][href="/imprint"]').click();
   await expect(page).toHaveURL(/\/#imprint$/);
-  await expect(page.locator('#imprint').getByRole('heading').first()).toBeVisible();
+  await expect(
+    page.locator('#imprint').getByRole('heading', { name: 'Imprint', level: 2, exact: true })
+  ).toBeVisible();
 });

@@ -52,14 +52,10 @@ test('creates a group role, grants and revokes a right, and removes the renamed 
     async function openViewDocumentsRight() {
       await page.locator('[data-action-id="groups.members.roles.select-action-rights"]').click();
       const rightLabel = page.getByRole('cell', { name: 'View Documents', exact: true });
-      const rightsTable = page.getByRole('table').filter({ has: rightLabel });
-      const header = rightsTable.getByRole('columnheader').filter({ hasText: renamedTitle });
-      const position = await header.evaluate(cell => (cell as HTMLTableCellElement).cellIndex);
-      return rightsTable
+      return page
         .getByRole('row')
         .filter({ has: rightLabel })
-        .getByRole('cell')
-        .nth(position)
+        .locator(`[data-role-id="${role.id}"]`)
         .getByRole('checkbox');
     }
 
