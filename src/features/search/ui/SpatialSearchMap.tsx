@@ -30,9 +30,15 @@ interface SpatialSearchMapProps {
   onItemSelect: (documentId: string) => void;
 }
 
+interface ClusterKeyboardEvent {
+  originalEvent: KeyboardEvent;
+  layer: LeafletMarker;
+}
+
 interface MarkerClusterGroupProps {
   children: ReactNode;
   chunkedLoading?: boolean;
+  eventHandlers?: { clusterkeydown: (event: ClusterKeyboardEvent) => void };
   iconCreateFunction?: (cluster: { getChildCount: () => number }) => LeafletDivIcon;
   maxClusterRadius?: number;
   showCoverageOnHover?: boolean;
@@ -77,14 +83,35 @@ function clusterCountLabel(count: number) {
 function createClusterIcon(leafletModule: LeafletModule, cluster: { getChildCount: () => number }) {
   const count = cluster.getChildCount();
   const size = count > 99 ? 44 : count > 9 ? 40 : 34;
+  const content = document.createElement('span');
+  const badge = document.createElement('span');
+  badge.setAttribute('aria-hidden', 'true');
+  badge.style.cssText = `display:flex;align-items:center;justify-content:center;width:${size}px;height:${size}px;border-radius:9999px;background:hsl(var(--primary));color:hsl(var(--primary-foreground));border:2px solid white;box-shadow:0 2px 10px rgba(15,23,42,.35);font-size:12px;font-weight:700;`;
+  badge.textContent = clusterCountLabel(count);
+  const label = document.createElement('span');
+  label.className = 'sr-only';
+  label.textContent = translateText('features.search.showMapCluster', { count });
+  content.append(badge, label);
 
   return leafletModule.divIcon({
     className: '',
-    html: `<span style="display:flex;align-items:center;justify-content:center;width:${size}px;height:${size}px;border-radius:9999px;background:hsl(var(--primary));color:hsl(var(--primary-foreground));border:2px solid white;box-shadow:0 2px 10px rgba(15,23,42,.35);font-size:12px;font-weight:700;">${clusterCountLabel(count)}</span>`,
+    html: content,
     iconAnchor: [size / 2, size / 2],
     iconSize: [size, size],
   });
 }
+
+const clusterEventHandlers = {
+  clusterkeydown: ({ originalEvent, layer }: ClusterKeyboardEvent) => {
+    if (originalEvent.key !== ' ') return;
+    originalEvent.preventDefault();
+    if (originalEvent.repeat) return;
+
+    const map = layer.getElement()?.closest<HTMLElement>('.leaflet-container');
+    layer.fire('click', { originalEvent }, true);
+    map?.focus({ preventScroll: true });
+  },
+};
 
 function SpatialSearchMapMessageView({ message }: { message: string }) {
   return (
@@ -274,6 +301,7 @@ function SpatialSearchMarkers({
   return (
     <MarkerClusterGroup
       chunkedLoading
+      eventHandlers={clusterEventHandlers}
       iconCreateFunction={iconCreateFunction}
       maxClusterRadius={44}
       showCoverageOnHover={false}

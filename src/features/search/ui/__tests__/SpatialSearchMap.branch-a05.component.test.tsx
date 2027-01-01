@@ -155,15 +155,13 @@ describe('SpatialSearchMap remaining branches', () => {
     mocks.clusterProps.iconCreateFunction({ getChildCount: () => 100 });
     mocks.clusterProps.iconCreateFunction({ getChildCount: () => 12 });
     mocks.clusterProps.iconCreateFunction({ getChildCount: () => 5 });
-    expect(mocks.divIcon).toHaveBeenCalledWith(
-      expect.objectContaining({ html: expect.stringContaining('99+') })
-    );
-    expect(mocks.divIcon).toHaveBeenCalledWith(
-      expect.objectContaining({ html: expect.stringContaining('34px') })
-    );
-    expect(mocks.divIcon).toHaveBeenCalledWith(
-      expect.objectContaining({ html: expect.stringContaining('40px') })
-    );
+    const [large, medium, small] = mocks.divIcon.mock.calls
+      .slice(-3)
+      .map(([options]) => options.html);
+    expect(large.querySelector('[aria-hidden="true"]').textContent).toBe('99+');
+    expect(large.querySelector('.sr-only').textContent).toBe('features.search.showMapCluster');
+    expect(medium.querySelector('[aria-hidden="true"]').style.width).toBe('40px');
+    expect(small.querySelector('[aria-hidden="true"]').style.width).toBe('34px');
 
     act(() => mocks.mapEvents.moveend());
     await waitFor(() =>

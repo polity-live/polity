@@ -294,6 +294,52 @@ test.describe('final search cards', () => {
     await expect(page).toHaveURL(new RegExp(`/group/${seed.groupId}(?:\\?|$)`));
   });
 
+  test('opens grouped map results with the advertised keyboard and touch actions @pr @mobile', async ({
+    isMobile,
+    page,
+    seed,
+  }) => {
+    if (isMobile) await page.setViewportSize({ width: 320, height: 740 });
+    const first = seed.groupName;
+    const second = `${first} nearby`;
+    const sql = db();
+    if (isMobile) {
+      await sql`update public.user_preference set language = 'de' where user_id = ${seed.userId}::uuid`;
+    }
+    await sql`update public."group" set latitude = 52.52, longitude = 13.405
+      where id in (${seed.groupId}::uuid, ${seed.linkedGroupId}::uuid)`;
+    await sql`update public."group" set name = ${second}, visibility = 'public'
+      where id = ${seed.linkedGroupId}::uuid`;
+
+    const params = new URLSearchParams({ q: first, view: 'spatial', types: 'group' });
+    const map = page.getByTestId('spatial-search-map');
+    const cluster = map.getByRole('button', {
+      name: isMobile ? '2 Treffer auf der Karte anzeigen' : 'Show 2 results on the map',
+      exact: true,
+    });
+    const firstMarker = map.getByRole('button', { name: first, exact: true });
+    const secondMarker = map.getByRole('button', { name: second, exact: true });
+
+    for (const action of ['Space', isMobile ? 'tap' : 'Enter']) {
+      await page.goto(`/search?${params}`, { waitUntil: 'domcontentloaded' });
+      await waitForAppReady(page);
+      await expect(page.locator('html')).toHaveAttribute('lang', isMobile ? 'de' : 'en');
+      await expect(cluster).toBeVisible();
+      await expect(firstMarker).toBeHidden();
+      await expect(secondMarker).toBeHidden();
+
+      if (action === 'tap') {
+        await cluster.tap();
+      } else {
+        await cluster.press(action);
+        await expect(map.locator('.leaflet-container')).toBeFocused();
+      }
+
+      await expect(firstMarker).toBeVisible();
+      await expect(secondMarker).toBeVisible();
+    }
+  });
+
   test('removes a topic from an older hashtag link and restores it through browser history @nightly @mobile', async ({
     isMobile,
     page,

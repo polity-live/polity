@@ -12,6 +12,7 @@ export const searchTranslations = {
   spatialView: 'Kartenansicht',
   showMapAction: 'Auf Karte anzeigen',
   showOnMap: 'Auf Karte anzeigen ({{title}})',
+  showMapCluster: '{{count}} Treffer auf der Karte anzeigen',
   removeItem: '{{label}} entfernen',
   entityLabels: {
     user: 'Nutzer',
