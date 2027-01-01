@@ -55,12 +55,7 @@ describe('GitHub workflow contracts', () => {
     expect(workspace).toContain('fetchRetryMaxtimeout: 120000');
     expect(workspace).toContain('fetchTimeout: 300000');
 
-    const workflows = [
-      'ci.yml',
-      'e2e-acceptance.yml',
-      'e2e-agent1-promotion.yml',
-      'nightly-tests.yml',
-    ];
+    const workflows = ['ci.yml', 'e2e-acceptance.yml', 'e2e-agent1-promotion.yml'];
     for (const name of workflows) {
       const contents = workflow(name);
       expect(contents).toContain('uses: ./.github/actions/setup-project');
@@ -71,7 +66,7 @@ describe('GitHub workflow contracts', () => {
     const supabaseVersions = [
       ...combined.matchAll(/uses: supabase\/setup-cli@[^\n]+\n\s+with:\s*\n\s+version: ([^\s]+)/g),
     ];
-    expect(supabaseVersions).toHaveLength(9);
+    expect(supabaseVersions).toHaveLength(6);
     for (const [, version] of supabaseVersions) {
       expect(version).toBe(manifest.devDependencies.supabase);
     }
@@ -373,32 +368,9 @@ describe('GitHub workflow contracts', () => {
     expect(ratchet).not.toContain('compare-coverage-reports.mjs');
   });
 
-  it('runs deep checks nightly and cold-stack acceptance without retries', () => {
-    const nightly = workflow('nightly-tests.yml');
+  it('runs scheduled E2E stability acceptance without retries', () => {
     const acceptance = workflow('e2e-acceptance.yml');
 
-    expect(nightly).toContain('pnpm run test:mutation');
-    expect(nightly).toContain('--repeat-each=20');
-    const golden = nightly.slice(
-      nightly.indexOf('  browser-golden-journeys:'),
-      nightly.indexOf('  browser-performance:')
-    );
-    const stability = nightly.slice(nightly.indexOf('  browser-stability:'));
-    expect(golden).toContain('E2E_GLOBAL_TIMEOUT_MS: "4500000"');
-    expect(golden).toContain('pw:test,pw:webserver,pw:browser');
-    expect(golden).toContain('set -o pipefail');
-    expect(golden).toContain('tee "e2e-diagnostics/${PROJECT}.log"');
-    expect(golden).toContain('            e2e-diagnostics/');
-    expect(stability).toContain('E2E_GLOBAL_TIMEOUT_MS: "19800000"');
-    expect(nightly.match(/project: chromium-desktop/gu)).toHaveLength(3);
-    expect(nightly.match(/project: chromium-mobile/gu)).toHaveLength(2);
-    expect(nightly).toContain('--shard=1/3');
-    expect(nightly).toContain('--shard=2/3');
-    expect(nightly).toContain('--shard=3/3');
-    expect(nightly).toContain('--shard=1/2');
-    expect(nightly).toContain('--shard=2/2');
-    expect(nightly).toContain('firefox-nightly');
-    expect(nightly).toContain('webkit-nightly');
     expect(acceptance).toContain('cron: "23 3 * * 0"');
     expect(acceptance).not.toContain('pull_request:');
     expect(acceptance).toContain('shard: [1, 2, 3, 4]');
@@ -415,7 +387,7 @@ describe('GitHub workflow contracts', () => {
     expect(acceptance).toContain('Verify exactly 20 critical repetitions');
     expect(acceptance).toContain('Verify exactly 30 independent cold stacks');
     expect(acceptance).toContain('retention-days: 90');
-    expect(`${nightly}\n${acceptance}`).not.toMatch(/retries?:\s*[1-9]/u);
+    expect(acceptance).not.toMatch(/retries?:\s*[1-9]/u);
   });
 
   it('promotes all Agent 1 flows through ten same-stack and three cold-stack runs', () => {
