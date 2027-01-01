@@ -3279,42 +3279,6 @@
       ]
     },
     {
-      "path": "src/features/agendas/hooks/useAgendaItemDetail.ts",
-      "domain": "features:agendas",
-      "owner": "polity/features:agendas",
-      "kind": "production-code",
-      "verification": "instrument",
-      "coverageStatus": "referenced",
-      "testRefs": [
-        {
-          "file": "src/features/shared/hooks/__tests__/facade-hooks.contract.unit.test.ts",
-          "project": "unit",
-          "caseId": "forwards agenda item ids to the Zero facade",
-          "evidence": {
-            "kind": "instrumented-full-suite",
-            "relation": "direct",
-            "report": "coverage/coverage-final.json",
-            "coveredStatements": 1,
-            "totalStatements": 1
-          }
-        }
-      ],
-      "suggestedTestRefs": [
-        "src/features/agendas/hooks/__tests__/agendaSmallControllers.branch.component.test.tsx",
-        "src/features/agendas/hooks/__tests__/useAgendaActionBar.candidacy.component.test.tsx",
-        "src/features/agendas/hooks/__tests__/useAgendaActionBar.component.test.tsx",
-        "src/features/agendas/hooks/__tests__/useAgendaArrowNavigation.component.test.tsx",
-        "src/features/agendas/hooks/__tests__/useAgendaItemCRVoting.unit.test.ts",
-        "src/features/agendas/hooks/__tests__/useAgendaItemVoting.unit.test.ts",
-        "src/features/agendas/hooks/__tests__/useAgendaNavigation.component.test.tsx",
-        "src/features/agendas/hooks/__tests__/useAnimatedStudioDocument.component.test.tsx",
-        "src/features/agendas/hooks/__tests__/useCreateAgendaItemFormController.component.test.tsx",
-        "src/features/agendas/hooks/__tests__/useEventAgendaItem.component.test.tsx",
-        "src/features/agendas/hooks/__tests__/useFixedAgendaToolbarController.unit.test.ts",
-        "src/features/agendas/hooks/__tests__/useOfflineTallyDialogController.component.test.tsx"
-      ]
-    },
-    {
       "path": "src/features/agendas/hooks/useAgendaItemMutations.ts",
       "domain": "features:agendas",
       "owner": "polity/features:agendas",
@@ -6468,40 +6432,6 @@
             "report": "coverage/coverage-final.json",
             "coveredStatements": 1,
             "totalStatements": 1
-          }
-        }
-      ],
-      "suggestedTestRefs": [
-        "src/features/agendas/ui/__tests__/AgendaActionBar.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaActionBarController.branch.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaActiveItemHeader.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaBadgeActions.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaBatchEditor.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaCard.branch.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaElectionSection.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaElectionSection.typefix.branch-a02.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaItemContextCardController.branch.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaItemContextCardView.branch.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaLinkAmendment.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaPeripheralActions.component.test.tsx"
-      ]
-    },
-    {
-      "path": "src/features/agendas/ui/GroupedVoteResultBar.tsx",
-      "domain": "features:agendas",
-      "owner": "polity/features:agendas",
-      "kind": "production-code",
-      "verification": "instrument",
-      "coverageStatus": "referenced",
-      "testRefs": [
-        {
-          "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-          "project": "unit",
-          "caseId": "loads every re-export-only production module through the application module graph",
-          "evidence": {
-            "kind": "module-surface-contract",
-            "relation": "dynamic-direct",
-            "report": "coverage/coverage-final.json"
           }
         }
       ],
@@ -14461,35 +14391,6 @@
       ]
     },
     {
-      "path": "src/features/assistant/index.ts",
-      "domain": "features:assistant",
-      "owner": "polity/features:assistant",
-      "kind": "production-code",
-      "verification": "instrument",
-      "coverageStatus": "referenced",
-      "testRefs": [
-        {
-          "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-          "project": "unit",
-          "caseId": "loads every re-export-only production module through the application module graph",
-          "evidence": {
-            "kind": "module-surface-contract",
-            "relation": "dynamic-direct",
-            "report": "coverage/coverage-final.json"
-          }
-        }
-      ],
-      "suggestedTestRefs": [
-        "src/features/amendments/collaborators/ui/__tests__/collaboratorsUiIndex.unit.test.ts",
-        "src/features/assistant/__tests__/assistant-tools.component-flow.test.tsx",
-        "src/features/docs/logic/__tests__/aiDocsIndex.branch-a04.unit.test.ts",
-        "src/features/docs/logic/__tests__/aiDocsIndex.unit.test.ts",
-        "src/features/messages/logic/__tests__/buildAttachmentCardDataIndex.branch-a06.unit.test.ts",
-        "src/features/messages/logic/__tests__/buildAttachmentCardDataIndex.unit.test.ts",
-        "tools/testing/performance/city-design/index.html"
-      ]
-    },
-    {
       "path": "src/features/assistant/logic/__tests__/assistantHelpers.unit.test.ts",
       "domain": "features:assistant",
       "owner": "polity/features:assistant",
@@ -16043,40 +15944,6 @@
       ]
     },
     {
-      "path": "src/features/auth/index.ts",
-      "domain": "features:auth",
-      "owner": "polity/features:auth",
-      "kind": "production-code",
-      "verification": "instrument",
-      "coverageStatus": "referenced",
-      "testRefs": [
-        {
-          "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-          "project": "unit",
-          "caseId": "loads every re-export-only production module through the application module graph",
-          "evidence": {
-            "kind": "module-surface-contract",
-            "relation": "dynamic-direct",
-            "report": "coverage/coverage-final.json"
-          }
-        }
-      ],
-      "suggestedTestRefs": [
-        "src/features/amendments/collaborators/ui/__tests__/collaboratorsUiIndex.unit.test.ts",
-        "src/features/auth/__tests__/EnsureUserView.component.test.tsx",
-        "src/features/auth/__tests__/EntityVisibilityGuard.contract.component.test.tsx",
-        "src/features/auth/__tests__/account-security.component-flow.test.tsx",
-        "src/features/auth/__tests__/auth-callback.service-integration.test.ts",
-        "src/features/auth/__tests__/auth-recovery.component-flow.test.tsx",
-        "src/features/auth/__tests__/auth-rest-partition.branch-a08.component.test.tsx",
-        "src/features/auth/__tests__/auth-session.component-flow.test.tsx",
-        "src/features/auth/__tests__/auth-wrappers.lsf-a08.component.test.tsx",
-        "src/features/auth/__tests__/auth.unit.test.ts",
-        "src/features/auth/__tests__/authStore.branch-a08.unit.test.ts",
-        "src/features/auth/__tests__/chatgpt-callback.service-integration.test.ts"
-      ]
-    },
-    {
       "path": "src/features/auth/logic/__tests__/authLanguage.unit.test.ts",
       "domain": "features:auth",
       "owner": "polity/features:auth",
@@ -17124,40 +16991,6 @@
       "coverageStatus": "not-instrumented",
       "testRefs": [],
       "suggestedTestRefs": []
-    },
-    {
-      "path": "src/features/auth/onboarding/index.ts",
-      "domain": "features:auth",
-      "owner": "polity/features:auth",
-      "kind": "production-code",
-      "verification": "instrument",
-      "coverageStatus": "referenced",
-      "testRefs": [
-        {
-          "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-          "project": "unit",
-          "caseId": "loads every re-export-only production module through the application module graph",
-          "evidence": {
-            "kind": "module-surface-contract",
-            "relation": "dynamic-direct",
-            "report": "coverage/coverage-final.json"
-          }
-        }
-      ],
-      "suggestedTestRefs": [
-        "src/features/amendments/collaborators/ui/__tests__/collaboratorsUiIndex.unit.test.ts",
-        "src/features/auth/onboarding/__tests__/InterestStep.component.test.tsx",
-        "src/features/auth/onboarding/__tests__/OnboardingActionBars.component.test.tsx",
-        "src/features/auth/onboarding/__tests__/OnboardingGroupMap.branch-a08.component.test.tsx",
-        "src/features/auth/onboarding/__tests__/OnboardingGroupMap.failure.branch-a08.component.test.tsx",
-        "src/features/auth/onboarding/__tests__/OnboardingGroupMap.loading.component.test.tsx",
-        "src/features/auth/onboarding/__tests__/OnboardingIntentActions.component.test.tsx",
-        "src/features/auth/onboarding/__tests__/OnboardingMultiGroup.component.test.tsx",
-        "src/features/auth/onboarding/__tests__/OnboardingStepShell.component.test.tsx",
-        "src/features/auth/onboarding/__tests__/OnboardingWizardSwipe.component.test.tsx",
-        "src/features/auth/onboarding/__tests__/OnboardingWizardView.component.test.tsx",
-        "src/features/auth/onboarding/__tests__/SummaryStepDestinations.component.test.tsx"
-      ]
     },
     {
       "path": "src/features/auth/onboarding/interestSuggestions.ts",
@@ -19033,32 +18866,6 @@
             "report": "coverage/coverage-final.json",
             "coveredStatements": 25,
             "totalStatements": 25
-          }
-        }
-      ],
-      "suggestedTestRefs": [
-        "src/features/calendar/hooks/__tests__/useCalendarData.component.test.tsx",
-        "src/features/calendar/hooks/__tests__/useCalendarPage.tutorial.component.test.tsx"
-      ]
-    },
-    {
-      "path": "src/features/calendar/hooks/useCalendarNavigation.ts",
-      "domain": "features:calendar",
-      "owner": "polity/features:calendar",
-      "kind": "production-code",
-      "verification": "instrument",
-      "coverageStatus": "referenced",
-      "testRefs": [
-        {
-          "file": "src/features/events/hooks/__tests__/calendarHooks.coverage.component.test.tsx",
-          "project": "component",
-          "caseId": "covers list, week, and month ranges, navigation, titles, and date comparisons",
-          "evidence": {
-            "kind": "instrumented-full-suite",
-            "relation": "direct",
-            "report": "coverage/coverage-final.json",
-            "coveredStatements": 20,
-            "totalStatements": 20
           }
         }
       ],
@@ -31866,16 +31673,6 @@
       "suggestedTestRefs": []
     },
     {
-      "path": "src/features/communication-studio/ui/studio-loading.css",
-      "domain": "features:communication-studio",
-      "owner": "polity/features:communication-studio",
-      "kind": "declarative",
-      "verification": "render-contract",
-      "coverageStatus": "not-instrumented",
-      "testRefs": [],
-      "suggestedTestRefs": []
-    },
-    {
       "path": "src/features/communication-studio/ui/useStudioProcedure.tsx",
       "domain": "features:communication-studio",
       "owner": "polity/features:communication-studio",
@@ -36759,40 +36556,6 @@
       "suggestedTestRefs": []
     },
     {
-      "path": "src/features/create/ui/inputs/index.ts",
-      "domain": "features:create",
-      "owner": "polity/features:create",
-      "kind": "production-code",
-      "verification": "instrument",
-      "coverageStatus": "referenced",
-      "testRefs": [
-        {
-          "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-          "project": "unit",
-          "caseId": "loads every re-export-only production module through the application module graph",
-          "evidence": {
-            "kind": "module-surface-contract",
-            "relation": "dynamic-direct",
-            "report": "coverage/coverage-final.json"
-          }
-        }
-      ],
-      "suggestedTestRefs": [
-        "src/features/amendments/collaborators/ui/__tests__/collaboratorsUiIndex.unit.test.ts",
-        "src/features/create/ui/inputs/__tests__/AgendaAmendmentModeInput.component.test.tsx",
-        "src/features/create/ui/inputs/__tests__/AmendmentTargetSelectionField.coverage.component.test.tsx",
-        "src/features/create/ui/inputs/__tests__/CreateInputActions.component.test.tsx",
-        "src/features/create/ui/inputs/__tests__/CreateInputVariants.coverage.component.test.tsx",
-        "src/features/create/ui/inputs/__tests__/CreateRemainingInputs.coverage.component.test.tsx",
-        "src/features/create/ui/inputs/__tests__/DateTimeRangeInput.component.test.tsx",
-        "src/features/create/ui/inputs/__tests__/GroupConnectionsInput.component.test.tsx",
-        "src/features/create/ui/inputs/__tests__/TodoDeadlineBranches.coverage.component.test.tsx",
-        "src/features/create/ui/inputs/__tests__/TodoDeadlineInput.component.test.tsx",
-        "src/features/create/ui/inputs/__tests__/UserSearchInput.component.test.tsx",
-        "src/features/docs/logic/__tests__/aiDocsIndex.branch-a04.unit.test.ts"
-      ]
-    },
-    {
       "path": "src/features/create/ui/inputs/useAmendmentSearchInputController.ts",
       "domain": "features:create",
       "owner": "polity/features:create",
@@ -40482,40 +40245,6 @@
       "suggestedTestRefs": []
     },
     {
-      "path": "src/features/editor/hooks/index.ts",
-      "domain": "features:editor",
-      "owner": "polity/features:editor",
-      "kind": "production-code",
-      "verification": "instrument",
-      "coverageStatus": "referenced",
-      "testRefs": [
-        {
-          "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-          "project": "unit",
-          "caseId": "loads every re-export-only production module through the application module graph",
-          "evidence": {
-            "kind": "module-surface-contract",
-            "relation": "dynamic-direct",
-            "report": "coverage/coverage-final.json"
-          }
-        }
-      ],
-      "suggestedTestRefs": [
-        "src/features/amendments/collaborators/ui/__tests__/collaboratorsUiIndex.unit.test.ts",
-        "src/features/docs/logic/__tests__/aiDocsIndex.branch-a04.unit.test.ts",
-        "src/features/docs/logic/__tests__/aiDocsIndex.unit.test.ts",
-        "src/features/editor/hooks/__tests__/editor-presence-invite-controllers.branch-a03.component.test.tsx",
-        "src/features/editor/hooks/__tests__/editor-realtime-version.branch-a03.component.test.tsx",
-        "src/features/editor/hooks/__tests__/useAmendmentEventSuggestions.component.test.tsx",
-        "src/features/editor/hooks/__tests__/useEditor.branch-a03.component.test.tsx",
-        "src/features/editor/hooks/__tests__/useEditor.component.test.tsx",
-        "src/features/editor/hooks/__tests__/useEditorOperations.branch-a03.component.test.tsx",
-        "src/features/editor/hooks/__tests__/useEditorOperations.component.test.tsx",
-        "src/features/editor/hooks/__tests__/useEditorUsers.component.test.tsx",
-        "src/features/editor/hooks/__tests__/useEditorViewModel.branch-a03.component.test.tsx"
-      ]
-    },
-    {
       "path": "src/features/editor/hooks/useAmendmentEventSuggestions.ts",
       "domain": "features:editor",
       "owner": "polity/features:editor",
@@ -42132,40 +41861,6 @@
       "suggestedTestRefs": []
     },
     {
-      "path": "src/features/editor/ui/index.ts",
-      "domain": "features:editor",
-      "owner": "polity/features:editor",
-      "kind": "production-code",
-      "verification": "instrument",
-      "coverageStatus": "referenced",
-      "testRefs": [
-        {
-          "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-          "project": "unit",
-          "caseId": "loads every re-export-only production module through the application module graph",
-          "evidence": {
-            "kind": "module-surface-contract",
-            "relation": "dynamic-direct",
-            "report": "coverage/coverage-final.json"
-          }
-        }
-      ],
-      "suggestedTestRefs": [
-        "src/features/amendments/collaborators/ui/__tests__/collaboratorsUiIndex.unit.test.ts",
-        "src/features/docs/logic/__tests__/aiDocsIndex.branch-a04.unit.test.ts",
-        "src/features/docs/logic/__tests__/aiDocsIndex.unit.test.ts",
-        "src/features/editor/ui/__tests__/EditorHeader.mobile-layout.component.test.tsx",
-        "src/features/editor/ui/__tests__/EditorManagement.actions.component.test.tsx",
-        "src/features/editor/ui/__tests__/EditorSelectors.actions.component.test.tsx",
-        "src/features/editor/ui/__tests__/EditorToolbar.actions.component.test.tsx",
-        "src/features/editor/ui/__tests__/EditorViewShell.actions.component.test.tsx",
-        "src/features/editor/ui/__tests__/EditorViewShell.branch-a04.component.test.tsx",
-        "src/features/editor/ui/__tests__/InlineAmendmentEditor.branch-a04.component.test.tsx",
-        "src/features/editor/ui/__tests__/InviteCollaboratorDialog.trigger.component.test.tsx",
-        "src/features/editor/ui/__tests__/OnlineCollaboratorAvatars.component.test.tsx"
-      ]
-    },
-    {
       "path": "src/features/editor/ui/metadata/AmendmentMetadata.tsx",
       "domain": "features:editor",
       "owner": "polity/features:editor",
@@ -42228,35 +41923,6 @@
       "coverageStatus": "not-instrumented",
       "testRefs": [],
       "suggestedTestRefs": []
-    },
-    {
-      "path": "src/features/editor/ui/metadata/index.ts",
-      "domain": "features:editor",
-      "owner": "polity/features:editor",
-      "kind": "production-code",
-      "verification": "instrument",
-      "coverageStatus": "referenced",
-      "testRefs": [
-        {
-          "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-          "project": "unit",
-          "caseId": "loads every re-export-only production module through the application module graph",
-          "evidence": {
-            "kind": "module-surface-contract",
-            "relation": "dynamic-direct",
-            "report": "coverage/coverage-final.json"
-          }
-        }
-      ],
-      "suggestedTestRefs": [
-        "src/features/amendments/collaborators/ui/__tests__/collaboratorsUiIndex.unit.test.ts",
-        "src/features/docs/logic/__tests__/aiDocsIndex.branch-a04.unit.test.ts",
-        "src/features/docs/logic/__tests__/aiDocsIndex.unit.test.ts",
-        "src/features/editor/ui/metadata/__tests__/metadata.contract.component.test.tsx",
-        "src/features/messages/logic/__tests__/buildAttachmentCardDataIndex.branch-a06.unit.test.ts",
-        "src/features/messages/logic/__tests__/buildAttachmentCardDataIndex.unit.test.ts",
-        "tools/testing/performance/city-design/index.html"
-      ]
     },
     {
       "path": "src/features/elections/hooks/__tests__/useElectionVoting.component.test.tsx",
@@ -45317,37 +44983,6 @@
         "src/features/events/ui/calendar/__tests__/calendar-actions.contract.component.test.tsx",
         "src/features/events/ui/calendar/__tests__/calendar-components.contract.component.test.tsx",
         "src/features/events/ui/calendar/__tests__/compactCalendarEventStyles.unit.test.ts"
-      ]
-    },
-    {
-      "path": "src/features/events/ui/calendar/index.ts",
-      "domain": "features:events",
-      "owner": "polity/features:events",
-      "kind": "production-code",
-      "verification": "instrument",
-      "coverageStatus": "referenced",
-      "testRefs": [
-        {
-          "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-          "project": "unit",
-          "caseId": "loads every re-export-only production module through the application module graph",
-          "evidence": {
-            "kind": "module-surface-contract",
-            "relation": "dynamic-direct",
-            "report": "coverage/coverage-final.json"
-          }
-        }
-      ],
-      "suggestedTestRefs": [
-        "src/features/amendments/collaborators/ui/__tests__/collaboratorsUiIndex.unit.test.ts",
-        "src/features/docs/logic/__tests__/aiDocsIndex.branch-a04.unit.test.ts",
-        "src/features/docs/logic/__tests__/aiDocsIndex.unit.test.ts",
-        "src/features/events/ui/calendar/__tests__/calendar-actions.contract.component.test.tsx",
-        "src/features/events/ui/calendar/__tests__/calendar-components.contract.component.test.tsx",
-        "src/features/events/ui/calendar/__tests__/compactCalendarEventStyles.unit.test.ts",
-        "src/features/messages/logic/__tests__/buildAttachmentCardDataIndex.branch-a06.unit.test.ts",
-        "src/features/messages/logic/__tests__/buildAttachmentCardDataIndex.unit.test.ts",
-        "tools/testing/performance/city-design/index.html"
       ]
     },
     {
@@ -58648,42 +58283,6 @@
             "report": "coverage/coverage-final.json",
             "coveredStatements": 360,
             "totalStatements": 360
-          }
-        }
-      ],
-      "suggestedTestRefs": [
-        "src/features/network/hooks/__tests__/a09-controller-surfaces.lsf-a09.component.test.tsx",
-        "src/features/network/hooks/__tests__/useEditableNetworkLayout.unit.test.ts",
-        "src/features/network/hooks/__tests__/useEventNetworkFlowController.unit.test.ts",
-        "src/features/network/hooks/__tests__/useFollowUser.unit.test.ts",
-        "src/features/network/hooks/__tests__/useGroupConnectionComposerPreflight.unit.test.ts",
-        "src/features/network/hooks/__tests__/useGroupLinks.unit.test.ts",
-        "src/features/network/hooks/__tests__/useGroupNetwork.unit.test.ts",
-        "src/features/network/hooks/__tests__/useGroupNetworkFlowController.unit.test.ts",
-        "src/features/network/hooks/__tests__/useHierarchyLinkConflicts.unit.test.ts",
-        "src/features/network/hooks/__tests__/useNetworkFlowBaseController.unit.test.ts",
-        "src/features/network/hooks/__tests__/useNetworkFlowControls.unit.test.ts",
-        "src/features/network/hooks/__tests__/useNetworkPage.unit.test.ts"
-      ]
-    },
-    {
-      "path": "src/features/network/hooks/useGroupNetworkLayout.ts",
-      "domain": "features:network",
-      "owner": "polity/features:network",
-      "kind": "production-code",
-      "verification": "instrument",
-      "coverageStatus": "referenced",
-      "testRefs": [
-        {
-          "file": "src/features/shared/hooks/__tests__/facade-hooks.contract.unit.test.ts",
-          "project": "unit",
-          "caseId": "namespaces persisted group layout state",
-          "evidence": {
-            "kind": "instrumented-full-suite",
-            "relation": "direct",
-            "report": "coverage/coverage-final.json",
-            "coveredStatements": 1,
-            "totalStatements": 1
           }
         }
       ],
@@ -81213,16 +80812,6 @@
       ]
     },
     {
-      "path": "src/features/shared/ui/kit-platejs/plate-types.ts",
-      "domain": "features:shared",
-      "owner": "polity/features:shared",
-      "kind": "declarative",
-      "verification": "static-contract",
-      "coverageStatus": "not-instrumented",
-      "testRefs": [],
-      "suggestedTestRefs": []
-    },
-    {
       "path": "src/features/shared/ui/kit-platejs/settings-dialog.tsx",
       "domain": "features:shared",
       "owner": "polity/features:shared",
@@ -89815,108 +89404,6 @@
       ]
     },
     {
-      "path": "src/features/shared/ui/ui/ActionBar.tsx",
-      "domain": "features:shared",
-      "owner": "polity/features:shared",
-      "kind": "production-code",
-      "verification": "instrument",
-      "coverageStatus": "referenced",
-      "testRefs": [
-        {
-          "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-          "project": "unit",
-          "caseId": "loads every re-export-only production module through the application module graph",
-          "evidence": {
-            "kind": "module-surface-contract",
-            "relation": "dynamic-direct",
-            "report": "coverage/coverage-final.json"
-          }
-        }
-      ],
-      "suggestedTestRefs": [
-        "src/features/agendas/hooks/__tests__/useAgendaActionBar.candidacy.component.test.tsx",
-        "src/features/agendas/hooks/__tests__/useAgendaActionBar.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaActionBar.component.test.tsx",
-        "src/features/agendas/ui/__tests__/AgendaActionBarController.branch.component.test.tsx",
-        "src/features/auth/onboarding/__tests__/OnboardingActionBars.component.test.tsx",
-        "src/features/shared/ui/layout/__tests__/ActionBar.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/A01FormAndDialog.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/A01PrimitiveBranches.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/A01PrimitiveMatrix.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/ToasterView.interactions.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/avatar.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/button-motion.component.test.tsx"
-      ]
-    },
-    {
-      "path": "src/features/shared/ui/ui/StatsBar.tsx",
-      "domain": "features:shared",
-      "owner": "polity/features:shared",
-      "kind": "production-code",
-      "verification": "instrument",
-      "coverageStatus": "referenced",
-      "testRefs": [
-        {
-          "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-          "project": "unit",
-          "caseId": "loads every re-export-only production module through the application module graph",
-          "evidence": {
-            "kind": "module-surface-contract",
-            "relation": "dynamic-direct",
-            "report": "coverage/coverage-final.json"
-          }
-        }
-      ],
-      "suggestedTestRefs": [
-        "src/features/shared/ui/layout/__tests__/StatsBar.component.test.tsx",
-        "src/features/shared/ui/layout/__tests__/SubscriberStatsBar.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/A01FormAndDialog.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/A01PrimitiveBranches.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/A01PrimitiveMatrix.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/ToasterView.interactions.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/avatar.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/button-motion.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/carousel.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/chart.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/create-review-card.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/hashtag-display.component.test.tsx"
-      ]
-    },
-    {
-      "path": "src/features/shared/ui/ui/SubscriberStatsBar.tsx",
-      "domain": "features:shared",
-      "owner": "polity/features:shared",
-      "kind": "production-code",
-      "verification": "instrument",
-      "coverageStatus": "referenced",
-      "testRefs": [
-        {
-          "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-          "project": "unit",
-          "caseId": "loads every re-export-only production module through the application module graph",
-          "evidence": {
-            "kind": "module-surface-contract",
-            "relation": "dynamic-direct",
-            "report": "coverage/coverage-final.json"
-          }
-        }
-      ],
-      "suggestedTestRefs": [
-        "src/features/shared/ui/layout/__tests__/SubscriberStatsBar.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/A01FormAndDialog.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/A01PrimitiveBranches.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/A01PrimitiveMatrix.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/ToasterView.interactions.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/avatar.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/button-motion.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/carousel.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/chart.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/create-review-card.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/hashtag-display.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/overlay-portal-boundary.component.test.tsx"
-      ]
-    },
-    {
       "path": "src/features/shared/ui/ui/ToasterView.tsx",
       "domain": "features:shared",
       "owner": "polity/features:shared",
@@ -90719,40 +90206,6 @@
       ]
     },
     {
-      "path": "src/features/shared/ui/ui/contact-dialog.tsx",
-      "domain": "features:shared",
-      "owner": "polity/features:shared",
-      "kind": "production-code",
-      "verification": "instrument",
-      "coverageStatus": "referenced",
-      "testRefs": [
-        {
-          "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-          "project": "unit",
-          "caseId": "loads every re-export-only production module through the application module graph",
-          "evidence": {
-            "kind": "module-surface-contract",
-            "relation": "dynamic-direct",
-            "report": "coverage/coverage-final.json"
-          }
-        }
-      ],
-      "suggestedTestRefs": [
-        "src/features/shared/ui/ui/__tests__/A01FormAndDialog.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/A01PrimitiveBranches.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/A01PrimitiveMatrix.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/ToasterView.interactions.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/avatar.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/button-motion.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/carousel.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/chart.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/create-review-card.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/hashtag-display.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/overlay-portal-boundary.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/pagination.component.test.tsx"
-      ]
-    },
-    {
       "path": "src/features/shared/ui/ui/context-menu.tsx",
       "domain": "features:shared",
       "owner": "polity/features:shared",
@@ -90931,40 +90384,6 @@
       ]
     },
     {
-      "path": "src/features/shared/ui/ui/editing-mode.tsx",
-      "domain": "features:shared",
-      "owner": "polity/features:shared",
-      "kind": "production-code",
-      "verification": "instrument",
-      "coverageStatus": "referenced",
-      "testRefs": [
-        {
-          "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-          "project": "unit",
-          "caseId": "loads every re-export-only production module through the application module graph",
-          "evidence": {
-            "kind": "module-surface-contract",
-            "relation": "dynamic-direct",
-            "report": "coverage/coverage-final.json"
-          }
-        }
-      ],
-      "suggestedTestRefs": [
-        "src/features/shared/ui/status/__tests__/EditingMode.component.test.tsx",
-        "src/features/shared/ui/status/__tests__/EditingMode.tooltip-branches.component.test.tsx",
-        "src/features/shared/ui/status/__tests__/EditingModeToolbarButton.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/A01FormAndDialog.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/A01PrimitiveBranches.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/A01PrimitiveMatrix.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/ToasterView.interactions.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/avatar.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/button-motion.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/carousel.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/chart.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/create-review-card.component.test.tsx"
-      ]
-    },
-    {
       "path": "src/features/shared/ui/ui/empty.tsx",
       "domain": "features:shared",
       "owner": "polity/features:shared",
@@ -91032,40 +90451,6 @@
         "src/features/shared/ui/ui/__tests__/hashtag-display.component.test.tsx",
         "src/features/shared/ui/ui/__tests__/overlay-portal-boundary.component.test.tsx",
         "src/features/shared/ui/ui/__tests__/pagination.component.test.tsx"
-      ]
-    },
-    {
-      "path": "src/features/shared/ui/ui/entity-select-cards.tsx",
-      "domain": "features:shared",
-      "owner": "polity/features:shared",
-      "kind": "production-code",
-      "verification": "instrument",
-      "coverageStatus": "referenced",
-      "testRefs": [
-        {
-          "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-          "project": "unit",
-          "caseId": "loads every re-export-only production module through the application module graph",
-          "evidence": {
-            "kind": "module-surface-contract",
-            "relation": "dynamic-direct",
-            "report": "coverage/coverage-final.json"
-          }
-        }
-      ],
-      "suggestedTestRefs": [
-        "src/features/shared/ui/typeahead/__tests__/EntitySelectCards.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/A01FormAndDialog.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/A01PrimitiveBranches.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/A01PrimitiveMatrix.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/ToasterView.interactions.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/avatar.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/button-motion.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/carousel.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/chart.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/create-review-card.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/hashtag-display.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/overlay-portal-boundary.component.test.tsx"
       ]
     },
     {
@@ -91175,74 +90560,6 @@
       ]
     },
     {
-      "path": "src/features/shared/ui/ui/hashtag-editor.tsx",
-      "domain": "features:shared",
-      "owner": "polity/features:shared",
-      "kind": "production-code",
-      "verification": "instrument",
-      "coverageStatus": "referenced",
-      "testRefs": [
-        {
-          "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-          "project": "unit",
-          "caseId": "loads every re-export-only production module through the application module graph",
-          "evidence": {
-            "kind": "module-surface-contract",
-            "relation": "dynamic-direct",
-            "report": "coverage/coverage-final.json"
-          }
-        }
-      ],
-      "suggestedTestRefs": [
-        "src/features/shared/ui/ui/__tests__/A01FormAndDialog.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/A01PrimitiveBranches.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/A01PrimitiveMatrix.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/ToasterView.interactions.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/avatar.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/button-motion.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/carousel.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/chart.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/create-review-card.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/hashtag-display.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/overlay-portal-boundary.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/pagination.component.test.tsx"
-      ]
-    },
-    {
-      "path": "src/features/shared/ui/ui/hashtag-input.tsx",
-      "domain": "features:shared",
-      "owner": "polity/features:shared",
-      "kind": "production-code",
-      "verification": "instrument",
-      "coverageStatus": "referenced",
-      "testRefs": [
-        {
-          "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-          "project": "unit",
-          "caseId": "loads every re-export-only production module through the application module graph",
-          "evidence": {
-            "kind": "module-surface-contract",
-            "relation": "dynamic-direct",
-            "report": "coverage/coverage-final.json"
-          }
-        }
-      ],
-      "suggestedTestRefs": [
-        "src/features/shared/ui/hashtags/__tests__/HashtagInput.defaults.component.test.tsx",
-        "src/features/shared/ui/hashtags/__tests__/HashtagInputView.component.test.tsx",
-        "src/features/shared/ui/hashtags/__tests__/useHashtagInputController.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/A01FormAndDialog.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/A01PrimitiveBranches.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/A01PrimitiveMatrix.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/ToasterView.interactions.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/avatar.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/button-motion.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/carousel.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/chart.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/create-review-card.component.test.tsx"
-      ]
-    },
-    {
       "path": "src/features/shared/ui/ui/hover-card.tsx",
       "domain": "features:shared",
       "owner": "polity/features:shared",
@@ -91276,40 +90593,6 @@
         "src/features/shared/ui/ui/__tests__/hashtag-display.component.test.tsx",
         "src/features/shared/ui/ui/__tests__/overlay-portal-boundary.component.test.tsx",
         "src/features/shared/ui/ui/__tests__/pagination.component.test.tsx"
-      ]
-    },
-    {
-      "path": "src/features/shared/ui/ui/inline-combobox.tsx",
-      "domain": "features:shared",
-      "owner": "polity/features:shared",
-      "kind": "production-code",
-      "verification": "instrument",
-      "coverageStatus": "referenced",
-      "testRefs": [
-        {
-          "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-          "project": "unit",
-          "caseId": "loads every re-export-only production module through the application module graph",
-          "evidence": {
-            "kind": "module-surface-contract",
-            "relation": "dynamic-direct",
-            "report": "coverage/coverage-final.json"
-          }
-        }
-      ],
-      "suggestedTestRefs": [
-        "src/features/shared/ui/rich-text/__tests__/InlineCombobox.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/A01FormAndDialog.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/A01PrimitiveBranches.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/A01PrimitiveMatrix.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/ToasterView.interactions.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/avatar.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/button-motion.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/carousel.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/chart.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/create-review-card.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/hashtag-display.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/overlay-portal-boundary.component.test.tsx"
       ]
     },
     {
@@ -91887,40 +91170,6 @@
       ]
     },
     {
-      "path": "src/features/shared/ui/ui/resize-handle.tsx",
-      "domain": "features:shared",
-      "owner": "polity/features:shared",
-      "kind": "production-code",
-      "verification": "instrument",
-      "coverageStatus": "referenced",
-      "testRefs": [
-        {
-          "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-          "project": "unit",
-          "caseId": "loads every re-export-only production module through the application module graph",
-          "evidence": {
-            "kind": "module-surface-contract",
-            "relation": "dynamic-direct",
-            "report": "coverage/coverage-final.json"
-          }
-        }
-      ],
-      "suggestedTestRefs": [
-        "src/features/shared/ui/rich-text/__tests__/ResizeHandle.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/A01FormAndDialog.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/A01PrimitiveBranches.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/A01PrimitiveMatrix.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/ToasterView.interactions.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/avatar.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/button-motion.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/carousel.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/chart.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/create-review-card.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/hashtag-display.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/overlay-portal-boundary.component.test.tsx"
-      ]
-    },
-    {
       "path": "src/features/shared/ui/ui/scroll-area.tsx",
       "domain": "features:shared",
       "owner": "polity/features:shared",
@@ -91938,40 +91187,6 @@
             "report": "coverage/coverage-final.json",
             "coveredStatements": 6,
             "totalStatements": 6
-          }
-        }
-      ],
-      "suggestedTestRefs": [
-        "src/features/shared/ui/ui/__tests__/A01FormAndDialog.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/A01PrimitiveBranches.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/A01PrimitiveMatrix.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/ToasterView.interactions.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/avatar.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/button-motion.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/carousel.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/chart.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/create-review-card.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/hashtag-display.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/overlay-portal-boundary.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/pagination.component.test.tsx"
-      ]
-    },
-    {
-      "path": "src/features/shared/ui/ui/scrollable-tabs.tsx",
-      "domain": "features:shared",
-      "owner": "polity/features:shared",
-      "kind": "production-code",
-      "verification": "instrument",
-      "coverageStatus": "referenced",
-      "testRefs": [
-        {
-          "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-          "project": "unit",
-          "caseId": "loads every re-export-only production module through the application module graph",
-          "evidence": {
-            "kind": "module-surface-contract",
-            "relation": "dynamic-direct",
-            "report": "coverage/coverage-final.json"
           }
         }
       ],
@@ -92315,40 +91530,6 @@
       ]
     },
     {
-      "path": "src/features/shared/ui/ui/table-tag.tsx",
-      "domain": "features:shared",
-      "owner": "polity/features:shared",
-      "kind": "production-code",
-      "verification": "instrument",
-      "coverageStatus": "referenced",
-      "testRefs": [
-        {
-          "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-          "project": "unit",
-          "caseId": "loads every re-export-only production module through the application module graph",
-          "evidence": {
-            "kind": "module-surface-contract",
-            "relation": "dynamic-direct",
-            "report": "coverage/coverage-final.json"
-          }
-        }
-      ],
-      "suggestedTestRefs": [
-        "src/features/shared/ui/status/__tests__/TableTag.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/A01FormAndDialog.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/A01PrimitiveBranches.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/A01PrimitiveMatrix.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/ToasterView.interactions.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/avatar.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/button-motion.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/carousel.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/chart.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/create-review-card.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/hashtag-display.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/overlay-portal-boundary.component.test.tsx"
-      ]
-    },
-    {
       "path": "src/features/shared/ui/ui/table.tsx",
       "domain": "features:shared",
       "owner": "polity/features:shared",
@@ -92539,40 +91720,6 @@
       ]
     },
     {
-      "path": "src/features/shared/ui/ui/toolbar.tsx",
-      "domain": "features:shared",
-      "owner": "polity/features:shared",
-      "kind": "production-code",
-      "verification": "instrument",
-      "coverageStatus": "referenced",
-      "testRefs": [
-        {
-          "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-          "project": "unit",
-          "caseId": "loads every re-export-only production module through the application module graph",
-          "evidence": {
-            "kind": "module-surface-contract",
-            "relation": "dynamic-direct",
-            "report": "coverage/coverage-final.json"
-          }
-        }
-      ],
-      "suggestedTestRefs": [
-        "src/features/agendas/hooks/__tests__/useFixedAgendaToolbarController.unit.test.ts",
-        "src/features/agendas/logic/__tests__/offlineTallyToolbar.unit.test.ts",
-        "src/features/amendments/city-design/ui/__tests__/CityDesignToolbarView.a04.component.test.tsx",
-        "src/features/amendments/city-design/ui/__tests__/CityDesignToolbarView.component.test.tsx",
-        "src/features/amendments/city-design/ui/__tests__/CityDesignToolbarView.lsf-a04.component.test.tsx",
-        "src/features/editor/ui/__tests__/EditorToolbar.actions.component.test.tsx",
-        "src/features/editor/ui/__tests__/editor-toolbar-header-mode.branch-a04.component.test.tsx",
-        "src/features/pql/hooks/__tests__/pql-toolbar-rest.branch-a09.component.test.tsx",
-        "src/features/pql/ui/__tests__/PqlToolbar.component.test.tsx",
-        "src/features/pql/ui/__tests__/PqlToolbarView.branch-a09.component.test.tsx",
-        "src/features/shared/hooks/__tests__/toolbar-and-emoji-controllers.component.test.tsx",
-        "src/features/shared/hooks/__tests__/useExportToolbarButtonController.component.test.tsx"
-      ]
-    },
-    {
       "path": "src/features/shared/ui/ui/tooltip.tsx",
       "domain": "features:shared",
       "owner": "polity/features:shared",
@@ -92606,142 +91753,6 @@
         "src/features/shared/ui/ui/__tests__/carousel.component.test.tsx",
         "src/features/shared/ui/ui/__tests__/chart.component.test.tsx",
         "src/features/shared/ui/ui/__tests__/create-review-card.component.test.tsx"
-      ]
-    },
-    {
-      "path": "src/features/shared/ui/ui/type-selector.tsx",
-      "domain": "features:shared",
-      "owner": "polity/features:shared",
-      "kind": "production-code",
-      "verification": "instrument",
-      "coverageStatus": "referenced",
-      "testRefs": [
-        {
-          "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-          "project": "unit",
-          "caseId": "loads every re-export-only production module through the application module graph",
-          "evidence": {
-            "kind": "module-surface-contract",
-            "relation": "dynamic-direct",
-            "report": "coverage/coverage-final.json"
-          }
-        }
-      ],
-      "suggestedTestRefs": [
-        "src/features/charts/ui/__tests__/ChartTypeSelector.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/A01FormAndDialog.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/A01PrimitiveBranches.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/A01PrimitiveMatrix.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/ToasterView.interactions.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/avatar.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/button-motion.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/carousel.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/chart.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/create-review-card.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/hashtag-display.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/overlay-portal-boundary.component.test.tsx"
-      ]
-    },
-    {
-      "path": "src/features/shared/ui/ui/user-select-card.tsx",
-      "domain": "features:shared",
-      "owner": "polity/features:shared",
-      "kind": "production-code",
-      "verification": "instrument",
-      "coverageStatus": "referenced",
-      "testRefs": [
-        {
-          "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-          "project": "unit",
-          "caseId": "loads every re-export-only production module through the application module graph",
-          "evidence": {
-            "kind": "module-surface-contract",
-            "relation": "dynamic-direct",
-            "report": "coverage/coverage-final.json"
-          }
-        }
-      ],
-      "suggestedTestRefs": [
-        "src/features/shared/ui/typeahead/__tests__/UserSelectCard.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/A01FormAndDialog.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/A01PrimitiveBranches.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/A01PrimitiveMatrix.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/ToasterView.interactions.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/avatar.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/button-motion.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/carousel.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/chart.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/create-review-card.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/hashtag-display.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/overlay-portal-boundary.component.test.tsx"
-      ]
-    },
-    {
-      "path": "src/features/shared/ui/ui/user-table-cell.tsx",
-      "domain": "features:shared",
-      "owner": "polity/features:shared",
-      "kind": "production-code",
-      "verification": "instrument",
-      "coverageStatus": "referenced",
-      "testRefs": [
-        {
-          "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-          "project": "unit",
-          "caseId": "loads every re-export-only production module through the application module graph",
-          "evidence": {
-            "kind": "module-surface-contract",
-            "relation": "dynamic-direct",
-            "report": "coverage/coverage-final.json"
-          }
-        }
-      ],
-      "suggestedTestRefs": [
-        "src/features/shared/ui/data-table/__tests__/UserTableCell.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/A01FormAndDialog.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/A01PrimitiveBranches.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/A01PrimitiveMatrix.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/ToasterView.interactions.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/avatar.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/button-motion.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/carousel.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/chart.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/create-review-card.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/hashtag-display.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/overlay-portal-boundary.component.test.tsx"
-      ]
-    },
-    {
-      "path": "src/features/shared/ui/ui/visibility-selector.tsx",
-      "domain": "features:shared",
-      "owner": "polity/features:shared",
-      "kind": "production-code",
-      "verification": "instrument",
-      "coverageStatus": "referenced",
-      "testRefs": [
-        {
-          "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-          "project": "unit",
-          "caseId": "loads every re-export-only production module through the application module graph",
-          "evidence": {
-            "kind": "module-surface-contract",
-            "relation": "dynamic-direct",
-            "report": "coverage/coverage-final.json"
-          }
-        }
-      ],
-      "suggestedTestRefs": [
-        "src/features/shared/ui/form/__tests__/VisibilitySelector.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/A01FormAndDialog.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/A01PrimitiveBranches.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/A01PrimitiveMatrix.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/ToasterView.interactions.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/avatar.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/button-motion.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/carousel.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/chart.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/create-review-card.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/hashtag-display.component.test.tsx",
-        "src/features/shared/ui/ui/__tests__/overlay-portal-boundary.component.test.tsx"
       ]
     },
     {
@@ -94966,35 +93977,6 @@
       ],
       "suggestedTestRefs": [
         "src/features/timeline/constants/__tests__/accessibility.lsf-a04.unit.test.ts"
-      ]
-    },
-    {
-      "path": "src/features/timeline/constants/index.ts",
-      "domain": "features:timeline",
-      "owner": "polity/features:timeline",
-      "kind": "production-code",
-      "verification": "instrument",
-      "coverageStatus": "referenced",
-      "testRefs": [
-        {
-          "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-          "project": "unit",
-          "caseId": "loads every re-export-only production module through the application module graph",
-          "evidence": {
-            "kind": "module-surface-contract",
-            "relation": "dynamic-direct",
-            "report": "coverage/coverage-final.json"
-          }
-        }
-      ],
-      "suggestedTestRefs": [
-        "src/features/amendments/collaborators/ui/__tests__/collaboratorsUiIndex.unit.test.ts",
-        "src/features/docs/logic/__tests__/aiDocsIndex.branch-a04.unit.test.ts",
-        "src/features/docs/logic/__tests__/aiDocsIndex.unit.test.ts",
-        "src/features/messages/logic/__tests__/buildAttachmentCardDataIndex.branch-a06.unit.test.ts",
-        "src/features/messages/logic/__tests__/buildAttachmentCardDataIndex.unit.test.ts",
-        "src/features/timeline/constants/__tests__/accessibility.lsf-a04.unit.test.ts",
-        "tools/testing/performance/city-design/index.html"
       ]
     },
     {
@@ -117007,8 +115989,7 @@
         "src/server/eurostat/__tests__/importer.contract.unit.test.ts",
         "src/server/eurostat/__tests__/metadata.contract.unit.test.ts",
         "src/server/eurostat/__tests__/metadata.unit.test.ts",
-        "src/server/eurostat/__tests__/projection.contract.unit.test.ts",
-        "src/server/govdata/__tests__/importer.contract.unit.test.ts"
+        "src/server/eurostat/__tests__/projection.contract.unit.test.ts"
       ]
     },
     {
@@ -117294,27 +116275,7 @@
       "suggestedTestRefs": ["src/server/__tests__/geoapify-search.unit.test.ts"]
     },
     {
-      "path": "src/server/govdata/__tests__/csv.contract.unit.test.ts",
-      "domain": "server:govdata",
-      "owner": "polity/server:govdata",
-      "kind": "test-infrastructure",
-      "verification": "self-test",
-      "coverageStatus": "not-instrumented",
-      "testRefs": [],
-      "suggestedTestRefs": []
-    },
-    {
       "path": "src/server/govdata/__tests__/govdata.unit.test.ts",
-      "domain": "server:govdata",
-      "owner": "polity/server:govdata",
-      "kind": "test-infrastructure",
-      "verification": "self-test",
-      "coverageStatus": "not-instrumented",
-      "testRefs": [],
-      "suggestedTestRefs": []
-    },
-    {
-      "path": "src/server/govdata/__tests__/importer.contract.unit.test.ts",
       "domain": "server:govdata",
       "owner": "polity/server:govdata",
       "kind": "test-infrastructure",
@@ -117356,66 +116317,7 @@
       ],
       "suggestedTestRefs": [
         "src/server/eurostat/__tests__/catalogue.unit.test.ts",
-        "src/server/govdata/__tests__/csv.contract.unit.test.ts",
         "src/server/govdata/__tests__/govdata.unit.test.ts",
-        "src/server/govdata/__tests__/importer.contract.unit.test.ts",
-        "src/server/govdata/__tests__/safety.unit.test.ts"
-      ]
-    },
-    {
-      "path": "src/server/govdata/csv.ts",
-      "domain": "server:govdata",
-      "owner": "polity/server:govdata",
-      "kind": "production-code",
-      "verification": "instrument",
-      "coverageStatus": "referenced",
-      "testRefs": [
-        {
-          "file": "src/server/govdata/__tests__/csv.contract.unit.test.ts",
-          "project": "unit",
-          "caseId": "rejects invalid, empty, oversized, over-wide and over-long CSV",
-          "evidence": {
-            "kind": "instrumented-full-suite",
-            "relation": "direct",
-            "report": "coverage/coverage-final.json",
-            "coveredStatements": 39,
-            "totalStatements": 39
-          }
-        }
-      ],
-      "suggestedTestRefs": [
-        "src/server/govdata/__tests__/csv.contract.unit.test.ts",
-        "src/server/govdata/__tests__/govdata.unit.test.ts",
-        "src/server/govdata/__tests__/importer.contract.unit.test.ts",
-        "src/server/govdata/__tests__/safety.unit.test.ts"
-      ]
-    },
-    {
-      "path": "src/server/govdata/importer.ts",
-      "domain": "server:govdata",
-      "owner": "polity/server:govdata",
-      "kind": "production-code",
-      "verification": "instrument",
-      "coverageStatus": "referenced",
-      "testRefs": [
-        {
-          "file": "src/server/govdata/__tests__/importer.contract.unit.test.ts",
-          "project": "unit",
-          "caseId": "applies sparse provenance fallbacks",
-          "evidence": {
-            "kind": "instrumented-full-suite",
-            "relation": "direct",
-            "report": "coverage/coverage-final.json",
-            "coveredStatements": 55,
-            "totalStatements": 55
-          }
-        }
-      ],
-      "suggestedTestRefs": [
-        "src/server/eurostat/__tests__/importer.contract.unit.test.ts",
-        "src/server/govdata/__tests__/csv.contract.unit.test.ts",
-        "src/server/govdata/__tests__/govdata.unit.test.ts",
-        "src/server/govdata/__tests__/importer.contract.unit.test.ts",
         "src/server/govdata/__tests__/safety.unit.test.ts"
       ]
     },
@@ -117441,9 +116343,7 @@
         }
       ],
       "suggestedTestRefs": [
-        "src/server/govdata/__tests__/csv.contract.unit.test.ts",
         "src/server/govdata/__tests__/govdata.unit.test.ts",
-        "src/server/govdata/__tests__/importer.contract.unit.test.ts",
         "src/server/govdata/__tests__/safety.unit.test.ts"
       ]
     },
@@ -122069,38 +120969,6 @@
       "suggestedTestRefs": []
     },
     {
-      "path": "src/zero/accreditation/index.ts",
-      "domain": "zero:accreditation",
-      "owner": "polity/zero:accreditation",
-      "kind": "production-code",
-      "verification": "instrument",
-      "coverageStatus": "referenced",
-      "testRefs": [
-        {
-          "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-          "project": "unit",
-          "caseId": "loads every re-export-only production module through the application module graph",
-          "evidence": {
-            "kind": "module-surface-contract",
-            "relation": "dynamic-direct",
-            "report": "coverage/coverage-final.json"
-          }
-        }
-      ],
-      "suggestedTestRefs": [
-        "src/features/amendments/collaborators/ui/__tests__/collaboratorsUiIndex.unit.test.ts",
-        "src/features/docs/logic/__tests__/aiDocsIndex.branch-a04.unit.test.ts",
-        "src/features/docs/logic/__tests__/aiDocsIndex.unit.test.ts",
-        "src/features/messages/logic/__tests__/buildAttachmentCardDataIndex.branch-a06.unit.test.ts",
-        "src/features/messages/logic/__tests__/buildAttachmentCardDataIndex.unit.test.ts",
-        "src/zero/accreditation/__tests__/a10-zero-surfaces.lsf-a10.unit.test.ts",
-        "src/zero/accreditation/__tests__/accreditationServerMutators.authorization.unit.test.ts",
-        "src/zero/accreditation/__tests__/accreditationWorkflow.unit.test.ts",
-        "src/zero/accreditation/__tests__/useAccreditationActions.lsf-a10.component.test.tsx",
-        "tools/testing/performance/city-design/index.html"
-      ]
-    },
-    {
       "path": "src/zero/accreditation/queries.ts",
       "domain": "zero:accreditation",
       "owner": "polity/zero:accreditation",
@@ -122977,34 +121845,6 @@
         "src/zero/agendas/__tests__/useAgendaActions.lsf-a03.component.test.tsx",
         "src/zero/agendas/__tests__/useAgendaState.component.test.tsx",
         "src/zero/agendas/__tests__/voteStepKind.unit.test.ts"
-      ]
-    },
-    {
-      "path": "src/zero/ai/index.ts",
-      "domain": "zero:ai",
-      "owner": "polity/zero:ai",
-      "kind": "production-code",
-      "verification": "instrument",
-      "coverageStatus": "referenced",
-      "testRefs": [
-        {
-          "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-          "project": "unit",
-          "caseId": "loads every re-export-only production module through the application module graph",
-          "evidence": {
-            "kind": "module-surface-contract",
-            "relation": "dynamic-direct",
-            "report": "coverage/coverage-final.json"
-          }
-        }
-      ],
-      "suggestedTestRefs": [
-        "src/features/amendments/collaborators/ui/__tests__/collaboratorsUiIndex.unit.test.ts",
-        "src/features/docs/logic/__tests__/aiDocsIndex.branch-a04.unit.test.ts",
-        "src/features/docs/logic/__tests__/aiDocsIndex.unit.test.ts",
-        "src/features/messages/logic/__tests__/buildAttachmentCardDataIndex.branch-a06.unit.test.ts",
-        "src/features/messages/logic/__tests__/buildAttachmentCardDataIndex.unit.test.ts",
-        "tools/testing/performance/city-design/index.html"
       ]
     },
     {
@@ -124436,38 +123276,6 @@
       ]
     },
     {
-      "path": "src/zero/appearance-themes/index.ts",
-      "domain": "zero:appearance-themes",
-      "owner": "polity/zero:appearance-themes",
-      "kind": "production-code",
-      "verification": "instrument",
-      "coverageStatus": "referenced",
-      "testRefs": [
-        {
-          "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-          "project": "unit",
-          "caseId": "loads every re-export-only production module through the application module graph",
-          "evidence": {
-            "kind": "module-surface-contract",
-            "relation": "dynamic-direct",
-            "report": "coverage/coverage-final.json"
-          }
-        }
-      ],
-      "suggestedTestRefs": [
-        "src/features/amendments/collaborators/ui/__tests__/collaboratorsUiIndex.unit.test.ts",
-        "src/features/docs/logic/__tests__/aiDocsIndex.branch-a04.unit.test.ts",
-        "src/features/docs/logic/__tests__/aiDocsIndex.unit.test.ts",
-        "src/features/messages/logic/__tests__/buildAttachmentCardDataIndex.branch-a06.unit.test.ts",
-        "src/features/messages/logic/__tests__/buildAttachmentCardDataIndex.unit.test.ts",
-        "src/zero/appearance-themes/__tests__/hooks.component.test.tsx",
-        "src/zero/appearance-themes/__tests__/query-planning.unit.test.ts",
-        "src/zero/appearance-themes/__tests__/shared-mutators.branch-a04.unit.test.ts",
-        "src/zero/appearance-themes/__tests__/shared-mutators.unit.test.ts",
-        "tools/testing/performance/city-design/index.html"
-      ]
-    },
-    {
       "path": "src/zero/appearance-themes/queries.ts",
       "domain": "zero:appearance-themes",
       "owner": "polity/zero:appearance-themes",
@@ -124733,40 +123541,6 @@
       "coverageStatus": "not-instrumented",
       "testRefs": [],
       "suggestedTestRefs": []
-    },
-    {
-      "path": "src/zero/blogs/index.ts",
-      "domain": "zero:blogs",
-      "owner": "polity/zero:blogs",
-      "kind": "production-code",
-      "verification": "instrument",
-      "coverageStatus": "referenced",
-      "testRefs": [
-        {
-          "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-          "project": "unit",
-          "caseId": "loads every re-export-only production module through the application module graph",
-          "evidence": {
-            "kind": "module-surface-contract",
-            "relation": "dynamic-direct",
-            "report": "coverage/coverage-final.json"
-          }
-        }
-      ],
-      "suggestedTestRefs": [
-        "src/features/amendments/collaborators/ui/__tests__/collaboratorsUiIndex.unit.test.ts",
-        "src/features/docs/logic/__tests__/aiDocsIndex.branch-a04.unit.test.ts",
-        "src/features/docs/logic/__tests__/aiDocsIndex.unit.test.ts",
-        "src/features/messages/logic/__tests__/buildAttachmentCardDataIndex.branch-a06.unit.test.ts",
-        "src/features/messages/logic/__tests__/buildAttachmentCardDataIndex.unit.test.ts",
-        "src/zero/blogs/__tests__/blogQueries.authorization.unit.test.ts",
-        "src/zero/blogs/__tests__/blogQueries.results.unit.test.ts",
-        "src/zero/blogs/__tests__/blogServerMutators.branch-a10.unit.test.ts",
-        "src/zero/blogs/__tests__/blogSharedMutators.branch-a10.unit.test.ts",
-        "src/zero/blogs/__tests__/useBlogActions.lsf-a10.component.test.tsx",
-        "src/zero/blogs/__tests__/useBlogState.component.test.tsx",
-        "tools/testing/performance/city-design/index.html"
-      ]
     },
     {
       "path": "src/zero/blogs/queries.ts",
@@ -125042,35 +123816,6 @@
       "coverageStatus": "not-instrumented",
       "testRefs": [],
       "suggestedTestRefs": []
-    },
-    {
-      "path": "src/zero/calendar-subscriptions/index.ts",
-      "domain": "zero:calendar-subscriptions",
-      "owner": "polity/zero:calendar-subscriptions",
-      "kind": "production-code",
-      "verification": "instrument",
-      "coverageStatus": "referenced",
-      "testRefs": [
-        {
-          "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-          "project": "unit",
-          "caseId": "loads every re-export-only production module through the application module graph",
-          "evidence": {
-            "kind": "module-surface-contract",
-            "relation": "dynamic-direct",
-            "report": "coverage/coverage-final.json"
-          }
-        }
-      ],
-      "suggestedTestRefs": [
-        "src/features/amendments/collaborators/ui/__tests__/collaboratorsUiIndex.unit.test.ts",
-        "src/features/docs/logic/__tests__/aiDocsIndex.branch-a04.unit.test.ts",
-        "src/features/docs/logic/__tests__/aiDocsIndex.unit.test.ts",
-        "src/features/messages/logic/__tests__/buildAttachmentCardDataIndex.branch-a06.unit.test.ts",
-        "src/features/messages/logic/__tests__/buildAttachmentCardDataIndex.unit.test.ts",
-        "src/zero/calendar-subscriptions/__tests__/shared-mutators.branch-a04.unit.test.ts",
-        "tools/testing/performance/city-design/index.html"
-      ]
     },
     {
       "path": "src/zero/calendar-subscriptions/queries.ts",
@@ -125378,40 +124123,6 @@
         "src/zero/change-requests/__tests__/server-resolution.city-design.unit.test.ts",
         "src/zero/change-requests/__tests__/server-resolution.unit.test.ts",
         "src/zero/change-requests/__tests__/visibility.unit.test.ts"
-      ]
-    },
-    {
-      "path": "src/zero/change-requests/index.ts",
-      "domain": "zero:change-requests",
-      "owner": "polity/zero:change-requests",
-      "kind": "production-code",
-      "verification": "instrument",
-      "coverageStatus": "referenced",
-      "testRefs": [
-        {
-          "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-          "project": "unit",
-          "caseId": "loads every re-export-only production module through the application module graph",
-          "evidence": {
-            "kind": "module-surface-contract",
-            "relation": "dynamic-direct",
-            "report": "coverage/coverage-final.json"
-          }
-        }
-      ],
-      "suggestedTestRefs": [
-        "src/features/amendments/collaborators/ui/__tests__/collaboratorsUiIndex.unit.test.ts",
-        "src/features/docs/logic/__tests__/aiDocsIndex.branch-a04.unit.test.ts",
-        "src/features/docs/logic/__tests__/aiDocsIndex.unit.test.ts",
-        "src/features/messages/logic/__tests__/buildAttachmentCardDataIndex.branch-a06.unit.test.ts",
-        "src/features/messages/logic/__tests__/buildAttachmentCardDataIndex.unit.test.ts",
-        "src/zero/change-requests/__tests__/document-integrity.unit.test.ts",
-        "src/zero/change-requests/__tests__/event-suggestions.unit.test.ts",
-        "src/zero/change-requests/__tests__/internal-voting.unit.test.ts",
-        "src/zero/change-requests/__tests__/server-resolution.city-design.unit.test.ts",
-        "src/zero/change-requests/__tests__/server-resolution.unit.test.ts",
-        "src/zero/change-requests/__tests__/visibility.unit.test.ts",
-        "tools/testing/performance/city-design/index.html"
       ]
     },
     {
@@ -127265,34 +125976,6 @@
       "suggestedTestRefs": ["src/zero/__tests__/db-provider.collaboration.unit.test.ts"]
     },
     {
-      "path": "src/zero/delegates/index.ts",
-      "domain": "zero:delegates",
-      "owner": "polity/zero:delegates",
-      "kind": "production-code",
-      "verification": "instrument",
-      "coverageStatus": "referenced",
-      "testRefs": [
-        {
-          "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-          "project": "unit",
-          "caseId": "loads every re-export-only production module through the application module graph",
-          "evidence": {
-            "kind": "module-surface-contract",
-            "relation": "dynamic-direct",
-            "report": "coverage/coverage-final.json"
-          }
-        }
-      ],
-      "suggestedTestRefs": [
-        "src/features/amendments/collaborators/ui/__tests__/collaboratorsUiIndex.unit.test.ts",
-        "src/features/docs/logic/__tests__/aiDocsIndex.branch-a04.unit.test.ts",
-        "src/features/docs/logic/__tests__/aiDocsIndex.unit.test.ts",
-        "src/features/messages/logic/__tests__/buildAttachmentCardDataIndex.branch-a06.unit.test.ts",
-        "src/features/messages/logic/__tests__/buildAttachmentCardDataIndex.unit.test.ts",
-        "tools/testing/performance/city-design/index.html"
-      ]
-    },
-    {
       "path": "src/zero/delegates/schema.ts",
       "domain": "zero:delegates",
       "owner": "polity/zero:delegates",
@@ -127361,34 +126044,6 @@
         "src/features/groups/ui/__tests__/MembershipsByRoleTables.component.test.tsx",
         "src/features/groups/ui/__tests__/RoleDetailsTable.component.test.tsx",
         "src/features/groups/ui/__tests__/RoleDetailsTable.coverage.component.test.tsx"
-      ]
-    },
-    {
-      "path": "src/zero/discussions/index.ts",
-      "domain": "zero:discussions",
-      "owner": "polity/zero:discussions",
-      "kind": "production-code",
-      "verification": "instrument",
-      "coverageStatus": "referenced",
-      "testRefs": [
-        {
-          "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-          "project": "unit",
-          "caseId": "loads every re-export-only production module through the application module graph",
-          "evidence": {
-            "kind": "module-surface-contract",
-            "relation": "dynamic-direct",
-            "report": "coverage/coverage-final.json"
-          }
-        }
-      ],
-      "suggestedTestRefs": [
-        "src/features/amendments/collaborators/ui/__tests__/collaboratorsUiIndex.unit.test.ts",
-        "src/features/docs/logic/__tests__/aiDocsIndex.branch-a04.unit.test.ts",
-        "src/features/docs/logic/__tests__/aiDocsIndex.unit.test.ts",
-        "src/features/messages/logic/__tests__/buildAttachmentCardDataIndex.branch-a06.unit.test.ts",
-        "src/features/messages/logic/__tests__/buildAttachmentCardDataIndex.unit.test.ts",
-        "tools/testing/performance/city-design/index.html"
       ]
     },
     {
@@ -127937,40 +126592,6 @@
       "coverageStatus": "not-instrumented",
       "testRefs": [],
       "suggestedTestRefs": []
-    },
-    {
-      "path": "src/zero/elections/index.ts",
-      "domain": "zero:elections",
-      "owner": "polity/zero:elections",
-      "kind": "production-code",
-      "verification": "instrument",
-      "coverageStatus": "referenced",
-      "testRefs": [
-        {
-          "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-          "project": "unit",
-          "caseId": "loads every re-export-only production module through the application module graph",
-          "evidence": {
-            "kind": "module-surface-contract",
-            "relation": "dynamic-direct",
-            "report": "coverage/coverage-final.json"
-          }
-        }
-      ],
-      "suggestedTestRefs": [
-        "src/features/amendments/collaborators/ui/__tests__/collaboratorsUiIndex.unit.test.ts",
-        "src/features/docs/logic/__tests__/aiDocsIndex.branch-a04.unit.test.ts",
-        "src/features/docs/logic/__tests__/aiDocsIndex.unit.test.ts",
-        "src/features/messages/logic/__tests__/buildAttachmentCardDataIndex.branch-a06.unit.test.ts",
-        "src/features/messages/logic/__tests__/buildAttachmentCardDataIndex.unit.test.ts",
-        "src/zero/elections/__tests__/electionQueryAndSchemaBranches.unit.test.ts",
-        "src/zero/elections/__tests__/electionServerMutators.internalBranches.unit.test.ts",
-        "src/zero/elections/__tests__/electionServerMutators.notifications.unit.test.ts",
-        "src/zero/elections/__tests__/electionServerMutators.offlineTallies.unit.test.ts",
-        "src/zero/elections/__tests__/electionSharedMutators.ballotVisibility.unit.test.ts",
-        "src/zero/elections/__tests__/electionSharedMutators.branches.unit.test.ts",
-        "src/zero/elections/__tests__/electionSharedMutators.emptyElector.branch-a10.unit.test.ts"
-      ]
     },
     {
       "path": "src/zero/elections/queries.ts",
@@ -129567,40 +128188,6 @@
       "suggestedTestRefs": []
     },
     {
-      "path": "src/zero/groups/index.ts",
-      "domain": "zero:groups",
-      "owner": "polity/zero:groups",
-      "kind": "production-code",
-      "verification": "instrument",
-      "coverageStatus": "referenced",
-      "testRefs": [
-        {
-          "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-          "project": "unit",
-          "caseId": "loads every re-export-only production module through the application module graph",
-          "evidence": {
-            "kind": "module-surface-contract",
-            "relation": "dynamic-direct",
-            "report": "coverage/coverage-final.json"
-          }
-        }
-      ],
-      "suggestedTestRefs": [
-        "src/features/amendments/collaborators/ui/__tests__/collaboratorsUiIndex.unit.test.ts",
-        "src/features/docs/logic/__tests__/aiDocsIndex.branch-a04.unit.test.ts",
-        "src/features/docs/logic/__tests__/aiDocsIndex.unit.test.ts",
-        "src/features/messages/logic/__tests__/buildAttachmentCardDataIndex.branch-a06.unit.test.ts",
-        "src/features/messages/logic/__tests__/buildAttachmentCardDataIndex.unit.test.ts",
-        "src/zero/groups/__tests__/groupQueries.coverage.unit.test.ts",
-        "src/zero/groups/__tests__/groupQueries.wikiRoster.unit.test.ts",
-        "src/zero/groups/__tests__/groupServerMutators.internals.unit.test.ts",
-        "src/zero/groups/__tests__/groupServerMutators.membership-events.unit.test.ts",
-        "src/zero/groups/__tests__/groupServerMutators.methods.unit.test.ts",
-        "src/zero/groups/__tests__/groupSharedMutators.amendment-action-rights.unit.test.ts",
-        "src/zero/groups/__tests__/groupSharedMutators.create.unit.test.ts"
-      ]
-    },
-    {
       "path": "src/zero/groups/membership-helpers.ts",
       "domain": "zero:groups",
       "owner": "polity/zero:groups",
@@ -130087,40 +128674,6 @@
       "coverageStatus": "not-instrumented",
       "testRefs": [],
       "suggestedTestRefs": []
-    },
-    {
-      "path": "src/zero/messages/index.ts",
-      "domain": "zero:messages",
-      "owner": "polity/zero:messages",
-      "kind": "production-code",
-      "verification": "instrument",
-      "coverageStatus": "referenced",
-      "testRefs": [
-        {
-          "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-          "project": "unit",
-          "caseId": "loads every re-export-only production module through the application module graph",
-          "evidence": {
-            "kind": "module-surface-contract",
-            "relation": "dynamic-direct",
-            "report": "coverage/coverage-final.json"
-          }
-        }
-      ],
-      "suggestedTestRefs": [
-        "src/features/amendments/collaborators/ui/__tests__/collaboratorsUiIndex.unit.test.ts",
-        "src/features/docs/logic/__tests__/aiDocsIndex.branch-a04.unit.test.ts",
-        "src/features/docs/logic/__tests__/aiDocsIndex.unit.test.ts",
-        "src/features/messages/logic/__tests__/buildAttachmentCardDataIndex.branch-a06.unit.test.ts",
-        "src/features/messages/logic/__tests__/buildAttachmentCardDataIndex.unit.test.ts",
-        "src/zero/messages/__tests__/messageQueries.aiFilter.unit.test.ts",
-        "src/zero/messages/__tests__/messageServerMutators.notifications.unit.test.ts",
-        "src/zero/messages/__tests__/messageSharedMutators.authorization.unit.test.ts",
-        "src/zero/messages/__tests__/project-access.database-integration.test.ts",
-        "src/zero/messages/__tests__/queries.branch-a05.unit.test.ts",
-        "src/zero/messages/__tests__/query-args.component.test.tsx",
-        "src/zero/messages/__tests__/server-mutators.branch-a05.unit.test.ts"
-      ]
     },
     {
       "path": "src/zero/messages/queries.ts",
@@ -131420,40 +129973,6 @@
       "suggestedTestRefs": []
     },
     {
-      "path": "src/zero/notifications/index.ts",
-      "domain": "zero:notifications",
-      "owner": "polity/zero:notifications",
-      "kind": "production-code",
-      "verification": "instrument",
-      "coverageStatus": "referenced",
-      "testRefs": [
-        {
-          "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-          "project": "unit",
-          "caseId": "loads every re-export-only production module through the application module graph",
-          "evidence": {
-            "kind": "module-surface-contract",
-            "relation": "dynamic-direct",
-            "report": "coverage/coverage-final.json"
-          }
-        }
-      ],
-      "suggestedTestRefs": [
-        "src/features/amendments/collaborators/ui/__tests__/collaboratorsUiIndex.unit.test.ts",
-        "src/features/docs/logic/__tests__/aiDocsIndex.branch-a04.unit.test.ts",
-        "src/features/docs/logic/__tests__/aiDocsIndex.unit.test.ts",
-        "src/features/messages/logic/__tests__/buildAttachmentCardDataIndex.branch-a06.unit.test.ts",
-        "src/features/messages/logic/__tests__/buildAttachmentCardDataIndex.unit.test.ts",
-        "src/zero/notifications/__tests__/notificationQueries.authorization.unit.test.ts",
-        "src/zero/notifications/__tests__/notificationQueries.coverage.unit.test.ts",
-        "src/zero/notifications/__tests__/notificationReadSchema.static-contract.test.ts",
-        "src/zero/notifications/__tests__/notificationReadState.unit.test.ts",
-        "src/zero/notifications/__tests__/notificationSchema.coverage.unit.test.ts",
-        "src/zero/notifications/__tests__/notificationSharedMutators.authorization.unit.test.ts",
-        "src/zero/notifications/__tests__/notificationSharedMutators.coverage.unit.test.ts"
-      ]
-    },
-    {
       "path": "src/zero/notifications/notificationReadState.ts",
       "domain": "zero:notifications",
       "owner": "polity/zero:notifications",
@@ -131983,39 +130502,6 @@
       "suggestedTestRefs": []
     },
     {
-      "path": "src/zero/payments/index.ts",
-      "domain": "zero:payments",
-      "owner": "polity/zero:payments",
-      "kind": "production-code",
-      "verification": "instrument",
-      "coverageStatus": "referenced",
-      "testRefs": [
-        {
-          "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-          "project": "unit",
-          "caseId": "loads every re-export-only production module through the application module graph",
-          "evidence": {
-            "kind": "module-surface-contract",
-            "relation": "dynamic-direct",
-            "report": "coverage/coverage-final.json"
-          }
-        }
-      ],
-      "suggestedTestRefs": [
-        "src/features/amendments/collaborators/ui/__tests__/collaboratorsUiIndex.unit.test.ts",
-        "src/features/docs/logic/__tests__/aiDocsIndex.branch-a04.unit.test.ts",
-        "src/features/docs/logic/__tests__/aiDocsIndex.unit.test.ts",
-        "src/features/messages/logic/__tests__/buildAttachmentCardDataIndex.branch-a06.unit.test.ts",
-        "src/features/messages/logic/__tests__/buildAttachmentCardDataIndex.unit.test.ts",
-        "src/zero/payments/__tests__/payment-server-rest-partition.branch-a08.unit.test.ts",
-        "src/zero/payments/__tests__/payment-shared-mutators-partition.branch-a08.unit.test.ts",
-        "src/zero/payments/__tests__/paymentServerMutators.notifications.unit.test.ts",
-        "src/zero/payments/__tests__/paymentSharedMutators.groupRbac.unit.test.ts",
-        "src/zero/payments/__tests__/usePaymentActions.lsf-a08.component.test.tsx",
-        "tools/testing/performance/city-design/index.html"
-      ]
-    },
-    {
       "path": "src/zero/payments/queries.ts",
       "domain": "zero:payments",
       "owner": "polity/zero:payments",
@@ -132262,35 +130748,6 @@
       "coverageStatus": "not-instrumented",
       "testRefs": [],
       "suggestedTestRefs": []
-    },
-    {
-      "path": "src/zero/pql/index.ts",
-      "domain": "zero:pql",
-      "owner": "polity/zero:pql",
-      "kind": "production-code",
-      "verification": "instrument",
-      "coverageStatus": "referenced",
-      "testRefs": [
-        {
-          "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-          "project": "unit",
-          "caseId": "loads every re-export-only production module through the application module graph",
-          "evidence": {
-            "kind": "module-surface-contract",
-            "relation": "dynamic-direct",
-            "report": "coverage/coverage-final.json"
-          }
-        }
-      ],
-      "suggestedTestRefs": [
-        "src/features/amendments/collaborators/ui/__tests__/collaboratorsUiIndex.unit.test.ts",
-        "src/features/docs/logic/__tests__/aiDocsIndex.branch-a04.unit.test.ts",
-        "src/features/docs/logic/__tests__/aiDocsIndex.unit.test.ts",
-        "src/features/messages/logic/__tests__/buildAttachmentCardDataIndex.branch-a06.unit.test.ts",
-        "src/features/messages/logic/__tests__/buildAttachmentCardDataIndex.unit.test.ts",
-        "src/zero/pql/__tests__/pql-zero.branch-a09.unit.test.ts",
-        "tools/testing/performance/city-design/index.html"
-      ]
     },
     {
       "path": "src/zero/pql/queries.ts",
@@ -135289,39 +133746,6 @@
       ]
     },
     {
-      "path": "src/zero/statements/index.ts",
-      "domain": "zero:statements",
-      "owner": "polity/zero:statements",
-      "kind": "production-code",
-      "verification": "instrument",
-      "coverageStatus": "referenced",
-      "testRefs": [
-        {
-          "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-          "project": "unit",
-          "caseId": "loads every re-export-only production module through the application module graph",
-          "evidence": {
-            "kind": "module-surface-contract",
-            "relation": "dynamic-direct",
-            "report": "coverage/coverage-final.json"
-          }
-        }
-      ],
-      "suggestedTestRefs": [
-        "src/features/amendments/collaborators/ui/__tests__/collaboratorsUiIndex.unit.test.ts",
-        "src/features/docs/logic/__tests__/aiDocsIndex.branch-a04.unit.test.ts",
-        "src/features/docs/logic/__tests__/aiDocsIndex.unit.test.ts",
-        "src/features/messages/logic/__tests__/buildAttachmentCardDataIndex.branch-a06.unit.test.ts",
-        "src/features/messages/logic/__tests__/buildAttachmentCardDataIndex.unit.test.ts",
-        "src/zero/statements/__tests__/statement-server-mutators.branch-a10.unit.test.ts",
-        "src/zero/statements/__tests__/statementQueries.unit.test.ts",
-        "src/zero/statements/__tests__/statementServerMutators.unit.test.ts",
-        "src/zero/statements/__tests__/statementSharedMutators.branch-a10.unit.test.ts",
-        "src/zero/statements/__tests__/useStatementActions.lsf-a10.component.test.tsx",
-        "tools/testing/performance/city-design/index.html"
-      ]
-    },
-    {
       "path": "src/zero/statements/queries.ts",
       "domain": "zero:statements",
       "owner": "polity/zero:statements",
@@ -135667,40 +134091,6 @@
         "src/zero/todos/__tests__/todoSharedMutators.groupRbac.unit.test.ts",
         "src/zero/todos/__tests__/useTodoActions.lsf-a09.component.test.tsx",
         "src/zero/todos/__tests__/useTodoState.component.test.tsx"
-      ]
-    },
-    {
-      "path": "src/zero/todos/index.ts",
-      "domain": "zero:todos",
-      "owner": "polity/zero:todos",
-      "kind": "production-code",
-      "verification": "instrument",
-      "coverageStatus": "referenced",
-      "testRefs": [
-        {
-          "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-          "project": "unit",
-          "caseId": "loads every re-export-only production module through the application module graph",
-          "evidence": {
-            "kind": "module-surface-contract",
-            "relation": "dynamic-direct",
-            "report": "coverage/coverage-final.json"
-          }
-        }
-      ],
-      "suggestedTestRefs": [
-        "src/features/amendments/collaborators/ui/__tests__/collaboratorsUiIndex.unit.test.ts",
-        "src/features/docs/logic/__tests__/aiDocsIndex.branch-a04.unit.test.ts",
-        "src/features/docs/logic/__tests__/aiDocsIndex.unit.test.ts",
-        "src/features/messages/logic/__tests__/buildAttachmentCardDataIndex.branch-a06.unit.test.ts",
-        "src/features/messages/logic/__tests__/buildAttachmentCardDataIndex.unit.test.ts",
-        "src/zero/todos/__tests__/comment-notifications.unit.test.ts",
-        "src/zero/todos/__tests__/linked-notifications.unit.test.ts",
-        "src/zero/todos/__tests__/queries.branch-a09.unit.test.ts",
-        "src/zero/todos/__tests__/server-mutators.branch-a09.unit.test.ts",
-        "src/zero/todos/__tests__/shared-mutators.branch-a09.unit.test.ts",
-        "src/zero/todos/__tests__/todoSharedMutators.groupRbac.unit.test.ts",
-        "src/zero/todos/__tests__/useTodoActions.lsf-a09.component.test.tsx"
       ]
     },
     {
@@ -136454,40 +134844,6 @@
       "coverageStatus": "not-instrumented",
       "testRefs": [],
       "suggestedTestRefs": []
-    },
-    {
-      "path": "src/zero/votes/index.ts",
-      "domain": "zero:votes",
-      "owner": "polity/zero:votes",
-      "kind": "production-code",
-      "verification": "instrument",
-      "coverageStatus": "referenced",
-      "testRefs": [
-        {
-          "file": "src/__tests__/publicModuleSurfaces.unit.test.ts",
-          "project": "unit",
-          "caseId": "loads every re-export-only production module through the application module graph",
-          "evidence": {
-            "kind": "module-surface-contract",
-            "relation": "dynamic-direct",
-            "report": "coverage/coverage-final.json"
-          }
-        }
-      ],
-      "suggestedTestRefs": [
-        "src/features/amendments/collaborators/ui/__tests__/collaboratorsUiIndex.unit.test.ts",
-        "src/features/docs/logic/__tests__/aiDocsIndex.branch-a04.unit.test.ts",
-        "src/features/docs/logic/__tests__/aiDocsIndex.unit.test.ts",
-        "src/features/messages/logic/__tests__/buildAttachmentCardDataIndex.branch-a06.unit.test.ts",
-        "src/features/messages/logic/__tests__/buildAttachmentCardDataIndex.unit.test.ts",
-        "src/zero/votes/__tests__/indicativeParticipation.authorization.unit.test.ts",
-        "src/zero/votes/__tests__/replaceIndicativeVote.missingVoterId.branch-a10.unit.test.ts",
-        "src/zero/votes/__tests__/useVoteActions.lsf-a10.component.test.tsx",
-        "src/zero/votes/__tests__/useVoteState.component.test.tsx",
-        "src/zero/votes/__tests__/vote-workflow.unit.test.ts",
-        "src/zero/votes/__tests__/voteQueryBranches.unit.test.ts",
-        "src/zero/votes/__tests__/voteServerMutators.internalBranches.unit.test.ts"
-      ]
     },
     {
       "path": "src/zero/votes/queries.ts",

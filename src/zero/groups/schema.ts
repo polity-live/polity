@@ -98,7 +98,7 @@ export const groupCreateSchema = groupBaseSchema
     message: primaryMediaValidationMessage,
     path: ['video_url'],
   });
-export const groupFullCreateSchema = z.object({
+const groupFullCreateSchema = z.object({
   group: groupCreateSchema,
   hashtags: z.array(z.string()).optional(),
   official_invite_user_ids: z.array(z.string()).optional(),

@@ -3,13 +3,6 @@
  * Mutation logic has been moved to useVotingMutations hook.
  */
 
-export interface VoteResult {
-  upvotes: number;
-  downvotes: number;
-  score: number;
-  userVote?: number;
-}
-
 /**
  * Calculate vote score from vote counts
  */

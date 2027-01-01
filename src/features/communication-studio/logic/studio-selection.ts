@@ -39,7 +39,7 @@ export function layerSelection(
   return { ...current, nodeIds, primaryId, groupDepth: 0 };
 }
 
-export function selectableNode(node: StudioNode): boolean {
+function selectableNode(node: StudioNode): boolean {
   return node.visible && !node.locked;
 }
 

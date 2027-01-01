@@ -29,7 +29,7 @@ export interface VoteBarOption {
   badge?: ReactNode;
 }
 
-export interface VoteResultsDisplayProps {
+interface VoteResultsDisplayProps {
   options: VoteBarOption[];
   phase: VotingPhaseValue;
   totalFinal: number;

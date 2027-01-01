@@ -16,39 +16,6 @@ import {
   TimelineCardBadge,
 } from './TimelineCardBase';
 
-export interface GroupTimelineCardProps {
-  group: {
-    id: string;
-    name: string;
-    description?: string;
-    memberCount?: number;
-    eventCount?: number;
-    amendmentCount?: number;
-    activeDiscussions?: number;
-    topics?: string[];
-    hashtags?: { id: string; tag: string }[];
-    /** User's membership status */
-    membershipStatus?: 'active' | 'member' | 'admin' | 'invited' | 'requested' | null;
-    /** Whether user is subscribed to this group */
-    isSubscribed?: boolean;
-  };
-  /** Called when user requests membership */
-  onRequestMembership?: () => void;
-  /** Called when user leaves group */
-  onLeave?: () => void;
-  /** Called when user accepts invitation */
-  onAcceptInvitation?: () => void;
-  /** Called when user withdraws request */
-  onWithdrawRequest?: () => void;
-  /** Called when user toggles subscription */
-  onToggleSubscription?: () => void;
-  /** Loading state for membership actions */
-  isMembershipLoading?: boolean;
-  /** Loading state for subscription action */
-  isSubscriptionLoading?: boolean;
-  href?: string;
-  className?: string;
-}
 export interface GroupTimelineCardViewProps {
   group: any;
   onRequestMembership: any;

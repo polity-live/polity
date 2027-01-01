@@ -13,9 +13,9 @@ import {
 } from 'lucide-react';
 
 export type CalendarHeaderView = 'list' | 'day' | 'week' | 'month';
-export type CalendarHeadingMode = 'visible' | 'sr-only' | 'none';
+type CalendarHeadingMode = 'visible' | 'sr-only' | 'none';
 
-export interface CalendarHeaderViewOption<TView extends string = CalendarHeaderView> {
+interface CalendarHeaderViewOption<TView extends string = CalendarHeaderView> {
   value: TView;
   label: string;
   Icon?: LucideIcon;

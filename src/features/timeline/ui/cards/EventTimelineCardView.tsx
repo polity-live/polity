@@ -17,59 +17,6 @@ import {
   TimelineCardBadge,
 } from './TimelineCardBase';
 
-export interface EventTimelineCardProps {
-  event: {
-    id: string;
-    title: string;
-    status?: string | null;
-    description?: string;
-    startDate: string | Date;
-    endDate?: string | Date;
-    location?: string;
-    /** City name for display in header */
-    city?: string;
-    /** Postal/zip code */
-    postcode?: string;
-    attendeeCount?: number;
-    /** User's participation status */
-    participationStatus?: 'member' | 'admin' | 'confirmed' | 'invited' | 'requested' | null;
-    organizerName?: string;
-    /** Organizer user ID for profile linking when no group is attached */
-    organizerId?: string;
-    /** Group name for clickable subtitle */
-    groupName?: string;
-    /** Group ID for linking to group page */
-    groupId?: string;
-    isCoHosted?: boolean;
-    /** Stats for elections count */
-    electionsCount?: number;
-    /** Stats for amendments count */
-    amendmentsCount?: number;
-    /** Hashtags for the event */
-    hashtags?: { id: string; tag: string }[];
-    /** Whether user is subscribed to this event */
-    isSubscribed?: boolean;
-  };
-  /** Optional card destination override */
-  href?: string;
-  /** Optional card selection handler, used when the card should not navigate directly */
-  onSelect?: () => void;
-  /** Called when user requests participation */
-  onRequestParticipation?: () => void;
-  /** Called when user leaves event */
-  onLeave?: () => void;
-  /** Called when user accepts invitation */
-  onAcceptInvitation?: () => void;
-  /** Called when user withdraws request */
-  onWithdrawRequest?: () => void;
-  /** Called when user toggles subscription */
-  onToggleSubscription?: () => void;
-  /** Loading state for participation actions */
-  isParticipationLoading?: boolean;
-  /** Loading state for subscription action */
-  isSubscriptionLoading?: boolean;
-  className?: string;
-}
 export interface EventTimelineCardViewProps {
   event: any;
   href: any;

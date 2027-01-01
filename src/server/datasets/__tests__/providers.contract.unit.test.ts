@@ -219,6 +219,22 @@ describe('GovData snapshot import', () => {
     ).rejects.toThrow('GovData resource is not an importable CSV');
   });
 
+  it('stops before download and persistence when the GovData URL fails validation', async () => {
+    mocks.assertSafeUrl.mockImplementationOnce(() => {
+      throw new Error('GovData resource URL is not public');
+    });
+
+    await expect(
+      importGovDataDatasetSnapshot({
+        packageId: 'package-1',
+        resourceId: 'resource-1',
+        userId: 'u1',
+      })
+    ).rejects.toThrow('GovData resource URL is not public');
+    expect(mocks.fetch).not.toHaveBeenCalled();
+    expect(mocks.persist).not.toHaveBeenCalled();
+  });
+
   it('uses download, direct and access URL fallbacks and reports HTTP failures', async () => {
     mocks.fetch.mockResolvedValueOnce(response({ ok: false, status: 403 }));
     await expect(

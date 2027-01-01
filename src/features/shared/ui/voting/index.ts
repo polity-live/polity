@@ -50,8 +50,7 @@ export type {
   VoteCastDialogViewLabels,
   VoteCastDialogViewProps,
 } from './VoteCastDialogView';
-export type { VotePasswordInputProps } from './VotePasswordInput';
-export type { VoteBarOption, VoteResultsDisplayProps } from './VoteResultsDisplay';
+export type { VoteBarOption } from './VoteResultsDisplay';
 export type {
   VoteSubmissionCandidate,
   VoteSubmissionContext,

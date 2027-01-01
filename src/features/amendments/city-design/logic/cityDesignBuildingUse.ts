@@ -13,7 +13,7 @@ export const cityDesignBuildingUses = [
 
 export type CityDesignBuildingUse = (typeof cityDesignBuildingUses)[number];
 
-export const CITY_DESIGN_DEFAULT_BUILDING_USE: CityDesignBuildingUse = 'mixed';
+const CITY_DESIGN_DEFAULT_BUILDING_USE: CityDesignBuildingUse = 'mixed';
 
 const cityDesignBuildingUseSet = new Set<string>(cityDesignBuildingUses);
 

@@ -14,7 +14,7 @@ export function getFilterButtonClassName(active: boolean, className?: string) {
   );
 }
 
-export interface FilterButtonProps extends Omit<ButtonProps, 'variant'> {
+interface FilterButtonProps extends Omit<ButtonProps, 'variant'> {
   active: boolean;
 }
 

@@ -21,31 +21,6 @@ import {
   TimelineCardBadge,
 } from './TimelineCardBase';
 
-export interface UserTimelineCardProps {
-  user: {
-    id: string;
-    name: string;
-    handle?: string;
-    bio?: string;
-    subtitle?: string;
-    avatarUrl?: string;
-    location?: string;
-    country?: string;
-    region?: string;
-    post_code?: string;
-    city?: string;
-    street?: string;
-    house_number?: string;
-    groupCount?: number;
-    amendmentCount?: number;
-    hashtags?: { id: string; tag: string }[];
-  };
-  onFollow?: () => void;
-  onMessage?: () => void;
-  actions?: React.ReactNode;
-  href?: string;
-  className?: string;
-}
 export interface UserTimelineCardViewProps {
   user: any;
   onFollow: any;

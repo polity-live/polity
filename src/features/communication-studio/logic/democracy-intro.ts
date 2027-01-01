@@ -3,7 +3,7 @@ import { activePalette, type StudioThemeSnapshot } from './theme';
 import { introPhase } from './event-intro';
 import { createCinematicDemocracy, positionCinematicCamera } from './democracy-cinematic';
 
-export const democracyChapters = [
+const democracyChapters = [
   'peace',
   'debate',
   'participation',

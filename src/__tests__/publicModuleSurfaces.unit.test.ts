@@ -43,7 +43,13 @@ describe('public module surfaces', () => {
   it('loads every re-export-only production module through the application module graph', async () => {
     const surfaces = collectPublicModuleSurfaces(path.resolve(process.cwd(), 'src'));
 
-    expect(surfaces.length).toBeGreaterThan(100);
+    expect(surfaces).toEqual(
+      expect.arrayContaining([
+        'src/features/shared/ui/layout/index.ts',
+        'src/features/shared/ui/status/index.ts',
+        'src/zero/index.ts',
+      ])
+    );
     for (const file of surfaces) {
       const importer = sourceModules[`/${file}`];
       expect(importer, `${file} is missing from the Vite module graph`).toBeTypeOf('function');

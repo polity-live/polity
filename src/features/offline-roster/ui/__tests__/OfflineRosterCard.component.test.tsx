@@ -435,6 +435,15 @@ describe('OfflineRosterCard', () => {
       true
     );
 
+    const schedule = globalThis.setTimeout;
+    let finishSuccess: (() => void) | undefined;
+    vi.spyOn(globalThis, 'setTimeout').mockImplementation((callback, delay, ...args) => {
+      if (delay !== 650) return schedule(callback, delay, ...args);
+
+      finishSuccess = () => callback(...args);
+      return schedule(() => undefined, 0);
+    });
+
     await act(async () => {
       resolveCreate?.();
     });
@@ -444,6 +453,11 @@ describe('OfflineRosterCard', () => {
     });
     expect(screen.getAllByText('Complete')).toHaveLength(3);
     expect(document.querySelector('[data-slot="dialog-close"]')).toBeNull();
+    expect(finishSuccess).toBeDefined();
+
+    await act(async () => {
+      finishSuccess?.();
+    });
 
     await waitFor(() => {
       expect(screen.queryByText('Manage roster')).toBeNull();

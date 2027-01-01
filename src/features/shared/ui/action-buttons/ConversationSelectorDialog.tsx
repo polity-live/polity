@@ -2,7 +2,7 @@
 
 import { type ReactNode } from 'react';
 
-export interface ConversationSelectorItem {
+interface ConversationSelectorItem {
   id: string;
   name: string;
   avatar?: string | null;
@@ -13,7 +13,7 @@ export interface ConversationSelectorItem {
   lastMessageAt?: number | null;
 }
 
-export interface ConversationSharePayload {
+interface ConversationSharePayload {
   shareUrl: string;
   shareTitle: string;
   shareDescription?: string;

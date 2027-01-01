@@ -102,7 +102,7 @@ export function getPresentationMusicCredits(id: string | undefined) {
     ? [...presentationSequence.tracks]
     : presentationMusic.filter(track => track.id === id);
 }
-export function getPresentationMusic(id: string | undefined) {
+function getPresentationMusic(id: string | undefined) {
   return presentationMusic.find(track => track.id === id);
 }
 export function getPresentationBuiltin(id: string | undefined) {

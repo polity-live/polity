@@ -27,7 +27,7 @@ export const fontFamilies = [
 ] as const;
 const color = z.string().regex(/^#[0-9a-f]{6}$/i);
 const finite = z.number().finite();
-export const textRunSchema = z.object({
+const textRunSchema = z.object({
   text: z.string().max(10000),
   bold: z.boolean().optional(),
   italic: z.boolean().optional(),
@@ -51,7 +51,7 @@ export const paragraphSchema = z.object({
   list: z.enum(['bullet', 'number']).optional(),
   children: z.array(textRunSchema).min(1).max(1000),
 });
-export const tableCellSchema = z.object({
+const tableCellSchema = z.object({
   id: z.string().uuid(),
   text: z.string().max(10000),
   fill: color.default('#FFFFFF'),
@@ -163,7 +163,7 @@ export const elementSchema = z.object({
   muted: z.boolean().default(true),
   animation: z.enum(['none', 'fade']).default('none'),
 });
-export const pageSchema = z.object({
+const pageSchema = z.object({
   id: z.string().uuid(),
   name: z.string().max(160),
   format: z.enum(['feed', 'square', 'story', 'widescreen', 'standard']),

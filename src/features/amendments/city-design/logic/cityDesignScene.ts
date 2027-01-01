@@ -155,7 +155,7 @@ type RenderableCorridorGeometry = CorridorGeometry | PathCorridorGeometry;
 
 const CITY_DESIGN_SPLIT_LAYER_OFFSET_X = 52;
 
-export function getCityDesignComparisonLayerOffsetX(
+function getCityDesignComparisonLayerOffsetX(
   comparisonMode: CityDesignComparisonMode,
   layer: CityDesignComparisonLayer
 ) {

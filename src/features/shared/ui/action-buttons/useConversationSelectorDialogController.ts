@@ -4,7 +4,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 
 import { useTranslation } from '@/features/shared/hooks/use-translation';
 
-export interface ConversationSelectorItem {
+interface ConversationSelectorItem {
   id: string;
   name: string;
   avatar?: string | null;
@@ -15,7 +15,7 @@ export interface ConversationSelectorItem {
   lastMessageAt?: number | null;
 }
 
-export interface ConversationSharePayload {
+interface ConversationSharePayload {
   shareUrl: string;
   shareTitle: string;
   shareDescription?: string;

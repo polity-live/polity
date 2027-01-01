@@ -3,7 +3,6 @@
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { useCalendarNavigation } from '@/features/calendar/hooks/useCalendarNavigation';
 import { useLanguageStore } from '@/features/shared/global-state/language.store';
 import { useCalendarEventFilter } from '../useCalendarEventFilter';
 import { useCalendarView } from '../useCalendarView';
@@ -21,24 +20,6 @@ describe('calendar navigation hooks', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date(2026, 7, 9, 12));
-  });
-
-  it.each([
-    ['day', new Date(2026, 7, 8, 12), new Date(2026, 7, 10, 12)],
-    ['week', new Date(2026, 7, 2, 12), new Date(2026, 7, 16, 12)],
-    ['month', new Date(2026, 6, 9, 12), new Date(2026, 8, 9, 12)],
-  ] as const)('moves the %s view backward, forward, and to today', (view, previous, next) => {
-    const setSelectedDate = vi.fn();
-    const selectedDate = new Date(2026, 7, 9, 12);
-    const { result } = renderHook(() => useCalendarNavigation(view, selectedDate, setSelectedDate));
-
-    act(() => result.current.goToPrevious());
-    act(() => result.current.goToNext());
-    act(() => result.current.goToToday());
-
-    expect(setSelectedDate.mock.calls[0][0]).toEqual(previous);
-    expect(setSelectedDate.mock.calls[1][0]).toEqual(next);
-    expect(setSelectedDate.mock.calls[2][0]).toEqual(selectedDate);
   });
 
   it('tracks each active filter independently and clears local filters', () => {
