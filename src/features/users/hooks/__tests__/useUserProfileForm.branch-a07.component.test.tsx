@@ -237,6 +237,11 @@ describe('useUserProfileForm branch campaign A07', () => {
     view.rerender();
     expect(view.result.current.formData.hashtags).toEqual(['transit']);
 
+    const formData = view.result.current.formData;
+    mocks.userHashtags = [...mocks.userHashtags];
+    view.rerender();
+    expect(view.result.current.formData).toBe(formData);
+
     act(() => view.result.current.updateField('hashtags', ['cycling']));
     mocks.userHashtags = [];
     view.rerender();

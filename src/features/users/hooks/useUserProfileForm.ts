@@ -211,10 +211,16 @@ export function useUserProfileForm({
     if (edited && hashtagsInitializedRef.current === userId) return;
 
     hashtagsInitializedRef.current = userId;
-    setFormData(prev => ({
-      ...prev,
-      hashtags: edited ? [...new Set([...existingTags, ...prev.hashtags])] : existingTags,
-    }));
+    setFormData(prev => {
+      const hashtags = edited ? [...new Set([...existingTags, ...prev.hashtags])] : existingTags;
+      if (
+        hashtags.length === prev.hashtags.length &&
+        hashtags.every((tag, index) => tag === prev.hashtags[index])
+      ) {
+        return prev;
+      }
+      return { ...prev, hashtags };
+    });
   }, [commonIsLoading, existingTags, user, userId]);
 
   const updateField = <K extends keyof UserProfileFormData>(
