@@ -204,15 +204,17 @@ export function useUserProfileForm({
     }
   }, [user, userId]);
 
-  // Initialize hashtags once junction data loads
+  // Refresh untouched tags when the cached junction data catches up.
   useEffect(() => {
-    if (!commonIsLoading && user?.id === userId && hashtagsInitializedRef.current !== userId) {
-      hashtagsInitializedRef.current = userId;
-      setFormData(prev => ({
-        ...prev,
-        hashtags: [...new Set([...existingTags, ...prev.hashtags])],
-      }));
-    }
+    if (commonIsLoading || user?.id !== userId) return;
+    const edited = editedFields.current.has('hashtags');
+    if (edited && hashtagsInitializedRef.current === userId) return;
+
+    hashtagsInitializedRef.current = userId;
+    setFormData(prev => ({
+      ...prev,
+      hashtags: edited ? [...new Set([...existingTags, ...prev.hashtags])] : existingTags,
+    }));
   }, [commonIsLoading, existingTags, user, userId]);
 
   const updateField = <K extends keyof UserProfileFormData>(

@@ -19,13 +19,31 @@ async function openSuggestionCard(trigger: Locator, action: Locator) {
   }).toPass({ timeout: 15_000 });
 }
 
-async function pasteSuggestion(editor: Locator, text: string) {
+async function moveToEndOfText(editor: Locator, text: string) {
+  const leaf = editor.locator('[data-slate-string]').filter({ hasText: text });
+  await leaf.click();
+  await leaf.evaluate(element => {
+    const textNode = element.firstChild!;
+    element.ownerDocument.getSelection()!.collapse(textNode, textNode.textContent!.length);
+  });
+  await expect
+    .poll(() =>
+      editor.evaluate(element => {
+        const selection = element.ownerDocument.getSelection();
+        return [selection?.focusNode?.textContent, selection?.focusOffset];
+      })
+    )
+    .toEqual([text, text.length]);
+}
+
+async function pasteSuggestion(editor: Locator, text: string, after?: string) {
   await editor.page().context().grantPermissions(['clipboard-write']);
   await editor.evaluate(
     (element, value) => element.ownerDocument.defaultView!.navigator.clipboard.writeText(value),
     text
   );
-  await editor.press('ControlOrMeta+v');
+  if (after) await moveToEndOfText(editor, after);
+  await editor.page().keyboard.press('ControlOrMeta+v');
 }
 
 function rejectProtocolWrite(route: Route, marker: string) {
@@ -105,8 +123,7 @@ test('lets the event creator review a saved agenda note in the minutes @pr', asy
       })
     )
     .toBe(true);
-  await toolbar.getByRole('button', { name: 'Bold', exact: true }).click();
-  await expect(heading).toBeVisible();
+  await selectionToolbar.getByRole('button', { name: 'Bold', exact: true }).click();
   await expect(heading.locator('strong, b')).toHaveText(formatted.trim());
   await expect(image).toBeVisible();
   const imageUrl = new URL('/e2e-minutes-image.png', page.url()).href;
@@ -208,17 +225,8 @@ test('votes on a proposed change and publishes the frozen minutes after the agen
     const document = participantPage
       .getByTestId('agenda-protocol')
       .getByRole('textbox', { name: 'Minutes note' });
-    await document.getByText(original, { exact: true }).click();
-    await document.press('Control+End');
-    await expect
-      .poll(() =>
-        document.evaluate(editor => {
-          const selection = editor.ownerDocument.getSelection();
-          return [selection?.focusNode?.textContent, selection?.focusOffset];
-        })
-      )
-      .toEqual([original, original.length]);
-    await pasteSuggestion(document, amendment);
+    await pasteSuggestion(document, amendment, original);
+    await expect(document).toContainText(amended);
     await expect(page.getByRole('textbox', { name: 'Minutes note' })).not.toContainText(
       amendment.trim()
     );

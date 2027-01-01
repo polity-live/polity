@@ -123,14 +123,20 @@ test('imports Markdown with TeX and HTML, then exports the persisted document @n
     timeout: 30_000,
   });
   await expect(editor.locator('math annotation')).toHaveText('x^2');
+  const exportButton = page.getByRole('button', { name: 'Export', exact: true });
+  const exportMenu = page
+    .getByRole('menu')
+    .filter({ has: page.getByRole('menuitem', { name: 'Export as HTML', exact: true }) });
   for (const [type, snippets] of [
     ['Markdown', ['# Decision note', '**Majority**', '$x^2$', '## Background']],
     ['HTML', ['Decision note', '<strong', '<math', 'Background']],
   ] as const) {
-    await page.getByRole('button', { name: 'Export', exact: true }).click();
-    const download = page.waitForEvent('download');
-    await page.getByRole('menuitem', { name: `Export as ${type}`, exact: true }).click();
-    const text = await readFile(await (await download).path(), 'utf8');
+    await exportButton.press('Enter');
+    const format = exportMenu.getByRole('menuitem', { name: `Export as ${type}`, exact: true });
+    await expect(format).toBeVisible();
+    const [download] = await Promise.all([page.waitForEvent('download'), format.click()]);
+    await expect(exportMenu).toBeHidden();
+    const text = await readFile(await download.path(), 'utf8');
     for (const snippet of snippets) expect(text).toContain(snippet);
   }
 });

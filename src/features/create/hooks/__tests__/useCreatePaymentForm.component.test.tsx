@@ -403,7 +403,7 @@ describe('useCreatePaymentForm', () => {
     ).toBe('GBP');
   });
 
-  it('waits for preferences once and exposes currency-specific amount controls', () => {
+  it('uses updated preferences until the form currency is selected explicitly', () => {
     preferenceLoading = true;
     displayCurrency = 'EUR';
     const { result, rerender } = renderHook(() => useCreatePaymentForm());
@@ -427,7 +427,17 @@ describe('useCreatePaymentForm', () => {
     displayCurrency = 'USD';
     rerender();
     amount = findField(result.current.steps[0].fields ?? [], 'amount', 'text');
-    expect(amount.placeholder).toBe('0');
+    expect(amount.placeholder).toBe('0.00');
+
+    const currencyField = findField(
+      result.current.steps[0].fields ?? [],
+      'currency',
+      'customComponent'
+    );
+    act(() => (currencyField.props as any).onChange('JPY'));
+    displayCurrency = 'GBP';
+    rerender();
+    expect(findField(result.current.steps[0].fields ?? [], 'amount', 'text').placeholder).toBe('0');
   });
 
   it('preserves an invalid counterparty while members load and clears it afterwards', () => {

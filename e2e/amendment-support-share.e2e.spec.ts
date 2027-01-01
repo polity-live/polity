@@ -85,7 +85,9 @@ test('shares an amendment and persists support, changing and withdrawing a vote 
     await expect(score(page)).toHaveText('1', { timeout: 35_000 });
     await expect(upvote(reader.page)).toHaveAttribute('aria-pressed', 'true');
 
-    await activate(downvote(reader.page));
+    const changeVote = downvote(reader.page);
+    await expect(changeVote).toBeEnabled();
+    await activate(changeVote);
     await assertStored(0, 1, [{ vote: -1 }]);
     await expect(score(page)).toHaveText('-1', { timeout: 35_000 });
     await gotoReady(reader.page, route);
@@ -161,6 +163,9 @@ test('ordinary readers see the same total once both have voted on an amendment @
 
     await gotoReady(reader.page, route);
     await expect(score(reader.page)).toHaveText('0', { timeout: 35_000 });
+    await expect(downvote(reader.page)).toHaveAttribute('aria-pressed', 'true', {
+      timeout: 35_000,
+    });
     await activate(downvote(reader.page));
     await expect.poll(totals, { timeout: 30_000 }).toEqual({ upvotes: 1, downvotes: 0 });
     await expect(score(page)).toHaveText('1', { timeout: 35_000 });

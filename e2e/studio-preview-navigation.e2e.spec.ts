@@ -43,13 +43,17 @@ test('previews saved Studio frames and keeps navigation and close controls in vi
     expect(initial.length).toBeGreaterThan(0);
     const activate = (item: Locator) => (isMobile ? item.tap() : item.press('Enter'));
     const frameMenu = page.getByRole('button', { name: 'Frame', exact: true });
-    for (const format of [/^square ·/, /^widescreen ·/]) {
+    const formats = [/^square ·/, /^widescreen ·/];
+    for (const [index, format] of formats.entries()) {
       await activate(frameMenu);
-      await activate(page.getByRole('menuitem', { name: format }));
+      const option = page.getByRole('menuitem', { name: format });
+      await expect(option).toBeVisible();
+      await activate(option);
+      await expect(option).toBeHidden();
+      await expect
+        .poll(async () => (await readFrames()).length, { timeout: 25_000 })
+        .toBe(initial.length + index + 1);
     }
-    await expect
-      .poll(async () => (await readFrames()).length, { timeout: 25_000 })
-      .toBe(initial.length + 2);
     const frames = await readFrames();
 
     const opener = page.getByRole('button', { name: 'Open preview', exact: true });

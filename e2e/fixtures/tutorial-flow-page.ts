@@ -541,8 +541,18 @@ export class TutorialFlowPage {
     await expect(editor).toBeVisible({ timeout: CHECKPOINT_TIMEOUT_MS });
     await editor.click();
     await this.page.keyboard.press('Control+End');
-    await this.page.keyboard.press('Enter');
-    await this.page.keyboard.insertText(textToInsert);
+    if (paste) {
+      await editor.evaluate((element, text) => {
+        const clipboardData = new DataTransfer();
+        clipboardData.setData('text/plain', ' ' + text);
+        element.dispatchEvent(
+          new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData })
+        );
+      }, textToInsert);
+    } else {
+      await this.page.keyboard.press('Enter');
+      await this.page.keyboard.insertText(textToInsert);
+    }
     await expect(editor).toContainText(textToInsert, { timeout: CHECKPOINT_TIMEOUT_MS });
     await this.page.keyboard.press('Tab');
   }

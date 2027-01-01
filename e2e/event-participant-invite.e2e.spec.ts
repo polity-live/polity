@@ -22,6 +22,11 @@ test('participant opens a private event while invited, accepts, and remains list
     participant,
     isMobile ? { hasTouch: true, isMobile: true, viewport } : undefined
   );
+  const sqlParticipantCount = async () => {
+    const [row] = await db()`select count(*)::int as count from public.event_participant
+      where event_id = ${seed.eventId}::uuid and user_id = ${participant.id}::uuid`;
+    return row.count;
+  };
   await resetEventParticipant(seed.eventId, participant.id);
   await db()`
     update public.event
@@ -29,7 +34,16 @@ test('participant opens a private event while invited, accepts, and remains list
     where id = ${seed.eventId}::uuid
   `;
   try {
-    await gotoReady(page, `/event/${seed.eventId}/participants`);
+    const eventPath = `/event/${seed.eventId}`;
+    const assertPrivateEvent = () =>
+      expect(actorPage.page).toHaveURL(
+        url => url.pathname === '/unauthorized' && url.searchParams.get('reason') === 'private',
+        { timeout: 30_000 }
+      );
+    await actorPage.page.goto(eventPath, { waitUntil: 'domcontentloaded' });
+    await assertPrivateEvent();
+
+    await gotoReady(page, `${eventPath}/participants`);
     await page.locator('[data-action-id="groups.invitations.open.members-dialog"]').click();
     const dialog = page.getByRole('dialog');
     const search = dialog.getByRole('textbox', { name: /^Search/i });
@@ -79,6 +93,12 @@ test('participant opens a private event while invited, accepts, and remains list
     await gotoReady(page, `/event/${seed.eventId}/participants`);
     const participantRow = page.locator('tr').filter({ hasText: `@${participantHandle}` });
     await expect(participantRow).toBeVisible({ timeout: 30_000 });
+    await participantRow.locator('[data-action-id="groups.members.active.remove"]').click();
+    await expect.poll(sqlParticipantCount, { timeout: 30_000 }).toBe(0);
+    await expect(participantRow).toHaveCount(0, { timeout: 30_000 });
+    await assertPrivateEvent();
+    await actorPage.page.goto(eventPath, { waitUntil: 'domcontentloaded' });
+    await assertPrivateEvent();
   } finally {
     await actorPage.close();
   }
