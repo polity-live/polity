@@ -70,7 +70,12 @@ export function StateSwitcherView({
             variant="ghost"
             size="icon"
             className="hover:bg-accent h-12 w-12"
-            onMouseEnter={onMobileTriggerMouseEnter}
+            onMouseEnter={event => {
+              const browser = event.currentTarget.ownerDocument.defaultView;
+              if (browser?.matchMedia?.('(hover: hover)').matches) {
+                onMobileTriggerMouseEnter();
+              }
+            }}
             aria-label={translateText('navigation.toggles.state.moreOptions')}
             data-action-id="navigation.state-switcher.mobile.open"
           >

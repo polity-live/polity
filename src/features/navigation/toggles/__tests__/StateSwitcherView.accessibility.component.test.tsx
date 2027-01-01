@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/features/navigation/toggles/language-toggle.tsx', () => ({
@@ -44,7 +44,10 @@ const defaults = {
   onDesktopStateChange: vi.fn(),
 };
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
 describe('StateSwitcherView accessibility', () => {
   it.each([
@@ -55,6 +58,28 @@ describe('StateSwitcherView accessibility', () => {
 
     expect(screen.getByRole('button', { name: 'More options' })).toBeTruthy();
   });
+
+  it.each([false, true])(
+    'opens the mobile menu on mouse enter only with hover support (%s)',
+    matches => {
+      vi.stubGlobal(
+        'matchMedia',
+        vi.fn(() => ({ matches }))
+      );
+      const onMobileTriggerMouseEnter = vi.fn();
+      render(
+        <StateSwitcherView
+          {...defaults}
+          isMobile
+          onMobileTriggerMouseEnter={onMobileTriggerMouseEnter}
+        />
+      );
+
+      fireEvent.mouseEnter(screen.getByRole('button', { name: 'More options' }));
+
+      expect(onMobileTriggerMouseEnter).toHaveBeenCalledTimes(matches ? 1 : 0);
+    }
+  );
 
   it('renders labeled desktop controls without an overflow trigger', () => {
     render(
