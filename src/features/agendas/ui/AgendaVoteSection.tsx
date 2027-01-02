@@ -60,6 +60,7 @@ const CHOICE_COLORS = [
 
 interface AgendaVoteSectionProps {
   voteTitle: string;
+  inResultsWorkspace?: boolean;
   choices: ChoicesByVoteRow[];
   indicativeDecisions: readonly ChoiceDecision[];
   finalDecisions: readonly ChoiceDecision[];
@@ -89,6 +90,7 @@ interface AgendaVoteSectionProps {
  */
 export function AgendaVoteSection({
   voteTitle,
+  inResultsWorkspace = false,
   choices,
   indicativeDecisions,
   finalDecisions,
@@ -185,14 +187,16 @@ export function AgendaVoteSection({
 
   return (
     <Card surface="canvas" className={className}>
-      <CardHeader className="border-b px-5 py-4">
+      <CardHeader className={inResultsWorkspace ? 'border-b px-0 py-3' : 'border-b px-5 py-4'}>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            <CardTitle className="flex items-center gap-2 text-base">
-              <Vote className="text-brand h-5 w-5" />
-              {t('features.events.agenda.voteResults')}
+            <CardTitle className="flex items-center gap-2 text-base [overflow-wrap:anywhere]">
+              <Vote className="text-brand h-5 w-5 shrink-0" />
+              {inResultsWorkspace ? voteTitle : t('features.events.agenda.voteResults')}
             </CardTitle>
-            <p className="text-muted-foreground mt-1 truncate text-sm">{voteTitle}</p>
+            {!inResultsWorkspace && (
+              <p className="text-muted-foreground mt-1 truncate text-sm">{voteTitle}</p>
+            )}
           </div>
           <div className="flex flex-wrap items-center justify-end gap-2">
             <BadgeControl variant="outline" className="gap-1">
@@ -233,7 +237,7 @@ export function AgendaVoteSection({
         </div>
       </CardHeader>
 
-      <CardContent className="space-y-5 p-5">
+      <CardContent className={inResultsWorkspace ? 'space-y-3 px-0 py-3' : 'space-y-5 p-5'}>
         <div className="space-y-5">
           {isIndicationPhase ? (
             <div className="flex justify-end">

@@ -55,6 +55,7 @@ export const todosTranslations = {
     inProgress: 'In Bearbeitung',
     completed: 'Abgeschlossen',
     cancelled: 'Abgebrochen',
+    task: 'Aufgabe',
     tasks: 'Aufgaben',
     statusUpdated: 'Todo-Status aktualisiert!',
     updateFailed: 'Todo konnte nicht aktualisiert werden',

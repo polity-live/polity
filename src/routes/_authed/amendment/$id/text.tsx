@@ -127,7 +127,7 @@ function AmendmentTextPage() {
       ) : null}
 
       {showRejectedBranchNotice && selectedBranchMergeTarget ? (
-        <div className="border-border bg-muted/30 mx-auto flex w-full max-w-5xl items-start gap-2 border px-4 py-3 text-sm">
+        <div className="border-border bg-muted/30 flex w-full items-start gap-2 rounded-[var(--ui-field-radius)] border px-4 py-3 text-sm">
           <MessageSquareWarning className="text-muted-foreground mt-0.5 h-4 w-4 shrink-0" />
           <div className="min-w-0">
             <p className="font-medium">

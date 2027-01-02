@@ -53,6 +53,17 @@ describe('translateVoteChoiceLabel', () => {
     );
   });
 
+  it.each([
+    [' YES ', 'yes'],
+    ['Ja', 'yes'],
+    ['No', 'no'],
+    ['Nein', 'no'],
+  ])('localizes a legacy binary label %s', (label, key) => {
+    expect(translateVoteChoiceLabel({ id: 'choice', label }, 0)).toBe(
+      'features.events.agenda.defaultChoiceLabels.' + key
+    );
+  });
+
   it('keeps a custom label unchanged', () => {
     expect(translateVoteChoiceLabel({ id: 'choice', label: 'Custom Choice' }, 0)).toBe(
       'Custom Choice'

@@ -52,7 +52,7 @@ export function CreateDocumentDialogView({
           {translateText('generated.inline.0404_new_document_e69f5da6')}
         </Button>
       </DialogTrigger>
-      <ScrollableDialogContent>
+      <ScrollableDialogContent desktopSize="form">
         <DialogHeader>
           <DialogTitle>
             {translateText('generated.inline.0405_create_new_document_07d90501')}

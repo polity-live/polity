@@ -1,5 +1,6 @@
 'use client';
 
+import { WikiHeader } from '@/features/shared/ui/wiki/WikiHeader';
 import { FavoriteButton } from '@/features/shared/ui/navigation/FavoriteButton';
 
 import { getEntityGradientClasses, getMotionPreset } from '@/features/shared/theme';
@@ -52,7 +53,7 @@ import {
   getOrderedBranches,
   type AmendmentWorkflowResult,
 } from '@/features/amendments/logic/amendmentBranchDisplay';
-import type { EditingMode } from '@/zero/amendments/editing-mode-policy';
+import { normalizeEditingMode, type EditingMode } from '@/zero/amendments/editing-mode-policy';
 import { queries } from '@/zero/queries';
 import { ActivityLog } from '@/features/shared/ui/wiki/ActivityLog';
 import { canViewEntityActivity } from '@/features/shared/hooks/useEntityActivity';
@@ -132,7 +133,7 @@ function AmendmentWorkflowPhaseRail({
   >;
 
   return (
-    <div className="mx-auto mb-8 w-full max-w-2xl px-3 sm:px-4">
+    <div data-slot="amendment-workflow" className="mx-auto mb-5 w-full max-w-2xl">
       <CivicMotionTimeline
         activeIndex={activeIndex}
         ariaLabel={t('features.amendments.workflowPhases.ariaLabel', 'Amendment workflow')}
@@ -271,231 +272,249 @@ export function AmendmentWikiView({
       };
     });
   const orderedBranches = getOrderedBranches(amendment.current_process_run?.branches ?? []);
-  const primaryBranchMode = getBranchEditingMode(orderedBranches[0] ?? null);
-  const workflowPhase = getAmendmentWorkflowPhase(
-    orderedBranches,
-    amendment.current_process_run?.active_branch_id
-  );
+  // An amendment without process branches uses its document, just as the change-request page does.
+  const primaryBranchMode = orderedBranches.length
+    ? getBranchEditingMode(orderedBranches[0])
+    : normalizeEditingMode(amendment.document?.editing_mode ?? amendment.editing_mode);
+  const workflowPhase = orderedBranches.length
+    ? getAmendmentWorkflowPhase(orderedBranches, amendment.current_process_run?.active_branch_id)
+    : { mode: primaryBranchMode, result: 'pending' as const };
   const branchCount = orderedBranches.length;
   const changeRequestCount =
     amendment.change_requests?.length ?? amendment.change_request_count ?? 0;
   const cloneLabel = translateText('generated.inline.0071_clone_d8cdb573');
   const amendmentVisibility = normalizeRouteVisibility(amendment.visibility);
 
+  const wikiTags =
+    amendment.amendment_hashtags && amendment.amendment_hashtags.length > 0 ? (
+      <HashtagDisplay
+        hashtags={extractHashtags(amendment.amendment_hashtags)}
+        badgeClassName="amendment-tag max-w-full whitespace-normal break-all text-center"
+      />
+    ) : null;
+
   return (
     <>
       {/* Identity and visibility */}
-      <div data-ui-identity="amendment" className="mb-8 text-center">
-        <div className="mb-3 flex min-w-0 flex-col flex-wrap items-center justify-center gap-2 md:flex-row md:gap-3">
-          <h1
-            data-ui-wiki-title=""
-            className="max-w-full min-w-0 font-sans text-2xl font-semibold break-words sm:text-3xl"
+      <WikiHeader
+        media={
+          <EntityWikiMedia
+            coverId={amendmentId}
+            imageUrl={amendment.image_url}
+            videoUrl={amendment.video_url}
+            alt={amendment.title ?? ''}
+          />
+        }
+      >
+        <div data-ui-identity="amendment">
+          <div
+            data-wiki-title
+            className="flex min-w-0 flex-col flex-wrap items-start gap-2 md:flex-row md:items-center"
           >
-            {amendment.title}
-          </h1>
-          <div className="flex max-w-full flex-wrap items-center gap-2 md:contents">
-            <VisibilityBadge
-              value={amendmentVisibility}
-              data-entity-visibility={amendmentVisibility}
+            <h1
+              data-ui-wiki-title=""
+              className="max-w-full min-w-0 font-sans text-2xl font-semibold break-words sm:text-3xl"
             >
-              {t(`common.visibility.${amendmentVisibility}`)}
-            </VisibilityBadge>
-            <EditingModeBadge mode={primaryBranchMode} showIcon />
+              {amendment.title}
+            </h1>
+            <div className="flex max-w-full flex-wrap items-center gap-2 md:contents">
+              <VisibilityBadge
+                value={amendmentVisibility}
+                data-entity-visibility={amendmentVisibility}
+              >
+                {t(`common.visibility.${amendmentVisibility}`)}
+              </VisibilityBadge>
+              <EditingModeBadge mode={primaryBranchMode} showIcon />
+            </div>
           </div>
-        </div>
-        {amendment.amendment_hashtags && amendment.amendment_hashtags.length > 0 ? (
-          <div className="mt-3 md:hidden">
-            <HashtagDisplay
-              hashtags={extractHashtags(amendment.amendment_hashtags)}
-              centered
-              badgeClassName="max-w-full whitespace-normal break-all text-center"
-            />
-          </div>
-        ) : null}
-        {amendment.preamble && (
-          <p className="text-muted-foreground mx-auto max-w-3xl text-base">{amendment.preamble}</p>
-        )}
-
-        {/* Target Collaborator, Target Group and Cloned From Section */}
-        <div className="mt-3 flex flex-wrap items-center justify-center gap-4">
-          {targetCollaborator && (
-            <div className="flex items-center gap-3">
-              <Avatar className="border-background h-10 w-10 border-2">
-                <AvatarImage src={targetCollaborator.imageURL} />
-                <AvatarFallback>
-                  {targetCollaborator.name?.[0]?.toUpperCase() || 'U'}
-                </AvatarFallback>
-              </Avatar>
-              <div className="text-left">
-                <p className="text-sm font-medium">{targetCollaborator.name}</p>
-                <p className="text-muted-foreground text-xs">
-                  {translateText('generated.inline.0068_target_collaborator_fcd5de52')}
-                </p>
-              </div>
+          {wikiTags && (
+            <div data-wiki-tags className="md:hidden">
+              {wikiTags}
             </div>
           )}
-          {targetGroup && (
-            <Link
-              data-action-id="amendments.target-group.open.link"
-              to="/group/$id"
-              params={{ id: targetGroup.id }}
-              className="flex items-center gap-3 transition-opacity hover:opacity-80"
-            >
-              <Avatar className="border-background h-10 w-10 border-2">
-                <AvatarImage src={targetGroup.image_url ?? undefined} />
-                <AvatarFallback>{targetGroup.name?.[0]?.toUpperCase() || 'G'}</AvatarFallback>
-              </Avatar>
-              <div className="text-left">
-                <p className="text-sm font-medium">{targetGroup.name}</p>
-                <p className="text-muted-foreground text-xs">
-                  {translateText('generated.inline.0069_targets_d35260a0')}
-                </p>
-              </div>
-            </Link>
+          {amendment.preamble && (
+            <p className="text-muted-foreground max-w-3xl text-base">{amendment.preamble}</p>
           )}
-          {clonedFrom && (
-            <Link
-              to="/amendment/$id"
-              params={{ id: clonedFrom.id }}
-              className="flex items-center gap-3 transition-opacity hover:opacity-80"
-            >
-              <Avatar className="border-primary h-10 w-10 border-2">
-                <AvatarImage src={clonedFrom.image_url ?? undefined} />
-                <AvatarFallback>
-                  <Copy className="h-5 w-5" />
-                </AvatarFallback>
-              </Avatar>
-              <div className="text-left">
-                <p className="text-sm font-medium">{clonedFrom.title}</p>
-                <p className="text-muted-foreground text-xs">
-                  {translateText('generated.inline.0070_cloned_from_086726de')}
-                </p>
+
+          {/* Target Collaborator, Target Group and Cloned From Section */}
+          <div className="mt-3 flex flex-wrap items-center gap-4 empty:hidden">
+            {targetCollaborator && (
+              <div className="flex items-center gap-3">
+                <Avatar className="border-background h-10 w-10 border-2">
+                  <AvatarImage src={targetCollaborator.imageURL} />
+                  <AvatarFallback>
+                    {targetCollaborator.name?.[0]?.toUpperCase() || 'U'}
+                  </AvatarFallback>
+                </Avatar>
+                <div className="text-left">
+                  <p className="text-sm font-medium">{targetCollaborator.name}</p>
+                  <p className="text-muted-foreground text-xs">
+                    {translateText('generated.inline.0068_target_collaborator_fcd5de52')}
+                  </p>
+                </div>
               </div>
-            </Link>
-          )}
+            )}
+            {targetGroup && (
+              <Link
+                data-action-id="amendments.target-group.open.link"
+                to="/group/$id"
+                params={{ id: targetGroup.id }}
+                className="flex items-center gap-3 transition-opacity hover:opacity-80"
+              >
+                <Avatar className="border-background h-10 w-10 border-2">
+                  <AvatarImage src={targetGroup.image_url ?? undefined} />
+                  <AvatarFallback>{targetGroup.name?.[0]?.toUpperCase() || 'G'}</AvatarFallback>
+                </Avatar>
+                <div className="text-left">
+                  <p className="text-sm font-medium">{targetGroup.name}</p>
+                  <p className="text-muted-foreground text-xs">
+                    {translateText('generated.inline.0069_targets_d35260a0')}
+                  </p>
+                </div>
+              </Link>
+            )}
+            {clonedFrom && (
+              <Link
+                to="/amendment/$id"
+                params={{ id: clonedFrom.id }}
+                className="flex items-center gap-3 transition-opacity hover:opacity-80"
+              >
+                <Avatar className="border-primary h-10 w-10 border-2">
+                  <AvatarImage src={clonedFrom.image_url ?? undefined} />
+                  <AvatarFallback>
+                    <Copy className="h-5 w-5" />
+                  </AvatarFallback>
+                </Avatar>
+                <div className="text-left">
+                  <p className="text-sm font-medium">{clonedFrom.title}</p>
+                  <p className="text-muted-foreground text-xs">
+                    {translateText('generated.inline.0070_cloned_from_086726de')}
+                  </p>
+                </div>
+              </Link>
+            )}
+          </div>
         </div>
-      </div>
 
-      {/* Stats Bar */}
-      <StatsBar
-        items={[
-          {
-            value: amendment.collaborator_count ?? collaboration.collaboratorCount,
-            label: t('components.labels.collaborators', {
-              count: amendment.collaborator_count ?? collaboration.collaboratorCount,
-            }),
-          },
-          {
-            value: subscriberCount,
-            label: t('components.labels.subscribers', { count: subscriberCount }),
-          },
-          {
-            value: amendment.clone_count ?? clones.length,
-            label: t('components.labels.clones', {
-              count: amendment.clone_count ?? clones.length,
-            }),
-          },
-          {
-            value: branchCount,
-            label: t('components.labels.branches', { count: branchCount }),
-          },
-          {
-            value: supportingGroupCount,
-            label: t('components.labels.supportingGroups', { count: supportingGroupCount }),
-          },
-          {
-            value: changeRequestCount,
-            label: t('components.labels.changeRequests', { count: changeRequestCount }),
-          },
-        ]}
-      />
-
-      {/* Action Bar */}
-      <AmendmentWorkflowPhaseRail {...workflowPhase} t={t} />
-
-      <ActionBar>
-        <FavoriteButton
-          favorite={{
-            kind: 'amendment',
-            href: `/amendment/${amendmentId}`,
-            title: amendment.title || t('common.entities.amendment'),
-          }}
+        {/* Stats Bar */}
+        <StatsBar
+          className="amendment-metrics"
+          items={[
+            {
+              value: amendment.collaborator_count ?? collaboration.collaboratorCount,
+              label: t('components.labels.collaborators', {
+                count: amendment.collaborator_count ?? collaboration.collaboratorCount,
+              }),
+            },
+            {
+              value: subscriberCount,
+              label: t('components.labels.subscribers', { count: subscriberCount }),
+            },
+            {
+              value: amendment.clone_count ?? clones.length,
+              label: t('components.labels.clones', {
+                count: amendment.clone_count ?? clones.length,
+              }),
+            },
+            {
+              value: branchCount,
+              label: t('components.labels.branches', { count: branchCount }),
+            },
+            {
+              value: supportingGroupCount,
+              label: t('components.labels.supportingGroups', { count: supportingGroupCount }),
+            },
+            {
+              value: changeRequestCount,
+              label: t('components.labels.changeRequests', { count: changeRequestCount }),
+            },
+          ]}
         />
-        {user ? (
-          <>
-            <SubscribeButton
-              data-action-id="amendments.wiki.toggle.subscription"
-              entityType="amendment"
-              entityId={amendmentId}
-              isSubscribed={isSubscribed}
-              onToggleSubscribe={toggleSubscribe}
-              isLoading={subscribeLoading}
-              compactOnMobile
-            />
-            <MembershipButton
-              data-action-id="amendments.wiki.manage.collaboration"
-              actionType="collaborate"
-              status={collaboration.status}
-              isMember={collaboration.isCollaborator}
-              hasRequested={collaboration.hasRequested}
-              isInvited={collaboration.isInvited}
-              onRequest={collaboration.requestCollaboration}
-              onLeave={collaboration.leaveCollaboration}
-              onAcceptInvitation={collaboration.acceptInvitation}
-              isLoading={collaboration.isLoading}
-              compactOnMobile
-            />
-            <VoteButtons
-              upvotes={upvotes}
-              downvotes={downvotes}
-              userVote={normalizedVoteValue}
-              onVote={handleVote}
-              isPending={isVotePending}
-              orientation="horizontal"
-              presentation="surface"
-            />
-            <Button
-              data-action-id="amendments.wiki.clone.current"
-              variant="outline"
-              size="default"
-              onClick={handleClone}
-              className={compactActionButtonClassName}
-              aria-label={cloneLabel}
-            >
-              <Copy className="mr-0 h-4 w-4 sm:mr-2" />
-              <ResponsiveActionLabel full={cloneLabel} compact={cloneLabel} />
-            </Button>
-          </>
-        ) : null}
-        <ShareButton
-          data-action-id="amendments.wiki.open.share"
-          url={`/amendment/${amendmentId}`}
-          title={amendment.title ?? ''}
-          description={amendment.preamble || amendment.code || ''}
-          shareContextItem={{
-            id: amendmentId,
-            type: 'amendment',
-            title: amendment.title ?? '',
-            description: amendment.preamble || amendment.code || undefined,
-            createdAt: new Date(),
-            status: primaryBranchMode,
-            groupName: targetGroup?.name,
-            collaboratorCount: (collaborators ?? []).length,
-            supportingGroupsCount: supportingGroupCount,
-            tags:
-              amendment.amendment_hashtags
-                ?.map((relation: any) => relation.hashtag?.tag)
-                .filter((tag: any): tag is string => Boolean(tag)) ?? [],
-          }}
-          compactOnMobile
-        />
-      </ActionBar>
 
-      <EntityWikiMedia
-        imageUrl={amendment.image_url}
-        videoUrl={amendment.video_url}
-        alt={amendment.title ?? ''}
-      />
+        {/* Action Bar */}
+        <ActionBar className="amendment-actions">
+          <FavoriteButton
+            favorite={{
+              kind: 'amendment',
+              href: `/amendment/${amendmentId}`,
+              title: amendment.title || t('common.entities.amendment'),
+            }}
+          />
+          {user ? (
+            <>
+              <SubscribeButton
+                data-action-id="amendments.wiki.toggle.subscription"
+                entityType="amendment"
+                entityId={amendmentId}
+                isSubscribed={isSubscribed}
+                onToggleSubscribe={toggleSubscribe}
+                isLoading={subscribeLoading}
+                compactOnMobile
+              />
+              <MembershipButton
+                data-action-id="amendments.wiki.manage.collaboration"
+                actionType="collaborate"
+                status={collaboration.status}
+                isMember={collaboration.isCollaborator}
+                hasRequested={collaboration.hasRequested}
+                isInvited={collaboration.isInvited}
+                onRequest={collaboration.requestCollaboration}
+                onLeave={collaboration.leaveCollaboration}
+                onAcceptInvitation={collaboration.acceptInvitation}
+                isLoading={collaboration.isLoading}
+                compactOnMobile
+              />
+              <VoteButtons
+                upvotes={upvotes}
+                downvotes={downvotes}
+                userVote={normalizedVoteValue}
+                onVote={handleVote}
+                isPending={isVotePending}
+                orientation="horizontal"
+                presentation="surface"
+              />
+              <Button
+                data-action-id="amendments.wiki.clone.current"
+                variant="outline"
+                size="default"
+                onClick={handleClone}
+                className={compactActionButtonClassName}
+                aria-label={cloneLabel}
+              >
+                <Copy className="mr-0 h-4 w-4 sm:mr-2" />
+                <ResponsiveActionLabel full={cloneLabel} compact={cloneLabel} />
+              </Button>
+            </>
+          ) : null}
+          <ShareButton
+            data-action-id="amendments.wiki.open.share"
+            url={`/amendment/${amendmentId}`}
+            title={amendment.title ?? ''}
+            description={amendment.preamble || amendment.code || ''}
+            shareContextItem={{
+              id: amendmentId,
+              type: 'amendment',
+              title: amendment.title ?? '',
+              description: amendment.preamble || amendment.code || undefined,
+              createdAt: new Date(),
+              status: primaryBranchMode,
+              groupName: targetGroup?.name,
+              collaboratorCount: (collaborators ?? []).length,
+              supportingGroupsCount: supportingGroupCount,
+              tags:
+                amendment.amendment_hashtags
+                  ?.map((relation: any) => relation.hashtag?.tag)
+                  .filter((tag: any): tag is string => Boolean(tag)) ?? [],
+            }}
+            compactOnMobile
+          />
+        </ActionBar>
+        {wikiTags && (
+          <div data-wiki-tags className="hidden md:block">
+            {wikiTags}
+          </div>
+        )}
+      </WikiHeader>
 
       {/* Amendment Video */}
       {amendment.youtube && (
@@ -506,13 +525,6 @@ export function AmendmentWikiView({
             className="mx-auto aspect-video w-full max-w-4xl rounded-lg shadow-lg"
             allowFullScreen
           />
-        </div>
-      )}
-
-      {/* Hashtags */}
-      {amendment.amendment_hashtags && amendment.amendment_hashtags.length > 0 && (
-        <div className="mb-6 hidden md:block">
-          <HashtagDisplay hashtags={extractHashtags(amendment.amendment_hashtags)} centered />
         </div>
       )}
 
@@ -541,6 +553,8 @@ export function AmendmentWikiView({
         }}
         className="mb-8"
       />
+
+      <AmendmentWorkflowPhaseRail {...workflowPhase} t={t} />
 
       <WikiParticipationDirectory
         title={translateText('generated.inline.0020_collaborators_6eb695e5', 'Collaborators')}

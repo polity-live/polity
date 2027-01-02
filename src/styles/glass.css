@@ -1,0 +1,569 @@
+/* A fixed colour field gives translucent controls a backdrop even on short pages.
+   Documents and pinned table cells retain solid paper. */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  @media not (prefers-reduced-transparency: reduce) {
+    :root[data-app-design='glass']
+      :is(
+        [data-ui-shell='workspace'],
+        [data-studio-workspace],
+        [data-city-design],
+        [data-network-viewport] [data-network-canvas='fullscreen'],
+        [data-slot='ballot-canvas']
+      ) {
+      background:
+        radial-gradient(ellipse 52% 80% at 2% 48%, #81c7ad99, transparent 90%),
+        radial-gradient(ellipse 48% 65% at 94% 5%, #ffb789a8, transparent 95%),
+        radial-gradient(ellipse 65% 85% at 77% 113%, #aea2d3a6, transparent 90%),
+        linear-gradient(125deg, #faf1dc, #f4fbf7 50%, #fff2eb);
+      background-attachment: fixed;
+    }
+    :root.dark[data-app-design='glass']
+      :is(
+        [data-ui-shell='workspace'],
+        [data-studio-workspace],
+        [data-city-design],
+        [data-network-viewport] [data-network-canvas='fullscreen'],
+        [data-slot='ballot-canvas']
+      ) {
+      background:
+        radial-gradient(ellipse 52% 80% at 2% 48%, #276555b3, transparent 90%),
+        radial-gradient(ellipse 48% 65% at 94% 5%, #98533794, transparent 95%),
+        radial-gradient(ellipse 65% 85% at 77% 113%, #4f396eae, transparent 90%), #131518;
+      background-attachment: fixed;
+    }
+    :root[data-app-design='glass']
+      :is(
+        [data-network-viewport] [data-network-panel],
+        [data-network-viewport] .react-flow__controls,
+        [data-agenda-toolbar],
+        [data-editor-strip],
+        [data-studio-chat] [data-project-chat-dock] > button,
+        [data-document-editor] ~ [data-project-chat-dock] > button,
+        [data-studio-surface] [data-slot='canvas-requests'],
+        [data-studio-surface] .polity-canvas-context-toolbar,
+        [data-slot='docs-toolbar'],
+        [data-slot='tabs-list'],
+        [data-slot='collection-toggle'],
+        [data-slot='timeline-mode'],
+        [data-slot='form-style'],
+        [data-slot='section-progress-topbar'],
+        [data-create-flow] [data-create-action-bar],
+        [data-slot='decision-widget'] > div:first-child
+      ) {
+      background: var(--tissue);
+      box-shadow: var(--spec);
+      border-color: transparent;
+      backdrop-filter: var(--diffuse);
+      -webkit-backdrop-filter: var(--diffuse);
+    }
+
+    :root[data-app-design='glass']
+      [data-slot='form-style']
+      button[data-create-option][aria-pressed='true'] {
+      background: var(--glass-key);
+      border-color: var(--glass-edge);
+      box-shadow:
+        var(--glass-rim),
+        inset 0 0 0 1px var(--glass-edge);
+    }
+    :root[data-app-design='glass'] [data-ui-search] {
+      background: transparent;
+    }
+    :root[data-app-design='glass']
+      [data-city-design]
+      [data-tutorial-anchor='city-design-map-canvas'] {
+      background: transparent;
+    }
+    :root[data-app-design='glass']
+      [data-city-design]
+      :is([data-city-measure], [data-editor-strip])
+      button[aria-pressed='true'] {
+      color: var(--foreground);
+      background: var(--glass-key), color-mix(in srgb, var(--foreground) 15%, transparent);
+      box-shadow:
+        var(--glass-rim),
+        inset 0 0 0 1px var(--glass-edge);
+    }
+    @container (width >= 22rem) and ((width < 48rem) or (height < 22rem)) {
+      :root[data-app-design='glass']
+        [data-city-design]
+        [data-city-legend]:only-child
+        > div[data-state='open'] {
+        background: var(--glass-reflection), rgb(var(--glass-pigment) / 96%);
+        box-shadow: var(--spec);
+      }
+    }
+    /* Artwork and the 3D scene can have opposite brightness to the controls. */
+    :root[data-app-design='glass']
+      :is(
+        .polity-director,
+        .polity-presentation-buttons,
+        [data-city-design] [data-city-legend],
+        [data-city-design] [data-city-measure],
+        [data-city-design] ~ [data-project-chat-dock] > button
+      ) {
+      background: var(--glass-reflection), rgb(var(--glass-pigment) / 82%);
+      box-shadow: var(--spec);
+      border-color: transparent;
+      backdrop-filter: var(--diffuse);
+      -webkit-backdrop-filter: var(--diffuse);
+    }
+
+    :root[data-app-design='glass'] [data-role-matrix] {
+      background: var(--glass-panel);
+      box-shadow: var(--glass-rim);
+      border-color: var(--glass-edge);
+      & th:not(:first-child) {
+        background: var(--tissue);
+      }
+      & > div:not([data-swipe-lock]) tr > :first-child {
+        background: transparent;
+      }
+    }
+
+    /* Use translucency once, on the whole surface. Keep solid backing when
+       the trailing actions must cover scrolling cells on a wide table. */
+    :root[data-app-design='glass']
+      [data-roster]
+      :is([data-slot='data-table-surface'], [data-slot='virtual-data-table']):not(
+        :has([data-swipe-lock])
+      ) {
+      background: var(--glass-panel);
+      border-radius: var(--ui-card-radius);
+      box-shadow: var(--glass-rim);
+      border: 1px solid var(--glass-edge);
+    }
+    :root[data-app-design='glass']
+      [data-roster]
+      :not([data-swipe-lock])
+      > [data-slot='data-table'] {
+      border: none;
+      background: transparent;
+      & :is(thead, th, tbody tr:not(:hover), tbody td) {
+        background: transparent;
+      }
+      & thead tr:has(th) {
+        background: var(--tissue);
+        -webkit-backdrop-filter: var(--diffuse);
+        backdrop-filter: var(--diffuse);
+      }
+      & tbody tr:hover,
+      & tbody tr:focus-within {
+        background: color-mix(in srgb, var(--foreground) 5%, transparent);
+      }
+    }
+
+    /* Tint panels independently of the foreground palette. A translucent fill keeps
+       the backdrop visible even where additional blurs would trap fixed children. */
+    :root[data-app-design='glass'] {
+      --glass-panel:
+        linear-gradient(128deg, #ffffff68, #ffffff1a 36%, #ffffff30 82%, #ffffff62),
+        rgb(var(--glass-pigment) / 29%);
+      --glass-key: linear-gradient(146deg, #ffffffa6, #ffffff38 52%, #ffffff73);
+      --glass-inset: linear-gradient(140deg, #ffffff59, #ffffff26 66%, #ffffff55);
+      --glass-edge: #ffffff9e;
+      --glass-rim:
+        inset 0 1px 1px #ffffffcc, inset 0 -1px 1px #ffffff68, 0 1px 3px #202d3a13,
+        0 5px 13px -6px #26383c42;
+      --glass-well: inset 0 1px 3px #1f2c3719, inset 0 -1px #ffffff68, 0 1px #ffffff78;
+    }
+    :root.dark[data-app-design='glass'] {
+      --glass-panel:
+        linear-gradient(129deg, #ffffff12, transparent 58%, #ffffff0c),
+        rgb(var(--glass-pigment) / 39%);
+      --glass-key: linear-gradient(148deg, #ffffff3d, #ffffff12 56%, #ffffff29);
+      --glass-inset: linear-gradient(140deg, #09081655, #1a1b2440 70%, #ffffff0a);
+      --glass-edge: #ffffff30;
+      --glass-rim: inset 0 1px 1px #ffffff54, inset 0 -1px 1px #ffffff18, 0 4px 12px -4px #0007;
+      --glass-well: inset 0 1px 4px #0003, 0 1px #ffffff12;
+    }
+    :root[data-app-design='glass']
+      :is(
+        [data-slot='settings-page'],
+        [data-ui-wiki-tabs],
+        [data-slot='wiki-participation-directory'],
+        [data-ui-messages]
+      )
+      [data-slot='card'][data-surface='default'],
+    :root[data-app-design='glass']
+      :is(
+        [data-slot='decision-widget'],
+        [data-todo-status],
+        [data-ui-todo-panel],
+        [data-media-upload] [data-slot='file-dropzone'][data-drag-active='false'],
+        :is([data-slot='discussions-page-content'], [data-comment-thread])
+          [data-slot='vote-buttons'],
+        [data-process-selector] [data-slot='typeahead-selected'],
+        a[data-studio-tile],
+        [data-slot='docs-guide'],
+        [data-price-tier],
+        .landing-step.bg-card,
+        [data-slot='statement-thumbnail'],
+        [data-agenda-surface],
+        [data-agenda-card],
+        [data-change-request='detail']:is([data-current], :has(> [data-state='open'])),
+        [data-change-mode='notice'],
+        [data-create-flow] [data-ui-review],
+        .timeline-card
+      ) {
+      background: var(--glass-panel);
+      border-color: var(--glass-edge);
+      box-shadow: var(--spec);
+    }
+    :root[data-app-design='glass'] [data-studio-surface] > .polity-canvas {
+      background: color-mix(in srgb, var(--background) 55%, transparent);
+    }
+    :root[data-app-design='glass'] [data-studio-strip='status'] > input {
+      background: var(--glass-inset);
+      border-color: var(--glass-edge);
+      box-shadow: var(--glass-well);
+    }
+    :root[data-app-design='glass'] [data-workspace-preview][data-presentation='adaptive'] {
+      --glass-opacity: 68%;
+      box-shadow:
+        var(--spec),
+        inset 0 1px var(--glass-edge);
+    }
+    :root[data-app-design='glass']
+      [data-ui-flow='vote']
+      input[type='password'][data-ui-control='input']:not([aria-invalid='true']) {
+      background: var(--glass-inset), color-mix(in srgb, var(--foreground) 7%, transparent);
+      border-color: color-mix(in srgb, var(--foreground) 27%, transparent);
+      box-shadow: var(--glass-well);
+    }
+    :root[data-app-design='glass'] [data-ui-flow='vote'] [data-ui-choice] {
+      background: var(--glass-key);
+      border-color: var(--glass-edge);
+      box-shadow: var(--glass-rim);
+    }
+    :root[data-app-design='glass'] [data-ui-flow='vote'] [data-ui-choice][aria-pressed='true'] {
+      background: var(--glass-key), color-mix(in srgb, var(--primary) 10%, transparent);
+      border-color: var(--primary);
+      box-shadow:
+        var(--glass-rim),
+        inset 0 0 0 1px var(--primary);
+    }
+    @media (hover: hover) {
+      :root[data-app-design='glass'] [data-ui-flow='vote'] [data-ui-choice]:hover {
+        border-color: var(--primary);
+      }
+    }
+    :root[data-app-design='glass']
+      [data-slot='dialog-content']:has([data-slot='ballot-canvas'])
+      > [data-slot='dialog-close'],
+    :root[data-app-design='glass'] [data-workspace-preview] > [data-slot='dialog-close'],
+    :root[data-app-design='glass']
+      [data-slot='preview-actions']
+      [data-action-id='workspace.favorite.toggle'] {
+      background: var(--glass-key);
+      box-shadow: var(--glass-rim);
+    }
+    :root[data-app-design='glass'] [data-timeline-item-id]:not([data-has-result]) {
+      background: var(--glass-panel);
+      box-shadow:
+        inset 0 1px var(--glass-edge),
+        0 1px 3px #16221f0d;
+    }
+    :root[data-app-design='glass']
+      [data-timeline-item-id]:not([data-has-result])[aria-current='true'] {
+      box-shadow:
+        var(--glass-rim),
+        inset 0 0 0 1px var(--glass-edge);
+    }
+    :root[data-app-design='glass']
+      :is([data-slot='settings-page'], [data-ui-wiki-tabs])
+      [data-slot='card'][data-surface='default'] {
+      backdrop-filter: blur(15px) saturate(133%);
+      -webkit-backdrop-filter: blur(15px) saturate(133%);
+    }
+    :root[data-app-design='glass']
+      :is(
+        .timeline-card,
+        [data-search-masonry] .polity-result,
+        [data-timeline-result] .polity-result
+      )
+      :is([data-timeline-card-header], [data-timeline-card-content]) {
+      background-color: transparent;
+      border-color: transparent;
+    }
+    :root[data-app-design='glass']
+      :is(
+        [data-slot='docs-search-trigger'],
+        [data-ui-control='input']:not(
+          [type='file'],
+          [type='color'],
+          [type='range'],
+          [data-slot='input-group'] *
+        ),
+        [data-ui-control='textarea']:not([data-slot='input-group'] *, [data-ui-composer] *),
+        [data-slot='input-group'],
+        [data-ui-control='select-trigger'],
+        [data-slot='rich-text-field']
+      ):not([aria-invalid='true']) {
+      background: var(--glass-inset);
+      border: 1px solid var(--glass-edge);
+      border-radius: var(--ui-field-radius);
+      box-shadow: var(--glass-well);
+      color: var(--foreground);
+    }
+    /* The toolbar is part of the canvas until content actually passes beneath it. */
+    :root[data-app-design='glass'] [data-slot='feed-toolbar'] {
+      background: transparent;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      &[data-pinned] {
+        background: rgb(var(--glass-pigment) / 78%);
+        border-radius: var(--ui-card-radius);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        box-shadow: var(--glass-rim);
+      }
+    }
+    :root[data-app-design='glass']
+      [data-ui-notifications]
+      [data-slot='feed-toolbar']
+      [data-slot='tabs-list'] {
+      background: transparent;
+      box-shadow: none;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      padding-block: 0.125rem;
+    }
+    :root[data-app-design='glass'] [data-slot='notification-card']:is(:focus-within, :hover) {
+      background: var(--glass-inset);
+    }
+    :root[data-app-design='glass'] .public-landing-page {
+      background: rgb(var(--glass-pigment) / 30%);
+    }
+    :root[data-app-design='glass']
+      :is(.public-landing-page, .public-info-page)
+      [data-ui-variant='outline'] {
+      background: var(--glass-key);
+      border-color: var(--glass-edge);
+      box-shadow: var(--glass-rim);
+    }
+    :root[data-app-design='glass'] .public-info-page [data-price-tier][data-featured] {
+      border-color: var(--foreground);
+    }
+    :root[data-app-design='glass'] .landing-step.bg-card {
+      backdrop-filter: var(--diffuse);
+      -webkit-backdrop-filter: var(--diffuse);
+    }
+    :root[data-app-design='glass'] :is(.public-info-page, [data-slot='docs-shell']) {
+      background: rgb(var(--glass-pigment) / 57%);
+    }
+    :root[data-app-design='glass'] [data-slot='docs-shell'] > aside {
+      background: var(--glass-panel);
+      border-color: var(--glass-edge);
+    }
+    :root[data-app-design='glass'] [data-slot='docs-search-trigger']:focus-visible {
+      outline: 2px solid var(--ring);
+      outline-offset: 2px;
+    }
+    :root[data-app-design='glass'] [data-create-flow] [data-create-action-bar] {
+      padding-inline: 0.6rem;
+      border-radius: var(--ui-card-radius);
+    }
+    :root[data-app-design='glass'] [data-create-flow] select[data-ui-control] option {
+      background: var(--card);
+      color: var(--card-foreground);
+    }
+    :root[data-app-design='glass'] [data-slot='rich-text-field'] [role='toolbar'] {
+      background: transparent;
+      border-color: transparent;
+      box-shadow: none;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+    :root[data-app-design='glass'] [data-slot='rich-text-field'] > div:first-child {
+      background: var(--glass-key);
+      border-color: var(--glass-edge);
+    }
+    :root[data-app-design='glass']
+      :is(
+        [data-ui-control='input'],
+        [data-ui-control='textarea'],
+        [data-ui-control='select-trigger'],
+        [data-slot='input-group'],
+        [data-slot='rich-text-field']
+      ):focus-within {
+      outline: 2px solid var(--ring);
+      outline-offset: 2px;
+    }
+    :root[data-app-design='glass'] [data-slot='input-group'] :is(input, textarea):focus {
+      outline: none;
+    }
+    :root[data-app-design='glass']
+      :is(
+        :is([data-slot='discussions-page-content'], [data-comment-thread])
+          [data-slot='discussion-collapse-toggle'],
+        :is([data-slot='discussions-page-content'], [data-comment-thread])
+          [data-slot='discussion-action-bar']
+          > button:hover,
+        [data-editor-strip='document-actions'] button[data-ui-variant='outline']:not(:hover),
+        [data-media-upload] [data-slot='file-dropzone'] button:not(:hover),
+        .amendment-tag,
+        .amendment-actions [data-ui-variant='outline']:not([aria-pressed='true']):not(:hover),
+        [data-nav-selected='true'],
+        [data-editor-strip] button[aria-pressed='true'],
+        [data-slot='docs-guide']:is(:focus-visible, :hover),
+        [data-ui-page='access'] [data-ui-variant='outline'],
+        [data-slot='notification-controls'] [data-ui-variant='outline'],
+        [data-slot='collection-toggle'] button[aria-pressed='true'],
+        [data-slot='timeline-mode'] [aria-checked='true'],
+        [data-slot='section-progress-topbar'] ol button[aria-current='step'],
+        [data-slot='tabs-trigger'][data-state='active'],
+        div[data-slot='typeahead-selected'],
+        .entity-search-card-no-spotlight:has(> [data-slot='typeahead-selected']),
+        [data-slot='conversation-filters'] > button[aria-pressed='true'],
+        [data-ui-messages] [data-conversation-id][aria-pressed='true']
+      ) {
+      background: var(--glass-key);
+      color: var(--foreground);
+      border-color: var(--glass-edge);
+      box-shadow: var(--glass-rim);
+    }
+    :root[data-app-design='glass']
+      :is([data-nav-selected='true'], [data-slot='tabs-trigger'][data-state='active']) {
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      box-shadow:
+        var(--glass-rim),
+        inset 0 0 0 1px var(--glass-edge);
+    }
+    /* Keep highlights on nested controls without re-filtering an existing glass layer. */
+    :root[data-app-design='glass']
+      :is(
+        [data-slot='settings-page'] [data-slot='card'][data-surface='default'],
+        [data-ui-wiki-tabs] [data-slot='card'][data-surface='default'],
+        [data-slot='feed-toolbar'][data-pinned],
+        [data-slot='dialog-content'],
+        [data-slot='sheet-content'],
+        [data-editor-strip],
+        [data-slot='settings-action-bar']
+      )
+      :is(
+        [data-ui-control='input'],
+        [data-ui-control='select-trigger'],
+        [data-slot='input-group'],
+        [data-slot='tabs-list'],
+        [data-slot='collection-toggle'],
+        [data-slot='rich-text-field'],
+        [data-ui-control='textarea']
+      ) {
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+    :root[data-app-design='glass'] [data-slot='conversation-filters'] {
+      background: var(--glass-inset);
+      box-shadow: var(--glass-well);
+    }
+    /* A resting choice sits in the field. Only a selected option is raised. */
+    :root[data-app-design='glass']
+      :is([data-ui-visibility], [data-slot='settings-page'], [data-create-flow])
+      [data-create-option]:where(:not([data-create-action='set-form-style'])) {
+      background: var(--glass-inset);
+      border-color: var(--glass-edge);
+      color: var(--foreground);
+      box-shadow: var(--glass-well);
+    }
+    :root[data-app-design='glass']
+      [data-create-option]:is([aria-pressed='true'], :has([aria-checked='true'])) {
+      box-shadow:
+        var(--glass-rim),
+        inset 0 0 0 1.5px color-mix(in srgb, currentColor 72%, transparent);
+      background: var(--glass-key);
+      color: var(--foreground);
+    }
+  }
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  @media not (prefers-reduced-transparency: reduce) {
+    :root[data-app-design='glass'] {
+      /* One lens for the whole project thread. The subtle colour reflections
+         stay visible when the panel is placed over white document paper. */
+      & [data-project-chat-dock] > section[role='dialog'] {
+        background:
+          radial-gradient(ellipse 100% 58% at 0% 0%, #96d4ba36, transparent),
+          radial-gradient(ellipse 84% 47% at 100% 5%, #ffbd8638, transparent),
+          radial-gradient(ellipse 110% 45% at 85% 102%, #bdb1df40, transparent),
+          var(--glass-reflection), rgb(var(--glass-pigment) / 67%);
+        border: 1px solid var(--glass-edge);
+        backdrop-filter: blur(32px) saturate(135%);
+        -webkit-backdrop-filter: blur(32px) saturate(135%);
+        box-shadow:
+          var(--glass-rim),
+          0 20px 60px -16px #211d304a,
+          0 1px 5px #2218270e;
+        & [data-ui-composer] {
+          background: var(--glass-key), rgb(var(--glass-pigment) / 32%);
+          backdrop-filter: none;
+          -webkit-backdrop-filter: none;
+          box-shadow:
+            var(--glass-rim),
+            inset 0 0 0 1px var(--glass-edge);
+          &:focus-within {
+            outline: 2px solid var(--ring);
+            outline-offset: 1px;
+          }
+        }
+        & [data-slot='assistant-tools'] [data-ui-control='select-trigger'] {
+          background: transparent;
+          box-shadow: none;
+          border: 0;
+        }
+      }
+      &.dark [data-project-chat-dock] > section[role='dialog'] {
+        background:
+          radial-gradient(ellipse 88% 55% at 0% 0%, #6eb29c2a, transparent),
+          radial-gradient(ellipse 85% 42% at 95% 0%, #fb996425, transparent),
+          radial-gradient(ellipse 105% 44% at 82% 100%, #a693ed29, transparent),
+          var(--glass-reflection), rgb(var(--glass-pigment) / 78%);
+      }
+    }
+    @media (hover: hover) {
+      :root[data-app-design='glass'] {
+        --glass-hover: linear-gradient(130deg, #ffffff85, #ffffff22 56%, #ffffff52);
+        --glass-hover-edge:
+          inset 0 1px 0 #ffffffc4, inset 0 0 0 1px #ffffff65, 0 3px 9px -5px #27293932;
+        &.dark {
+          --glass-hover: linear-gradient(130deg, #ffffff29, #ffffff0d 56%, #ffffff1d);
+          --glass-hover-edge:
+            inset 0 1px 0 #ffffff47, inset 0 0 0 1px #ffffff14, 0 3px 9px -5px #00000066;
+        }
+        /* Surface hover classes are shared by links, menu items, list rows
+           and icon controls. Preserve filled, destructive and selected states. */
+        &
+          :is(
+            [data-ui-control='button']:is([data-ui-variant='ghost'], [data-ui-variant='outline']),
+            [data-slot='tabs-trigger'],
+            [data-slot='notification-card'],
+            [data-workspace-row],
+            [data-slot='conversation-filters'] > button,
+            [data-conversation-id],
+            [class*='hover:bg-accent'],
+            [class*='hover:bg-muted'],
+            [class*='hover:bg-secondary'],
+            [role='menuitem'],
+            [role='menuitemradio'],
+            [role='option']
+          ):hover:not(
+            :disabled,
+            [aria-disabled='true'],
+            [data-disabled],
+            [data-ui-variant='destructive'],
+            [data-variant='destructive'],
+            [data-ui-variant='default'],
+            [aria-pressed='true'],
+            [data-state='active'],
+            [data-state='checked'],
+            [data-nav-selected='true']
+          ) {
+          background: var(--glass-hover);
+          box-shadow: var(--glass-hover-edge);
+        }
+      }
+    }
+  }
+}

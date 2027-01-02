@@ -1,4 +1,5 @@
-import { useCallback, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import { revealSelectedItem } from '@/features/shared/ui/navigation/revealSelectedItem';
 
 import { PageHeader } from '@/features/shared/ui/layout';
 import { Tabs, TabsList, TabsTrigger } from '@/features/shared/ui/ui/tabs';
@@ -28,7 +29,6 @@ export function SettingsPage({
   children,
   className,
   contentClassName,
-  size = 'default',
   headingMode = 'visible',
 }: SettingsPageProps) {
   return (
@@ -37,7 +37,7 @@ export function SettingsPage({
       className={cn(
         'mx-auto w-full pb-6',
         (headingMode === 'visible' || actions) && 'space-y-6',
-        size === 'wide' ? 'max-w-7xl' : 'max-w-5xl',
+        'max-w-7xl',
         className
       )}
     >
@@ -76,18 +76,6 @@ export function SettingsTabs<TValue extends string>({
   listClassName,
   action,
 }: SettingsTabsProps<TValue>) {
-  const revealActiveTab = useCallback((tab: HTMLButtonElement | null) => {
-    const list = tab?.closest<HTMLElement>('[role="tablist"]');
-    if (!tab || !list) return;
-
-    const { left, right } = tab.getBoundingClientRect();
-    const visibleLeft = list.getBoundingClientRect().left + list.clientLeft;
-    const visibleRight = visibleLeft + list.clientWidth;
-    const offset = left < visibleLeft ? left - visibleLeft : Math.max(0, right - visibleRight);
-
-    if (offset !== 0) list.scrollLeft += offset;
-  }, []);
-
   return (
     <Tabs
       value={value}
@@ -97,6 +85,7 @@ export function SettingsTabs<TValue extends string>({
       <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative min-w-0 flex-1">
           <TabsList
+            data-horizontal-rail=""
             className={cn(
               'scrollbar-hide border-border/60 bg-muted/35 h-auto w-full justify-start gap-1 overflow-x-auto rounded-lg p-1 shadow-none',
               listClassName
@@ -105,7 +94,7 @@ export function SettingsTabs<TValue extends string>({
             {tabs.map(tab => (
               <TabsTrigger
                 key={tab.value}
-                ref={tab.value === value ? revealActiveTab : undefined}
+                ref={tab.value === value ? revealSelectedItem : undefined}
                 data-action-id="shared.settings-layout.select.tabs-trigger"
                 value={tab.value}
                 disabled={tab.disabled}

@@ -10,6 +10,11 @@ vi.mock('@tanstack/react-router', async () => {
 
   return {
     ...actual,
+    Link: ({ children, params, 'aria-current': current }: any) => (
+      <a href={'/group/' + params.id + '/operation/' + params.section} aria-current={current}>
+        {children}
+      </a>
+    ),
     useLocation: () => ({ hash: '' }),
   };
 });
@@ -90,6 +95,7 @@ vi.mock('@/features/shared/ui/feedback', () => ({
 import { Route as EditorLayoutRoute } from '../../../routes/_authed/group/$id/editor';
 import { Route as EditorIndexRoute } from '../../../routes/_authed/group/$id/editor/index';
 import { Route as EditorDocRoute } from '../../../routes/_authed/group/$id/editor/$docId';
+import { Route as SectionRoute } from '../../../routes/_authed/group/$id/operation_.$section';
 import { Route as OperationRoute } from '../../../routes/_authed/group/$id/operation';
 
 function missingRouteComponent(routeName: string) {
@@ -281,7 +287,27 @@ describe('group editor and operation routes', () => {
     expect(screen.queryByTestId('access-denied')).not.toBeNull();
   });
 
-  it('renders operation sections in read-only mode when only view rights are present', () => {
+  it('waits for access before opening a deep link and rejects invalid sections', () => {
+    const Section = SectionRoute.options.component ?? missingRouteComponent('operation section');
+    vi.spyOn(SectionRoute, 'useParams').mockReturnValue({
+      id: 'group-1',
+      section: 'links',
+    } as never);
+    usePermissionsMock.mockReturnValue(createPermissions({ isLoading: true }));
+    const view = render(<Section />);
+    expect(screen.getByTestId('page-skeleton')).toBeTruthy();
+    usePermissionsMock.mockReturnValue(
+      createPermissions({ isMember: false, views: { groupLinks: true } })
+    );
+    view.rerender(<Section />);
+    expect(screen.getByTestId('access-denied')).toBeTruthy();
+    const beforeLoad = SectionRoute.options.beforeLoad!;
+    expect(() => beforeLoad({ params: { section: 'bad-section' } } as never)).toThrow();
+    expect(beforeLoad({ params: { section: 'links' } } as never)).toBeUndefined();
+  });
+  it('opens only the linked operation section and preserves read-only controls', () => {
+    const Section = SectionRoute.options.component ?? missingRouteComponent('operation section');
+    const params = vi.spyOn(SectionRoute, 'useParams');
     vi.spyOn(OperationRoute, 'useParams').mockReturnValue({ id: 'group-1' } as never);
     usePermissionsMock.mockReturnValue(
       createPermissions({
@@ -302,15 +328,30 @@ describe('group editor and operation routes', () => {
     );
     useGroupOperationPageMock.mockReturnValue(createOperationPageState());
 
-    render(<GroupOperationPage />);
-
+    const view = render(<GroupOperationPage />);
+    const paths = screen.getAllByRole('link').map(a => a.getAttribute('href'));
+    expect(paths).toEqual(
+      ['todo', 'links', 'payments', 'documents'].map(tab => '/group/group-1/operation/' + tab)
+    );
+    expect(screen.getByTestId('todos-section').getAttribute('data-can-manage-todos')).toBe('false');
+    expect(screen.queryByTestId('links-section')).toBeNull();
+    const open = (section: string) => {
+      params.mockReturnValue({ id: 'group-1', section } as never);
+      view.rerender(<Section />);
+    };
+    open('links');
+    expect(screen.queryByTestId('todos-section')).toBeNull();
     expect(screen.getByTestId('links-section').getAttribute('data-has-add-link')).toBe('false');
+    open('payments');
     expect(screen.getByTestId('payments-section').getAttribute('data-can-manage-payments')).toBe(
       'false'
     );
-    expect(screen.getByTestId('todos-section').getAttribute('data-can-manage-todos')).toBe('false');
+    open('documents');
     expect(
       screen.getByTestId('group-documents-list').getAttribute('data-can-manage-documents')
     ).toBe('false');
+    open('datasets');
+    expect(screen.getByTestId('access-denied')).toBeTruthy();
+    expect(screen.queryByTestId('group-documents-list')).toBeNull();
   });
 });

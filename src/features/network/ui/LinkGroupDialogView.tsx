@@ -263,6 +263,7 @@ export function LinkGroupDialogView({
         )}
       </DialogTrigger>
       <ManagementDialogContent
+        desktopSize={submissionActive ? undefined : 'selection'}
         onInteractOutside={event => {
           if (
             tutorialActive &&
@@ -276,7 +277,7 @@ export function LinkGroupDialogView({
         className={
           submissionActive
             ? 'h-dvh max-h-none w-screen max-w-none overflow-hidden rounded-none border-0 bg-transparent p-0 shadow-none sm:max-w-none'
-            : 'h-[min(90dvh,46rem)] sm:max-w-[760px]'
+            : 'h-[min(90dvh,46rem)]'
         }
       >
         {!submissionActive ? (

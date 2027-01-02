@@ -85,7 +85,7 @@ export function AssignHolderDialogView({
   const formId = useId();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <ManagementDialogContent className="max-w-[500px]">
+      <ManagementDialogContent desktopSize="selection">
         <ManagementDialogHeader>
           <DialogTitle>
             {translateText('generated.inline.0646_assign_incumbent_d397e41f')}
@@ -217,7 +217,7 @@ export function AssignHolderDialogView({
                                 <AvatarImage src={user.avatar ?? undefined} />
                                 <AvatarFallback>{displayName?.[0] || 'U'}</AvatarFallback>
                               </Avatar>
-                              <div className="flex flex-col">
+                              <div className="flex min-w-0 flex-col [overflow-wrap:anywhere]">
                                 <span className="font-medium">{displayName}</span>
                                 {user.handle && (
                                   <span className="text-muted-foreground text-xs">

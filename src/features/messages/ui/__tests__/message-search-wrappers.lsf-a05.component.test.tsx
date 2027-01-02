@@ -10,6 +10,7 @@ const mocks = vi.hoisted(() => ({
   spatialController: vi.fn(() => ({ mapItems: [], cells: [] })),
   spatialMap: vi.fn(() => null),
   spatialList: vi.fn(() => null),
+  masonryController: vi.fn(() => ({ items: [{ key: 'row1', lane: 1 }], lanes: 2 })),
   virtualController: vi.fn(() => ({ rows: ['row'] })),
   virtualView: vi.fn(() => null),
 }));
@@ -28,6 +29,7 @@ vi.mock('@/features/search/ui/SpatialSearchResultsList', () => ({
   SpatialSearchResultsList: mocks.spatialList,
 }));
 vi.mock('@/features/search/hooks/useVirtualSearchGridController', () => ({
+  useSearchMasonry: mocks.masonryController,
   useVirtualSearchGridController: mocks.virtualController,
 }));
 vi.mock('@/features/search/ui/VirtualSearchGridView', () => ({
@@ -117,6 +119,12 @@ describe('message and search LSF wrapper contracts', () => {
       <>
         <SpatialSearchView context={context} permalinkID="result-1" onTotalChange={onTotalChange} />
         <VirtualSearchGrid context={context} permalinkID="result-1" onTotalChange={onTotalChange} />
+        <VirtualSearchGrid
+          compact
+          context={context}
+          permalinkID="result-1"
+          onTotalChange={onTotalChange}
+        />
       </>
     );
     expect(mocks.spatialController).toHaveBeenCalledWith({
@@ -126,7 +134,17 @@ describe('message and search LSF wrapper contracts', () => {
     });
     expect(mocks.spatialMap).toHaveBeenCalledOnce();
     expect(mocks.spatialList).toHaveBeenCalledOnce();
+    expect(mocks.masonryController).toHaveBeenCalledWith({
+      context,
+      permalinkID: 'result-1',
+      onTotalChange,
+    });
+    expect(mocks.virtualView).toHaveBeenCalledWith(
+      { cells: [], totalHeight: 0, masonry: { items: [{ key: 'row1', lane: 1 }], lanes: 2 } },
+      undefined
+    );
     expect(mocks.virtualController).toHaveBeenCalledWith({
+      compact: true,
       context,
       permalinkID: 'result-1',
       onTotalChange,

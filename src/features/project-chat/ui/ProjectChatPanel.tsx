@@ -53,6 +53,15 @@ export function ProjectChatPanel({
   const drag = useRef<PanelDrag | null>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const restoreTriggerFocus = useRef(false);
+  const restoreCreateFocus = useRef<HTMLButtonElement | null>(null);
+  // A native disabled button can drop keyboard focus. Return it after the enabling
+  // commit, unless the user has moved to another control while waiting.
+  React.useLayoutEffect(() => {
+    if (creating) return;
+    const button = restoreCreateFocus.current;
+    restoreCreateFocus.current = null;
+    if (open && button && document.activeElement === document.body) button.focus();
+  }, [creating, open]);
   const autoCreateAttempt = useRef('');
   const key = scopeKey(scope);
   useEffect(() => {
@@ -209,7 +218,7 @@ export function ProjectChatPanel({
       <button
         ref={triggerRef}
         type="button"
-        className="bg-background hover:bg-muted flex h-11 min-w-44 items-center gap-2 rounded-t-lg border px-4 text-sm font-medium shadow-lg"
+        className="bg-background hover:bg-muted flex h-11 min-w-44 items-center gap-2 rounded-t-lg border px-4 text-sm font-medium shadow-md"
         aria-controls={panelId}
         aria-expanded={open}
         hidden={open}
@@ -228,7 +237,7 @@ export function ProjectChatPanel({
         hidden={!open}
         inert={!open ? true : undefined}
         style={size ? { width: size.width, height: size.height } : undefined}
-        className="bg-background relative flex h-[min(72dvh,42rem)] max-h-[calc(100dvh-var(--app-shell-mobile-top-offset,0rem)-var(--project-chat-bottom-offset)-env(safe-area-inset-bottom,0px)-1rem)] min-h-0 w-[calc(100vw-2rem)] max-w-[calc(100vw-max(var(--app-shell-desktop-right-offset,0rem),var(--app-shell-chat-dock-right-offset,0rem))-2rem)] flex-col overflow-hidden rounded-t-xl border shadow-2xl md:h-[min(70dvh,42rem)] md:w-[25rem] md:rounded-t-lg"
+        className="bg-background relative flex h-[min(72dvh,42rem)] max-h-[calc(100dvh-var(--app-shell-mobile-top-offset,0rem)-var(--project-chat-bottom-offset)-env(safe-area-inset-bottom,0px)-1rem)] min-h-0 w-[calc(100vw-2rem)] max-w-[calc(100vw-max(var(--app-shell-desktop-right-offset,0rem),var(--app-shell-chat-dock-right-offset,0rem))-2rem)] flex-col overflow-hidden rounded-3xl border shadow-2xl md:h-[min(70dvh,42rem)] md:w-[25rem]"
       >
         {(['width', 'height', 'both'] as const).map(direction => (
           <button
@@ -258,14 +267,14 @@ export function ProjectChatPanel({
             onKeyDown={event => keyboardResize(event, direction)}
           />
         ))}
-        <header className="flex h-11 shrink-0 items-center gap-2 border-b px-3">
+        <header className="flex shrink-0 items-center gap-1 px-4 pt-3 pb-1">
           <MessageSquare className="size-4" aria-hidden="true" />
           <select
             data-action-id="project-chat.conversation.choose"
             aria-label={tr('choose')}
             value={current ?? ''}
             onChange={e => choose(e.target.value)}
-            className="bg-background min-w-0 flex-1 rounded border px-2 py-1 text-sm"
+            className="min-w-0 flex-1 rounded-lg bg-transparent px-1 py-1.5 text-base font-bold tracking-tight"
           >
             <option value="" disabled>
               {tr('choose')}
@@ -278,27 +287,22 @@ export function ProjectChatPanel({
           </select>
           <button
             type="button"
-            className="hover:bg-muted rounded p-1.5"
+            className="hover:bg-muted rounded-lg p-2"
             aria-label={tr('new')}
             disabled={creating || conversationsResult.type === 'unknown'}
             data-action-id="project-chat.conversation.create"
             data-action-kind="async-action"
             onClick={async event => {
-              const button = event.currentTarget;
+              restoreCreateFocus.current =
+                document.activeElement === event.currentTarget ? event.currentTarget : null;
               await create();
-              // Native disabled buttons lose focus while the request is pending.
-              // Restore it after React enables the button, without moving focus
-              // away from another control the user has chosen in the meantime.
-              requestAnimationFrame(() => {
-                if (document.activeElement === document.body) button.focus();
-              });
             }}
           >
             <MessageSquarePlus className="size-4" aria-hidden="true" />
           </button>
           <button
             type="button"
-            className="hover:bg-muted rounded p-1.5"
+            className="hover:bg-muted rounded-lg p-2"
             aria-label={tr('minimize')}
             data-action-id="project-chat.dock.minimize"
             onClick={minimize}

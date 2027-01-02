@@ -107,6 +107,7 @@ function VirtualGroupDocumentsGrid({
 
   return (
     <PolityZeroGridView<VirtualGroupDocument, { updated_at: number; id: string }, typeof context>
+      windowScroll
       context={context}
       historyKey={`group-${groupId}-documents`}
       estimateSize={190}

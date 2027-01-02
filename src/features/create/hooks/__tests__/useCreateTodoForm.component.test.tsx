@@ -623,7 +623,7 @@ describe('useCreateTodoForm', () => {
     ]);
     expect(outcome).toMatchObject({
       status: 'success',
-      target: { to: '/group/$id/operation', params: { id: 'group-1' }, hash: 'todos' },
+      target: { to: '/group/$id/operation/$section', params: { id: 'group-1', section: 'todo' } },
     });
     expect(trackCreateFinalization).toHaveBeenCalledWith(
       expect.objectContaining({

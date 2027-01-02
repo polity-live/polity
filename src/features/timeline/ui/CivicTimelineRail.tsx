@@ -1,6 +1,7 @@
 'use client';
 
 import { EntityMark } from '@/features/shared/ui/collections/EntityMark';
+import { usePreviewGestures } from '@/features/shared/hooks/usePreviewGestures';
 import { PreviewButton } from '@/features/shared/ui/preview/WorkspacePreview';
 import { handleWorkspaceListKeyDown } from '@/features/shared/ui/preview/list-keyboard';
 
@@ -25,6 +26,7 @@ import { PolityZeroListView } from '@/features/shared/virtualization';
 import { queries } from '@/zero/queries';
 import { getTimelineDateBounds, mapTimelineEvent } from '../hooks/useCivicTimeline';
 import type { DateRangeFilter } from '../hooks/useTimelineFilters';
+import { TimelineResult, type TimelineCardResult } from './TimelineResultCards';
 import { TodoLinkedTargets } from '@/features/todos/ui/TodoLinkedTargets';
 
 interface CivicTimelineRailProps {
@@ -67,11 +69,12 @@ const REASON_FALLBACKS: Record<CivicTimelineReason, string> = {
   urgent_decision: 'Urgent',
 };
 
-export function formatDateTime(value: Date) {
-  return new Intl.DateTimeFormat(undefined, {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  }).format(value);
+const timeFormats = {
+  de: new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium', timeStyle: 'short' }),
+  en: new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short' }),
+};
+export function formatDateTime(value: Date, language: keyof typeof timeFormats = 'en') {
+  return timeFormats[language].format(value);
 }
 
 export function getItemTime(item: CivicTimelineItem) {
@@ -124,20 +127,32 @@ function TimelineSkeleton() {
   );
 }
 
-function TimelineArticle({
-  item,
-  revealIndex,
-  activeItemId,
-  onActiveItemChange,
-  onItemSelect,
-}: {
+interface TimelineArticleProps {
   item: CivicTimelineItem;
   revealIndex: number;
   activeItemId?: string | null;
   onActiveItemChange?: (itemId: string | null) => void;
   onItemSelect?: (item: CivicTimelineItem) => void;
-}) {
-  const { t } = useTranslation();
+}
+
+function TimelineArticle(props: TimelineArticleProps) {
+  return (
+    <TimelineResult item={props.item}>
+      {result => <TimelineArticleContent {...props} result={result} />}
+    </TimelineResult>
+  );
+}
+
+function TimelineArticleContent({
+  item,
+  revealIndex,
+  activeItemId,
+  onActiveItemChange,
+  onItemSelect,
+  result,
+}: TimelineArticleProps & { result?: TimelineCardResult }) {
+  const { t, language } = useTranslation();
+  const itemTime = getItemTime(item);
   const eventDay = item.type === 'event' && item.startDate ? item.startDate.getDate() : undefined;
   const isActive = activeItemId === item.id;
   const reasonLabel = getReasonLabel(item, t);
@@ -146,20 +161,29 @@ function TimelineArticle({
     item.actorName && item.actorName !== item.sourceName && !item.title.includes(item.actorName);
   const sourceHref = item.sourceHref ?? item.href;
   const showSourceLink =
-    item.sourceName && (item.sourceName !== item.title || sourceHref !== item.href);
+    item.sourceName &&
+    (item.sourceName !== item.title || sourceHref !== item.href) &&
+    (!result ||
+      sourceHref !== item.href ||
+      (item.sourceName !== result.title && '@' + item.sourceName !== result.document?.subtitle));
 
+  const showTitle = !result || result.title?.trim() !== item.title.trim();
+  const description = item.description?.trim();
+  const showDescription =
+    description &&
+    (!result ||
+      (!result.summary?.trim().startsWith(description) &&
+        description !== result.document?.search_text?.trim()));
   return (
     <article
+      data-has-result={!!result || undefined}
       data-action-scope="presentation"
       data-timeline-item-id={item.id}
       data-entity-tone={item.type}
       data-workspace-row
       aria-current={isActive ? 'true' : undefined}
       onKeyDown={handleWorkspaceListKeyDown}
-      className={cn(
-        'bg-card text-card-foreground relative rounded-[var(--ui-card-radius)] border p-3 transition-colors sm:p-4',
-        isActive && 'border-primary bg-primary/5'
-      )}
+      className="relative min-w-0 px-2 py-3 transition-colors motion-reduce:transition-none sm:px-4 sm:py-4"
       style={{ '--civic-load-index': Math.min(revealIndex, 11) } as CSSProperties}
       onMouseEnter={() => onActiveItemChange?.(item.id)}
       onMouseLeave={() => onActiveItemChange?.(null)}
@@ -168,7 +192,7 @@ function TimelineArticle({
     >
       <span
         className={cn(
-          'border-background absolute top-6 -left-[18px] h-2.5 w-2.5 rounded-full border-2',
+          'border-background absolute top-7 -left-[17px] h-2.5 w-2.5 rounded-full border-2 sm:top-8',
           item.reason === 'urgent_decision'
             ? featureThemeClassName('timelineCivicTimelineRailDangerBackground')
             : item.isDiscover
@@ -178,21 +202,27 @@ function TimelineArticle({
       />
       <div
         data-slot="timeline-item-layout"
-        className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-3"
+        className={cn(
+          'grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-2 sm:gap-x-3',
+          result && 'gap-x-0 sm:gap-x-0'
+        )}
       >
-        <div
-          data-slot="timeline-item-icon"
-          className="col-start-1 row-start-1 flex h-8 w-8 shrink-0 items-center justify-center"
-        >
-          <EntityMark type={item.type} day={eventDay} />
-        </div>
+        {!result && (
+          <div
+            data-slot="timeline-item-icon"
+            className="col-start-1 row-start-1 mt-1 flex h-8 w-8 shrink-0 items-center justify-center"
+          >
+            <EntityMark type={item.type} day={eventDay} />
+          </div>
+        )}
         <div
           data-slot="timeline-item-content-column"
           className="contents min-w-0 sm:col-start-2 sm:row-start-1 sm:block"
         >
           <div
             data-slot="timeline-item-meta"
-            className="col-start-2 row-start-1 flex min-w-0 flex-wrap items-center gap-2"
+            data-urgent={item.reason === 'urgent_decision' || undefined}
+            className="col-start-2 row-start-1 flex min-h-10 min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5"
           >
             <BadgeControl
               variant={item.reason === 'urgent_decision' ? 'destructive' : 'secondary'}
@@ -200,10 +230,13 @@ function TimelineArticle({
             >
               {reasonLabel}
             </BadgeControl>
-            <span className="text-muted-foreground inline-flex items-center gap-1 text-xs">
-              <Clock3 className="h-3.5 w-3.5" />
-              {formatDateTime(getItemTime(item))}
-            </span>
+            <time
+              dateTime={itemTime.toISOString()}
+              className="text-muted-foreground inline-flex items-center gap-1 text-xs tabular-nums"
+            >
+              <Clock3 className="hidden size-3.5 shrink-0 sm:block" />
+              {formatDateTime(itemTime, language)}
+            </time>
             {distanceLabel ? (
               <span className="text-muted-foreground inline-flex items-center gap-1 text-xs">
                 <MapPin className="h-3.5 w-3.5" />
@@ -215,19 +248,21 @@ function TimelineArticle({
             data-slot="timeline-item-main-content"
             className="col-span-3 row-start-2 max-w-full min-w-0 sm:col-auto sm:row-auto"
           >
-            <h3 className="mt-2 text-base leading-snug font-semibold break-words">
-              <SmartLink
-                data-workspace-open
-                data-action-id="timeline.rail.item.open"
-                data-action-kind="navigation"
-                href={item.href}
-                onClick={() => onItemSelect?.(item)}
-                className="hover:underline"
-              >
-                {item.title}
-              </SmartLink>
-            </h3>
-            <TodoLinkedTargets links={item.todoLinks} />
+            {showTitle && (
+              <h3 className="mt-2 text-[1.0625rem] leading-snug font-semibold break-words sm:mt-1 sm:text-lg">
+                <SmartLink
+                  data-workspace-open
+                  data-action-id="timeline.rail.item.open"
+                  data-action-kind="navigation"
+                  href={item.href}
+                  onClick={() => onItemSelect?.(item)}
+                  className="hover:underline"
+                >
+                  {item.title}
+                </SmartLink>
+              </h3>
+            )}
+            {!result?.document?.todo && <TodoLinkedTargets links={item.todoLinks} />}
             {showActor || showSourceLink || item.locationLabel ? (
               <div className="text-muted-foreground mt-1 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-sm">
                 {showActor ? (
@@ -244,66 +279,75 @@ function TimelineArticle({
                   </SmartLink>
                 ) : null}
                 {item.locationLabel ? (
-                  <details className="text-xs">
+                  <details className="min-w-0 text-xs [overflow-wrap:anywhere]">
                     <summary className="cursor-pointer">{t('common.workspace.details')}</summary>
                     <p className="pt-1">{item.locationLabel}</p>
                   </details>
                 ) : null}
               </div>
             ) : null}
-            {item.description ? (
-              <p className="text-muted-foreground mt-2 line-clamp-2 text-sm break-words">
+            {showDescription ? (
+              <p className="text-foreground/80 mt-2 line-clamp-2 max-w-[80ch] text-sm leading-relaxed break-words">
                 {item.description}
               </p>
             ) : null}
-            <div className="mt-2 flex max-w-full min-w-0 flex-wrap items-center gap-2">
-              <PreviewButton href={item.href} />
-              {item.status ? (
-                <BadgeControl
-                  variant="outline"
-                  shape="rounded"
-                  className="max-w-full break-words whitespace-normal"
-                >
-                  {item.status.replace(/[_-]/g, ' ')}
-                </BadgeControl>
-              ) : null}
-              {item.statsLabel ? (
-                <BadgeControl
-                  variant="outline"
-                  shape="rounded"
-                  className="max-w-full break-words whitespace-normal"
-                >
-                  {item.statsLabel}
-                </BadgeControl>
-              ) : null}
-              {(item.tags ?? []).slice(0, 3).map(tag => (
-                <BadgeControl
-                  key={tag}
-                  variant="outline"
-                  className="text-muted-foreground max-w-full rounded-none border-0 bg-transparent px-0 font-normal break-words whitespace-normal"
-                >
-                  #{tag}
-                </BadgeControl>
-              ))}
-            </div>
+            {(!result || item.type === 'vote' || item.type === 'election') && (
+              <div
+                data-slot="timeline-item-stats"
+                className="mt-3 flex max-w-full min-w-0 flex-wrap items-center gap-x-3 gap-y-1 empty:hidden"
+              >
+                {item.status ? (
+                  <BadgeControl
+                    variant="outline"
+                    shape="rounded"
+                    className="max-w-full break-words whitespace-normal"
+                  >
+                    {item.status.replace(/[_-]/g, ' ')}
+                  </BadgeControl>
+                ) : null}
+                {item.statsLabel ? (
+                  <BadgeControl
+                    variant="outline"
+                    shape="rounded"
+                    className="max-w-full break-words whitespace-normal"
+                  >
+                    {item.statsLabel}
+                  </BadgeControl>
+                ) : null}
+                {(item.tags ?? []).slice(0, 3).map(tag => (
+                  <BadgeControl
+                    key={tag}
+                    variant="outline"
+                    className="text-muted-foreground max-w-full rounded-none border-0 bg-transparent px-0 font-normal break-words whitespace-normal"
+                  >
+                    #{tag}
+                  </BadgeControl>
+                ))}
+              </div>
+            )}
           </div>
         </div>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="col-start-3 row-start-1 h-8 w-8 shrink-0"
-          asChild
-        >
-          <SmartLink
-            data-action-id="timeline.rail.item.open"
-            data-action-kind="navigation"
-            href={item.href}
-            aria-label={item.primaryActionLabel ?? t('features.timeline.cards.viewDetails')}
-          >
-            <ArrowUpRight className="h-4 w-4" />
-          </SmartLink>
-        </Button>
+        <div className="col-start-3 row-start-1 -mr-2 flex items-center">
+          <PreviewButton href={item.href} className="text-muted-foreground size-10" />
+          <Button variant="ghost" size="icon" className="size-10 shrink-0" asChild>
+            <SmartLink
+              data-action-id="timeline.rail.item.open"
+              data-action-kind="navigation"
+              href={item.href}
+              data-workspace-open={!showTitle || undefined}
+              onClick={() => onItemSelect?.(item)}
+              aria-label={item.primaryActionLabel ?? t('features.timeline.cards.viewDetails')}
+            >
+              <ArrowUpRight className="h-4 w-4" />
+            </SmartLink>
+          </Button>
+        </div>
       </div>
+      {result && (
+        <div data-timeline-result="" className="mt-2 min-w-0">
+          {result.card}
+        </div>
+      )}
     </article>
   );
 }
@@ -318,14 +362,20 @@ export function CivicTimelineRail({
   queryContext,
 }: CivicTimelineRailProps) {
   const { t } = useTranslation();
+  const previewGestures = usePreviewGestures();
   const now = useMemo(() => Date.now(), []);
 
   if (queryContext) {
     const entityIds = queryContext.entityIds ?? [];
     const dateBounds = getTimelineDateBounds(queryContext.dateRange ?? 'all', new Date(now));
-    const feedFilters = { contentTypes: queryContext.contentTypes, dateBounds, now };
+    // An undefined property prevents Zero from retaining the query context on hover.
+    const feedFilters = {
+      contentTypes: queryContext.contentTypes,
+      ...(dateBounds && { dateBounds }),
+      now,
+    };
     return (
-      <div data-testid="civic-timeline-rail" data-workspace-list>
+      <div data-testid="civic-timeline-rail" data-workspace-list {...previewGestures}>
         {selectedMapItem ? (
           <div className="mb-3 pl-4">
             <TimelineArticle
@@ -339,7 +389,7 @@ export function CivicTimelineRail({
         <PolityZeroListView<any, { created_at: number; id: string }, any>
           context={{ entityIds, ...feedFilters }}
           historyKey="home-civic-timeline"
-          estimateSize={190}
+          estimateSize={440}
           getRowKey={row => row.id}
           toStartRow={row => ({ created_at: row.created_at, id: row.id })}
           getPageQuery={({ limit, start, dir, settled }) => ({
@@ -416,7 +466,12 @@ export function CivicTimelineRail({
   let revealItemIndex = 0;
 
   return (
-    <div className="space-y-7" data-testid="civic-timeline-rail" data-workspace-list>
+    <div
+      className="space-y-7"
+      data-testid="civic-timeline-rail"
+      data-workspace-list
+      {...previewGestures}
+    >
       {sections.map(section => (
         <section key={section.id} aria-labelledby={`timeline-section-${section.id}`}>
           <div className="mb-3 flex items-center gap-2">

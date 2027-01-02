@@ -159,6 +159,7 @@ describe('GroupDocumentsListView branch contract', () => {
     render(<GroupDocumentsListView {...model({ canManageDocuments: true })} />);
 
     const grid = mocks.gridProps;
+    expect(grid?.windowScroll).toBe(true);
     expect(grid?.context).toEqual({ groupId: 'group-1' });
     expect([500, 640, 1024].map(width => grid?.getLanes(width))).toEqual([1, 2, 3]);
     expect(grid?.getRowKey({ id: 'doc-1' })).toBe('doc-1');

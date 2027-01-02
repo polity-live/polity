@@ -100,7 +100,7 @@ export function AddRoleDialog({
           {trigger}
         </DialogTrigger>
       ) : null}
-      <ManagementDialogContent className="max-w-3xl">
+      <ManagementDialogContent desktopSize="editor">
         <ManagementDialogHeader>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>

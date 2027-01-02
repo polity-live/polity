@@ -35,6 +35,37 @@ describe('VoteCastDialog', () => {
     useLanguageStore.setState({ language: 'de' });
   });
 
+  it('returns focus to the exact ballot opener when dismissed without a selection', async () => {
+    function Harness() {
+      const [open, setOpen] = useState(false);
+      return (
+        <>
+          <button type="button" onClick={() => setOpen(true)}>
+            Open ballot
+          </button>
+          {open && (
+            <VoteCastDialog
+              open
+              onOpenChange={setOpen}
+              phase="indication"
+              title="Test vote"
+              choices={[{ id: 'yes', label: 'Yes' }]}
+              onCastVote={vi.fn()}
+            />
+          )}
+        </>
+      );
+    }
+    render(<Harness />);
+    const trigger = screen.getByRole('button', { name: 'Open ballot' });
+    trigger.focus();
+    fireEvent.click(trigger);
+    const dialog = await screen.findByRole('dialog');
+    await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true));
+    fireEvent.keyDown(dialog, { key: 'Escape' });
+    await waitFor(() => expect(document.activeElement).toBe(trigger));
+  });
+
   it('shows document preview content before selection and keeps it during PIN entry', () => {
     render(
       <VoteCastDialog
@@ -88,6 +119,12 @@ describe('VoteCastDialog', () => {
 
     expect(screen.getByText('0 von 3 Stimmen vergeben')).toBeTruthy();
     expect(screen.getByText('3 Stimmen offen')).toBeTruthy();
+    expect(screen.getByText('Wähle bis zu 3 Personen')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /alice/i }));
+    fireEvent.click(screen.getByRole('button', { name: /bob/i }));
+    expect(screen.getByText('1 Stimme offen')).toBeTruthy();
+    expect(screen.getByText('2 von 3 Stimmen vergeben')).toBeTruthy();
+    expect(document.querySelector('[data-entity-mark="election"]')).toBeTruthy();
 
     const dialogContent = document.querySelector('[data-slot="dialog-content"]');
     if (!dialogContent) {

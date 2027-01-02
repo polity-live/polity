@@ -3,8 +3,8 @@ import { useTranslation } from '@/features/shared/hooks/use-translation';
 import type { MouseEvent } from 'react';
 import { Bell, Check, Trash2, Users } from 'lucide-react';
 
-import { EntitySearchBar } from '@/features/shared/ui/typeahead';
-import { FeedToolbar } from '@/features/shared/ui/feed';
+import { NotificationToolbar } from './NotificationToolbar';
+import { usePreviewGestures } from '@/features/shared/hooks/usePreviewGestures';
 import { Tabs, TabsContent } from '@/features/shared/ui/ui/tabs';
 import type { Notification } from '../types/notification.types';
 import type { SwipeNavigationHandlers } from '@/features/shared/hooks/useSwipeNavigation';
@@ -79,43 +79,41 @@ export function NotificationsPageView({
   canDeleteForEveryone,
 }: NotificationsPageViewProps) {
   const { t } = useTranslation();
+  const previewGestures = usePreviewGestures();
   return (
-    <div style={{ touchAction: 'pan-y' }} {...tabSwipeHandlers}>
-      <WorkspaceHeader title={t('features.notifications.title')} />
+    <div
+      data-ui-notifications="global"
+      className="w-full"
+      {...tabSwipeHandlers}
+      {...previewGestures}
+    >
+      <WorkspaceHeader className="pb-2" title={t('features.notifications.title')} />
       <Tabs
         value={selectedTab}
         onValueChange={value => onSelectedTabChange(value as NotificationTab)}
-        className="w-full"
+        className="w-full [&_[data-slot=notification-card]]:[touch-action:pan-y_pinch-zoom]"
       >
-        <FeedToolbar>
-          <div className="mb-4">
-            <EntitySearchBar
-              searchQuery={searchQuery}
-              onSearchQueryChange={onSearchQueryChange}
-              placeholder={labels.searchPlaceholder}
-            />
-          </div>
-
-          <div
-            data-slot="notification-controls"
-            className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center"
-          >
-            <div className="min-w-0 flex-initial">
-              <NotificationTabs
-                allCount={counts.all}
-                unreadCount={counts.unread}
-                personalCount={counts.personal}
-                entityCount={counts.entity}
-                trashCount={counts.trash}
-              />
-            </div>
+        <NotificationToolbar
+          query={searchQuery}
+          onQueryChange={onSearchQueryChange}
+          placeholder={labels.searchPlaceholder}
+          actions={
             <NotificationHeader
               unreadCount={unreadCount}
               onMarkAllAsRead={onMarkAllAsRead}
               onMarkAllAsUnread={onMarkAllAsUnread}
             />
-          </div>
-        </FeedToolbar>
+          }
+        >
+          <NotificationTabs
+            selectedTab={selectedTab}
+            allCount={counts.all}
+            unreadCount={counts.unread}
+            personalCount={counts.personal}
+            entityCount={counts.entity}
+            trashCount={counts.trash}
+          />
+        </NotificationToolbar>
 
         <TabsContent value="all" className="mt-0">
           <NotificationsList

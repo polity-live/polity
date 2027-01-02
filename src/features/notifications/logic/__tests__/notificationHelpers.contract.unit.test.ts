@@ -323,6 +323,17 @@ describe('notification time formatting', () => {
     vi.useRealTimers();
   });
 
+  it('uses the singular unit throughout the first minute, hour and day in both languages', () => {
+    const times = ['2026-01-08T11:59:00Z', '2026-01-08T10:01:00Z', '2026-01-07T07:40:00Z'];
+    expect(times.map(formatTime)).toEqual(['1 minute ago', '1 hour ago', '1 day ago']);
+    useLanguageStore.setState({ language: 'de' });
+    expect(times.map(formatTime)).toEqual([
+      'vor einer Minute',
+      'vor einer Stunde',
+      'vor einem Tag',
+    ]);
+  });
+
   it('formats future, minute, hour, day, and old timestamps', () => {
     expect(formatTime('2026-01-08T12:01:00.000Z')).toBe('Just now');
     expect(formatTime('2026-01-08T12:00:00.000Z')).toBe('Just now');

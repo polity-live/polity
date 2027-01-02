@@ -1,3 +1,4 @@
+import { WikiHeader } from '@/features/shared/ui/wiki/WikiHeader';
 import '@/styles/animations.css';
 
 import { CircleHelp, Mail } from 'lucide-react';
@@ -52,142 +53,151 @@ export function UserWikiView({ page }: UserWikiViewProps) {
   const isAriaKaiProfile = isAssistantUser(user.id);
   const resolvedAvatar = resolveAssistantAvatar(user.id, user.avatar);
 
+  const wikiTags =
+    page.hashtags.length > 0 ? (
+      <HashtagDisplay
+        hashtags={page.hashtags}
+        badgeClassName="max-w-full whitespace-normal break-all text-center"
+      />
+    ) : null;
+
   return (
     <div>
-      <div data-ui-identity="user" className="mb-8 text-center">
-        {isAriaKaiProfile ? (
-          <WikiAvatar
-            name={page.fullName}
-            avatar={resolvedAvatar as string}
-            className="mx-auto mb-4 h-24 w-24 md:h-32 md:w-32"
-          />
-        ) : null}
-        <div className="mb-3 flex min-w-0 flex-col flex-wrap items-center justify-center gap-2 md:flex-row md:gap-3">
-          <h1 data-ui-wiki-title="" className="max-w-full min-w-0 text-4xl font-bold break-words">
-            {page.fullName}
-          </h1>
-          <VisibilityBadge value={userVisibility} data-entity-visibility={userVisibility}>
-            {translateText(`common.visibility.${userVisibility}`)}
-          </VisibilityBadge>
-          <div className="bg-background/80 inline-flex max-w-full min-w-0 items-center gap-1 rounded-md border px-2 py-1 shadow-sm">
-            <BadgeControl
-              variant="secondary"
-              className="max-w-full min-w-0 rounded-md px-3 py-1 text-xs font-medium break-words whitespace-normal"
-            >
-              {page.supportTier.label}
-            </BadgeControl>
-            <HoverCard openDelay={150}>
-              <HoverCardTrigger asChild>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  aria-label={page.supportTier.description}
-                  data-action-id="users.wiki.support-tier.help"
-                  className="text-muted-foreground hover:text-foreground h-7 w-7 shrink-0 rounded-md"
-                >
-                  <CircleHelp className="h-4 w-4" />
-                </Button>
-              </HoverCardTrigger>
-              <HoverCardContent side="bottom" className="w-64 p-3 text-sm">
-                <p>{page.supportTier.description}</p>
-              </HoverCardContent>
-            </HoverCard>
+      <WikiHeader
+        media={
+          isAriaKaiProfile ? (
+            <WikiAvatar name={page.fullName} avatar={resolvedAvatar as string} />
+          ) : (
+            <EntityWikiMedia
+              coverId={user.id}
+              imageUrl={user.avatar}
+              videoUrl={user.video_url}
+              alt={page.fullName}
+            />
+          )
+        }
+      >
+        <div data-ui-identity="user">
+          <div
+            data-wiki-title
+            className="flex min-w-0 flex-col flex-wrap items-start gap-2 md:flex-row md:items-center"
+          >
+            <h1 data-ui-wiki-title="" className="max-w-full min-w-0 text-4xl font-bold break-words">
+              {page.fullName}
+            </h1>
+            <VisibilityBadge value={userVisibility} data-entity-visibility={userVisibility}>
+              {translateText(`common.visibility.${userVisibility}`)}
+            </VisibilityBadge>
+            <div data-wiki-support className="inline-flex max-w-full min-w-0 items-center gap-1">
+              <BadgeControl
+                variant="secondary"
+                className="max-w-full min-w-0 rounded-md px-3 py-1 text-xs font-medium break-words whitespace-normal"
+              >
+                {page.supportTier.label}
+              </BadgeControl>
+              <HoverCard openDelay={150}>
+                <HoverCardTrigger asChild>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    aria-label={page.supportTier.description}
+                    data-action-id="users.wiki.support-tier.help"
+                    className="text-muted-foreground hover:text-foreground h-7 w-7 shrink-0 rounded-md"
+                  >
+                    <CircleHelp className="h-4 w-4" />
+                  </Button>
+                </HoverCardTrigger>
+                <HoverCardContent side="bottom" className="w-64 p-3 text-sm">
+                  <p>{page.supportTier.description}</p>
+                </HoverCardContent>
+              </HoverCard>
+            </div>
           </div>
+          {wikiTags && (
+            <div data-wiki-tags className="md:hidden">
+              {wikiTags}
+            </div>
+          )}
+          {page.bioText ? <p className="text-muted-foreground">{page.bioText}</p> : null}
         </div>
-        {page.hashtags.length > 0 ? (
-          <div className="mt-3 md:hidden">
-            <HashtagDisplay
-              hashtags={page.hashtags}
-              centered
-              badgeClassName="max-w-full whitespace-normal break-all text-center"
-            />
-          </div>
+
+        {isAriaKaiProfile && user.video_url ? (
+          <EntityWikiMedia videoUrl={user.video_url} alt={page.fullName} />
         ) : null}
-        {page.bioText ? <p className="text-muted-foreground">{page.bioText}</p> : null}
-      </div>
-
-      <EntityWikiMedia
-        className="wiki-profile-media"
-        imageUrl={isAriaKaiProfile ? null : user.avatar}
-        videoUrl={user.video_url}
-        alt={page.fullName}
-      />
-
-      <StatsBar
-        items={[
-          {
-            value: page.subscriberCount,
-            label: translateText('components.labels.subscribers', {
-              count: page.subscriberCount,
-            }),
-          },
-          {
-            value: page.groupCount,
-            label: translateText('components.labels.groups', { count: page.groupCount }),
-          },
-          {
-            value: page.amendmentCount,
-            label: translateText('components.labels.amendments', {
-              count: page.amendmentCount,
-            }),
-          },
-        ]}
-      />
-
-      <ActionBar>
-        {!page.isOwnUser && page.isAuthenticated ? (
-          <>
-            <SubscribeButton
-              data-action-id="users.wiki.subscribe"
-              entityType="user"
-              entityId={page.userId}
-              isSubscribed={page.subscribed}
-              onToggleSubscribe={page.onToggleSubscribe}
-              isLoading={page.subscribeLoading}
-              compactOnMobile
-            />
-            <Button
-              variant="outline"
-              onClick={page.onMessage}
-              className={compactActionButtonClassName}
-              aria-label={page.copy.message}
-              data-action-id="users.wiki.message"
-            >
-              <Mail className="h-4 w-4" />
-              <ResponsiveActionLabel full={page.copy.message} compact={page.copy.message} />
-            </Button>
-          </>
-        ) : null}
-        <ShareButton
-          data-action-id="users.wiki.share"
-          url={`/user/${page.userId}`}
-          title={page.fullName}
-          description={page.aboutText}
-          shareContextItem={page.shareContextItem}
-          compactOnMobile
+        <StatsBar
+          items={[
+            {
+              value: page.subscriberCount,
+              label: translateText('components.labels.subscribers', {
+                count: page.subscriberCount,
+              }),
+            },
+            {
+              value: page.groupCount,
+              label: translateText('components.labels.groups', { count: page.groupCount }),
+            },
+            {
+              value: page.amendmentCount,
+              label: translateText('components.labels.amendments', {
+                count: page.amendmentCount,
+              }),
+            },
+          ]}
         />
-      </ActionBar>
 
-      {page.hashtags.length > 0 ? (
-        <div className="mb-6 hidden md:block">
-          <HashtagDisplay hashtags={page.hashtags} centered />
-        </div>
-      ) : null}
-
-      <SocialBar
-        socialMedia={{
-          website: user.website ?? undefined,
-          youtube: user.youtube ?? undefined,
-          linkedin: user.linkedin ?? undefined,
-          whatsapp: user.whatsapp ?? undefined,
-          instagram: user.instagram ?? undefined,
-          twitter: user.twitter ?? user.x ?? undefined,
-          facebook: user.facebook ?? undefined,
-          snapchat: user.snapchat ?? undefined,
-          tiktok: user.tiktok ?? undefined,
-        }}
-      />
+        <ActionBar>
+          {!page.isOwnUser && page.isAuthenticated ? (
+            <>
+              <SubscribeButton
+                data-action-id="users.wiki.subscribe"
+                entityType="user"
+                entityId={page.userId}
+                isSubscribed={page.subscribed}
+                onToggleSubscribe={page.onToggleSubscribe}
+                isLoading={page.subscribeLoading}
+                compactOnMobile
+              />
+              <Button
+                variant="outline"
+                onClick={page.onMessage}
+                className={compactActionButtonClassName}
+                aria-label={page.copy.message}
+                data-action-id="users.wiki.message"
+              >
+                <Mail className="h-4 w-4" />
+                <ResponsiveActionLabel full={page.copy.message} compact={page.copy.message} />
+              </Button>
+            </>
+          ) : null}
+          <ShareButton
+            data-action-id="users.wiki.share"
+            url={`/user/${page.userId}`}
+            title={page.fullName}
+            description={page.aboutText}
+            shareContextItem={page.shareContextItem}
+            compactOnMobile
+          />
+        </ActionBar>
+        {wikiTags && (
+          <div data-wiki-tags className="hidden md:block">
+            {wikiTags}
+          </div>
+        )}
+        <SocialBar
+          socialMedia={{
+            website: user.website ?? undefined,
+            youtube: user.youtube ?? undefined,
+            linkedin: user.linkedin ?? undefined,
+            whatsapp: user.whatsapp ?? undefined,
+            instagram: user.instagram ?? undefined,
+            twitter: user.twitter ?? user.x ?? undefined,
+            facebook: user.facebook ?? undefined,
+            snapchat: user.snapchat ?? undefined,
+            tiktok: user.tiktok ?? undefined,
+          }}
+        />
+      </WikiHeader>
 
       <InfoTabs
         about={user.about ?? undefined}

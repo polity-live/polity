@@ -96,6 +96,15 @@ describe('VoteResultsDisplay', () => {
     expect(screen.queryByText(/Share:/)).toBeNull();
   });
 
+  it('uses the full option color for the primary indication bars', () => {
+    const { container } = render(
+      <VoteResultsDisplay options={options} phase="indication" totalFinal={0} totalIndication={4} />
+    );
+    const bars = container.querySelectorAll('[data-slot="vote-result-bar"] > div');
+    expect(bars[0]?.classList.contains('bg-success')).toBe(true);
+    expect(bars[1]?.classList.contains('bg-danger')).toBe(true);
+  });
+
   it('keeps indication rows collapsed for final results until toggled', () => {
     render(
       <VoteResultsDisplay options={options} phase="closed" totalFinal={4} totalIndication={4} />

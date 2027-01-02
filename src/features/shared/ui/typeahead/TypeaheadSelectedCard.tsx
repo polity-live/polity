@@ -91,7 +91,12 @@ export function TypeaheadSelectedCard({
         <div className={cn('flex items-start gap-2', action && 'flex-wrap sm:flex-nowrap')}>
           <div className={cn('min-w-0 flex-1', action && 'basis-full sm:basis-0')}>
             <div className="flex flex-wrap items-center gap-2">
-              <span className={cn('truncate font-medium', isCompact ? 'text-sm' : 'text-base')}>
+              <span
+                className={cn(
+                  'font-medium [overflow-wrap:anywhere] whitespace-normal',
+                  isCompact ? 'text-sm' : 'text-base'
+                )}
+              >
                 {item.label}
               </span>
               <Badge
@@ -103,7 +108,9 @@ export function TypeaheadSelectedCard({
               </Badge>
             </div>
             {item.secondaryLabel ? (
-              <p className="text-muted-foreground mt-0.5 truncate text-xs">{item.secondaryLabel}</p>
+              <p className="text-muted-foreground mt-0.5 text-xs [overflow-wrap:anywhere] whitespace-normal">
+                {item.secondaryLabel}
+              </p>
             ) : null}
           </div>
           {action ? <div className="relative z-10 ml-auto shrink-0">{action}</div> : null}

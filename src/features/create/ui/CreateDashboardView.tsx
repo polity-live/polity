@@ -41,7 +41,7 @@ export function CreateDashboardView({ sections, accessibleTitle }: CreateDashboa
     }))
     .filter(section => section.items.length > 0);
   return (
-    <div data-ui-page="create" className="mx-auto max-w-3xl space-y-8">
+    <div data-ui-page="create" className="w-full space-y-8">
       <WorkspaceHeader title={accessibleTitle}>
         <div className="relative" data-slot="search-field">
           <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" />

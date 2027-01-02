@@ -175,6 +175,49 @@ it('selects an object through the compact cost list and edits its real property 
   expect(screen.queryByRole('complementary')).toBeNull();
 });
 
+it.each([
+  { width: 390, height: 844 },
+  { width: 667, height: 375 },
+])(
+  'keeps the map toolbar reachable and the open legend inside a $width px mobile frame',
+  async ({ width, height }) => {
+    await page.viewport(width, height);
+    const { container } = render(<CityDesignWorkspaceFixture mobile />);
+    const strip = container.querySelector<HTMLElement>('[data-editor-strip]')!;
+    const wheel = (ctrlKey: boolean) =>
+      strip.dispatchEvent(
+        new WheelEvent('wheel', { deltaY: 125, bubbles: true, cancelable: true, ctrlKey })
+      );
+    expect(strip.hasAttribute('data-swipe-lock')).toBe(true);
+    expect(wheel(true)).toBe(true);
+    expect(strip.scrollLeft).toBe(0);
+    expect(wheel(false)).toBe(false);
+    expect(strip.scrollLeft).toBe(125);
+    strip.scrollLeft = 0;
+    expect(
+      screen.getByRole('button', { name: 'Project information' }).getBoundingClientRect().height
+    ).toBeGreaterThanOrEqual(44);
+    const legend = screen.getByRole('button', { name: 'Expand Legend' });
+    const before = legend.getBoundingClientRect();
+    legend.focus();
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => {
+      const list = container.querySelector<HTMLElement>('[data-city-legend-list]')!;
+      expect(list.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+        strip.getBoundingClientRect().bottom
+      );
+      expect(list.scrollWidth).toBeLessThanOrEqual(list.clientWidth);
+      expect(list.scrollHeight).toBeGreaterThan(list.clientHeight);
+      expect(list.clientHeight).toBeGreaterThan(50);
+      expect(legend.getBoundingClientRect().bottom).toBeCloseTo(before.bottom, 0);
+      expect(legend.getBoundingClientRect().bottom).toBeLessThanOrEqual(height);
+    });
+    await userEvent.keyboard('{Enter}');
+    expect(screen.getByRole('button', { name: 'Expand Legend' })).toBe(legend);
+  },
+  30000
+);
+
 it('opens project information with keyboard focus and activation', async () => {
   await page.viewport(1280, 800);
   render(<CityDesignWorkspaceFixture />);

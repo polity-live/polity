@@ -79,6 +79,7 @@ vi.mock('@/features/shared/ui/ui/calendar', () => ({
 }));
 vi.mock('@/features/shared/hooks/use-translation', () => ({
   translate: (key: string) => key,
+  useTranslation: () => ({ language: 'en' }),
 }));
 
 import { UserMeetingSchedulerView } from '../UserMeetingSchedulerView';
@@ -234,6 +235,13 @@ describe('UserMeetingSchedulerView branch campaign A07', () => {
       document.querySelector('[data-action-id="users.meet.online.open"]')?.getAttribute('href')
     ).toBe('https://stream.example');
     expect(screen.getByText(/2 \/ 5/)).toBeTruthy();
+    expect(screen.getAllByText('common.actions.cancel')).toHaveLength(2);
+    expect(screen.getAllByText('Selected meeting')).toHaveLength(1);
+    expect(
+      document
+        .querySelector('[data-action-id="users.meet.edit-type.public"]')
+        ?.getAttribute('aria-pressed')
+    ).toBe('true');
     expect(document.querySelector('#edit-max-bookings')).toBeTruthy();
 
     fireEvent.change(document.querySelector('#edit-meeting-title')!, { target: { value: 'T' } });

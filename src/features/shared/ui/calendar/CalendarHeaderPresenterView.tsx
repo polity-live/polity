@@ -66,7 +66,7 @@ export function CalendarHeaderPresenterView<TView extends string = CalendarHeade
     const currentPeriod = onToday;
     const nextPeriod = onNext;
     return (
-      <div className="mb-4 space-y-3" data-slot="calendar-controls">
+      <div className="mb-2 space-y-1.5 sm:mb-3 sm:space-y-2" data-slot="calendar-controls">
         {title ? <h1 className="sr-only">{title}</h1> : null}
         <div className="flex flex-wrap items-center gap-2">
           <div className="w-full min-w-0 sm:w-auto sm:flex-1">{search}</div>
@@ -132,7 +132,9 @@ export function CalendarHeaderPresenterView<TView extends string = CalendarHeade
           >
             <ChevronRight className="size-4" />
           </Button>
-          <h2 className="ml-auto text-lg font-bold tracking-tight">{currentViewTitle}</h2>
+          <h2 className="ml-auto min-w-0 flex-1 text-right text-base leading-tight font-bold tracking-tight text-balance sm:text-xl">
+            {currentViewTitle}
+          </h2>
         </div>
       </div>
     );
@@ -147,29 +149,35 @@ export function CalendarHeaderPresenterView<TView extends string = CalendarHeade
 
       <div
         data-slot="calendar-controls"
-        className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
+        className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2"
       >
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex min-w-0 flex-1 basis-72 items-center gap-1">
           <Button
-            variant="outline"
+            variant="ghost"
             size="icon"
             onClick={onPrevious}
             aria-label={resolvedPreviousLabel}
           >
             <ChevronLeft className="h-4 w-4" />
           </Button>
-          <Button variant="outline" onClick={onToday}>
+          <Button variant="ghost" size="sm" onClick={onToday}>
             {resolvedTodayLabel}
           </Button>
-          <Button variant="outline" size="icon" onClick={onNext} aria-label={resolvedNextLabel}>
+          <Button variant="ghost" size="icon" onClick={onNext} aria-label={resolvedNextLabel}>
             <ChevronRight className="h-4 w-4" />
           </Button>
-          <h2 className="ml-0 text-lg font-semibold sm:ml-2">{currentViewTitle}</h2>
+          <h2 className="ml-auto min-w-0 text-right text-base leading-tight font-bold tracking-tight text-balance sm:ml-2 sm:text-left sm:text-lg">
+            {currentViewTitle}
+          </h2>
         </div>
 
-        <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center">
-          <Tabs value={viewMode} onValueChange={value => setViewMode(value as TView)}>
-            <TabsList className="scrollbar-hide max-w-full justify-start overflow-x-auto">
+        <div className="flex w-full max-w-full min-w-0 flex-wrap items-center justify-between gap-2 lg:w-auto">
+          <Tabs
+            className="max-w-full min-w-0 max-sm:flex-auto"
+            value={viewMode}
+            onValueChange={value => setViewMode(value as TView)}
+          >
+            <TabsList className="scrollbar-hide w-full max-w-full justify-start overflow-x-auto max-sm:[&>button]:flex-1 max-sm:[&>button]:px-2">
               {resolvedViews.map((view: any) => {
                 const Icon =
                   view.Icon ??
@@ -178,7 +186,7 @@ export function CalendarHeaderPresenterView<TView extends string = CalendarHeade
 
                 return (
                   <TabsTrigger key={view.value} value={view.value} className="shrink-0">
-                    <Icon className="mr-2 h-4 w-4" />
+                    <Icon className="mr-1 h-4 w-4" />
                     {view.label}
                   </TabsTrigger>
                 );

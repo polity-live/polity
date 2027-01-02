@@ -15,6 +15,7 @@ import {
 } from '@/features/shared/ui/ui/dialog';
 
 interface CreateThreadDialogViewProps {
+  trigger?: React.RefObject<HTMLButtonElement | null>;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   description: string;
@@ -42,6 +43,7 @@ function formatFileSize(size: number) {
 }
 
 export function CreateThreadDialogView({
+  trigger,
   open,
   onOpenChange,
   description,
@@ -57,7 +59,15 @@ export function CreateThreadDialogView({
 }: CreateThreadDialogViewProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <ScrollableDialogContent>
+      <ScrollableDialogContent
+        data-discussion-dialog
+        onCloseAutoFocus={event => {
+          if (trigger?.current?.isConnected) {
+            event.preventDefault();
+            trigger.current.focus({ preventScroll: true });
+          }
+        }}
+      >
         <DialogHeader>
           <DialogTitle>
             {translateText('generated.inline.0380_create_new_discussion_thread_bcf180d6')}
@@ -68,7 +78,7 @@ export function CreateThreadDialogView({
             )}
           </DialogDescription>
         </DialogHeader>
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
           <div>
             <FormControlLabel htmlFor="title">
               {translateText('generated.inline.0028_title_768e0c1c')}
@@ -100,20 +110,12 @@ export function CreateThreadDialogView({
             </FormControlLabel>
             <div
               className={cn(
-                'mt-2 rounded-2xl border border-dashed px-4 py-5 transition-all sm:px-6',
+                'mt-2 rounded-lg border border-dashed p-3 transition-colors',
                 selectedFile ? 'border-primary/35 bg-primary/5' : 'border-border bg-muted/20',
                 (isUploading || isSubmitting) && 'pointer-events-none opacity-70'
               )}
             >
-              <div className="mx-auto flex max-w-md flex-col items-center gap-4 text-center">
-                <div className="bg-background/80 flex h-12 w-12 items-center justify-center rounded-xl border shadow-sm">
-                  {isUploading ? (
-                    <Loader2 className="text-primary h-5 w-5 animate-spin" />
-                  ) : (
-                    <Upload className="text-primary h-5 w-5" />
-                  )}
-                </div>
-
+              <div className="mx-auto flex max-w-md flex-col items-center gap-2 text-center">
                 {selectedFile ? (
                   <div className="bg-background/90 border-border/70 flex w-full items-center justify-between gap-3 rounded-md border px-3 py-2 text-left shadow-sm">
                     <div className="flex min-w-0 items-center gap-2">
@@ -136,16 +138,7 @@ export function CreateThreadDialogView({
                       <X className="h-4 w-4" />
                     </Button>
                   </div>
-                ) : (
-                  <div className="space-y-1 text-sm">
-                    <p className="text-foreground font-medium">
-                      {translateText('generated.inline.0385_choose_file_to_attach_b555434d')}
-                    </p>
-                    <p className="text-muted-foreground">
-                      {translateText('generated.inline.0384_attachment_optional_fe28692b')}
-                    </p>
-                  </div>
-                )}
+                ) : null}
 
                 <FileUploadTrigger
                   data-action-id="discussions.create.attachment.choose"
@@ -157,7 +150,7 @@ export function CreateThreadDialogView({
                   }}
                   onFilesSelected={files => onFileChange(files[0])}
                   variant="outline"
-                  className="mx-auto min-w-44"
+                  className="w-full whitespace-normal"
                   disabled={isUploading || isSubmitting}
                 >
                   {isUploading ? (
@@ -184,7 +177,7 @@ export function CreateThreadDialogView({
             data-action-id="discussions.create.cancel"
             onClick={() => onOpenChange(false)}
           >
-            {translateText('generated.inline.0065_cancel_77dfd213')}
+            {translateText('common.actions.cancel')}
           </Button>
           <Button
             data-action-id="discussions.create.submit"

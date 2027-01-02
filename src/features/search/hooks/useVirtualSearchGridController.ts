@@ -1,4 +1,4 @@
-import { masonryLayout } from '@rocicorp/zero-virtual/react';
+import { searchMasonryLayout } from '../logic/searchMasonryLayout';
 import {
   startTransition,
   useCallback,
@@ -342,7 +342,7 @@ export function useSearchMasonry({
     permalinkID,
     lanes,
     scrollStateKey: 'search-masonry',
-    layout: masonryLayout,
+    layout: searchMasonryLayout,
     estimateSize: estimateCard,
     // Zero sizes masonry pages from the measured viewport and lane count.
     // The fixed grid's 48-row floor would keep several screens of cards mounted.

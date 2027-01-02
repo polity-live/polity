@@ -62,7 +62,15 @@ export function DocsSearchProvider({ children }: { children: ReactNode }) {
         target instanceof HTMLInputElement ||
         target instanceof HTMLTextAreaElement ||
         target?.isContentEditable;
-      if (event.key === '/' && !isTyping) {
+      if (
+        event.key === '/' &&
+        !isTyping &&
+        !event.defaultPrevented &&
+        !event.isComposing &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        !event.altKey
+      ) {
         event.preventDefault();
         openSearch();
       }
@@ -191,10 +199,11 @@ export function DocsSearchTrigger({
     <button
       type="button"
       data-action-id={actionId}
+      data-slot="docs-search-trigger"
       onClick={event => openSearch('', event.currentTarget)}
       className={cn(
         'bg-card text-muted-foreground hover:border-ring hover:text-foreground focus-visible:ring-ring flex w-full min-w-0 items-center gap-3 rounded-lg border text-left shadow-sm transition focus-visible:ring-2 focus-visible:outline-none',
-        prominent ? 'min-h-16 px-5 text-base shadow-md' : 'h-10 px-3 text-sm',
+        prominent ? 'min-h-14 px-5 text-base' : 'h-11 px-3 text-sm',
         className
       )}
       aria-keyshortcuts="/"
@@ -242,6 +251,8 @@ export function DocsSearchField({
       <input
         ref={inputRef}
         data-action-id="docs.search-field.query.change"
+        data-ui-control="input"
+        enterKeyHint="search"
         value={query}
         onChange={event => {
           setQuery(event.target.value);
@@ -249,7 +260,10 @@ export function DocsSearchField({
         }}
         placeholder={t('pages.docs.hub.searchPlaceholder')}
         aria-label={t('pages.docs.hub.searchLabel')}
-        className="bg-card border-input focus:border-ring focus:ring-ring h-14 w-full rounded-lg border pr-24 pl-12 text-base shadow-sm outline-none focus:ring-2"
+        className={cn(
+          'bg-card border-input focus:border-ring focus:ring-ring h-14 w-full rounded-lg border pl-12 text-base shadow-sm outline-none focus:ring-2',
+          query ? 'pr-14' : 'pr-4'
+        )}
       />
       {query && (
         <Button
@@ -262,7 +276,7 @@ export function DocsSearchField({
             setQuery('');
             onSearch?.('');
           }}
-          className="absolute top-1/2 right-2 -translate-y-1/2"
+          className="absolute top-1/2 right-1.5 size-11 -translate-y-1/2"
           aria-label={t('pages.docs.hub.clearSearch')}
         >
           <X className="size-4" />

@@ -5,6 +5,7 @@ import {
   useEndedAgoController,
 } from '../hooks/useCountdownTimerController';
 
+import { translate as translateText } from '@/features/shared/hooks/use-translation';
 import { CountdownTimerView, EndedAgoView } from './CountdownTimerView';
 
 export interface CountdownTimerProps {
@@ -12,6 +13,7 @@ export interface CountdownTimerProps {
   className?: string;
   showIcon?: boolean;
   compact?: boolean;
+  estimated?: boolean;
   compactLabel?: string;
   onExpire?: () => void;
 }
@@ -21,6 +23,7 @@ export function CountdownTimer({
   className,
   showIcon = true,
   compact = false,
+  estimated = false,
   compactLabel,
   onExpire,
 }: CountdownTimerProps) {
@@ -31,8 +34,15 @@ export function CountdownTimer({
       className={className}
       showIcon={showIcon}
       compact={compact}
-      compactLabel={compactLabel}
       {...controller}
+      compactLabel={
+        estimated ? translateText('features.decisionTerminal.status.estimatedEnd') : compactLabel
+      }
+      labels={
+        estimated
+          ? { ended: translateText('features.decisionTerminal.status.noDeadline') }
+          : controller.labels
+      }
     />
   );
 }

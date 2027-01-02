@@ -26,7 +26,11 @@ import {
 import { cn } from '@/features/shared/utils/utils';
 
 import { dataTableFeatures, type DataTableColumnDef } from './dataTableFeatures';
-import { getColumnClassName } from './tableColumnPresentation';
+import {
+  getColumnClassName,
+  getTableHeaderProps,
+  getTableCellProps,
+} from './tableColumnPresentation';
 
 interface PageOptions<TStart> {
   limit: number;
@@ -226,10 +230,7 @@ function VirtualDataTableView<TRow extends RowData>({
             {table.getHeaderGroups().map(headerGroup => (
               <TableRow key={headerGroup.id}>
                 {headerGroup.headers.map(header => (
-                  <TableHead
-                    key={header.id}
-                    className={getColumnClassName(header.column.columnDef, 'header')}
-                  >
+                  <TableHead key={header.id} {...getTableHeaderProps(header.column)}>
                     {header.isPlaceholder
                       ? null
                       : flexRender(header.column.columnDef.header, header.getContext())}
@@ -292,10 +293,7 @@ function VirtualDataTableView<TRow extends RowData>({
                     style={{ '--civic-stagger-index': item.index % 12 } as CSSProperties}
                   >
                     {row.getVisibleCells().map(cell => (
-                      <TableCell
-                        key={cell.id}
-                        className={getColumnClassName(cell.column.columnDef, 'cell')}
-                      >
+                      <TableCell key={cell.id} {...getTableCellProps(cell.column)}>
                         {flexRender(cell.column.columnDef.cell, cell.getContext())}
                       </TableCell>
                     ))}

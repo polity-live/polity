@@ -46,5 +46,10 @@ describe('MemberRightsDialog rights columns', () => {
     expect(container.textContent).toContain('components.memberRightsDialog.via');
     expect(container.textContent).toContain('direct');
     expect(container.textContent).toContain('implied');
+    expect(container.textContent).toContain('groups / view');
+    const fallback = render(
+      tableProps.columns[0].cell({ row: { original: { ...right, label: 'groups / view' } } })
+    );
+    expect(fallback.container.textContent).toBe('groups / view');
   });
 });

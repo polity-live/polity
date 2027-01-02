@@ -55,6 +55,8 @@ export interface DecisionItem {
 
   /** When the decision ends/ended */
   endsAt: Date;
+  /** Active ballot with an agenda estimate instead of a fixed closing time. */
+  isEstimatedEnd?: boolean;
 
   /** When the decision starts/started (from agenda item or creation) */
   startsAt?: Date;

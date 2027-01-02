@@ -79,7 +79,13 @@ export function CalendarPageView({
   }
 
   return (
-    <div style={{ touchAction: 'pan-y' }} {...swipeHandlers}>
+    <div
+      data-calendar-view={viewMode}
+      data-filters-open={filtersOpen}
+      className="w-full"
+      style={{ touchAction: viewMode === 'week' ? 'auto' : 'pan-y pinch-zoom' }}
+      {...swipeHandlers}
+    >
       <CalendarHeader
         search={
           <SearchField

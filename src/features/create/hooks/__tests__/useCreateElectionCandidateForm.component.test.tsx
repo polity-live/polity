@@ -48,7 +48,7 @@ vi.mock('@/zero/groups/useGroupState', () => ({
 vi.mock('@/features/shared/hooks/use-translation', () => ({
   translate: (key: string) => key,
   useTranslation: () => ({
-    t: (key: string) => key,
+    t: (key: string) => (key === 'pages.create.electionCandidate.title' ? 'Create candidate' : key),
   }),
 }));
 
@@ -136,6 +136,7 @@ describe('useCreateElectionCandidateForm', () => {
       onChange: (electionId: string) => void;
     };
 
+    expect(result.current.title).toBe('pages.create.electionCandidate.title');
     expect(result.current.steps[0].getInvalidReason?.()).toBe(
       'pages.create.electionCandidate.validation.electionRequired'
     );

@@ -20,6 +20,7 @@ export function NetworkViewportPanelView({
       ref={containerRef}
       className={cn('min-h-[24rem] min-w-0', className)}
       style={{ height: `${height}px` }}
+      data-network-viewport
       data-swipe-lock
     >
       {children}

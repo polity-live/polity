@@ -96,7 +96,7 @@ export function StatementDetail({ model }: StatementDetailProps) {
 
   return (
     <PageWrapper>
-      <div className="mx-auto max-w-3xl">
+      <div className="w-full">
         <Card surface="canvas">
           <div className="flex">
             <div className="bg-muted/30 flex shrink-0 flex-col items-center px-2 py-4">
@@ -314,7 +314,7 @@ export function StatementDetail({ model }: StatementDetailProps) {
             <DialogTitle>{labels.edit}</DialogTitle>
           </DialogHeader>
           <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-6">
-            <div className="mx-auto w-full max-w-3xl space-y-4">
+            <div className="w-full space-y-4">
               <div>
                 <FormControlLabel htmlFor={headlineId}>{labels.formTitle}</FormControlLabel>
                 <FormControlInput

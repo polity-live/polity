@@ -473,19 +473,25 @@ export function ChangeRequestTimelineCardView({
       }
     >
       <Card
+        data-change-request={compact ? 'compact' : 'detail'}
+        data-current={(isCurrent && !isLocked) || undefined}
         className={cn(
           compact ? 'rounded-none border-0 shadow-none' : 'transition-all',
           isCurrent &&
             !isLocked &&
             featureThemeClassName('agendaChangeRequestTimelineCardInfoRing'),
-          item.status === 'completed' && 'opacity-75'
+          compact && item.status === 'completed' && 'opacity-75'
         )}
       >
         {compact ? (
           <EntityListRow
             type="change_request"
             typeLabel={t('features.changeRequests.title', 'Change requests')}
-            title={`${summaryIdentifier} · ${title}`}
+            title={
+              title && title.trim() !== summaryIdentifier
+                ? `${summaryIdentifier} · ${title}`
+                : summaryIdentifier
+            }
             summary={diff?.justification ?? placeholderDescription}
             metadata={getStatusBadge(
               item.status,

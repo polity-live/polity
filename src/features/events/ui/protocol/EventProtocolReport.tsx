@@ -9,14 +9,16 @@ import type { ProtocolItem, ProtocolResult, ProtocolSnapshot } from '@/zero/even
 
 const copy = 'features.events.protocol';
 
-function formatDate(timestamp: number, language: string, timeZone?: string | null) {
-  const format: Intl.DateTimeFormatOptions = { dateStyle: 'long', timeStyle: 'short' };
+function dateFormatter(
+  language: string,
+  timeZone?: string | null,
+  dateStyle: 'medium' | 'long' = 'long'
+) {
+  const format: Intl.DateTimeFormatOptions = { dateStyle, timeStyle: 'short' };
   try {
-    return new Intl.DateTimeFormat(language, { ...format, timeZone: timeZone ?? undefined }).format(
-      timestamp
-    );
+    return new Intl.DateTimeFormat(language, { ...format, timeZone: timeZone ?? undefined });
   } catch {
-    return new Intl.DateTimeFormat(language, format).format(timestamp);
+    return new Intl.DateTimeFormat(language, format);
   }
 }
 
@@ -27,7 +29,7 @@ function Result({ result }: { result: ProtocolResult }) {
   }
 
   return (
-    <div className="space-y-1 text-sm">
+    <div className="space-y-1 text-sm tabular-nums">
       <p className="font-medium">
         {result.kind === 'vote'
           ? t(`${copy}.outcomes.${result.outcome}`)
@@ -40,7 +42,7 @@ function Result({ result }: { result: ProtocolResult }) {
       {result.tallies.length > 0 && (
         <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
           {result.tallies.map(({ label, count }, index) => (
-            <li key={index}>
+            <li key={index} className="bg-muted/50 rounded-md px-2 py-1 font-medium print:p-0">
               {result.kind === 'vote'
                 ? getLocalizedVoteChoiceLabel(
                     label ?? t('common.formats.numberedChoice', { number: index + 1 }),
@@ -65,29 +67,35 @@ export function ProtocolAgendaMetadata({
   timeZone: string | null;
 }) {
   const { t, language } = useTranslation();
-  const time = (value: number | null | undefined) =>
-    value == null ? '—' : formatDate(value, language, timeZone);
+  const dates = dateFormatter(language, timeZone, 'medium');
+  const range = (start?: number | null, end?: number | null) => {
+    if (start != null && end != null && start < end) return dates.formatRange(start, end);
+    return (
+      (start == null ? '—' : dates.format(start)) + ' – ' + (end == null ? '—' : dates.format(end))
+    );
+  };
   return (
-    <>
-      <p className="text-muted-foreground text-sm">
-        {t(`${copy}.statuses.${item.status ?? 'pending'}`, t(`${copy}.statuses.pending`))}
+    <div
+      data-protocol-metadata
+      className="mt-2 grid gap-2 text-sm leading-normal [overflow-wrap:anywhere]"
+    >
+      <p className="text-muted-foreground">
+        <span className="text-foreground font-medium">
+          {t(`${copy}.statuses.${item.status ?? 'pending'}`, t(`${copy}.statuses.pending`))}
+        </span>
         {item.leadName ? ` · ${item.leadName}` : null}
       </p>
-      <dl className="text-muted-foreground grid grid-cols-[auto_1fr] gap-x-3 text-sm">
+      <dl className="[&>dt]:text-muted-foreground grid gap-x-4 gap-y-1.5 tabular-nums empty:hidden [&>dd]:font-medium">
         {item.plannedStartAt != null || item.plannedEndAt != null ? (
           <>
             <dt>{t(`${copy}.plannedTime`)}</dt>
-            <dd>
-              {time(item.plannedStartAt)} – {time(item.plannedEndAt)}
-            </dd>
+            <dd>{range(item.plannedStartAt, item.plannedEndAt)}</dd>
           </>
         ) : null}
         {item.activatedAt != null || item.completedAt != null ? (
           <>
             <dt>{t(`${copy}.actualTime`)}</dt>
-            <dd>
-              {time(item.activatedAt)} – {time(item.completedAt)}
-            </dd>
+            <dd>{range(item.activatedAt, item.completedAt)}</dd>
           </>
         ) : null}
       </dl>
@@ -99,7 +107,7 @@ export function ProtocolAgendaMetadata({
               <li key={speaker.id}>
                 {speaker.name ?? t(`${copy}.unnamedSpeaker`)}
                 {speaker.startAt !== null || speaker.endAt !== null
-                  ? ` · ${time(speaker.startAt)} – ${time(speaker.endAt)}`
+                  ? ` · ${range(speaker.startAt, speaker.endAt)}`
                   : null}
                 {speaker.completed ? null : ` · ${t(`${copy}.speakerOpen`)}`}
               </li>
@@ -110,7 +118,7 @@ export function ProtocolAgendaMetadata({
       {item.results.map((result, resultIndex) => (
         <Result key={resultIndex} result={result} />
       ))}
-    </>
+    </div>
   );
 }
 
@@ -128,9 +136,10 @@ export function EventProtocolReport({
   renderSection,
 }: EventProtocolReportProps) {
   const { t, language } = useTranslation();
+  const dates = dateFormatter(language, snapshot.timeZone);
   return (
     <Card asChild className="mt-4">
-      <article>
+      <article data-protocol-report>
         <CardHeader>
           <div className="flex min-w-0 items-start gap-4">
             <FileText className="h-8 w-8 shrink-0" aria-hidden />
@@ -147,12 +156,12 @@ export function EventProtocolReport({
               : t(`${copy}.draft`)}
           </CardDescription>
           {snapshot.startAt !== null ? (
-            <p className="text-sm">{formatDate(snapshot.startAt, language, snapshot.timeZone)}</p>
+            <p className="text-sm">{dates.format(snapshot.startAt)}</p>
           ) : null}
           {publication ? (
             <p className="text-muted-foreground text-sm">
               {t(`${copy}.publishedOn`, {
-                date: formatDate(publication.publishedAt, language, snapshot.timeZone),
+                date: dates.format(publication.publishedAt),
               })}
               {publication.author ? ` · ${publication.author}` : null}
             </p>
@@ -164,7 +173,7 @@ export function EventProtocolReport({
               {snapshot.items.map((item, index) => {
                 return (
                   <li key={item.id} className="space-y-2 py-4 first:pt-0 last:pb-0">
-                    <h3 className="font-medium">
+                    <h3 className="text-xl leading-tight font-semibold [overflow-wrap:anywhere]">
                       <Link
                         to="/event/$id/agenda/$agendaItemId"
                         params={{ id: eventId, agendaItemId: item.id }}

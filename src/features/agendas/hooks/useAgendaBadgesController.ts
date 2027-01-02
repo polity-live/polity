@@ -8,7 +8,19 @@ import {
   type ElectionMode,
 } from '@/features/elections/logic/electionMode';
 import type { AgendaItemStatus, AgendaItemType } from '@/features/agendas/ui/AgendaCard';
-import { Building2, FileText, ScrollText, ShieldCheck, UserCheck, Users, Vote } from 'lucide-react';
+import {
+  Building2,
+  CheckCircle2,
+  Circle,
+  Clock3,
+  Radio,
+  FileText,
+  ScrollText,
+  ShieldCheck,
+  UserCheck,
+  Users,
+  Vote,
+} from 'lucide-react';
 
 type AgendaVisualStatus = AgendaItemStatus | 'active';
 
@@ -37,7 +49,7 @@ export function useAgendaStatusBadgeController(status: AgendaVisualStatus) {
       return {
         status,
         label: t('features.events.agenda.active'),
-        leading: '🟢',
+        Icon: Radio,
         tone: 'success' as BadgeTone,
         pulse: status === 'active',
       };
@@ -45,7 +57,7 @@ export function useAgendaStatusBadgeController(status: AgendaVisualStatus) {
       return {
         status,
         label: t('features.events.agenda.statusCompleted'),
-        leading: '✅',
+        Icon: CheckCircle2,
         tone: 'info' as BadgeTone,
         pulse: false,
       };
@@ -53,7 +65,7 @@ export function useAgendaStatusBadgeController(status: AgendaVisualStatus) {
       return {
         status,
         label: t('features.events.agenda.statusPending'),
-        leading: '⚪',
+        Icon: Circle,
         tone: 'neutral' as BadgeTone,
         pulse: false,
       };
@@ -62,7 +74,7 @@ export function useAgendaStatusBadgeController(status: AgendaVisualStatus) {
       return {
         status,
         label: t('features.events.agenda.statusPlanned'),
-        leading: '🟡',
+        Icon: Clock3,
         tone: 'warning' as BadgeTone,
         pulse: false,
       };

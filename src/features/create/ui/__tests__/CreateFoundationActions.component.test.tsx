@@ -107,6 +107,11 @@ describe('create foundation action contracts', () => {
     render(<FormStyleSelectorView selectedFormStyle="auto" onStyleChange={onStyleChange} />);
     const styleActions = document.querySelectorAll('[data-action-id="create.form-style.select"]');
     expect(styleActions).toHaveLength(3);
+    expect(Array.from(styleActions, button => button.getAttribute('aria-pressed'))).toEqual([
+      'false',
+      'false',
+      'true',
+    ]);
     styleActions.forEach(element => fireEvent.click(element));
     expect(onStyleChange.mock.calls.map(([value]) => value)).toEqual([
       'carousel',

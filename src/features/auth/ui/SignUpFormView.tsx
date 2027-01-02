@@ -6,6 +6,7 @@ import { FormButton, FormCard, PasswordField, TextField } from '@/features/share
 import { InlineNotice, Spinner } from '@/features/shared/ui/feedback';
 import { cn } from '@/features/shared/utils/utils';
 import { GoogleIcon } from '@/features/shared/ui/icons';
+import { AuthMethodDivider } from './AuthMethodDivider';
 import { ChatGptLoginButton } from './ChatGptLoginButton';
 
 interface SignUpFormCopy {
@@ -251,14 +252,7 @@ export function SignUpFormView({
       </FormButton>
       <ChatGptLoginButton disabled={isLoading} />
 
-      <div className="relative my-6">
-        <div className="absolute inset-0 flex items-center">
-          <span className="w-full border-t" />
-        </div>
-        <div className="relative flex justify-center text-xs uppercase">
-          <span className="bg-card text-muted-foreground px-2">{copy.magicLinkAlt}</span>
-        </div>
-      </div>
+      <AuthMethodDivider label={copy.magicLinkAlt} />
 
       <FormButton
         data-action-id="auth.sign-up.authenticate.magic-link"
@@ -272,7 +266,7 @@ export function SignUpFormView({
         {isSendingMagicLink ? copy.magicLinkSending : copy.sendCode}
       </FormButton>
 
-      <div className="text-muted-foreground mt-6 text-center text-sm">
+      <div className="text-muted-foreground mt-3 text-center text-sm">
         <p>
           {copy.hasAccount}{' '}
           <FormButton

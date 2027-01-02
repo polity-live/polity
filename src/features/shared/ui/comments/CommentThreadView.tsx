@@ -1,5 +1,6 @@
 'use client';
 
+import { useDiscussionComposer } from '@/features/shared/hooks/useDiscussionComposer';
 import type { ReactNode } from 'react';
 
 import { MessageSquare } from 'lucide-react';
@@ -53,14 +54,17 @@ export function CommentThreadView({
   linkAuthors,
   className,
 }: CommentThreadViewProps) {
+  const composer = useDiscussionComposer(isCommenting, Boolean(isSubmitting), () =>
+    setIsCommenting(false)
+  );
   return (
-    <div className={cn('space-y-2', className)}>
-      <div className="flex items-center justify-between">
+    <div data-comment-thread className={cn('space-y-2', className)}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
         {!hideHeader && (
           <div className="flex items-center gap-2 text-sm font-medium">
             <MessageSquare className="h-4 w-4" />
             <span>
-              {comments.length} {translateText('generated.inline.0909_comments_fce06e20')}
+              {translateText('features.timeline.stats.comments', { count: comments.length })}
             </span>
           </div>
         )}
@@ -69,6 +73,7 @@ export function CommentThreadView({
 
       {currentUserId && !isCommenting ? (
         <Button
+          ref={composer.trigger}
           type="button"
           variant="ghost"
           size="sm"
@@ -83,6 +88,7 @@ export function CommentThreadView({
 
       {currentUserId && isCommenting ? (
         <CommentInput
+          composer={composer}
           onSubmit={onAddRootComment}
           placeholder={translateText('generated.inline.1115_add_a_comment_2339bc47')}
           isSubmitting={isSubmitting}

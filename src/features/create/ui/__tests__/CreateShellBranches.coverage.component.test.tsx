@@ -57,7 +57,7 @@ afterEach(() => {
 });
 
 describe('remaining create shell branches', () => {
-  it('renders both flow-frame alignments, layout modes, and optional actions', () => {
+  it('renders both full-width layout modes, and optional actions', () => {
     const { rerender, getByTestId, queryByText } = render(
       <CreateFlowFrame title="Plain" isCarouselLayout={false}>
         content
@@ -65,20 +65,19 @@ describe('remaining create shell branches', () => {
     );
 
     expect(queryByText('Plain')).toBeTruthy();
-    expect(getByTestId('create-flow-frame').className).toContain('max-w-3xl');
+    expect(getByTestId('create-flow-frame').className).not.toContain('max-w-');
 
     rerender(
       <CreateFlowFrame
         title="Aligned"
         action={<button type="button">action</button>}
         isCarouselLayout
-        settingsAligned
       >
         content
       </CreateFlowFrame>
     );
     expect(queryByText('Aligned')).toBeTruthy();
-    expect(getByTestId('create-flow-frame').className).toContain('max-w-4xl');
+    expect(getByTestId('create-flow-frame').className).not.toContain('max-w-');
   });
 
   it('handles zero progress without a click callback', () => {

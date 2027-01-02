@@ -313,7 +313,7 @@ const generatedInlineTranslations: Record<string, string> = {
   '0057_delegiertenwahl_f860c1a3': 'Delegiertenwahl',
   '0057_participants_a94a46cc': 'Teilnehmer',
   '0057_uploading_070e328e': 'Hochladen...',
-  '0058_create_thread_ea3fa33f': 'Thread erstellen',
+  '0058_create_thread_ea3fa33f': 'Thema erstellen',
   '0058_event_5006ed02': 'Veranstaltung',
   '0058_initial_guest_access_created_during_group_set_254a0aed':
     'Erster Gastzugang, der während der Gruppeneinrichtung erstellt wurde.',
@@ -650,7 +650,7 @@ const generatedInlineTranslations: Record<string, string> = {
   '0128_subscribe_d6981f74': 'Abonnieren',
   '0129_e_g_editor_reviewer_contributor_e1cf8527': 'z. B. Herausgeber, Rezensent, Mitwirkender',
   '0129_no_subscriptions_found_start_following_users__12823014':
-    'Keine Abonnements gefunden. Folge Benutzern, Gruppen, Änderungen, Ereignissen oder Blogs, um sie hier zu sehen.',
+    'Du folgst noch keinen Personen, Gruppen, Anträgen, Veranstaltungen oder Blogs.',
   '0129_policy_review_674319c2': 'Richtlinienüberprüfung',
   '0129_resulted_in_a_tie_03c92e81': 'führte zu einem Unentschieden',
   '0130_budget_impact_d1e9449e': 'Auswirkungen auf das Budget',
@@ -895,7 +895,7 @@ const generatedInlineTranslations: Record<string, string> = {
   '0183_von_445584ed': 'von',
   '0183_zielgruppe_10f54053': 'Zielgruppe',
   '0184_fuer_diese_startgruppe_gibt_es_keine_rekursiv_5eba3922':
-    'Für diese Startgruppe gibt es keine rekursiv erreichbaren Zielgruppen.',
+    'Keine erreichbare Zielgruppe verfügbar.',
   '0184_medium_d404968e': 'Medium',
   '0184_verbleibend_6ffd5c42': 'verbleibend',
   '0185_high_b1a5954a': 'Hoch',
@@ -1430,7 +1430,7 @@ const generatedInlineTranslations: Record<string, string> = {
   '0375_standby_88a2d0bb': 'Stehen zu',
   '0376_amendment_cloned_a6235fba': 'Änderung geklont',
   '0376_no_delegates_nominated_yet_3f1b5625': 'Noch keine Delegierten nominiert',
-  '0377_reply_6c2bb735': 'Antwort',
+  '0377_reply_6c2bb735': 'Antworten',
   '0377_sendername_has_cloned_originalamendmenttitle_9e586236':
     '{{senderName}} hat {{originalAmendmentTitle}} geklont',
   '0378_group_support_added_2e4869c8': 'Gruppenunterstützung hinzugefügt',
@@ -1438,21 +1438,20 @@ const generatedInlineTranslations: Record<string, string> = {
   '0379_groupname_has_added_support_for_amendmenttitl_8eaca2c3':
     '{{groupName}} hat Unterstützung für {{amendmentTitle}} hinzugefügt',
   '0379_post_reply_bb8ad002': 'Antwort posten',
-  '0380_create_new_discussion_thread_bcf180d6': 'Erstelle einen neuen Diskussionsthread',
+  '0380_create_new_discussion_thread_bcf180d6': 'Neues Thema',
   '0380_new_comment_392e915c': 'Neuer Kommentar',
   '0381_sendername_commented_on_amendmenttitle_b366b64c':
     '{{senderName}} hat {{amendmentTitle}} kommentiert',
   '0381_start_a_new_discussion_about_this_amendment_ac4916e8':
-    'Starte eine neue Diskussion über diesen Änderungsantrag',
+    'Was möchtest du zu diesem Antrag besprechen?',
   '0382_change_request_created_93edbe54': 'Änderungsantrag erstellt',
-  '0382_enter_thread_title_14bd46df': 'Threadtitel eingeben...',
-  '0383_describe_what_this_thread_is_about_133a420c':
-    'Beschreibe, worum es in diesem Thread geht ...',
+  '0382_enter_thread_title_14bd46df': 'Titel des Themas',
+  '0383_describe_what_this_thread_is_about_133a420c': 'Beschreibe dein Anliegen …',
   '0383_sendername_has_created_a_change_request_for_a_d95b5647':
     '{{senderName}} hat einen Änderungsantrag für {{amendmentTitle}} erstellt',
   '0384_attachment_optional_fe28692b': 'Anhang (optional)',
   '0384_change_request_accepted_83f8e051': 'Änderungsantrag angenommen',
-  '0385_choose_file_to_attach_b555434d': 'Wähle die Datei zum Anhängen aus',
+  '0385_choose_file_to_attach_b555434d': 'Datei auswählen',
   '0385_your_change_request_for_amendmenttitle_has_be_5f1861a6':
     'Deine Änderungsanfrage für {{amendmentTitle}} wurde angenommen',
   '0386_change_request_rejected_373339dd': 'Änderungsantrag abgelehnt',
@@ -1467,22 +1466,21 @@ const generatedInlineTranslations: Record<string, string> = {
   '0389_sort_by_9bb640e5': 'Sortieren nach:',
   '0390_new_version_created_76d05ffb': 'Neue Version erstellt',
   '0390_top_voted_3ecc2d00': 'Top bewertet',
-  '0391_newest_first_a40bb555': 'Das Neueste zuerst',
+  '0391_newest_first_a40bb555': 'Neueste zuerst',
   '0391_version_version_of_amendmenttitle_has_been_cr_4705187d':
     'Version {{version}} von {{amendmentTitle}} wurde erstellt',
-  '0392_new_thread_66826f91': 'Neuer Thread',
+  '0392_new_thread_66826f91': 'Neues Thema',
   '0392_voting_session_started_91408a23': 'Abstimmungssitzung hat begonnen',
   '0393_no_discussion_threads_yet_start_a_conversatio_e634e88d':
-    'Noch keine Diskussionsthreads. Starte ein Gespräch!',
+    'Zu diesem Antrag gibt es noch keine Diskussion.',
   '0393_voting_has_started_for_amendmenttitle_fe529a68':
     'Die Abstimmung für {{amendmentTitle}} hat begonnen',
-  '0394_create_first_thread_e26d65a7': 'Erstelle den ersten Thread',
+  '0394_create_first_thread_e26d65a7': 'Erstes Thema erstellen',
   '0394_voting_session_completed_e1475ca2': 'Abstimmungssitzung abgeschlossen',
-  '0395_no_comments_yet_be_the_first_to_comment_ba5c0dff':
-    'Noch keine Kommentare. Sei der Erste, der einen Kommentar abgibt!',
+  '0395_no_comments_yet_be_the_first_to_comment_ba5c0dff': 'Noch keine Kommentare.',
   '0395_voting_has_completed_for_amendmenttitle_b4a46b3a':
     'Die Abstimmung für {{amendmentTitle}} ist abgeschlossen',
-  '0396_add_comment_d89450c8': 'Kommentar hinzufügen',
+  '0396_add_comment_d89450c8': 'Kommentieren',
   '0396_sendername_has_votetype_d_amendmenttitle_8190a4fe':
     '{{senderName}} hat {{voteType}}d {{amendmentTitle}}',
   '0397_sendername_has_subscribed_to_amendmenttitle_98ae38ec':
@@ -2486,7 +2484,7 @@ const generatedInlineTranslations: Record<string, string> = {
     'Erhalte Benachrichtigungszusammenfassungen per E-Mail (in Kürze verfügbar)',
   '0820_group_notifications_90800fc3': 'Gruppenbenachrichtigungen',
   '0821_notifications_for_groups_you_re_a_member_of_78d00dbe':
-    'Benachrichtigungen für Gruppen, in denen du Mitglied sind',
+    'Benachrichtigungen für Gruppen, in denen du Mitglied bist',
   '0822_tasks_assigned_3a2dc9de': 'Zugewiesene Aufgaben',
   '0823_when_a_task_is_assigned_to_you_in_a_group_226fbb49':
     'Wenn dir in einer Gruppe eine Aufgabe zugewiesen wird',
@@ -2517,7 +2515,7 @@ const generatedInlineTranslations: Record<string, string> = {
   '0844_membership_requests_2e174c99': 'Mitgliedschaftsanfragen',
   '0845_when_users_request_to_join_e6622f32': 'Wenn Benutzer eine Beitrittsanfrage stellen',
   '0846_membership_invitations_a407bc71': 'Einladungen zur Mitgliedschaft',
-  '0847_when_you_re_invited_to_join_75d42df2': 'Wenn du zur Teilnahme eingeladen werden',
+  '0847_when_you_re_invited_to_join_75d42df2': 'Wenn du zur Teilnahme eingeladen wirst',
   '0848_event_notifications_4b39a92b': 'Ereignisbenachrichtigungen',
   '0849_notifications_for_events_you_re_participating_3376b695':
     'Benachrichtigungen für Veranstaltungen, an denen du teilnehmen',
@@ -2542,11 +2540,11 @@ const generatedInlineTranslations: Record<string, string> = {
   '0865_participation_requests_8ab2ea2e': 'Teilnahmeanfragen',
   '0866_when_users_request_to_participate_b25dbfcf': 'Wenn Benutzer eine Teilnahme anfordern',
   '0867_participation_invitations_cf502cba': 'Einladungen zur Teilnahme',
-  '0868_when_you_re_invited_to_participate_ef2715a0': 'Wenn du zur Teilnahme eingeladen werden',
+  '0868_when_you_re_invited_to_participate_ef2715a0': 'Wenn du zur Teilnahme eingeladen wirst',
   '0869_delegate_nominations_16799094': 'Nominierungen von Delegierten',
   '0870_delegate_nomination_events_d7ea449b': 'Nominierungsveranstaltungen delegieren',
   '0871_speaker_list_additions_36886dbd': 'Ergänzungen zur Sprecherliste',
-  '0872_when_you_re_added_to_speaker_list_9d4d08c6': 'Wenn du zur Rednerliste hinzugefügt werden',
+  '0872_when_you_re_added_to_speaker_list_9d4d08c6': 'Wenn du auf die Redeliste gesetzt wirst',
   '0873_meeting_bookings_93dc043a': 'Besprechungsbuchungen',
   '0874_meeting_slot_bookings_491d9151': 'Terminbuchungen für Besprechungen',
   '0875_amendment_notifications_1a613549': 'Änderungsmitteilungen',
@@ -2575,8 +2573,7 @@ const generatedInlineTranslations: Record<string, string> = {
   '0895_collaboration_requests_532afcf3': 'Kooperationsanfragen',
   '0896_when_users_request_to_collaborate_5b6ad65e': 'Wenn Benutzer eine Zusammenarbeit anfordern',
   '0897_collaboration_invitations_7fe3c15d': 'Einladungen zur Zusammenarbeit',
-  '0898_when_you_re_invited_to_collaborate_24a9f3b3':
-    'Wenn du zur Zusammenarbeit eingeladen werden',
+  '0898_when_you_re_invited_to_collaborate_24a9f3b3': 'Wenn du zur Mitarbeit eingeladen wirst',
   '0899_voting_sessions_56b3baec': 'Abstimmungssitzungen',
   '0900_voting_session_events_15130392': 'Abstimmungsveranstaltungen',
   '0901_blog_notifications_7251115e': 'Blog-Benachrichtigungen',
@@ -2593,7 +2590,7 @@ const generatedInlineTranslations: Record<string, string> = {
   '0911_writer_requests_34302dca': 'Autorenanfragen',
   '0912_when_users_request_to_write_cd06ca5d': 'Wenn Benutzer zum Schreiben auffordern',
   '0913_writer_invitations_3c61e2ad': 'Einladungen für Autoren',
-  '0914_when_you_re_invited_to_write_895172f1': 'Wenn du zum Schreiben eingeladen werden',
+  '0914_when_you_re_invited_to_write_895172f1': 'Wenn du zum Schreiben eingeladen wirst',
   '0915_todo_notifications_88889acd': 'Todo-Benachrichtigungen',
   '0916_notifications_for_your_tasks_and_assignments_9fc45b40':
     'Benachrichtigungen für Deine Aufgaben und Zuweisungen',
@@ -2614,7 +2611,7 @@ const generatedInlineTranslations: Record<string, string> = {
   '0929_new_followers_1324e4ec': 'Neue Follower',
   '0930_when_someone_follows_you_a0cf8c42': 'Wenn dir jemand folgt',
   '0931_mentions_85e12bc6': 'Erwähnungen',
-  '0932_when_you_re_mentioned_in_content_a7ed88df': 'Wenn du im Inhalt erwähnt werden',
+  '0932_when_you_re_mentioned_in_content_a7ed88df': 'Wenn du in einem Beitrag erwähnt wirst',
   '0933_direct_messages_f1b1f5c2': 'Direktnachrichten',
   '0934_new_direct_messages_5e58c172': 'Neue Direktnachrichten',
   '0935_conversation_requests_0a10be26': 'Gesprächsanfragen',
@@ -2638,7 +2635,7 @@ const generatedInlineTranslations: Record<string, string> = {
   '0949_withdraw_confirmation_ed1f407d': 'Bestätigung zurückziehen',
   '0950_connect_b65463cb': 'Verbinden',
   '0951_connected_active_user_0aaf89ce': 'Verbundener aktiver Benutzer',
-  '0952_reason_why_not_signed_up_3bd4bff9': 'Grund, warum du sich nicht angemeldet haben',
+  '0952_reason_why_not_signed_up_3bd4bff9': 'Warum du dich nicht angemeldet hast',
   '0953_part_group_b6252576': 'Teilgruppe',
   '0954_base_group_6c9d0b40': 'Basisgruppe',
   '0955_active_user_7bce0daf': 'Aktiver Benutzer',
@@ -2690,7 +2687,7 @@ const generatedInlineTranslations: Record<string, string> = {
   '0981_no_subscribers_yet_when_users_subscribe_to_yo_922ce2bb':
     'Noch keine Abonnenten. Wenn Benutzer du abonnieren, werden sie hier angezeigt.',
   '0982_my_subscribers_0a36629c': 'Meine Abonnenten (',
-  '0983_subscribed_dd1242a8': 'Gezeichnet',
+  '0983_subscribed_dd1242a8': 'Abonniert am',
   '0984_subscribe_to_support_polity_a1be637e': 'Abonniere den Support Polity',
   '0985_help_us_keep_the_platform_running_and_growing_ee0bbacc':
     'Hilf uns, die Plattform am Laufen zu halten und zu wachsen, indem du einen monatlichen Beitrag leisten',
@@ -2709,7 +2706,7 @@ const generatedInlineTranslations: Record<string, string> = {
   '0996_all_features_remain_free_your_contribution_he_4b402e38':
     '💡 Alle Funktionen bleiben kostenlos. Dein Beitrag hilft uns, die Plattform am Laufen zu halten und neue Funktionen für alle zu entwickeln.',
   '0997_my_subscriptions_075a188d': 'Meine Abonnements',
-  '0998_entities_you_re_subscribed_to_409792e3': 'Entitäten, die du abonniert haben',
+  '0998_entities_you_re_subscribed_to_409792e3': 'Personen und Inhalte, denen du folgst',
   '0999_my_subscriptions_a1f3e400': 'Meine Abonnements (',
   '1000_name_709a2322': 'Name',
   '1001_subscription_status_aa5794ad': 'Abonnementstatus',
@@ -2734,8 +2731,8 @@ const generatedInlineTranslations: Record<string, string> = {
   '1017_all_04a9acfe': 'Alle (',
   '1018_users_b5600c53': 'Benutzer (',
   '1019_groups_d288b2b2': 'Gruppen (',
-  '1020_amendments_cbfa89b3': 'Änderungen (',
-  '1021_events_7e88b804': 'Veranstaltung (',
+  '1020_amendments_cbfa89b3': 'Anträge (',
+  '1021_events_7e88b804': 'Veranstaltungen (',
   '1022_blogs_6d9cfa32': 'Blogs (',
   '1023_role_title_is_required_887ec72a': 'Rollentitel ist erforderlich',
   '1024_capacity_must_be_at_least_1_5849bcc5': 'Die Kapazität muss mindestens 1 betragen',
@@ -2930,34 +2927,34 @@ const generatedInlineTranslations: Record<string, string> = {
   '1181_no_user_data_to_update_33da5c6a': 'Keine Benutzerdaten zum Aktualisieren vorhanden',
   '1182_failed_to_update_user_8743e9c1': 'Benutzer konnte nicht aktualisiert werden',
   '1183_amendment_collaboration_invitations_you_ve_re_733278ff':
-    'Einladungen zur Änderungskooperation, die Du erhältst haben',
-  '1184_amendments_you_re_currently_collaborating_on_94c9c05b':
-    'Änderungen, an denen du derzeit mitarbeiten',
+    'Anträge, zu deren Bearbeitung du eingeladen wurdest',
+  '1184_amendments_you_re_currently_collaborating_on_94c9c05b': 'Anträge, an denen du mitarbeitest',
   '1185_your_pending_requests_to_collaborate_on_amend_55663da4':
-    'Deine ausstehenden Anfragen zur Mitarbeit bei Änderungen',
-  '1186_blog_invitations_you_ve_received_6a4d03e8': 'Blog-Einladungen, die Du erhältst haben',
-  '1187_blogs_you_re_currently_writing_for_69a83bab': 'Blogs, für die du gerade schreiben',
+    'Deine offenen Anfragen zur Mitarbeit an Anträgen',
+  '1186_blog_invitations_you_ve_received_6a4d03e8':
+    'Blogs, die dich zum Schreiben eingeladen haben',
+  '1187_blogs_you_re_currently_writing_for_69a83bab': 'Blogs, für die du schreibst',
   '1188_your_pending_requests_to_write_for_blogs_b0f2d976':
-    'Deine ausstehenden Anfragen zum Schreiben für Blogs',
+    'Deine offenen Anfragen zur Mitarbeit an Blogs',
   '1189_event_invitations_you_ve_received_984bbca0':
-    'Veranstaltungseinladungen, die Du erhältst haben',
+    'Veranstaltungen, zu denen du eingeladen wurdest',
   '1190_events_you_re_currently_participating_in_709d8ac2':
-    'Veranstaltungen, an denen du derzeit teilnehmen',
+    'Veranstaltungen, an denen du teilnimmst',
   '1191_your_pending_requests_to_join_events_935cc392':
     'Deine ausstehenden Anfragen zur Teilnahme an Veranstaltungen',
-  '1192_group_invitations_you_ve_received_39d8159e': 'Gruppeneinladungen, die Du erhältst haben',
-  '1193_groups_you_re_currently_a_member_of_6c478da9': 'Gruppen, in denen du derzeit Mitglied sind',
+  '1192_group_invitations_you_ve_received_39d8159e': 'Gruppen, die dich eingeladen haben',
+  '1193_groups_you_re_currently_a_member_of_6c478da9': 'Gruppen, in denen du Mitglied bist',
   '1194_your_pending_requests_to_join_groups_8c9f7a5b':
     'Deine ausstehenden Anfragen zum Beitritt zu Gruppen',
   '1195_warum_ist_diese_annahme_blockiert_1fd1c7d1': 'Warum ist diese Annahme blockiert?',
   '1196_items_found_b7242dc8': 'Artikel gefunden',
   '1197_leave_7e3520a9': 'Verlassen',
-  '1198_withdraw_request_898cc3e4': 'Antrag zurückziehen',
+  '1198_withdraw_request_898cc3e4': 'Anfrage zurückziehen',
   '1199_email_4c4e6b2d': 'E-Mail:',
   '1200_twitter_8f799b51': 'Twitter:',
   '1201_website_fdba1256': 'Webseite:',
   '1202_location_1bf39944': 'Standort:',
-  '1203_about_6b21fb79': 'Um',
+  '1203_about_6b21fb79': 'Über mich',
   '1204_contact_b37456c4': 'Kontakt',
   '1205_loading_meetings_cc9cc88a': 'Meetings werden geladen...',
   '1206_offer_a_meeting_815bf49a': 'Biete ein Treffen an',
@@ -3071,7 +3068,7 @@ export const generatedTranslations = {
       actions: {
         dragImageHere: 'Ziehe ein Bild oder GIF hierher',
         dropImageHere: 'Lege Dein Bild hier ab',
-        orClickToBrowse: 'oder klicken du auf die Schaltfläche zum Durchsuchen',
+        orClickToBrowse: 'oder wähle eine Datei aus',
         reject: 'Ablehnen',
         removeImageFailed: 'Das Bild konnte nicht entfernt werden',
         uploadImageFailed: 'Das Hochladen des Bildes ist fehlgeschlagen',
@@ -3450,8 +3447,7 @@ export const generatedTranslations = {
           outputContextCardLabel: 'Ausgabekontext',
           updateContextCardLabel: 'Update-Kontext',
           openResult: 'Öffnen',
-          placeholder:
-            'Fragen du Assistent Aria & Kai alles. Verwende # für Werkzeuge, / für Fertigkeiten und @ für Polity-Kontext.',
+          placeholder: 'Frag Aria & Kai …  # Tools · / Skills · @ Kontext',
           searchToolGroup: 'Suchwerkzeuge',
           searchToolsDescription:
             'Aktivieren oder deaktivieren du alle Suchtools für diese Nachricht.',

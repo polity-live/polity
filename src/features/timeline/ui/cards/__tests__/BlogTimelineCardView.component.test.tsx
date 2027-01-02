@@ -142,6 +142,8 @@ describe('BlogTimelineCardView', () => {
     });
     const { container } = render(<BlogTimelineCardView {...(viewProps as any)} />);
     expect(container.querySelector('[data-timeline-card-media]')).toBeTruthy();
+    expect(container.querySelectorAll('h3')).toHaveLength(1);
+    expect(container.querySelector('h3')?.textContent).toBe('Policy note');
     expect(container.textContent).toContain('Summary');
     expect(container.textContent).toContain('features.timeline.readingTime.minutes:4');
     expect(mocks.progressProps?.value).toBe(42);

@@ -411,7 +411,7 @@ export function EventPresentation({
           : { background: color?.background ?? '#0a1420', color: color?.foreground ?? '#fff' }),
       }}
     >
-      <div className="absolute top-3 right-3 z-20 flex gap-2">
+      <div className="polity-presentation-overlay absolute top-3 right-3 z-20 flex max-w-[calc(100%-1.5rem)] flex-wrap justify-end gap-2">
         {!show.online && (
           <span
             role="status"
@@ -579,11 +579,11 @@ export function EventPresentation({
             />
           </div>
         ) : (
-          <div className="mx-auto max-w-5xl px-8 py-20">
-            <h1 className="mb-8 text-4xl font-semibold">
+          <div className="mx-auto h-full max-w-5xl overflow-y-auto px-5 pt-16 pb-5 [overflow-wrap:anywhere] sm:px-8 lg:py-20">
+            <h1 className="mb-4 text-2xl font-semibold tracking-tight lg:mb-8 lg:text-4xl">
               {translateText('features.studio.eventLive.speakers')}
             </h1>
-            <div className="text-3xl leading-loose whitespace-pre-line">
+            <div className="text-xl leading-relaxed whitespace-pre-line lg:text-3xl lg:leading-loose">
               {activeSource
                 ? formatLiveValue(
                     {
@@ -601,8 +601,8 @@ export function EventPresentation({
         )}
       </section>
       {controls && show.canManage && (
-        <aside className="bg-background text-foreground z-20 max-h-[40dvh] overflow-auto border-t p-4">
-          <div className="flex flex-wrap items-center gap-3">
+        <aside className="polity-director bg-background text-foreground z-20 max-h-[40dvh] overflow-auto overscroll-contain border-t p-2 sm:p-3 lg:p-4">
+          <div className="flex flex-wrap items-center gap-2 lg:gap-3">
             {!show.hasControl ? (
               <Button
                 data-action-id="event.show.claim"

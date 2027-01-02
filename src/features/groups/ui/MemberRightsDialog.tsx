@@ -1,6 +1,5 @@
 import { useLanguageStore } from '@/features/shared/global-state/language.store';
 import { localizeRoleCopy } from '@/features/roles/logic/localizeRoleCopy';
-import { featureThemeClassName } from '@/features/shared/theme';
 import { useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Dialog, DialogDescription, DialogTitle } from '@/features/shared/ui/ui/dialog';
@@ -92,14 +91,18 @@ export function MemberRightsDialog<TParticipation extends ParticipationLike>({
       meta: {
         className: 'min-w-[220px]',
       },
-      cell: ({ row }) => (
-        <div className="space-y-1">
-          <div className="font-medium">{row.original.label}</div>
-          <div className="text-muted-foreground text-xs">
-            {row.original.resource} / {row.original.action}
+      cell: ({ row }) => {
+        const { label, resource, action } = row.original;
+        const identifier = `${resource} / ${action}`;
+        return (
+          <div className="space-y-1">
+            <div className="font-medium">{label}</div>
+            {label !== identifier ? (
+              <div className="text-muted-foreground text-xs">{identifier}</div>
+            ) : null}
           </div>
-        </div>
-      ),
+        );
+      },
     },
     {
       id: 'grantedBy',
@@ -173,13 +176,13 @@ export function MemberRightsDialog<TParticipation extends ParticipationLike>({
             })}
           </DialogDescription>
         </ManagementDialogHeader>
-        <ManagementDialogBody>
+        <ManagementDialogBody data-roster="rights">
           <div className="space-y-4">
-            <div className={featureThemeClassName('groupMemberRightsDialogThemedGradientSurface')}>
+            <div className="space-y-2">
               <div className="text-sm font-medium">
                 {t('components.memberRightsDialog.assignedRoles')}
               </div>
-              <div className="mt-3 flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-2">
                 {displayRoles.length > 0 ? (
                   displayRoles.map(role => (
                     <RoleTag
@@ -197,7 +200,7 @@ export function MemberRightsDialog<TParticipation extends ParticipationLike>({
                   </RoleTag>
                 )}
               </div>
-              <div className="text-muted-foreground mt-3 flex flex-wrap items-center gap-2 text-sm">
+              <div className="text-muted-foreground flex flex-wrap items-center gap-2 text-sm">
                 <CountBadge count={rightsSummary.length} tone={countTone} className="mr-2" />
                 <span>
                   {t('components.memberRightsDialog.effectiveRightsSummary', {
@@ -210,6 +213,7 @@ export function MemberRightsDialog<TParticipation extends ParticipationLike>({
             </div>
 
             <DataTable
+              ariaLabel={t('components.memberRightsDialog.effectiveRight')}
               columns={rightsColumns}
               data={rightsSummary}
               getRowId={right => right.key}

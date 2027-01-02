@@ -177,7 +177,9 @@ describe('CommentItemView', () => {
       linkAuthors: true,
     });
 
-    expect(screen.getByText('reply-to:this comment')).toBeTruthy();
+    expect(
+      screen.getByText('reply-to:translated:generated.inline.0056_anonymous_9bed5104')
+    ).toBeTruthy();
     expect(screen.queryByText('translated:generated.inline.0537_delete_f6fdbe48')).toBeNull();
   });
 });

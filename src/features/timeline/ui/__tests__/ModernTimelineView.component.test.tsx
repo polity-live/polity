@@ -4,6 +4,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
+  reveal: vi.fn(),
   headerProps: undefined as Record<string, any> | undefined,
   filterProps: undefined as Record<string, any> | undefined,
   railProps: undefined as Record<string, any> | undefined,
@@ -37,6 +38,7 @@ vi.mock('../TimelineFilterPanel', () => ({
     return <div>Filters</div>;
   },
 }));
+vi.mock('../../logic/scrollRailItemIntoView', () => ({ scrollRailItemIntoView: mocks.reveal }));
 vi.mock('../CivicTimelineRail', () => ({
   CivicTimelineRail: (props: Record<string, any>) => {
     mocks.railProps = props;
@@ -167,6 +169,46 @@ describe('ModernTimelineView', () => {
     expect(viewProps.setShowFilterPanel).toHaveBeenCalledWith(expect.any(Function));
     mocks.filterProps?.onClose();
     expect(viewProps.setShowFilterPanel).toHaveBeenCalledWith(false);
+  });
+
+  it('filters the rail by the current viewport, preserves all pins and restores paging on hide', () => {
+    const point = (id: string, latitude: number) => ({
+      id,
+      type: 'event',
+      title: id,
+      href: '/event/' + id,
+      coordinates: { latitude, longitude: 13 },
+      timestamp: new Date(),
+      reason: 'subscribed',
+    });
+    const mapItems = [point('north', 53), point('south', 47)];
+    const viewProps = props({
+      radiusKm: 'all',
+      virtualizeTimeline: true,
+      civicTimeline: { ...props().civicTimeline, mapItems, items: mapItems },
+    });
+    const view = render(<ModernTimelineView mapVisible {...(viewProps as any)} />);
+    const move = (south: number) =>
+      act(() => mocks.mapProps!.onBoundsChange({ west: 11, east: 14, north: south + 2, south }));
+    move(52);
+    expect(mocks.railProps?.queryContext).toBeUndefined();
+    expect(mocks.railProps?.sections[0].items).toEqual([mapItems[0]]);
+    expect(mocks.mapProps?.items).toBe(mapItems);
+    mocks.reveal.mockClear();
+    act(() => mocks.mapProps?.onItemSelect(mapItems[0]));
+    expect(mocks.reveal).not.toHaveBeenCalled();
+    move(52.5);
+    expect(mocks.reveal).toHaveBeenCalledExactlyOnceWith('north', 'instant');
+    move(52.2);
+    expect(mocks.reveal).toHaveBeenCalledTimes(1);
+    move(46);
+    expect(mocks.railProps?.sections[0].items).toEqual([mapItems[1]]);
+    expect(mocks.railProps?.selectedMapItem).toBeUndefined();
+    move(20);
+    expect(mocks.railProps?.sections).toEqual([]);
+    expect(mocks.mapProps?.items).toBe(mapItems);
+    view.rerender(<ModernTimelineView mapVisible={false} {...(viewProps as any)} />);
+    expect(mocks.railProps?.queryContext).toBeDefined();
   });
 
   it('renders lean timeline state without optional panels or links', () => {

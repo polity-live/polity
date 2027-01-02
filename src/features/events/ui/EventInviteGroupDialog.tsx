@@ -38,6 +38,7 @@ export function EventInviteGroupDialog({ eventId }: { eventId: string }) {
 
   return (
     <EntityDialog
+      size="xl"
       open={open}
       onOpenChange={changeOpen}
       title={title}

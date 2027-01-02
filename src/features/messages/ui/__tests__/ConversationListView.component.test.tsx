@@ -119,12 +119,9 @@ describe('ConversationListView', () => {
     expect(listCard?.className).toContain('border-0');
     expect(listCard?.className).toContain('bg-transparent');
     expect(listCard?.className).toContain('shadow-none');
-    expect(listCard?.className).toContain('md:rounded-lg');
-    expect(listCard?.className).toContain('md:border');
-    expect(listCard?.className).toContain('md:bg-card');
-    expect(listCard?.className).toContain('md:shadow-[var(--shadow-panel)]');
+    expect(listCard?.getAttribute('data-surface')).toBe('canvas');
+    expect(listCard?.className).not.toContain('md:bg-card');
     expect(listHeader?.className).toContain('px-0');
-    expect(listHeader?.className).toContain('md:px-6');
     expect(listContent?.className).toContain('py-4');
     expect(listContent?.className).toContain('md:p-4');
 

@@ -151,6 +151,7 @@ export function DecisionRowView({
         ) : (
           <CountdownTimer
             endsAt={decision.endsAt}
+            estimated={decision.isEstimatedEnd}
             compact
             compactLabel={t('features.timeline.terminal.closesIn')}
           />

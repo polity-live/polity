@@ -5,6 +5,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { SearchDocument } from '../../types/search-document.types';
+import { studioCover } from '@/features/shared/logic/studioCover';
 import { VirtualSearchGridView } from '../VirtualSearchGridView';
 import { handleSearchResultsKeyDown } from '../searchResultsKeyboard';
 import { useCompactCard } from '@/features/shared/ui/collections/CollectionCard';
@@ -68,6 +69,59 @@ describe('search results keyboard paging', () => {
 });
 
 describe('VirtualSearchGridView', () => {
+  it('uses the same project artwork as Studio after a search reorders lanes', () => {
+    const row = {
+      id: 'hit-15',
+      entity_id: 'p-6',
+      entity_type: 'studio',
+      title: 'Poster',
+    } as SearchDocument;
+    const props = {
+      parentRef: createRef<HTMLDivElement>(),
+      cells: [],
+      totalHeight: 0,
+      showNewResults: false,
+      rowsEmpty: false,
+      isComplete: true,
+      newResultsLabel: 'New',
+      emptyLabel: 'Empty',
+      onJumpToTop: vi.fn(),
+    };
+    const grid = (lane: number) => (
+      <VirtualSearchGridView
+        {...props}
+        masonry={{
+          lanes: 2,
+          items: [
+            { key: row.id, index: lane, lane, row },
+            {
+              key: 'person',
+              index: 1 - lane,
+              lane: 1 - lane,
+              row: { ...row, id: 'person', entity_type: 'user' },
+            },
+          ],
+        }}
+      />
+    );
+    const { container, rerender } = render(grid(0));
+    const cover = studioCover('p-6');
+    for (const lane of [0, 1]) {
+      rerender(grid(lane));
+      const match = container.querySelectorAll<HTMLElement>('[data-studio-tile]');
+      expect(match).toHaveLength(1);
+      expect(match[0].dataset.searchDocumentId).toBe(row.id);
+      expect(match[0].dataset.studioTile).toBe(String(cover['data-studio-tile']));
+      expect(match[0].dataset.studioMotif).toBe(String(cover['data-studio-motif']));
+    }
+    rerender(
+      <VirtualSearchGridView
+        {...props}
+        cells={[{ key: row.id, index: 0, left: 0, top: 0, width: 400, document: row }]}
+      />
+    );
+    expect(container.querySelector('[data-studio-tile]')).toBeNull();
+  });
   it('renders compact placeholders and interactive compact results at the compact row height', () => {
     const { container } = render(
       <VirtualSearchGridView

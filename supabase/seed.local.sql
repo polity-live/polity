@@ -3970,3 +3970,262 @@ BEGIN
     END IF;
   END LOOP;
 END $local_agenda$;
+
+-- Development-only result examples. Counts are anonymous totals from the room.
+-- The web ballots, voters, roles and any manually entered totals are untouched.
+DO $local_counts$
+DECLARE
+  chair uuid := 'd1000000-0000-4000-a000-000000000001';
+  v record;
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM public."user" WHERE id=chair) THEN RETURN; END IF;
+  FOR v IN SELECT * FROM (VALUES
+    ('d5000000-0000-4000-a000-000000000001'::uuid, 'indicative', ARRAY[27,11,4]),
+    ('d5000000-0000-4000-a000-000000000002'::uuid, 'final', ARRAY[16,24,2]),
+    ('d5000000-0000-4000-a000-000000000003'::uuid, 'final', ARRAY[33,6,3])
+  ) AS counts(ballot,stage,totals) LOOP
+    IF EXISTS (SELECT 1 FROM public.vote_offline_tally WHERE vote_id=v.ballot) THEN CONTINUE; END IF;
+    INSERT INTO public.vote_offline_tally(id,vote_id,phase,choice_id,count,updated_by_id,created_at,updated_at)
+    SELECT gen_random_uuid(),c.vote_id,v.stage,c.id,v.totals[c.order_index+1],chair,
+      coalesce(b.closed_at,b.created_at),coalesce(b.closed_at,b.created_at)
+    FROM public.vote_choice c JOIN public.vote b ON b.id=c.vote_id
+    WHERE c.vote_id=v.ballot AND c.order_index BETWEEN 0 AND 2
+      AND c.label=(ARRAY['Yes','No','Abstain'])[c.order_index+1];
+    IF FOUND THEN
+      UPDATE public.vote SET offline_electorate_size=42 WHERE id=v.ballot AND coalesce(offline_electorate_size,0)=0;
+    END IF;
+  END LOOP;
+  FOR v IN SELECT * FROM (VALUES
+    ('d6000000-0000-4000-a000-000000000001'::uuid,'indicative',ARRAY[18,14,10]),
+    ('d6000000-0000-4000-a000-000000000002'::uuid,'final',ARRAY[24,11,7])
+  ) AS counts(ballot,stage,totals) LOOP
+    IF EXISTS (SELECT 1 FROM public.election_offline_tally WHERE election_id=v.ballot) THEN CONTINUE; END IF;
+    INSERT INTO public.election_offline_tally(id,election_id,phase,candidate_id,count,updated_by_id,created_at,updated_at)
+    SELECT gen_random_uuid(),c.election_id,v.stage,c.id,v.totals[c.order_index],chair,b.created_at,b.created_at
+    FROM public.election_candidate c JOIN public.election b ON b.id=c.election_id
+    WHERE c.election_id=v.ballot AND c.order_index BETWEEN 1 AND 3
+      AND c.name=(ARRAY['Mina Bauer','Omar Stein','Leah Novak'])[c.order_index];
+    IF FOUND THEN
+      UPDATE public.election SET offline_electorate_size=42 WHERE id=v.ballot AND coalesce(offline_electorate_size,0)=0;
+    END IF;
+  END LOOP;
+END $local_counts$;
+
+-- Original local illustrations keep demo results useful without an image service.
+UPDATE public.event AS e SET image_url = '/demo/covers/' || c.slug || '.svg'
+FROM (VALUES
+  ('fb120000-0000-4000-a000-000000000001'::uuid, 'canal'),
+  ('fb120000-0000-4000-a000-000000000002'::uuid, 'courtyard'),
+  ('fb120000-0000-4000-a000-000000000003'::uuid, 'budget'),
+  ('fb120000-0000-4000-a000-000000000004'::uuid, 'garden')
+) AS c(id,slug)
+WHERE e.id = c.id AND e.image_url IS NULL;
+
+UPDATE public.event SET image_url='/demo/covers/assembly.svg'
+WHERE id='fb160000-0000-4000-a000-000000000001' AND title='Bezirksversammlung am Kanal'
+  AND creator_id='f1000000-0000-4000-a000-000000000001' AND image_url IS NULL;
+
+-- Keep the two open local examples in sync with their live assembly.
+-- A recorded agenda end is an actual finish, not a scheduled deadline.
+UPDATE public.vote SET closing_end_time=now()+interval '18 hours', closing_duration_seconds=64800
+WHERE id='d5000000-0000-4000-a000-000000000001' AND status='indicative'
+  AND title='12.000 Euro für sichere Querungen am Kanal'
+  AND closing_end_time < now()+interval '1 hour';
+UPDATE public.election SET closing_end_time=now()+interval '4 days'
+WHERE id='d6000000-0000-4000-a000-000000000001' AND status='indicative'
+  AND title='Sitzungsleitung für das Mobilitätsforum' AND closing_end_time < now();
+UPDATE public.agenda_item a
+SET activated_at=now()-interval '10 minutes', start_time=now()-interval '10 minutes',
+    end_time=NULL, duration=ceil(extract(epoch FROM (b.deadline-now()))/60)::int+10
+FROM (
+  SELECT agenda_item_id, title, closing_end_time AS deadline FROM public.vote
+  WHERE id='d5000000-0000-4000-a000-000000000001' AND status='indicative'
+  UNION ALL
+  SELECT agenda_item_id, title, closing_end_time FROM public.election
+  WHERE id='d6000000-0000-4000-a000-000000000001' AND status='indicative'
+) AS b
+WHERE a.id=b.agenda_item_id AND a.title=b.title AND a.status='active'
+  AND a.event_id='d2000000-0000-4000-a000-000000000001'
+  AND a.completed_at IS NULL AND a.end_time IS NOT NULL AND b.deadline>now();
+
+-- Development-only meeting offers for the existing scheduler. No bookings or notifications.
+-- Re-running the fixture must not change any edited offers.
+WITH offers(id, host, heading, details, venue, days, hour, seats) AS (
+  VALUES
+    ('fb150000-0000-4000-a000-000000000001', 'f1000000-0000-4000-a000-000000000001',
+     'Offene Sprechstunde zum Datenportal', 'Wir lesen gemeinsam den Haushaltsplan. Bringt gern eine Frage aus eurem Kiez mit.',
+     'Rathaus · Raum 204', 1, 16, 5),
+    ('fb150000-0000-4000-a000-000000000002', 'f1000000-0000-4000-a000-000000000002',
+     'Pflanzaktion am Kanal', 'Wir verteilen Werkzeug und besprechen, welche Bäume diesen Monat Pflege brauchen.',
+     'Treffpunkt an der Fußbrücke', 0, 14, 8),
+    ('fb150000-0000-4000-a000-000000000003', 'f1000000-0000-4000-a000-000000000002',
+     'Einführung für Baumpatinnen und Baumpaten', 'Wir zeigen euch, woran ihr einen trockenen Wurzelballen erkennt.',
+     'Nachbarschaftsgarten', 3, 10, 4)
+), slots AS (
+  SELECT offers.*, (date_trunc('day', now() AT TIME ZONE 'Europe/Berlin') +
+    make_interval(days => days, hours => hour)) AT TIME ZONE 'Europe/Berlin' AS starts_at
+  FROM offers
+)
+INSERT INTO public.event (
+  id, title, description, creator_id, status, event_type, meeting_type, is_bookable,
+  max_bookings, attendance_mode, location_type, location_name, city, country,
+  visibility, start_date, end_date, timezone, created_at, updated_at
+)
+SELECT s.id::uuid, s.heading, public.plain_description_to_rich_text(s.details), u.id,
+  'published', 'meeting', 'public-meeting', true, s.seats, 'offline', 'venue',
+  s.venue, 'Berlin', 'Germany', 'public', s.starts_at, s.starts_at + interval '45 minutes',
+  'Europe/Berlin', now() - interval '1 day', now()
+FROM slots s JOIN public."user" u ON u.id = s.host::uuid
+ON CONFLICT (id) DO NOTHING;
+
+-- R027. Illustrative school approach, in local metres. The buildings and
+-- streets are fictional context, not a survey or imported OpenStreetMap data.
+-- Keep existing elements editable with a zero custom price. The estimate
+-- covers the crossing, cycle lane, planting and street furniture.
+CREATE OR REPLACE FUNCTION pg_temp.school_point(x numeric, z numeric) RETURNS jsonb
+LANGUAGE sql IMMUTABLE AS $$
+  SELECT jsonb_build_object('x', 0.96*x - 0.28*z, 'z', 0.28*x + 0.96*z)
+$$;
+
+WITH catalog(kind, category, rule, price, label, variant, properties) AS (
+  -- CityDesignObjectRegistry, EUR, catalog 2026-06-mvp.
+  VALUES
+    ('tree', 'greenery', 'per_item', 45000, 'tree', 'tree.deciduous', '{"species":"stadtbaum","height":4,"canopyDiameter":3,"spacing":6}'),
+    ('grass_strip', 'greenery', 'per_square_meter', 1200, 'grassStrip', NULL, '{"material":"rasen","maintenance":"standard"}'),
+    ('sidewalk', 'mobility', 'per_square_meter', 11000, 'sidewalk', 'sidewalk.sidewalk', '{"surface":"pflaster","accessibility":true,"pathType":"sidewalk","tactilePaving":false,"lit":false,"layerIndex":0,"deckElevationMeters":0,"structureKind":"surface"}'),
+    ('bike_lane', 'mobility', 'per_square_meter', 9000, 'bikeLane', 'bikeLane.painted', '{"protection":"painted","direction":"forward","segregated":false,"surface":"asphalt","layerIndex":0,"deckElevationMeters":0,"structureKind":"surface"}'),
+    ('street', 'street', 'per_square_meter', 18000, 'street', 'street.residential', '{"surface":"asphalt","lanes":2,"roadClass":"residential","laneMarkings":true,"maxspeed":30,"turnLanes":"","busLanes":0,"taxiLanes":0,"access":"public","level":"surface","status":"open","layerIndex":0,"deckElevationMeters":0,"structureKind":"surface"}'),
+    ('crossing', 'mobility', 'per_square_meter', 7000, 'crossing', 'crossing.zebra', '{"crossingType":"zebra","tactilePaving":false,"kerbType":"lowered"}'),
+    ('street_lamp', 'furniture', 'per_item', 180000, 'streetLamp', NULL, '{"height":5,"material":"stahl"}'),
+    ('bank', 'furniture', 'per_item', 120000, 'bank', NULL, '{"material":"holz","seats":3}'),
+    ('bicycle_parking', 'mobility', 'per_item', 18000, 'bicycleParking', NULL, '{"stands":6,"material":"stahl"}'),
+    ('building', 'building', 'per_square_meter', 250000, 'building', 'building.mixed', '{"height":9,"floors":3,"use":"mixed","semanticUse":"mixed","color":"#b6aa9b","renderColor":"#b6aa9b"}'),
+    ('bollard', 'furniture', 'per_item', 35000, 'bollard', NULL, '{"material":"metall","height":0.9}'),
+    ('flower_bed', 'greenery', 'per_square_meter', 8000, 'flowerBed', NULL, '{"planting":"staudenmix","maintenance":"intensiv"}'),
+    ('public_space', 'mobility', 'per_square_meter', 11000, 'publicSpace', NULL, '{"publicSpaceType":"square","surface":"paving_stones","publicAccess":true}'),
+    ('playground', 'furniture', 'per_square_meter', 45000, 'playground', 'playground.mixed', '{"surface":"fallschutz","equipment":"mixed"}')
+), layout(seq, kind, x, z, length_m, width_m, existing, vertical) AS (
+  -- Horizontal strips start at (x,z). The crossing and connecting path run north to south.
+  VALUES
+    (1, 'street', -74, 1, 71.5, 8, true, false),
+    (2, 'street', 2.5, 1, 71.5, 8, true, false),
+    (3, 'crossing', 0, -3, 8, 5, false, true),
+    (4, 'sidewalk', -74, -5, 148, 4, true, false),
+    (5, 'sidewalk', -74, 10, 148, 4, true, false),
+    (6, 'bike_lane', -74, 6.5, 148, 3, false, false),
+    (7, 'public_space', -22, -18, 44, 22, true, false),
+    (8, 'building', -22, -36, 44, 14, true, false),
+    (9, 'building', -48, -22, 16, 24, true, false),
+    (10, 'building', 34, -26, 22, 21, true, false),
+    (11, 'grass_strip', -31, -22, 9, 30, true, false),
+    (12, 'grass_strip', 22, -22, 10, 30, true, false),
+    (13, 'grass_strip', -49, 26, 46, 28, true, false),
+    (14, 'grass_strip', 3, 26, 46, 28, true, false),
+    (15, 'sidewalk', 0, 12, 31, 6, true, true),
+    (16, 'flower_bed', -19, -10, 12, 2, false, false),
+    (17, 'flower_bed', 7, -10, 12, 2, false, false),
+    (18, 'playground', 29, 49, 22, 16, true, false),
+    (19, 'bicycle_parking', -17, -15, 9, 2, false, false),
+    (20, 'bicycle_parking', 8, -15, 9, 2, false, false)
+), points(seq, kind, x, z, existing) AS (
+  SELECT i + 30, 'tree', x, 16, true
+  FROM unnest(ARRAY[-41,-32,-23,-14,-6,6,14,23,32,41]) WITH ORDINALITY AS t(x,i)
+  UNION ALL
+  SELECT 50+i, 'tree', x, z, true
+  FROM (VALUES (1,-28,-12),(2,-25,-22),(3,-27,-32),(4,26,-11),(5,26,-20),(6,26,-31),
+    (7,-18,28),(8,-25,32),(9,14,32),(10,22,29),(11,-35,27),(12,33,24)) AS park(i,x,z)
+  UNION ALL
+  SELECT 70+i, kind, x, z, false
+  FROM (VALUES (1,'street_lamp',-4,-4),(2,'street_lamp',4,9),
+    (3,'bank',-7,22),(4,'bank',7,22),(5,'bank',-12,-23),(6,'bank',12,-23),
+    (7,'bollard',-4,-8),(8,'bollard',4,-8),(9,'bollard',-4,12),(10,'bollard',4,12)
+  ) AS additions(i,kind,x,z)
+), geometry AS (
+  SELECT seq, kind, existing, length_m * width_m AS area,
+    jsonb_build_object('kind','corridor','start',pg_temp.school_point(x,z),
+      'end',pg_temp.school_point(x+dx,z+dz),'width',width_m,'length',length_m,
+      'area',length_m*width_m,'rotation',CASE WHEN dx=0 THEN -0.284 ELSE 1.287 END,
+      'polygon',jsonb_build_array(pg_temp.school_point(x+nx,z+nz),
+        pg_temp.school_point(x+dx+nx,z+dz+nz),pg_temp.school_point(x+dx-nx,z+dz-nz),
+        pg_temp.school_point(x-nx,z-nz))) AS shape
+  FROM layout
+  CROSS JOIN LATERAL (SELECT
+    CASE WHEN vertical THEN 0 ELSE length_m END AS dx, CASE WHEN vertical THEN length_m ELSE 0 END AS dz,
+    CASE WHEN vertical THEN -width_m/2.0 ELSE 0 END AS nx, CASE WHEN vertical THEN 0 ELSE width_m/2.0 END AS nz
+  ) AS offsets
+  UNION ALL
+  SELECT seq, kind, existing, 0,
+    jsonb_build_object('kind','point','point',pg_temp.school_point(x,z),'rotation',-0.284)
+  FROM points
+), priced AS (
+  SELECT geometry.*, category, rule, price, label, variant, properties, 'fc270000-0000-4000-a000-' || lpad(seq::text,12,'0') AS object_id,
+    CASE WHEN existing THEN 0 ELSE price END AS unit_price,
+    CASE WHEN rule='per_item' THEN 1 ELSE area END AS quantity
+  FROM geometry JOIN catalog ON catalog.kind=geometry.kind
+), objects AS (
+  SELECT seq, category, quantity, round(unit_price*quantity) AS amount,
+    jsonb_build_object('id',object_id,'type',kind,'geometry',shape,'properties',properties::jsonb,
+      'cost',jsonb_strip_nulls(jsonb_build_object('rule',rule,'currency','EUR',
+        'suggestedUnitCostMinor',price,'customUnitCostMinor',CASE WHEN existing THEN 0 END))) AS item,
+    jsonb_strip_nulls(jsonb_build_object('objectId',object_id,'type',kind,'category',category,
+      'labelKey','features.amendments.cityDesign.objects.' || label || '.label',
+      'displayLabelKey','features.amendments.cityDesign.variantLabels.' || variant,'rule',rule,
+      'quantity',quantity,'unitCostMinor',unit_price,'totalCostMinor',round(unit_price*quantity),
+      'currency','EUR')) AS line
+  FROM priced
+), totals AS (
+  SELECT jsonb_agg(item ORDER BY seq) AS items, jsonb_agg(line ORDER BY seq) AS lines, sum(amount) AS total
+  FROM objects
+), categories AS (
+  SELECT category, sum(amount) AS amount, sum(quantity) AS quantity, min(seq) AS first_item
+  FROM objects GROUP BY category
+)
+UPDATE public.amendment_city_design AS d
+SET title='Context seed: Schulweg · Beispielplanung', center_lat=a.latitude, center_lon=a.longitude,
+  bbox=NULL, osm_snapshot=NULL,
+  design_state=jsonb_build_object('schemaVersion',1,'currency','EUR','comparisonMode','overlay',
+    'origin',jsonb_build_object('lat',a.latitude,'lon',a.longitude,'label','Schulweg · Beispielplanung'),
+    'osmSnapshot',NULL,'costCatalogVersion','2026-06-mvp','showStreetMarkings',true,'objects',totals.items),
+  estimated_total_cost_minor=totals.total, cost_catalog_version='2026-06-mvp',
+  cost_summary=jsonb_build_object('currency','EUR','totalCostMinor',totals.total,'lines',totals.lines,
+    'categories',(SELECT jsonb_agg(jsonb_build_object('category',category,
+      'totalCostMinor',amount,'quantity',quantity) ORDER BY first_item) FROM categories))
+FROM public.amendment AS a CROSS JOIN totals
+WHERE d.amendment_id=a.id AND a.id='f5000000-0000-4000-a000-000000000001'
+  AND d.created_by_id='f1000000-0000-4000-a000-000000000001'
+  AND d.title LIKE 'Context seed:%' AND d.content_revision=0 AND d.updated_at=d.created_at
+  AND d.osm_snapshot->>'source'='mock_context_seed' AND d.cost_catalog_version='context-seed-2026-06'
+  AND NOT (d.design_state ? 'objects') AND a.latitude IS NOT NULL AND a.longitude IS NOT NULL;
+
+-- Discussion for the fictional school route above. Insert replies only
+-- alongside new topics so repeated local seeds respect subsequent edits.
+WITH topics(n, author, hours_ago, heading, body) AS (
+  VALUES
+    (1, 2, 25, 'Wie prüfen wir die Sicht am Übergang?',
+     'Vom Gehweg auf der Parkseite sehe ich erst kurz vor dem Radweg, wer von links kommt. Können wir die Sicht beim Rundgang auch aus Kinderhöhe prüfen?'),
+    (2, 3, 5, 'Welche Maßnahmen gehören zum ersten Test?',
+     'Die Stadtplanung zeigt schon den ganzen Straßenzug. Für den ersten Versuch würde ich nur die Querung markieren und die Wartefläche freihalten. Was brauchen wir dafür vor Ort?')
+), inserted AS (
+  INSERT INTO public.thread (id, amendment_id, user_id, content, created_at, updated_at)
+  SELECT ('fb170000-0000-4000-a000-00000000000'||t.n)::uuid, a.id, u.id,
+    t.heading || E'\n\n' || t.body, now()-make_interval(hours=>t.hours_ago), now()-make_interval(hours=>t.hours_ago)
+  FROM topics t
+  JOIN public."user" u ON u.id=('f1000000-0000-4000-a000-00000000000'||t.author)::uuid
+  JOIN public.amendment a ON a.id='f5000000-0000-4000-a000-000000000001'
+    AND a.title IN ('Safe Routes to School Pilot', 'Sicher zur Schule')
+  ON CONFLICT (id) DO NOTHING
+  RETURNING id
+), replies(n, topic, author, parent, hours_ago, body) AS (
+  VALUES
+    (1, 1, 4, NULL::int, 22, 'Ich bringe einen Zollstock mit. Wir können die Kamera auf einen Meter Höhe halten und die Blickrichtung auf dem Plan einzeichnen.'),
+    (2, 1, 2, 1, 20, 'Gute Idee. Dann machen wir je ein Bild vor und hinter der ersten Baumreihe.'),
+    (3, 1, 3, NULL, 18, 'Ich würde morgens vor Schulbeginn noch einmal vorbeigehen. Dann stehen oft Fahrräder direkt am Übergang.'),
+    (4, 2, 1, NULL, 2, 'Für die Begehung reichen Kreide und Maßband. Die Baukosten im Modell beziehen sich auf den späteren Ausbau.')
+)
+INSERT INTO public.comment (id, thread_id, user_id, parent_id, content, created_at, updated_at)
+SELECT ('fb180000-0000-4000-a000-00000000000'||r.n)::uuid, i.id, u.id,
+  ('fb180000-0000-4000-a000-00000000000'||r.parent)::uuid, r.body,
+  now()-make_interval(hours=>r.hours_ago), now()-make_interval(hours=>r.hours_ago)
+FROM replies r
+JOIN inserted i ON i.id=('fb170000-0000-4000-a000-00000000000'||r.topic)::uuid
+JOIN public."user" u ON u.id=('f1000000-0000-4000-a000-00000000000'||r.author)::uuid;

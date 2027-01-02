@@ -1,7 +1,7 @@
 /* @vitest-environment jsdom */
 
 import { cleanup, render } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
   viewProps: undefined as any,
@@ -47,38 +47,28 @@ const props = {
   canViewTodos: true,
   groupId: 'g',
 };
-beforeEach(() => {
-  vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
-    callback(1);
-    return 7;
-  });
-  vi.stubGlobal('cancelAnimationFrame', vi.fn());
-});
-afterEach(() => {
-  cleanup();
-  vi.unstubAllGlobals();
-});
-
-describe('AuthorizedGroupOperationPage hash navigation', () => {
+afterEach(cleanup);
+describe('AuthorizedGroupOperationPage navigation', () => {
   it('ignores empty hashes and hashes without a section id', () => {
-    const view = render(<AuthorizedGroupOperationPage {...props} hash="" />);
-    view.rerender(<AuthorizedGroupOperationPage {...props} hash="#" />);
-    expect(mocks.viewProps.groupId).toBe('g');
+    const page = render(<AuthorizedGroupOperationPage {...props} hash="" />);
+    expect(mocks.viewProps.section).toBeUndefined();
+    page.rerender(<AuthorizedGroupOperationPage {...props} hash="#" />);
+    expect(mocks.viewProps.section).toBeUndefined();
   });
-
-  it('scrolls hash and plain section ids and cancels scheduled frames', () => {
-    const scroll = vi.fn();
-    vi.spyOn(document, 'getElementById').mockReturnValue({ scrollIntoView: scroll } as any);
-    const view = render(<AuthorizedGroupOperationPage {...props} hash="#payments" />);
-    expect(scroll).toHaveBeenCalled();
-    view.rerender(<AuthorizedGroupOperationPage {...props} hash="todos" />);
-    view.unmount();
-    expect(cancelAnimationFrame).toHaveBeenCalledWith(7);
+  it.each([
+    ['#payments', 'payments'],
+    ['todos', 'todo'],
+    ['#datasets', 'datasets'],
+    ['#links', 'links'],
+    ['#documents', 'documents'],
+    ['#unknown', undefined],
+    ['', undefined],
+  ])('maps legacy %s links to a single operation tab', (hash, expected) => {
+    render(<AuthorizedGroupOperationPage {...props} hash={hash} />);
+    expect(mocks.viewProps.section).toBe(expected);
   });
-
-  it('tolerates a missing hash target', () => {
-    vi.spyOn(document, 'getElementById').mockReturnValue(null);
-    render(<AuthorizedGroupOperationPage {...props} hash="#missing" />);
-    expect(document.getElementById).toHaveBeenCalledWith('missing');
+  it('prioritizes the linked tab over a stale hash', () => {
+    render(<AuthorizedGroupOperationPage {...props} section="links" hash="todos" />);
+    expect(mocks.viewProps.section).toBe('links');
   });
 });

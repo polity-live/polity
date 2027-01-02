@@ -26,6 +26,7 @@ import type { ParticipationLike } from '@/features/shared/types/participation';
 import { getMembershipDisplayRoles } from '../logic/buildMembershipRightsSummary';
 import { getMembershipProvenanceDisplayLabel } from '../logic/membershipComposition';
 import type { MembershipSort, MembershipSortField } from '../types/group.types';
+import { MembershipDate } from '@/features/shared/ui/data-table/MembershipDate';
 import { RoleTag } from './RoleTag';
 import { ManagementSection } from '@/features/shared/ui/form';
 import { CountBadge } from '@/features/shared/ui/status';
@@ -140,7 +141,7 @@ export function ActiveMembersTable<TMembership extends ParticipationLike>({
     ? [
         {
           id: 'delegateRepresents',
-          header: () => t('components.tableColumns.delegateRepresents'),
+          header: t('components.tableColumns.delegateRepresents'),
           cell: ({ row }) => renderDelegateRepresentationTags(row.original),
         },
       ]
@@ -150,7 +151,7 @@ export function ActiveMembersTable<TMembership extends ParticipationLike>({
     ? [
         {
           id: 'partGroup',
-          header: () => t('components.tableColumns.partGroup'),
+          header: t('components.tableColumns.partGroup'),
           cell: ({ row }) => renderProvenanceGroupTag(row.original, 'partGroup'),
         },
       ]
@@ -160,7 +161,7 @@ export function ActiveMembersTable<TMembership extends ParticipationLike>({
     ? [
         {
           id: 'baseGroup',
-          header: () => t('components.tableColumns.baseGroup'),
+          header: t('components.tableColumns.baseGroup'),
           cell: ({ row }) => renderProvenanceGroupTag(row.original, 'baseGroup'),
         },
       ]
@@ -169,6 +170,7 @@ export function ActiveMembersTable<TMembership extends ParticipationLike>({
   const columns: ColumnDef<TMembership>[] = [
     {
       id: 'user',
+      meta: { sortDirection: sort.field === 'user' ? sort.direction : undefined },
       header: () => (
         <SortButton
           data-action-id="groups.members.active.sort-user"
@@ -182,6 +184,7 @@ export function ActiveMembersTable<TMembership extends ParticipationLike>({
     },
     {
       id: 'role',
+      meta: { sortDirection: sort.field === 'role' ? sort.direction : undefined },
       header: () => (
         <SortButton
           data-action-id="groups.members.active.sort-role"
@@ -214,17 +217,9 @@ export function ActiveMembersTable<TMembership extends ParticipationLike>({
     {
       id: 'joined',
       header: joinedColumnLabel,
-      cell: ({ row }) => {
-        const createdAt = row.original.created_at
-          ? new Date(row.original.created_at).toLocaleDateString()
-          : notAvailableLabel;
-
-        return (
-          <span className="text-muted-foreground max-sm:text-xs max-sm:tracking-tight">
-            {createdAt}
-          </span>
-        );
-      },
+      cell: ({ row }) => (
+        <MembershipDate value={row.original.created_at} emptyLabel={notAvailableLabel} />
+      ),
     },
     actionsColumn<TMembership>(actionsColumnLabel, membership => {
       const userId = membership.user?.id || null;
@@ -265,7 +260,8 @@ export function ActiveMembersTable<TMembership extends ParticipationLike>({
 
   return (
     <ManagementSection
-      className="civic-load-card-reveal space-y-3 max-sm:[&_td]:px-0.5 max-sm:[&_th]:px-0.5"
+      data-roster="active"
+      className="civic-load-card-reveal space-y-3"
       style={{ '--civic-load-index': 2 } as CSSProperties}
       title={
         <span className="flex items-center gap-2">

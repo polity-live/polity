@@ -11,6 +11,7 @@ import { useNavigate, useRouter, useRouterState } from '@tanstack/react-router';
 import { useQuery } from '@/zero/observed-query';
 import { Eye } from 'lucide-react';
 import { queries } from '@/zero/queries';
+import { usePreviewPull } from './usePreviewPull';
 import { useIsTouchDevice } from '@/features/shared/hooks/use-is-touch-device';
 import { useTranslation } from '@/features/shared/hooks/use-translation';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '../ui/dialog';
@@ -30,7 +31,7 @@ interface PreviewContextValue {
 }
 const PreviewContext = createContext<PreviewContextValue | null>(null);
 export const workspacePreviewClassName =
-  'top-0 left-auto right-0 h-dvh max-h-dvh w-full max-w-full translate-x-0 translate-y-0 rounded-none sm:w-[min(36rem,90vw)] sm:max-w-none overflow-y-auto content-start';
+  'flex flex-col gap-0 overflow-hidden p-0 sm:top-0 sm:left-auto sm:right-0 sm:h-dvh sm:max-h-dvh sm:w-[min(36rem,90vw)] sm:max-w-none sm:translate-x-0 sm:translate-y-0';
 
 export function useWorkspacePreview() {
   return useContext(PreviewContext);
@@ -72,17 +73,39 @@ function PreviewBody({
 }) {
   const { t } = useTranslation();
   const displayTitle = title || t(`common.entities.${target.kind}`);
+  const copy = textContent(description);
   return (
     <>
-      <DialogTitle className="pr-8 font-sans text-xl font-semibold">{displayTitle}</DialogTitle>
+      <DialogTitle className="max-h-[30dvh] shrink-0 overflow-y-auto overscroll-contain px-5 pt-5 pb-4 sm:px-7 sm:pt-7">
+        {displayTitle}
+      </DialogTitle>
       <DialogDescription className="sr-only">{t('common.workspace.preview')}</DialogDescription>
       {loading ? (
-        <p role="status">{t('common.workspace.loading')}</p>
+        <p className="px-5 pb-5 sm:px-7" role="status">
+          {t('common.workspace.loading')}
+        </p>
       ) : !available ? (
-        <p role="status">{t('common.workspace.unavailable')}</p>
+        <p className="px-5 pb-5 sm:px-7" role="status">
+          {t('common.workspace.unavailable')}
+        </p>
       ) : (
         <>
-          <div className="border-border/60 flex items-center gap-2 border-b pb-3">
+          <div
+            data-slot="preview-body"
+            tabIndex={0}
+            role="region"
+            aria-label={displayTitle}
+            className="focus-visible:outline-ring min-h-0 flex-auto space-y-4 overflow-y-auto overscroll-contain px-5 pb-5 text-sm focus-visible:outline-2 focus-visible:-outline-offset-2 sm:px-7"
+          >
+            <PreviewSearchDetails target={target}>
+              {metadata}
+              {copy.trim() && <p className="leading-relaxed whitespace-pre-wrap">{copy}</p>}
+            </PreviewSearchDetails>
+          </div>
+          <div
+            data-slot="preview-actions"
+            className="flex shrink-0 items-center gap-2 border-t px-5 pt-3 sm:px-7 sm:pb-5"
+          >
             <Button asChild size="sm" data-action-id="workspace.preview.open-page">
               <SmartLink href={previewHref(target)} data-action-id="workspace.preview.open-page">
                 {t('common.workspace.openPage')}
@@ -94,11 +117,6 @@ function PreviewBody({
               />
             ) : null}
           </div>
-          {metadata}
-          <p className="text-sm leading-relaxed break-words whitespace-pre-wrap">
-            {textContent(description)}
-          </p>
-          <PreviewSearchDetails target={target} />
         </>
       )}
     </>
@@ -115,7 +133,7 @@ function AmendmentPreview({ target }: { target: PreviewTarget }) {
       loading={result.type === 'unknown'}
       available={Boolean(row)}
       metadata={
-        row ? (
+        row?.code ? (
           <div className="text-muted-foreground flex flex-wrap gap-3 text-xs">
             <span>{row.code}</span>
           </div>
@@ -128,6 +146,23 @@ function AmendmentPreview({ target }: { target: PreviewTarget }) {
 function EventPreview({ target }: { target: PreviewTarget }) {
   const [row, result] = useQuery(queries.events.byId({ id: target.id }));
   const { language } = useTranslation();
+  const date = new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeStyle: 'short' });
+  const start = row?.start_date;
+  const end = row?.end_date;
+  const dateLabel =
+    start != null && end != null && end >= start
+      ? date.formatRange(start, end)
+      : [start != null ? date.format(start) : '', end != null ? date.format(end) : null]
+          .filter(value => value !== null)
+          .join(' – ')
+          .trim();
+  const address = [
+    row?.location_name,
+    [row?.street, row?.house_number].filter(Boolean).join(' '),
+    row?.city,
+  ]
+    .filter(Boolean)
+    .join(', ');
   return (
     <PreviewBody
       target={target}
@@ -136,30 +171,10 @@ function EventPreview({ target }: { target: PreviewTarget }) {
       loading={result.type === 'unknown'}
       available={Boolean(row)}
       metadata={
-        row ? (
-          <div className="text-muted-foreground space-y-1 text-sm">
-            {row.start_date ? (
-              <p>
-                {new Intl.DateTimeFormat(language, {
-                  dateStyle: 'medium',
-                  timeStyle: 'short',
-                }).format(row.start_date)}
-              </p>
-            ) : null}
-            {row.end_date ? (
-              <p>
-                –{' '}
-                {new Intl.DateTimeFormat(language, {
-                  dateStyle: 'medium',
-                  timeStyle: 'short',
-                }).format(row.end_date)}
-              </p>
-            ) : null}
-            <p>
-              {[row.location_name, row.street, row.house_number, row.city]
-                .filter(Boolean)
-                .join(', ')}
-            </p>
+        dateLabel || address ? (
+          <div className="space-y-1">
+            {dateLabel && <p className="font-semibold tabular-nums">{dateLabel}</p>}
+            {address && <p className="text-muted-foreground">{address}</p>}
           </div>
         ) : null
       }
@@ -179,7 +194,7 @@ function TodoPreview({ target }: { target: PreviewTarget }) {
       available={Boolean(row)}
       metadata={
         row ? (
-          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
+          <dl className="grid grid-cols-[fit-content(45%)_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm [&_dd]:font-medium">
             <dt className="text-muted-foreground">{t('features.todos.detail.status')}</dt>
             <dd>{t(`features.todos.status.${row.status}`)}</dd>
             <dt className="text-muted-foreground">{t('features.todos.assignee.title')}</dt>
@@ -196,7 +211,12 @@ function TodoPreview({ target }: { target: PreviewTarget }) {
             {row.due_date ? (
               <>
                 <dt className="text-muted-foreground">{t('features.todos.dueDate.title')}</dt>
-                <dd>{new Date(row.due_date).toLocaleString(language)}</dd>
+                <dd>
+                  {new Date(row.due_date).toLocaleString(language, {
+                    dateStyle: 'medium',
+                    timeStyle: 'short',
+                  })}
+                </dd>
               </>
             ) : null}
             {row.group?.name ? (
@@ -249,6 +269,7 @@ export function WorkspacePreviewProvider({ children }: { children: ReactNode }) 
     }
   }, [location.pathname, navigate, router]);
 
+  const pull = usePreviewPull(closePreview);
   useEffect(() => {
     function dismissFocusedPreview(event: KeyboardEvent) {
       if (event.key !== 'Escape' || event.defaultPrevented || !(event.target instanceof Element)) {
@@ -277,6 +298,8 @@ export function WorkspacePreviewProvider({ children }: { children: ReactNode }) 
         {target ? (
           <DialogContent
             data-workspace-preview
+            data-swipe-lock
+            {...pull}
             className={workspacePreviewClassName}
             onCloseAutoFocus={event => {
               event.preventDefault();

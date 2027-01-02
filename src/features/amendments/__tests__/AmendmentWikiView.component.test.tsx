@@ -35,7 +35,9 @@ vi.mock('@/features/shared/hooks/use-translation', async importOriginal => ({
 
 vi.mock('@/features/shared/ui/status', () => ({
   BadgeControl: ({ children }: { children: ReactNode }) => <span>{children}</span>,
-  EditingModeBadge: () => <span data-testid="editing-mode-badge" />,
+  EditingModeBadge: ({ mode }: { mode: string }) => (
+    <span data-testid="editing-mode-badge" data-mode={mode} />
+  ),
   VisibilityBadge: ({ children, ...props }: { children: ReactNode }) => (
     <span {...props}>{children}</span>
   ),
@@ -270,15 +272,19 @@ describe('AmendmentWikiView stats', () => {
     expect(titleGroup?.className).toContain('md:flex-row');
     expect(titleGroup?.className).toContain('gap-2');
     expect(titleGroup?.className).toContain('items-center');
-    expect(titleGroup?.className).toContain('justify-center');
-    expect(titleGroup?.className).toContain('md:gap-3');
+    expect(titleGroup?.className).toContain('items-start');
+    expect(titleGroup?.hasAttribute('data-wiki-title')).toBe(true);
     const visibilityBadge = title.nextElementSibling?.firstElementChild;
     expect(visibilityBadge?.getAttribute('data-entity-visibility')).toBe('public');
     expect(visibilityBadge?.nextElementSibling).toBe(screen.getByTestId('editing-mode-badge'));
 
     const header = titleGroup?.parentElement;
-    expect(header?.className).toContain('mb-8');
-    expect(header?.className).toContain('text-center');
+    expect(header?.getAttribute('data-ui-identity')).toBe('amendment');
+    expect(header?.closest('header[data-wiki-banner]')).toBeTruthy();
+    const workflow = screen
+      .getByRole('group', { name: 'Amendment workflow' })
+      .closest('[data-slot=amendment-workflow]');
+    expect(workflow?.previousElementSibling).toBe(screen.getByTestId('info-tabs'));
   });
 
   it('places mobile hashtags after the editing mode and keeps the desktop position', () => {
@@ -491,6 +497,29 @@ describe('AmendmentWikiView stats', () => {
       );
 
       expectResult('Result', label, tone);
+    });
+
+    it('shows the document mode and phase on amendments without branches', () => {
+      render(
+        <AmendmentWikiView
+          {...baseProps({
+            current_process_run: null,
+            editing_mode: 'edit',
+            document: { editing_mode: 'suggest_event' },
+          })}
+          t={translateWithLanguage.bind(null, 'en')}
+        />
+      );
+      expect(screen.getByTestId('editing-mode-badge').getAttribute('data-mode')).toBe(
+        'suggest_event'
+      );
+      const timeline = within(screen.getByRole('group', { name: 'Amendment workflow' }));
+      expect(
+        timeline
+          .getByText('Decision making')
+          .closest('[role="listitem"]')
+          ?.classList.contains('civic-motion-timeline-item-active')
+      ).toBe(true);
     });
 
     it('uses the active path to mark the current phase', () => {

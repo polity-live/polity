@@ -206,7 +206,7 @@ describe('EditorViewShell branch contract', () => {
       isOwnerOrCollaborator: true,
       mode: 'suggest_internal',
       showTopToolbar: true,
-      statusBadgeLabel: 'draft',
+      statusBadgeLabel: 'suggest_internal',
       userId: 'user-1',
     });
     const { container } = render(<EditorViewShell model={model} />);
@@ -215,6 +215,12 @@ describe('EditorViewShell branch contract', () => {
     expect(screen.getByTestId('version-control')).toBeTruthy();
     expect(screen.getByTestId('suggestion-toggle')).toBeTruthy();
     expect(screen.getByTestId('invite')).toBeTruthy();
+    expect(document.body.textContent).toContain('features.amendments.workflow.internalSuggesting');
+    expect(
+      container
+        .querySelector('[data-editor-strip="document-actions"]')
+        ?.hasAttribute('data-swipe-lock')
+    ).toBe(true);
     expect(container.firstElementChild?.className).toContain('pt-7');
     expect(container.querySelector('[data-tutorial-anchor="amendment-text-editor"]')).toBeTruthy();
     expect(document.body.textContent).toContain('A-1');

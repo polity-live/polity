@@ -143,6 +143,9 @@ export function useNotificationsPage() {
         setSelectedTab(nextTab);
       }
     },
+    // A row's full-size hit area belongs to the feed. Its nested actions do not.
+    lockSelector:
+      'input, textarea, select, button, a:not([data-workspace-open]), [role="button"]:not([data-workspace-open]), [contenteditable], [data-swipe-lock], [role="dialog"], [role="alertdialog"]',
     keyboardMode: 'global',
   });
 

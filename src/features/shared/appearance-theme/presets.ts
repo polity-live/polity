@@ -492,26 +492,26 @@ export const APP_SURFACES: readonly AppearanceThemeDefinition[] = [
     light: appPalette(
       polityLight,
       '#FFFFFF',
-      '#030303',
+      '#000000',
       '#FFFFFF',
-      '#141414',
+      '#101010',
       '#FFFFFF',
       '#F6F6F6',
-      '#6B7079',
-      '#E7E7E7',
-      '#505760'
+      '#686868',
+      '#EDEDED',
+      '#333333'
     ),
     dark: appPalette(
       polityDark,
-      '#080808',
+      '#000000',
       '#FFFFFF',
-      '#151515',
+      '#111111',
       '#F5F5F5',
       '#101010',
       '#191919',
-      '#B1B5BC',
-      '#313131',
-      '#C3C7CF'
+      '#B5B5B5',
+      '#292929',
+      '#CCCCCC'
     ),
   },
   {

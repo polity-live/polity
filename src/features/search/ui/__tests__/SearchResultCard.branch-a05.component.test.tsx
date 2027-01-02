@@ -79,7 +79,7 @@ describe('SearchResultCard remaining branches', () => {
       entity_type: '',
       subtitle: null,
       group: { id: 'group-1', name: 'Fallback group' },
-      summary: '',
+      summary: 'Public excerpt',
       search_text: 'Indexed excerpt',
       topics: [{ topic: 'topic' }, { topic: '' }],
       card_payload: {
@@ -90,7 +90,8 @@ describe('SearchResultCard remaining branches', () => {
     });
     const rendered = render(<SearchResultCard document={rich} />);
     expect(rendered.container.textContent).toContain('Fallback group');
-    expect(screen.getByText('Indexed excerpt')).toBeTruthy();
+    expect(screen.getByText('Public excerpt')).toBeTruthy();
+    expect(screen.queryByText('Indexed excerpt')).toBeNull();
     expect(screen.getByText('#payload')).toBeTruthy();
 
     rendered.rerender(
@@ -287,7 +288,7 @@ describe('SearchResultCard remaining branches', () => {
       card_payload: { type: 'unsupported' },
     });
     const fallback = render(<SearchResultCard document={unsupported} />);
-    expect(fallback.container.textContent).toContain('Fallback search text');
+    expect(fallback.container.textContent).not.toContain('Fallback search text');
     expect(fallback.container.textContent).toContain('#fallback');
 
     fallback.rerender(

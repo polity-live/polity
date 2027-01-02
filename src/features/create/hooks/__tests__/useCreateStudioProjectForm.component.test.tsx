@@ -293,6 +293,10 @@ it('accepts only manageable group candidates and preserves an unresolved group i
   const { result, rerender } = renderHook(() => useCreateStudioProjectForm('group-1'));
   const group = field(result, 'group');
   if (group?.kind !== 'typeahead') throw new Error('Missing group');
+  expect(group).toMatchObject({
+    label: 'pages.create.common.group',
+    props: { placeholder: 'pages.create.common.searchGroup' },
+  });
   expect(
     group.props.filterFn?.({ id: 'group-1', label: 'Managed group', entityType: 'group' })
   ).toBe(true);
@@ -302,7 +306,7 @@ it('accepts only manageable group candidates and preserves an unresolved group i
   const summary = field(result, 'summary');
   if (summary?.kind !== 'customComponent') throw new Error('Missing summary');
   expect(summary.props?.fields).toContainEqual({
-    label: 'pages.create.event.associatedGroupLabel',
+    label: 'pages.create.common.group',
     value: 'Managed group',
   });
   io.groups = undefined as unknown as typeof io.groups;
@@ -315,7 +319,7 @@ it('accepts only manageable group candidates and preserves an unresolved group i
   const unresolved = field(result, 'summary');
   if (unresolved?.kind !== 'customComponent') throw new Error('Missing summary');
   expect(unresolved.props?.fields).toContainEqual({
-    label: 'pages.create.event.associatedGroupLabel',
+    label: 'pages.create.common.group',
     value: 'group-1',
   });
   act(() => unloaded.props.onChange?.(null));

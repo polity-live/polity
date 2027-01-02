@@ -67,7 +67,7 @@ export function getEntityHref(
       if (options.authorId) return `/user/${options.authorId}/blog/${id}`;
       return `/blog/${id}`;
     case 'dataset':
-      return options.groupId ? `/group/${options.groupId}/operation#datasets` : undefined;
+      return options.groupId ? `/group/${options.groupId}/operation/datasets` : undefined;
     case 'event':
       return `/event/${id}`;
     case 'group':

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type KeyboardEvent } from 'react';
 import { useQuery } from '@/zero/observed-query';
 import {
   ArrowLeft,
@@ -75,6 +75,27 @@ function getMediaType(statement: StatementCarouselRow): StatementMediaType {
   return 'text';
 }
 
+function handleThumbnailKey(event: KeyboardEvent<HTMLDivElement>) {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.defaultPrevented)
+    return;
+  const target = event.target;
+  if (!(target instanceof HTMLButtonElement)) return;
+  const rail = event.currentTarget;
+  const next =
+    event.key === 'Home'
+      ? rail.firstElementChild
+      : event.key === 'End'
+        ? rail.lastElementChild
+        : event.key === 'ArrowRight'
+          ? target.nextElementSibling
+          : event.key === 'ArrowLeft'
+            ? target.previousElementSibling
+            : null;
+  if (!(next instanceof HTMLButtonElement)) return;
+  event.preventDefault();
+  next.focus();
+}
+
 function StatementStoryThumbnail({
   'data-action-id': actionId,
   statement,
@@ -94,14 +115,15 @@ function StatementStoryThumbnail({
     <button
       type="button"
       data-action-id={actionId}
+      data-slot="statement-thumbnail"
       onClick={onClick}
       className={cn(
-        'group bg-card flex w-[8.5rem] shrink-0 flex-col gap-2 rounded-lg border p-2 text-left shadow-sm transition',
+        'group bg-card flex w-[min(84%,19rem)] shrink-0 snap-start flex-col overflow-hidden rounded-lg border text-left shadow-sm motion-safe:transition-[box-shadow,border-color,transform] motion-safe:active:scale-[0.985]',
         'hover:border-primary/60 focus-visible:ring-ring/45 hover:shadow-md focus-visible:ring-3 focus-visible:outline-none',
         active && 'border-primary'
       )}
     >
-      <div className="bg-muted relative aspect-[9/12] overflow-hidden rounded-md">
+      <div className="relative h-36 w-full overflow-hidden sm:h-40">
         {statement.image_url ? (
           <img src={statement.image_url} alt="" className="h-full w-full object-cover" />
         ) : statement.video_url ? (
@@ -109,14 +131,14 @@ function StatementStoryThumbnail({
             <Video className="h-8 w-8" />
           </div>
         ) : (
-          <div className="flex h-full w-full flex-col justify-between bg-[linear-gradient(160deg,var(--card),var(--muted))] p-3">
-            <Quote className="text-primary h-6 w-6" />
-            <p className="line-clamp-5 text-sm leading-snug font-semibold break-words">
+          <div className="flex h-full w-full flex-col gap-2 px-4 pt-3 sm:px-5 sm:pt-4">
+            <Quote className="text-primary/65 size-5 shrink-0 self-end" />
+            <p className="line-clamp-4 text-[1.0625rem] leading-6 font-semibold tracking-tight [overflow-wrap:anywhere] sm:text-lg sm:leading-6">
               {statement.text?.trim() || headline}
             </p>
           </div>
         )}
-        <div className="absolute top-2 left-2 flex gap-1">
+        <div className="absolute top-3 left-4 flex gap-1 sm:top-4 sm:left-5">
           {statement.is_story ? (
             <BadgeControl variant="secondary" className="bg-background/90 px-1.5 py-0 text-[10px]">
               24h
@@ -133,12 +155,14 @@ function StatementStoryThumbnail({
           ) : null}
         </div>
       </div>
-      <div className="min-w-0">
+      <div className="mt-auto w-full min-w-0 px-4 pt-2 pb-4 sm:px-5">
         {mediaType !== 'text' ||
         (statement.title && statement.text && statement.text.trim() !== headline) ? (
-          <p className="line-clamp-2 text-sm leading-tight font-medium">{headline}</p>
+          <p className="line-clamp-2 text-sm leading-tight font-semibold [overflow-wrap:anywhere]">
+            {headline}
+          </p>
         ) : null}
-        <p className="text-muted-foreground mt-1 truncate text-xs">
+        <p className="text-muted-foreground mt-1 truncate text-sm">
           {statement.group?.name ?? authorName}
         </p>
       </div>
@@ -383,7 +407,11 @@ export function StatementStoryCarousel({
         </BadgeControl>
       </div>
 
-      <div className="flex gap-3 overflow-x-auto pb-2">
+      <div
+        data-swipe-lock=""
+        onKeyDown={handleThumbnailKey}
+        className="scrollbar-hide -mx-1 flex snap-x snap-proximity scroll-px-1 gap-3 overflow-x-auto overscroll-x-contain px-1 pt-1 pb-2"
+      >
         {statements.map((statement, index) => (
           <StatementStoryThumbnail
             data-action-id="statements.carousel.story.open"

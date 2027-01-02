@@ -160,8 +160,13 @@ describe('SpatialSearchMap remaining branches', () => {
       .map(([options]) => options.html);
     expect(large.querySelector('[aria-hidden="true"]').textContent).toBe('99+');
     expect(large.querySelector('.sr-only').textContent).toBe('features.search.showMapCluster');
-    expect(medium.querySelector('[aria-hidden="true"]').style.width).toBe('40px');
-    expect(small.querySelector('[aria-hidden="true"]').style.width).toBe('34px');
+    expect(medium.querySelector('.polity-map-count')?.textContent).toBe('12');
+    expect(small.querySelector('.polity-map-count')?.textContent).toBe('5');
+    expect(mocks.divIcon.mock.calls.slice(-3).map(([options]) => options.iconSize)).toEqual([
+      [44, 44],
+      [40, 40],
+      [34, 34],
+    ]);
 
     act(() => mocks.mapEvents.moveend());
     await waitFor(() =>

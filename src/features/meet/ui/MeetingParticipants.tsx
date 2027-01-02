@@ -41,7 +41,7 @@ export function MeetingParticipants({ bookings, count }: MeetingParticipantsProp
                 <AvatarImage src={booking.booker?.avatar} />
                 <AvatarFallback>{booking.booker?.name?.[0]?.toUpperCase() || 'U'}</AvatarFallback>
               </Avatar>
-              <div className="flex-1">
+              <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                 <p className="font-medium">
                   {booking.booker?.name || t('features.meet.participants.unspecified')}
                 </p>
@@ -57,7 +57,13 @@ export function MeetingParticipants({ bookings, count }: MeetingParticipantsProp
                   </p>
                 )}
               </div>
-              <BadgeControl variant="outline">{booking.status}</BadgeControl>
+              <BadgeControl variant="outline">
+                {['active', 'confirmed', 'pending', 'invited', 'cancelled', 'declined'].includes(
+                  booking.status
+                )
+                  ? t('features.meet.participants.status.' + booking.status)
+                  : booking.status.replaceAll('_', ' ')}
+              </BadgeControl>
             </div>
           ))}
         </div>

@@ -6,10 +6,7 @@ import { useElectionActions } from '@/zero/elections/useElectionActions';
 import { useElectionState } from '@/zero/elections/useElectionState';
 import { useUserEventParticipations } from '@/zero/events/useEventState';
 import { useCurrentUserActiveGroupIds } from '@/zero/groups/useGroupState';
-import {
-  useTranslation,
-  translate as translateText,
-} from '@/features/shared/hooks/use-translation';
+import { useTranslation } from '@/features/shared/hooks/use-translation';
 import { toast } from '@/features/shared/ui/ui/sonner';
 import { ImageUpload } from '@/features/file-upload/ui/ImageUpload.tsx';
 import { ElectionSearchInput } from '../ui/inputs/ElectionSearchInput';
@@ -174,7 +171,7 @@ export function useCreateElectionCandidateForm(): CreateFormConfig {
   const config = useMemo(
     (): CreateFormConfig => ({
       entityType: 'election',
-      title: translateText('generated.inline.0056_pages_create_electioncandidate_title_b1daefe6'),
+      title: 'pages.create.electionCandidate.title',
       isSubmitting,
       onSubmit: handleSubmit,
       submissionSteps: [

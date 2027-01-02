@@ -59,7 +59,8 @@ export function SectionProgressTopBar({
     const itemBounds = item.getBoundingClientRect();
     const offset =
       itemBounds.left + itemBounds.width / 2 - (listBounds.left + listBounds.width / 2);
-    if (offset) list.scrollBy({ left: offset, behavior: 'smooth' });
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (offset) list.scrollBy({ left: offset, behavior: reduceMotion ? 'instant' : 'smooth' });
   }, [activeId]);
 
   return (
@@ -97,7 +98,11 @@ export function SectionProgressTopBar({
           }
         />
 
-        <ol ref={listRef} className="scrollbar-hide flex gap-2 overflow-x-auto pb-1">
+        <ol
+          ref={listRef}
+          data-swipe-lock=""
+          className="scrollbar-hide flex gap-2 overflow-x-auto pb-1"
+        >
           {items.map(item => {
             const Icon = item.icon;
             const isActive = item.id === activeId;

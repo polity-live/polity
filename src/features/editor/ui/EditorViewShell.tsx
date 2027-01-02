@@ -1,5 +1,8 @@
 'use client';
 
+import { bindEditorStripWheel } from '@/features/shared/utils/bindEditorStripWheel';
+import { getEditingModeOption } from '@/features/shared/ui/status/EditingMode';
+import { isEditingMode } from '@/zero/amendments/editing-mode-policy';
 import { useLayoutEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { FileText } from 'lucide-react';
@@ -47,9 +50,14 @@ export function DocumentEditorSurface({
   tutorialAnchor?: string;
 }) {
   return (
-    <div className={cn('w-full pb-8', compact ? 'pt-7' : 'pt-8')}>
+    <div data-document-editor className={cn('w-full pb-8', compact ? 'pt-7' : 'pt-8')}>
       {toolbar ? (
-        <div className="scrollbar-hide mb-3 overflow-x-auto">
+        <div
+          ref={bindEditorStripWheel}
+          data-editor-strip="document-actions"
+          data-swipe-lock
+          className="scrollbar-hide mb-3 overflow-x-auto"
+        >
           <div className="flex w-max min-w-full items-center justify-end gap-4">{toolbar}</div>
         </div>
       ) : null}
@@ -289,8 +297,10 @@ export function EditorViewShell({ model }: EditorViewShellProps) {
             )}
 
             {statusBadgeLabel ? (
-              <BadgeControl variant="outline" textTransform="capitalize">
-                {statusBadgeLabel}
+              <BadgeControl variant="outline">
+                {entityType === 'amendment' && isEditingMode(statusBadgeLabel)
+                  ? getEditingModeOption(statusBadgeLabel, t).label
+                  : statusBadgeLabel}
               </BadgeControl>
             ) : null}
           </>

@@ -1,3 +1,4 @@
+import type { Language } from '@/features/shared/global-state/language.store';
 import { ConversationDisplay } from '../types/message.types';
 import { ARIA_KAI_AVATAR_URL, ARIA_KAI_USER_ID } from '@/features/assistant/constants';
 import { resolveAssistantAvatar } from '@/features/assistant/logic/assistantHelpers';
@@ -159,42 +160,34 @@ export const getOtherParticipant = (
 
 // Project local calendar fields into UTC so these formatters can be reused even
 // when the system timezone changes. The leap year also preserves February 29.
-const messageTimeFormatter = new Intl.DateTimeFormat('en-US', {
-  hour: 'numeric',
-  minute: '2-digit',
-  timeZone: 'UTC',
-});
-const messageDateFormatter = new Intl.DateTimeFormat('en-US', {
-  month: 'short',
-  day: 'numeric',
-  timeZone: 'UTC',
-});
+function messageFormatters(locale: string) {
+  return {
+    time: new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit', timeZone: 'UTC' }),
+    date: new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric', timeZone: 'UTC' }),
+  };
+}
+const timestamps = { en: messageFormatters('en-US'), de: messageFormatters('de-DE') };
 
-export const formatTime = (date: string | number) => {
+export const formatTime = (date: string | number, language: Language = 'en') => {
   const now = new Date();
   const messageDate = new Date(date);
+  const local = timestamps[language];
 
   if (Number.isNaN(messageDate.getTime())) {
-    return messageDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    return messageDate.toLocaleDateString(local.date.resolvedOptions().locale, {
+      month: 'short',
+      day: 'numeric',
+    });
   }
 
-  // Check if message is from today
   const isToday =
     now.getDate() === messageDate.getDate() &&
     now.getMonth() === messageDate.getMonth() &&
     now.getFullYear() === messageDate.getFullYear();
 
-  if (isToday) {
-    // Show time if today (e.g., "2:30 PM")
-    return messageTimeFormatter.format(
-      Date.UTC(2000, 0, 1, messageDate.getHours(), messageDate.getMinutes())
-    );
-  } else {
-    // Show date if before today (e.g., "Jan 15")
-    return messageDateFormatter.format(
-      Date.UTC(2000, messageDate.getMonth(), messageDate.getDate())
-    );
-  }
+  return isToday
+    ? local.time.format(Date.UTC(2000, 0, 1, messageDate.getHours(), messageDate.getMinutes()))
+    : local.date.format(Date.UTC(2000, messageDate.getMonth(), messageDate.getDate()));
 };
 
 const getCurrentParticipant = (conversation: UnreadConversationLike, currentUserId?: string) => {

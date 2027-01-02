@@ -1,3 +1,4 @@
+import { useDiscussionComposer } from '@/features/shared/hooks/useDiscussionComposer';
 import { FormControlTextarea } from '@/features/shared/ui/form';
 import { Button } from '@/features/shared/ui/ui/button';
 import { UserIdentityLink } from '@/features/shared/ui/UserIdentityLink';
@@ -64,6 +65,7 @@ export function CommentTreeView({
   handleVote,
   handleReply,
 }: CommentTreeViewProps) {
+  const composer = useDiscussionComposer(isReplying, isSubmitting, () => setIsReplying(false));
   const authorName =
     [comment.user?.first_name, comment.user?.last_name].filter(Boolean).join(' ') ||
     translateText('generated.inline.0056_anonymous_9bed5104');
@@ -87,13 +89,14 @@ export function CommentTreeView({
               fallbackLabel={authorName}
               handle={comment.user?.handle}
               showHandle
+              nameClassName="font-semibold text-foreground"
               avatarClassName="size-5"
               handleClassName="ml-1.5 hidden text-xs sm:inline"
               className="max-w-full"
               textContainerClassName="break-words [overflow-wrap:anywhere]"
             />
-            <span className="hidden sm:inline">·</span>
-            <DiscussionTimestamp value={comment.created_at} />
+
+            <DiscussionTimestamp className="ml-auto text-xs" value={comment.created_at} />
           </div>
 
           {!isCollapsed ? (
@@ -113,6 +116,8 @@ export function CommentTreeView({
               >
                 {userId ? (
                   <Button
+                    ref={composer.trigger}
+                    aria-expanded={isReplying}
                     data-action-id="discussions.comment.reply.toggle"
                     variant="ghost"
                     size="sm"
@@ -127,15 +132,21 @@ export function CommentTreeView({
               </DiscussionActionBar>
 
               {userId && isReplying ? (
-                <div className="mt-2 max-w-2xl space-y-2">
+                <div
+                  data-discussion-composer
+                  onKeyDown={composer.onKeyDown}
+                  className="mt-2 max-w-2xl space-y-2"
+                >
                   <FormControlTextarea
+                    ref={composer.field}
+                    aria-label={translateText('generated.inline.0378_write_your_reply_fa39b3d9')}
                     placeholder={translateText('generated.inline.0378_write_your_reply_fa39b3d9')}
                     value={replyText}
                     onChange={e => setReplyText(e.target.value)}
                     rows={3}
                     className="min-h-20"
                   />
-                  <div className="flex gap-2">
+                  <div className="flex flex-wrap gap-2">
                     <Button
                       data-action-id="discussions.comment.reply.submit"
                       size="sm"
@@ -150,7 +161,7 @@ export function CommentTreeView({
                       data-action-id="discussions.comment.reply.cancel"
                       onClick={() => setIsReplying(false)}
                     >
-                      {translateText('generated.inline.0065_cancel_77dfd213')}
+                      {translateText('common.actions.cancel')}
                     </Button>
                   </div>
                 </div>

@@ -3706,7 +3706,7 @@ export async function notifyPaymentCreated(params: {
       'generated.inline.0305_a_new_payment_paymentdescription_has_been_cre_41676a81',
       { paymentDescription, groupName: params.groupName }
     ),
-    actionUrl: `/group/${params.groupId}/operation#payments`,
+    actionUrl: `/group/${params.groupId}/operation/payments`,
     relatedEntityType: 'group',
     relatedGroupId: params.groupId,
   });
@@ -3735,7 +3735,7 @@ export async function notifyPaymentDeleted(params: {
       'generated.inline.0307_the_payment_paymentdescription_has_been_delet_f66608dd',
       { paymentDescription, groupName: params.groupName }
     ),
-    actionUrl: `/group/${params.groupId}/operation#payments`,
+    actionUrl: `/group/${params.groupId}/operation/payments`,
     relatedEntityType: 'group',
     relatedGroupId: params.groupId,
   });

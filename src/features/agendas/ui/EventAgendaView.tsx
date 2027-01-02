@@ -9,7 +9,7 @@ import { useEffect, useId, useState, type ReactNode } from 'react';
 
 import { featureThemeClassName } from '@/features/shared/theme';
 import {
-  FormControlInput,
+  SearchField,
   FormControlLabel,
   FormControlSelect,
   FormControlSelectContent,
@@ -36,7 +36,6 @@ import {
   Gavel,
   Plus,
   FileText,
-  Search as SearchIcon,
   Filter,
   Play,
   CheckCircle2,
@@ -82,7 +81,6 @@ import {
   AgendaContextTabs,
   AgendaPageShell,
   AgendaSectionHeading,
-  AgendaSurface,
   AgendaVotingWorkspace,
   type AgendaVotingWorkspaceMode,
 } from './AgendaUiSystem';
@@ -608,6 +606,7 @@ export function EventAgendaView({
     const votePanel =
       streamVote && !hasChangeRequestSequence ? (
         <AgendaVoteSection
+          inResultsWorkspace
           voteId={streamVote.id}
           voteTitle={streamVote.title || streamAgendaItem?.title || 'Vote'}
           choices={streamVote.choices as ChoicesByVoteRow[]}
@@ -826,7 +825,9 @@ export function EventAgendaView({
                   )}
                   <AgendaCard
                     id={item.id}
-                    title={`TOP-${topNumber}-${displayedTitle ?? ''}`}
+                    title={
+                      displayedTitle ? `TOP-${topNumber} · ${displayedTitle}` : `TOP-${topNumber}`
+                    }
                     description={displayedDescription ?? undefined}
                     type={getAgendaDisplayType(item.type)}
                     status={runtimeStatus as AgendaItemStatus}
@@ -1464,22 +1465,21 @@ export function EventAgendaView({
 
         <CollectionScope area="agenda">
           {/* Search and Filters */}
-          <AgendaSurface className="space-y-4 p-4 sm:p-5">
+          <section className="space-y-4">
             <AgendaSectionHeading
               eyebrow={t('features.events.agenda.title', 'Agenda')}
               title={t('features.events.agenda.itemsCount', { count: filteredAgendaItems.length })}
             />
 
-            <div className="flex gap-2">
-              <div className="relative flex-1">
-                <SearchIcon className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
-                <FormControlInput
-                  placeholder={t('features.events.agenda.searchPlaceholder')}
-                  value={searchQuery}
-                  onChange={e => setSearchQuery(e.target.value)}
-                  className="pl-10"
-                />
-              </div>
+            <div className="flex items-center gap-2">
+              <SearchField
+                value={searchQuery}
+                onValueChange={setSearchQuery}
+                placeholder={t('features.events.agenda.searchPlaceholder')}
+                aria-label={t('features.events.agenda.searchPlaceholder')}
+                clearLabel={t('common.actions.clear')}
+                fieldClassName="min-w-0 flex-1"
+              />
               <CollectionToggle />
               <Button
                 data-action-id="agendas.event-agenda.filters.toggle"
@@ -1618,7 +1618,7 @@ export function EventAgendaView({
                 </CardContent>
               </Card>
             )}
-          </AgendaSurface>
+          </section>
 
           {/* Agenda Items List */}
           {filteredAgendaItems.length === 0 ? (

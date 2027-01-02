@@ -699,6 +699,7 @@ export function EventAgendaItemDetailView({
         }
       >
         <AgendaVoteSection
+          inResultsWorkspace
           voteId={vote.id}
           voteTitle={vote.title || displayedAgendaTitle || 'Vote'}
           choices={[...choices] as ChoicesByVoteRow[]}

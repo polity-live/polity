@@ -188,7 +188,7 @@ export function BlogBloggersManagerView({
   }
 
   return (
-    <div className="container mx-auto max-w-6xl p-8">
+    <div className="w-full">
       <div className="mb-6">
         <h1 className="text-3xl font-bold">
           {translateText('generated.inline.0242_manage_bloggers_58827569')}

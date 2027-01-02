@@ -204,11 +204,11 @@ export function TargetGroupEventSelectorView({
   const hasWorkflows = allWorkflows.length > 0;
 
   return (
-    <div className="space-y-4">
+    <div data-target-selector className="min-w-0 space-y-4">
       {collaborators.length > 0 && (
         <div className="flex items-center gap-3">
           <User className="text-muted-foreground h-4 w-4" />
-          <div className="flex-1">
+          <div className="min-w-0 flex-1">
             <TypeaheadSearch
               items={toTypeaheadItems(
                 collaborators,
@@ -315,9 +315,11 @@ export function TargetGroupEventSelectorView({
               </FormControlLabel>
               {availableTargetGroups.length === 0 ? (
                 <p className="text-muted-foreground text-sm">
-                  {translateText(
-                    'generated.inline.0184_fuer_diese_startgruppe_gibt_es_keine_rekursiv_5eba3922'
-                  )}
+                  {!selectedSourceGroup && activeSourceGroups.length > 0
+                    ? t('features.amendments.process.chooseSourceFirst')
+                    : translateText(
+                        'generated.inline.0184_fuer_diese_startgruppe_gibt_es_keine_rekursiv_5eba3922'
+                      )}
                 </p>
               ) : (
                 <TypeaheadSearch
@@ -431,13 +433,16 @@ export function TargetGroupEventSelectorView({
         </Tabs>
       )}
 
-      <div className="space-y-2">
+      <div data-process-graph className="space-y-2">
         <FormControlLabel>
           {selectedSourceGroup
             ? translateText('generated.inline.0029_netzwerk_der_startgruppe_e8e9bbf1')
             : translateText('generated.inline.0030_startgruppen_netzwerk_83d1c873')}
         </FormControlLabel>
-        <div className="h-[28rem] min-h-[28rem] overflow-hidden rounded-md border">
+        <div
+          data-process-network
+          className="h-[28rem] min-h-[28rem] overflow-hidden rounded-md border"
+        >
           {selectedSourceGroup ? (
             <GroupNetworkFlow
               groupId={selectedSourceGroup.id}
@@ -494,6 +499,7 @@ export function TargetGroupEventSelectorView({
 
       {pathWithEvents.length > 0 && (
         <div
+          data-path-steps
           className="border-border bg-muted/30 space-y-3 rounded-md border p-3"
           data-tutorial-anchor={
             isInitialAmendmentProcess ? 'tutorial-process-path-review' : undefined
@@ -519,7 +525,7 @@ export function TargetGroupEventSelectorView({
                   className="border-border bg-background rounded-md border p-3"
                 >
                   <div className="mb-2 flex items-center justify-between gap-2">
-                    <div className="space-y-1">
+                    <div className="min-w-0 space-y-1 [overflow-wrap:anywhere]">
                       <p className="text-sm font-medium">{segment.groupName}</p>
                       {segment.stepLabel ? (
                         <p className="text-muted-foreground text-xs">{segment.stepLabel}</p>

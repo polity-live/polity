@@ -20,6 +20,7 @@ import { Trash2, UserPlus } from 'lucide-react';
 import { getMembershipDisplayRoles } from '../logic/buildMembershipRightsSummary';
 import { getMembershipProvenanceDisplayLabel } from '../logic/membershipComposition';
 import type { ParticipationLike } from '@/features/shared/types/participation';
+import { MembershipDate } from '@/features/shared/ui/data-table/MembershipDate';
 import { RoleTag } from './RoleTag';
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
 import { ManagementSection } from '@/features/shared/ui/form';
@@ -46,8 +47,8 @@ export function PendingInvitationsTable<TParticipation extends ParticipationLike
     'generated.inline.0103_users_who_have_been_invited_but_haven_t_accep_6522078d'
   ),
   roleColumnLabel = translateText('generated.inline.0104_invited_role_e219a54b'),
-  dateColumnLabel = 'Invited',
-  fallbackRoleLabel = 'Member',
+  dateColumnLabel = translateText('features.groups.memberships.guestStatuses.invited'),
+  fallbackRoleLabel = translateText('components.membershipTables.memberFallback'),
   withdrawActionLabel = translateText('generated.inline.0105_withdraw_invitation_0beb2d10'),
   showBaseGroupColumn = false,
   virtualSource,
@@ -77,7 +78,7 @@ export function PendingInvitationsTable<TParticipation extends ParticipationLike
     ? [
         {
           id: 'baseGroup',
-          header: () => translateText('components.tableColumns.baseGroup', 'Base group'),
+          header: translateText('components.tableColumns.baseGroup', 'Base group'),
           cell: ({ row }) => renderBaseGroupTag(row.original),
         },
       ]
@@ -99,8 +100,8 @@ export function PendingInvitationsTable<TParticipation extends ParticipationLike
           const userAvatar = user?.avatar || '';
           const userHandle = user?.handle || '';
           const avatar = (
-            <Avatar className="h-10 w-10 shrink-0">
-              <AvatarImage src={userAvatar} alt={userName} />
+            <Avatar aria-hidden="true" className="h-10 w-10 shrink-0">
+              <AvatarImage src={userAvatar} alt="" />
               <AvatarFallback>
                 {userName
                   .split(' ')
@@ -156,13 +157,12 @@ export function PendingInvitationsTable<TParticipation extends ParticipationLike
         id: 'createdAt',
         header: dateColumnLabel,
         accessorFn: membership => membership.created_at ?? '',
-        cell: ({ row }) => {
-          const createdAt = row.original.created_at
-            ? new Date(row.original.created_at).toLocaleDateString()
-            : translateText('components.membershipTables.notAvailable');
-
-          return <span className="text-muted-foreground">{createdAt}</span>;
-        },
+        cell: ({ row }) => (
+          <MembershipDate
+            value={row.original.created_at}
+            emptyLabel={translateText('components.membershipTables.notAvailable')}
+          />
+        ),
       },
       {
         id: 'actions',
@@ -208,6 +208,7 @@ export function PendingInvitationsTable<TParticipation extends ParticipationLike
 
   return (
     <ManagementSection
+      data-roster="pending"
       className="civic-load-card-reveal space-y-3"
       style={{ '--civic-load-index': 1 } as CSSProperties}
       title={

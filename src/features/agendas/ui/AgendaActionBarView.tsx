@@ -1,5 +1,6 @@
 'use client';
 
+import { bindEditorStripWheel } from '@/features/shared/utils/bindEditorStripWheel';
 import { Link } from '@tanstack/react-router';
 import {
   Plus,
@@ -216,12 +217,15 @@ export function AgendaActionBarView({
 
   return (
     <FixedAgendaToolbar
+      ref={bindEditorStripWheel}
+      data-swipe-lock
       className="scrollbar-hide grid auto-cols-max grid-flow-col items-stretch justify-start gap-0 overflow-x-auto md:flex md:justify-between"
       aria-label={t('features.events.agenda.actions.toolbar', 'Agenda controls')}
     >
       {showContextGroup ? (
         <div
           className="flex min-w-max items-center gap-1 px-1 md:min-w-0 md:flex-1 md:overflow-x-auto"
+          ref={bindEditorStripWheel}
           data-agenda-toolbar-group="context"
         >
           {onBackToAgenda ? (
@@ -475,6 +479,7 @@ export function AgendaActionBarView({
       {showNavigationGroup ? (
         <div
           className="flex min-w-max items-center justify-end gap-1 px-1 md:min-w-0 md:flex-1 md:overflow-x-auto"
+          ref={bindEditorStripWheel}
           data-agenda-toolbar-group="navigation"
         >
           {showLifecycleControls && onPreviousItem ? (

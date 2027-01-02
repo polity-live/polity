@@ -69,11 +69,11 @@ export function UserTimelineCardView({
               {initials}
             </AvatarFallback>
           </Avatar>
-          <div className="min-w-0">
+          <div className="max-w-full min-w-0">
             {user.handle && (
               <p className="text-muted-foreground truncate text-xs">@{user.handle}</p>
             )}
-            {user.subtitle && (
+            {user.subtitle && user.subtitle !== '@' + user.handle && (
               <p className="text-muted-foreground truncate text-xs">{user.subtitle}</p>
             )}
           </div>

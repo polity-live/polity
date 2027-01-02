@@ -64,6 +64,7 @@ export function AgendaProtocolNote({ eventId, agendaItemId }: AgendaProtocolNote
     <section
       className="bg-card min-w-0 space-y-3 rounded-xl border p-4"
       aria-label={t(`${copy}.title`)}
+      data-agenda-surface
       data-testid="agenda-protocol"
     >
       <h2 className="font-semibold">{t(`${copy}.title`)}</h2>

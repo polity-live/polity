@@ -27271,7 +27271,7 @@
           {
             "file": "src/features/notifications/ui/__tests__/NotificationItem.component.test.tsx",
             "project": "component",
-            "caseId": "deletes through a bin icon without activating the card",
+            "caseId": "hides a personal notification without activating the card",
             "scenarios": ["idle", "success", "keyboard", "focus"]
           }
         ]
@@ -33984,7 +33984,7 @@
         ]
       }
     },
-    "src/features/shared/ui/form/SearchField.tsx#Button-d49b47b97d": {
+    "src/features/shared/ui/form/SearchField.tsx#Button-c11e47d2ca": {
       "status": "resolved",
       "introducedBy": "ui-action-debt-baseline-v1",
       "source": {
@@ -43310,19 +43310,19 @@
         }
       }
     },
-    "src/features/timeline/ui/CivicTimelineRail.tsx#Button-78a668e31c": {
+    "src/features/timeline/ui/CivicTimelineRail.tsx#Button-3fb0ae1dbf": {
       "status": "resolved",
       "introducedBy": "ui-action-debt-baseline-v1",
       "source": {
         "file": "src/features/timeline/ui/CivicTimelineRail.tsx",
         "tag": "Button",
-        "line": 262,
+        "line": 299,
         "identifierSource": "derived"
       },
       "resolution": "alias-of-action",
       "evidence": {
         "scannerClassification": "transparent-wrapper",
-        "aliasFingerprint": "339db3bb6d"
+        "aliasFingerprint": "d2f620083d"
       }
     },
     "src/features/timeline/ui/CivicTimelineRail.tsx#SmartLink-339db3bb6d": {

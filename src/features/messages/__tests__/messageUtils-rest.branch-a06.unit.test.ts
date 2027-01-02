@@ -132,6 +132,11 @@ describe('message display branch remainder', () => {
                 ? value.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
                 : value.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
             expect(formatTime(date)).toBe(expected);
+            const german =
+              now.toDateString() === value.toDateString()
+                ? value.toLocaleTimeString('de-DE', { hour: 'numeric', minute: '2-digit' })
+                : value.toLocaleDateString('de-DE', { month: 'short', day: 'numeric' });
+            expect(formatTime(date, 'de')).toBe(german);
           }
         }
       }

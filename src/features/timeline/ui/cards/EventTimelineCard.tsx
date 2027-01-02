@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import { Users, Trophy, ScrollText } from 'lucide-react';
-import { format, isToday, isTomorrow, isPast, differenceInHours } from 'date-fns';
+import { relativeDay, scheduleLabels } from './ScheduleDetails';
+import { isToday, isTomorrow, isPast, differenceInHours } from 'date-fns';
 import { useTranslation } from '@/features/shared/hooks/use-translation';
 import { useEventParticipation } from '@/features/events/hooks/useEventParticipation';
 import { useSubscribeEvent } from '@/features/events/hooks/useSubscribeEvent';
@@ -64,6 +65,7 @@ export interface EventTimelineCardProps {
   isParticipationLoading?: boolean;
   /** Loading state for subscription action */
   isSubscriptionLoading?: boolean;
+  groupedByDate?: boolean;
   className?: string;
   projectedParticipationState?: ProjectedEventParticipationState;
   projectedSubscriptionState?: ProjectedSubscriptionState;
@@ -72,7 +74,10 @@ export interface EventTimelineCardProps {
 /**
  * Format the event date for display
  */
-function formatEventDate(date: Date): {
+function formatEventDate(
+  date: Date,
+  language?: string
+): {
   day: string;
   month: string;
   time: string;
@@ -88,9 +93,7 @@ function formatEventDate(date: Date): {
   }
 
   return {
-    day: format(date, 'd'),
-    month: format(date, 'MMM').toUpperCase(),
-    time: format(date, 'h:mm a'),
+    ...scheduleLabels(date, language),
     status,
   };
 }
@@ -156,16 +159,17 @@ export function EventTimelineCard({
   isParticipationLoading,
   isSubscriptionLoading,
   className,
+  groupedByDate,
   projectedParticipationState,
   projectedSubscriptionState,
 }: EventTimelineCardProps) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const [rsvpOpen, setRsvpOpen] = useState(false);
   const participation = useEventParticipation(event.id, projectedParticipationState);
   const subscription = useSubscribeEvent(event.id, projectedSubscriptionState);
 
   const startDate = new Date(event.startDate);
-  const { day, month, time, status: eventTimeStatus } = formatEventDate(startDate);
+  const { day, month, time, status: eventTimeStatus } = formatEventDate(startDate, language);
   const dateLabel = getDateLabel(startDate);
 
   const locationDisplay = buildLocationDisplay(event.location, event.city, event.postcode);
@@ -265,7 +269,8 @@ export function EventTimelineCard({
       month={month}
       time={time}
       eventTimeStatus={eventTimeStatus}
-      dateLabel={dateLabel}
+      dateLabel={relativeDay(dateLabel, language)}
+      groupedByDate={groupedByDate}
       locationDisplay={locationDisplay}
       eventStyle={eventStyle}
       eventHref={eventHref}

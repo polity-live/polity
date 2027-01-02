@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useQuery } from '@/zero/observed-query';
 import { queries } from '@/zero/queries';
 import { useTranslation } from '@/features/shared/hooks/use-translation';
@@ -25,13 +26,19 @@ const statLabels: Record<string, string> = {
 };
 
 /** Reuse the access-filtered search projection, including its public counts. */
-export function PreviewSearchDetails({ target }: { target: PreviewTarget }) {
+export function PreviewSearchDetails({
+  target,
+  children,
+}: {
+  target: PreviewTarget;
+  children?: ReactNode;
+}) {
   const { t } = useTranslation();
   const [result] = useQuery(
     queries.search.searchDocumentById({ id: `${target.kind}:${target.id}` })
   );
   const document = result as unknown as SearchDocument | undefined;
-  if (!document) return null;
+  if (!document) return children ?? null;
   const payload = document.card_payload as SearchDocumentCardPayload;
   const mode = [...AMENDMENT_EDITING_MODE_ORDER, ...TERMINAL_EDITING_MODES].find(
     mode => mode === payload.status
@@ -44,7 +51,19 @@ export function PreviewSearchDetails({ target }: { target: PreviewTarget }) {
   );
 
   return (
-    <div className="space-y-4">
+    <>
+      {document.image_url ? (
+        <img
+          key={document.image_url}
+          src={document.image_url}
+          onError={event => {
+            event.currentTarget.hidden = true;
+          }}
+          alt=""
+          className="h-[clamp(7rem,21dvh,13rem)] w-full rounded-lg object-cover"
+        />
+      ) : null}
+      {children}
       <div className="flex flex-wrap items-center gap-2">
         <VisibilityBadge value={document.visibility}>
           {t(`common.visibility.${document.visibility}`)}
@@ -65,20 +84,19 @@ export function PreviewSearchDetails({ target }: { target: PreviewTarget }) {
         </div>
       ) : null}
       {stats.length ? (
-        <dl className="grid grid-cols-2 gap-3 text-sm">
+        <dl
+          className={`grid gap-3 border-t pt-3 text-sm ${stats.length === 3 ? 'grid-cols-[repeat(auto-fit,minmax(min(100%,6rem),1fr))]' : 'grid-cols-[repeat(auto-fit,minmax(min(100%,7rem),1fr))]'}`}
+        >
           {stats.map(([key, value]) => (
-            <div key={key}>
+            <div key={key} className="flex flex-col justify-between">
               <dt className="text-muted-foreground text-xs">
                 {t(`components.labels.${statLabels[key]}`)}
               </dt>
-              <dd className="font-medium tabular-nums">{value}</dd>
+              <dd className="mt-0.5 text-lg font-semibold tabular-nums">{value}</dd>
             </div>
           ))}
         </dl>
       ) : null}
-      {document.image_url ? (
-        <img src={document.image_url} alt="" className="max-h-56 w-full rounded-lg object-cover" />
-      ) : null}
-    </div>
+    </>
   );
 }

@@ -87,6 +87,21 @@ describe('ValidatedInputFieldView', () => {
     expect(screen.getByText('Helpful hint')).toBeTruthy();
   });
 
+  it('links visible hints without replacing existing descriptions and keeps their space after blur', () => {
+    const props = buildProps({ showHint: 'focus', inputProps: { 'aria-describedby': 'extra' } });
+    const { rerender } = render(<ValidatedInputFieldView {...props} />);
+    const input = screen.getByRole('textbox');
+    const hint = screen.getByText('Helpful hint');
+    expect(input.getAttribute('aria-describedby')).toBe('extra');
+    expect(hint.hasAttribute('data-pending-hint')).toBe(true);
+    rerender(<ValidatedInputFieldView {...props} hasEdited isFocused />);
+    expect(input.getAttribute('aria-describedby')).toBe('extra ' + hint.id);
+    expect(hint.hasAttribute('data-pending-hint')).toBe(false);
+    rerender(<ValidatedInputFieldView {...props} hasEdited />);
+    expect(input.getAttribute('aria-describedby')).toBe('extra');
+    expect(hint.hasAttribute('data-pending-hint')).toBe(false);
+  });
+
   it('hides feedback without a hint and before an edited field is focused', () => {
     const first = render(
       <ValidatedInputFieldView {...buildProps({ hint: null, showHint: 'always' })} />

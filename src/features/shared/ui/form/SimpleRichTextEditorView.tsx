@@ -35,6 +35,7 @@ export function SimpleRichTextEditorView({
   return (
     <Plate editor={editor} onChange={onChange} readOnly={disabled}>
       <EditorContainer
+        data-slot="rich-text-field"
         variant="select"
         className={cn(
           'bg-background flex w-full flex-col overflow-hidden',
@@ -43,7 +44,10 @@ export function SimpleRichTextEditorView({
         )}
       >
         <div className="bg-muted/20 shrink-0 border-b">
-          <div className="max-w-full overflow-x-auto overflow-y-hidden px-2 py-1" inert={disabled}>
+          <div
+            className="scrollbar-hide max-w-full overflow-x-auto overflow-y-hidden px-2 py-1"
+            inert={disabled}
+          >
             <Toolbar className="min-w-max flex-nowrap items-center">{toolbar}</Toolbar>
           </div>
         </div>

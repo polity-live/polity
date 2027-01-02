@@ -93,6 +93,24 @@ describe('StatementStoryCarousel action contracts', () => {
     ).toBe(false);
   });
 
+  it('moves focus along the rail without opening a statement or overriding browser shortcuts', () => {
+    render(<StatementStoryCarousel />);
+    const first = screen.getByRole('button', { name: /First story/ });
+    const last = screen.getByRole('button', { name: /Second story/ });
+    first.focus();
+    fireEvent.keyDown(first, { key: 'ArrowRight', altKey: true });
+    expect(document.activeElement).toBe(first);
+    fireEvent.keyDown(first, { key: 'ArrowRight' });
+    expect(document.activeElement).toBe(last);
+    fireEvent.keyDown(last, { key: 'Home' });
+    expect(document.activeElement).toBe(first);
+    fireEvent.keyDown(first, { key: 'End' });
+    expect(document.activeElement).toBe(last);
+    fireEvent.keyDown(last, { key: 'ArrowLeft' });
+    expect(document.activeElement).toBe(first);
+    expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
+  });
+
   it('closes the story viewer through its stable intent', () => {
     render(<StatementStoryCarousel />);
     fireEvent.click(screen.getByRole('button', { name: /First story/ }));

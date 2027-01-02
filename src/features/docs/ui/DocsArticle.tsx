@@ -211,12 +211,12 @@ export function DocsArticle({ page }: { page: DocsPage }) {
           ) : null}
         </header>
 
-        <details className="mt-6 rounded-2xl bg-[var(--ui-field)] p-4 xl:hidden">
-          <summary className="flex cursor-pointer list-none items-center justify-between font-medium">
+        <details className="mt-6 rounded-lg bg-[var(--ui-field)] xl:hidden">
+          <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between p-4 font-medium">
             {t('pages.docs.hub.showContents')}
             <ChevronDown className="size-4" />
           </summary>
-          <div className="mt-4">
+          <div className="px-4 pb-4">
             <TableOfContents page={page} activeSection={activeSection} />
           </div>
         </details>
@@ -253,7 +253,7 @@ export function DocsArticle({ page }: { page: DocsPage }) {
                     data-action-id="docs.article.related.open"
                     key={related.slug}
                     to={related.route as never}
-                    className="group rounded-2xl px-2 py-4 transition-colors hover:bg-[var(--ui-field)]"
+                    className="group rounded-lg px-2 py-4 transition-colors hover:bg-[var(--ui-field)]"
                   >
                     <RelatedIcon className="text-primary mb-3 size-5" />
                     <p className="font-semibold">{related.title}</p>

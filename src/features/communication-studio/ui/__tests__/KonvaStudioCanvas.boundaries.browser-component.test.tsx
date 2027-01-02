@@ -143,6 +143,16 @@ it('uses the translated context-toolbar label when no explicit label is provided
   expect(toolbar).toHaveTextContent('Context action');
 });
 
+it('refits untouched frames when the editor narrows and widens again', async () => {
+  const { host, state } = await mount();
+  const before = structuredClone(state.current)!;
+  host.parentElement!.style.width = '340px';
+  await waitFor(() => expect(state.current?.zoom).toBeLessThan(before.zoom));
+  host.parentElement!.style.width = '900px';
+  await waitFor(() => expect(state.current?.zoom).toBeCloseTo(before.zoom));
+  expect(state.current?.viewBounds?.left).toBeCloseTo(before.viewBounds!.left);
+});
+
 it('keeps user zoom and pan when the mounted free-canvas viewport is resized', async () => {
   const { host, ref, state } = await mount();
   await act(() => ref.current!.execute({ type: 'zoom', mode: 'in' }));

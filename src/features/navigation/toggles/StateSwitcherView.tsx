@@ -14,6 +14,7 @@ import {
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
 
 interface StateSwitcherViewProps {
+  designMenu?: React.ReactNode;
   isMobile: boolean;
   navigationView: NavigationView;
   isPrimary: boolean;
@@ -34,6 +35,7 @@ interface StateSwitcherViewProps {
 
 export function StateSwitcherView({
   isMobile,
+  designMenu,
   navigationView,
   isPrimary,
   isExpanded,
@@ -52,10 +54,11 @@ export function StateSwitcherView({
 }: StateSwitcherViewProps) {
   if (navigationView === 'asLabeledButtonList' && !isMobile) {
     return (
-      <div className="flex items-center gap-3">
+      <div className="flex w-full items-center justify-between gap-0.5">
         <StateToggle currentState={navigationView} onStateChange={setNavigationView} size="small" />
         <div className="bg-border h-8 w-px" />
         <LanguageToggle size="small" />
+        {designMenu}
         <div className="bg-border h-8 w-px" />
         <ThemeToggle size="small" />
       </div>
@@ -95,6 +98,7 @@ export function StateSwitcherView({
             <ThemeToggle size="small" />
           </div>
           <DropdownMenuSeparator />
+          {designMenu}
           <LanguageToggle size="small" variant="dropdown" />
           <DropdownMenuSeparator />
           <div className="p-1">
@@ -137,6 +141,7 @@ export function StateSwitcherView({
             <ThemeToggle size="small" />
           </div>
           <DropdownMenuSeparator />
+          {designMenu}
           <LanguageToggle size="small" variant="dropdown" />
           <DropdownMenuSeparator />
           <div className="p-1">
@@ -153,11 +158,12 @@ export function StateSwitcherView({
 
   if (navigationView === 'asButton') {
     return (
-      <div className="bg-background/95 absolute bottom-8 left-1/2 flex -translate-x-1/2 transform gap-2 rounded-lg border p-2 shadow-lg backdrop-blur-sm">
+      <div className="bg-background/95 absolute bottom-8 left-1/2 flex -translate-x-1/2 transform items-center gap-1 rounded-lg border p-1.5 shadow-lg backdrop-blur-sm sm:gap-2 sm:p-2">
         <StateToggle currentState={navigationView} onStateChange={setNavigationView} />
-        <div className="bg-border mx-1 w-px" />
+        <div className="bg-border h-7 w-px sm:mx-1" />
         <LanguageToggle />
-        <div className="bg-border mx-1 w-px" />
+        {designMenu}
+        <div className="bg-border h-7 w-px sm:mx-1" />
         <ThemeToggle size="default" />
       </div>
     );

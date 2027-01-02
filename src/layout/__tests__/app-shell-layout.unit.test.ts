@@ -149,6 +149,22 @@ describe('app shell page frame routing', () => {
     expect(APP_SHELL_PAGE_FRAME_CLASS.messages).toContain('[--app-shell-page-frame-y:2rem]');
   });
 
+  it('uses the available width on primary workspaces and the wiki frame on reading pages', () => {
+    for (const suffix of ['', '/']) {
+      expect(getAuthenticatedPageFrame('/messages' + suffix)).toBe('messages');
+      for (const path of ['/studio', '/todos']) {
+        expect(getAuthenticatedPageFrame(path + suffix)).toBe('fullWidth');
+      }
+      for (const path of ['/create', '/notifications', '/todos/task-1']) {
+        expect(getAuthenticatedPageFrame(path + suffix)).toBe(
+          getAuthenticatedPageFrame('/event/event-1')
+        );
+      }
+    }
+    expect(APP_SHELL_PAGE_FRAME_CLASS.fullWidth).not.toContain('max-w-');
+    expect(APP_SHELL_PAGE_FRAME_CLASS.messages).not.toContain('max-w-');
+  });
+
   it('renders opened Studio projects without a page frame', () => {
     for (const path of [
       '/studio/project-1',
@@ -159,7 +175,6 @@ describe('app shell page frame routing', () => {
       expect(getUnauthenticatedPageFrame(path)).toBe('bare');
     }
 
-    expect(getAuthenticatedPageFrame('/studio')).toBe('contained');
     expect(getAuthenticatedPageFrame('/group/group-1/studio')).toBe('contained');
   });
 

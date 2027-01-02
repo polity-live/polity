@@ -5,21 +5,23 @@ import {
 } from '@rocicorp/zero-virtual/react';
 import type { Key, RefObject } from 'react';
 
+import { studioCover } from '@/features/shared/logic/studioCover';
 import { Button } from '@/features/shared/ui/ui/button';
 import { Card } from '@/features/shared/ui/ui/card';
 import type { SearchDocument } from '../types/search-document.types';
 import { SearchResultCard } from './SearchResultCard';
 import { CompactSearchRow } from './CompactSearchRow';
+import { usePreviewGestures } from '@/features/shared/hooks/usePreviewGestures';
 import { PreviewButton } from '@/features/shared/ui/preview/WorkspacePreview';
 import { handleWorkspaceListKeyDown } from '@/features/shared/ui/preview/list-keyboard';
 import { useTranslation } from '@/features/shared/hooks/use-translation';
 import { getSearchDocumentHref } from '../logic/searchResultHref';
 import { handleSearchResultsKeyDown } from './searchResultsKeyboard';
 
+import { searchLaneWeight, searchCoverStyle } from '../logic/masonryPresentation';
+
 export const SEARCH_CARD_HEIGHT = 360;
 export const SEARCH_GRID_GAP = 16;
-export const SPATIAL_SEARCH_MAP_ACTION_HEIGHT = 44;
-export const SPATIAL_SEARCH_RESULT_HEIGHT = SEARCH_CARD_HEIGHT + SPATIAL_SEARCH_MAP_ACTION_HEIGHT;
 
 export interface VirtualSearchGridCell {
   key: Key;
@@ -78,6 +80,83 @@ function SearchCardSkeleton({ compact = false }: { compact?: boolean }) {
   );
 }
 
+function renderCard(cell: { document: SearchDocument }) {
+  return (
+    <>
+      <SearchResultCard document={cell.document} />
+      <div className="bg-card absolute top-2 right-2 z-10 rounded-full">
+        <PreviewButton href={getSearchDocumentHref(cell.document)} />
+      </div>
+    </>
+  );
+}
+
+export function SearchMasonryCards({
+  items,
+  lanes,
+  activeDocumentId,
+  renderAction,
+}: {
+  items: readonly {
+    index: number;
+    key: string | number;
+    lane?: number;
+    row?: SearchDocument | null;
+  }[];
+  lanes: number;
+  activeDocumentId?: string | null;
+  renderAction?: (document: SearchDocument) => React.ReactNode;
+}) {
+  return (
+    <div
+      data-search-masonry={lanes}
+      data-arrow-keys="local"
+      className="flex items-start px-1 pt-1 pb-5"
+      style={{ gap: SEARCH_GRID_GAP }}
+    >
+      {Array.from({ length: lanes }, (_, lane) => (
+        <div
+          key={lane}
+          {...laneAttributes(lane)}
+          className="flex min-w-0 flex-col"
+          style={{ gap: SEARCH_GRID_GAP, flex: searchLaneWeight(lane, lanes) }}
+        >
+          {items
+            .filter(item => (item.lane ?? 0) === lane)
+            .map(({ index, key, row }) => (
+              <div
+                key={key}
+                {...rowAttributes(index, key)}
+                data-index={index}
+                data-search-featured={searchLaneWeight(lane, lanes) > 1 || undefined}
+                data-search-format={index % 3}
+                {...(row?.entity_type === 'studio' && studioCover(row.entity_id || row.id))}
+                style={searchCoverStyle(row)}
+                data-search-document-id={row?.id}
+                className={
+                  row && row.id === activeDocumentId
+                    ? 'ring-primary bg-primary/5 relative min-w-0 rounded-[var(--ui-card-radius)] ring-2'
+                    : 'relative min-w-0'
+                }
+              >
+                {row ? (
+                  <>
+                    {renderCard({ document: row })}
+                    {renderAction?.(row)}
+                  </>
+                ) : (
+                  <div aria-hidden="true">
+                    <SearchCardSkeleton />
+                  </div>
+                )}
+              </div>
+            ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function VirtualSearchGridView({
   masonry,
   compact = false,
@@ -93,16 +172,7 @@ export function VirtualSearchGridView({
   onJumpToTop,
 }: VirtualSearchGridViewProps) {
   const { t } = useTranslation();
-  function renderCard(cell: { document: SearchDocument }) {
-    return (
-      <>
-        <SearchResultCard document={cell.document} />
-        <div className="bg-card absolute top-2 right-2 z-10 rounded-full">
-          <PreviewButton href={getSearchDocumentHref(cell.document)} />
-        </div>
-      </>
-    );
-  }
+  const previewGestures = usePreviewGestures();
 
   return (
     <div className="relative h-full min-h-0">
@@ -128,6 +198,7 @@ export function VirtualSearchGridView({
         tabIndex={0}
         className="scrollbar-hide focus-visible:outline-ring h-full min-h-0 overflow-auto pr-1 focus-visible:outline-2 focus-visible:-outline-offset-2"
         data-workspace-list
+        {...previewGestures}
         onKeyDown={event => {
           handleSearchResultsKeyDown(event);
           handleWorkspaceListKeyDown(event);
@@ -138,34 +209,7 @@ export function VirtualSearchGridView({
             {emptyLabel}
           </div>
         ) : masonry ? (
-          <div
-            data-search-masonry={masonry.lanes}
-            className="flex items-start px-1 pt-1 pb-5"
-            style={{ gap: SEARCH_GRID_GAP }}
-          >
-            {Array.from({ length: masonry.lanes }, (_, lane) => (
-              <div
-                key={lane}
-                {...laneAttributes(lane)}
-                className="flex min-w-0 flex-1 flex-col"
-                style={{ gap: SEARCH_GRID_GAP }}
-              >
-                {masonry.items
-                  .filter(item => (item.lane ?? 0) === lane)
-                  .map(({ index, key, row }) => (
-                    <div
-                      key={key}
-                      {...rowAttributes(index, key)}
-                      data-index={index}
-                      data-search-document-id={row?.id}
-                      className="relative min-w-0"
-                    >
-                      {row ? renderCard({ document: row }) : <SearchCardSkeleton />}
-                    </div>
-                  ))}
-              </div>
-            ))}
-          </div>
+          <SearchMasonryCards {...masonry} />
         ) : (
           <div className="relative" style={{ height: totalHeight }}>
             {cells.map(cell => (

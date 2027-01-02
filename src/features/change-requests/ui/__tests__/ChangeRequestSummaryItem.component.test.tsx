@@ -10,6 +10,14 @@ afterEach(() => {
 });
 
 describe('ChangeRequestSummaryItem', () => {
+  it.each(['CR-6', '  CR-6 ', ''])(
+    'shows a single identifier for a generated or missing title %s',
+    title => {
+      render(<ChangeRequestSummaryItem identifier="CR-6" title={title} variant="trigger" />);
+      expect(screen.getAllByText('CR-6')).toHaveLength(1);
+    }
+  );
+
   it('renders the reusable change-request summary row', () => {
     const { container } = render(
       <ChangeRequestSummaryItem

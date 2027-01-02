@@ -163,6 +163,27 @@ describe('meeting page hooks', () => {
     expect(container.scrollTop).toBeGreaterThan(0);
   });
 
+  it('reveals the first offer when the initial week viewport would crop it', () => {
+    const { result, rerender } = renderHook(
+      (date: Date) => useMeetingWeekViewController({ selectedDate: date, language: 'de' }),
+      { initialProps: new Date(2026, 7, 2) }
+    );
+    const viewport = document.createElement('div');
+    viewport.innerHTML =
+      '<div data-selected-day><button data-action-id="meet.week.instance.select"></button></div>';
+    Object.defineProperty(viewport, 'clientHeight', { value: 320 });
+    const offer = viewport.querySelector('button')!;
+    Object.defineProperty(offer, 'offsetTop', { value: 900 });
+    Object.defineProperty(offer, 'offsetHeight', { value: 45 });
+    result.current.containerRef.current = viewport;
+    rerender(new Date(2026, 7, 9));
+    expect(viewport.scrollTop).toBeLessThan(900);
+    expect(viewport.scrollTop + viewport.clientHeight).toBeGreaterThanOrEqual(945);
+    viewport.scrollTop = 100;
+    rerender(new Date(2026, 7, 10));
+    expect(viewport.scrollTop).toBe(100);
+  });
+
   it('expands and filters meetings and coordinates navigation, dialogs, booking, and owner mutations', async () => {
     vi.spyOn(Date, 'now').mockReturnValue(new Date(2026, 7, 2, 8).getTime());
     mocks.meetings = [meeting()];

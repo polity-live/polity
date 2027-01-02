@@ -3828,7 +3828,7 @@
     "src/features/shared/ui/form/RadioGroupField.tsx#RadioGroupItem-b322cd85c5": {
       "actionId": "shared.radio-group-field.select.radio-group-item"
     },
-    "src/features/shared/ui/form/SearchField.tsx#Button-d49b47b97d": {
+    "src/features/shared/ui/form/SearchField.tsx#Button-c11e47d2ca": {
       "actionId": "shared.search-field.activate.on-value-change"
     },
     "src/features/shared/ui/form/SegmentedChoiceField.tsx#Button-58871115a4": {
@@ -4833,7 +4833,7 @@
     "src/features/shared/ui/ui/sidebar.tsx#button-a027edf1a6": {
       "actionId": "shared.sidebar.activate.toggle-sidebar"
     },
-    "src/features/shared/ui/ui/tabs.tsx#Trigger-191767815d": {
+    "src/features/shared/ui/ui/tabs.tsx#Trigger-60272b2b3c": {
       "actionId": "shared.tabs.activate.tabs-primitive-trigger"
     },
     "src/features/shared/ui/ui/textarea.tsx#textarea-615dbd0e2f": {

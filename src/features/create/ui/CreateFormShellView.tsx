@@ -75,8 +75,6 @@ export function CreateFormShellView({
   const Layout = isCarouselLayout ? CarouselFormLayout : OnePageFormLayout;
   const overlayOpen = submission.status !== 'idle';
   const reviewPreview = getCreateReviewPreview(steps);
-  const settingsAligned =
-    entityType === 'group' || entityType === 'amendment' || entityType === 'event';
 
   return (
     <CreateValidationContext.Provider value={validateAll}>
@@ -88,7 +86,7 @@ export function CreateFormShellView({
           aria-hidden={overlayOpen || undefined}
           className={cn(
             isCarouselLayout
-              ? 'flex h-[calc(100dvh-var(--app-shell-mobile-top-offset,0rem)-var(--app-shell-mobile-bottom-offset,0rem)-3rem)] min-h-0 w-full flex-col overflow-hidden'
+              ? 'flex h-[calc(100dvh-var(--app-shell-mobile-top-offset,0rem)-var(--app-shell-mobile-bottom-offset,0rem)-3rem)] min-h-0 w-full min-w-0 flex-col'
               : 'w-full',
             overlayOpen &&
               'pointer-events-none opacity-30 blur-[1px] transition-[filter,opacity] duration-[var(--motion-duration-base)] select-none'
@@ -99,7 +97,6 @@ export function CreateFormShellView({
               title={title}
               action={<FormStyleSelector value={selectedFormStyle} onChange={onFormStyleChange} />}
               isCarouselLayout={isCarouselLayout}
-              settingsAligned={settingsAligned}
             >
               <Layout
                 steps={steps}

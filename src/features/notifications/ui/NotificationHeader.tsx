@@ -25,7 +25,7 @@ export function NotificationHeader({
   return (
     <>
       <h1 className="sr-only">{t('features.notifications.titleVersion')}</h1>
-      <div className="flex shrink-0 items-center gap-2">
+      <div className="flex max-w-full min-w-0 flex-wrap items-center gap-1.5">
         <PushNotificationToggle variant="minimal" />
         {unreadCount > 0 && (
           <Button
@@ -33,7 +33,7 @@ export function NotificationHeader({
             onClick={onMarkAllAsRead}
             variant="outline"
           >
-            <CheckCheck className="mr-2 h-4 w-4" />
+            <CheckCheck className="size-4" />
             {t('features.notifications.markAllAsRead')}
           </Button>
         )}

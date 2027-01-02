@@ -133,9 +133,7 @@ it('handles unavailable canvases and preserves a stable portrait scene when moti
       paintIntroWash(ctx, width, height, theme, variant);
       expect(ctx.save).toHaveBeenCalledOnce();
       expect(ctx.restore).toHaveBeenCalledOnce();
-      expect(ctx.fillRect).toHaveBeenCalledTimes(
-        width >= height || variant === 'democracy-illustrated' ? 2 : 1
-      );
+      expect(ctx.fillRect).toHaveBeenCalledTimes(2);
     }
   }
 });

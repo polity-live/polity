@@ -19,8 +19,8 @@ export function MeetingHeader({ title, isPublic, owner, meetingType }: MeetingHe
   const { t } = useTranslation();
 
   return (
-    <div className="mb-8 text-center">
-      <div className="mb-2 flex items-center justify-center gap-3">
+    <div data-ui-identity="meeting">
+      <div data-wiki-title className="flex min-w-0 flex-wrap items-center gap-2">
         <h1 className="text-4xl font-bold">{title}</h1>
         {isPublic ? (
           <BadgeControl variant="default">
@@ -35,7 +35,7 @@ export function MeetingHeader({ title, isPublic, owner, meetingType }: MeetingHe
         )}
       </div>
 
-      <div className="mt-4 flex items-center justify-center gap-3">
+      <div data-wiki-organizer className="flex items-center gap-3">
         <Avatar className="h-10 w-10">
           <AvatarImage src={owner?.avatar} />
           <AvatarFallback>{owner?.name?.[0]?.toUpperCase() || 'O'}</AvatarFallback>
@@ -46,7 +46,7 @@ export function MeetingHeader({ title, isPublic, owner, meetingType }: MeetingHe
               name: owner?.name || t('features.meet.participants.unspecified'),
             })}
           </p>
-          <p className="text-muted-foreground text-xs">{formatMeetingType(meetingType)}</p>
+          <p className="text-muted-foreground text-xs">{formatMeetingType(meetingType, t)}</p>
         </div>
       </div>
     </div>

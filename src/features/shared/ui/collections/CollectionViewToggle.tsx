@@ -18,6 +18,7 @@ export function CollectionViewToggle({
   const { t } = useTranslation();
   return (
     <div
+      data-slot="collection-toggle"
       role="group"
       aria-label={t('common.workspace.collectionView')}
       className="inline-flex shrink-0 gap-1 rounded-2xl bg-[var(--ui-field)] p-1"

@@ -6,6 +6,7 @@ interface CreateThreadDialogProps {
   userId?: string;
   amendmentTitle?: string;
   senderName?: string;
+  trigger?: React.RefObject<HTMLButtonElement | null>;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onCreateThread: (
@@ -20,12 +21,14 @@ interface CreateThreadDialogProps {
 export function CreateThreadDialog({
   amendmentId,
   userId,
+  trigger,
   open,
   onOpenChange,
   onCreateThread,
 }: CreateThreadDialogProps) {
   return (
     <CreateThreadDialogView
+      trigger={trigger}
       open={open}
       onOpenChange={onOpenChange}
       {...useCreateThreadDialogController({

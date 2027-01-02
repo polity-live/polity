@@ -1,7 +1,7 @@
 'use client';
 
 import { featureThemeClassName } from '@/features/shared/theme';
-import { useId, useState, type ReactNode } from 'react';
+import { useId, useRef, useState, type ReactNode } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { Button } from '@/features/shared/ui/ui/button';
 import { Panel } from '@/features/network/ui/NetworkFlowBase';
@@ -135,6 +135,7 @@ export function NetworkControlPanel({
   legendExtraContent,
 }: NetworkControlPanelProps) {
   const { t } = useTranslation();
+  const panelTrigger = useRef<HTMLButtonElement>(null);
   const panelContentId = useId();
   const legendContentId = useId();
   const [renderedPanelCollapsed, setRenderedPanelCollapsed] = useState(true);
@@ -207,6 +208,22 @@ export function NetworkControlPanel({
   return (
     <Panel
       position="top-left"
+      data-network-panel
+      onKeyDown={event => {
+        if (
+          renderedPanelCollapsed ||
+          event.key !== 'Escape' ||
+          event.defaultPrevented ||
+          event.nativeEvent.isComposing ||
+          !event.currentTarget.contains(event.target as Node)
+        )
+          return;
+        event.preventDefault();
+        event.stopPropagation();
+        setRenderedPanelCollapsed(true);
+        onPanelCollapsedChange(true);
+        panelTrigger.current?.focus({ preventScroll: true });
+      }}
       className={featureThemeClassName('networkNetworkControlPanelThemedSurfaceAlpha')}
     >
       <div
@@ -219,6 +236,7 @@ export function NetworkControlPanel({
         <Button
           size="sm"
           variant="ghost"
+          ref={panelTrigger}
           aria-label={title}
           aria-expanded={!renderedPanelCollapsed}
           aria-controls={panelContentId}
@@ -239,7 +257,7 @@ export function NetworkControlPanel({
       </div>
 
       {!renderedPanelCollapsed && (
-        <div id={panelContentId} className="flex min-h-0 flex-1 flex-col">
+        <div id={panelContentId} data-network-options className="flex min-h-0 flex-1 flex-col">
           {description ? (
             <p className={featureThemeClassName('networkNetworkControlPanelNeutralText')}>
               {description}

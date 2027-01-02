@@ -72,6 +72,7 @@ export function ChangeRequestSummaryItem({
   const isPreview = variant === 'preview';
   const isTrigger = variant === 'trigger';
   const shouldRenderAsButton = Boolean(onClick);
+  const heading = title?.trim() || identifier;
   const style: CSSProperties | undefined =
     motionDelayMs === undefined ? undefined : { animationDelay: `${motionDelayMs}ms` };
 
@@ -92,16 +93,18 @@ export function ChangeRequestSummaryItem({
         <Icon className="h-4 w-4" />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="text-muted-foreground block font-mono text-[11px] leading-none">
-          {identifier}
-        </span>
+        {identifier && identifier.trim() !== heading ? (
+          <span className="text-muted-foreground block font-mono text-[11px] leading-none">
+            {identifier}
+          </span>
+        ) : null}
         <span
           className={cn(
             'block truncate font-medium',
             isPreview ? 'text-sm' : isTrigger ? 'text-sm sm:text-base' : 'text-sm'
           )}
         >
-          {title}
+          {heading}
         </span>
         {description && !isPreview ? (
           <span className="text-muted-foreground mt-0.5 block truncate text-xs">{description}</span>

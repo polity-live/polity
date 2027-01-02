@@ -1,3 +1,8 @@
+import { Link } from '@tanstack/react-router';
+import { tabListClassName, tabTriggerClassName } from '@/features/shared/ui/ui/tabs';
+import { revealSelectedItem } from '@/features/shared/ui/navigation/revealSelectedItem';
+import { cn } from '@/features/shared/utils/utils';
+import { operationSections, type OperationSection } from '../logic/operationSections';
 import { AccessDenied } from '@/features/auth/ui/AccessDenied';
 import { GroupDocumentsList } from '@/features/documents/ui/GroupDocumentsList';
 import { GroupDatasetsSection } from '@/features/groups/ui/GroupDatasetsSection';
@@ -11,7 +16,8 @@ import { PageSkeleton } from '@/features/shared/ui/feedback';
 import { AuthorizedGroupOperationPage } from './AuthorizedGroupOperationPage';
 export interface GroupOperationPageContainerViewProps {
   groupId: any;
-  hash: any;
+  hash: string;
+  section?: string;
   canManage: any;
   canView: any;
   isLoading: any;
@@ -27,6 +33,7 @@ export interface GroupOperationPageContainerViewProps {
 export function GroupOperationPageContainerView({
   groupId,
   hash,
+  section,
   canManage,
   isLoading,
   isMember,
@@ -59,11 +66,13 @@ export function GroupOperationPageContainerView({
       canViewTodos={canViewTodos}
       groupId={groupId}
       hash={hash}
+      section={section}
     />
   );
 }
 
 export interface GroupOperationPageViewProps {
+  section?: string;
   canManageDatasets: boolean;
   canManageDocuments: boolean;
   canManageLinks: boolean;
@@ -92,6 +101,7 @@ export interface GroupOperationPageViewProps {
 }
 
 export function GroupOperationPageView({
+  section,
   canManageDatasets,
   canManageDocuments,
   canManageLinks,
@@ -118,20 +128,66 @@ export function GroupOperationPageView({
   onTodoViewModeChange,
   onToggleTodoComplete,
 }: GroupOperationPageViewProps) {
+  const visible: Record<OperationSection, boolean> = {
+    todo: canViewTodos,
+    links: canViewLinks,
+    payments: canViewPayments,
+    documents: canViewDocuments,
+    datasets: canViewDatasets,
+  };
+  const labels = {
+    todo: translateText('navigation.primary.todos'),
+    links: translateText('generated.inline.0799_links_014bcd65'),
+    payments: translateText('generated.inline.0696_payments_44357ae5'),
+    documents: translateText('generated.inline.1268_documents_687c8286'),
+    datasets: translateText('features.groups.datasets.title', 'Datasets'),
+  };
+  const tabs = operationSections.filter(tab => visible[tab]);
+  const active = section ?? tabs[0];
+  if (!tabs.some(tab => tab === active)) return <AccessDenied />;
+
   return (
-    <div className="space-y-8">
-      {canViewDatasets ? (
-        <Panel>
-          <PanelHeader>
+    <div data-ui-operations className="min-w-0 space-y-5">
+      <nav
+        aria-label={translateText('navigation.secondary.group.operation')}
+        data-slot="tabs-list"
+        data-horizontal-rail=""
+        className={cn(
+          tabListClassName,
+          'border-border/60 bg-muted/35 w-full gap-1 rounded-lg shadow-none'
+        )}
+      >
+        {tabs.map(tab => (
+          <Link
+            key={tab}
+            to="/group/$id/operation/$section"
+            params={{ id: groupId, section: tab }}
+            ref={active === tab ? revealSelectedItem : undefined}
+            data-action-id="groups.operation.section.select"
+            data-slot="tabs-trigger"
+            data-state={active === tab ? 'active' : 'inactive'}
+            aria-current={active === tab ? 'page' : undefined}
+            className={cn(
+              tabTriggerClassName,
+              'min-h-9 shrink-0 rounded-md data-[state=active]:shadow-none'
+            )}
+          >
+            {labels[tab]}
+          </Link>
+        ))}
+      </nav>
+      {active === 'datasets' ? (
+        <Panel surface="canvas" className="space-y-4">
+          <PanelHeader className="p-0 sm:p-0">
             <PanelTitle>{translateText('features.groups.datasets.title', 'Datasets')}</PanelTitle>
           </PanelHeader>
-          <PanelContent>
+          <PanelContent className="p-0 sm:p-0">
             <GroupDatasetsSection groupId={groupId} canManageDatasets={canManageDatasets} />
           </PanelContent>
         </Panel>
       ) : null}
 
-      {canViewLinks ? (
+      {active === 'links' ? (
         <LinksSection
           links={links}
           addLinkButton={
@@ -147,8 +203,8 @@ export function GroupOperationPageView({
         />
       ) : null}
 
-      {canViewPayments ? (
-        <section id="payments" className="scroll-mt-24">
+      {active === 'payments' ? (
+        <section id="payments">
           <PaymentsSection
             canManagePayments={canManagePayments}
             groupId={groupId}
@@ -161,8 +217,8 @@ export function GroupOperationPageView({
         </section>
       ) : null}
 
-      {canViewTodos ? (
-        <section id="todos" className="scroll-mt-24">
+      {active === 'todo' ? (
+        <section id="todos">
           <TodosSection
             canManageTodos={canManageTodos}
             groupId={groupId}
@@ -175,12 +231,12 @@ export function GroupOperationPageView({
         </section>
       ) : null}
 
-      {canViewDocuments ? (
-        <Panel>
-          <PanelHeader>
+      {active === 'documents' ? (
+        <Panel surface="canvas" className="space-y-4">
+          <PanelHeader className="p-0 sm:p-0">
             <PanelTitle>{translateText('generated.inline.1268_documents_687c8286')}</PanelTitle>
           </PanelHeader>
-          <PanelContent>
+          <PanelContent className="p-0 sm:p-0">
             <GroupDocumentsList
               groupId={groupId}
               groupName={groupName}

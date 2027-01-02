@@ -1,8 +1,10 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { CheckCircle2, Circle, Vote } from 'lucide-react';
+import { CheckCircle2, Circle } from 'lucide-react';
+
+import { EntityMark } from '@/features/shared/ui/collections/EntityMark';
 
 import { ScrollableDialogContent } from '@/features/shared/ui/dialog';
 import { Avatar, AvatarFallback, AvatarImage } from '@/features/shared/ui/ui/avatar';
@@ -15,7 +17,6 @@ import {
   DialogTitle,
 } from '@/features/shared/ui/ui/dialog';
 import { choiceSelect, listItem, staggerContainer } from '@/features/shared/motion';
-import { getSemanticToneClasses } from '@/features/shared/theme';
 import { cn } from '@/features/shared/utils/utils';
 import { VotePasswordInput } from './VotePasswordInput';
 import { VotingPhaseBadge, type VotingPhaseValue } from './VotingControls';
@@ -106,6 +107,7 @@ export function VoteCastDialogView({
   onCancel,
   onPasswordSubmit,
 }: VoteCastDialogViewProps) {
+  const opener = useRef<HTMLElement | null>(null);
   const isElection = Boolean(candidates?.length);
   const selectedCandidates =
     candidates?.filter(candidate => selectedCandidateIds.includes(candidate.id)) ?? [];
@@ -114,11 +116,14 @@ export function VoteCastDialogView({
   const remainingVoteCount = Math.max(0, maxVotes - assignedVoteCount);
   const hasSelection = isElection ? selectedCandidateIds.length > 0 : Boolean(selectedChoiceId);
   const reducedMotion = useReducedMotion();
-  const selectedTone = getSemanticToneClasses('success');
   const voteProgressPercent =
     maxVotes > 0 ? Math.min(100, Math.max(0, (assignedVoteCount / maxVotes) * 100)) : 0;
-  const hasChoiceSidebarContent =
-    hasSelection || forwardingPreviewContent || documentPreviewContent;
+  // Only an actual preview needs a second column. Selecting a name must
+  // not move the remaining targets out from under a pointer or finger.
+  const hasPreview = Boolean(
+    documentPreviewContent || (step === 'choice' && forwardingPreviewContent)
+  );
+  const animateOptions = !reducedMotion && (candidates?.length || choices?.length || 0) <= 6;
   const dialogContentClassName = submissionActive
     ? '!z-[140] h-dvh max-h-none !max-h-none w-screen max-w-none overflow-hidden rounded-none border-0 bg-transparent p-0 shadow-none sm:max-w-none'
     : '!z-[140] h-dvh max-h-none !max-h-none w-screen max-w-none overflow-y-auto rounded-none border-0 bg-background p-0 shadow-none sm:max-w-none';
@@ -133,6 +138,29 @@ export function VoteCastDialogView({
         className={cn(dialogContentClassName, dialogMotionClassName)}
         overlayClassName={dialogMotionClassName}
         showCloseButton={!submissionActive}
+        onOpenAutoFocus={() => {
+          // A controlled ballot can be opened from several virtualized lists,
+          // without a colocated DialogTrigger for Radix to restore.
+          const active = document.activeElement;
+          opener.current =
+            active instanceof HTMLElement && active.matches('button, a[href], [role="button"]')
+              ? active
+              : null;
+        }}
+        onCloseAutoFocus={event => {
+          const previous = opener.current;
+          opener.current = null;
+          if (tutorialAnchor || !previous?.isConnected || previous.matches(':disabled')) return;
+          const active = document.activeElement;
+          if (
+            active &&
+            active !== document.body &&
+            !(event.target instanceof Node && event.target.contains(active))
+          )
+            return;
+          event.preventDefault();
+          previous.focus({ preventScroll: true });
+        }}
         onInteractOutside={event => {
           if (tutorialAnchor) event.preventDefault();
         }}
@@ -141,44 +169,37 @@ export function VoteCastDialogView({
         }}
       >
         {!submissionActive ? (
-          <div className="bg-background min-h-dvh">
+          <div data-slot="ballot-canvas" className="bg-background min-h-dvh">
             <div
-              className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col justify-center px-4 py-6 sm:py-8"
+              className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col justify-center px-5 pt-16 pb-5 sm:px-8 sm:pb-12"
               data-slot="vote-cast-centered-shell"
             >
-              <div
-                className={cn(
-                  'mx-auto w-full',
-                  step === 'choice' && !hasChoiceSidebarContent && 'max-w-3xl',
-                  step === 'password' && !documentPreviewContent && 'max-w-2xl'
-                )}
-                data-ui-flow="vote"
-              >
+              <div className={cn('mx-auto w-full', !hasPreview && 'max-w-xl')} data-ui-flow="vote">
                 <motion.div
-                  className="px-4 pt-4 pb-2 sm:px-6 lg:px-8"
+                  className="pb-2"
                   initial={reducedMotion ? false : { opacity: 0, y: -8 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
                 >
                   <div className="mx-auto flex w-full flex-col gap-4">
-                    <DialogHeader className="pr-12 text-left sm:text-left">
+                    <DialogHeader className="gap-3 text-left sm:text-left">
                       <DialogTitle className="flex items-center gap-3 text-3xl leading-tight font-bold tracking-tight sm:text-4xl">
-                        <span
-                          data-entity-mark="vote"
-                          className="grid size-10 shrink-0 place-items-center"
-                        >
-                          <Vote className="h-5 w-5" />
-                        </span>
-                        <span>
+                        <EntityMark type={isElection ? 'election' : 'vote'} className="size-10" />
+                        <span className="min-w-0 wrap-anywhere">
                           {step === 'password' ? labels.confirmWithPassword : labels.castVote}
                         </span>
                       </DialogTitle>
                       <DialogDescription asChild>
-                        <div className="text-muted-foreground flex flex-wrap items-center gap-2 text-sm">
+                        <div className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
                           {title ? (
-                            <span className="text-foreground font-medium">{title}</span>
+                            <span className="text-foreground w-full text-base leading-snug font-semibold wrap-anywhere">
+                              {title}
+                            </span>
                           ) : null}
-                          <VotingPhaseBadge phase={phase} />
+                          <VotingPhaseBadge
+                            phase={phase}
+                            className="text-muted-foreground animate-none border-none bg-transparent p-0 text-[0.8125rem] font-semibold shadow-none hover:bg-transparent"
+                          />
                           {labels.electionModeSummary ? (
                             <span>{labels.electionModeSummary}</span>
                           ) : null}
@@ -188,7 +209,7 @@ export function VoteCastDialogView({
 
                     {step === 'choice' && isMultiSelect ? (
                       <motion.div
-                        className="grid gap-3"
+                        className="grid gap-2"
                         variants={staggerContainer}
                         initial={reducedMotion ? false : 'initial'}
                         animate="animate"
@@ -198,50 +219,37 @@ export function VoteCastDialogView({
                             variants={reducedMotion ? undefined : listItem}
                             className="flex flex-wrap items-center gap-2"
                           >
-                            <span className="border-border bg-background/70 text-muted-foreground rounded-md border px-3 py-1 text-xs font-semibold">
-                              {labels.selectUpTo}
-                            </span>
+                            <span className="text-sm font-semibold">{labels.selectUpTo}</span>
                           </motion.div>
                         ) : null}
 
                         <motion.div
                           variants={reducedMotion ? undefined : listItem}
-                          className="flex flex-wrap justify-between gap-2"
+                          className="flex flex-wrap justify-between gap-x-2 gap-y-1 text-[0.8125rem] tabular-nums"
+                          aria-live="polite"
+                          aria-atomic="true"
                         >
-                          <div className="py-1 tabular-nums">
-                            <p className="text-sm font-semibold">
-                              {isListElection && labels.assignedVotes
-                                ? labels.assignedVotes
-                                : `${assignedVoteCount}/${maxVotes}`}
-                            </p>
-                          </div>
-                          <div className="py-1 tabular-nums">
-                            <p className="text-sm font-semibold">
-                              {isListElection && labels.remainingVotes
-                                ? labels.remainingVotes
-                                : `${remainingVoteCount} offen`}
-                            </p>
-                          </div>
+                          <p className="font-medium">
+                            {isListElection && labels.assignedVotes
+                              ? labels.assignedVotes
+                              : `${assignedVoteCount}/${maxVotes}`}
+                          </p>
+                          <p className="font-medium">
+                            {labels.remainingVotes
+                              ? labels.remainingVotes
+                              : `${remainingVoteCount} offen`}
+                          </p>
                         </motion.div>
 
                         <motion.div
                           variants={reducedMotion ? undefined : listItem}
-                          className="bg-muted relative h-2 overflow-hidden rounded-full"
+                          className="bg-foreground/10 h-1.5 overflow-hidden rounded-full"
                           aria-hidden="true"
                         >
                           <motion.div
-                            className="bg-highlight h-full rounded-full"
+                            className="bg-primary h-full rounded-full"
                             initial={reducedMotion ? false : { width: 0 }}
                             animate={{ width: `${voteProgressPercent}%` }}
-                            transition={{
-                              duration: reducedMotion ? 0 : 0.32,
-                              ease: [0.16, 1, 0.3, 1],
-                            }}
-                          />
-                          <motion.span
-                            className="bg-highlight ring-background absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full shadow-sm ring-4"
-                            initial={reducedMotion ? false : { left: '0%' }}
-                            animate={{ left: `${voteProgressPercent}%` }}
                             transition={{
                               duration: reducedMotion ? 0 : 0.32,
                               ease: [0.16, 1, 0.3, 1],
@@ -254,24 +262,22 @@ export function VoteCastDialogView({
                 </motion.div>
 
                 {step === 'choice' ? (
-                  <main className="px-4 py-4 sm:px-6 sm:py-5 lg:px-8">
+                  <main className="pt-4">
                     <div
                       className={cn(
-                        'mx-auto grid w-full max-w-5xl gap-4',
-                        hasChoiceSidebarContent
-                          ? 'lg:grid-cols-[minmax(0,1fr)_minmax(17rem,22rem)]'
-                          : 'lg:max-w-3xl'
+                        'grid w-full grid-cols-1 items-start gap-3',
+                        hasPreview && 'lg:grid-cols-[minmax(0,1fr)_minmax(17rem,22rem)] lg:gap-8'
                       )}
                     >
                       <motion.div
-                        className="grid gap-3"
+                        className="grid min-w-0 grid-cols-1 gap-2.5"
                         data-tutorial-anchor={
                           tutorialAnchor === 'agenda-election-vote'
                             ? 'agenda-election-option'
                             : undefined
                         }
-                        variants={staggerContainer}
-                        initial={reducedMotion ? false : 'initial'}
+                        variants={animateOptions ? staggerContainer : undefined}
+                        initial={animateOptions ? 'initial' : false}
                         animate="animate"
                       >
                         {isElection && candidates
@@ -281,7 +287,7 @@ export function VoteCastDialogView({
                               return (
                                 <motion.div
                                   key={candidate.id}
-                                  variants={reducedMotion ? undefined : listItem}
+                                  variants={animateOptions ? listItem : undefined}
                                 >
                                   <motion.div
                                     layout={!reducedMotion}
@@ -295,22 +301,16 @@ export function VoteCastDialogView({
                                       variant="outline"
                                       aria-pressed={isSelected}
                                       data-ui-choice=""
-                                      className={cn(
-                                        'group flex h-auto w-full cursor-pointer items-center justify-start gap-4 rounded-lg border p-4 text-left whitespace-normal transition-all duration-200',
-                                        'bg-card/90 hover:bg-card hover:border-foreground/20 hover:shadow-[var(--shadow-panel)]',
-                                        isSelected
-                                          ? cn(selectedTone.surface, 'shadow-[var(--shadow-panel)]')
-                                          : 'border-border/70 text-foreground'
-                                      )}
+                                      className="flex h-auto w-full min-w-0 items-center justify-start gap-3 px-4 py-3 text-left whitespace-normal"
                                       onClick={() => onToggleCandidate(candidate.id)}
                                     >
-                                      <Avatar className="ring-background h-11 w-11 shrink-0 ring-2">
-                                        <AvatarImage src={candidate.avatar} alt={candidate.name} />
+                                      <Avatar aria-hidden="true" className="size-10 shrink-0">
+                                        <AvatarImage src={candidate.avatar} alt="" />
                                         <AvatarFallback className="border-border bg-muted text-foreground border">
                                           {candidate.name.charAt(0).toUpperCase()}
                                         </AvatarFallback>
                                       </Avatar>
-                                      <span className="min-w-0 flex-1 font-medium break-words">
+                                      <span className="min-w-0 flex-1 break-words">
                                         {candidate.name}
                                       </span>
                                       <SelectionStateIcon
@@ -328,7 +328,7 @@ export function VoteCastDialogView({
                               return (
                                 <motion.div
                                   key={choice.id}
-                                  variants={reducedMotion ? undefined : listItem}
+                                  variants={animateOptions ? listItem : undefined}
                                 >
                                   <motion.div
                                     layout={!reducedMotion}
@@ -350,19 +350,15 @@ export function VoteCastDialogView({
                                           : undefined
                                       }
                                       onClick={() => onSelectChoice(choice.id)}
-                                      className={cn(
-                                        'flex h-auto w-full cursor-pointer items-center justify-start gap-3 rounded-lg border px-5 py-4 text-left font-medium whitespace-normal transition-all duration-200',
-                                        'bg-card/90 hover:bg-card hover:border-foreground/20 hover:shadow-[var(--shadow-panel)]',
-                                        isSelected
-                                          ? cn(selectedTone.surface, 'shadow-[var(--shadow-panel)]')
-                                          : 'text-foreground border-border/70'
-                                      )}
+                                      className="flex h-auto w-full min-w-0 items-center justify-start gap-3 px-4 py-3 text-left whitespace-normal"
                                     >
+                                      <span className="min-w-0 flex-1 break-words">
+                                        {choice.label}
+                                      </span>
                                       <SelectionStateIcon
                                         isSelected={isSelected}
                                         reducedMotion={Boolean(reducedMotion)}
                                       />
-                                      <span className="min-w-0 break-words">{choice.label}</span>
                                     </Button>
                                   </motion.div>
                                 </motion.div>
@@ -370,8 +366,8 @@ export function VoteCastDialogView({
                             })}
                       </motion.div>
 
-                      {hasChoiceSidebarContent ? (
-                        <aside className="space-y-3">
+                      <div className="min-w-0 space-y-3">
+                        <div data-slot="ballot-summary" className="min-h-10">
                           <AnimatePresence initial={false}>
                             {hasSelection ? (
                               <motion.div
@@ -380,55 +376,52 @@ export function VoteCastDialogView({
                                 animate={{ opacity: 1, y: 0 }}
                                 exit={reducedMotion ? undefined : { opacity: 0, y: -6 }}
                                 transition={{ duration: 0.18 }}
-                                className="space-y-4 py-3"
+                                className="flex min-h-10 flex-wrap items-center justify-between gap-x-4 gap-y-2"
                               >
-                                <p className="text-muted-foreground mb-3 text-xs font-semibold tracking-[0.14em] uppercase">
+                                <p className="text-muted-foreground text-sm font-medium">
                                   {labels.yourChoice}
                                 </p>
                                 {isElection && selectedCandidates.length > 0 ? (
-                                  <div className="space-y-2">
+                                  <div className="flex min-w-0 flex-wrap gap-x-4 gap-y-2">
                                     {selectedCandidates.map(candidate => (
                                       <motion.div
                                         key={candidate.id}
                                         layout={!reducedMotion}
-                                        className="flex items-center gap-3 rounded-lg border bg-[var(--ui-field)] px-3 py-2"
+                                        className="flex min-w-0 items-center gap-2"
                                       >
-                                        <Avatar className="h-8 w-8 shrink-0">
-                                          <AvatarImage
-                                            src={candidate.avatar}
-                                            alt={candidate.name}
-                                          />
+                                        <Avatar aria-hidden="true" className="h-8 w-8 shrink-0">
+                                          <AvatarImage src={candidate.avatar} alt="" />
                                           <AvatarFallback>
                                             {candidate.name.charAt(0).toUpperCase()}
                                           </AvatarFallback>
                                         </Avatar>
-                                        <span className="min-w-0 flex-1 truncate text-sm font-medium">
+                                        <span className="min-w-0 flex-1 text-sm font-semibold wrap-anywhere">
                                           {candidate.name}
                                         </span>
                                       </motion.div>
                                     ))}
                                   </div>
                                 ) : selectedChoice ? (
-                                  <div className="rounded-lg border bg-[var(--ui-field)] px-3 py-2 text-sm font-medium">
+                                  <div className="min-w-0 text-sm font-semibold wrap-anywhere">
                                     {selectedChoice.label}
                                   </div>
                                 ) : null}
                               </motion.div>
                             ) : null}
                           </AnimatePresence>
-                          {forwardingPreviewContent}
-                          {documentPreviewContent}
-                        </aside>
-                      ) : null}
+                        </div>
+                        {forwardingPreviewContent}
+                        {documentPreviewContent}
+                      </div>
                     </div>
                   </main>
                 ) : null}
 
                 {step === 'password' ? (
-                  <main className="px-4 py-6 sm:px-6 lg:px-8">
+                  <main className="py-6">
                     <div
                       className={cn(
-                        'mx-auto grid w-full max-w-5xl gap-4',
+                        'mx-auto grid w-full grid-cols-1 gap-4',
                         documentPreviewContent
                           ? 'lg:grid-cols-[minmax(0,1fr)_minmax(17rem,22rem)]'
                           : 'max-w-xl'
@@ -461,7 +454,7 @@ export function VoteCastDialogView({
                   </main>
                 ) : null}
 
-                <footer className="px-4 py-3 sm:px-6 lg:px-8">
+                <footer className="pt-3">
                   <DialogFooter className="mx-auto w-full max-w-5xl gap-2 sm:flex-row sm:items-center sm:justify-end">
                     <Button variant="outline" className="w-full sm:w-auto" onClick={onCancel}>
                       {labels.cancel}
@@ -513,7 +506,7 @@ function SelectionStateIcon({
           transition={{ duration: 0.16 }}
           className="shrink-0"
         >
-          <CheckCircle2 className="h-5 w-5 text-[var(--badge-success-fg)]" />
+          <CheckCircle2 className="fill-primary stroke-primary-foreground size-5!" />
         </motion.span>
       ) : (
         <motion.span
@@ -524,7 +517,7 @@ function SelectionStateIcon({
           transition={{ duration: 0.16 }}
           className="shrink-0"
         >
-          <Circle className="text-muted-foreground/40 h-5 w-5" />
+          <Circle className="text-muted-foreground size-5!" />
         </motion.span>
       )}
     </AnimatePresence>

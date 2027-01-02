@@ -65,6 +65,11 @@ export function RolesPermissionsTableView({
   addRoleButton,
 }: RolesPermissionsTableViewProps) {
   const language = useLanguageStore(state => state.language);
+  const roleNames = roles?.map(
+    (role: any) =>
+      localizeRoleCopy(roleScope, role, language).name ||
+      translateText('components.membershipTables.roleFallback')
+  );
   return (
     <section className="space-y-3">
       <div className="space-y-1.5 px-3 sm:px-4">
@@ -93,8 +98,11 @@ export function RolesPermissionsTableView({
                 <p className="text-muted-foreground text-sm">{section.description}</p>
               </div>
 
-              <div className="bg-card border-border/70 overflow-x-auto rounded-md border shadow-[var(--shadow-panel)]">
-                <MatrixTable>
+              <div
+                data-role-matrix
+                className="bg-card border-border/70 overflow-hidden rounded-md border shadow-[var(--shadow-panel)]"
+              >
+                <MatrixTable aria-label={section.title}>
                   <MatrixTableHeader>
                     <MatrixTableRow>
                       <MatrixTableHead className="min-w-[200px]">
@@ -121,13 +129,7 @@ export function RolesPermissionsTableView({
                               {onReorderRoles ? (
                                 <GripVertical className="text-muted-foreground h-3 w-3" />
                               ) : null}
-                              <RoleTag
-                                roleId={role.id}
-                                roleName={
-                                  localizeRoleCopy(roleScope, role, language).name ||
-                                  translateText('components.membershipTables.roleFallback')
-                                }
-                              />
+                              <RoleTag roleId={role.id} roleName={roleNames[index]} />
                             </div>
                             <span className="text-muted-foreground text-xs font-normal">
                               {role.assignment_mode === 'elected'
@@ -150,7 +152,7 @@ export function RolesPermissionsTableView({
                       return (
                         <MatrixTableRow key={rightKey}>
                           <MatrixTableCell className="font-medium">{label}</MatrixTableCell>
-                          {roles.map((role: any) => {
+                          {roles.map((role: any, index: number) => {
                             const hasRight = role.action_rights?.some(
                               (ar: any) => ar.resource === resource && ar.action === action
                             );
@@ -168,6 +170,7 @@ export function RolesPermissionsTableView({
                                 >
                                   <div className="flex justify-center">
                                     <MatrixCheckbox
+                                      aria-label={label + ' – ' + roleNames[index]}
                                       data-action-id="groups.roles.permissions.toggle"
                                       checked={hasRight}
                                       disabled={Boolean(disabledReason)}

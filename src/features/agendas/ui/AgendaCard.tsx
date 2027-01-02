@@ -193,11 +193,11 @@ export function AgendaCard({
       )}
 
       {(person || footer || footerRight) && (
-        <CardFooter className="border-border/60 bg-muted/15 px-4 py-3 sm:px-5">
+        <CardFooter className="border-t border-[var(--ui-hairline)] px-4 py-2.5 sm:px-5">
           {footer || (
             <div
               className={cn(
-                'flex w-full items-center gap-3',
+                'flex w-full flex-wrap items-center gap-2',
                 person ? 'justify-between' : 'justify-end'
               )}
             >
@@ -211,7 +211,7 @@ export function AgendaCard({
   );
 
   return (
-    <Card className={cardClassName}>
+    <Card data-agenda-card={visualStatus} className={cardClassName}>
       <LinkSurface
         href={detailsLink}
         mode="overlay"

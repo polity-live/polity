@@ -2,7 +2,40 @@
   width: 100vw;
   height: 100dvh;
 }
+/* The frame has its own palette, independent of the operator's app theme. */
+.polity-event-screen .polity-canvas {
+  min-height: 0;
+  background: transparent;
+}
+/* Pinned controls stay visible until the director closes. On narrow screens
+   they need their own row above the scaled slide. */
+@media (max-width: 640px) and (orientation: portrait) {
+  .polity-event-screen:has(> .polity-director)
+    > .polity-presentation-overlay:has(+ section .polity-canvas) {
+    position: static;
+    margin: 6px 12px;
+  }
+}
+.polity-director :is(select, label, button, a) {
+  min-width: 0;
+  max-width: 100%;
+}
+.polity-director select {
+  border-radius: var(--ui-field-radius);
+  background-color: var(--ui-field);
+}
+.polity-director label select {
+  margin-inline: 0;
+  display: block;
+}
 .polity-presentation-buttons {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  max-width: 100%;
+  border-radius: calc(var(--ui-button-radius) + 4px);
+  padding: 4px;
+  background: var(--background);
+  box-shadow: var(--ui-shadow);
   opacity: 1;
   transition: opacity 200ms ease;
 }

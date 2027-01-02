@@ -41,9 +41,11 @@ export function EntitySearchBar({
         <Input
           ref={searchInput}
           placeholder={placeholder}
+          aria-label={placeholder}
+          enterKeyHint="search"
           value={searchQuery}
           onChange={e => onSearchQueryChange(e.target.value)}
-          className="pr-9 pl-9"
+          className={cn('pl-9', searchQuery ? 'pr-10' : 'pr-3 text-ellipsis')}
         />
         {searchQuery && (
           <Button

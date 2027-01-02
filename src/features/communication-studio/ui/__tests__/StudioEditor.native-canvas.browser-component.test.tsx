@@ -289,3 +289,27 @@ it.each([0, 4160])(
   },
   30_000
 );
+
+it('fits the canvas between toolbars and scrolls overflowing tools without consuming zoom', async () => {
+  await page.viewport(390, 844);
+  try {
+    await vi.importActual('../KonvaStudioCanvas');
+    useCanonicalDocument();
+    await show();
+    const canvas = await screen.findByTestId('studio-canvas');
+    const strip = document.querySelector<HTMLElement>('[data-studio-strip="tools"]')!;
+    const bottom = document.querySelector<HTMLElement>('[data-studio-strip="panels"]')!;
+    await waitFor(() => expect(strip.scrollWidth).toBeGreaterThan(strip.clientWidth));
+    expect(canvas.getBoundingClientRect().bottom).toBeCloseTo(
+      bottom.getBoundingClientRect().top,
+      0
+    );
+    strip.scrollLeft = 0;
+    fireEvent.wheel(strip, { deltaY: 94, ctrlKey: true });
+    expect(strip.scrollLeft).toBe(0);
+    fireEvent.wheel(strip, { deltaY: 94 });
+    expect(strip.scrollLeft).toBeGreaterThan(0);
+  } finally {
+    await page.viewport(1280, 900);
+  }
+});

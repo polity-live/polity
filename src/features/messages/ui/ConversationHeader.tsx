@@ -41,6 +41,8 @@ export function ConversationHeader({
   const display = getConversationDisplay(conversation, currentUserId);
   const otherParticipant = getOtherParticipant(conversation, currentUserId);
   const isAiConversation = isAssistantConversation(conversation);
+  const showAssistantHandle =
+    compact && conversation.type === 'project_ai' && Boolean(display.handle);
   const userHref =
     !display.isCollective && otherParticipant?.id && !isAiConversation
       ? `/user/${otherParticipant.id}`
@@ -145,7 +147,9 @@ export function ConversationHeader({
             <h3 className="text-foreground truncate font-semibold">{display.name}</h3>
           </Link>
         ) : (
-          <h3 className="text-foreground min-w-0 truncate font-semibold">{display.name}</h3>
+          <h3 className="text-foreground min-w-0 truncate font-semibold">
+            {showAssistantHandle ? '@' + display.handle : display.name}
+          </h3>
         )}
         {isAiConversation && (
           <>
@@ -221,6 +225,7 @@ export function ConversationHeader({
             {t('features.messages.conversation.members', { count: display.participantCount })}
           </Button>
         ) : (
+          !showAssistantHandle &&
           display.handle && (
             <p className="text-muted-foreground text-sm break-all">@{display.handle}</p>
           )

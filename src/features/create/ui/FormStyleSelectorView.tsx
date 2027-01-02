@@ -22,7 +22,7 @@ export function FormStyleSelectorView({
   const { t } = useTranslation();
 
   return (
-    <div className="flex items-center gap-1">
+    <div data-slot="form-style" className="flex items-center gap-1">
       {STYLE_OPTIONS.map(({ value, icon: Icon, labelKey }) => (
         <Button
           data-action-id="create.form-style.select"
@@ -37,6 +37,7 @@ export function FormStyleSelectorView({
           onClick={() => onStyleChange(value)}
           title={t(labelKey)}
           aria-label={t(labelKey)}
+          aria-pressed={selectedFormStyle === value}
           data-create-action="set-form-style"
           data-create-option={value}
         >

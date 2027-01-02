@@ -87,7 +87,7 @@ describe('search result href branch matrix', () => {
     ['blog', 'id-1', { groupId: 'group-1' }, '/group/group-1/blog/id-1'],
     ['blog', 'id-1', { authorId: 'user-1' }, '/user/user-1/blog/id-1'],
     ['blog', 'id-1', {}, '/blog/id-1'],
-    ['dataset', 'id-1', { groupId: 'group-1' }, '/group/group-1/operation#datasets'],
+    ['dataset', 'id-1', { groupId: 'group-1' }, '/group/group-1/operation/datasets'],
     ['dataset', 'id-1', {}, undefined],
     ['event', 'id-1', {}, '/event/id-1'],
     ['group', 'id-1', {}, '/group/id-1'],

@@ -122,7 +122,7 @@ describe('MembershipStatusTable', () => {
       },
     ]);
 
-    expect(screen.getByText('Participant')).toBeTruthy();
+    expect(screen.getByText('components.labels.participants_one')).toBeTruthy();
   });
 
   it('requires confirmation before leaving an active membership', () => {

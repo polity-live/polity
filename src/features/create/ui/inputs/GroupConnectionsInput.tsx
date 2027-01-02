@@ -100,8 +100,9 @@ export function GroupConnectionsInput({
           groupSelectorLabel={groupSelectorLabel}
         />
 
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button
+            className="h-auto min-h-11 max-w-full wrap-anywhere whitespace-normal"
             data-action-id="create.group-connections.add"
             type="button"
             variant="outline"

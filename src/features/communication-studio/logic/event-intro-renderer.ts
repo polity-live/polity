@@ -197,11 +197,14 @@ export function paintIntroWash(
   );
   ctx.save();
   wash.addColorStop(0, background);
-  wash.addColorStop(width < height ? 0.48 : cinematic ? 0.28 : 0.38, background + 'ed');
-  wash.addColorStop(
-    width < height ? 0.75 : cinematic ? 0.55 : 0.68,
-    background + (cinematic ? '18' : '70')
-  );
+  if (width < height) {
+    // The portrait location can wrap to 63% of the frame height.
+    wash.addColorStop(0.47, background + 'ed');
+    wash.addColorStop(0.63, background + 'b8');
+  } else {
+    wash.addColorStop(cinematic ? 0.28 : 0.38, background + 'ed');
+    wash.addColorStop(cinematic ? 0.55 : 0.68, background + (cinematic ? '18' : '70'));
+  }
   wash.addColorStop(1, background + '08');
   ctx.fillStyle = wash;
   ctx.fillRect(0, 0, width, height);
@@ -213,16 +216,15 @@ export function paintIntroWash(
     titleWash.addColorStop(cinematic ? 0.42 : 0.5, background + '00');
     ctx.fillStyle = titleWash;
     ctx.fillRect(0, 0, width, height);
-  }
-  if (width < height && variant && variant !== 'architecture') {
-    // The cover's portrait countdown sits below the title area; retain contrast across moving motifs.
-    const counterWash = ctx.createLinearGradient(0, height * 0.69, 0, height * 0.86);
-    counterWash.addColorStop(0, background + '00');
-    counterWash.addColorStop(0.28, background + 'ed');
-    counterWash.addColorStop(0.72, background + 'ed');
-    counterWash.addColorStop(1, background + '00');
+  } else {
+    // Keep the left-aligned countdown legible over both video and spatial scenes.
+    // Fade sideways so the moving subject remains visible without a horizontal band.
+    const counterWash = ctx.createLinearGradient(0, 0, width, 0);
+    counterWash.addColorStop(0, background + 'd9');
+    counterWash.addColorStop(0.52, background + 'ab');
+    counterWash.addColorStop(0.97, background + '00');
     ctx.fillStyle = counterWash;
-    ctx.fillRect(0, height * 0.69, width, height * 0.17);
+    ctx.fillRect(0, 0, width, height);
   }
   ctx.restore();
 }

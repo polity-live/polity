@@ -5,7 +5,7 @@ import { Button } from '@/features/shared/ui/ui/button';
 
 import type { CreateFormStep } from '../types/create-form.types';
 import { CreateProgressIndicator } from './CreateProgressIndicator';
-import { useContext } from 'react';
+import { useContext, useLayoutEffect, useRef } from 'react';
 import { CreateValidationContext } from './CreateValidationContext';
 import { CreateSubmitInvalidNotice } from './CreateSubmitInvalidNotice';
 import { CreateStepRenderer } from './CreateStepRenderer';
@@ -54,11 +54,22 @@ export function CarouselFormLayoutView({
   onStepClick,
 }: CarouselFormLayoutViewProps) {
   const attempted = useContext(CreateValidationContext);
+  const progressRef = useRef<HTMLDivElement>(null);
+  const previousStep = useRef(currentStep);
+  useLayoutEffect(() => {
+    if (previousStep.current === currentStep) return;
+    previousStep.current = currentStep;
+    // In short windows the page scrolls instead of the individual slides.
+    const progress = progressRef.current;
+    if (progress && progress.getBoundingClientRect().top < 0) {
+      progress.scrollIntoView({ block: 'start', inline: 'nearest', behavior: 'instant' });
+    }
+  }, [currentStep]);
   return (
     <div data-create-layout-root className="flex min-h-0 flex-1 flex-col gap-4">
-      <div className="shrink-0">
+      <div ref={progressRef} className="shrink-0">
         <CreateProgressIndicator
-          className="-mx-4 sm:-mx-5 lg:-mx-6"
+          className="min-w-0 rounded-[var(--ui-card-radius)]"
           currentStep={currentStep}
           totalSteps={steps.length}
           stepLabels={stepLabels}
@@ -67,7 +78,7 @@ export function CarouselFormLayoutView({
         />
       </div>
 
-      <div ref={emblaRef} className="min-h-0 flex-1 overflow-hidden py-4">
+      <div ref={emblaRef} data-slot="create-slides" className="min-h-0 flex-1 overflow-hidden py-4">
         <div className="flex h-full">
           {steps.map((step: any, index: number) => (
             <div

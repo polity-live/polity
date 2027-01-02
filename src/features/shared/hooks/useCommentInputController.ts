@@ -4,13 +4,15 @@ import { useState } from 'react';
 interface UseCommentInputControllerOptions {
   onSubmit: (text: string) => Promise<void>;
   isSubmitting: boolean;
+  initialText?: string;
 }
 
 export function useCommentInputController({
   onSubmit,
   isSubmitting: isSubmittingProp,
+  initialText = '',
 }: UseCommentInputControllerOptions) {
-  const [text, setText] = useState('');
+  const [text, setText] = useState(initialText);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const isBusy = isSubmitting || isSubmittingProp;
 
@@ -26,7 +28,12 @@ export function useCommentInputController({
   };
 
   const handleKeyDown = (event: KeyboardEvent) => {
-    if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
+    if (
+      !event.nativeEvent?.isComposing &&
+      !event.defaultPrevented &&
+      event.key === 'Enter' &&
+      (event.ctrlKey || event.metaKey)
+    ) {
       event.preventDefault();
       void handleSubmit();
     }

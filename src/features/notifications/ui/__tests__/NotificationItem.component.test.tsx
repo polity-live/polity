@@ -172,7 +172,8 @@ describe('NotificationItem', () => {
     expect(
       screen.getByRole('button', { name: 'features.notifications.item.hideForMe' })
     ).toBeTruthy();
-    expect(container.querySelector('.lucide-trash-2')).toBeTruthy();
+    expect(container.querySelector('.lucide-eye-off')).toBeTruthy();
+    expect(container.querySelector('.lucide-trash-2')).toBeNull();
   });
 
   it('marks only an unread notification as read without activating the card', () => {
@@ -198,7 +199,7 @@ describe('NotificationItem', () => {
     expect(document.querySelector('.lucide-mail-open')).toBeTruthy();
   });
 
-  it('deletes through a bin icon without activating the card', () => {
+  it('hides a personal notification without activating the card', () => {
     const onNotificationClick = vi.fn();
     const onDeleteNotification = vi.fn();
     const item = notification({
@@ -219,7 +220,8 @@ describe('NotificationItem', () => {
 
     expect(onDeleteNotification).toHaveBeenCalledWith(item.id, expect.any(Object));
     expect(onNotificationClick).not.toHaveBeenCalled();
-    expect(container.querySelector('.lucide-trash-2')).toBeTruthy();
+    expect(container.querySelector('.lucide-eye-off')).toBeTruthy();
+    expect(container.querySelector('.lucide-trash-2')).toBeNull();
   });
 
   it('shows the global delete action only with an explicit capability and opens its dialog', () => {
@@ -243,9 +245,20 @@ describe('NotificationItem', () => {
         onNotificationClick={vi.fn()}
         onDeleteForEveryone={onDeleteForEveryone}
         canDeleteForEveryone
+        onDeleteNotification={vi.fn()}
       />
     );
 
+    expect(
+      screen
+        .getByRole('button', { name: 'features.notifications.item.hideForMe' })
+        .querySelector('.lucide-eye-off')
+    ).toBeTruthy();
+    expect(
+      screen
+        .getByRole('button', { name: 'features.notifications.item.deleteForEveryone' })
+        .querySelector('.lucide-trash-2')
+    ).toBeTruthy();
     expect(
       screen.getByRole('button', { name: 'features.notifications.item.deleteForEveryone' })
     ).toBeTruthy();
@@ -387,7 +400,7 @@ describe('NotificationItem', () => {
     );
 
     expect(screen.getAllByText('Ada Lovelace')).toHaveLength(1);
-    expect(screen.getByText('->')).toBeTruthy();
+    expect(screen.getByText('→')).toBeTruthy();
     expect(screen.queryByText('for')).toBeNull();
     expect(container.textContent).not.toContain('Ada Lovelace->Ada Lovelace');
   });
@@ -421,8 +434,8 @@ describe('NotificationItem', () => {
     );
 
     expect(screen.getAllByText('Ada Lovelace')).toHaveLength(1);
-    expect(screen.getByText('->')).toBeTruthy();
-    expect(screen.getAllByText('Civic Amendment').length).toBeGreaterThan(0);
+    expect(screen.getByText('→')).toBeTruthy();
+    expect(screen.getAllByText('Civic Amendment')).toHaveLength(1);
     expect(screen.queryByText('for')).toBeNull();
     expect(
       container.querySelector('[data-action-id="notifications.item.navigate.entity-avatar"]')
@@ -430,6 +443,25 @@ describe('NotificationItem', () => {
     expect(
       container.querySelector('[data-action-id="notifications.item.navigate.entity-name"]')
     ).toBeTruthy();
+  });
+
+  it('keeps distinct sender and recipient entities visible with their own symbols', () => {
+    const { container } = render(
+      <NotificationItem
+        notification={notification({
+          on_behalf_of_event: {
+            id: 'event-2',
+            title: 'Council meeting',
+            image_url: null,
+          } as NonNullable<Notification['on_behalf_of_event']>,
+        })}
+        onNotificationClick={vi.fn()}
+      />
+    );
+    expect(screen.getAllByText('Council meeting')).toHaveLength(1);
+    expect(screen.getAllByText('Civic Group')).toHaveLength(1);
+    expect(container.querySelector('[data-slot="avatar"][data-entity-mark="event"]')).toBeTruthy();
+    expect(container.querySelector('[data-entity-mark="group"]')).toBeTruthy();
   });
 
   it('renders entity identity without navigation when the entity has no persistent id', () => {
@@ -704,6 +736,7 @@ describe('NotificationItem', () => {
   });
 
   it('uses the generic entity label when globally deleting an unscoped notification', () => {
+    const onOpen = vi.fn();
     const item = notification({
       is_read: true,
       sender: undefined,
@@ -714,7 +747,7 @@ describe('NotificationItem', () => {
     render(
       <NotificationItem
         notification={item}
-        onNotificationClick={vi.fn()}
+        onNotificationClick={onOpen}
         onDeleteForEveryone={vi.fn()}
         canDeleteForEveryone
       />
@@ -725,6 +758,10 @@ describe('NotificationItem', () => {
     expect(screen.getByRole('alertdialog').textContent).toContain(
       'features.notifications.globalDelete.description'
     );
+    fireEvent.click(
+      within(screen.getByRole('alertdialog')).getByRole('button', { name: 'common.actions.cancel' })
+    );
+    expect(onOpen).not.toHaveBeenCalled();
   });
 
   it('falls back to a translated linked label and marks unlinked tutorial cards', () => {

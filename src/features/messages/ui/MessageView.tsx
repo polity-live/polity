@@ -100,6 +100,7 @@ export function MessageView({
 
   return (
     <Card
+      data-message-thread={conversation ? 'active' : 'empty'}
       className={cn(
         'md:bg-card flex h-full min-h-0 flex-col overflow-hidden rounded-none border-0 bg-transparent shadow-none md:col-span-2 md:rounded-lg md:border md:shadow-[var(--shadow-panel)]',
         !conversation && 'hidden md:flex',
@@ -143,8 +144,10 @@ export function MessageView({
         </div>
       ) : (
         <div className="flex h-full items-center justify-center">
-          <div className="text-center">
-            <p className="text-lg font-semibold">{t('features.messages.conversation.select')}</p>
+          <div className="max-w-sm space-y-1 px-6 text-center text-balance">
+            <p className="text-lg font-semibold tracking-tight">
+              {t('features.messages.conversation.select')}
+            </p>
             <p className="text-muted-foreground text-sm">
               {t('features.messages.conversation.selectDescription')}
             </p>

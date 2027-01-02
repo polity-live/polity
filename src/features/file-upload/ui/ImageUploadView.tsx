@@ -54,7 +54,7 @@ export function ImageUploadView({
 }: ImageUploadViewProps) {
   return (
     <Card className={cn('min-w-0', className)} data-testid="image-upload">
-      <CardContent className="pt-0">
+      <CardContent data-media-upload="image" className="pt-0">
         <div data-slot="image-upload-layout" className="space-y-4">
           <div className="text-sm">
             <p className="text-base font-semibold">{label}</p>

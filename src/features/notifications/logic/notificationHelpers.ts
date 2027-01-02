@@ -364,28 +364,22 @@ export function filterAccessibleNotifications(
 export function formatTime(date: string | number): string {
   const now = new Date();
   const notifDate = new Date(date);
-  const diffInHours = (now.getTime() - notifDate.getTime()) / (1000 * 60 * 60);
+  const minutes = Math.max(0, Math.floor((now.getTime() - notifDate.getTime()) / 60_000));
 
-  if (diffInHours < 1) {
-    const diffInMinutes = Math.max(0, Math.floor(diffInHours * 60));
-    return diffInMinutes === 0
-      ? translate('features.notifications.time.justNow')
-      : translate('features.notifications.time.minutesAgo', { count: diffInMinutes });
-  } else if (diffInHours < 24) {
-    return translate('features.notifications.time.hoursAgo', {
-      count: Math.floor(diffInHours),
-    });
-  } else if (diffInHours < 168) {
-    // 7 days
-    const diffInDays = Math.floor(diffInHours / 24);
-    return translate('features.notifications.time.daysAgo', { count: diffInDays });
-  } else {
-    return notifDate.toLocaleDateString(
-      useLanguageStore.getState().language === 'de' ? 'de-DE' : 'en-US',
-      {
-        month: 'short',
-        day: 'numeric',
-      }
-    );
-  }
+  if (minutes === 0) return translate('features.notifications.time.justNow');
+  if (minutes === 1) return translate('features.notifications.time.minuteAgo');
+  if (minutes < 60) return translate('features.notifications.time.minutesAgo', { count: minutes });
+  const hours = Math.floor(minutes / 60);
+  if (hours === 1) return translate('features.notifications.time.hourAgo');
+  if (hours < 24) return translate('features.notifications.time.hoursAgo', { count: hours });
+  const days = Math.floor(hours / 24);
+  if (days === 1) return translate('features.notifications.time.dayAgo');
+  if (days < 7) return translate('features.notifications.time.daysAgo', { count: days });
+  return notifDate.toLocaleDateString(
+    useLanguageStore.getState().language === 'de' ? 'de-DE' : 'en-US',
+    {
+      month: 'short',
+      day: 'numeric',
+    }
+  );
 }

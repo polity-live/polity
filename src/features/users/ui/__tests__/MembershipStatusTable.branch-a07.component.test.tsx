@@ -298,7 +298,7 @@ describe('MembershipStatusTable branch campaign A07', () => {
     cleanup();
     const noRoleRow = { ...row, roleNames: [] };
     renderCell('role', noRoleRow);
-    expect(screen.getByText('Member')).toBeTruthy();
+    expect(screen.getByText('components.membershipTables.memberFallback')).toBeTruthy();
   });
 
   it('renders invited, requested and active action/date variants', () => {
@@ -307,7 +307,11 @@ describe('MembershipStatusTable branch campaign A07', () => {
     renderCell('actions', invitedRow);
     expect(screen.getByText('invitation actions')).toBeTruthy();
     renderCell('created', invitedRow);
-    expect(screen.getByText(new Date(invitedRow.created_at).toLocaleDateString())).toBeTruthy();
+    expect(
+      screen.getByText(
+        new Intl.DateTimeFormat('en', { dateStyle: 'medium' }).format(invitedRow.created_at)
+      )
+    ).toBeTruthy();
     invited.unmount();
 
     const requestedRow = itemFor('event', null, 'request-1');

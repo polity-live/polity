@@ -998,7 +998,7 @@ export function useCreateAgendaItemForm(): CreateFormConfig {
   const config = useMemo(
     (): CreateFormConfig => ({
       entityType: 'agenda_item',
-      title: translateText('generated.inline.0046_pages_create_agendaitem_title_c019a31a'),
+      title: 'pages.create.agendaItem.title',
       isSubmitting,
       onSubmit: handleSubmit,
       submissionSteps: [

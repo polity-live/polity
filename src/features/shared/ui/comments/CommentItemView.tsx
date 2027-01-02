@@ -1,3 +1,4 @@
+import { useDiscussionComposer } from '@/features/shared/hooks/useDiscussionComposer';
 import type React from 'react';
 
 import { UserIdentityLink } from '@/features/shared/ui/UserIdentityLink';
@@ -54,6 +55,7 @@ export function CommentItemView({
   renderReply,
 }: CommentItemViewProps) {
   void onReply;
+  const composer = useDiscussionComposer(showReplyInput && !isCollapsed, false, onCancelReply);
   const creatorName =
     comment.creator?.name || translateText('generated.inline.0056_anonymous_9bed5104');
 
@@ -61,8 +63,8 @@ export function CommentItemView({
     <div
       data-slot="discussion-comment"
       className={cn(
-        '-mx-2 flex min-w-0 gap-1.5 rounded-md px-2 py-1.5 transition-colors hover:bg-[var(--surface)]',
-        depth > 0 && 'border-border/40 border-l pl-3'
+        'hover:bg-foreground/[0.035] grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-1.5 rounded-md py-1.5 transition-colors',
+        depth > 0 && depth <= 3 && 'border-border/40 border-l pl-2'
       )}
     >
       <DiscussionCollapseToggle
@@ -72,7 +74,7 @@ export function CommentItemView({
       />
 
       <div className="min-w-0 flex-1">
-        <div className="text-muted-foreground flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+        <div className="text-muted-foreground flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-sm [overflow-wrap:anywhere] [&>*]:max-w-full">
           {linkAuthors ? (
             <UserIdentityLink
               userId={comment.creator?.id}
@@ -100,8 +102,7 @@ export function CommentItemView({
               ) : null}
             </>
           )}
-          <span className="hidden sm:inline">·</span>
-          <DiscussionTimestamp value={comment.createdAt} />
+          <DiscussionTimestamp className="ml-auto" value={comment.createdAt} />
         </div>
 
         {!isCollapsed ? (
@@ -124,6 +125,8 @@ export function CommentItemView({
                 variant="ghost"
                 size="sm"
                 presentation="mutedTiny"
+                ref={composer.trigger}
+                aria-expanded={showReplyInput}
                 onClick={onToggleReplyInput}
                 className="h-7 px-2"
               >
@@ -147,22 +150,22 @@ export function CommentItemView({
 
             {showReplyInput ? (
               <CommentInput
+                composer={composer}
                 onSubmit={onReplySubmit}
                 placeholder={translateText('generated.inline.1114_write_a_reply_126cd2cd')}
-                replyTo={comment.creator?.name || 'this comment'}
+                replyTo={creatorName}
                 onCancelReply={onCancelReply}
                 className="mt-2"
               />
             ) : null}
-
-            {comment.replies && comment.replies.length > 0 ? (
-              <div className="mt-1 space-y-1">
-                {comment.replies.map((reply: any) => renderReply(reply, depth + 1))}
-              </div>
-            ) : null}
           </>
         ) : null}
       </div>
+      {!isCollapsed && comment.replies && comment.replies.length > 0 ? (
+        <div className={cn('col-span-full mt-1 min-w-0 space-y-1', depth < 2 && 'ml-3 sm:ml-6')}>
+          {comment.replies.map(reply => renderReply(reply, depth + 1))}
+        </div>
+      ) : null}
     </div>
   );
 }

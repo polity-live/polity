@@ -243,35 +243,27 @@ export function createDefaultDecisionTerminalDashboardConfig(): DecisionTerminal
     { i: 'widget-past-votes', x: 5, y: 23, w: 5, h: 7, minW: 3, minH: 4 },
   ];
 
-  const sm: DecisionTerminalGridLayoutItem[] = [
-    { i: 'widget-global-decision-timeline', x: 0, y: 0, w: 6, h: 8, minW: 2, minH: 5 },
-    { i: 'widget-active-votes', x: 0, y: 8, w: 3, h: 7, minW: 2, minH: 4 },
-    { i: 'widget-active-elections', x: 3, y: 8, w: 3, h: 7, minW: 2, minH: 4 },
-    { i: 'widget-future-votes', x: 0, y: 15, w: 3, h: 7, minW: 2, minH: 4 },
-    { i: 'widget-future-elections', x: 3, y: 15, w: 3, h: 7, minW: 2, minH: 4 },
-    { i: 'widget-past-elections', x: 0, y: 22, w: 3, h: 7, minW: 2, minH: 4 },
-    { i: 'widget-past-votes', x: 3, y: 22, w: 3, h: 7, minW: 2, minH: 4 },
-  ];
-
-  const xs: DecisionTerminalGridLayoutItem[] = [
-    { i: 'widget-global-decision-timeline', x: 0, y: 0, w: 4, h: 8, minW: 1, minH: 5 },
-    { i: 'widget-active-votes', x: 0, y: 8, w: 4, h: 6, minW: 1, minH: 4 },
-    { i: 'widget-active-elections', x: 0, y: 14, w: 4, h: 6, minW: 1, minH: 4 },
-    { i: 'widget-future-votes', x: 0, y: 20, w: 4, h: 6, minW: 1, minH: 4 },
-    { i: 'widget-future-elections', x: 0, y: 26, w: 4, h: 6, minW: 1, minH: 4 },
-    { i: 'widget-past-elections', x: 0, y: 32, w: 4, h: 6, minW: 1, minH: 4 },
-    { i: 'widget-past-votes', x: 0, y: 38, w: 4, h: 6, minW: 1, minH: 4 },
-  ];
-
-  const xxs: DecisionTerminalGridLayoutItem[] = [
-    { i: 'widget-global-decision-timeline', x: 0, y: 0, w: 2, h: 8, minW: 1, minH: 5 },
-    { i: 'widget-active-votes', x: 0, y: 8, w: 2, h: 6, minW: 1, minH: 4 },
-    { i: 'widget-active-elections', x: 0, y: 14, w: 2, h: 6, minW: 1, minH: 4 },
-    { i: 'widget-future-votes', x: 0, y: 20, w: 2, h: 6, minW: 1, minH: 4 },
-    { i: 'widget-future-elections', x: 0, y: 26, w: 2, h: 6, minW: 1, minH: 4 },
-    { i: 'widget-past-elections', x: 0, y: 32, w: 2, h: 6, minW: 1, minH: 4 },
-    { i: 'widget-past-votes', x: 0, y: 38, w: 2, h: 6, minW: 1, minH: 4 },
-  ];
+  // A wrapped title, three tallies and their action fit in eight narrow
+  // grid rows. Only the defaults change; saved widget sizes remain in use.
+  function narrowLayout(columns: number, paired: boolean): DecisionTerminalGridLayoutItem[] {
+    const height = 8;
+    return widgets.map(({ id }, index) => {
+      const pair = paired && index > 0;
+      const width = pair ? columns / 2 : columns;
+      return {
+        i: id,
+        x: pair && index % 2 === 0 ? width : 0,
+        y: (pair ? Math.ceil(index / 2) : index) * height,
+        w: width,
+        h: height,
+        minW: paired ? 2 : 1,
+        minH: index === 0 ? 5 : 4,
+      };
+    });
+  }
+  const sm = narrowLayout(DECISION_TERMINAL_SMALL_COLUMNS, true);
+  const xs = narrowLayout(DECISION_TERMINAL_XS_COLUMNS, false);
+  const xxs = narrowLayout(DECISION_TERMINAL_XXS_COLUMNS, false);
 
   return {
     version: DECISION_TERMINAL_DASHBOARD_VERSION,

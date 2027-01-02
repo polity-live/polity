@@ -80,7 +80,8 @@ describe('calendar action contracts', () => {
       />
     );
     expect(container.textContent).toContain('So');
-    expect(container.textContent).toContain('📅 Meeting');
+    expect(container.textContent).toContain('Meeting');
+    expect(container.querySelector('.lucide-messages-square')).toBeTruthy();
     expect(container.textContent).toContain('Town hall');
     expect(container.querySelector('[data-tutorial-anchor="tutorial-first-event"]')).toBeTruthy();
 
@@ -224,7 +225,8 @@ describe('calendar action contracts', () => {
         createEventLabel="Create event"
       />
     );
-    expect(container.textContent).toContain('📅 Meeting');
+    expect(container.textContent).toContain('Meeting');
+    expect(container.querySelector('.lucide-messages-square')).toBeTruthy();
     expect(container.textContent).toContain('Town hall');
     expect(container.querySelector('[data-tutorial-anchor="tutorial-first-event"]')).toBeTruthy();
     vi.useRealTimers();

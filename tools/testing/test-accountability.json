@@ -26154,6 +26154,14 @@
         }
       }
     ],
+    "src/routes/_authed/group/$id/operation_.$section.tsx": [
+      {
+        "file": "src/features/groups/__tests__/groupOperationAndEditorRoutes.component.test.tsx",
+        "project": "component",
+        "caseId": "opens only the linked operation section and preserves read-only controls",
+        "evidence": { "relation": "direct", "kind": "component" }
+      }
+    ],
     "src/routes/_authed/group/$id/operation.tsx": [
       {
         "file": "src/features/groups/__tests__/groupOperationAndEditorRoutes.component.test.tsx",
@@ -40990,6 +40998,56 @@
         "scenarios": ["idle", "success", "keyboard", "focus"]
       }
     ],
+    "src/features/shared/ui/dialog/SelectionRow.tsx#shared.selection.preview.toggle": [
+      {
+        "file": "src/features/shared/ui/dialog/__tests__/SelectionRow.component.test.tsx",
+        "project": "component",
+        "caseId": "previews long identities by keyboard without selecting and keeps focus on collapse",
+        "scenarios": ["idle", "success", "keyboard", "focus"]
+      }
+    ],
+    "src/features/navigation/toggles/DesignMenu.tsx#navigation.design.popover.open": [
+      {
+        "file": "src/features/navigation/toggles/__tests__/DesignMenu.component.test.tsx",
+        "project": "component",
+        "caseId": "opens the palette by keyboard and restores focus on Escape",
+        "scenarios": ["idle", "success", "keyboard", "focus"]
+      }
+    ],
+    "src/features/navigation/toggles/DesignMenu.tsx#navigation.design.popover.select": [
+      {
+        "file": "src/features/navigation/toggles/__tests__/DesignMenu.component.test.tsx",
+        "project": "component",
+        "caseId": "opens the design popover and chooses each theme without changing the light setting",
+        "scenarios": ["idle", "success"]
+      },
+      {
+        "file": "src/features/navigation/toggles/__tests__/DesignMenu.component.test.tsx",
+        "project": "component",
+        "caseId": "keeps design popover choices disabled while loading",
+        "scenarios": ["loading", "disabled"]
+      },
+      {
+        "file": "src/features/navigation/toggles/__tests__/DesignMenu.component.test.tsx",
+        "project": "component",
+        "caseId": "restores the selected palette after a rejected preference write",
+        "scenarios": ["error", "unauthorized"]
+      }
+    ],
+    "src/features/navigation/toggles/DesignMenu.tsx#navigation.design.select": [
+      {
+        "file": "src/features/navigation/toggles/__tests__/DesignMenu.component.test.tsx",
+        "project": "component",
+        "caseId": "disables the design menu while preferences load",
+        "scenarios": ["disabled"]
+      },
+      {
+        "file": "src/features/navigation/toggles/__tests__/DesignMenu.component.test.tsx",
+        "project": "component",
+        "caseId": "selects the primary navigation design without changing brightness",
+        "scenarios": ["idle", "success", "keyboard", "focus"]
+      }
+    ],
     "src/features/navigation/toggles/ThemeToggleView.tsx#navigation.theme.light.select": [
       {
         "file": "src/features/navigation/__tests__/NavigationFoundationViews.actions.component.test.tsx",
@@ -42970,7 +43028,7 @@
       {
         "file": "src/features/notifications/ui/__tests__/NotificationItem.component.test.tsx",
         "project": "component",
-        "caseId": "deletes through a bin icon without activating the card",
+        "caseId": "hides a personal notification without activating the card",
         "scenarios": ["idle", "success", "keyboard", "focus"]
       }
     ],
@@ -45168,6 +45226,20 @@
         "project": "component",
         "caseId": "switches composition modes through stable keyboard-focusable actions",
         "scenarios": ["selected", "unselected", "keyboard", "focus"]
+      }
+    ],
+    "src/features/groups/ui/GroupOperationPageContainerView.tsx#groups.operation.section.select": [
+      {
+        "file": "src/features/groups/__tests__/groupOperationAndEditorRoutes.component.test.tsx",
+        "project": "component",
+        "caseId": "opens only the linked operation section and preserves read-only controls",
+        "scenarios": ["authorized", "redirect", "deep-link"]
+      },
+      {
+        "file": "src/features/groups/__tests__/groupOperationAndEditorRoutes.component.test.tsx",
+        "project": "component",
+        "caseId": "waits for access before opening a deep link and rejects invalid sections",
+        "scenarios": ["loading", "error"]
       }
     ],
     "src/features/groups/ui/TodosSectionView.tsx#groups.todos.toggle.archive": [

@@ -1,6 +1,7 @@
 'use client';
 
 import { richTextToPlainText } from '@/features/shared/logic/richText';
+import type { SearchDocument } from '@/features/search/types/search-document.types';
 import { useMemo } from 'react';
 import { useQuery } from '@/zero/observed-query';
 import { queries } from '@/zero/queries';
@@ -79,6 +80,7 @@ export interface UseCivicTimelineOptions {
 }
 
 export interface UseCivicTimelineReturn {
+  cardDocuments?: ReadonlyMap<string, SearchDocument>;
   items: CivicTimelineItem[];
   sections: CivicTimelineSection[];
   mapItems: CivicTimelineItem[];
@@ -678,6 +680,11 @@ export function useCivicTimeline({
     })
   );
 
+  const documents = discoverRows as unknown as readonly SearchDocument[] | undefined;
+  const cardDocuments = useMemo(
+    () => new Map((documents ?? []).map(row => [row.id, row])),
+    [documents]
+  );
   const userCoordinates = useMemo(() => deriveCivicCoordinates(dbUser), [dbUser]);
   const interestTags = useMemo(() => extractHashtagTags(userHashtags), [userHashtags]);
   const preferTimelineEvents =
@@ -710,10 +717,10 @@ export function useCivicTimeline({
 
   const discoverItems = useMemo(
     () =>
-      ((discoverRows ?? []) as unknown as SearchDocumentLike[]).flatMap(
+      (documents ?? []).flatMap(
         document => mapSearchDocument(document, userCoordinates, interestTags) ?? []
       ),
-    [discoverRows, interestTags, userCoordinates]
+    [documents, interestTags, userCoordinates]
   );
 
   const filteredDiscoverItems = useMemo(
@@ -760,6 +767,7 @@ export function useCivicTimeline({
   }, [discoverItems, primaryItems]);
 
   return {
+    cardDocuments,
     items,
     sections,
     mapItems,

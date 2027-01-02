@@ -22,7 +22,8 @@ import { createRouteSubmitTarget, createSuccessSubmitOutcome } from '../logic/cr
 import { VisibilityInput } from '../ui/inputs/VisibilityInput';
 import { getCreateVisibilityLabelKey, type CreateVisibility } from '../logic/createVisibility';
 
-const selectClass = 'w-full rounded-md border bg-background px-3 py-2 text-sm';
+const selectClass =
+  'min-h-11 w-full rounded-md border bg-background px-3 py-2 text-base md:text-sm';
 const kinds: StudioDocument['kind'][] = [
   'single',
   'event',
@@ -166,6 +167,7 @@ export function useCreateStudioProjectForm(initialGroupId: string | null): Creat
       <span>{tr(label)}</span>
       <select
         data-action-id="create.studio.option.select"
+        data-ui-control="select-trigger"
         className={selectClass}
         value={value}
         onChange={event => onChange(event.target.value)}
@@ -202,12 +204,12 @@ export function useCreateStudioProjectForm(initialGroupId: string | null): Creat
             key: 'group',
             alwaysVisible: true,
             kind: 'typeahead',
-            label: t('pages.create.event.associatedGroupLabel'),
+            label: t('pages.create.common.group'),
             props: {
               entityTypes: ['group'],
               value: groupId ?? undefined,
               onChange: (item: { id: string } | null) => setGroupId(item?.id ?? null),
-              placeholder: t('pages.create.event.associatedGroupPlaceholder'),
+              placeholder: t('pages.create.common.searchGroup'),
               filterFn: (item: { id: string }) =>
                 (manageableGroups ?? []).some(group => group.id === item.id),
             },
@@ -309,6 +311,7 @@ export function useCreateStudioProjectForm(initialGroupId: string | null): Creat
                     <span>{item.label}</span>
                     <input
                       data-action-id="create.studio.campaign.edit-count"
+                      data-ui-control="input"
                       className={selectClass}
                       type="number"
                       min={item.min}
@@ -372,7 +375,7 @@ export function useCreateStudioProjectForm(initialGroupId: string | null): Creat
                 ...(groupId
                   ? [
                       {
-                        label: t('pages.create.event.associatedGroupLabel'),
+                        label: t('pages.create.common.group'),
                         value:
                           (manageableGroups ?? []).find(group => group.id === groupId)?.name ??
                           groupId,

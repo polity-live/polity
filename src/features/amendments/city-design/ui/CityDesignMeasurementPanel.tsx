@@ -17,6 +17,7 @@ export function CityDesignMeasurementTools({
   return (
     <div
       className="bg-background/95 z-20 mx-3 mt-3 mb-2 flex w-fit max-w-[calc(100%-1.5rem)] gap-1 self-end rounded-lg border p-1 shadow-sm @3xl:absolute @3xl:top-3 @3xl:right-3 @3xl:m-0"
+      data-city-measure
       data-canvas-focus-occluder
     >
       <Button

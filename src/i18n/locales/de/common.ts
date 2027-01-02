@@ -380,7 +380,7 @@ export const commonTranslations = {
   saving: 'Wird gespeichert...',
   media: {
     videoDescription: 'Lade ein Video hoch oder gib eine direkte Video-URL an (maximal 100 MB).',
-    orClickToBrowse: 'oder klicke auf den Button, um eine Datei auszuwählen',
+    orClickToBrowse: 'oder wähle eine Datei aus',
     unsupportedVideo: 'Dein Browser unterstützt die Videowiedergabe nicht.',
   },
   validation: {
@@ -428,6 +428,7 @@ export const commonTranslations = {
     moveHint: 'Ziehe den Marker oder klicke auf die Karte, um die Adresse zu aktualisieren.',
   },
   visibility: {
+    group: 'Gruppe',
     label: 'Sichtbarkeit',
     public: 'Öffentlich',
     authenticated: 'Authentifiziert',
@@ -522,14 +523,17 @@ export const commonTranslations = {
     selectedGroup: 'Ausgewählte Gruppe',
     childGroupsLegend: 'Untergeordnete Gruppen',
     groupNetwork: 'Gruppennetzwerk',
-    groupNetworkDescription: 'Visualisierung der Beziehungen von {{groupName}}',
+    groupNetworkDescription: 'Verbindungen von {{groupName}}',
+    userNetwork: 'Profilnetzwerk',
+    userNetworkDescription: 'Gruppen und Mitgliedschaften von {{userName}}',
+    eventNetwork: 'Veranstaltungsnetzwerk',
+    eventNetworkDescription: '{{groupName}} organisiert {{eventName}}.',
     groupRelationships: 'Gruppenbeziehungen',
-    groupRelationshipsDescription:
-      'Verwalten Sie die Verbindungen dieser Gruppe zu anderen Gruppen.',
+    groupRelationshipsDescription: 'Verwalte die Verbindungen zu anderen Gruppen.',
     incomingRequests: 'Eingehende Anfragen',
-    incomingRequestsDescription: 'Andere Gruppen, die sich mit Ihrer Gruppe verbinden möchten.',
+    incomingRequestsDescription: 'Diese Gruppen möchten sich mit deiner Gruppe verbinden.',
     outgoingRequests: 'Ausstehende Anfragen',
-    outgoingRequestsDescription: 'Anfragen, die Ihre Gruppe an andere Gruppen gesendet hat.',
+    outgoingRequestsDescription: 'Anfragen, die deine Gruppe an andere Gruppen gesendet hat.',
     wantsToBeParent: 'Möchte übergeordnete Gruppe sein mit Rechten:',
     wantsToBeChild: 'Möchte untergeordnete Gruppe sein mit Rechten:',
     requestAsParent: 'Anfrage als übergeordnete Gruppe:',
@@ -576,7 +580,7 @@ export const commonTranslations = {
     directionDetails: 'Richtung der einzelnen Rechte',
     requestBadgeLegend: 'Status-Icons an Rechten',
     activeNoBadge: 'Aktiv (ohne Eck-Badge)',
-    noRelationshipsFound: 'Keine Beziehungen gefunden, die Ihren Filtern entsprechen.',
+    noRelationshipsFound: 'Keine Beziehungen entsprechen deinen Filtern.',
     deleteAllRelationships: 'Alle Beziehungen löschen?',
     deleteRelationshipDescription:
       'Dies entfernt alle Beziehungen (sowohl übergeordnet als auch untergeordnet) zwischen dieser Gruppe und {{groupName}}. Diese Aktion kann nicht rückgängig gemacht werden.',

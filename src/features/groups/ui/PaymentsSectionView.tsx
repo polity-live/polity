@@ -213,7 +213,7 @@ export function PaymentsSectionView({
           </div>
         ) : null}
         {/* Summary */}
-        <div className="grid grid-cols-3 gap-4 text-center">
+        <div data-ui-payment-summary className="grid gap-3 sm:grid-cols-3 sm:text-center">
           <div>
             <p className="text-muted-foreground text-sm">
               {translateText('generated.inline.0699_income_1c89b1f2')}

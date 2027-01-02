@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { EntityWikiMedia } from '../EntityWikiMedia';
@@ -24,6 +24,23 @@ describe('EntityWikiMedia', () => {
     expect(video.hasAttribute('autoplay')).toBe(false);
     expect(video.className).toContain('bg-background');
     expect(video.className).not.toContain('bg-black');
+  });
+
+  it('uses the same decorative local cover when media is missing or fails to load', () => {
+    const props = { coverId: 'group-3', alt: 'Group' };
+    const view = render(<EntityWikiMedia {...props} />);
+    const image = () => view.container.querySelector('img')!;
+    const src = image().getAttribute('src');
+    expect(src).toMatch(/^\/demo\/covers\/.+\.svg$/);
+    expect(image().alt).toBe('');
+    view.rerender(<EntityWikiMedia {...props} videoUrl="/intro.mp4" imageUrl="/photo.jpg" />);
+    fireEvent.error(view.container.querySelector('video')!);
+    expect(image().getAttribute('src')).toBe('/photo.jpg');
+    fireEvent.error(image());
+    expect(image().getAttribute('src')).toBe(src);
+    view.rerender(<EntityWikiMedia {...props} imageUrl="/replacement.jpg" />);
+    expect(image().alt).toBe('Group');
+    expect(image().getAttribute('src')).toBe('/replacement.jpg');
   });
 
   it('renders no media without a URL', () => {

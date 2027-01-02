@@ -157,6 +157,23 @@ describe('AgendaActiveItemHeader', () => {
     expect(screen.getByRole('link', { name: 'Board' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Action' })).toBeTruthy();
     expect(container.querySelector('.lucide-arrow-right')).toBeTruthy();
+    expect(Array.from(container.querySelectorAll('time'), item => item.dateTime)).toEqual([
+      '2026-07-12T17:05:00.000Z',
+      '2026-07-12T17:35:00.000Z',
+      '2026-07-12T17:30:00.000Z',
+    ]);
+  });
+
+  it('groups long assembly durations in localized days, hours and minutes', () => {
+    render(
+      <AgendaActiveItemHeader
+        title="Assembly"
+        status="planned"
+        type="vote"
+        timing={{ durationMinutes: 1090 }}
+      />
+    );
+    expect(screen.getByText('18 hours 10 minutes')).toBeTruthy();
   });
 
   it('omits optional identity and timing sections for empty values', () => {

@@ -1,4 +1,5 @@
-import { TableText } from '@/features/shared/ui/data-table/TableText';
+import { MembershipDate } from '@/features/shared/ui/data-table/MembershipDate';
+import { EntityCell } from '@/features/shared/ui/data-table/DataTableParts';
 import { useMemo } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import { BookOpen, Calendar, CircleHelp, Scale, Trash2, User, Users } from 'lucide-react';
@@ -155,33 +156,38 @@ export function SubscriptionsTable({
   const columns = useMemo<ColumnDef<SubscriptionTableRow>[]>(
     () => [
       {
+        id: 'entity',
         accessorKey: 'entityInfo.name',
+        meta: { className: 'w-1/2' },
         header: translateText('generated.inline.1000_name_709a2322'),
         cell: ({ row }) => {
           const { avatar, icon: Icon, name } = row.original.entityInfo;
           const nameCellContent = (
-            <>
-              <Avatar className="h-10 w-10 shrink-0">
-                {avatar ? <AvatarImage src={avatar} alt={name} /> : null}
-                <AvatarFallback>
-                  <Icon className="h-5 w-5" />
-                </AvatarFallback>
-              </Avatar>
-              <div>
-                <TableText className="font-medium">{name}</TableText>
-              </div>
-            </>
+            <EntityCell
+              title={name}
+              leading={
+                <Avatar
+                  data-entity-mark={row.original.entityInfo.entityType}
+                  className="size-8 shrink-0 sm:size-10"
+                >
+                  {avatar ? <AvatarImage src={avatar} alt={name} /> : null}
+                  <AvatarFallback>
+                    <Icon className="h-5 w-5" />
+                  </AvatarFallback>
+                </Avatar>
+              }
+            />
           );
 
           if (!row.original.entityHref) {
-            return <div className="flex items-center gap-3">{nameCellContent}</div>;
+            return nameCellContent;
           }
 
           return (
             <SmartLink
               data-action-id="payments.subscriptions.entity.open"
               href={row.original.entityHref}
-              className="flex items-center gap-3 hover:underline"
+              className="block hover:underline"
             >
               {nameCellContent}
             </SmartLink>
@@ -189,6 +195,7 @@ export function SubscriptionsTable({
         },
       },
       {
+        id: 'type',
         accessorKey: 'entityInfo.type',
         header: translateText('generated.inline.0599_type_3deb7456'),
         cell: ({ row }) => (
@@ -201,14 +208,14 @@ export function SubscriptionsTable({
         ),
       },
       {
+        id: 'created',
         accessorKey: 'subscription.created_at',
         header: translateText('generated.inline.0983_subscribed_dd1242a8'),
         cell: ({ row }) => (
-          <span className="text-muted-foreground">
-            {row.original.subscription.created_at
-              ? new Date(row.original.subscription.created_at).toLocaleDateString()
-              : translateText('features.payments.subscriptions.notAvailable')}
-          </span>
+          <MembershipDate
+            value={row.original.subscription.created_at}
+            emptyLabel={translateText('features.payments.subscriptions.notAvailable')}
+          />
         ),
       },
       {
@@ -243,9 +250,9 @@ export function SubscriptionsTable({
   const isEmpty = rows.length === 0;
 
   return (
-    <Card surface="canvas">
+    <Card surface="canvas" data-roster="profile">
       <CardHeader>
-        <CardTitle>
+        <CardTitle className="text-base font-semibold">
           {isEmpty
             ? translateText('generated.inline.0997_my_subscriptions_075a188d')
             : `${translateText('generated.inline.0999_my_subscriptions_a1f3e400')}${rows.length})`}
@@ -256,6 +263,7 @@ export function SubscriptionsTable({
       </CardHeader>
       <CardContent>
         <DataTable
+          ariaLabel={translateText('generated.inline.0997_my_subscriptions_075a188d')}
           columns={columns}
           data={rows}
           getRowId={row => row.subscription.id}

@@ -40,9 +40,41 @@ const NETWORK_FIT_VIEW_OPTIONS = {
   padding: 0.32,
 } as const;
 
-function RefitNetworkWhenNodesChange({ nodeSetKey }: { nodeSetKey: string }) {
+function RefitNetworkWhenNodesChange({
+  nodeSetKey,
+  canvas,
+}: {
+  nodeSetKey: string;
+  canvas: React.RefObject<HTMLDivElement | null>;
+}) {
   const { fitView } = useReactFlow();
   const previousNodeSetKey = useRef(nodeSetKey);
+  useEffect(() => {
+    const element = canvas.current;
+    if (!element?.closest('[data-network-viewport]') || typeof ResizeObserver === 'undefined')
+      return;
+    let width = element.clientWidth;
+    let height = element.clientHeight;
+    let timeout: number;
+    const observer = new ResizeObserver(() => {
+      const w = element.clientWidth,
+        h = element.clientHeight;
+      if (!w || !h) return;
+      window.clearTimeout(timeout);
+      // Retain a manually panned viewport when the browser chrome changes slightly.
+      if (Math.abs(w - width) < width * 0.15 && Math.abs(h - height) < height * 0.25) return;
+      timeout = window.setTimeout(() => {
+        width = w;
+        height = h;
+        void fitView({ ...NETWORK_FIT_VIEW_OPTIONS, duration: 0 });
+      }, 80);
+    });
+    observer.observe(element);
+    return () => {
+      window.clearTimeout(timeout);
+      observer.disconnect();
+    };
+  }, [canvas, fitView]);
 
   useEffect(() => {
     if (previousNodeSetKey.current === nodeSetKey) return;
@@ -171,6 +203,7 @@ export function NetworkFlowBaseView<T extends Node = Node>({
   onFullscreenChange,
 }: NetworkFlowBaseViewProps<T>) {
   const { t } = useTranslation();
+  const canvas = useRef<HTMLDivElement>(null);
   const fullscreenLabel = isFullscreen
     ? t('common.accessibility.exitFullscreen')
     : t('common.accessibility.fullscreen');
@@ -181,6 +214,8 @@ export function NetworkFlowBaseView<T extends Node = Node>({
 
   return (
     <div
+      ref={canvas}
+      data-network-canvas={isFullscreen ? 'fullscreen' : 'inline'}
       className={cn(
         'bg-card text-card-foreground border-border/70 w-full border shadow-[var(--shadow-panel)]',
         isFullscreen
@@ -205,7 +240,7 @@ export function NetworkFlowBaseView<T extends Node = Node>({
         fitView
         fitViewOptions={NETWORK_FIT_VIEW_OPTIONS}
       >
-        <RefitNetworkWhenNodesChange nodeSetKey={nodeSetKey} />
+        <RefitNetworkWhenNodesChange canvas={canvas} nodeSetKey={nodeSetKey} />
         {panel}
         <Controls onInteractiveChange={onInteractiveChange}>
           <ControlButton

@@ -10,6 +10,7 @@ import type { EditorState } from '../types';
 interface EditorSaveStatusProps {
   saveStatus: EditorState['saveStatus'];
   hasUnsavedChanges: boolean;
+  savedLabel?: string;
   isSavingTitle?: boolean;
   canSaveVersion?: boolean;
   className?: string;
@@ -18,6 +19,7 @@ interface EditorSaveStatusProps {
 export function EditorSaveStatus({
   saveStatus,
   hasUnsavedChanges,
+  savedLabel,
   isSavingTitle = false,
   canSaveVersion = false,
   className,
@@ -55,7 +57,9 @@ export function EditorSaveStatus({
       ) : (
         <>
           <Eye className="h-3 w-3" />
-          <span>{t('features.editor.header.allSaved')}</span>
+          <span title={savedLabel ? t('features.editor.header.allSaved') : undefined}>
+            {savedLabel ?? t('features.editor.header.allSaved')}
+          </span>
         </>
       )}
     </div>

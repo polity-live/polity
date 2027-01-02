@@ -1,5 +1,5 @@
 /* @vitest-environment jsdom */
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useLanguageStore } from '@/features/shared/global-state/language.store';
 import { PreviewSearchDetails } from '../PreviewSearchDetails';
@@ -32,9 +32,14 @@ describe('search preview details', () => {
     };
     const view = render(<PreviewSearchDetails target={{ kind: 'amendment', id: 'one' }} />);
     expect(view.container.querySelector('img')?.getAttribute('src')).toBe('/published/photo.png');
+    const image = view.container.querySelector('img')!;
+    fireEvent.error(image);
+    expect(image.hidden).toBe(true);
+    state.document.image_url = '/published/replacement.png';
     expect(view.container.querySelector('dl')).toBeNull();
     state.document.card_payload.stats = { participants: 'private', comments: Infinity };
     view.rerender(<PreviewSearchDetails target={{ kind: 'amendment', id: 'one' }} />);
+    expect(view.container.querySelector('img')?.hidden).toBe(false);
     expect(view.container.querySelector('dl')).toBeNull();
   });
   it('shows the amendment status, source group, deduplicated topics and localized counts', () => {

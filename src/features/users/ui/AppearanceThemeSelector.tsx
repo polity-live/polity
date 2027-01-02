@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useSelectAppearanceTheme } from '@/features/shared/hooks/useSelectAppearanceTheme';
 import { Building2, Check, Palette } from 'lucide-react';
 import { Button } from '@/features/shared/ui/ui/button';
 import { cn } from '@/features/shared/utils/utils';
@@ -9,7 +9,6 @@ import {
 } from '@/features/shared/appearance-theme';
 import { useThemeStore } from '@/features/shared/global-state/theme.store';
 import { useAvailableAppearanceThemes } from '@/zero/appearance-themes/hooks';
-import { usePreferenceActions } from '@/zero/preferences/usePreferenceActions';
 import { usePreferenceState } from '@/zero/preferences/usePreferenceState';
 import { useTranslation } from '@/features/shared/hooks/use-translation';
 
@@ -120,9 +119,7 @@ export function AppearanceThemeSelector() {
   const { t } = useTranslation();
   const { themes, isLoading } = useAvailableAppearanceThemes();
   const { appearanceThemeId, isLoading: preferenceLoading } = usePreferenceState();
-  const { updateAppearanceTheme } = usePreferenceActions();
-  const setAppearanceTheme = useThemeStore(state => state.setAppearanceTheme);
-  const latest = useRef(0);
+  const selectTheme = useSelectAppearanceTheme();
   const selectedId = appearanceThemeId ?? POLITY_THEME.id;
 
   if (isLoading || preferenceLoading) {
@@ -137,24 +134,7 @@ export function AppearanceThemeSelector() {
             key={theme.id}
             theme={theme}
             selected={selectedId === theme.id}
-            onSelect={() => {
-              setAppearanceTheme(theme);
-              const request = ++latest.current;
-              const previous = themes.find(item => item.id === selectedId) ?? POLITY_THEME;
-              const mutation = updateAppearanceTheme(
-                theme.id === POLITY_THEME.id ? null : theme.id
-              );
-              // Zero reverts rejected server writes via the subscribed preference.
-              // A failed local write may emit no preference change at all.
-              void mutation?.client?.then(result => {
-                if (
-                  result.type === 'error' &&
-                  latest.current === request &&
-                  useThemeStore.getState().appearanceTheme.id === theme.id
-                )
-                  setAppearanceTheme(previous);
-              });
-            }}
+            onSelect={() => selectTheme(theme)}
           />
         ))}
       </div>

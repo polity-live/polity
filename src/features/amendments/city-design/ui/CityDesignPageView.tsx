@@ -411,6 +411,7 @@ export function CityDesignPageView({
   return (
     <div
       className="flex h-[calc(100dvh-var(--app-shell-mobile-top-offset,0rem)-var(--app-shell-mobile-bottom-offset,0rem))] min-h-0 flex-col overflow-hidden"
+      data-city-design
       data-tutorial-anchor="city-design-tree-placement-workspace"
     >
       {showActionBars ? (

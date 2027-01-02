@@ -1,4 +1,4 @@
-import { Children } from 'react';
+import { Children, useEffect, useRef } from 'react';
 import type {
   ComponentPropsWithoutRef,
   ComponentType,
@@ -45,9 +45,42 @@ function FeedPanel({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
 }
 
 function FeedToolbar({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
+  const toolbar = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const node = toolbar.current;
+    if (!node) return;
+    let top = 0;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const pinned = window.scrollY > 0 && node.getBoundingClientRect().top <= top;
+      if (pinned !== node.hasAttribute('data-pinned')) node.toggleAttribute('data-pinned', pinned);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    const measure = () => {
+      const style = getComputedStyle(node);
+      top = style.position === 'sticky' ? parseFloat(style.top) + 0.5 : -Infinity;
+      onScroll();
+    };
+    const observer =
+      typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(measure);
+    observer?.observe(node);
+    measure();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', measure);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', measure);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
   return (
     <div
       data-slot="feed-toolbar"
+      ref={toolbar}
       className={cn(
         'bg-background/95 supports-[backdrop-filter]:bg-background/60 sticky top-0 z-10 mb-4 pb-2 backdrop-blur',
         className

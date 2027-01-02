@@ -209,6 +209,9 @@ export const notificationsTranslations = {
   },
   time: {
     justNow: 'Just now',
+    minuteAgo: '1 minute ago',
+    hourAgo: '1 hour ago',
+    dayAgo: '1 day ago',
     minutesAgo: '{{count}} minutes ago',
     hoursAgo: '{{count}} hours ago',
     daysAgo: '{{count}} days ago',

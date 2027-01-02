@@ -228,8 +228,8 @@ describe('search virtualizer controller contracts', () => {
     const { result } = renderHook(() => useSpatialSearchController({ context }));
 
     expect(result.current.cells).toEqual([{ index: 2, key: 'row-2', document: undefined }]);
-    expect(result.current.spaceBefore).toBe(720);
-    expect(result.current.spaceAfter).toBe(360);
+    expect(result.current.lanes).toBe(1);
+    expect(mocks.useZeroVirtualizer.mock.calls.at(-1)?.[0].layout).toBeTypeOf('function');
   });
 
   it('routes the responsive grid through the shared grid adapter', () => {

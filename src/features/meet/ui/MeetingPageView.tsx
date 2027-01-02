@@ -1,3 +1,5 @@
+import { EntityWikiMedia } from '@/features/shared/ui/wiki/EntityWikiMedia';
+import { WikiHeader } from '@/features/shared/ui/wiki/WikiHeader';
 import type { ComponentProps } from 'react';
 
 import { PageSkeleton } from '@/features/shared/ui/feedback';
@@ -59,40 +61,41 @@ export function MeetingPageView(props: MeetingPageViewProps) {
   }
 
   return (
-    <>
-      <MeetingHeader
-        title={props.title}
-        isPublic={props.isPublic}
-        owner={props.owner}
-        meetingType={props.meetingType}
-      />
-
-      {props.cancellation ? (
-        <CancelledEventBanner
-          cancellationReason={props.cancellation.reason}
-          cancelledAt={props.cancellation.at}
+    <div data-meeting-page>
+      <WikiHeader media={<EntityWikiMedia coverId={props.meetingId} alt={props.title} />}>
+        <MeetingHeader
+          title={props.title}
+          isPublic={props.isPublic}
+          owner={props.owner}
+          meetingType={props.meetingType}
         />
-      ) : null}
 
-      <StatsBar
-        items={[{ value: props.bookingCount, label: t('components.labels.participants') }]}
-      />
+        {props.cancellation ? (
+          <CancelledEventBanner
+            cancellationReason={props.cancellation.reason}
+            cancelledAt={props.cancellation.at}
+          />
+        ) : null}
 
-      <MeetingActions
-        meetingId={props.meetingId}
-        title={props.title}
-        description={props.description}
-        isAuthenticated={props.isAuthenticated}
-        isOwner={props.isOwner}
-        hasBooked={props.hasBooked}
-        isAvailable={props.isAvailable}
-        isPast={props.isPast}
-        onBook={props.cancellation ? undefined : props.onBook}
-        onCancelBooking={props.onCancelBooking}
-        onNavigateCalendar={props.onNavigateCalendar}
-        onNavigateEdit={props.onNavigateEdit}
-      />
+        <StatsBar
+          items={[{ value: props.bookingCount, label: t('components.labels.participants') }]}
+        />
 
+        <MeetingActions
+          meetingId={props.meetingId}
+          title={props.title}
+          description={props.description}
+          isAuthenticated={props.isAuthenticated}
+          isOwner={props.isOwner}
+          hasBooked={props.hasBooked}
+          isAvailable={props.isAvailable}
+          isPast={props.isPast}
+          onBook={props.cancellation ? undefined : props.onBook}
+          onCancelBooking={props.onCancelBooking}
+          onNavigateCalendar={props.onNavigateCalendar}
+          onNavigateEdit={props.onNavigateEdit}
+        />
+      </WikiHeader>
       <MeetingDetails
         startTime={props.startTime}
         endTime={props.endTime}
@@ -105,6 +108,6 @@ export function MeetingPageView(props: MeetingPageViewProps) {
       <MeetingParticipants bookings={props.participants} count={props.bookingCount} />
 
       {props.about ? <InfoTabs about={props.about} contact={{}} className="mb-12" /> : null}
-    </>
+    </div>
   );
 }

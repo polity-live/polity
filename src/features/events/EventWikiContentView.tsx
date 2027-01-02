@@ -1,5 +1,6 @@
 'use client';
 
+import { WikiHeader } from '@/features/shared/ui/wiki/WikiHeader';
 import { richTextToPlainText } from '@/features/shared/logic/richText';
 import { FavoriteButton } from '@/features/shared/ui/navigation/FavoriteButton';
 
@@ -196,264 +197,281 @@ export function EventWikiContentView({
   const eventVisibility = normalizeRouteVisibility(event.visibility);
   const isCancelled = event.status === 'cancelled';
 
+  const wikiTags =
+    event.event_hashtags && event.event_hashtags.length > 0 ? (
+      <HashtagDisplay
+        hashtags={extractHashtags(event.event_hashtags)}
+        badgeClassName="max-w-full whitespace-normal break-all text-center"
+      />
+    ) : null;
+
   return (
     <>
       {/* Identity and visibility */}
-      <div data-ui-identity="event" className="mb-8 text-center">
-        <div className="mb-3 flex min-w-0 flex-col flex-wrap items-center justify-center gap-2 md:flex-row md:gap-3">
-          <h1
-            data-ui-wiki-title=""
-            className="max-w-full min-w-0 font-sans text-2xl font-semibold break-words sm:text-3xl"
+      <WikiHeader
+        media={
+          <EntityWikiMedia
+            coverId={eventId}
+            imageUrl={event.image_url}
+            videoUrl={event.video_url}
+            alt={event.title ?? ''}
+          />
+        }
+      >
+        <div data-ui-identity="event">
+          <div
+            data-wiki-title
+            className="flex min-w-0 flex-col flex-wrap items-start gap-2 md:flex-row md:items-center"
           >
-            {event.title}
-          </h1>
-          <div className="flex max-w-full flex-wrap items-center gap-2 md:contents">
-            <VisibilityBadge value={eventVisibility} data-entity-visibility={eventVisibility}>
-              {t(`common.visibility.${eventVisibility}`)}
-            </VisibilityBadge>
-            {event.event_type && (
-              <BadgeControl variant="outline">
-                {t(`pages.create.event.eventTypes.${getEventTypeTranslationKey(event.event_type)}`)}
-              </BadgeControl>
-            )}
-            {delegateRatioInfo ? (
-              <BadgeControl variant="outline">
-                {t(delegateRatioInfo.translationKey, { count: delegateRatioInfo.count })}
-              </BadgeControl>
-            ) : null}
-            {event.recurrence_pattern && (
-              <BadgeControl variant="outline">
-                <Repeat className="mr-1 h-3 w-3" />
-                {event.recurrence_pattern === 'daily'
-                  ? translateText('generated.inline.0069_t_glich_3e286c33')
-                  : event.recurrence_pattern === 'weekly'
-                    ? translateText('generated.inline.0070_w_chentlich_611d088a')
-                    : event.recurrence_pattern === 'monthly'
-                      ? translateText('generated.inline.0071_monatlich_33e0d042')
-                      : event.recurrence_pattern === 'yearly'
-                        ? translateText('generated.inline.0072_j_hrlich_6e7ef191')
-                        : event.recurrence_pattern === 'four-yearly'
-                          ? translateText('generated.inline.0073_4_j_hrig_44aa9820')
-                          : event.recurrence_pattern}
-              </BadgeControl>
-            )}
+            <h1
+              data-ui-wiki-title=""
+              className="max-w-full min-w-0 font-sans text-2xl font-semibold break-words sm:text-3xl"
+            >
+              {event.title}
+            </h1>
+            <div className="flex max-w-full flex-wrap items-center gap-2 md:contents">
+              <VisibilityBadge value={eventVisibility} data-entity-visibility={eventVisibility}>
+                {t(`common.visibility.${eventVisibility}`)}
+              </VisibilityBadge>
+              {event.event_type && (
+                <BadgeControl variant="outline">
+                  {t(
+                    `pages.create.event.eventTypes.${getEventTypeTranslationKey(event.event_type)}`
+                  )}
+                </BadgeControl>
+              )}
+              {delegateRatioInfo ? (
+                <BadgeControl variant="outline">
+                  {t(delegateRatioInfo.translationKey, { count: delegateRatioInfo.count })}
+                </BadgeControl>
+              ) : null}
+              {event.recurrence_pattern && (
+                <BadgeControl variant="outline">
+                  <Repeat className="mr-1 h-3 w-3" />
+                  {event.recurrence_pattern === 'daily'
+                    ? translateText('generated.inline.0069_t_glich_3e286c33')
+                    : event.recurrence_pattern === 'weekly'
+                      ? translateText('generated.inline.0070_w_chentlich_611d088a')
+                      : event.recurrence_pattern === 'monthly'
+                        ? translateText('generated.inline.0071_monatlich_33e0d042')
+                        : event.recurrence_pattern === 'yearly'
+                          ? translateText('generated.inline.0072_j_hrlich_6e7ef191')
+                          : event.recurrence_pattern === 'four-yearly'
+                            ? translateText('generated.inline.0073_4_j_hrig_44aa9820')
+                            : event.recurrence_pattern}
+                </BadgeControl>
+              )}
+            </div>
           </div>
-        </div>
-        {event.event_hashtags && event.event_hashtags.length > 0 ? (
-          <div className="mt-3 md:hidden">
-            <HashtagDisplay
-              hashtags={extractHashtags(event.event_hashtags)}
-              centered
-              badgeClassName="max-w-full whitespace-normal break-all text-center"
-            />
-          </div>
-        ) : null}
+          {wikiTags && (
+            <div data-wiki-tags className="md:hidden">
+              {wikiTags}
+            </div>
+          )}
 
-        {/* Organizer Info */}
-        <div className="mt-4 flex items-center gap-3">
-          {event.creator?.id ? (
-            <Link to="/user/$id" params={{ id: event.creator.id }} className="rounded-md">
-              <Avatar className="h-10 w-10 transition-opacity hover:opacity-90">
+          {/* Organizer Info */}
+          <div data-wiki-organizer className="flex items-center gap-3">
+            {event.creator?.id ? (
+              <Link to="/user/$id" params={{ id: event.creator.id }} className="rounded-md">
+                <Avatar className="h-10 w-10 transition-opacity hover:opacity-90">
+                  <AvatarImage src={event.creator?.avatar ?? undefined} />
+                  <AvatarFallback>
+                    {event.creator?.first_name?.[0]?.toUpperCase() || 'O'}
+                  </AvatarFallback>
+                </Avatar>
+              </Link>
+            ) : (
+              <Avatar className="h-10 w-10">
                 <AvatarImage src={event.creator?.avatar ?? undefined} />
                 <AvatarFallback>
                   {event.creator?.first_name?.[0]?.toUpperCase() || 'O'}
                 </AvatarFallback>
               </Avatar>
-            </Link>
-          ) : (
-            <Avatar className="h-10 w-10">
-              <AvatarImage src={event.creator?.avatar ?? undefined} />
-              <AvatarFallback>
-                {event.creator?.first_name?.[0]?.toUpperCase() || 'O'}
-              </AvatarFallback>
-            </Avatar>
-          )}
-          <div className="text-left">
-            <p className="text-sm font-medium">
-              {t('components.labels.organizedBy')}{' '}
-              {event.creator?.id ? (
-                <Link to="/user/$id" params={{ id: event.creator.id }} className="hover:underline">
-                  {event.creator?.first_name ||
-                    translateText('generated.inline.0031_unknown_bc7819b3')}
-                </Link>
-              ) : (
-                event.creator?.first_name || translateText('generated.inline.0031_unknown_bc7819b3')
+            )}
+            <div className="text-left">
+              <p className="text-sm font-medium">
+                {t('components.labels.organizedBy')}{' '}
+                {event.creator?.id ? (
+                  <Link
+                    to="/user/$id"
+                    params={{ id: event.creator.id }}
+                    className="hover:underline"
+                  >
+                    {event.creator?.first_name ||
+                      translateText('generated.inline.0031_unknown_bc7819b3')}
+                  </Link>
+                ) : (
+                  event.creator?.first_name ||
+                  translateText('generated.inline.0031_unknown_bc7819b3')
+                )}
+              </p>
+              {event.group && (
+                <p className="text-muted-foreground text-xs">
+                  {t(
+                    cohostGroups.length
+                      ? 'features.events.cohosts.primaryGroup'
+                      : 'components.labels.partOf'
+                  )}{' '}
+                  <Link
+                    to="/group/$id"
+                    params={{ id: event.group.id }}
+                    className="hover:text-foreground hover:underline"
+                  >
+                    {event.group.name}
+                  </Link>
+                </p>
               )}
-            </p>
-            {event.group && (
-              <p className="text-muted-foreground text-xs">
-                {t(
-                  cohostGroups.length
-                    ? 'features.events.cohosts.primaryGroup'
-                    : 'components.labels.partOf'
-                )}{' '}
-                <Link
-                  to="/group/$id"
-                  params={{ id: event.group.id }}
-                  className="hover:text-foreground hover:underline"
-                >
-                  {event.group.name}
-                </Link>
-              </p>
-            )}
-            {cohostGroups.length > 0 && (
-              <p className="text-muted-foreground text-xs">
-                {t('features.events.cohosts.title')}{' '}
-                {cohostGroups.map((group, index) => (
-                  <span key={group.id}>
-                    {index > 0 && ', '}
-                    <Link
-                      to="/group/$id"
-                      params={{ id: group.id }}
-                      data-action-id="events.wiki.open.cohost"
-                      className="hover:text-foreground hover:underline"
-                    >
-                      {group.name}
-                    </Link>
-                  </span>
-                ))}
-              </p>
-            )}
+              {cohostGroups.length > 0 && (
+                <p className="text-muted-foreground text-xs">
+                  {t('features.events.cohosts.title')}{' '}
+                  {cohostGroups.map((group, index) => (
+                    <span key={group.id}>
+                      {index > 0 && ', '}
+                      <Link
+                        to="/group/$id"
+                        params={{ id: group.id }}
+                        data-action-id="events.wiki.open.cohost"
+                        className="hover:text-foreground hover:underline"
+                      >
+                        {group.name}
+                      </Link>
+                    </span>
+                  ))}
+                </p>
+              )}
+            </div>
           </div>
         </div>
-      </div>
 
-      {isCancelled ? (
-        <CancelledEventBanner
-          cancellationReason={event.cancel_reason ?? undefined}
-          cancelledAt={event.cancelled_at ?? undefined}
+        {isCancelled ? (
+          <CancelledEventBanner
+            cancellationReason={event.cancel_reason ?? undefined}
+            cancelledAt={event.cancelled_at ?? undefined}
+          />
+        ) : null}
+
+        {/* Stats Bar */}
+        {eventDescription ? (
+          <p className="text-muted-foreground mb-4 line-clamp-3 max-w-3xl text-sm">
+            {eventDescription}
+          </p>
+        ) : null}
+
+        <StatsBar
+          items={[
+            {
+              value: participantTotalCount,
+              label: t('components.labels.participants', { count: participantTotalCount }),
+            },
+            {
+              value: subscriberCount,
+              label: t('components.labels.subscribers', { count: subscriberCount }),
+            },
+            {
+              value: electionsCount ?? event.election_count ?? 0,
+              label: t('components.labels.elections', {
+                count: electionsCount ?? event.election_count ?? 0,
+              }),
+            },
+            {
+              value: amendmentsCount ?? event.amendment_count ?? 0,
+              label: t('components.labels.amendments', {
+                count: amendmentsCount ?? event.amendment_count ?? 0,
+              }),
+            },
+            {
+              value: openChangeRequestsCount ?? event.open_change_request_count ?? 0,
+              label: t('components.labels.openChangeRequests', {
+                count: openChangeRequestsCount ?? event.open_change_request_count ?? 0,
+              }),
+            },
+          ]}
         />
-      ) : null}
 
-      {/* Stats Bar */}
-      {eventDescription ? (
-        <p className="text-muted-foreground mb-4 line-clamp-3 max-w-3xl text-sm">
-          {eventDescription}
-        </p>
-      ) : null}
-
-      <StatsBar
-        items={[
-          {
-            value: participantTotalCount,
-            label: t('components.labels.participants', { count: participantTotalCount }),
-          },
-          {
-            value: subscriberCount,
-            label: t('components.labels.subscribers', { count: subscriberCount }),
-          },
-          {
-            value: electionsCount ?? event.election_count ?? 0,
-            label: t('components.labels.elections', {
-              count: electionsCount ?? event.election_count ?? 0,
-            }),
-          },
-          {
-            value: amendmentsCount ?? event.amendment_count ?? 0,
-            label: t('components.labels.amendments', {
-              count: amendmentsCount ?? event.amendment_count ?? 0,
-            }),
-          },
-          {
-            value: openChangeRequestsCount ?? event.open_change_request_count ?? 0,
-            label: t('components.labels.openChangeRequests', {
-              count: openChangeRequestsCount ?? event.open_change_request_count ?? 0,
-            }),
-          },
-        ]}
-      />
-
-      {/* Action Bar */}
-      <ActionBar>
-        <FavoriteButton
-          favorite={{
-            kind: 'event',
-            href: `/event/${eventId}`,
-            title: event.title || t('common.entities.event'),
-          }}
-        />
-        {user ? (
-          <>
-            <SubscribeButton
-              data-action-id="events.wiki.subscribe"
-              entityType="event"
-              entityId={eventId}
-              isSubscribed={isSubscribed}
-              onToggleSubscribe={toggleSubscribe}
-              isLoading={subscribeLoading}
-              compactOnMobile
-            />
-            {!isCancelled ? (
-              <MembershipButton
-                data-action-id="events.wiki.participation"
-                actionType="participate"
-                status={participation.status as MembershipStatus | null}
-                isMember={participation.isParticipant}
-                hasRequested={participation.hasRequested}
-                isInvited={participation.isInvited}
-                onRequest={participation.requestParticipation}
-                onLeave={participation.leaveEvent}
-                onAcceptInvitation={participation.acceptInvitation}
-                isLoading={participation.isLoading}
-                disabled={shouldDisableParticipationRequest}
-                disabledReason={participationDisabledReason}
+        {/* Action Bar */}
+        <ActionBar>
+          <FavoriteButton
+            favorite={{
+              kind: 'event',
+              href: `/event/${eventId}`,
+              title: event.title || t('common.entities.event'),
+            }}
+          />
+          {user ? (
+            <>
+              <SubscribeButton
+                data-action-id="events.wiki.subscribe"
+                entityType="event"
+                entityId={eventId}
+                isSubscribed={isSubscribed}
+                onToggleSubscribe={toggleSubscribe}
+                isLoading={subscribeLoading}
                 compactOnMobile
               />
-            ) : null}
-            {!isCancelled && elections.length > 0 ? (
-              <Button
-                data-action-id="events.wiki.candidacy.open"
-                variant="outline"
-                onClick={() => setElectionsDialogOpen(true)}
-                className={compactActionButtonClassName}
-                aria-label={translateText('generated.inline.0428_kandidieren_b1de92a5')}
-              >
-                <Trophy className="mr-0 h-4 w-4 sm:mr-2" />
-                <ResponsiveActionLabel
-                  full={translateText('generated.inline.0428_kandidieren_b1de92a5')}
-                  compact={translateText('generated.inline.0428_kandidieren_b1de92a5')}
+              {!isCancelled ? (
+                <MembershipButton
+                  data-action-id="events.wiki.participation"
+                  actionType="participate"
+                  status={participation.status as MembershipStatus | null}
+                  isMember={participation.isParticipant}
+                  hasRequested={participation.hasRequested}
+                  isInvited={participation.isInvited}
+                  onRequest={participation.requestParticipation}
+                  onLeave={participation.leaveEvent}
+                  onAcceptInvitation={participation.acceptInvitation}
+                  isLoading={participation.isLoading}
+                  disabled={shouldDisableParticipationRequest}
+                  disabledReason={participationDisabledReason}
+                  compactOnMobile
                 />
-              </Button>
-            ) : null}
-          </>
-        ) : null}
-        <ShareButton
-          data-action-id="events.wiki.share"
-          url={`/event/${eventId}`}
-          title={event.title ?? ''}
-          description={eventDescription ?? ''}
-          shareContextItem={{
-            id: eventId,
-            type: 'event',
-            title: event.title ?? '',
-            description: eventDescription,
-            createdAt: event.start_date ? new Date(event.start_date) : new Date(),
-            startDate: event.start_date ? new Date(event.start_date) : undefined,
-            endDate: event.end_date ? new Date(event.end_date) : undefined,
-            location: event.location_name,
-            city: event.city ?? undefined,
-            postcode: event.post_code ?? undefined,
-            electionsCount,
-            amendmentsCount,
-            groupId: event.group?.id,
-            groupName: event.group?.name,
-          }}
-          compactOnMobile
-        />
-      </ActionBar>
-
-      <EntityWikiMedia
-        imageUrl={event.image_url}
-        videoUrl={event.video_url}
-        alt={event.title ?? ''}
-      />
-
-      {/* Hashtags */}
-      {event.event_hashtags && event.event_hashtags.length > 0 && (
-        <div className="mb-6 hidden md:block">
-          <HashtagDisplay hashtags={extractHashtags(event.event_hashtags)} centered />
-        </div>
-      )}
+              ) : null}
+              {!isCancelled && elections.length > 0 ? (
+                <Button
+                  data-action-id="events.wiki.candidacy.open"
+                  variant="outline"
+                  onClick={() => setElectionsDialogOpen(true)}
+                  className={compactActionButtonClassName}
+                  aria-label={translateText('generated.inline.0428_kandidieren_b1de92a5')}
+                >
+                  <Trophy className="mr-0 h-4 w-4 sm:mr-2" />
+                  <ResponsiveActionLabel
+                    full={translateText('generated.inline.0428_kandidieren_b1de92a5')}
+                    compact={translateText('generated.inline.0428_kandidieren_b1de92a5')}
+                  />
+                </Button>
+              ) : null}
+            </>
+          ) : null}
+          <ShareButton
+            data-action-id="events.wiki.share"
+            url={`/event/${eventId}`}
+            title={event.title ?? ''}
+            description={eventDescription ?? ''}
+            shareContextItem={{
+              id: eventId,
+              type: 'event',
+              title: event.title ?? '',
+              description: eventDescription,
+              createdAt: event.start_date ? new Date(event.start_date) : new Date(),
+              startDate: event.start_date ? new Date(event.start_date) : undefined,
+              endDate: event.end_date ? new Date(event.end_date) : undefined,
+              location: event.location_name,
+              city: event.city ?? undefined,
+              postcode: event.post_code ?? undefined,
+              electionsCount,
+              amendmentsCount,
+              groupId: event.group?.id,
+              groupName: event.group?.name,
+            }}
+            compactOnMobile
+          />
+        </ActionBar>
+        {wikiTags && (
+          <div data-wiki-tags className="hidden md:block">
+            {wikiTags}
+          </div>
+        )}
+      </WikiHeader>
 
       {/* About Tab with Event Details */}
       <InfoTabs

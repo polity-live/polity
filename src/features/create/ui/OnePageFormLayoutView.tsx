@@ -44,7 +44,7 @@ export function OnePageFormLayoutView({
     <div data-create-layout-root className="flex flex-col gap-5">
       <CreateProgressIndicator
         sticky
-        className="-mx-4 sm:-mx-5 lg:-mx-6"
+        className="min-w-0 rounded-[var(--ui-card-radius)]"
         currentStep={activeSection}
         totalSteps={steps.length}
         stepLabels={stepLabels}
@@ -83,6 +83,9 @@ export function OnePageFormLayoutView({
         ))}
       </div>
 
+      {invalidReason && invalidIndex < 0 ? (
+        <CreateSubmitInvalidNotice reason={invalidReason} />
+      ) : null}
       <div data-create-action-bar className="border-t pt-5">
         <Button
           data-action-id="create.one-page.submit"
@@ -103,7 +106,7 @@ export function OnePageFormLayoutView({
             void onSubmit();
           }}
           disabled={isSubmitting}
-          aria-describedby={invalidIndex >= 0 ? 'create-invalid-notice' : undefined}
+          aria-describedby={invalidReason ? 'create-invalid-notice' : undefined}
           data-create-action="submit"
           className="w-full"
           size="lg"

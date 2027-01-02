@@ -40,6 +40,7 @@ export function StatsBar({
       <div
         data-slot="entity-metrics"
         data-mobile-columns={mobileColumnCount}
+        data-item-count={itemCount}
         className={cn(
           'grid w-full items-stretch justify-center gap-x-3 gap-y-4 text-center sm:flex sm:flex-wrap sm:items-start sm:gap-7',
           mobileColumnCount === 1 && 'grid-cols-1 justify-items-start',

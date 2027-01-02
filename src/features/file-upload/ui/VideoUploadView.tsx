@@ -52,7 +52,7 @@ export function VideoUploadView({
 }: VideoUploadViewProps) {
   return (
     <Card className={cn('min-w-0', className)} data-testid="video-upload">
-      <CardContent className="pt-0">
+      <CardContent data-media-upload="video" className="pt-0">
         <div className="space-y-4">
           <div className="text-sm">
             <p className="text-base font-semibold">{label}</p>
@@ -60,7 +60,7 @@ export function VideoUploadView({
           </div>
 
           {previewUrl && (
-            <div className="relative">
+            <div data-slot="video-upload-preview" className="relative">
               <video
                 controls
                 preload="metadata"

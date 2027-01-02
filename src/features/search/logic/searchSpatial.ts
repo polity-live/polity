@@ -1,12 +1,8 @@
 import type { SearchDocument, SearchDocumentCardPayload } from '../types/search-document.types';
 import { translate } from '@/features/shared/hooks/use-translation';
 
-export interface SearchBounds {
-  north: number;
-  south: number;
-  east: number;
-  west: number;
-}
+import type { MapBounds } from '@/features/shared/logic/mapBounds';
+export type SearchBounds = MapBounds;
 
 export interface SpatialCoordinates {
   latitude: number;

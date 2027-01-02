@@ -51,7 +51,7 @@ function checkHierarchicalPathMatch(
 ): boolean {
   const itemPath = getPathOnly(item.href);
   const currentPath = getRouteParts(currentRoute).path;
-  if (!isPrimary || !itemPath) return false;
+  if (!itemPath || (!isPrimary && item.id !== 'operation')) return false;
   return currentPath.startsWith(itemPath + '/');
 }
 

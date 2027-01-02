@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { useSwipeNavigation } from '@/features/shared/hooks/useSwipeNavigation';
 import { Tabs, TabsTrigger } from '@/features/shared/ui/ui/tabs.tsx';
 import { ScrollableTabsList } from '@/features/shared/ui/navigation/ScrollableTabs';
 import { Card, CardContent } from '@/features/shared/ui/ui/card.tsx';
@@ -204,6 +205,25 @@ const InfoTabsContent: React.FC<InfoTabsProps> = ({
     id: `${tabPrefix}-tab-${value}`,
     'aria-controls': `${tabPrefix}-panel-${value}`,
   });
+  const availableTabs = [
+    'about',
+    ...(hasLocationTab ? ['location'] : []),
+    'contact',
+    ...(activity ? ['activity'] : []),
+  ];
+  const tabIndex = availableTabs.indexOf(selectedTab);
+  const changeTab = (next: string) => {
+    setSelectedTab(next);
+    setHasSwitchedTab(true);
+  };
+  const { handlers: swipeTabs } = useSwipeNavigation({
+    canSwipeNext: tabIndex >= 0 && tabIndex < availableTabs.length - 1,
+    canSwipePrev: tabIndex > 0,
+    onSwipeNext: () => changeTab(availableTabs[tabIndex + 1]),
+    onSwipePrev: () => changeTab(availableTabs[tabIndex - 1]),
+    lockSelector:
+      'input, textarea, select, button, a, [role="tablist"], [role="button"], [contenteditable], [data-swipe-lock]:not([data-ui-wiki-tabs]), .leaflet-container, [role="dialog"], video, audio, table',
+  });
   const panelState = { selected: selectedTab, prefix: tabPrefix, animate: hasSwitchedTab };
 
   if (locationItems.length === 0) {
@@ -331,10 +351,9 @@ const InfoTabsContent: React.FC<InfoTabsProps> = ({
     <Tabs
       data-ui-wiki-tabs=""
       value={selectedTab}
-      onValueChange={value => {
-        setSelectedTab(value);
-        setHasSwitchedTab(true);
-      }}
+      data-swipe-lock
+      {...swipeTabs}
+      onValueChange={changeTab}
       className={className}
     >
       <ScrollableTabsList>

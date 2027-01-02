@@ -11,6 +11,7 @@ import {
 import type { KeyboardShortcutDefinition } from '@/features/shared/keyboard/keyboard-shortcut';
 import { useTranslation } from '@/features/shared/hooks/use-translation.ts';
 import React from 'react';
+import { revealSelectedItem } from '@/features/shared/ui/navigation/revealSelectedItem';
 import { Link } from '@tanstack/react-router';
 import { isItemActive } from './nav-helpers.ts';
 import { Loader2 } from 'lucide-react';
@@ -131,6 +132,8 @@ const NavigationIconItem = React.memo(function NavigationIconItem({
         preload="intent"
         aria-label={getNavigationLinkLabel(item)}
         data-navigation-item-id={item.id}
+        data-nav-selected={active || undefined}
+        ref={active ? revealSelectedItem : undefined}
         data-slot="button"
         data-tutorial-anchor={tutorialAnchor(item, isPrimary)}
         className={cn(
@@ -138,7 +141,7 @@ const NavigationIconItem = React.memo(function NavigationIconItem({
           getMotionPreset('colors'),
           getMotionPreset('press'),
           getMotionPreset('iconNudge'),
-          'relative h-12 w-12 flex-shrink-0',
+          'relative h-12 w-12 flex-shrink-0 max-[360px]:w-11',
           active && 'bg-accent text-accent-foreground'
         )}
         onClick={e => {
@@ -177,11 +180,16 @@ export function NavItemListView({
 
   if (navigationView === 'asButton') {
     return (
-      <div className="scrollbar-hide max-h-[70vh] overflow-y-auto">
-        <div className={featureThemeClassName('navigationNavItemListLayout')}>
+      <div className="scrollbar-hide max-h-[70vh] w-full max-w-[42rem] overflow-y-auto">
+        <div
+          className={cn(
+            featureThemeClassName('navigationNavItemListLayout'),
+            'gap-2 p-1 sm:gap-4 sm:p-2'
+          )}
+        >
           {/* Use different layout for fewer items */}
           {navigationItems.length <= 4 ? (
-            <div className="col-span-full flex flex-wrap justify-center gap-8">
+            <div className="col-span-full flex flex-wrap justify-center gap-2 sm:gap-4">
               {navigationItems.map((item: any) => (
                 <NavigationItemTooltip
                   key={item.id}
@@ -194,7 +202,7 @@ export function NavItemListView({
                     asChild
                     variant="ghost"
                     className={cn(
-                      'hover:bg-accent relative h-24 w-24 flex-shrink-0 flex-col gap-2',
+                      'hover:bg-accent relative h-24 w-[calc(50%-0.5rem)] max-w-36 min-w-0 flex-col gap-2 px-1 whitespace-normal',
                       isItemActive(item, currentRoute, isPrimary) &&
                         'bg-accent text-accent-foreground'
                     )}
@@ -203,10 +211,10 @@ export function NavItemListView({
                     <Link
                       to={item.href || '#'}
                       preload="intent"
-                      className="inline-block"
                       aria-label={getNavigationLinkLabel(item)}
                       aria-disabled={loadingItem === item.id}
                       data-navigation-item-id={item.id}
+                      data-nav-selected={isItemActive(item, currentRoute, isPrimary) || undefined}
                       data-tutorial-anchor={tutorialAnchor(item, isPrimary)}
                       data-action-id="navigation.item.overlay.compact.open"
                       onClick={e => {
@@ -220,7 +228,9 @@ export function NavItemListView({
                         }
                       }}
                     >
-                      <span className="order-last text-sm">{item.label}</span>
+                      <span className="order-last max-w-full text-center text-[0.8125rem] leading-tight [overflow-wrap:anywhere] hyphens-auto whitespace-normal">
+                        {item.label}
+                      </span>
                       {loadingItem === item.id ? (
                         <Loader2 className="h-8 w-8 animate-spin" />
                       ) : (
@@ -251,7 +261,7 @@ export function NavItemListView({
                   asChild
                   variant="ghost"
                   className={cn(
-                    'hover:bg-accent relative h-24 w-24 flex-shrink-0 flex-col gap-2',
+                    'hover:bg-accent relative h-24 w-full min-w-0 flex-col gap-2 px-1 whitespace-normal',
                     isItemActive(item, currentRoute, isPrimary) &&
                       'bg-accent text-accent-foreground'
                   )}
@@ -260,10 +270,10 @@ export function NavItemListView({
                   <Link
                     to={item.href || '#'}
                     preload="intent"
-                    className="inline-block"
                     aria-label={getNavigationLinkLabel(item)}
                     aria-disabled={loadingItem === item.id}
                     data-navigation-item-id={item.id}
+                    data-nav-selected={isItemActive(item, currentRoute, isPrimary) || undefined}
                     data-tutorial-anchor={tutorialAnchor(item, isPrimary)}
                     data-action-id="navigation.item.overlay.grid.open"
                     onClick={e => {
@@ -277,7 +287,9 @@ export function NavItemListView({
                       }
                     }}
                   >
-                    <span className="order-last text-sm">{item.label}</span>
+                    <span className="order-last max-w-full text-center text-[0.8125rem] leading-tight [overflow-wrap:anywhere] hyphens-auto whitespace-normal">
+                      {item.label}
+                    </span>
                     {loadingItem === item.id ? (
                       <Loader2 className="h-8 w-8 animate-spin" />
                     ) : (
@@ -308,14 +320,15 @@ export function NavItemListView({
           : 'scrollbar-hide overflow-x-auto md:overflow-visible';
     const listClasses =
       screenType === 'mobile'
-        ? 'flex min-w-max items-center justify-center gap-1 px-2'
+        ? 'flex min-w-max items-center justify-center gap-1 px-2 max-[360px]:gap-0 max-[360px]:px-1'
         : screenType === 'desktop'
           ? 'flex flex-col items-center gap-2'
-          : 'flex min-w-max items-center justify-center gap-1 px-2 md:min-w-0 md:flex-col md:gap-2 md:px-0';
+          : 'flex min-w-max items-center justify-center gap-1 px-2 max-[360px]:gap-0 max-[360px]:px-1 md:min-w-0 md:flex-col md:gap-2 md:px-0';
 
     return (
       <div
-        className={scrollerClasses}
+        className={cn(scrollerClasses, 'overscroll-x-contain')}
+        data-horizontal-rail=""
         data-tutorial-horizontal-scroller={
           isPrimary && screenType !== 'desktop' ? 'primary-navigation' : undefined
         }
@@ -346,16 +359,10 @@ export function NavItemListView({
           : 'scrollbar-hide overflow-x-auto md:overflow-visible';
     const listClasses =
       screenType === 'mobile'
-        ? 'flex min-w-max items-center justify-center gap-1 px-2'
+        ? 'flex min-w-max items-center justify-center gap-1 px-2 max-[360px]:gap-0 max-[360px]:px-1'
         : screenType === 'desktop'
           ? 'flex flex-col gap-2'
-          : 'flex min-w-max items-center justify-center gap-1 px-2 md:min-w-0 md:flex-col md:gap-2 md:px-0';
-    const linkClasses =
-      screenType === 'mobile'
-        ? 'inline-block'
-        : screenType === 'desktop'
-          ? 'inline-block w-full'
-          : 'inline-block md:w-full';
+          : 'flex min-w-max items-center justify-center gap-1 px-2 max-[360px]:gap-0 max-[360px]:px-1 md:min-w-0 md:flex-col md:gap-2 md:px-0';
     const buttonClasses =
       screenType === 'mobile'
         ? 'hover:bg-accent flex h-16 min-w-16 flex-shrink-0 flex-col gap-1 px-2'
@@ -371,7 +378,8 @@ export function NavItemListView({
 
     return (
       <div
-        className={scrollerClasses}
+        className={cn(scrollerClasses, 'overscroll-x-contain')}
+        data-horizontal-rail=""
         data-tutorial-horizontal-scroller={
           isPrimary && screenType !== 'desktop' ? 'primary-navigation' : undefined
         }
@@ -397,9 +405,10 @@ export function NavItemListView({
                 <Link
                   to={item.href || '#'}
                   preload="intent"
-                  className={linkClasses}
+                  ref={isItemActive(item, currentRoute, isPrimary) ? revealSelectedItem : undefined}
                   aria-label={getNavigationLinkLabel(item)}
                   data-navigation-item-id={item.id}
+                  data-nav-selected={isItemActive(item, currentRoute, isPrimary) || undefined}
                   data-tutorial-anchor={tutorialAnchor(item, isPrimary)}
                   data-action-id="navigation.item.labeled.open"
                   onClick={e => {
@@ -409,7 +418,6 @@ export function NavItemListView({
                     }
                   }}
                 >
-                  <span className={cn('order-last', labelClasses)}>{item.label}</span>
                   <NavigationItemIcon
                     item={item}
                     className={cn(
@@ -417,6 +425,7 @@ export function NavItemListView({
                       isItemActive(item, currentRoute, isPrimary) && 'text-primary'
                     )}
                   />
+                  <span className={labelClasses}>{item.label}</span>
                 </Link>
               </Button>
             </NavigationItemTooltip>

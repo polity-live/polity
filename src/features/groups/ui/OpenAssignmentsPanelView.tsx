@@ -207,7 +207,7 @@ export function OpenAssignmentsPanelView({
       </section>
 
       <Dialog open={!!activeEventAssignment} onOpenChange={closeEventDialog}>
-        <ManagementDialogContent className="sm:max-w-4xl">
+        <ManagementDialogContent desktopSize="editor">
           <ManagementDialogHeader>
             <DialogTitle>
               {activeEventAssignment?.kind === 'role_renewal'

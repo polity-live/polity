@@ -102,6 +102,7 @@ export function TodoDetailPageView({
       </div>
 
       <Card
+        data-ui-todo-panel="details"
         data-tutorial-anchor={
           getTodoTutorialAnchor(todo) === 'tutorial-assistant-todo'
             ? 'todo-status-in-progress'
@@ -154,7 +155,7 @@ export function TodoDetailPageView({
       </Card>
 
       {!isEditing ? (
-        <Card className="mt-6">
+        <Card data-ui-todo-panel="discussion" className="mt-6">
           <CardContent className="pt-6">
             <TodoDiscussionTabs activity={activity} discussion={discussion} resetKey={todo.id} />
           </CardContent>

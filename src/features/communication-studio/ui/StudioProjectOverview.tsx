@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react';
 import { useQuery } from '@/zero/observed-query';
 import { queries } from '@/zero/queries';
 import { Plus } from 'lucide-react';
+import { cn } from '@/features/shared/utils/utils';
+import { studioCover } from '@/features/shared/logic/studioCover';
 import { CollectionToolbar } from '@/features/shared/ui/collections/CollectionToolbar';
 import { EntityListRow } from '@/features/shared/ui/collections/EntityListRow';
 import { useCollectionView } from '@/features/shared/ui/collections/useCollectionView';
@@ -83,14 +85,14 @@ export function StudioProjectOverview({
             <SmartLink
               data-action-id="communication-studio.studio-workspace.open"
               key={project.id}
-              className="group focus-visible:ring-ring min-w-0 rounded-[var(--ui-card-radius)] text-left focus-visible:ring-2"
+              {...studioCover(project.id)}
+              className="focus-visible:ring-ring flex min-w-0 flex-col overflow-hidden rounded-[var(--ui-card-radius)] border text-left focus-visible:ring-2"
               href={projectHref(project.id)}
             >
-              <div className="text-foreground mb-3 flex aspect-[16/9] items-center justify-center overflow-hidden rounded-[var(--ui-card-radius)] bg-[var(--ui-field)] px-5 text-center text-xl font-bold tracking-tight [overflow-wrap:anywhere] group-hover:bg-[var(--ui-selection)]">
-                {project.title}
+              <div data-studio-cover>
+                <span className="relative [overflow-wrap:anywhere]">{project.title}</span>
               </div>
-              <span className="font-semibold">{project.title}</span>
-              <p className="text-muted-foreground text-sm">
+              <p className="text-muted-foreground px-4 py-3 text-sm font-medium">
                 {tr(project.kind)}
                 {project.is_template ? ` · ${tr('templateSaved')}` : ''}
                 {!groupId && project.owner_id !== ownerId ? ` · ${tr('sharedWithMe')}` : ''}
@@ -103,7 +105,7 @@ export function StudioProjectOverview({
   );
 
   return (
-    <main className="mx-auto max-w-6xl space-y-5 p-4 md:p-8">
+    <main className={cn('w-full space-y-5 py-3 md:py-6', groupId && 'sm:px-4')}>
       <h1 className="sr-only">{tr('title')}</h1>
       {failure && (
         <p role="alert" className="text-destructive">

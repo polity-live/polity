@@ -8,7 +8,6 @@ interface CreateFlowFrameProps {
   action?: ReactNode;
   children: ReactNode;
   isCarouselLayout: boolean;
-  settingsAligned?: boolean;
 }
 
 export function CreateFlowFrame({
@@ -16,13 +15,11 @@ export function CreateFlowFrame({
   action,
   children,
   isCarouselLayout,
-  settingsAligned = false,
 }: CreateFlowFrameProps) {
   return (
     <section
       className={cn(
-        'mx-auto w-full px-4 py-4 sm:px-5 lg:px-6',
-        settingsAligned ? 'max-w-4xl' : 'max-w-3xl',
+        'w-full py-4',
         isCarouselLayout ? 'flex min-h-0 flex-1 flex-col' : 'space-y-2 sm:py-6'
       )}
       data-testid="create-flow-frame"

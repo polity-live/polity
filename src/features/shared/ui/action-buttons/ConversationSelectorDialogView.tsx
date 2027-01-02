@@ -1,4 +1,5 @@
 'use client';
+import { SelectionRow, SelectionLabel } from '@/features/shared/ui/dialog/SelectionRow';
 import { MessageSquare, Search } from 'lucide-react';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/features/shared/ui/ui/avatar';
@@ -49,21 +50,22 @@ export function ConversationSelectorDialogView({
 }: ConversationSelectorDialogViewProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[500px]">
+      <DialogContent desktopSize="selection" data-selection-dialog="">
         <DialogHeader>
           <DialogTitle>{title ?? t('common.share.title')}</DialogTitle>
         </DialogHeader>
-        <div className="space-y-4 py-4">
+        <div data-selection-body="">
           <div className="relative">
             <Search className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
             <Input
+              aria-label={searchPlaceholder ?? t('common.share.searchConversations')}
               placeholder={searchPlaceholder ?? t('common.share.searchConversations')}
               value={searchQuery}
               onChange={event => setSearchQuery(event.target.value)}
               className="pl-9"
             />
           </div>
-          <div className="max-h-[400px] space-y-2 overflow-y-auto">
+          <div data-selection-results="">
             {isLoading ? (
               <SectionSkeleton
                 rows={4}
@@ -85,49 +87,49 @@ export function ConversationSelectorDialogView({
                 const isSending = sending === conversation.id;
                 const isPending = conversation.status === 'pending';
 
+                const detail = conversation.handle ? '@' + conversation.handle : null;
                 return (
-                  <button
-                    key={conversation.id}
-                    type="button"
-                    onClick={() => handleShareToConversation(conversation.id)}
-                    disabled={isSending || isPending || !onShareToConversation}
-                    className={cn(
-                      'hover:bg-accent flex w-full items-center gap-3 rounded-lg p-3 text-left transition-colors',
-                      isSending && 'opacity-50'
-                    )}
-                  >
-                    <Avatar className="h-12 w-12 shrink-0">
-                      <AvatarImage src={conversation.avatar ?? undefined} />
-                      <AvatarFallback>
-                        {conversation.name?.[0]?.toUpperCase() || 'U'}
-                      </AvatarFallback>
-                    </Avatar>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-2">
-                        <p className="truncate font-semibold">{conversation.name}</p>
-                        {conversation.isGroup && conversation.participantCount !== undefined ? (
-                          <Badge variant="secondary" className="text-xs">
-                            {conversation.participantCount}
-                          </Badge>
-                        ) : null}
-                        {isPending ? (
-                          <Badge variant="outline" className="text-xs">
-                            {t('common.labels.pending')}
-                          </Badge>
-                        ) : null}
-                      </div>
-                      {conversation.handle ? (
-                        <p className="text-muted-foreground truncate text-sm">
-                          @{conversation.handle}
-                        </p>
+                  <SelectionRow key={conversation.id} name={conversation.name} detail={detail}>
+                    <button
+                      type="button"
+                      onClick={() => handleShareToConversation(conversation.id)}
+                      disabled={isSending || isPending || !onShareToConversation}
+                      className={cn(
+                        'hover:bg-accent flex w-full items-center gap-3 rounded-xl p-2 text-left transition-colors',
+                        isSending && 'opacity-50'
+                      )}
+                    >
+                      <Avatar className="h-9 w-9 shrink-0">
+                        <AvatarImage src={conversation.avatar ?? undefined} />
+                        <AvatarFallback>
+                          {conversation.name?.[0]?.toUpperCase() || 'U'}
+                        </AvatarFallback>
+                      </Avatar>
+                      <SelectionLabel
+                        name={conversation.name}
+                        detail={detail}
+                        badges={
+                          <>
+                            {conversation.isGroup && conversation.participantCount !== undefined ? (
+                              <Badge variant="secondary" className="text-xs">
+                                {conversation.participantCount}
+                              </Badge>
+                            ) : null}
+                            {isPending ? (
+                              <Badge variant="outline" className="text-xs">
+                                {t('common.labels.pending')}
+                              </Badge>
+                            ) : null}
+                          </>
+                        }
+                      />
+                      {isSending ? (
+                        <div className="text-muted-foreground text-xs">
+                          {t('common.labels.sending')}
+                        </div>
                       ) : null}
-                    </div>
-                    {isSending ? (
-                      <div className="text-muted-foreground text-xs">
-                        {t('common.labels.sending')}
-                      </div>
-                    ) : null}
-                  </button>
+                    </button>
+                  </SelectionRow>
                 );
               })
             )}

@@ -40,13 +40,15 @@ export function FormCard({
   return (
     <div
       className={cn(
-        'bg-background flex min-h-dvh items-center justify-center px-6 py-10',
+        'flex min-h-[calc(100dvh-var(--app-shell-mobile-top-offset,0rem)-var(--app-shell-mobile-bottom-offset,0rem))] items-center justify-center px-5 py-5 sm:px-6 sm:py-8',
         pageClassName
       )}
     >
       <Card surface="canvas" data-ui-page="access" className={cn('w-full max-w-md', className)}>
-        <CardHeader className="mb-7 text-left">
-          {icon ? <div className="mb-4 flex justify-start">{icon}</div> : null}
+        <CardHeader className="mb-3 text-left sm:mb-5">
+          {icon ? (
+            <div className="mb-2 flex justify-start [&>svg]:size-9 sm:[&>svg]:size-10">{icon}</div>
+          ) : null}
           <CardTitle
             ref={headingRef}
             tabIndex={focusTitle ? -1 : undefined}

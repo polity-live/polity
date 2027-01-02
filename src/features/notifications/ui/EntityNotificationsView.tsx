@@ -2,7 +2,8 @@ import type { MouseEvent } from 'react';
 import { Bell, Check, CheckCheck } from 'lucide-react';
 
 import { BadgeControl } from '@/features/shared/ui/status';
-import { EntitySearchBar } from '@/features/shared/ui/typeahead/EntitySearchBar';
+import { NotificationToolbar } from './NotificationToolbar';
+import { usePreviewGestures } from '@/features/shared/hooks/usePreviewGestures';
 import { Button } from '@/features/shared/ui/ui/button.tsx';
 import { ScrollableTabsList } from '@/features/shared/ui/navigation/ScrollableTabs';
 import { Tabs, TabsContent, TabsTrigger } from '@/features/shared/ui/ui/tabs.tsx';
@@ -75,58 +76,55 @@ export function EntityNotificationsView({
   const filteredUnreadCount = counts?.unread ?? unreadNotifications.length;
   const totalUnreadCount = unreadCount ?? unreadNotifications.length;
 
+  const previewGestures = usePreviewGestures();
   return (
-    <div className="space-y-6">
+    <div data-ui-notifications="" className="w-full" {...previewGestures}>
       <Tabs defaultValue="all" className="w-full">
         <header className="sr-only">
           <h2>{labels.title}</h2>
           <p>{labels.statusDescription}</p>
         </header>
 
-        <div className="mb-4">
-          <EntitySearchBar
-            searchQuery={searchQuery}
-            onSearchQueryChange={onSearchQueryChange}
-            placeholder={labels.searchPlaceholder}
-          />
-        </div>
-
-        <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center">
-          <div className="min-w-0 flex-initial">
-            <ScrollableTabsList className="w-fit max-w-full">
-              <TabsTrigger data-action-id="notifications.entity-tabs.select.all" value="all">
-                {labels.all}
-                <BadgeControl variant="secondary" className="ml-2">
-                  {allCount}
+        <NotificationToolbar
+          query={searchQuery}
+          onQueryChange={onSearchQueryChange}
+          placeholder={labels.searchPlaceholder}
+          actions={
+            totalUnreadCount > 0 ? (
+              <Button
+                data-action-id="notifications.entity.mark-all.read"
+                className="max-w-full"
+                onClick={onMarkAllAsRead}
+                variant="outline"
+              >
+                <CheckCheck className="size-4" />
+                {labels.markAllRead}
+              </Button>
+            ) : null
+          }
+        >
+          <ScrollableTabsList className="w-fit max-w-full">
+            <TabsTrigger data-action-id="notifications.entity-tabs.select.all" value="all">
+              {labels.all}
+              <BadgeControl variant="secondary" className="ml-2">
+                {allCount}
+              </BadgeControl>
+            </TabsTrigger>
+            <TabsTrigger data-action-id="notifications.entity-tabs.select.unread" value="unread">
+              {labels.unread}
+              {filteredUnreadCount > 0 ? (
+                <BadgeControl variant="default" className="ml-2">
+                  {filteredUnreadCount}
                 </BadgeControl>
-              </TabsTrigger>
-              <TabsTrigger data-action-id="notifications.entity-tabs.select.unread" value="unread">
-                {labels.unread}
-                {filteredUnreadCount > 0 ? (
-                  <BadgeControl variant="default" className="ml-2">
-                    {filteredUnreadCount}
-                  </BadgeControl>
-                ) : null}
-              </TabsTrigger>
-              <TabsTrigger data-action-id="notifications.entity-tabs.select.read" value="read">
-                {labels.read}
-              </TabsTrigger>
-            </ScrollableTabsList>
-          </div>
-          {totalUnreadCount > 0 ? (
-            <Button
-              data-action-id="notifications.entity.mark-all.read"
-              className="shrink-0"
-              onClick={onMarkAllAsRead}
-              variant="outline"
-            >
-              <CheckCheck className="mr-2 h-4 w-4" />
-              {labels.markAllRead}
-            </Button>
-          ) : null}
-        </div>
+              ) : null}
+            </TabsTrigger>
+            <TabsTrigger data-action-id="notifications.entity-tabs.select.read" value="read">
+              {labels.read}
+            </TabsTrigger>
+          </ScrollableTabsList>
+        </NotificationToolbar>
 
-        <TabsContent value="all" className="mt-6">
+        <TabsContent value="all" className="mt-0">
           <NotificationsList
             notifications={filteredNotifications}
             virtualQuery={{
@@ -151,7 +149,7 @@ export function EntityNotificationsView({
           />
         </TabsContent>
 
-        <TabsContent value="unread" className="mt-6">
+        <TabsContent value="unread" className="mt-0">
           <NotificationsList
             notifications={unreadNotifications}
             virtualQuery={{
@@ -176,7 +174,7 @@ export function EntityNotificationsView({
           />
         </TabsContent>
 
-        <TabsContent value="read" className="mt-6">
+        <TabsContent value="read" className="mt-0">
           <NotificationsList
             notifications={readNotifications}
             virtualQuery={{

@@ -1032,7 +1032,7 @@
     "src/features/communication-studio/ui/StudioShowTools.tsx#ShowSelect-aea095ffe4": {
       "actionId": "communication-studio.studio-show-tools.activate.showselect-aea095ffe4"
     },
-    "src/features/communication-studio/ui/StudioToolbarMenu.tsx#DropdownMenuTrigger-a68a27f74d": {
+    "src/features/communication-studio/ui/StudioToolbarMenu.tsx#DropdownMenuTrigger-f9332ab764": {
       "actionId": "communication-studio.toolbar.menu.open"
     },
     "src/features/charts/ui/DataViewDialogView.tsx#CollapsibleTrigger-f5ba1c8aab-2": {

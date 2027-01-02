@@ -4,9 +4,10 @@ import { FormControlLabel } from '@/features/shared/ui/form';
 import { Avatar, AvatarFallback, AvatarImage } from '@/features/shared/ui/ui/avatar';
 import { Calendar, Tag, Users, Building2, AlertTriangle } from 'lucide-react';
 import { Link } from '@tanstack/react-router';
-import { Todo, TodoStatus, TodoPriority } from '../types/todo.types';
-import { formatTodoDate, formatTodoDateTime, isOverdue } from '../utils/todoFormatters';
-import { TodoStatusIcon } from './TodoStatusIcon';
+import { Todo, TodoPriority } from '../types/todo.types';
+import { formatTodoDate, isOverdue } from '../utils/todoFormatters';
+import { TodoTimestamps } from './TodoTimestamps';
+import { TodoStatusLabel } from './TodoStatusLabel';
 import { TodoPriorityBadge, TodoPriorityIcon } from './TodoPriorityBadge';
 import { TodoLinkedTargets } from './TodoLinkedTargets';
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
@@ -27,10 +28,7 @@ export function TodoDetailView({ todo }: TodoDetailViewProps) {
           <FormControlLabel className="mb-2 block text-sm font-medium">
             {translateText('generated.inline.0688_status_bae7d5be')}
           </FormControlLabel>
-          <div className="flex items-center gap-2">
-            <TodoStatusIcon status={(todo.status ?? 'pending') as TodoStatus} />
-            <span className="capitalize">{(todo.status ?? '').replace('_', ' ')}</span>
-          </div>
+          <TodoStatusLabel status={todo.status} />
         </div>
 
         <div>
@@ -39,7 +37,10 @@ export function TodoDetailView({ todo }: TodoDetailViewProps) {
           </FormControlLabel>
           <div className="flex items-center gap-2">
             <TodoPriorityIcon priority={(todo.priority ?? 'medium') as TodoPriority} />
-            <TodoPriorityBadge priority={(todo.priority ?? 'medium') as TodoPriority} />
+            <TodoPriorityBadge
+              priority={todo.priority ?? 'medium'}
+              label={translateText(`features.todos.priority.${todo.priority ?? 'medium'}`)}
+            />
           </div>
         </div>
       </div>
@@ -94,10 +95,17 @@ export function TodoDetailView({ todo }: TodoDetailViewProps) {
           >
             <Avatar className="h-6 w-6">
               <AvatarImage src={todo.creator.avatar ?? undefined} />
-              <AvatarFallback>{todo.creator.email?.[0]?.toUpperCase() || '?'}</AvatarFallback>
+              <AvatarFallback>
+                {(
+                  todo.creator.first_name?.[0] ||
+                  todo.creator.last_name?.[0] ||
+                  todo.creator.email?.[0]
+                )?.toUpperCase() || '?'}
+              </AvatarFallback>
             </Avatar>
-            <span>
-              {todo.creator.email?.split('@')[0] ||
+            <span className="min-w-0 [overflow-wrap:anywhere]">
+              {[todo.creator.first_name, todo.creator.last_name].filter(Boolean).join(' ') ||
+                todo.creator.email?.split('@')[0] ||
                 translateText('generated.inline.0031_unknown_bc7819b3')}
             </span>
           </Link>
@@ -173,25 +181,7 @@ export function TodoDetailView({ todo }: TodoDetailViewProps) {
         </div>
       )}
 
-      {/* Metadata */}
-      <div className="text-muted-foreground border-t pt-4 text-xs">
-        <div className="grid grid-cols-2 gap-2">
-          <div>
-            {translateText('generated.inline.0084_created_0c78dab1')}
-            {todo.created_at ? formatTodoDateTime(todo.created_at) : 'N/A'}
-          </div>
-          <div>
-            {translateText('generated.inline.0413_updated_702cad2f')}
-            {todo.updated_at ? formatTodoDateTime(todo.updated_at) : 'N/A'}
-          </div>
-          {todo.completed_at && (
-            <div className="col-span-2">
-              {translateText('generated.inline.1178_completed_208409ff')}
-              {formatTodoDateTime(todo.completed_at)}
-            </div>
-          )}
-        </div>
-      </div>
+      <TodoTimestamps todo={todo} />
     </div>
   );
 }

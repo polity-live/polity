@@ -807,12 +807,16 @@ const KonvaStudioCanvas = forwardRef<StudioCanvasHandle, Props>(
     const controls = useRef<Konva.Layer>(null);
     const transformer = useRef<Konva.Transformer>(null);
     const [viewport, setViewport] = useState({ width: 1, height: 1 });
-    const initialFit = useRef(false);
+
     const focusSequence = useRef(0);
     const latestDocument = useRef(props.document);
     latestDocument.current = props.document;
     const [zoom, setZoom] = useState(1);
     const [pan, setPan] = useState({ x: 0, y: 0 });
+    // Resize the fitted overview until a manual pan, zoom or focus changes the view.
+    const fittedView = useRef<{ viewport: typeof viewport; zoom: number; pan: typeof pan } | null>(
+      null
+    );
     const [activeTool, setActiveTool] = useState<StudioTool>('selection');
     const [toolLocked, setToolLocked] = useState(false);
     const [rounded, setRounded] = useState(false);
@@ -1382,11 +1386,13 @@ const KonvaStudioCanvas = forwardRef<StudioCanvasHandle, Props>(
             (viewport.height - padding) / Math.max(1, bottom - top)
           )
         );
-        setZoom(next);
-        setPan({
+        const offset = {
           x: (viewport.width - (left + right) * next) / 2,
           y: (viewport.height - (top + bottom) * next) / 2,
-        });
+        };
+        if (mode === 'all') fittedView.current = { viewport, zoom: next, pan: offset };
+        setZoom(next);
+        setPan(offset);
       },
       [paintOrder, props.document, props.selected, viewport, props.fit, props.editable]
     );
@@ -1399,9 +1405,16 @@ const KonvaStudioCanvas = forwardRef<StudioCanvasHandle, Props>(
 
     useEffect(() => {
       if (viewport.width <= 1 || viewport.height <= 1) return;
-      if (props.fit === 'contain') fitRef.current('all');
-      else if (!initialFit.current) {
-        initialFit.current = true;
+      const previous = fittedView.current;
+      const resized =
+        previous &&
+        (previous.viewport.width !== viewport.width ||
+          previous.viewport.height !== viewport.height);
+      if (
+        props.fit === 'contain' ||
+        !previous ||
+        (resized && previous.zoom === zoomRef.current && previous.pan === panRef.current)
+      ) {
         fitRef.current('all');
       }
     }, [

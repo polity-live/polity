@@ -114,6 +114,9 @@ export function FileDropzone({
         isDisabled && 'pointer-events-none opacity-70',
         className
       )}
+      data-slot="file-dropzone"
+      data-drag-active={isDragActive}
+      aria-busy={busy}
       data-testid={testId}
       onDragEnter={event => {
         event.preventDefault();
@@ -142,10 +145,14 @@ export function FileDropzone({
       }}
     >
       <div className="mx-auto flex max-w-md flex-col items-center gap-4 text-center">
-        <div className="bg-background flex size-12 items-center justify-center rounded-xl border shadow-sm">
+        <div
+          data-drop-icon
+          aria-hidden="true"
+          className="bg-background flex size-12 items-center justify-center rounded-xl border shadow-sm"
+        >
           <UploadIcon className="text-primary size-5" />
         </div>
-        <div className="space-y-1 text-sm">
+        <div data-drop-copy className="space-y-1 text-sm">
           <p className="font-medium">{isDragActive ? activeLabel : idleLabel}</p>
           {hint ? <p className="text-muted-foreground">{hint}</p> : null}
         </div>

@@ -1,4 +1,5 @@
 'use client';
+import { useRef } from 'react';
 import {
   BadgeControl,
   getAmendmentProcessInfoBadgeClassName as getInfoBadgeClassName,
@@ -313,6 +314,7 @@ export function AmendmentProcessFlowView({
   saveBranchEventReplan,
   handleConfirmSelection,
 }: AmendmentProcessFlowViewProps) {
+  const pathTrigger = useRef<HTMLButtonElement>(null);
   const processSubmissionActive = processSubmission.isActive;
 
   if (isLoading) {
@@ -320,7 +322,11 @@ export function AmendmentProcessFlowView({
   }
 
   return (
-    <div className="space-y-6">
+    <div
+      data-amendment-process
+      className="mx-auto w-full space-y-6"
+      data-empty={!currentRun && !historicalRuns.length && !groupDecisions.length}
+    >
       <Card surface="canvas">
         <CardHeader className="pb-4">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
@@ -338,6 +344,7 @@ export function AmendmentProcessFlowView({
 
             {canManageProcess ? (
               <Button
+                ref={pathTrigger}
                 data-action-id="amendments.process-path.open.selector"
                 data-tutorial-anchor={
                   !currentRun && !selectorOpen ? 'tutorial-process-start-group' : undefined
@@ -409,7 +416,7 @@ export function AmendmentProcessFlowView({
               ) : null}
             </>
           ) : (
-            <div className="border-border bg-muted/30 rounded-lg border border-dashed p-4 text-sm">
+            <div className="text-muted-foreground text-sm">
               {t('features.amendments.process.noCurrentRun')}
             </div>
           )}
@@ -1154,7 +1161,14 @@ export function AmendmentProcessFlowView({
           }}
         >
           <ScrollableDialogContent
+            data-process-selector
             showCloseButton={!processSubmissionActive}
+            onCloseAutoFocus={event => {
+              if (!isAppTutorialActiveInDocument() && pathTrigger.current?.isConnected) {
+                event.preventDefault();
+                pathTrigger.current.focus({ preventScroll: true });
+              }
+            }}
             onInteractOutside={event => {
               if (
                 isAppTutorialActiveInDocument() &&
@@ -1252,7 +1266,7 @@ export function AmendmentProcessFlowView({
                       setPendingSelection(null);
                     }}
                   >
-                    {t('common.cancel')}
+                    {t('common.actions.cancel')}
                   </Button>
                   <Button
                     data-action-id="amendments.process-selection.confirm.path"

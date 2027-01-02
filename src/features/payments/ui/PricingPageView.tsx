@@ -69,23 +69,31 @@ export function PricingPageView({
   const { language } = useTranslation();
   const parsedCustomAmount = Number(customAmount);
   return (
-    <PageShell contentClassName="max-w-6xl py-12 sm:py-16">
+    <PageShell
+      className="public-info-page"
+      contentClassName="max-w-7xl space-y-9 px-5 py-8 sm:py-12"
+    >
       <PageHeader title={title} description={subtitle} className="items-start text-left" />
 
       <Section>
-        <div className="grid gap-4 tabular-nums md:grid-cols-2 xl:grid-cols-4">
+        <div className="grid gap-5 tabular-nums md:grid-cols-2 xl:grid-cols-4">
           {tiers.map((tier: any) => (
             <Card
               key={tier.key}
-              className={cn('flex h-full flex-col', tier.highlighted && 'border-primary shadow-md')}
+              data-price-tier={tier.key}
+              data-featured={tier.highlighted || undefined}
+              className={cn(
+                'flex h-full min-w-0 flex-col',
+                tier.highlighted && 'border-primary shadow-md'
+              )}
             >
-              <CardHeader>
-                <CardTitle className="text-2xl">{tier.name}</CardTitle>
-                <div className="mt-2">
+              <CardHeader className="gap-2 space-y-0 p-5">
+                <CardTitle className="text-xl">{tier.name}</CardTitle>
+                <div className="flex min-h-12 flex-wrap items-baseline gap-x-1.5">
                   {tier.acceptsCustomAmount ? (
                     <div className="flex min-w-0 flex-wrap items-baseline gap-x-1 gap-y-1">
                       <span className="shrink-0 text-sm font-semibold">EUR</span>
-                      <FormFieldShell className="w-20 shrink-0">
+                      <FormFieldShell className="w-24 shrink-0">
                         {({ id }) => (
                           <FormControlInput
                             id={id}
@@ -95,7 +103,7 @@ export function PricingPageView({
                             placeholder="0"
                             value={customAmount}
                             onChange={event => onCustomAmountChange(event.target.value)}
-                            className="h-auto w-full rounded-none border-0 border-b-2 px-1 py-0 text-3xl font-bold focus-visible:ring-0"
+                            className="h-12 w-full px-2 py-0 text-2xl font-bold md:text-2xl"
                           />
                         )}
                       </FormFieldShell>
@@ -124,9 +132,9 @@ export function PricingPageView({
                     </>
                   )}
                 </div>
-                <CardDescription className="mt-2">{tier.description}</CardDescription>
+                <CardDescription className="leading-6">{tier.description}</CardDescription>
               </CardHeader>
-              <CardContent className="grow">
+              <CardContent className="grow px-5 pb-6">
                 <ul className="space-y-2">
                   {tier.features.map((feature: any) => (
                     <li key={feature} className="flex items-start gap-2 text-sm">
@@ -136,7 +144,7 @@ export function PricingPageView({
                   ))}
                 </ul>
               </CardContent>
-              <CardFooter>
+              <CardFooter className="px-5 pb-5">
                 <Button
                   asChild
                   className="w-full"
@@ -159,8 +167,8 @@ export function PricingPageView({
         </p>
       </Section>
 
-      <Section className="bg-muted/50 -mx-4 px-4 py-12 text-center sm:-mx-6 lg:-mx-8">
-        <div className="mx-auto max-w-3xl space-y-4">
+      <Section className="border-t pt-8 text-left">
+        <div className="max-w-3xl space-y-4">
           <h2 className="text-2xl font-bold">{philosophyTitle}</h2>
           <p className="text-muted-foreground">
             {philosophyIntro} <strong>{philosophyBold}</strong>
@@ -169,8 +177,8 @@ export function PricingPageView({
         </div>
       </Section>
 
-      <Section className="text-center">
-        <div className="mx-auto flex max-w-xl flex-col items-center gap-4">
+      <Section className="text-left">
+        <div className="flex max-w-3xl flex-col items-start gap-4">
           <h2 className="text-2xl font-bold">{enterpriseTitle}</h2>
           <p className="text-muted-foreground">{enterpriseDescription}</p>
           <ContactDialog>

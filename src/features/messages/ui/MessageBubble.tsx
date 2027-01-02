@@ -30,7 +30,7 @@ export function MessageBubble({
   isAssistantConversation = false,
   resolveAttachmentCardData,
 }: MessageBubbleProps) {
-  const { t } = useTranslation();
+  const { language, t } = useTranslation();
   let projectContext;
   let outcome: string | undefined;
   try {
@@ -117,7 +117,7 @@ export function MessageBubble({
                 useFlatAssistantLayout && 'mt-2'
               )}
             >
-              {formatTime(message.created_at)}
+              {formatTime(message.created_at, language)}
             </p>
           </div>
         )}
@@ -143,7 +143,7 @@ export function MessageBubble({
 
         {!hasContent && (
           <p className={cn('text-muted-foreground px-1 text-xs', isOwnMessage && 'text-right')}>
-            {formatTime(message.created_at)}
+            {formatTime(message.created_at, language)}
           </p>
         )}
       </div>

@@ -71,6 +71,7 @@ vi.mock('../../navigation/SmartLink', () => ({
 }));
 afterEach(() => {
   cleanup();
+  vi.unstubAllGlobals();
   queryState.loading = false;
   queryState.available = true;
   queryState.row = null;
@@ -269,6 +270,56 @@ describe('workspace preview history and focus', () => {
     expect((await screen.findByRole('status')).textContent).toBe('common.workspace.unavailable');
     expect(screen.queryByRole('link', { name: 'common.workspace.openPage' })).toBeNull();
     expect(router.state.location.searchStr).toBe('?status=pending');
+  });
+
+  it('isolates preview keys and only dismisses a mobile pull from the title', async () => {
+    const router = await setup('/todos#preview=todo:one');
+    const dialog = await screen.findByRole('dialog');
+    expect(dialog.hasAttribute('data-swipe-lock')).toBe(true);
+    const title = screen.getByRole('heading', { name: 'Prepare agenda' });
+    const body = screen.getByRole('region', { name: 'Prepare agenda' });
+    let mobile = true;
+    let reduced = false;
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query.includes('max-width') ? mobile : reduced,
+    }));
+    const finger = (y: number, x = 25) => ({ clientX: x, clientY: y });
+    const contact = (...touches: ReturnType<typeof finger>[]) => ({
+      touches,
+      changedTouches: touches,
+    });
+    const start = () => fireEvent.touchStart(title, contact(finger(30)));
+    const end = (y: number) =>
+      fireEvent.touchEnd(title, { touches: [], changedTouches: [finger(y)] });
+
+    fireEvent.touchStart(body, contact(finger(30)));
+    fireEvent.touchEnd(body, { touches: [], changedTouches: [finger(150)] });
+    start();
+    fireEvent.touchMove(title, contact(finger(66)));
+    expect(dialog.style.translate).toContain('36px');
+    end(66);
+    expect(dialog.hasAttribute('data-pulling')).toBe(false);
+    start();
+    fireEvent.touchMove(title, contact(finger(32, 90)));
+    end(160);
+    start();
+    fireEvent.touchMove(title, contact(finger(70), finger(80)));
+    end(160);
+    start();
+    fireEvent.touchCancel(title);
+    end(160);
+    mobile = false;
+    start();
+    end(160);
+    expect(router.state.location.hash).toBe('preview=todo:one');
+
+    reduced = true;
+    mobile = true;
+    start();
+    fireEvent.touchMove(title, contact(finger(130)));
+    expect(dialog.hasAttribute('data-pulling')).toBe(false);
+    end(140);
+    await waitFor(() => expect(router.state.location.hash).toBe(''));
   });
 
   it('closes a directly linked preview without leaving the source page', async () => {

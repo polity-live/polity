@@ -86,7 +86,7 @@ export function CalendarItemDetailsDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <ScrollableDialogContent className="flex flex-col sm:max-w-xl">
+      <ScrollableDialogContent desktopSize="form" className="flex flex-col">
         <DialogHeader className="shrink-0">
           <div className="flex flex-wrap items-center gap-2 pr-8">
             <BadgeControl variant="outline">

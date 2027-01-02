@@ -10,6 +10,9 @@
 @import './styles/design-system.css';
 /* Page composition is shared by the three appearance presets. */
 @import './styles/content.css';
+@import './styles/roster.css';
+@import './styles/glass.css';
+@import './styles/white.css';
 
 @plugin '@tailwindcss/typography';
 @plugin 'tailwind-scrollbar-hide';
@@ -503,21 +506,6 @@ code {
     transform: translateX(-50%) scale(0.82);
   }
 }
-@keyframes landing-cta-sheen {
-  0%,
-  35% {
-    transform: translateX(-140%) skewX(-18deg);
-    opacity: 0;
-  }
-  48% {
-    opacity: 0.55;
-  }
-  70%,
-  100% {
-    transform: translateX(220%) skewX(-18deg);
-    opacity: 0;
-  }
-}
 @keyframes landing-network-edge-flow {
   to {
     stroke-dashoffset: -36;
@@ -984,46 +972,28 @@ code {
   }
 
   .landing-hero-primary-cta {
-    position: relative;
-    overflow: hidden;
-    isolation: isolate;
+    box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--primary) 36%, transparent);
   }
 
-  .landing-hero-primary-cta::after {
-    content: '';
-    position: absolute;
-    inset-block: -35%;
-    left: 0;
-    width: 32%;
-    pointer-events: none;
-    background: linear-gradient(
-      90deg,
-      transparent,
-      color-mix(in oklab, var(--primary-foreground) 34%, transparent),
-      transparent
-    );
-    animation: landing-cta-sheen 5.8s var(--motion-ease-soft) 1.1s 2 both;
-    z-index: 0;
+  .landing-flow {
+    --axis: clamp(1.25rem, 6vw, 1.75rem);
   }
 
-  .landing-feature-icon {
-    position: relative;
-    overflow: hidden;
+  .landing-step {
+    width: calc(2 * var(--axis));
+    height: calc(2 * var(--axis));
   }
 
-  .landing-feature-icon::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: linear-gradient(
-      115deg,
-      transparent 20%,
-      color-mix(in oklab, var(--highlight) 30%, transparent) 48%,
-      transparent 76%
-    );
-    opacity: 0;
-    transform: translateX(-95%);
+  @media (min-width: 64rem) {
+    .landing-flow {
+      --axis: clamp(2.25rem, 3.25vw, 3rem);
+    }
+
+    .landing-step {
+      box-shadow:
+        var(--ui-shadow),
+        0 16px 32px -17px color-mix(in srgb, var(--foreground) 25%, transparent);
+    }
   }
 
   .landing-feature-icon svg {
@@ -1032,14 +1002,6 @@ code {
 
   .landing-feature-card:hover .landing-feature-icon svg {
     transform: translateY(-1px) scale(1.08);
-  }
-
-  .landing-feature-card:hover .landing-feature-icon::after {
-    opacity: 1;
-    transform: translateX(95%);
-    transition:
-      opacity var(--motion-duration-base) var(--motion-ease-standard),
-      transform 520ms var(--motion-ease-soft);
   }
 
   .landing-network-preview svg path[id^='branch-committee-rights-segment'],
@@ -1291,8 +1253,6 @@ code {
     transform: translateX(-50%) scale(1);
   }
 
-  .landing-hero-primary-cta::after,
-  .landing-feature-icon::after,
   .landing-network-preview svg path[id^='branch-committee-rights-segment'],
   .landing-network-preview svg path[id^='committee-congress-rights-segment'],
   .landing-network-preview svg path[id^='congress-parliament-rights-segment'],
@@ -1390,22 +1350,27 @@ code {
   touch-action: none;
 }
 
-.decision-terminal-resize-handle {
-  border: 1px solid color-mix(in oklch, var(--brand) 65%, var(--background) 35%);
-  background: color-mix(in oklch, var(--background) 82%, var(--brand) 18%);
-  box-shadow: 0 1px 4px rgb(0 0 0 / 0.16);
-}
-
+/* Match the reserved lane beside each scrollable result list. */
 .decision-terminal-grid
   .react-grid-item
   > .decision-terminal-resize-handle.react-resizable-handle-se {
-  right: 6px;
-  bottom: 6px;
+  right: 0;
+  bottom: 0;
   width: 30px;
   height: 30px;
-  border-radius: 6px 2px 6px 2px;
+  background: none;
+  border-radius: var(--ui-card-radius);
+  color: var(--muted-foreground);
 }
-
-.decision-terminal-resize-handle::after {
-  border-color: color-mix(in oklch, var(--brand) 70%, var(--foreground) 30%);
+.decision-terminal-grid .react-grid-item > .decision-terminal-resize-handle::after {
+  width: 10px;
+  height: 10px;
+  right: 7px;
+  bottom: 7px;
+  border-color: currentColor;
+  border-bottom-right-radius: 4px;
+}
+.decision-terminal-grid .react-grid-item > .decision-terminal-resize-handle:is(:hover, :active) {
+  color: var(--foreground);
+  background: var(--ui-selection);
 }

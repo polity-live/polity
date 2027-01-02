@@ -66,7 +66,7 @@ export function InviteCollaboratorDialogView({
           </Button>
         )}
       </DialogTrigger>
-      <ScrollableDialogContent className="sm:max-w-[500px]">
+      <ScrollableDialogContent desktopSize="selection">
         <DialogHeader>
           <DialogTitle>{t('features.editor.inviteDialog.title')}</DialogTitle>
           <DialogDescription>{t('features.editor.inviteDialog.description')}</DialogDescription>
@@ -147,7 +147,7 @@ export function InviteCollaboratorDialogView({
                           onSelect={() => toggleUserSelection(user.id)}
                           className="cursor-pointer"
                         >
-                          <div className="flex flex-1 items-center gap-2">
+                          <div className="flex min-w-0 flex-1 items-center gap-2 [overflow-wrap:anywhere]">
                             <Avatar className="h-8 w-8">
                               {user.avatar ? (
                                 <AvatarImage

@@ -67,26 +67,10 @@ export function BlogTimelineCardView({
         <div className="relative aspect-video shrink-0" data-timeline-card-media>
           <img
             src={blog.coverImageUrl}
-            alt={blog.title}
+            alt=""
             className="h-full w-full object-cover"
             loading="lazy"
           />
-          <div className="from-foreground/80 via-foreground/25 absolute inset-0 bg-gradient-to-t to-transparent" />
-
-          {/* Title Overlay */}
-          <div className="absolute right-0 bottom-0 left-0 p-4">
-            <h3 className="text-background line-clamp-2 text-base leading-tight font-bold">
-              <SmartLink
-                data-action-id="timeline.blog.open"
-                data-action-kind="navigation"
-                href={blogUrl}
-                onClick={e => e.stopPropagation()}
-                className="hover:underline"
-              >
-                {blog.title}
-              </SmartLink>
-            </h3>
-          </div>
         </div>
       ) : (
         <div className={cn('shrink-0 p-4', headerGradient)} data-timeline-card-header>
@@ -109,9 +93,8 @@ export function BlogTimelineCardView({
       )}
 
       <TimelineCardContent className={blog.coverImageUrl ? undefined : 'pt-0'}>
-        {/* Title (if there's a cover image, it's in the overlay) */}
         {blog.coverImageUrl && (
-          <h3 className="mb-2 line-clamp-2 text-base leading-tight font-bold">
+          <h3 className="mb-2 line-clamp-2 text-lg leading-tight font-bold">
             <SmartLink
               data-action-id="timeline.blog.open"
               data-action-kind="navigation"

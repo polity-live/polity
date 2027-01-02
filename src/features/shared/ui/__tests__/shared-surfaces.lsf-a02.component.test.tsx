@@ -254,6 +254,7 @@ describe('A02 shared surface LSF contracts', () => {
     );
     fireEvent.click(screen.getByText('clear'));
     expect(search).toHaveBeenCalledWith('');
+    expect(document.activeElement).toBe(screen.getByDisplayValue('query'));
 
     view.rerender(
       <EntitySearchBar
