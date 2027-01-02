@@ -32,6 +32,34 @@ afterEach(() => {
 });
 
 describe('CommentThread', () => {
+  it('resumes a dismissed reply, restores focus and respects IME composition', () => {
+    const post = vi.fn();
+    render(
+      <CommentThread
+        currentUserId="reader"
+        comments={comments}
+        onAddComment={post}
+        onVote={vi.fn()}
+      />
+    );
+    const reply = screen.getAllByRole('button', { name: /^Reply$/i })[0];
+    fireEvent.click(reply);
+    const field = screen.getByRole('textbox');
+    expect(document.activeElement).toBe(field);
+    fireEvent.change(field, { target: { value: 'Later' } });
+    fireEvent.keyDown(field, { key: 'Enter', ctrlKey: true, isComposing: true });
+    fireEvent.keyDown(field, { key: 'Escape', isComposing: true });
+    expect(post).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(field);
+    fireEvent.keyDown(field, { key: 'Escape' });
+    expect(document.activeElement).toBe(reply);
+    fireEvent.click(reply);
+    expect(screen.getByDisplayValue('Later')).toBe(document.activeElement);
+    fireEvent.click(screen.getByRole('button', { name: /^cancel$/i }));
+    fireEvent.click(reply);
+    expect(screen.queryByDisplayValue('Later')).toBeNull();
+  });
+
   it('uses a custom empty state', () => {
     render(
       <CommentThread

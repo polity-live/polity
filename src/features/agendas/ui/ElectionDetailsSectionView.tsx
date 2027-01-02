@@ -54,7 +54,7 @@ export function ElectionDetailsSectionView({
 
   return (
     <Collapsible open={open} onOpenChange={onOpenChange}>
-      <div className="bg-muted/30 rounded-lg border">
+      <div className="rounded-2xl bg-[var(--ui-field)]">
         <div className="flex items-center">
           <CollapsibleTrigger
             aria-controls={panelId}

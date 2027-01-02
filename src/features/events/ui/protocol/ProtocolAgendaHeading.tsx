@@ -27,12 +27,12 @@ function ProtocolAgendaHeading(props: PlateElementProps) {
     <PlateElement
       {...props}
       as="section"
-      className="mt-8 mb-2 border-t pt-4 first:mt-0 first:border-0"
+      className="mt-8 mb-2 border-t pt-4 first:mt-0 first:border-0 first:pt-0"
       data-protocol-agenda-heading
     >
       {row && agenda ? (
         <div contentEditable={false}>
-          <h3 className="text-xl font-semibold">
+          <h3 className="text-xl leading-tight font-semibold [overflow-wrap:anywhere]">
             <Link
               data-action-id="events.protocol.section.open.agenda-item"
               to="/event/$id/agenda/$agendaItemId"

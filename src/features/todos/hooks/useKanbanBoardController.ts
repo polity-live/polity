@@ -149,6 +149,7 @@ export function useKanbanBoardController({
     draggedTodoId,
     isDetailDialogOpen,
     selectedTodo,
+    taskLabel: t('features.todos.kanban.task'),
     tasksLabel: t('features.todos.kanban.tasks'),
     onCardClick: handleTodoClick,
     onCardDragEnd: () => setDraggedTodoId(null),

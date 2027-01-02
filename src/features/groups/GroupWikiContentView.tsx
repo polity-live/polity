@@ -1,5 +1,6 @@
 'use client';
 
+import { WikiHeader } from '@/features/shared/ui/wiki/WikiHeader';
 import { FavoriteButton } from '@/features/shared/ui/navigation/FavoriteButton';
 
 import { BadgeControl, VisibilityBadge } from '@/features/shared/ui/status';
@@ -241,187 +242,196 @@ export function GroupWikiContentView({
   ]);
   const groupVisibility = normalizeRouteVisibility(group.visibility);
 
+  const wikiTags =
+    group.group_hashtags && group.group_hashtags.length > 0 ? (
+      <HashtagDisplay
+        hashtags={extractHashtags(group.group_hashtags)}
+        badgeClassName="max-w-full whitespace-normal break-all text-center"
+      />
+    ) : null;
+
   return (
     <>
-      {/* Header with centered title and subtitle */}
-      <div className="mb-8 text-center">
-        <div className="mb-2 flex min-w-0 flex-col items-center justify-center gap-2 md:flex-row md:gap-3">
-          <h1 className="max-w-full min-w-0 font-sans text-2xl font-semibold break-words sm:text-3xl">
-            {group.name}
-          </h1>
-          <div className="flex max-w-full flex-wrap items-center justify-center gap-2 md:contents">
-            <VisibilityBadge value={groupVisibility} data-entity-visibility={groupVisibility}>
-              {t(`common.visibility.${groupVisibility}`)}
-            </VisibilityBadge>
-            {isHierarchical ? (
-              <BadgeControl variant="outline" size="sm">
-                {t('components.badges.hierarchicalGroup')}
-              </BadgeControl>
-            ) : null}
-            {isSibling ? (
-              <BadgeControl variant="outline" size="sm">
-                {translateText('generated.inline.0080_geschwistergruppe_1053d99c')}
-              </BadgeControl>
-            ) : null}
-            {isBase ? (
-              <BadgeControl variant="outline" size="sm">
-                {t('components.badges.baseGroup')}
-              </BadgeControl>
-            ) : null}
+      {/* Identity and visibility */}
+      <WikiHeader
+        media={
+          <EntityWikiMedia
+            coverId={groupId}
+            imageUrl={group.image_url}
+            videoUrl={group.video_url}
+            alt={group.name ?? t('common.entities.group')}
+          />
+        }
+      >
+        <div data-ui-identity="group">
+          <div
+            data-wiki-title
+            className="flex min-w-0 flex-col flex-wrap items-start gap-2 md:flex-row md:items-center"
+          >
+            <h1
+              data-ui-wiki-title=""
+              className="max-w-full min-w-0 font-sans text-2xl font-semibold break-words sm:text-3xl"
+            >
+              {group.name}
+            </h1>
+            <div className="flex max-w-full flex-wrap items-center gap-2 md:contents">
+              <VisibilityBadge value={groupVisibility} data-entity-visibility={groupVisibility}>
+                {t(`common.visibility.${groupVisibility}`)}
+              </VisibilityBadge>
+              {isHierarchical ? (
+                <BadgeControl variant="outline" size="sm">
+                  {t('components.badges.hierarchicalGroup')}
+                </BadgeControl>
+              ) : null}
+              {isSibling ? (
+                <BadgeControl variant="outline" size="sm">
+                  {translateText('generated.inline.0080_geschwistergruppe_1053d99c')}
+                </BadgeControl>
+              ) : null}
+              {isBase ? (
+                <BadgeControl variant="outline" size="sm">
+                  {t('components.badges.baseGroup')}
+                </BadgeControl>
+              ) : null}
+            </div>
           </div>
+          {wikiTags && (
+            <div data-wiki-tags className="md:hidden">
+              {wikiTags}
+            </div>
+          )}
+          {groupLocation && <p className="text-muted-foreground">{groupLocation}</p>}
         </div>
-        {group.group_hashtags && group.group_hashtags.length > 0 ? (
-          <div className="mt-3 md:hidden">
-            <HashtagDisplay
-              hashtags={extractHashtags(group.group_hashtags)}
-              centered
-              badgeClassName="max-w-full whitespace-normal break-all text-center"
-            />
-          </div>
+
+        {/* Stats Bar with Events and Amendments */}
+        {groupDescription ? (
+          <p className="text-muted-foreground line-clamp-3 max-w-3xl text-sm">{groupDescription}</p>
         ) : null}
-        {groupLocation && <p className="text-muted-foreground">{groupLocation}</p>}
-      </div>
 
-      {/* Stats Bar with Events and Amendments */}
-      {groupDescription ? (
-        <p className="text-muted-foreground mb-4 line-clamp-3 max-w-3xl text-sm">
-          {groupDescription}
-        </p>
-      ) : null}
-
-      <StatsBar
-        items={[
-          { value: memberCount, label: t('components.labels.members', { count: memberCount }) },
-          {
-            value: subscriberCount,
-            label: t('components.labels.subscribers', { count: subscriberCount }),
-          },
-          { value: eventsCount, label: t('components.labels.events', { count: eventsCount }) },
-          {
-            value: amendmentsCount,
-            label: t('components.labels.amendments', { count: amendmentsCount }),
-          },
-        ]}
-      />
-
-      {/* Action Bar */}
-      <ActionBar>
-        <FavoriteButton
-          favorite={{
-            kind: 'group',
-            href: `/group/${groupId}`,
-            title: group.name || t('common.entities.group'),
-          }}
-        />
-        {isAuthenticated ? (
-          <>
-            <LinkGroupDialog
-              currentGroupId={groupId}
-              currentGroupName={group.name ?? ''}
-              trigger={
-                <Button
-                  data-action-id="groups.wiki.open.link-dialog"
-                  className={compactActionButtonClassName}
-                  aria-label={t('components.actionBar.linkGroup')}
-                >
-                  <LinkIcon className="mr-0 h-4 w-4 sm:mr-2" />
-                  <ResponsiveActionLabel
-                    full={t('components.actionBar.linkGroup')}
-                    compact={t('components.actionBar.compact.linkGroup')}
-                  />
-                </Button>
-              }
-            />
-            <SubscribeButton
-              data-action-id="groups.wiki.toggle.subscription"
-              entityType="group"
-              entityId={groupId}
-              isSubscribed={isSubscribed}
-              onToggleSubscribe={toggleSubscribe}
-              isLoading={subscribeLoading}
-              compactOnMobile
-            />
-            <MembershipButton
-              data-action-id="groups.wiki.manage.membership"
-              actionType="join"
-              status={status}
-              isMember={isMember}
-              hasRequested={hasRequested}
-              isInvited={isInvited}
-              onRequest={requestJoin}
-              onLeave={leaveGroup}
-              onAcceptInvitation={acceptInvitation}
-              isLoading={membershipLoading}
-              loadingLabel={t('common.checks.membership')}
-              disabled={requestJoinActionDisabled || acceptInvitationDisabled}
-              disabledReason={
-                acceptInvitationDisabled
-                  ? (acceptInvitationConflictResponse?.summary ??
-                    acceptInvitationConflictResponse?.conflicts[0]?.summary)
-                  : requestJoinActionDisabled
-                    ? requestJoinDisabledReason
-                    : undefined
-              }
-              conflictResponse={
-                acceptInvitationDisabled
-                  ? acceptInvitationConflictResponse
-                  : requestJoinActionDisabled
-                    ? requestJoinConflictResponse
-                    : null
-              }
-              compactOnMobile
-            />
-          </>
-        ) : null}
-        <ShareButton
-          data-action-id="groups.wiki.open.share"
-          url={`/group/${groupId}`}
-          title={group.name ?? ''}
-          description={groupDescription ?? ''}
-          shareContextItem={{
-            id: groupId,
-            type: 'group',
-            title: group.name ?? '',
-            description: groupDescription,
-            createdAt: new Date(),
-            memberCount,
-            eventCount: eventsCount,
-            amendmentCount: amendmentsCount,
-            stats: {
-              members: memberCount,
+        <StatsBar
+          items={[
+            { value: memberCount, label: t('components.labels.members', { count: memberCount }) },
+            {
+              value: subscriberCount,
+              label: t('components.labels.subscribers', { count: subscriberCount }),
             },
-          }}
-          compactOnMobile
+            { value: eventsCount, label: t('components.labels.events', { count: eventsCount }) },
+            {
+              value: amendmentsCount,
+              label: t('components.labels.amendments', { count: amendmentsCount }),
+            },
+          ]}
         />
-      </ActionBar>
 
-      <EntityWikiMedia
-        imageUrl={group.image_url}
-        videoUrl={group.video_url}
-        alt={group.name ?? t('common.entities.group')}
-      />
-
-      {/* Hashtags */}
-      {group.group_hashtags && group.group_hashtags.length > 0 && (
-        <div className="mb-6 hidden md:block">
-          <HashtagDisplay hashtags={extractHashtags(group.group_hashtags)} centered />
-        </div>
-      )}
-
-      {/* Social Media */}
-      <SocialBar
-        socialMedia={{
-          website: group.website ?? undefined,
-          youtube: group.youtube ?? undefined,
-          linkedin: group.linkedin ?? undefined,
-          whatsapp: group.whatsapp ?? undefined,
-          instagram: group.instagram ?? undefined,
-          twitter: group.twitter ?? group.x ?? undefined,
-          facebook: group.facebook ?? undefined,
-          snapchat: group.snapchat ?? undefined,
-          tiktok: group.tiktok ?? undefined,
-        }}
-      />
+        {/* Action Bar */}
+        <ActionBar>
+          <FavoriteButton
+            favorite={{
+              kind: 'group',
+              href: `/group/${groupId}`,
+              title: group.name || t('common.entities.group'),
+            }}
+          />
+          {isAuthenticated ? (
+            <>
+              <LinkGroupDialog
+                currentGroupId={groupId}
+                currentGroupName={group.name ?? ''}
+                trigger={
+                  <Button
+                    data-action-id="groups.wiki.open.link-dialog"
+                    className={compactActionButtonClassName}
+                    aria-label={t('components.actionBar.linkGroup')}
+                  >
+                    <LinkIcon className="mr-0 h-4 w-4 sm:mr-2" />
+                    <ResponsiveActionLabel
+                      full={t('components.actionBar.linkGroup')}
+                      compact={t('components.actionBar.compact.linkGroup')}
+                    />
+                  </Button>
+                }
+              />
+              <SubscribeButton
+                data-action-id="groups.wiki.toggle.subscription"
+                entityType="group"
+                entityId={groupId}
+                isSubscribed={isSubscribed}
+                onToggleSubscribe={toggleSubscribe}
+                isLoading={subscribeLoading}
+                compactOnMobile
+              />
+              <MembershipButton
+                data-action-id="groups.wiki.manage.membership"
+                actionType="join"
+                status={status}
+                isMember={isMember}
+                hasRequested={hasRequested}
+                isInvited={isInvited}
+                onRequest={requestJoin}
+                onLeave={leaveGroup}
+                onAcceptInvitation={acceptInvitation}
+                isLoading={membershipLoading}
+                loadingLabel={t('common.checks.membership')}
+                disabled={requestJoinActionDisabled || acceptInvitationDisabled}
+                disabledReason={
+                  acceptInvitationDisabled
+                    ? (acceptInvitationConflictResponse?.summary ??
+                      acceptInvitationConflictResponse?.conflicts[0]?.summary)
+                    : requestJoinActionDisabled
+                      ? requestJoinDisabledReason
+                      : undefined
+                }
+                conflictResponse={
+                  acceptInvitationDisabled
+                    ? acceptInvitationConflictResponse
+                    : requestJoinActionDisabled
+                      ? requestJoinConflictResponse
+                      : null
+                }
+                compactOnMobile
+              />
+            </>
+          ) : null}
+          <ShareButton
+            data-action-id="groups.wiki.open.share"
+            url={`/group/${groupId}`}
+            title={group.name ?? ''}
+            description={groupDescription ?? ''}
+            shareContextItem={{
+              id: groupId,
+              type: 'group',
+              title: group.name ?? '',
+              description: groupDescription,
+              createdAt: new Date(),
+              memberCount,
+              eventCount: eventsCount,
+              amendmentCount: amendmentsCount,
+              stats: {
+                members: memberCount,
+              },
+            }}
+            compactOnMobile
+          />
+        </ActionBar>
+        {wikiTags && (
+          <div data-wiki-tags className="hidden md:block">
+            {wikiTags}
+          </div>
+        )}
+        <SocialBar
+          socialMedia={{
+            website: group.website ?? undefined,
+            youtube: group.youtube ?? undefined,
+            linkedin: group.linkedin ?? undefined,
+            whatsapp: group.whatsapp ?? undefined,
+            instagram: group.instagram ?? undefined,
+            twitter: group.twitter ?? group.x ?? undefined,
+            facebook: group.facebook ?? undefined,
+            snapchat: group.snapchat ?? undefined,
+            tiktok: group.tiktok ?? undefined,
+          }}
+        />
+      </WikiHeader>
 
       {/* About and Contact Tabs */}
       <InfoTabs

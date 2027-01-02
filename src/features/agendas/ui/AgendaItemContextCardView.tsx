@@ -309,12 +309,12 @@ export function AgendaItemContextCardView({
   }
 
   return (
-    <Card className={cn('border-border/70 overflow-hidden rounded-xl shadow-none', className)}>
+    <Card surface="canvas" className={className}>
       <div
         data-action-id="agendas.context-card.detail.navigate"
         data-action-kind="navigation"
         className={cn(
-          'border-border/60 bg-muted/20 border-b p-4 sm:p-5',
+          'py-4',
           hasAgendaDetailLink ? 'hover:bg-muted/35 cursor-pointer transition-colors' : undefined
         )}
         onClick={hasAgendaDetailLink ? navigateToAgendaDetail : undefined}
@@ -333,7 +333,7 @@ export function AgendaItemContextCardView({
       >
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-3">
-            <div className="bg-background text-foreground flex size-10 shrink-0 items-center justify-center rounded-lg border">
+            <div className="text-foreground flex size-10 shrink-0 items-center justify-center rounded-2xl bg-[var(--ui-field)]">
               <TypeIcon className="h-6 w-6" />
             </div>
             <div>

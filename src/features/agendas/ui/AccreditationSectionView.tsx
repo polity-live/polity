@@ -42,7 +42,7 @@ export function AccreditationSectionView({ controller }: AccreditationSectionVie
 
   if (isLoading) {
     return (
-      <Card>
+      <Card surface="canvas">
         <CardContent className="p-4">
           <SectionSkeleton rows={2} density="compact" />
         </CardContent>
@@ -51,7 +51,7 @@ export function AccreditationSectionView({ controller }: AccreditationSectionVie
   }
 
   return (
-    <Card>
+    <Card surface="canvas">
       <CardHeader>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">

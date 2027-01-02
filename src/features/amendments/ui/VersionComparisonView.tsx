@@ -60,7 +60,7 @@ export function VersionComparisonView({
   const hasChanges = originalText !== currentText;
 
   return (
-    <Card className="mt-4">
+    <Card surface="canvas" className="mt-4">
       <CardHeader className="pb-2">
         <div className="flex items-center justify-between">
           <CardTitle size="sm" weight="medium">

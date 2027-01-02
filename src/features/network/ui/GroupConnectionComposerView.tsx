@@ -380,7 +380,7 @@ export function GroupConnectionComposerView({
                           data-tutorial-anchor={
                             option.value === 'parent' ? 'network-child-preset' : undefined
                           }
-                          className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition-colors ${
+                          className={`flex cursor-pointer items-start gap-3 rounded-2xl border border-transparent bg-[var(--ui-field)] p-4 transition-colors ${
                             isSelected ? 'border-primary bg-primary/5' : 'hover:bg-muted/50'
                           } ${disabled ? 'cursor-not-allowed opacity-50' : ''}`}
                         >
@@ -396,7 +396,7 @@ export function GroupConnectionComposerView({
                               {getPresetLabel(option.value, t)}
                             </div>
                             {disabledReason ? (
-                              <div className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                              <div className="rounded-md border border-[var(--badge-warning-border)] bg-[var(--badge-warning-bg)] px-3 py-2 text-xs text-[var(--badge-warning-fg)]">
                                 {disabledReason}
                               </div>
                             ) : null}
@@ -495,7 +495,7 @@ export function GroupConnectionComposerView({
                 disabledOptions={disabledRelationshipOptions}
               />
 
-              <div className="grid gap-4 rounded-lg border p-4">
+              <div className="grid gap-5 py-3">
                 <div className="grid gap-2">
                   <FormControlLabel>
                     {translateText('generated.inline.0674_membership_richtung_3a1dbdaf')}
@@ -516,7 +516,7 @@ export function GroupConnectionComposerView({
                         <FormControlLabel
                           key={`membership-direction-${direction}`}
                           htmlFor={`membership-direction-${direction}`}
-                          className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition-colors ${
+                          className={`flex cursor-pointer items-start gap-3 rounded-2xl border border-transparent bg-[var(--ui-field)] p-4 transition-colors ${
                             membershipDirection === direction
                               ? 'border-primary bg-primary/5'
                               : 'hover:bg-muted/50'
@@ -542,7 +542,7 @@ export function GroupConnectionComposerView({
                   </FormControlRadioGroup>
                 </div>
 
-                <div className="grid gap-4 rounded-lg border p-4">
+                <div className="grid gap-5 py-3">
                   <div className="grid gap-2">
                     <FormControlLabel>
                       {translateText('generated.inline.0784_membership_mode_5a0af553')}
@@ -571,7 +571,7 @@ export function GroupConnectionComposerView({
                             <FormControlLabel
                               key={`${membershipDirection}-${option}`}
                               htmlFor={`advanced-membership-mode-${membershipDirection}-${option}`}
-                              className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition-colors ${
+                              className={`flex cursor-pointer items-start gap-3 rounded-2xl border border-transparent bg-[var(--ui-field)] p-4 transition-colors ${
                                 activeMembershipRule.membershipMode === option
                                   ? 'border-primary bg-primary/5'
                                   : 'hover:bg-muted/50'
@@ -600,7 +600,7 @@ export function GroupConnectionComposerView({
                                   />
                                 </div>
                                 {disabledReason ? (
-                                  <div className="mt-2 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                                  <div className="mt-2 rounded-md border border-[var(--badge-warning-border)] bg-[var(--badge-warning-bg)] px-3 py-2 text-xs text-[var(--badge-warning-fg)]">
                                     {disabledReason}
                                   </div>
                                 ) : null}

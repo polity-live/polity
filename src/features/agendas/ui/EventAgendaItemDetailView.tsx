@@ -435,7 +435,7 @@ export function EventAgendaItemDetailView({
 
   if (!agendaItem || !event) {
     return (
-      <Card>
+      <Card surface="canvas">
         <CardContent align="center" className="p-6">
           <AlertCircle className="text-muted-foreground mx-auto mb-4 h-12 w-12" />
           <h2 className="mb-2 text-2xl font-bold">
@@ -699,6 +699,7 @@ export function EventAgendaItemDetailView({
         }
       >
         <AgendaVoteSection
+          inResultsWorkspace
           voteId={vote.id}
           voteTitle={vote.title || displayedAgendaTitle || 'Vote'}
           choices={[...choices] as ChoicesByVoteRow[]}

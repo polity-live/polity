@@ -58,7 +58,7 @@ export function PositionsTableView({
 }: PositionsTableViewProps) {
   return (
     <>
-      <Panel>
+      <Panel surface="canvas">
         <PanelHeader>
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>

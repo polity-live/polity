@@ -1,5 +1,8 @@
 'use client';
 
+import { bindEditorStripWheel } from '@/features/shared/utils/bindEditorStripWheel';
+import { getEditingModeOption } from '@/features/shared/ui/status/EditingMode';
+import { isEditingMode } from '@/zero/amendments/editing-mode-policy';
 import { useLayoutEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { FileText } from 'lucide-react';
@@ -47,13 +50,18 @@ export function DocumentEditorSurface({
   tutorialAnchor?: string;
 }) {
   return (
-    <div className={cn('w-full pb-8', compact ? 'pt-7' : 'pt-8')}>
+    <div data-document-editor className={cn('w-full pb-8', compact ? 'pt-7' : 'pt-8')}>
       {toolbar ? (
-        <div className="scrollbar-hide mb-6 overflow-x-auto">
+        <div
+          ref={bindEditorStripWheel}
+          data-editor-strip="document-actions"
+          data-swipe-lock
+          className="scrollbar-hide mb-3 overflow-x-auto"
+        >
           <div className="flex w-max min-w-full items-center justify-end gap-4">{toolbar}</div>
         </div>
       ) : null}
-      <Card className="mt-4" data-tutorial-anchor={tutorialAnchor}>
+      <Card data-ui-document="" className="min-w-0" data-tutorial-anchor={tutorialAnchor}>
         <CardHeader>
           <div className="flex min-w-0 items-start gap-4">
             <FileText className="h-8 w-8 shrink-0" />
@@ -64,7 +72,7 @@ export function DocumentEditorSurface({
             <div className="mt-4 flex flex-wrap items-center gap-4 text-sm">{metadata}</div>
           ) : null}
         </CardHeader>
-        <CardContent>{children}</CardContent>
+        <CardContent className="min-w-0">{children}</CardContent>
       </Card>
     </div>
   );
@@ -212,7 +220,7 @@ export function EditorViewShell({ model }: EditorViewShellProps) {
   // Not found state
   if (!entity) {
     return (
-      <Card>
+      <Card surface="canvas">
         <CardContent align="center" className="flex flex-col items-center justify-center py-20">
           <p className="text-muted-foreground text-lg">{t('features.editor.errors.notFound')}</p>
         </CardContent>
@@ -223,7 +231,7 @@ export function EditorViewShell({ model }: EditorViewShellProps) {
   // No access state
   if (!hasAccess) {
     return (
-      <Card>
+      <Card surface="canvas">
         <CardContent align="center" className="flex flex-col items-center justify-center py-20">
           <p className="text-muted-foreground text-lg">{t('features.editor.errors.noAccess')}</p>
         </CardContent>
@@ -289,8 +297,10 @@ export function EditorViewShell({ model }: EditorViewShellProps) {
             )}
 
             {statusBadgeLabel ? (
-              <BadgeControl variant="outline" textTransform="capitalize">
-                {statusBadgeLabel}
+              <BadgeControl variant="outline">
+                {entityType === 'amendment' && isEditingMode(statusBadgeLabel)
+                  ? getEditingModeOption(statusBadgeLabel, t).label
+                  : statusBadgeLabel}
               </BadgeControl>
             ) : null}
           </>
@@ -338,7 +348,7 @@ export function EditorViewShell({ model }: EditorViewShellProps) {
       <div
         ref={changeRequestMotionScopeRef}
         className={cn(
-          'min-h-[600px]',
+          'min-h-[min(60vh,600px)]',
           enableChangeRequestLoadMotion && 'change-request-load-motion'
         )}
         data-change-request-motion-ready={enableChangeRequestLoadMotion ? 'false' : undefined}

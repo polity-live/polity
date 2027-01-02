@@ -9,7 +9,7 @@ import { useEffect, useId, useState, type ReactNode } from 'react';
 
 import { featureThemeClassName } from '@/features/shared/theme';
 import {
-  FormControlInput,
+  SearchField,
   FormControlLabel,
   FormControlSelect,
   FormControlSelectContent,
@@ -36,7 +36,6 @@ import {
   Gavel,
   Plus,
   FileText,
-  Search as SearchIcon,
   Filter,
   Play,
   CheckCircle2,
@@ -82,7 +81,6 @@ import {
   AgendaContextTabs,
   AgendaPageShell,
   AgendaSectionHeading,
-  AgendaSurface,
   AgendaVotingWorkspace,
   type AgendaVotingWorkspaceMode,
 } from './AgendaUiSystem';
@@ -608,6 +606,7 @@ export function EventAgendaView({
     const votePanel =
       streamVote && !hasChangeRequestSequence ? (
         <AgendaVoteSection
+          inResultsWorkspace
           voteId={streamVote.id}
           voteTitle={streamVote.title || streamAgendaItem?.title || 'Vote'}
           choices={streamVote.choices as ChoicesByVoteRow[]}
@@ -826,7 +825,9 @@ export function EventAgendaView({
                   )}
                   <AgendaCard
                     id={item.id}
-                    title={`TOP-${topNumber}-${displayedTitle ?? ''}`}
+                    title={
+                      displayedTitle ? `TOP-${topNumber} · ${displayedTitle}` : `TOP-${topNumber}`
+                    }
                     description={displayedDescription ?? undefined}
                     type={getAgendaDisplayType(item.type)}
                     status={runtimeStatus as AgendaItemStatus}
@@ -971,7 +972,7 @@ export function EventAgendaView({
   if (!event) {
     return (
       <div>
-        <Card>
+        <Card surface="canvas">
           <CardContent align="center" className="p-6">
             <h2 className="mb-2 text-2xl font-bold">{t('features.events.wiki.notFound')}</h2>
             <p className="text-muted-foreground mb-4">
@@ -1231,7 +1232,7 @@ export function EventAgendaView({
 
         {/* Stream Section */}
         <Collapsible open={streamOpen} onOpenChange={setStreamOpen}>
-          <Card className="border-border/70 bg-card/70 overflow-hidden rounded-xl shadow-none">
+          <Card surface="canvas" className="min-w-0">
             <CardHeader className="p-0">
               <AgendaActiveItemHeader
                 className="rounded-none border-0 bg-transparent"
@@ -1385,7 +1386,7 @@ export function EventAgendaView({
 
         {/* Agenda Statistics */}
         <Collapsible open={statsOpen} onOpenChange={setStatsOpen}>
-          <Card className="border-border/70 bg-card/70 overflow-hidden rounded-xl shadow-none">
+          <Card surface="canvas" className="min-w-0">
             <CardHeader className="px-4 py-3 sm:px-5">
               <CollapsibleTrigger asChild aria-controls={statsPanelId}>
                 <Button
@@ -1408,7 +1409,7 @@ export function EventAgendaView({
               {statsOpen && (
                 <CardContent className="border-border/60 border-t p-4 sm:p-5">
                   <div className="grid grid-cols-3 gap-2 md:gap-4">
-                    <div className="bg-background/50 flex items-center gap-1.5 rounded-lg border p-2 md:gap-3 md:p-4">
+                    <div className="flex items-center gap-1.5 rounded-2xl bg-[var(--ui-field)] p-3 md:gap-3 md:p-4">
                       <div className={featureThemeClassName('agendaEventAgendaAccentRoundIcon')}>
                         <Vote className={featureThemeClassName('agendaEventAgendaAccentIcon')} />
                       </div>
@@ -1424,7 +1425,7 @@ export function EventAgendaView({
                       </div>
                     </div>
 
-                    <div className="bg-background/50 flex items-center gap-1.5 rounded-lg border p-2 md:gap-3 md:p-4">
+                    <div className="flex items-center gap-1.5 rounded-2xl bg-[var(--ui-field)] p-3 md:gap-3 md:p-4">
                       <div
                         className={featureThemeClassName('agendaEventAgendaWarningRoundIconAlpha')}
                       >
@@ -1442,7 +1443,7 @@ export function EventAgendaView({
                       </div>
                     </div>
 
-                    <div className="bg-background/50 flex items-center gap-1.5 rounded-lg border p-2 md:gap-3 md:p-4">
+                    <div className="flex items-center gap-1.5 rounded-2xl bg-[var(--ui-field)] p-3 md:gap-3 md:p-4">
                       <div className={featureThemeClassName('agendaEventAgendaInfoRoundIcon')}>
                         <FileText className={featureThemeClassName('agendaEventAgendaInfoIcon')} />
                       </div>
@@ -1464,22 +1465,21 @@ export function EventAgendaView({
 
         <CollectionScope area="agenda">
           {/* Search and Filters */}
-          <AgendaSurface className="space-y-4 p-4 sm:p-5">
+          <section className="space-y-4">
             <AgendaSectionHeading
               eyebrow={t('features.events.agenda.title', 'Agenda')}
               title={t('features.events.agenda.itemsCount', { count: filteredAgendaItems.length })}
             />
 
-            <div className="flex gap-2">
-              <div className="relative flex-1">
-                <SearchIcon className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
-                <FormControlInput
-                  placeholder={t('features.events.agenda.searchPlaceholder')}
-                  value={searchQuery}
-                  onChange={e => setSearchQuery(e.target.value)}
-                  className="pl-10"
-                />
-              </div>
+            <div className="flex items-center gap-2">
+              <SearchField
+                value={searchQuery}
+                onValueChange={setSearchQuery}
+                placeholder={t('features.events.agenda.searchPlaceholder')}
+                aria-label={t('features.events.agenda.searchPlaceholder')}
+                clearLabel={t('common.actions.clear')}
+                fieldClassName="min-w-0 flex-1"
+              />
               <CollectionToggle />
               <Button
                 data-action-id="agendas.event-agenda.filters.toggle"
@@ -1494,7 +1494,7 @@ export function EventAgendaView({
             </div>
 
             {showFilters && (
-              <Card className="bg-background/45 shadow-none">
+              <Card surface="canvas">
                 <CardHeader className="px-4 pt-4 pb-3">
                   <CardTitle>{t('features.events.agenda.filters')}</CardTitle>
                   <CardDescription>
@@ -1618,11 +1618,11 @@ export function EventAgendaView({
                 </CardContent>
               </Card>
             )}
-          </AgendaSurface>
+          </section>
 
           {/* Agenda Items List */}
           {filteredAgendaItems.length === 0 ? (
-            <Card>
+            <Card surface="canvas">
               <CardContent align="center" className="p-8">
                 <Calendar className="text-muted-foreground mx-auto mb-4 h-12 w-12" />
                 <h3 className="mb-2 text-lg font-semibold">

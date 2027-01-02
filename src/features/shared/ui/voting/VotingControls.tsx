@@ -33,8 +33,7 @@ const choiceConfig: Record<
   accept: {
     Icon: Check,
     buttonVariant: 'default',
-    buttonClassName:
-      'bg-[var(--badge-success-fg)] text-white hover:bg-[var(--badge-success-fg)] hover:opacity-90',
+    buttonClassName: 'bg-success text-success-foreground hover:bg-success hover:opacity-90',
     tone: 'success',
   },
   reject: {

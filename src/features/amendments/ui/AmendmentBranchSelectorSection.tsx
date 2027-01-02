@@ -80,8 +80,8 @@ export function AmendmentBranchSelectorSection({
     <Collapsible open={branchDiffOpen} onOpenChange={setBranchDiffOpen}>
       <div
         className={cn(
-          'bg-background flex w-full flex-col gap-3 py-2 sm:flex-row sm:items-center sm:justify-between',
-          isInline && 'rounded-md border px-4'
+          'flex w-full min-w-0 flex-wrap items-center justify-between gap-3 py-2',
+          isInline && 'bg-background rounded-md border px-4'
         )}
       >
         <div className="flex min-w-0 items-center gap-2">

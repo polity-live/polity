@@ -383,7 +383,11 @@ export function WikiParticipationDirectory({
                   {searchQuery || selectedRoleIds.length > 0 ? noResultsLabel : emptyLabel}
                 </p>
               )}
-              viewportClassName="max-h-[48rem] min-h-64 overflow-auto"
+              viewportClassName={
+                entityType === 'blog'
+                  ? 'max-h-[48rem] min-h-20 overflow-auto'
+                  : 'max-h-[48rem] min-h-64 overflow-auto'
+              }
             />
           ) : (
             <div

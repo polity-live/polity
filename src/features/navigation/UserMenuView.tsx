@@ -251,6 +251,7 @@ export function UserMenuView({
           collisionPadding={0}
           aria-label={labels.profile}
           data-user-menu-content
+          data-ui-menu="profile"
           className="flex max-h-[min(80dvh,var(--radix-popover-content-available-height))] w-64 flex-col overflow-hidden p-1 shadow-md"
           onKeyDown={handlePanelKeyDown}
           onOpenAutoFocus={event => {
@@ -404,7 +405,7 @@ export function UserMenuView({
                               : undefined
                           }
                         >
-                          <Avatar className="h-5 w-5 shrink-0">
+                          <Avatar data-entity-mark="group" className="h-5 w-5 shrink-0">
                             <AvatarImage
                               src={group.image_url ?? undefined}
                               alt={group.name ?? undefined}

@@ -1,9 +1,10 @@
 'use client';
 
-import { getEntityToneClasses, getSemanticToneClasses } from '@/features/shared/theme';
+import { ScheduleDetails, relativeDay, scheduleLabels } from './ScheduleDetails';
+import { getSemanticToneClasses } from '@/features/shared/theme';
 import { BadgeControl } from '@/features/shared/ui/status';
-import { format, isToday, isTomorrow } from 'date-fns';
-import { Clock, ExternalLink, MapPin, Trash2, Users, Video } from 'lucide-react';
+import { isToday, isTomorrow } from 'date-fns';
+import { ExternalLink, Trash2, Users, Video } from 'lucide-react';
 import {
   useTranslation,
   translate as translateText,
@@ -51,6 +52,7 @@ export interface MeetupTimelineCardProps {
   onBook?: () => void;
   onCancel?: () => void;
   onDelete?: () => void;
+  groupedByDate?: boolean;
   className?: string;
 }
 
@@ -105,9 +107,10 @@ export function MeetupTimelineCard({
   onBook,
   onCancel,
   onDelete,
+  groupedByDate,
   className,
 }: MeetupTimelineCardProps) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
 
   const startDate = new Date(meetup.startDate);
   const endDate = meetup.endDate ? new Date(meetup.endDate) : startDate;
@@ -132,10 +135,11 @@ export function MeetupTimelineCard({
   const meetingTypeLabel =
     meetup.meetingType === 'public-meeting'
       ? t('features.calendar.eventCard.publicMeeting')
-      : t('features.calendar.eventCard.privateMeeting');
+      : meetup.meetingType === 'one-on-one'
+        ? t('features.calendar.eventCard.privateMeeting')
+        : t('features.calendar.eventCard.meeting');
   const participants = meetup.participants ?? [];
   const meetupDescription = normalizeTimelineText(meetup.description);
-  const eventTone = getEntityToneClasses('event');
   const dangerTone = getSemanticToneClasses('danger');
 
   return (
@@ -178,50 +182,12 @@ export function MeetupTimelineCard({
           )
         }
       >
-        <div className="mt-3 flex justify-center">
-          <div
-            className={cn(
-              'min-w-20 rounded-xl border px-3 py-2 text-center shadow-sm',
-              eventTone.softSurface
-            )}
-          >
-            <span className="text-muted-foreground text-xs font-medium uppercase">
-              {format(startDate, 'MMM').toUpperCase()}
-            </span>
-            <span className="text-2xl leading-none font-bold">{format(startDate, 'd')}</span>
-            <span className="text-muted-foreground mt-0.5 text-xs">{format(startDate, 'p')}</span>
-            {dateLabel && (
-              <BadgeControl variant="secondary" size="xs" className="mt-1">
-                {dateLabel}
-              </BadgeControl>
-            )}
-          </div>
-        </div>
-
-        <div className="text-muted-foreground mt-3 space-y-1.5 text-xs">
-          <div className="flex items-center justify-center gap-1.5">
-            <Clock className="h-3.5 w-3.5 flex-shrink-0" />
-            <span>
-              {format(startDate, 'p')} - {format(endDate, 'p')}
-            </span>
-          </div>
-
-          {meetup.location && (
-            <div className="flex items-center justify-center gap-1.5">
-              <MapPin className="h-3.5 w-3.5 flex-shrink-0" />
-              <span className="truncate">{meetup.location}</span>
-            </div>
-          )}
-
-          {meetup.onlineUrl && !isCancelled && (
-            <div className="flex items-center justify-center gap-1.5">
-              <Video className="h-3.5 w-3.5 flex-shrink-0" />
-              <span>
-                {translateText('generated.inline.1160_online_meeting_available_b96908b1')}
-              </span>
-            </div>
-          )}
-        </div>
+        <ScheduleDetails
+          {...scheduleLabels(startDate, language, endDate)}
+          dateLabel={relativeDay(dateLabel, language)}
+          location={meetup.location}
+          groupedByDate={groupedByDate}
+        />
       </TimelineCardHeader>
 
       <TimelineCardContent>
@@ -229,7 +195,7 @@ export function MeetupTimelineCard({
           <p className="text-muted-foreground mb-3 line-clamp-2 text-sm">{meetupDescription}</p>
         )}
 
-        <div className="mb-3 flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           {isOwner && (
             <BadgeControl variant="secondary">
               {t('features.calendar.eventCard.yourMeeting')}
@@ -253,16 +219,14 @@ export function MeetupTimelineCard({
               {translateText('generated.inline.1161_past_405c12fb')}
             </BadgeControl>
           )}
+          <div className="text-muted-foreground flex items-center gap-2 text-sm tabular-nums">
+            <Users className="h-4 w-4" />
+            <span>
+              {participantLabel}
+              {maxBookings > 1 ? ` / ${maxBookings}` : ''}
+            </span>
+          </div>
         </div>
-
-        <div className="text-muted-foreground flex items-center gap-2 text-sm">
-          <Users className="h-4 w-4" />
-          <span>
-            {participantLabel}
-            {maxBookings > 1 ? ` / ${maxBookings}` : ''}
-          </span>
-        </div>
-
         {participants.length > 0 && (
           <div className="mt-3 flex items-center gap-2">
             <div className="flex -space-x-2">
@@ -286,7 +250,7 @@ export function MeetupTimelineCard({
               href={meetup.onlineUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-primary inline-flex items-center gap-1.5 text-sm underline-offset-4 hover:underline"
+              className="text-primary inline-flex min-h-9 items-center gap-1.5 text-sm font-medium underline-offset-4 hover:underline"
               onClick={event => event.stopPropagation()}
             >
               <Video className="h-4 w-4" />

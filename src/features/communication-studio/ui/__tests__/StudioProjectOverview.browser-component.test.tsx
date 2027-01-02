@@ -1,3 +1,4 @@
+import '@/styles.css';
 import { render, screen } from '@testing-library/react';
 import { page, userEvent } from 'vitest/browser';
 import { expect, it, vi } from 'vitest';
@@ -91,12 +92,21 @@ it('keeps template and shared-project metadata when switching actual collection 
     </CollectionPreferencesContext.Provider>
   );
   expect(screen.getByText(/single · templateSaved/)).toBeTruthy();
+  expect(screen.getAllByText('Reusable template')).toHaveLength(1);
+  const project = screen.getByRole('link', { name: /Reusable template/ });
+  expect(project.getAttribute('data-studio-tile')).toMatch(/^[0-3]$/);
+  const cover = project.querySelector('[data-studio-cover]')!;
+  const print = getComputedStyle(cover, '::before');
+  expect(print.backgroundImage).toContain('gradient(');
+  expect(parseFloat(print.height)).toBeGreaterThan(30);
+  expect(print.pointerEvents).toBe('none');
   await userEvent.click(screen.getByRole('button', { name: 'common.workspace.compactView' }));
   expect(screen.getByRole('button', { name: 'common.workspace.compactView' })).toHaveAttribute(
     'aria-pressed',
     'true'
   );
   expect(screen.getByText('templateSaved')).toBeTruthy();
+  expect(document.querySelector('[data-studio-cover]')).toBeNull();
   expect(screen.getAllByText('sharedWithMe').length).toBeGreaterThan(0);
   expect(screen.getByRole('link', { name: /Reusable template/ })).toBeTruthy();
   expect(screen.getByRole('link', { name: /Shared collaboration/ })).toBeTruthy();

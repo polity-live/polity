@@ -59,6 +59,7 @@ export function ValidatedInputFieldView({
   onFocus,
   onBlur,
   inputProps,
+  generatedId,
   inputId,
   suggestionsId,
   hasEdited,
@@ -75,6 +76,12 @@ export function ValidatedInputFieldView({
   applySuggestion,
   handleKeyDown,
 }: ValidatedInputFieldViewProps) {
+  const hintId = `${generatedId}-hint`;
+  const hintVisible = showHint === 'always' || (hasEdited && isFocused);
+  const describedBy =
+    [inputProps?.['aria-describedby'], hint && hintVisible ? hintId : undefined]
+      .filter(Boolean)
+      .join(' ') || undefined;
   const activeSuggestionId =
     showSuggestions && visibleSuggestions[selectedSuggestionIndex]
       ? `${suggestionsId}-option-${selectedSuggestionIndex}`
@@ -121,6 +128,7 @@ export function ValidatedInputFieldView({
           }}
           onKeyDown={handleKeyDown}
           aria-invalid={computedInvalid || undefined}
+          aria-describedby={describedBy}
           data-valid={computedValid ? 'true' : undefined}
           className={cn(icon ? 'pl-10' : undefined, className)}
         />
@@ -166,9 +174,11 @@ export function ValidatedInputFieldView({
       </div>
       {hint ? (
         <p
+          id={hintId}
+          data-pending-hint={(!hintVisible && !hasEdited) || undefined}
           className={cn(
             'text-muted-foreground text-xs',
-            showHint !== 'always' && !(hasEdited && isFocused) && 'invisible',
+            !hintVisible && 'invisible',
             computedInvalid && 'text-destructive',
             computedValid && getSemanticToneClasses('success').text
           )}

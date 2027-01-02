@@ -90,12 +90,12 @@ export function CalendarChronologicalListContentView({
 
   const renderTodayMarker = useCallback(
     () => (
-      <div ref={todayMarkerRef} data-slot="calendar-today-marker" className="py-1">
+      <div ref={todayMarkerRef} data-slot="calendar-today-marker" className="py-2">
         <div className="flex items-center gap-3">
           <div className="bg-border h-px flex-1" />
           <span
             className={cn(
-              'rounded-md border px-3 py-1 text-xs font-semibold tracking-[0.16em] uppercase',
+              'rounded-md border px-3 py-1 text-xs font-semibold',
               todayMarkerState === 'visible'
                 ? 'border-primary/40 bg-primary/10 text-primary'
                 : 'border-border bg-background/95 text-muted-foreground'
@@ -112,7 +112,7 @@ export function CalendarChronologicalListContentView({
 
   if (items.length === 0) {
     return (
-      <Card>
+      <Card surface="canvas">
         <CardContent className="text-muted-foreground py-12 text-center">
           <CalendarIcon className="mx-auto mb-4 h-12 w-12 opacity-50" />
           <p>{emptyText}</p>
@@ -122,9 +122,9 @@ export function CalendarChronologicalListContentView({
   }
 
   return (
-    <div className="relative">
+    <div className="relative" data-slot="calendar-schedule">
       {todayMarkerState !== 'visible' && (
-        <div className="pointer-events-none absolute top-3 right-3 z-20">
+        <div data-slot="calendar-jump" className="pointer-events-none flex justify-end pb-2">
           <Button
             type="button"
             variant="outline"
@@ -142,7 +142,10 @@ export function CalendarChronologicalListContentView({
         </div>
       )}
 
-      <ScrollArea ref={scrollAreaRef} className="h-[700px]">
+      <ScrollArea
+        ref={scrollAreaRef}
+        className="h-[var(--calendar-list-height,clamp(18rem,68dvh,60rem))]"
+      >
         <div className="relative w-full" style={{ height: dayVirtualizer.getTotalSize() }}>
           {dayVirtualizer.getVirtualItems().map(virtualDay => {
             const index = virtualDay.index;
@@ -172,7 +175,7 @@ export function CalendarChronologicalListContentView({
                 key={dateKey}
                 data-index={index}
                 ref={dayVirtualizer.measureElement}
-                className="absolute top-0 left-0 w-full pb-6"
+                className="absolute top-0 left-0 w-full px-0.5 pb-5"
                 style={{ transform: `translateY(${virtualDay.start}px)` }}
               >
                 {shouldRenderTodayMarker ? renderTodayMarker() : null}
@@ -188,7 +191,7 @@ export function CalendarChronologicalListContentView({
                 >
                   <h3
                     className={cn(
-                      'text-muted-foreground mb-3 text-sm font-semibold',
+                      'mb-2 text-base font-semibold tracking-tight',
                       isToday && 'text-primary'
                     )}
                   >
@@ -196,10 +199,8 @@ export function CalendarChronologicalListContentView({
                       weekday: 'long',
                       day: 'numeric',
                       month: 'long',
+                      year: date.getFullYear() !== new Date().getFullYear() ? 'numeric' : undefined,
                     })}
-                    {isToday && (
-                      <span className="text-primary ml-2">({t('features.calendar.today')})</span>
-                    )}
                   </h3>
                   <div className="space-y-3">
                     {dayItems.map((item: any) => {

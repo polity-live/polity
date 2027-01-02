@@ -26,6 +26,7 @@ import {
 import { CountBadge, EntityBadge, StatusBadge } from '@/features/shared/ui/status';
 import { UserTableCell } from '@/features/shared/ui/data-table';
 import type { SearchCardGradientEntity } from '@/features/shared/utils/search-card-gradients';
+import { MembershipDate } from '@/features/shared/ui/data-table/MembershipDate';
 import { RoleTag } from './RoleTag';
 
 function resolveTranslatedFallback(value: string, key: string, fallback: string) {
@@ -217,7 +218,7 @@ export function MembershipsByRoleTables<
             ? [
                 {
                   id: 'delegateRepresents',
-                  header: () => t('components.tableColumns.delegateRepresents'),
+                  header: t('components.tableColumns.delegateRepresents'),
                   cell: ({ row }) => renderDelegateRepresentationTags(row.original),
                 },
               ]
@@ -226,7 +227,7 @@ export function MembershipsByRoleTables<
           ? [
               {
                 id: 'partGroup',
-                header: () => t('components.tableColumns.partGroup'),
+                header: t('components.tableColumns.partGroup'),
                 cell: ({ row }) => renderProvenanceGroupTag(row.original, 'partGroup'),
               },
             ]
@@ -235,7 +236,7 @@ export function MembershipsByRoleTables<
           ? [
               {
                 id: 'baseGroup',
-                header: () => t('components.tableColumns.baseGroup'),
+                header: t('components.tableColumns.baseGroup'),
                 cell: ({ row }) => renderProvenanceGroupTag(row.original, 'baseGroup'),
               },
             ]
@@ -287,11 +288,7 @@ export function MembershipsByRoleTables<
             id: 'joined',
             header: joinedColumnLabel,
             cell: ({ row }) => (
-              <span className="text-muted-foreground">
-                {row.original.created_at
-                  ? new Date(row.original.created_at).toLocaleDateString()
-                  : notAvailableLabel}
-              </span>
+              <MembershipDate value={row.original.created_at} emptyLabel={notAvailableLabel} />
             ),
           },
           actionsColumn<TParticipation>(actionsColumnLabel, membership => {
@@ -346,6 +343,7 @@ export function MembershipsByRoleTables<
 
         return (
           <section
+            data-roster="roles"
             key={section.id}
             className="civic-load-card-reveal space-y-3"
             style={{ '--civic-load-index': Math.min(sectionIndex, 11) } as CSSProperties}

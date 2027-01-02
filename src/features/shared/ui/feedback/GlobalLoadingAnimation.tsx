@@ -62,10 +62,10 @@ export function GlobalLoadingAnimation({
           <span
             className={`inline-block h-2 w-2 rounded-full ${
               connectionStatus === 'connected'
-                ? 'bg-emerald-500'
+                ? 'bg-[var(--badge-success-fg)]'
                 : connectionStatus === 'disconnected'
-                  ? 'bg-red-400'
-                  : 'animate-pulse bg-amber-400'
+                  ? 'bg-[var(--badge-danger-fg)]'
+                  : 'animate-pulse bg-[var(--badge-warning-fg)]'
             }`}
           />
           <span className="text-muted-foreground text-xs font-medium">{statusMessage}</span>

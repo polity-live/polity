@@ -1,6 +1,7 @@
+import { sameBounds, inMapBounds } from '@/features/shared/logic/mapBounds';
 import { useZeroVirtualizer } from '@rocicorp/zero-virtual/react';
 import { useQuery } from '@/zero/observed-query';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
 import { usePolityHistoryScrollState } from '@/features/shared/virtualization';
@@ -18,10 +19,12 @@ import type {
   SearchListContext,
   SearchStart,
 } from '../types/search-document.types';
-import { SEARCH_GRID_GAP, SPATIAL_SEARCH_RESULT_HEIGHT } from '../ui/VirtualSearchGridView';
+import { SEARCH_CARD_HEIGHT } from '../ui/VirtualSearchGridView';
+import { searchMasonryLayout } from '../logic/searchMasonryLayout';
 import { useStableSearchListContext } from './useStableSearchListContext';
 
 export interface SpatialSearchListCell {
+  lane?: number;
   key: string | number;
   index: number;
   document?: SearchDocument | null;
@@ -38,16 +41,6 @@ function toStartRow(document: SearchDocument): SearchStart {
 
 function getRowKey(document: SearchDocument) {
   return document.id;
-}
-
-function sameBounds(left: SearchBounds, right: SearchBounds) {
-  const epsilon = 0.0001;
-  return (
-    Math.abs(left.north - right.north) < epsilon &&
-    Math.abs(left.south - right.south) < epsilon &&
-    Math.abs(left.east - right.east) < epsilon &&
-    Math.abs(left.west - right.west) < epsilon
-  );
 }
 
 function isSpatialItem(item: SearchSpatialItem | null): item is SearchSpatialItem {
@@ -80,6 +73,16 @@ export function useSpatialSearchController({
   onTotalChange,
 }: UseSpatialSearchControllerOptions) {
   const parentRef = useRef<HTMLDivElement>(null);
+  const [lanes, setLanes] = useState(1);
+  useLayoutEffect(() => {
+    const el = parentRef.current;
+    if (!el) return;
+    const update = () => setLanes(Math.max(1, Math.min(4, Math.floor(el.clientWidth / 320))));
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
   const [bounds, setBounds] = useState<SearchBounds>(GERMANY_SEARCH_BOUNDS);
   const [activeDocumentId, setActiveDocumentId] = useState<string | null>(permalinkID ?? null);
   const [scrollState, setScrollState] =
@@ -122,15 +125,18 @@ export function useSpatialSearchController({
     };
   }, []);
 
-  const { items, spaceBefore, spaceAfter, complete, rowsEmpty, total } = useZeroVirtualizer<
+  const { items, scrollToItem, complete, rowsEmpty, total } = useZeroVirtualizer<
     SearchListContext,
     SearchDocument,
     SearchStart
   >({
     listContextParams,
     getScrollElement: useCallback(() => parentRef.current, []),
-    estimateSize: useCallback(() => SPATIAL_SEARCH_RESULT_HEIGHT + SEARCH_GRID_GAP, []),
-    overscan: 8,
+    estimateSize: useCallback(() => SEARCH_CARD_HEIGHT, []),
+    overscan: 2,
+    lanes,
+    layout: searchMasonryLayout,
+    minPageSize: 8,
     getPageQuery,
     getSingleQuery,
     getRowKey,
@@ -169,22 +175,39 @@ export function useSpatialSearchController({
     );
   }, []);
 
-  const scrollToDocument = useCallback((documentId: string) => {
-    const row = Array.from(
-      parentRef.current?.querySelectorAll<HTMLElement>('[data-search-document-id]') ?? []
-    ).find(element => element.dataset.searchDocumentId === documentId);
-    row?.scrollIntoView({ block: 'nearest' });
-  }, []);
+  const scrollToDocument = useCallback(
+    (documentId: string) => {
+      const row = Array.from(
+        parentRef.current?.querySelectorAll<HTMLElement>('[data-search-document-id]') ?? []
+      ).find(element => element.dataset.searchDocumentId === documentId);
+      if (row) row.scrollIntoView({ block: 'nearest' });
+      else scrollToItem(documentId, { align: 'start' });
+    },
+    [scrollToItem]
+  );
+
+  // flyTo changes the query bounds after the marker click. Reveal the
+  // selected result in that new list once, without following later pans.
+  const pendingMarker = useRef<SearchSpatialItem | null>(null);
+  useEffect(() => {
+    const marker = pendingMarker.current;
+    if (!marker) return;
+    pendingMarker.current = null;
+    if (!inMapBounds(bounds, marker.coordinates)) return;
+    scrollToItem(marker.id, { align: 'start' });
+  }, [bounds, scrollToItem]);
 
   const handleMapItemSelect = useCallback(
     (documentId: string) => {
+      pendingMarker.current = mapItems.find(item => item.id === documentId) ?? null;
       setActiveDocumentId(documentId);
       scrollToDocument(documentId);
     },
-    [scrollToDocument]
+    [scrollToDocument, mapItems]
   );
 
   const handleDocumentSelect = useCallback((document: SearchDocument) => {
+    pendingMarker.current = null;
     setActiveDocumentId(document.id);
   }, []);
 
@@ -193,6 +216,7 @@ export function useSpatialSearchController({
       items.map(item => ({
         key: item.key,
         index: item.index,
+        lane: item.lane,
         document: item.row,
       })),
     [items]
@@ -201,8 +225,7 @@ export function useSpatialSearchController({
   return {
     parentRef,
     cells,
-    spaceBefore,
-    spaceAfter,
+    lanes,
     rowsEmpty,
     isComplete: complete,
     emptyLabel: translateText('generated.inline.1110_keine_ergebnisse_2c33e7bb'),

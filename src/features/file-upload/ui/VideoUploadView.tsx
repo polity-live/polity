@@ -51,16 +51,16 @@ export function VideoUploadView({
   onRemoveVideo,
 }: VideoUploadViewProps) {
   return (
-    <Card className={cn('', className)} data-testid="video-upload">
-      <CardContent className="pt-6">
+    <Card className={cn('min-w-0', className)} data-testid="video-upload">
+      <CardContent data-media-upload="video" className="pt-0">
         <div className="space-y-4">
           <div className="text-sm">
-            <p className="font-medium">{label}</p>
+            <p className="text-base font-semibold">{label}</p>
             <p className="text-muted-foreground">{description}</p>
           </div>
 
           {previewUrl && (
-            <div className="relative">
+            <div data-slot="video-upload-preview" className="relative">
               <video
                 controls
                 preload="metadata"

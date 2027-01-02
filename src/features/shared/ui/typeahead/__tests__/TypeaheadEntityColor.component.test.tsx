@@ -48,10 +48,10 @@ describe('typeahead entity color', () => {
     expect(container.querySelector('[data-slot="typeahead-metadata-badge"]')?.className).toContain(
       'var(--entity-group-bg)'
     );
-    expect(screen.getByRole('button').className).toContain('hover:bg-[var(--entity-group-bg)]');
+    expect(screen.getByRole('button').className).toContain('hover:bg-muted');
   });
 
-  it('keeps selected typeahead cards plain-token colored and no-spotlight', () => {
+  it('keeps the selection neutral and puts the group accent on its mark', () => {
     const { container } = render(
       <TypeaheadSelectedCard item={groupItem} variant="stacked" onRemove={() => undefined} />
     );
@@ -59,7 +59,8 @@ describe('typeahead entity color', () => {
     const surface = screen.getByTestId('selected-card-surface');
 
     expect(surface.className).toContain('entity-search-card-no-spotlight');
-    expect(surface.className).toContain('bg-[var(--entity-group-bg)]');
+    expect(surface.className).toContain('bg-card');
+    expect(container.querySelector('[data-entity-mark=group]')).toBeTruthy();
     expect(surface.className).not.toContain('bg-gradient');
     expect(
       container.querySelector('[data-slot="typeahead-entity-icon"]')?.getAttribute('class')

@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
+  lookup: vi.fn(),
   listProps: undefined as Record<string, any> | undefined,
   mappedItem: undefined as any,
   pageArgs: [] as any[],
@@ -45,8 +46,27 @@ vi.mock('@/features/shared/virtualization', () => ({
     return <div>Virtual list</div>;
   },
 }));
+vi.mock('../cards/AgendaItemTimelineCard', () => ({
+  AgendaItemTimelineCard: ({
+    agendaItem,
+    href,
+  }: {
+    agendaItem: { title: string };
+    href: string;
+  }) => <a href={href}>{agendaItem.title}</a>,
+}));
+vi.mock('@/features/search/SearchCardStateProvider', () => ({
+  SearchCardStateProvider: ({ children }: { children: ReactNode }) => children,
+}));
+vi.mock('@/features/search/ui/SearchResultCard', () => ({
+  SearchResultCard: ({ document }: { document: { id: string; title: string } }) => (
+    <div data-testid={document.id}>{document.title}</div>
+  ),
+}));
+vi.mock('@/zero/observed-query', () => ({ useQuery: (id: string) => [mocks.lookup(id)] }));
 vi.mock('@/zero/queries', () => ({
   queries: {
+    search: { searchDocumentById: ({ id }: { id: string }) => id },
     common: {
       timelineFeedPage: (args: any) => {
         mocks.pageArgs.push(args);
@@ -64,6 +84,8 @@ vi.mock('../../hooks/useCivicTimeline', () => ({
   mapTimelineEvent: () => mocks.mappedItem,
 }));
 
+import type { SearchDocument } from '@/features/search/types/search-document.types';
+import { TimelineResultCards } from '../TimelineResultCards';
 import { Radio } from 'lucide-react';
 import {
   CivicTimelineRail,
@@ -89,6 +111,7 @@ function section(items: any[]) {
 }
 
 beforeEach(() => {
+  mocks.lookup.mockReset();
   mocks.listProps = undefined;
   mocks.mappedItem = undefined;
   mocks.pageArgs = [];
@@ -100,6 +123,9 @@ describe('CivicTimelineRail helpers', () => {
   it('formats time, selects start dates, and falls back for unknown icons', () => {
     const startDate = new Date('2026-08-10T10:00:00Z');
     expect(formatDateTime(startDate)).toEqual(expect.any(String));
+    const localDate = new Date(2027, 0, 3, 16, 54);
+    expect(formatDateTime(localDate, 'de')).toContain('16:54');
+    expect(formatDateTime(localDate, 'en')).toContain('4:54');
     expect(getItemTime({ ...base, startDate })).toBe(startDate);
     expect(getItemTime(base)).toBe(base.timestamp);
     expect(getTypeIcon(base)).toBe(CONTENT_TYPE_CONFIG.event.icon);
@@ -119,6 +145,72 @@ describe('CivicTimelineRail helpers', () => {
 });
 
 describe('CivicTimelineRail', () => {
+  it('reuses search cards for known subjects and keeps the activity and keyboard entry point', () => {
+    const row = {
+      id: 'event:event-1',
+      entity_id: 'event-1',
+      entity_type: 'event',
+      title: base.title,
+      summary: 'Join the assembly',
+      image_url: '/demo/covers/garden.svg',
+    } as SearchDocument;
+    const { container } = render(
+      <TimelineResultCards documents={new Map([[row.id, row]])} contentTypes={['event']}>
+        <CivicTimelineRail
+          sections={section([{ ...base, entityId: 'event-1', description: 'Join the assembly' }])}
+        />
+      </TimelineResultCards>
+    );
+    expect(screen.getByTestId(row.id).textContent).toBe(base.title);
+    expect(screen.getAllByText(base.title)).toHaveLength(1);
+    expect(screen.queryByText(row.summary!)).toBeNull();
+    expect(
+      container.querySelector('[data-timeline-result] [style]')?.getAttribute('style')
+    ).toContain(row.image_url);
+    expect(container.querySelectorAll('[data-workspace-open]')).toHaveLength(1);
+    expect(mocks.lookup).not.toHaveBeenCalled();
+  });
+
+  it('looks up the entity instead of the activity and keeps unindexed items readable', () => {
+    mocks.lookup.mockImplementation((id: string) =>
+      id === 'group:team' ? { id, title: 'Council' } : undefined
+    );
+    render(
+      <TimelineResultCards documents={new Map()} contentTypes={['group', 'event']}>
+        <CivicTimelineRail
+          sections={section([
+            {
+              ...base,
+              id: 'timeline-event:updated',
+              type: 'group',
+              entityId: 'team',
+              title: 'Membership updated',
+              href: '/group/team',
+            },
+            { ...base, entityId: 'missing' },
+            {
+              ...base,
+              id: 'agenda',
+              entityId: 'agenda',
+              type: 'agenda_item',
+              title: 'Minutes',
+              href: '/event/event-1/agenda/agenda',
+              sourceName: 'Meeting',
+              sourceHref: '/event/event-1',
+            },
+          ])}
+        />
+      </TimelineResultCards>
+    );
+    expect(screen.getByTestId('group:team').textContent).toBe('Council');
+    expect(screen.getByText('Membership updated')).toBeTruthy();
+    expect(screen.getByText('Assembly')).toBeTruthy();
+    expect(screen.getByText('Minutes').getAttribute('href')).toBe('/event/event-1/agenda/agenda');
+    expect(screen.getByText('Meeting').getAttribute('href')).toBe('/event/event-1');
+    expect(mocks.lookup).toHaveBeenCalledWith('event:missing');
+    expect(mocks.lookup).not.toHaveBeenCalledWith('agenda_item:agenda');
+  });
+
   it('renders loading and empty non-virtual states', () => {
     const { rerender } = render(<CivicTimelineRail sections={[]} isLoading />);
     expect(screen.getAllByTestId('skeleton')).toHaveLength(25);
@@ -137,6 +229,7 @@ describe('CivicTimelineRail', () => {
       reason: 'urgent_decision',
       startDate: new Date('2026-08-09T11:00:00Z'),
       distanceKm: 1.2,
+      actorName: 'Lea Brandt',
       sourceName: 'Council',
       sourceHref: '/group/council',
       locationLabel: 'Berlin',
@@ -183,6 +276,12 @@ describe('CivicTimelineRail', () => {
       />
     );
     const article = container.querySelector('[data-timeline-item-id="urgent"]')!;
+    expect(article.getAttribute('data-entity-tone')).toBe('event');
+    expect(article.querySelector('time')?.dateTime).toBe(urgent.startDate.toISOString());
+    expect(article.querySelector('[data-entity-mark="event"]')?.textContent).toBe(
+      String(urgent.startDate.getDate())
+    );
+    expect(article.textContent).toContain('Lea Brandt');
     fireEvent.mouseEnter(article);
     fireEvent.mouseLeave(article);
     fireEvent.focus(article);
@@ -266,6 +365,8 @@ describe('CivicTimelineRail', () => {
       />
     );
     expect(mocks.listProps?.context.entityIds).toEqual(['entity-1']);
+    // Zero retains the viewport only for JSON-compatible contexts.
+    expect(mocks.listProps?.context).not.toHaveProperty('dateBounds');
     expect(mocks.listProps?.permalinkID).toBeUndefined();
     render(mocks.listProps?.renderEmpty());
     expect(screen.getByText('features.timeline.around.empty')).toBeTruthy();

@@ -199,9 +199,8 @@ export function useCreatePaymentForm(): CreateFormConfig {
       context?.reportProgress({ key: 'sync', status: 'active' });
 
       const paymentTarget = createRouteSubmitTarget('payment', {
-        to: '/group/$id/operation',
-        params: { id: groupId },
-        hash: returnSection ?? 'payments',
+        to: '/group/$id/operation/$section',
+        params: { id: groupId, section: 'payments' },
       });
       context?.setRecoveryTarget(paymentTarget);
       await trackCreateFinalization({

@@ -1,4 +1,4 @@
-import { useEffect, useState, type ComponentProps, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -36,6 +36,7 @@ export function StudioToolbarMenu({
   side?: 'top' | 'bottom';
 }) {
   const [open, setOpen] = useState(false);
+  const touch = useRef(false);
   useEffect(() => {
     if (resetKey !== undefined) setOpen(false);
   }, [resetKey]);
@@ -50,7 +51,22 @@ export function StudioToolbarMenu({
 
   return (
     <DropdownMenu open={open} onOpenChange={setOpen} modal={false}>
-      <DropdownMenuTrigger asChild ref={triggerRef}>
+      <DropdownMenuTrigger
+        asChild
+        ref={triggerRef}
+        onPointerDown={event => {
+          // A touch on a menu can be the beginning of a horizontal toolbar scroll.
+          touch.current = event.pointerType === 'touch';
+          if (touch.current) event.preventDefault();
+        }}
+        onPointerCancel={() => {
+          touch.current = false;
+        }}
+        onClick={event => {
+          if (touch.current && event.detail > 0 && !disabled) setOpen(value => !value);
+          touch.current = false;
+        }}
+      >
         <ToolbarButton
           data-action-kind="interaction"
           type="button"

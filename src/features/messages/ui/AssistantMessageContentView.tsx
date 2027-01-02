@@ -78,7 +78,11 @@ export function AssistantMessageContentView({
           compact={compact}
         />
 
-        {contextActions ? <div className="border-b px-4 py-2 text-sm">{contextActions}</div> : null}
+        {contextActions ? (
+          <div data-slot="project-context-bar" className="border-b px-4 py-2 text-sm">
+            {contextActions}
+          </div>
+        ) : null}
 
         <MessageList
           key={conversation.id}

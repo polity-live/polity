@@ -238,7 +238,14 @@ interface EntityCellProps {
 
 export function EntityCell({ title, description, meta, leading, className }: EntityCellProps) {
   return (
-    <div className={cn('flex min-w-24 items-center gap-3', className)}>
+    <div
+      data-slot="entity-cell"
+      className={cn(
+        'flex min-w-24 items-center gap-3',
+        leading && 'min-w-[10.5rem] gap-2 sm:min-w-48 sm:gap-3',
+        className
+      )}
+    >
       {leading ? <div className="shrink-0">{leading}</div> : null}
       {/* Size the text from the column, without contributing its intrinsic width to the table. */}
       <div className="min-w-0 flex-1 [contain:inline-size]">

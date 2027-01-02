@@ -867,7 +867,7 @@ const generatedInlineTranslations: Record<string, string> = {
   '0183_von_445584ed': 'von',
   '0183_zielgruppe_10f54053': 'Target group',
   '0184_fuer_diese_startgruppe_gibt_es_keine_rekursiv_5eba3922':
-    'There are no target groups that can be reached recursively for this starting group.',
+    'No reachable target groups are available.',
   '0184_medium_d404968e': 'Medium',
   '0184_verbleibend_6ffd5c42': 'remaining',
   '0185_high_b1a5954a': 'High',
@@ -3360,8 +3360,7 @@ export const generatedTranslations = {
           outputContextCardLabel: 'Output context',
           updateContextCardLabel: 'Update context',
           openResult: 'Open',
-          placeholder:
-            'Ask Assistent Aria & Kai anything. Use # for tools, / for skills, and @ for Polity context.',
+          placeholder: 'Ask Aria & Kai …  # Tools · / Skills · @ Context',
           searchToolGroup: 'Search tools',
           searchToolsDescription: 'Enable or disable all search tools for this message.',
           sendFailed: 'Failed to get a response from Assistent Aria & Kai.',

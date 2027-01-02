@@ -2,7 +2,6 @@ import { CircleAlert } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 import { useTranslation } from '@/features/shared/hooks/use-translation';
-import { Alert, AlertDescription, AlertTitle } from '@/features/shared/ui/ui/alert';
 import { cn } from '@/features/shared/utils/utils';
 
 interface CreateSubmitInvalidNoticeProps {
@@ -14,10 +13,14 @@ export function CreateSubmitInvalidNotice({ reason, className }: CreateSubmitInv
   const { t } = useTranslation();
 
   return (
-    <Alert id="create-invalid-notice" variant="destructive" className={cn('text-left', className)}>
-      <CircleAlert className="h-4 w-4" />
-      <AlertTitle>{t('pages.create.validation.blockedTitle')}</AlertTitle>
-      <AlertDescription>{reason}</AlertDescription>
-    </Alert>
+    <div
+      role="alert"
+      id="create-invalid-notice"
+      className={cn('text-destructive flex items-start gap-2 text-sm leading-5', className)}
+    >
+      <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" />
+      <span className="sr-only">{t('pages.create.validation.blockedTitle')}</span>
+      <div>{reason}</div>
+    </div>
   );
 }

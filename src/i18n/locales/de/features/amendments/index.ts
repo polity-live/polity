@@ -360,7 +360,23 @@ export const amendmentsTranslations = {
     eventUpdateFailed: 'Fehler beim Aktualisieren des Events',
     groupNotFound: 'Gruppe nicht im Pfad gefunden',
     tryAgain: 'Bitte versuche es erneut',
-    activeRunDescription: 'Aktueller Workflow-Lauf und Fortschritt seiner Branches',
+    activeRunDescription:
+      'Hier siehst du, welche Gruppen den Antrag bereits beraten haben und welche Schritte noch offen sind.',
+    chooseSourceFirst: 'Wähle zuerst eine Startgruppe. Danach siehst du die möglichen Zielgruppen.',
+    noCurrentRun: 'Der Antrag hat noch keinen aktiven Pfad.',
+    noRunDescription:
+      'Der Pfad legt fest, welche Gruppen den Antrag in welcher Reihenfolge beraten.',
+    startDialogTitle: 'Antragspfad erstellen',
+    selectorDescription:
+      'Wähle Netzwerk, Startgruppe und Zielgruppe. Du kannst den Schritten Veranstaltungen zuordnen.',
+    selectorHint: 'Nach der Auswahl siehst du hier den gesamten Pfad.',
+    confirmStart: 'Pfad bestätigen',
+    activeBranch: 'Schritte des aktuellen Pfads',
+    activeBranchDescription:
+      'Die Reihenfolge zeigt, welche Schritte abgeschlossen sind und welche noch anstehen.',
+    branchesDescription:
+      'Jede Textvariante hat eigene Schritte und einen eigenen Bearbeitungsstand.',
+    pathNetworkDescription: 'Die Umrandung zeigt den Status jeder Gruppe und Veranstaltung.',
     addAdditionalPath: 'Zusätzlichen Pfad hinzufügen',
     addAdditionalPathDialogTitle: 'Zusätzlichen Pfad hinzufügen',
     additionalPathSelectorDescription:
@@ -821,7 +837,7 @@ export const amendmentsTranslations = {
       drawPath: 'Kurve zeichnen',
       legend: 'Legende',
       legendExisting: 'Bestand',
-      legendPlanned: 'Placement Optionen',
+      legendPlanned: 'Planungselemente',
       loadFailed: 'Three.js konnte nicht geladen werden.',
       loadingOsm: 'OSM-Daten werden geladen',
       pointsSet: '{{count}} Punkte gesetzt',

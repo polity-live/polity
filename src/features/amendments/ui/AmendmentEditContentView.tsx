@@ -487,7 +487,7 @@ export function AmendmentEditContentView({
                   )}
                 </div>
 
-                <div className="space-y-3 rounded-lg border p-4">
+                <div className="space-y-3 py-3">
                   <div className="space-y-0.5">
                     <p id={`${votingPolicyId}-label`} className="text-sm font-medium">
                       {t('features.amendments.editContent.internalCRVotingCloseTitle')}
@@ -531,7 +531,7 @@ export function AmendmentEditContentView({
                         <label
                           key={option.value}
                           htmlFor={optionId}
-                          className={`flex cursor-pointer items-start gap-3 rounded-md border p-3 transition-colors ${
+                          className={`flex cursor-pointer items-start gap-3 rounded-2xl border border-transparent bg-[var(--ui-field)] p-4 transition-colors ${
                             selected ? 'border-primary bg-primary/5' : 'hover:bg-muted/50'
                           }`}
                         >
@@ -596,7 +596,7 @@ export function AmendmentEditContentView({
                   </p>
                 </div>
 
-                <div className="space-y-3 rounded-lg border p-4">
+                <div className="space-y-3 py-3">
                   <div className="space-y-0.5">
                     <p id={`${visibilityPolicyId}-label`} className="text-sm font-medium">
                       {t('features.amendments.editContent.internalCRResolutionVisibilityTitle')}
@@ -642,7 +642,7 @@ export function AmendmentEditContentView({
                         <label
                           key={option.value}
                           htmlFor={optionId}
-                          className={`flex cursor-pointer items-start gap-3 rounded-md border p-3 transition-colors ${
+                          className={`flex cursor-pointer items-start gap-3 rounded-2xl border border-transparent bg-[var(--ui-field)] p-4 transition-colors ${
                             selected ? 'border-primary bg-primary/5' : 'hover:bg-muted/50'
                           }`}
                         >

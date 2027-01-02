@@ -13,6 +13,7 @@ import { EntityBadge } from '@/features/shared/ui/status';
 import { getMembershipDisplayRoles } from '../logic/buildMembershipRightsSummary';
 import { getMembershipProvenanceDisplayLabel } from '../logic/membershipComposition';
 import type { ParticipationLike } from '@/features/shared/types/participation';
+import { MembershipDate } from '@/features/shared/ui/data-table/MembershipDate';
 import { RoleTag } from './RoleTag';
 import type { GroupConflictMembershipPreflight } from '../logic/groupConflictPreflight';
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
@@ -65,8 +66,8 @@ export function PendingRequestsTable<TParticipation extends ParticipationLike>({
     'generated.inline.0107_review_and_approve_membership_requests_d79e0a71'
   ),
   roleColumnLabel = translateText('generated.inline.0108_requested_role_599518e7'),
-  dateColumnLabel = 'Requested',
-  fallbackRoleLabel = 'Member',
+  dateColumnLabel = translateText('features.groups.memberships.guestStatuses.requested'),
+  fallbackRoleLabel = translateText('components.membershipTables.memberFallback'),
   primaryActionLabel = 'Accept',
   secondaryActionLabel = 'Remove',
   showBaseGroupColumn = false,
@@ -82,7 +83,7 @@ export function PendingRequestsTable<TParticipation extends ParticipationLike>({
     return [
       {
         id: 'baseGroup',
-        header: () => translateText('components.tableColumns.baseGroup', 'Base group'),
+        header: translateText('components.tableColumns.baseGroup', 'Base group'),
         cell: ({ row }) => {
           const membership = row.original;
           const label = getMembershipProvenanceDisplayLabel(membership, 'baseGroup', {
@@ -121,8 +122,8 @@ export function PendingRequestsTable<TParticipation extends ParticipationLike>({
           const userAvatar = user?.avatar || '';
           const userHandle = user?.handle || '';
           const avatar = (
-            <Avatar className="h-10 w-10 shrink-0">
-              <AvatarImage src={userAvatar} alt={userName} />
+            <Avatar aria-hidden="true" className="h-10 w-10 shrink-0">
+              <AvatarImage src={userAvatar} alt="" />
               <AvatarFallback>
                 {userName
                   .split(' ')
@@ -178,13 +179,12 @@ export function PendingRequestsTable<TParticipation extends ParticipationLike>({
         id: 'createdAt',
         header: dateColumnLabel,
         accessorFn: membership => membership.created_at ?? '',
-        cell: ({ row }) => {
-          const createdAt = row.original.created_at
-            ? new Date(row.original.created_at).toLocaleDateString()
-            : translateText('components.membershipTables.notAvailable');
-
-          return <span className="text-muted-foreground">{createdAt}</span>;
-        },
+        cell: ({ row }) => (
+          <MembershipDate
+            value={row.original.created_at}
+            emptyLabel={translateText('components.membershipTables.notAvailable')}
+          />
+        ),
       },
       {
         id: 'actions',

@@ -32,6 +32,8 @@ export function AgendaSemanticBadgeView({
       status={status}
       tone={tone}
       label={label}
+      strong={false}
+      uppercase={false}
       leading={leading}
       Icon={Icon}
       className={className}
@@ -63,7 +65,15 @@ export function AgendaEntityBadgeView({
       className="inline-flex max-w-full min-w-0"
       onClick={e => e.stopPropagation()}
     >
-      <SemanticBadge status={status} tone={tone} label={label} Icon={Icon} className={className} />
+      <SemanticBadge
+        status={status}
+        tone={tone}
+        label={label}
+        Icon={Icon}
+        strong={false}
+        uppercase={false}
+        className={className}
+      />
     </Link>
   );
 }

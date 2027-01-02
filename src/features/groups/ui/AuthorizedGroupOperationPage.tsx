@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { legacyOperationSection } from '../logic/operationSections';
 
 import { useGroupOperationPage } from '@/features/groups/hooks/useGroupOperationPage';
 import type { Todo } from '@/features/todos/types/todo.types';
@@ -18,6 +18,7 @@ export interface AuthorizedGroupOperationPageProps {
   canViewTodos: boolean;
   groupId: string;
   hash: string;
+  section?: string;
 }
 
 export function AuthorizedGroupOperationPage({
@@ -33,6 +34,7 @@ export function AuthorizedGroupOperationPage({
   canViewTodos,
   groupId,
   hash,
+  section,
 }: AuthorizedGroupOperationPageProps) {
   const {
     userId,
@@ -51,28 +53,9 @@ export function AuthorizedGroupOperationPage({
     toggleTodoComplete,
   } = useGroupOperationPage(groupId);
 
-  useEffect(() => {
-    if (!hash) {
-      return;
-    }
-
-    const sectionId = hash.startsWith('#') ? hash.slice(1) : hash;
-    if (!sectionId) {
-      return;
-    }
-
-    const frame = window.requestAnimationFrame(() => {
-      document.getElementById(sectionId)?.scrollIntoView({
-        behavior: 'smooth',
-        block: 'start',
-      });
-    });
-
-    return () => window.cancelAnimationFrame(frame);
-  }, [hash]);
-
   return (
     <GroupOperationPageView
+      section={section ?? legacyOperationSection(hash)}
       canManageDatasets={canManageDatasets}
       canManageDocuments={canManageDocuments}
       canManageLinks={canManageLinks}

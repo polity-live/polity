@@ -8,7 +8,10 @@ const mocks = vi.hoisted(() => ({
   markers: [] as Record<string, any>[],
 }));
 
-vi.mock('@/features/shared/theme', () => ({ featureThemeClassName: (name: string) => name }));
+vi.mock('@/features/shared/theme', () => ({
+  featureThemeClassName: (name: string) => name,
+  featureThemeValue: () => '#555',
+}));
 vi.mock('../CivicTimelineActiveMarkerContainer', () => ({
   CivicTimelineActiveMarkerContainer: () => <div>Active marker</div>,
 }));
@@ -102,8 +105,9 @@ describe('CivicTimelineMapView', () => {
         zoom={10}
       />
     );
-    mocks.markers[0].eventHandlers.mouseover();
-    mocks.markers[0].eventHandlers.mouseout();
+    expect(mocks.markers[0].eventHandlers.mouseover).toBeUndefined();
+    expect(mocks.markers[0].eventHandlers.mouseout).toBeUndefined();
+    expect(mocks.markers[0].bubblingMouseEvents).toBe(false);
     mocks.markers[0].eventHandlers.click();
     const preventDefault = vi.fn();
     mocks.markers[0].eventHandlers.keydown({ originalEvent: { key: 'Enter', preventDefault } });
@@ -114,7 +118,7 @@ describe('CivicTimelineMapView', () => {
       originalEvent: { key: 'ArrowRight', preventDefault },
     });
     expect(onActiveItemChange).toHaveBeenNthCalledWith(1, 'item-1');
-    expect(onActiveItemChange).toHaveBeenNthCalledWith(2, null);
+    expect(onActiveItemChange).toHaveBeenNthCalledWith(2, 'item-1');
     expect(onItemSelect).toHaveBeenCalledWith(base);
     expect(onItemSelect).toHaveBeenCalledTimes(2);
     expect(preventDefault).toHaveBeenCalledTimes(2);
@@ -133,8 +137,6 @@ describe('CivicTimelineMapView', () => {
       />
     );
     expect(() => {
-      mocks.markers[0].eventHandlers.mouseover();
-      mocks.markers[0].eventHandlers.mouseout();
       mocks.markers[0].eventHandlers.click();
     }).not.toThrow();
   });

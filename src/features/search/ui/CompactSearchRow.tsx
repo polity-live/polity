@@ -6,8 +6,8 @@ import { PreviewButton } from '@/features/shared/ui/preview/WorkspacePreview';
 import { useTranslation } from '@/features/shared/hooks/use-translation';
 import { TodoLinkedTargets } from '@/features/todos/ui/TodoLinkedTargets';
 
-export { entityTypeDotClasses as searchTypeDotClasses } from '@/features/shared/ui/collections/EntityListRow';
 import { EntityListRow } from '@/features/shared/ui/collections/EntityListRow';
+import { searchSummary } from '../logic/searchSummary';
 import { studioSearchKindLabel } from '../logic/studioSearchLabels';
 
 export function CompactSearchRow({
@@ -20,7 +20,7 @@ export function CompactSearchRow({
   const { t } = useTranslation();
   const href = getSearchDocumentHref(document);
   const summary =
-    document.summary ||
+    searchSummary(document) ||
     studioSearchKindLabel(document, t) ||
     (document.entity_type === 'todo' && document.subtitle
       ? t(`features.todos.status.${document.subtitle}`)

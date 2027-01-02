@@ -314,7 +314,7 @@ export function AiSettingsTabView({
           ai.cancelSkillEdit();
         }}
       >
-        <ScrollableDialogContent>
+        <ScrollableDialogContent desktopSize="form">
           <DialogHeader>
             <DialogTitle>{skillDialogTitle}</DialogTitle>
             <DialogDescription>{skillDialogDescription}</DialogDescription>

@@ -53,16 +53,16 @@ export function ImageUploadView({
   onImageUrlChange,
 }: ImageUploadViewProps) {
   return (
-    <Card className={cn('', className)} data-testid="image-upload">
-      <CardContent className="pt-6">
-        <div className="space-y-4">
+    <Card className={cn('min-w-0', className)} data-testid="image-upload">
+      <CardContent data-media-upload="image" className="pt-0">
+        <div data-slot="image-upload-layout" className="space-y-4">
           <div className="text-sm">
-            <p className="font-medium">{label}</p>
+            <p className="text-base font-semibold">{label}</p>
             <p className="text-muted-foreground">{description}</p>
           </div>
 
           {currentImage && (
-            <div className="relative">
+            <div data-slot="image-upload-preview" className="relative">
               <img
                 src={currentImage}
                 alt={copy.previewAlt}

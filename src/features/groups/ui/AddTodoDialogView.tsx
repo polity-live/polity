@@ -62,7 +62,7 @@ export function AddTodoDialogView({
           {translateText('generated.inline.0632_add_task_44e578a5')}
         </Button>
       </DialogTrigger>
-      <ScrollableDialogContent>
+      <ScrollableDialogContent desktopSize="form">
         <form data-action-scope="presentation" onSubmit={onSubmit}>
           <DialogHeader>
             <DialogTitle>

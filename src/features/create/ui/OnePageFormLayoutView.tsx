@@ -1,6 +1,7 @@
 import { focusCreateSection } from '../logic/createFormFocus';
-import type { ReactNode, RefObject } from 'react';
+import { useContext, type ReactNode, type RefObject } from 'react';
 
+import { CreateValidationContext } from './CreateValidationContext';
 import { BadgeControl } from '@/features/shared/ui/status';
 import { Button } from '@/features/shared/ui/ui/button';
 
@@ -36,11 +37,14 @@ export function OnePageFormLayoutView({
   creatingLabel,
   createButtonLabel,
 }: OnePageFormLayoutViewProps) {
+  const attempted = useContext(CreateValidationContext);
+  const invalidIndex = invalidReason ? steps.findIndex(step => !step.isValid()) : -1;
+  const showError = attempted || !steps[invalidIndex]?.fields?.length;
   return (
     <div data-create-layout-root className="flex flex-col gap-5">
       <CreateProgressIndicator
         sticky
-        className="-mx-4 sm:-mx-5 lg:-mx-6"
+        className="min-w-0 rounded-[var(--ui-card-radius)]"
         currentStep={activeSection}
         totalSteps={steps.length}
         stepLabels={stepLabels}
@@ -48,37 +52,41 @@ export function OnePageFormLayoutView({
         validSteps={steps.map(() => true)}
       />
 
-      <div className="space-y-6">
+      <div className="space-y-10">
         {steps.map((step: any, index: number) => (
           <div
             key={index}
             ref={el => {
               sectionRefs.current[index] = el;
             }}
-            className="scroll-mt-32"
+            className="scroll-mt-24"
             data-testid="one-page-create-section"
             data-create-section
           >
-            <div className="mb-5 flex items-center gap-3 border-b pb-4">
+            <div className="mb-4 flex items-center gap-2">
               <BadgeControl variant="outline" size="xs">
                 {index + 1}
               </BadgeControl>
-              <h3 className="text-foreground text-base leading-tight font-semibold">
-                {step.label}
-              </h3>
+              <h3 className="text-foreground text-xl leading-tight font-semibold">{step.label}</h3>
             </div>
 
             <div className="min-w-0">
+              {invalidReason && index === invalidIndex ? (
+                <CreateSubmitInvalidNotice
+                  reason={invalidReason}
+                  className={showError ? 'mb-3' : 'sr-only'}
+                />
+              ) : null}
               <CreateStepRenderer step={step} compactOptional />
             </div>
           </div>
         ))}
       </div>
 
+      {invalidReason && invalidIndex < 0 ? (
+        <CreateSubmitInvalidNotice reason={invalidReason} />
+      ) : null}
       <div data-create-action-bar className="border-t pt-5">
-        {invalidReason ? (
-          <CreateSubmitInvalidNotice reason={invalidReason} className="mb-3" />
-        ) : null}
         <Button
           data-action-id="create.one-page.submit"
           onClick={event => {
@@ -98,7 +106,7 @@ export function OnePageFormLayoutView({
             void onSubmit();
           }}
           disabled={isSubmitting}
-          aria-describedby={!allStepsValid ? 'create-invalid-notice' : undefined}
+          aria-describedby={invalidReason ? 'create-invalid-notice' : undefined}
           data-create-action="submit"
           className="w-full"
           size="lg"

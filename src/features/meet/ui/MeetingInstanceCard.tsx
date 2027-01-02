@@ -4,6 +4,7 @@ import type { MeetingInstance } from '../hooks/useMeetPage';
 interface MeetingInstanceCardProps {
   instance: MeetingInstance;
   isOwner: boolean;
+  groupedByDate?: boolean;
   onBook?: (instance: MeetingInstance) => void;
   onCancel?: (instance: MeetingInstance) => void;
   onDelete?: (eventId: string) => void;
@@ -13,6 +14,7 @@ interface MeetingInstanceCardProps {
 export function MeetingInstanceCard({
   instance,
   isOwner,
+  groupedByDate,
   onBook,
   onCancel,
   onDelete,
@@ -38,6 +40,7 @@ export function MeetingInstanceCard({
 
   return (
     <MeetupTimelineCard
+      groupedByDate={groupedByDate}
       meetup={{
         id: instance.parentEventId,
         title: instance.title,

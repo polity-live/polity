@@ -138,6 +138,7 @@ it('renders kanban shell with and without a selected todo', () => {
   const controller = {
     columns: [],
     virtualQuery: undefined,
+    taskLabel: 'task',
     tasksLabel: 'tasks',
     draggedTodoId: null,
     onColumnDragOver: vi.fn(),

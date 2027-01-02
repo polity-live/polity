@@ -41,7 +41,7 @@ export function AmendmentPathVisualizationView({
 
   if (!hasTarget) {
     return (
-      <Card>
+      <Card surface="canvas">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Target className="h-5 w-5" />
@@ -62,7 +62,7 @@ export function AmendmentPathVisualizationView({
 
   if (!pathSegments || pathSegments.length === 0) {
     return (
-      <Card>
+      <Card surface="canvas">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Target className="h-5 w-5" />
@@ -97,7 +97,7 @@ export function AmendmentPathVisualizationView({
 
   return (
     <div className="space-y-6">
-      <Card>
+      <Card surface="canvas">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Target className="h-5 w-5" />

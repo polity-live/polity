@@ -278,9 +278,9 @@ const PRIMARY_ENTITY_CLASS_NAMES: Record<PrimaryEntityTone, CivicEntityToneClass
 
 const SECONDARY_ENTITY_TO_SEMANTIC_TONE = {
   agenda_item: 'info',
-  vote: 'danger',
+  vote: 'neutral',
   election: 'accent',
-  todo: 'success',
+  todo: 'neutral',
   role: 'neutral',
 } as const satisfies Record<Exclude<EntityTone, PrimaryEntityTone>, SemanticTone>;
 

@@ -233,7 +233,7 @@ function PresentHolderCard({
                 {entry.source === 'membership' ? (
                   <BadgeControl
                     variant="outline"
-                    className="border-cyan-300 bg-cyan-50 text-cyan-700"
+                    className="border-[var(--badge-info-border)] bg-[var(--badge-info-bg)] text-[var(--badge-info-fg)]"
                   >
                     {labels.membershipRole}
                   </BadgeControl>
@@ -350,17 +350,17 @@ function getReasonLabel(reason: string) {
 function getReasonColor(reason: string) {
   switch (reason) {
     case 'elected':
-      return 'bg-blue-100 text-blue-700 border-blue-300';
+      return 'bg-[var(--badge-info-bg)] text-[var(--badge-info-fg)] border-[var(--badge-info-border)]';
     case 'appointed':
-      return 'bg-green-100 text-green-700 border-green-300';
+      return 'bg-[var(--badge-success-bg)] text-[var(--badge-success-fg)] border-[var(--badge-success-border)]';
     case 'resigned':
-      return 'bg-orange-100 text-orange-700 border-orange-300';
+      return 'bg-[var(--badge-warning-bg)] text-[var(--badge-warning-fg)] border-[var(--badge-warning-border)]';
     case 'removed':
-      return 'bg-red-100 text-red-700 border-red-300';
+      return 'bg-[var(--badge-danger-bg)] text-[var(--badge-danger-fg)] border-[var(--badge-danger-border)]';
     case 'term_ended':
-      return 'bg-gray-100 text-gray-700 border-gray-300';
+      return 'bg-[var(--badge-neutral-bg)] text-[var(--badge-neutral-fg)] border-[var(--badge-neutral-border)]';
     default:
-      return 'bg-gray-100 text-gray-700 border-gray-300';
+      return 'bg-[var(--badge-neutral-bg)] text-[var(--badge-neutral-fg)] border-[var(--badge-neutral-border)]';
   }
 }
 

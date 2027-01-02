@@ -50,16 +50,19 @@ export function SupportPageView({
   getStartedLabel,
 }: SupportPageViewProps) {
   return (
-    <PageShell contentClassName="max-w-6xl py-12 sm:py-16">
-      <PageHeader title={title} description={subtitle} className="items-center text-center" />
+    <PageShell
+      className="public-info-page"
+      contentClassName="max-w-6xl space-y-9 px-5 py-8 sm:py-12"
+    >
+      <PageHeader title={title} description={subtitle} className="items-start text-left" />
 
-      <Section title={howCanHelp} headerClassName="justify-center text-center">
-        <PanelGrid>
+      <Section title={howCanHelp} headerClassName="justify-start text-left">
+        <PanelGrid className="gap-8 lg:grid-cols-3">
           {areas.map((area: SupportAreaViewModel) => {
             const Icon = supportIcons[area.icon];
 
             return (
-              <Panel key={area.key}>
+              <Panel surface="canvas" key={area.key} className="flex flex-col">
                 <PanelHeader>
                   <div className="bg-muted text-muted-foreground flex size-10 items-center justify-center rounded-md">
                     <Icon className="size-5" />
@@ -67,8 +70,8 @@ export function SupportPageView({
                   <PanelTitle className="text-xl">{area.title}</PanelTitle>
                   <p className="text-muted-foreground text-sm">{area.description}</p>
                 </PanelHeader>
-                <PanelContent className="space-y-4">
-                  <ul className="space-y-2">
+                <PanelContent className="flex grow flex-col gap-5 pb-0 sm:pb-0">
+                  <ul className="grow space-y-2">
                     {area.details.map((detail: any) => (
                       <li key={detail} className="flex items-start gap-2 text-sm">
                         <span className="text-primary mt-0.5">{'\u2022'}</span>
@@ -104,8 +107,8 @@ export function SupportPageView({
         </PanelGrid>
       </Section>
 
-      <Section className="text-center">
-        <div className="mx-auto flex max-w-2xl flex-col items-center gap-4">
+      <Section className="border-t pt-8 text-left">
+        <div className="flex max-w-2xl flex-col items-start gap-4">
           <h2 className="text-2xl font-bold">{communityTitle}</h2>
           <p className="text-muted-foreground">{communityDescription}</p>
           <Button asChild size="lg">

@@ -33,6 +33,24 @@ vi.mock('@/features/shared/ui/navigation/SmartLink', () => ({
   ),
 }));
 
+vi.mock('react-leaflet-cluster', () => ({
+  default: ({
+    children,
+    iconCreateFunction,
+  }: {
+    children: ReactNode;
+    iconCreateFunction: (group: { getChildCount: () => number }) => {
+      options: { className: string };
+    };
+  }) => (
+    <div
+      data-testid="feed-clusters"
+      className={iconCreateFunction({ getChildCount: () => 2 }).options.className}
+    >
+      {children}
+    </div>
+  ),
+}));
 vi.mock('leaflet', () => ({
   default: {
     divIcon: (options: unknown) => ({ options }),
@@ -67,7 +85,14 @@ vi.mock('react-leaflet', () => ({
   ),
   TileLayer: () => <div data-testid="mock-tile-layer" />,
   Tooltip: ({ children }: { children: ReactNode }) => <div>{children}</div>,
+  useMapEvents: () => null,
   useMap: () => ({
+    getBounds: () => ({
+      getNorth: () => 53,
+      getEast: () => 14,
+      getSouth: () => 51,
+      getWest: () => 12,
+    }),
     flyTo: mockFlyTo,
     getZoom: mockGetZoom,
   }),
@@ -295,7 +320,7 @@ describe('CivicTimelineMap', () => {
     expect(screen.queryByText('generated.inline.1166_map_is_loading_5299ec7c')).toBeNull();
   });
 
-  it('syncs marker hover and click with the timeline rail', async () => {
+  it('keeps expanded markers steady on hover and selects only on click', async () => {
     const onActiveItemChange = vi.fn();
     const onItemSelect = vi.fn();
 
@@ -309,14 +334,15 @@ describe('CivicTimelineMap', () => {
 
     const marker = await screen.findByTestId('mock-marker');
 
+    expect(screen.getByTestId('feed-clusters').className).toBe('polity-map-cluster');
     fireEvent.mouseEnter(marker);
-    expect(onActiveItemChange).toHaveBeenCalledWith('event-1');
+    expect(onActiveItemChange).not.toHaveBeenCalled();
 
     fireEvent.click(marker);
     expect(onItemSelect).toHaveBeenCalledWith(item);
 
     fireEvent.mouseLeave(marker);
-    expect(onActiveItemChange).toHaveBeenCalledWith(null);
+    expect(onActiveItemChange).toHaveBeenCalledExactlyOnceWith('event-1');
   });
 
   it('centers the map when a rail item is active', async () => {
@@ -334,6 +360,23 @@ describe('CivicTimelineMap', () => {
 });
 
 describe('ModernTimelineView', () => {
+  it('reserves horizontal navigation for the feed outside previews and local controls', () => {
+    const props = createTimelineViewProps();
+    render(
+      <>
+        <ModernTimelineView {...props} />
+        <div role="dialog" aria-label="Preview">
+          Preview content
+        </div>
+      </>
+    );
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'ArrowRight' });
+    fireEvent.keyDown(screen.getByText('common.workspace.details'), { key: 'ArrowRight' });
+    expect(props.setMode).not.toHaveBeenCalled();
+    fireEvent.keyDown(screen.getByTestId('timeline-rail-surface'), { key: 'ArrowRight' });
+    expect(props.setMode).toHaveBeenCalledExactlyOnceWith('decisions');
+  });
+
   it('hides the page title and subtitle while keeping the mode tabs', () => {
     render(<ModernTimelineView mapVisible {...createTimelineViewProps()} />);
 

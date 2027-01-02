@@ -51,7 +51,11 @@ export function CanvasChangeRequestList<T extends { id: string }>({
   );
   return (
     <Collapsible open={open} onOpenChange={setOpen} asChild>
-      <div className="bg-background/95 pointer-events-auto absolute top-4 right-4 z-20 w-[min(18rem,calc(100%-2rem))] overflow-hidden rounded-md border text-sm shadow-xl backdrop-blur">
+      <div
+        data-slot="canvas-requests"
+        data-empty={items.length === 0 || undefined}
+        className="bg-background/95 pointer-events-auto absolute top-4 right-4 z-20 w-[min(18rem,calc(100%-2rem))] overflow-hidden rounded-md border text-sm shadow-xl backdrop-blur"
+      >
         <div className="flex items-center justify-between gap-3 border-b px-3 py-2">
           <h2 className="min-w-0 flex-1 text-sm font-semibold">
             {collapsible ? (

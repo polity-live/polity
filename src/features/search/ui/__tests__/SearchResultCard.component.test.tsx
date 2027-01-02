@@ -222,7 +222,7 @@ describe('SearchResultCard', () => {
     });
   });
 
-  it('passes compact search card classes without stretching cards to the virtual row height', () => {
+  it('uses the shared timeline surface for content and actions without stretching virtual rows', () => {
     render(
       <SearchResultCard
         document={makeSearchDocument({
@@ -239,24 +239,49 @@ describe('SearchResultCard', () => {
 
     expect(card.getAttribute('data-card-type')).toBe('group');
     expect(card.getAttribute('data-card-class')).not.toContain('h-full');
-    expect(card.getAttribute('data-card-class')).toContain('bg-transparent');
-    expect(card.getAttribute('data-card-class')).toContain('shadow-none');
     expect(card.getAttribute('data-card-class')).toContain('entity-search-card-no-spotlight');
-    expect(card.getAttribute('data-card-class')).not.toContain('search-card-no-background-motion');
-    expect(card.getAttribute('data-card-class')).toContain('[data-timeline-card-media]');
-    expect(card.getAttribute('data-card-class')).not.toContain(
-      '[data-timeline-card-header]]:border-border/70'
+    expect(card.getAttribute('data-card-class')).not.toContain('shadow-none');
+    expect(card.getAttribute('data-card-class')).not.toContain('[data-timeline-card-actions]');
+  });
+
+  it.each([null, '   ', ' Civic Assembly '])(
+    'omits empty and repeated summaries (%s) without printing the search index',
+    summary => {
+      render(
+        <SearchResultCard
+          document={makeSearchDocument({
+            entity_type: 'todo',
+            card_payload: { type: 'todo', status: 'pending' },
+            summary,
+            search_text: 'Civic Assembly pending medium',
+          })}
+        />
+      );
+      const { card, props } = readDynamicCardProps();
+      expect(card.textContent).not.toContain('pending medium');
+      expect(props.todo).not.toHaveProperty('description');
+    }
+  );
+
+  it('keeps the event venue separate from the organizer link', () => {
+    render(
+      <SearchResultCard
+        document={makeSearchDocument({
+          entity_type: 'event',
+          owner_user_id: 'host-1',
+          subtitle: 'Gemeindehaus, Berlin',
+          card_payload: { type: 'event', location: 'Gemeindehaus, Berlin' },
+          summary: '  We will elect a chair.  ',
+        })}
+      />
     );
-    expect(card.getAttribute('data-card-class')).toContain(
-      '[data-timeline-card-content]]:rounded-b-2xl'
-    );
-    expect(card.getAttribute('data-card-class')).toContain('[data-timeline-card-content]]:bg-card');
-    expect(card.getAttribute('data-card-class')).toContain(
-      '[data-timeline-card-actions]]:bg-transparent'
-    );
-    expect(card.getAttribute('data-card-class')).toContain(
-      '[data-timeline-card-actions]]:border-0'
-    );
+    const { props } = readDynamicCardProps();
+    expect(props.event).toMatchObject({
+      organizerId: 'host-1',
+      location: 'Gemeindehaus, Berlin',
+      description: 'We will elect a chair.',
+    });
+    expect(props.event).not.toHaveProperty('organizerName', 'Gemeindehaus, Berlin');
   });
 
   it('does not expose indexed user search text as the card bio', () => {
@@ -468,6 +493,8 @@ describe('SearchResultCard', () => {
       card_payload: { type: 'studio' },
     });
     const view = render(<SearchResultCard document={document} />);
+    expect(view.container.querySelector('[data-entity-mark=studio]')).toBeTruthy();
+    expect(view.container.querySelector('[data-timeline-card-content]')).toBeNull();
     expect(screen.getByText('Studio project')).toBeTruthy();
     expect(screen.getByText('Single post')).toBeTruthy();
     expect(screen.queryByText('g4 single')).toBeNull();

@@ -147,7 +147,7 @@ export function OpenAssignmentsPanelView({
 
   if (isLoading) {
     return (
-      <Card>
+      <Card surface="canvas">
         <CardHeader>
           <CardTitle>{t('features.groups.memberships.openAssignments.title')}</CardTitle>
         </CardHeader>
@@ -160,7 +160,7 @@ export function OpenAssignmentsPanelView({
 
   if (assignments.length === 0) {
     return (
-      <Card>
+      <Card surface="canvas">
         <CardHeader>
           <CardTitle>{t('features.groups.memberships.openAssignments.title')}</CardTitle>
           <CardDescription>
@@ -207,7 +207,7 @@ export function OpenAssignmentsPanelView({
       </section>
 
       <Dialog open={!!activeEventAssignment} onOpenChange={closeEventDialog}>
-        <ManagementDialogContent className="sm:max-w-4xl">
+        <ManagementDialogContent desktopSize="editor">
           <ManagementDialogHeader>
             <DialogTitle>
               {activeEventAssignment?.kind === 'role_renewal'

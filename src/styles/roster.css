@@ -1,0 +1,722 @@
+/* One set of rows for the participant, collaborator and group member views.
+   Keep the table, virtualizer, sorting and action handlers mounted on resize. */
+[data-roster] [data-slot='management-section-content'],
+[data-roster='roles'],
+[data-roster='definitions'],
+[data-roster='profile'] > [data-slot='card-content'] {
+  container: roster / inline-size;
+}
+
+[data-roster] [data-slot='management-section-header'] :is(svg, [data-slot='badge-control']) {
+  flex-shrink: 0;
+}
+[data-roster] [data-slot='management-section-header'] button {
+  max-width: 100%;
+  height: auto;
+  min-height: 44px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+[data-roster] [data-slot='data-table-surface'] {
+  border: none;
+  border-radius: var(--ui-card-radius);
+  box-shadow: none;
+}
+[data-roster] td > [data-slot='empty'] {
+  min-height: 3.75rem;
+  padding: 1rem;
+}
+[data-roster] td [data-slot='empty-title'] {
+  color: var(--muted-foreground);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+[data-roster] [data-slot='data-table'] {
+  scroll-margin-block: 4rem;
+}
+[data-roster] [data-column='actions'] button {
+  scroll-margin-block: 4rem;
+}
+
+@container roster (width < 54rem) {
+  /* No floating last column over names or dates. The table still owns all
+     controls and the spacer rows used by both local and cursor-based lists. */
+  [data-roster] :is([data-slot='data-table-surface'], [data-slot='virtual-data-table']) {
+    background: transparent;
+    border-radius: 0;
+  }
+  [data-roster] [data-slot='data-table'] {
+    display: block;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+  [data-roster] [data-slot='data-table'] :is(thead, tbody, tr) {
+    display: block;
+    background: transparent;
+    border: 0;
+  }
+  [data-roster] [data-slot='data-table'] tr > :is(th, td) {
+    background: transparent;
+    display: block;
+    position: static;
+    width: auto;
+    border-radius: 0;
+    box-shadow: none;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    padding: 0;
+  }
+  [data-roster] [data-slot='data-table'] tbody tr > td:not(.p-0) {
+    border: none;
+  }
+  [data-roster] [data-slot='data-table'] td[colspan]:not(.p-0) {
+    padding: 1.25rem 0.75rem;
+  }
+  /* Leave the column headings available to assistive technology while the
+     current sort controls stay visible in their original order. */
+  [data-roster] [data-slot='data-table'] thead th:not(:has(button)) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  [data-roster] [data-slot='data-table'] thead tr:has(button) {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0 0.25rem;
+    background: var(--card);
+    border-bottom: 1px solid var(--ui-hairline);
+  }
+  [data-roster] [data-slot='data-table'] thead button {
+    margin: 0;
+    padding-inline: 0.625rem;
+    height: 44px;
+    font-size: 0.8125rem;
+    gap: 0.4rem;
+    color: var(--muted-foreground);
+  }
+  [data-roster] thead button svg {
+    margin: 0;
+    width: 0.9rem;
+  }
+  [data-roster] [data-slot='data-table'] thead th[aria-sort] button,
+  [data-roster] [data-slot='data-table'] thead button:is(:hover, :focus-visible) {
+    color: var(--foreground);
+  }
+
+  [data-roster] [data-slot='data-table'] tbody tr:has(td[data-column]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.35rem 0.5rem;
+    align-items: center;
+    padding: 0.75rem clamp(0.375rem, 3cqi, 0.875rem);
+    border-bottom: 1px solid var(--ui-hairline);
+  }
+  [data-roster] [data-slot='data-table'] tbody tr:focus-within {
+    background: color-mix(in srgb, var(--foreground) 4%, transparent);
+  }
+  @media (hover: hover) {
+    [data-roster] [data-slot='data-table'] tbody tr:has(td[data-column]):hover {
+      background: color-mix(in srgb, var(--foreground) 4%, transparent);
+    }
+  }
+
+  [data-roster] td[data-column] {
+    grid-column: 1/-1;
+  }
+  [data-roster] td:is([data-column='user'], [data-column='recipient']) {
+    grid-row: 1;
+  }
+  [data-roster] [data-slot='entity-cell'] {
+    min-width: 0;
+    gap: 0.65rem;
+  }
+  [data-roster] td:is([data-column='user'], [data-column='recipient']) :is(a, div) {
+    min-width: 0;
+  }
+  [data-roster] td:is([data-column='user'], [data-column='recipient']) span[title] {
+    max-width: 100%;
+  }
+  [data-roster] td:is([data-column='user'], [data-column='recipient']) span[title]:first-child {
+    white-space: normal;
+    font-size: 0.95rem;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+  [data-roster] td[data-column='actions'] > div {
+    flex-wrap: wrap;
+    gap: 0.125rem;
+  }
+  [data-roster] td[data-column='actions'] button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  [data-roster] td[data-column] [data-role-key],
+  [data-roster] td[data-column] [data-role-key] span[title] {
+    max-width: 100%;
+    white-space: normal;
+    height: auto;
+    text-align: left;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+  [data-roster]:is(
+    [data-roster='active'],
+    [data-roster='email'],
+    [data-roster='roles'],
+    [data-roster='pending']
+  ) {
+    & [data-slot='data-table'] tbody tr:has(td[data-column]) {
+      grid-template-columns: minmax(0, 1fr) 2.5rem 5.75rem;
+    }
+    & td:is([data-column='user'], [data-column='recipient']) {
+      grid-column: 1/3;
+    }
+    & td:is([data-column='joined'], [data-column='createdAt'], [data-column='expiry']) {
+      grid-area: 1/3;
+      text-align: right;
+      font-size: 0.8125rem;
+    }
+    & td:is([data-column='role'], [data-column='roles'], [data-column='actions']) {
+      grid-area: 2/1;
+    }
+    & td[data-column='actions'] {
+      grid-column: 2/4;
+      max-width: 9rem;
+      justify-self: end;
+    }
+  }
+
+  [data-roster]
+    [data-slot='data-table']
+    td[data-cell-label]:not(
+      [data-column='user'],
+      [data-column='recipient'],
+      [data-column='role'],
+      [data-column='actions'],
+      [data-column='entity'],
+      [data-column='type'],
+      [data-column='manage'],
+      [data-column='firstName'],
+      [data-column='lastName']
+    )::before {
+    content: attr(data-cell-label) / '';
+    display: block;
+    color: var(--muted-foreground);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.5;
+  }
+  [data-roster] td[data-column]:not([data-column='user'], [data-column='recipient']) span[title] {
+    max-width: 100%;
+    white-space: normal;
+  }
+
+  [data-roster='offline'] [data-slot='data-table'] tbody tr:has(td[data-column='firstName']) {
+    grid-template-columns: fit-content(45%) minmax(0, 1fr);
+  }
+  [data-roster='offline'] td:is([data-column='firstName'], [data-column='lastName']) {
+    grid-area: 1/1;
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+  [data-roster='offline'] td[data-column='lastName'] {
+    grid-column: 2;
+  }
+  /* Do not repeat 'Other roles' directly above 'No other roles', or
+     describe attendance badges as a reason for missing registration. */
+  [data-roster='roles']
+    [data-slot='data-table']
+    td[data-column='roles'][data-cell-label]:not(:has([data-role-key]))::before,
+  [data-roster='offline']
+    [data-slot='data-table']
+    td[data-column='reason'][data-cell-label]:has([data-absent-reason])::before,
+  [data-roster='offline'] [data-absent-reason] {
+    display: none;
+  }
+  [data-roster='offline']
+    [data-slot='data-table']
+    tr
+    > td:is(
+      :has(> [data-roster-placeholder]),
+      :has(> div > [data-absent-reason]:only-child),
+      [data-column='actions']:has(> div:empty)
+    ) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  [data-roster='offline']
+    [data-slot='data-table']
+    td:is(
+      [data-column='active-user'],
+      [data-column='roles'],
+      [data-column='part-group'],
+      [data-column='base-group'],
+      [data-column='connected-user']
+    ) {
+    display: grid;
+    grid-template-columns: minmax(5rem, 30%) minmax(0, 1fr);
+    justify-items: start;
+    gap: 0.625rem;
+    align-items: center;
+  }
+  [data-roster='offline'] td[data-column] a {
+    min-width: 0;
+    max-width: 100%;
+    height: auto;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: left;
+  }
+  [data-roster='offline'] [data-column='reason'] [data-absent-reason] + div {
+    margin-top: 0;
+  }
+  [data-roster='roles'] > div:first-child {
+    padding-inline: 0;
+  }
+  [data-roster='roles'] > div:first-child span[title] {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  /* Wide phones and tablets can use the space alongside the name. */
+  @container roster (width >= 38rem) {
+    [data-roster]:is(
+      [data-roster='active'],
+      [data-roster='email'],
+      [data-roster='roles'],
+      [data-roster='pending']
+    ) {
+      & [data-slot='data-table'] tbody tr:has(td[data-column]) {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr) 6.5rem 8.5rem;
+      }
+      & td:is([data-column='user'], [data-column='recipient']) {
+        grid-column: 1;
+      }
+      & td:is([data-column='role'], [data-column='roles']) {
+        grid-area: 1/2;
+      }
+      & td[data-column='actions'] {
+        grid-area: 1/4;
+      }
+      & td:is([data-column='partGroup'], [data-column='baseGroup']) {
+        grid-column: span 2;
+      }
+    }
+  }
+}
+
+[data-roster='rights'] {
+  container: rights / inline-size;
+}
+[data-roster='rights'] td[data-column='grantedBy'] > div > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0;
+  background: transparent;
+  border: none;
+}
+[data-roster='rights'] td[data-column='grantedBy'] span {
+  margin-inline-start: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  height: auto;
+}
+@container rights (width < 34rem) {
+  [data-roster='rights'] [data-slot='data-table'] tr:has(td[data-column]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+    padding: 0.85rem;
+    border-bottom: 1px solid var(--ui-hairline);
+  }
+  [data-roster='rights'] :is(table, thead, tbody) {
+    display: block;
+  }
+  [data-roster='rights'] thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  [data-roster='rights'] [data-slot='data-table'] tbody tr td[data-column] {
+    display: block;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    padding: 0;
+    border: none;
+    background: transparent;
+  }
+  [data-roster='rights'] td[data-column='grantedBy']::before {
+    content: attr(data-cell-label) / '';
+    font-size: 0.75rem;
+    color: var(--muted-foreground);
+    display: block;
+    margin-bottom: 0.25rem;
+  }
+}
+
+/* A role definition has its own actions, not a trailing date column. */
+@container roster (width < 54rem) {
+  [data-roster='definitions'] [data-slot='data-table'] tbody tr:has(td[data-column]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 0.75rem;
+    padding-block: 1rem;
+  }
+  [data-roster='definitions'] td:is([data-column='visibility'], [data-column='assignment']) {
+    grid-column: auto;
+  }
+  [data-roster='definitions']
+    td[data-column]
+    :is(.truncate, [data-slot='badge-control'], [data-status-badge]) {
+    max-width: 100%;
+    white-space: normal;
+    height: auto;
+    overflow-wrap: anywhere;
+  }
+  [data-roster='definitions'] td[data-column='role'] > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  [data-roster='definitions'] td[data-column='role'] > div > * {
+    margin: 0;
+  }
+  [data-roster='definitions'] td[data-column='role'] [data-role-key] {
+    padding: 0;
+    border: 0;
+    font-size: 1.02rem;
+    font-weight: 650;
+    background: transparent;
+    box-shadow: none;
+  }
+  [data-roster='definitions'] td[data-column='manage'] > div {
+    justify-content: flex-start;
+  }
+  [data-roster='definitions'] td[data-column='manage'] button {
+    min-height: 44px;
+    min-width: 44px;
+    scroll-margin-block: 4rem;
+  }
+}
+@container roster (22rem <= width < 54rem) {
+  [data-roster='definitions']
+    [data-slot='data-table']
+    tbody
+    tr:has(td[data-column='defaults']):not(:has(td[data-column='term'])) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    & td[data-column='defaults'] {
+      grid-column: auto;
+    }
+  }
+}
+@container roster (30rem <= width < 54rem) {
+  [data-roster='definitions'] td:is([data-column='defaults'], [data-column='term']) {
+    grid-column: auto;
+  }
+}
+
+/* Keep the right being edited in view while comparing multiple roles.
+   The scroll viewport also needs the inset when tabbing back through roles. */
+[data-role-matrix] {
+  container-type: inline-size;
+  max-width: 100%;
+  border-color: var(--ui-hairline);
+  border-radius: var(--ui-card-radius);
+  box-shadow: none;
+}
+[data-role-matrix] > div {
+  --right-label: clamp(7rem, 42cqi, 12.5rem);
+  scroll-padding-inline-start: var(--right-label);
+  overscroll-behavior-x: contain;
+}
+[data-role-matrix] tr > :is(td, th) {
+  height: 3.125rem;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  letter-spacing: normal;
+  text-transform: none;
+}
+[data-role-matrix] tr > :first-child {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  background: var(--card);
+  width: var(--right-label);
+  min-width: var(--right-label);
+  overflow-wrap: anywhere;
+  box-shadow: 1px 0 var(--ui-hairline);
+}
+[data-role-matrix] tr > th:first-child {
+  background: var(--surface);
+}
+[data-role-matrix] th[draggable] {
+  min-width: clamp(8.5rem, calc(100cqi - var(--right-label)), 11.75rem);
+  padding-inline: 0.375rem;
+}
+[data-role-matrix] th [data-role-key],
+[data-role-matrix] th [data-role-key] span[title] {
+  max-width: 10rem;
+  white-space: normal;
+  height: auto;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
+@container (width < 21rem) {
+  [data-role-matrix] th[draggable] {
+    padding-inline: 0.125rem;
+  }
+  [data-role-matrix] th [data-role-key] {
+    padding-inline: 0.25rem;
+    text-wrap: balance;
+  }
+}
+[data-role-matrix] td[data-role-id]:focus-within {
+  background: var(--surface-muted);
+}
+[data-role-matrix] [role='checkbox'] {
+  position: relative;
+  scroll-margin-block: 4rem;
+}
+[data-role-matrix] [role='checkbox'][data-state='unchecked'] {
+  border-color: color-mix(in srgb, var(--foreground) 52%, transparent);
+  background: color-mix(in srgb, var(--foreground) 3%, transparent);
+  box-shadow: none;
+}
+
+@media (pointer: coarse) {
+  [data-role-matrix] > div[data-swipe-lock] {
+    scroll-snap-type: x proximity;
+  }
+  /* On small phones a partial column can hide both role names. Include
+     the final add-role cell in the snap order when present. */
+  @container (width < 27rem) {
+    [data-role-matrix] > div[data-swipe-lock] {
+      scroll-snap-type: x mandatory;
+    }
+  }
+  [data-role-matrix] th:not(:first-child) {
+    scroll-snap-align: none start;
+  }
+}
+[data-role-matrix] [role='checkbox']::after {
+  content: '';
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  width: 44px;
+  height: 44px;
+}
+
+/* One compact record for a membership or subscription. Preserve the column
+   identities on desktop and keep the original controls when resizing. */
+@container roster (width < 54rem) {
+  [data-roster='profile'] [data-slot='data-table'] tbody tr:has(td[data-column]) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.35rem 0.675rem;
+    padding-block: 0.875rem 0.5rem;
+  }
+  [data-roster='profile'] td[data-column='entity'] {
+    grid-area: 1/1 / auto/-1;
+    & [data-slot='entity-cell'] {
+      width: 100%;
+    }
+    & > :is(a, div) {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      min-height: 44px;
+      scroll-margin-block: 4rem;
+      min-width: 0;
+    }
+    & div {
+      min-width: 0;
+    }
+    & span[title] {
+      max-width: none;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+    & span[title] + span[title] {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      font-size: 0.8125rem;
+      margin-top: 0.2rem;
+      font-weight: 400;
+    }
+  }
+  [data-roster='profile'] td[data-column='created'] {
+    grid-area: 3/1;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.8125rem;
+  }
+  [data-roster='profile'] td:is([data-column='role'], [data-column='type']) {
+    grid-area: 2/1;
+    min-width: 0;
+  }
+  [data-roster='profile'] td[data-column='actions'] {
+    grid-area: 2/2/4/3;
+    max-width: min(54cqi, 12rem);
+    justify-self: end;
+  }
+  [data-roster='profile'] td[data-column='actions'] button {
+    max-width: 100%;
+    white-space: normal;
+    height: auto;
+    padding-inline: 0.5rem;
+    overflow-wrap: anywhere;
+  }
+  [data-roster='profile'][data-membership-status='invited'] td[data-column='actions'] {
+    grid-area: 4/1 / auto/-1;
+    max-width: 100%;
+    & > div {
+      gap: 0.5rem;
+    }
+  }
+  [data-roster]:is([data-roster='profile'], [data-roster='relationships'])
+    td[data-column]
+    :is([data-slot='badge-control'], [data-status-badge], span[title]) {
+    white-space: normal;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    height: auto;
+    text-align: start;
+  }
+  [data-roster='relationships'] [data-slot='data-table'] tbody tr:has(td[data-column]) {
+    gap: 0.65rem 0.875rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  [data-roster='relationships'] td[data-column] > div:empty {
+    display: none;
+  }
+  [data-roster='relationships'] td[data-column='rights']:has(> div:empty) {
+    display: none;
+  }
+  [data-roster='relationships'] td[data-column] > div {
+    max-width: 100%;
+  }
+  [data-roster='relationships'] td:is([data-column='requested'], [data-column='link-possible']) {
+    grid-column: auto;
+    align-self: start;
+  }
+  [data-roster='relationships'] td[data-column='actions'] > div {
+    gap: 0.375rem;
+  }
+}
+@container roster (width < 34rem) {
+  [data-roster='profile'] [data-slot='data-table'] td[data-column='created'] {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0.35rem;
+    align-items: baseline;
+  }
+  [data-roster='profile'][data-membership-status='invited'] td[data-column='created'] {
+    grid-area: 2/2;
+  }
+  [data-roster='profile'][data-membership-status='invited'] td[data-column='actions'] {
+    grid-row: 3;
+  }
+  [data-roster='profile'] td[data-column='actions'] button > span {
+    margin-inline-start: 0;
+  }
+  [data-roster='relationships'] td:is([data-column='group-name'], [data-column='partner-group']) a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2rem;
+  }
+  [data-roster='relationships']
+    td:is([data-column='group-name'], [data-column='partner-group'])
+    [data-slot='badge-control'] {
+    font-size: 0.9375rem;
+    padding: 0;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    color: var(--foreground);
+    line-height: 1.35;
+  }
+}
+@container roster (21rem <= width < 34rem) {
+  [data-roster='profile'] td:is([data-column='role'], [data-column='type']),
+  [data-roster='profile']:not([data-membership-status='invited']) td[data-column='created'] {
+    margin-inline-start: 2.65rem;
+  }
+}
+@container roster (34rem <= width < 54rem) {
+  [data-roster='profile'] [data-slot='data-table'] tbody tr:has(td[data-column]) {
+    grid-template-columns: minmax(0, 1fr) minmax(5rem, 22%) 6.25rem minmax(5rem, auto);
+    padding-block: 0.75rem;
+  }
+  [data-roster='profile'] td:is([data-column='role'], [data-column='type']) {
+    grid-area: 1/2;
+  }
+  [data-roster='profile'] td[data-column='created'] {
+    grid-area: 1/3;
+    text-align: end;
+  }
+  [data-roster='profile'] td[data-column='entity'] {
+    grid-column: 1;
+  }
+  [data-roster='profile'] td[data-column='actions'] {
+    grid-area: 1/4;
+    max-width: 10rem;
+  }
+  [data-roster='profile'][data-membership-status='invited'] td[data-column='actions'] {
+    grid-area: 2/1 / auto/-1;
+  }
+  [data-roster='relationships']
+    [data-slot='data-table']
+    tbody
+    tr:has(td[data-column='group-name']) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+    &
+      td:is(
+        [data-column='group-name'],
+        [data-column='relationship'],
+        [data-column='partner-group']
+      ) {
+      grid-column: auto;
+    }
+    & td[data-column='rights'] {
+      grid-column: 1/3;
+    }
+    & td[data-column='actions'] {
+      grid-column: 3;
+    }
+  }
+}
+[data-relationship-filters] {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: 1.125rem;
+}
+[data-relationship-filters] button[aria-pressed],
+[data-relationship-filters] [data-action-id='network.relationship.direction-filter.select'] {
+  min-height: 2.25rem;
+  height: auto;
+  padding-inline: 0.675rem;
+  white-space: normal;
+  text-wrap: balance;
+}
+@media (pointer: coarse) {
+  [data-relationship-filters]
+    :is(button[aria-pressed], [data-action-id='network.relationship.direction-filter.select']) {
+    min-height: 44px;
+  }
+}

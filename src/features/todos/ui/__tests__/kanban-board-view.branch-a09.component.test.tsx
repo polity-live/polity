@@ -10,15 +10,8 @@ const state = vi.hoisted(() => ({
 }));
 
 vi.mock('@/features/shared/virtualization', () => ({
-  PolityLocalListView: ({ items, getItemKey, renderItem }: any) => (
-    <div>
-      {items.map((item: any) => (
-        <div key={getItemKey(item)}>{renderItem(item)}</div>
-      ))}
-    </div>
-  ),
   rowAttributes: (index: number, key: string) => ({ 'data-row': `${index}-${key}` }),
-  usePolityZeroList: (options: any) => {
+  usePolityZeroWindowList: (options: any) => {
     state.listOptions = options;
     return { items: state.listItems, spaceAfter: 2, spaceBefore: 1 };
   },
@@ -84,6 +77,7 @@ function props(columns: any[], overrides: Record<string, unknown> = {}) {
   return {
     canManageTodos: true,
     columns,
+    taskLabel: 'task',
     tasksLabel: 'tasks',
     draggedTodoId: null,
     onColumnDragOver: vi.fn(),
@@ -140,6 +134,7 @@ describe('kanban board view remaining branches A09', () => {
       canManageTodos: false,
     });
     render(<KanbanBoardView {...callbacks} />);
+    expect(screen.getByText('1 task')).toBeTruthy();
     const wrapper = screen.getByRole('button', { name: 'Open invalid' }).closest('[draggable]')!;
     expect(wrapper.getAttribute('draggable')).toBe('false');
     expect(wrapper.getAttribute('data-tutorial-anchor')).toBeNull();

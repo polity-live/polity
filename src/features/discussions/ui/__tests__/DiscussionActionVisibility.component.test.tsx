@@ -134,7 +134,7 @@ describe('discussion action visibility', () => {
 });
 
 describe('discussion mobile layout', () => {
-  it('separates a stored thread title and description on an app surface', () => {
+  it('keeps title and description on the reading canvas without a nested surface', () => {
     render(
       <ThreadCardView
         thread={{
@@ -170,13 +170,13 @@ describe('discussion mobile layout', () => {
 
     expect(screen.getByRole('heading', { name: 'Structured title' })).toBeTruthy();
     expect(screen.getByText('Readable description')).toBeTruthy();
-    expect(rootPost.className).toContain('bg-[var(--surface)]');
-    expect(rootPost.className).toContain('rounded-lg');
+    expect(rootPost.closest('[data-slot="discussion-thread"]')).toBeTruthy();
+    expect(rootPost.className).not.toMatch(/bg-|rounded-/);
     expect(rootPost.className.split(/\s+/)).not.toContain('border');
     expect(rootPost.querySelector('[data-slot="discussion-vote-group"]')).toBeNull();
   });
 
-  it('keeps long thread content shrinkable and places secondary metadata below the author', () => {
+  it('keeps long thread content shrinkable with a trailing date that can wrap as a unit', () => {
     render(
       <ThreadCardView
         thread={{
@@ -218,7 +218,7 @@ describe('discussion mobile layout', () => {
     const content = title.parentElement;
     const identity = screen.getByTestId('user-identity');
     const metadata = identity.parentElement;
-    const date = identity.nextElementSibling?.nextElementSibling;
+    const date = metadata?.querySelector('time');
 
     expect(title.className).toContain('break-words');
     expect(title.className).toContain('[overflow-wrap:anywhere]');
@@ -228,7 +228,7 @@ describe('discussion mobile layout', () => {
     expect(date?.className).toContain('whitespace-nowrap');
   });
 
-  it('places comment dates below the author on mobile and hides the desktop separator', () => {
+  it('aligns comment dates with thread dates without a dangling separator', () => {
     render(
       <CommentTreeView
         comment={{
@@ -261,15 +261,14 @@ describe('discussion mobile layout', () => {
     const content = comment.parentElement;
     const identity = screen.getByTestId('user-identity');
     const metadata = identity.parentElement;
-    const separator = identity.nextElementSibling;
-    const date = separator?.nextElementSibling;
+    const date = metadata?.querySelector('time');
 
     expect(content?.className).toContain('min-w-0');
     expect(comment.className).toContain('[overflow-wrap:anywhere]');
     expect(metadata?.className).toContain('flex-wrap');
     expect(date?.className).toContain('whitespace-nowrap');
-    expect(separator?.className).toContain('hidden');
-    expect(separator?.className).toContain('sm:inline');
+    expect(date?.className).toContain('ml-auto');
+    expect(metadata?.textContent).not.toContain('·');
   });
 });
 
@@ -311,6 +310,14 @@ describe('discussion comment form and list updates', () => {
     expect(actions.setIsReplying).toHaveBeenCalledWith(true);
 
     view.rerender(<CommentTreeView {...props} isReplying />);
+    const reply = screen.getByRole('textbox');
+    expect(document.activeElement).toBe(reply);
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    fireEvent.keyDown(reply, { key: 'Escape', isComposing: true });
+    expect(actions.setIsReplying).toHaveBeenCalledTimes(1);
+    fireEvent.keyDown(reply, { key: 'Escape' });
+    expect(actions.setIsReplying).toHaveBeenLastCalledWith(false);
+    expect(actions.handleReply).not.toHaveBeenCalled();
     const submit = screen.getByRole('button', { name: 'Post Reply' });
     const cancel = screen.getByRole('button', { name: 'Cancel' });
     expect(submit.dataset.actionId).toBe('discussions.comment.reply.submit');
@@ -361,6 +368,16 @@ describe('discussion comment form and list updates', () => {
     fireEvent.click(open);
     expect(setIsCommenting).toHaveBeenCalledWith(true);
 
+    view.rerender(<ThreadCardView {...props} isCommenting />);
+    const comment = screen.getByRole('textbox');
+    expect(document.activeElement).toBe(comment);
+    fireEvent.keyDown(comment, { key: 'Enter' });
+    expect(setIsCommenting).toHaveBeenCalledTimes(1);
+    fireEvent.keyDown(comment, { key: 'Escape' });
+    expect(setIsCommenting).toHaveBeenLastCalledWith(false);
+    expect(handleAddComment).not.toHaveBeenCalled();
+    view.rerender(<ThreadCardView {...props} isCommenting={false} />);
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Add Comment' }));
     view.rerender(<ThreadCardView {...props} isCommenting />);
     const submit = screen.getByRole('button', { name: 'Post Comment' });
     const cancel = screen.getByRole('button', { name: 'Cancel' });

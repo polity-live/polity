@@ -99,7 +99,7 @@ export function AddPaymentDialogView({
             : translateText('generated.inline.0085_expense_a0db8e68')}
         </Button>
       </DialogTrigger>
-      <ScrollableDialogContent className="sm:max-w-[500px]">
+      <ScrollableDialogContent desktopSize="form">
         <form data-action-scope="presentation" onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle>

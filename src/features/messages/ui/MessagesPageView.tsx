@@ -155,7 +155,12 @@ export function MessagesPageView({
 
   return (
     <>
-      <FeedSplitLayout ref={layoutRef} className="relative" style={messagesLayoutStyle}>
+      <FeedSplitLayout
+        data-ui-messages=""
+        ref={layoutRef}
+        className="relative"
+        style={messagesLayoutStyle}
+      >
         <ConversationList
           className="h-full"
           isLoading={isLoading}

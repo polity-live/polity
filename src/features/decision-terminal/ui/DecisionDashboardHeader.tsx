@@ -25,9 +25,9 @@ export function DecisionDashboardHeader({
 }: DecisionDashboardHeaderProps) {
   return (
     <header className={cn('pb-2', className)}>
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-3">
         <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-          <h2 className="font-sans text-sm font-medium">
+          <h2 className="font-sans text-xl font-bold tracking-tight">
             {translateText('generated.inline.0340_decision_terminal_22b93bd0')}
           </h2>
           <div className="text-muted-foreground flex flex-wrap items-center gap-3 text-xs">
@@ -42,20 +42,20 @@ export function DecisionDashboardHeader({
 
         <div className="flex flex-nowrap items-center gap-2">
           <div className="relative min-w-0 flex-1">
-            <Search className="text-muted-foreground absolute top-2.5 left-2.5 h-4 w-4" />
+            <Search className="text-muted-foreground absolute top-3 left-3 h-4 w-4" />
             <FormControlInput
               value={searchQuery}
               onChange={event => onSearchChange(event.target.value)}
               aria-label={translateText('generated.inline.0341_search_decisions_b5f1fd2e')}
               placeholder={translateText('generated.inline.0341_search_decisions_b5f1fd2e')}
-              className="bg-background h-9 rounded-md pl-8"
+              className="h-10 pl-10"
             />
           </div>
           <Button
             data-action-id="decision-terminal.dashboard.layout.reset"
             variant="outline"
             size="icon"
-            className="h-9 w-9 rounded-md"
+            className="h-10 w-10"
             onClick={onResetLayout}
             data-testid="decision-terminal-reset-layout"
             aria-label={translateText('generated.inline.reset_decision_terminal_layout_9adf66a5')}

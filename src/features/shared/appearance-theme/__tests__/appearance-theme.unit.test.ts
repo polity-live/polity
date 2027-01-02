@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   appearanceThemeDefinitionSchema,
+  APP_THEMES,
+  getAppTheme,
+  parseCachedAppearanceTheme,
   BUILTIN_THEMES,
   buildThemeCss,
   BUILTIN_THEME_IDS,
@@ -18,9 +21,19 @@ describe('appearance theme contract', () => {
     expect(getBuiltinTheme('unknown')).toBeNull();
   });
 
-  it('ships seven valid, WCAG-AA preset themes', () => {
+  it('restores validated app definitions from cache while keeping studio presets separate', () => {
+    for (const theme of APP_THEMES.slice(1, 3)) {
+      expect(getBuiltinTheme(theme.id)).toBeNull();
+      expect(getAppTheme(theme.id)).toBe(theme);
+      expect(parseCachedAppearanceTheme(JSON.stringify({ ...theme, name: 'cached' }))).toBe(theme);
+      expect(parseCachedAppearanceTheme(JSON.stringify({ ...theme, fonts: {} }))).toBeNull();
+    }
+    expect(parseCachedAppearanceTheme('{')).toBeNull();
+  });
+  it('ships seven studio presets and two additional valid, WCAG-AA app themes', () => {
     expect(BUILTIN_THEMES).toHaveLength(7);
-    for (const theme of BUILTIN_THEMES) {
+    expect(APP_THEMES.map(theme => theme.slug).slice(0, 3)).toEqual(['polity', 'white', 'glass']);
+    for (const theme of APP_THEMES) {
       expect(appearanceThemeDefinitionSchema.safeParse(theme).success).toBe(true);
       expect(validateThemeForPublishing(theme)).toEqual([]);
     }

@@ -37,7 +37,7 @@ export function SupporterDirectorySectionView({
   }
 
   return (
-    <Card className="mb-6" data-testid="supporter-directory-section">
+    <Card surface="canvas" className="mb-6" data-testid="supporter-directory-section">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <MapPinned className="h-5 w-5" />

@@ -100,6 +100,22 @@ afterEach(() => {
 });
 
 describe('useSwipeNavigation', () => {
+  it('handles the combined pointer and touch events of a real phone as one swipe', () => {
+    const next = vi.fn();
+    render(<SwipeTarget onSwipeNext={next} />);
+    const target = screen.getByTestId('swipe-target');
+    const down = { pointerId: 8, pointerType: 'touch', clientX: 240, clientY: 100 };
+    const up = { ...down, clientX: 60 };
+    dispatchPointerEvent(target, 'pointerdown', down);
+    fireEvent.touchStart(target, { touches: [down] });
+    dispatchPointerEvent(target, 'pointermove', up);
+    expect(fireEvent.touchMove(target, { touches: [up] })).toBe(true);
+    dispatchPointerEvent(target, 'pointerup', up);
+    expect(next).not.toHaveBeenCalled();
+    fireEvent.touchEnd(target, { changedTouches: [up] });
+    expect(next).toHaveBeenCalledOnce();
+  });
+
   it('maps touch left swipes to next and right swipes to previous at desktop widths', () => {
     const onSwipeNext = vi.fn();
     const onSwipePrev = vi.fn();
@@ -178,6 +194,40 @@ describe('useSwipeNavigation', () => {
     target.setPointerCapture = vi.fn();
     target.releasePointerCapture = vi.fn();
     penSwipe(target, 1240, 1080);
+    expect(onSwipeNext).toHaveBeenCalledTimes(2);
+  });
+
+  it('leaves modal actions and nested calendar gestures to their local controls', () => {
+    const onSwipeNext = vi.fn();
+    render(
+      <SwipeTarget
+        keyboardMode="global"
+        excludeSelector='[role="dialog"], [data-calendar-period]'
+        onSwipeNext={onSwipeNext}
+      >
+        <div role="dialog">
+          <button>Dismiss</button>
+          <p>Detail</p>
+        </div>
+        <section data-calendar-period>
+          <h2>January</h2>
+        </section>
+        <input aria-label="Filter" />
+        <p>Page</p>
+      </SwipeTarget>
+    );
+    for (const target of [
+      screen.getByText('Dismiss'),
+      screen.getByText('Detail'),
+      screen.getByText('January'),
+      screen.getByLabelText('Filter'),
+    ]) {
+      fireEvent.keyDown(target, { key: 'ArrowRight' });
+      touchSwipe(target, { startX: 230, endX: 92 });
+    }
+    expect(onSwipeNext).not.toHaveBeenCalled();
+    fireEvent.keyDown(screen.getByText('Page'), { key: 'ArrowRight' });
+    touchSwipe(screen.getByText('Page'), { startX: 230, endX: 92 });
     expect(onSwipeNext).toHaveBeenCalledTimes(2);
   });
 

@@ -117,6 +117,7 @@ vi.mock('@/features/shared/ui/form/DescriptionEditor', () => ({
 }));
 vi.mock('../TodoLinkEditor', () => ({ TodoLinkEditor: () => null }));
 vi.mock('../../utils/todoFormatters', () => ({
+  formatTodoDateTime: (value: number) => 'date-time:' + value,
   formatTodoDate: (value: number) => `date-${value}`,
 }));
 vi.mock('@/features/create/ui/inputs/TodoDeadlineInput', () => ({
@@ -302,7 +303,7 @@ describe('TodoDetailDialogView branches', () => {
   ])('renders non-editing status %s and visibility %s', (status, visibility) => {
     const input = props({ todo: { status, visibility } });
     render(<TodoDetailDialogView {...input} />);
-    expect(screen.getByText(status.replace('_', ' '))).toBeTruthy();
+    expect(screen.getByText('features.todos.status.' + status)).toBeTruthy();
     fireEvent.click(document.querySelector('[data-action-id="todos.detail-dialog.edit"]')!);
     fireEvent.click(screen.getByRole('button', { name: 'archive-action' }));
     fireEvent.click(screen.getByRole('button', { name: 'unarchive-action' }));
@@ -349,7 +350,7 @@ describe('TodoDetailDialogView branches', () => {
     expect(screen.getByText('features.todos.detail.noDescription')).toBeTruthy();
     expect(screen.getByText('features.todos.detail.noDueDateSet')).toBeTruthy();
     expect(screen.getByText('features.todos.assignee.noUsersAssigned')).toBeTruthy();
-    expect(document.body.textContent?.match(/N\/A/g)).toHaveLength(2);
+    expect(screen.getAllByText('—')).toHaveLength(2);
     expect(screen.queryByText('archive-action')).toBeNull();
   });
 

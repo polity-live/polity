@@ -3,6 +3,18 @@ import { describe, expect, it, vi } from 'vitest';
 import { formatMeetingDate, formatMeetingTime, formatMeetingType } from '../meetingFormatters';
 
 describe('meetingFormatters', () => {
+  it('uses the German clock and translates booking formats and seeded event types', () => {
+    const morning = new Date(2027, 0, 2, 8, 5).getTime();
+    expect(formatMeetingTime(morning, 'de')).toBe('08:05');
+    expect(formatMeetingDate(morning, 'de')).toBe('Samstag, 2. Januar 2027');
+    const t = (key: string) => key;
+    expect(formatMeetingType('working_session', t)).toBe('features.meet.page.workingSession');
+    expect(formatMeetingType('assembly', t)).toBe('features.meet.page.assembly');
+    expect(formatMeetingType('one-on-one', t)).toBe('pages.create.event.meetingFormats.oneOnOne');
+    expect(formatMeetingType('public-meeting', t)).toBe(
+      'pages.create.event.meetingFormats.publicMeeting'
+    );
+  });
   it('formats the meeting date with the documented locale fields', () => {
     const formatter = vi.spyOn(Date.prototype, 'toLocaleDateString').mockReturnValue('date');
 

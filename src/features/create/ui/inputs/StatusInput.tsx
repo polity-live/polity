@@ -21,14 +21,15 @@ export function StatusInput({ value, onChange }: StatusInputProps) {
   return (
     <div className="space-y-2">
       <FormControlLabel>{t('pages.create.todo.statusLabel')}</FormControlLabel>
-      <div className="flex gap-2">
+      <div className="grid gap-2 sm:grid-cols-3">
         {options.map(opt => (
           <Button
             data-action-id="create.todo-status.select"
             key={opt.value}
             type="button"
             variant={value === opt.value ? 'default' : 'outline'}
-            className="flex-1"
+            aria-pressed={value === opt.value}
+            className="min-w-0 justify-center wrap-anywhere whitespace-normal"
             onClick={() => onChange(opt.value)}
             data-create-option={opt.value}
           >

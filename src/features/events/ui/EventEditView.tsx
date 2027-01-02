@@ -431,7 +431,7 @@ export function EventEditView({
                   t={t}
                 />
                 {formData.attendanceMode !== 'online' ? (
-                  <div className="space-y-4 rounded-xl border p-4">
+                  <div className="space-y-4 py-3">
                     <ValidatedInputField
                       id="locationName"
                       label={t('pages.create.event.venueName')}
@@ -517,7 +517,7 @@ export function EventEditView({
                   </div>
                 ) : null}
                 {formData.attendanceMode !== 'offline' ? (
-                  <div className="space-y-4 rounded-xl border p-4">
+                  <div className="space-y-4 py-3">
                     <ValidatedInputField
                       id="onlineLink"
                       type="url"
@@ -531,7 +531,7 @@ export function EventEditView({
                     />
                   </div>
                 ) : null}
-                <div className="space-y-4 rounded-xl border p-4">
+                <div className="space-y-4 py-3">
                   <ValidatedInputField
                     id="streamUrl"
                     inputMode="url"

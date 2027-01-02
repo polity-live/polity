@@ -1,3 +1,4 @@
+import type { useDiscussionComposer } from '@/features/shared/hooks/useDiscussionComposer';
 import type { KeyboardEvent } from 'react';
 import { Send } from 'lucide-react';
 
@@ -15,6 +16,7 @@ interface CommentInputViewProps {
   placeholder: string;
   replyTo?: string;
   onCancelReply?: () => void;
+  composer?: ReturnType<typeof useDiscussionComposer>;
   className?: string;
 }
 
@@ -27,27 +29,33 @@ export function CommentInputView({
   placeholder,
   replyTo,
   onCancelReply,
+  composer,
   className,
 }: CommentInputViewProps) {
   return (
-    <div className={cn('space-y-2', className)}>
+    <div
+      data-discussion-composer
+      onKeyDown={isBusy ? undefined : composer?.onKeyDown}
+      className={cn('space-y-2', className)}
+    >
       {replyTo && (
         <div className="text-muted-foreground flex items-center gap-2 text-sm">
-          <span>
-            {translateText('generated.inline.1112_replying_to_dc7ded47')}
-            {replyTo}
+          <span className="min-w-0 [overflow-wrap:anywhere]">
+            {translateText('generated.inline.1112_replying_to_dc7ded47')} {replyTo}
           </span>
           <button
             type="button"
             onClick={onCancelReply}
             className="hover:text-foreground text-xs underline"
           >
-            {translateText('generated.inline.0065_cancel_77dfd213')}
+            {translateText('common.actions.cancel')}
           </button>
         </div>
       )}
       <div className="flex gap-2">
         <Textarea
+          ref={composer?.field}
+          aria-label={placeholder}
           value={text}
           onChange={event => setText(event.target.value)}
           onKeyDown={onKeyDown}
@@ -73,7 +81,7 @@ export function CommentInputView({
         </p>
         {!replyTo && onCancelReply ? (
           <Button variant="ghost" size="sm" onClick={onCancelReply} className="h-7">
-            {translateText('generated.inline.0065_cancel_77dfd213')}
+            {translateText('common.actions.cancel')}
           </Button>
         ) : null}
       </div>

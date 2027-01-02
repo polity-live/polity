@@ -395,6 +395,7 @@ export function StreetSceneCanvasViewView({
         </CityDesignPropertiesWindow>
       </div>
       <div
+        data-city-overlays
         className={cn(
           'pointer-events-none absolute inset-x-6 z-10 flex flex-wrap-reverse items-end gap-2',
           // Reserve the height of the workspace chat launcher and its two half-rem gaps.
@@ -405,12 +406,16 @@ export function StreetSceneCanvasViewView({
       >
         {!embeddedPreview && legendSections.length > 0 ? (
           <Collapsible
+            data-city-legend
             open={legendOpen}
             onOpenChange={setLegendOpen}
             className="bg-background/95 pointer-events-auto order-last ml-auto w-[min(17rem,100%)] overflow-hidden rounded-md border text-xs shadow-lg backdrop-blur"
           >
             <CollapsibleContent className="border-b">
-              <div className="max-h-64 space-y-3 overflow-auto p-3 sm:max-h-80">
+              <div
+                data-city-legend-list
+                className="max-h-64 space-y-3 overflow-auto p-3 sm:max-h-80"
+              >
                 {legendSections.map(section => (
                   <section key={section.id} className="space-y-1.5">
                     <h3 className="text-muted-foreground text-[10px] font-semibold tracking-normal uppercase">
@@ -1486,9 +1491,9 @@ function CityDesignLegendItem({ entry }: { entry: CityDesignLegendEntry }) {
   const { t } = useTranslation();
 
   return (
-    <div className="bg-background/75 flex min-h-10 items-center gap-2 rounded-md border px-2 py-1.5">
+    <div className="flex min-h-10 items-center gap-2 px-1 py-1">
       <CityDesignLegendPreview entry={entry} />
-      <span className="min-w-0 truncate">{t(entry.labelKey)}</span>
+      <span className="min-w-0 [overflow-wrap:anywhere]">{t(entry.labelKey)}</span>
     </div>
   );
 }

@@ -1,3 +1,5 @@
+import { isAssistantUser } from '@/features/assistant/logic/assistantHelpers';
+import { conversationSnippet } from '../logic/conversationSnippet';
 import { BadgeControl, StatusDotIndicator } from '@/features/shared/ui/status';
 import { Avatar, AvatarFallback, AvatarImage } from '@/features/shared/ui/ui/avatar';
 import { Button } from '@/features/shared/ui/ui/button';
@@ -32,7 +34,10 @@ export function ConversationItem({
   });
   const display = getConversationDisplay(displayConversation, currentUserId);
   const lastMessage = displayConversation.messages[displayConversation.messages.length - 1];
-  const lastMessageContent = lastMessage?.content ?? '';
+  const lastMessageContent = conversationSnippet(
+    lastMessage?.content,
+    isAssistantUser(lastMessage?.sender?.id)
+  );
   const unreadCount = getUnreadCount(conversation, currentUserId);
   const canDelete =
     conversation.type !== 'group' &&
@@ -40,10 +45,12 @@ export function ConversationItem({
     typeof onDelete === 'function';
 
   return (
-    <div className="group flex items-start gap-2">
+    <div className="group flex items-center gap-1">
       <Button
         data-action-id="messages.conversation.select"
+        aria-pressed={isSelected}
         data-conversation-id={conversation.id}
+        data-workspace-open
         data-tutorial-anchor={
           conversation.tutorial_run_id ? 'tutorial-assistant-conversation' : undefined
         }
@@ -51,14 +58,18 @@ export function ConversationItem({
         variant="ghost"
         onClick={() => onSelect(conversation.id)}
         className={cn(
-          'hover:bg-accent h-auto min-w-0 flex-1 items-start justify-start gap-3 rounded-lg px-0 py-3 text-left whitespace-normal transition-colors md:p-3',
-          isSelected && 'bg-accent'
+          'hover:bg-accent h-auto min-w-0 flex-1 items-center justify-start gap-3 rounded-lg px-2 py-3 text-left whitespace-normal transition-colors md:p-3',
+          isSelected && 'bg-[var(--ui-selection)]'
         )}
       >
         <div className="relative h-12 w-12 flex-shrink-0">
-          <Avatar aria-hidden="true" className="h-12 w-12 rounded-md">
+          <Avatar
+            aria-hidden="true"
+            data-entity-mark={display.isEvent ? 'event' : display.isCollective ? 'group' : 'user'}
+            className="h-12 w-12"
+          >
             <AvatarImage src={display.avatar || undefined} alt="" />
-            <AvatarFallback className="rounded-md">
+            <AvatarFallback className="rounded-[inherit]">
               {display.name?.[0]?.toUpperCase() || 'U'}
             </AvatarFallback>
           </Avatar>
@@ -70,10 +81,12 @@ export function ConversationItem({
           )}
         </div>
         <div className="min-w-0 flex-1">
-          <div className="mb-1 flex items-start justify-between gap-2">
+          <div className="flex items-center justify-between gap-2">
             <div className="flex min-w-0 flex-1 items-center gap-1">
               {conversation.pinned && <Pin className="text-primary h-3.5 w-3.5 flex-shrink-0" />}
-              <p className="truncate font-semibold">{display.name}</p>
+              <p data-slot="conversation-title" className="truncate text-base font-semibold">
+                {display.name}
+              </p>
               {display.isEvent && (
                 <BadgeControl variant="secondary" size="xs" className="ml-1 flex-shrink-0">
                   {display.participantCount}
@@ -81,28 +94,28 @@ export function ConversationItem({
               )}
             </div>
             {lastMessage && (
-              <span className="text-muted-foreground flex-shrink-0 pt-0.5 text-xs whitespace-nowrap">
-                {formatTime(lastMessage.created_at)}
+              <span className="text-muted-foreground flex-shrink-0 text-xs whitespace-nowrap tabular-nums">
+                {formatTime(lastMessage.created_at, language)}
               </span>
             )}
           </div>
-          <div className="flex items-center justify-between gap-2">
-            {lastMessage && (
-              <p className="text-muted-foreground min-w-0 flex-1 truncate text-sm">
-                {lastMessageContent.length > 40
-                  ? `${lastMessageContent.substring(0, 40)}...`
-                  : lastMessageContent}
-              </p>
-            )}
-            {unreadCount > 0 && (
-              <BadgeControl
-                variant="default"
-                className="ml-2 h-5 min-w-[20px] flex-shrink-0 rounded-md px-1.5 text-xs"
-              >
-                {unreadCount > 99 ? '99+' : unreadCount}
-              </BadgeControl>
-            )}
-          </div>
+          {(lastMessageContent || unreadCount > 0) && (
+            <div className="mt-1 flex items-center justify-between gap-2">
+              {lastMessageContent && (
+                <p className="text-muted-foreground min-w-0 flex-1 truncate text-sm font-normal">
+                  {lastMessageContent}
+                </p>
+              )}
+              {unreadCount > 0 && (
+                <BadgeControl
+                  variant="default"
+                  className="ml-2 h-5 min-w-[20px] flex-shrink-0 rounded-md px-1.5 text-xs"
+                >
+                  {unreadCount > 99 ? '99+' : unreadCount}
+                </BadgeControl>
+              )}
+            </div>
+          )}
         </div>
       </Button>
 
@@ -112,7 +125,7 @@ export function ConversationItem({
           type="button"
           variant="ghost"
           size="icon"
-          className="mt-3 h-8 w-8 flex-shrink-0 opacity-100 transition-opacity md:opacity-0 md:group-hover:opacity-100"
+          className="size-11 flex-shrink-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 md:size-9 [@media(hover:hover)_and_(pointer:fine)]:opacity-0"
           onClick={event => {
             event.preventDefault();
             event.stopPropagation();

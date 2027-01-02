@@ -28,7 +28,11 @@ export function ProjectContextChips({
   const activate = onActivate ?? inheritedActivate;
   if (!references.length) return null;
   return (
-    <div className="flex flex-wrap gap-2" aria-label={t('features.projectChat.context.label')}>
+    <div
+      data-slot="project-references"
+      className="flex flex-wrap gap-2"
+      aria-label={t('features.projectChat.context.label')}
+    >
       {references.map(ref => (
         <span
           key={contextReferenceKey(ref)}

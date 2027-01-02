@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import { cleanup, fireEvent, render } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { APP_TUTORIAL_ACTION_EVENT } from '@/features/app-tutorial/events';
 
@@ -70,7 +70,9 @@ vi.mock('@/features/search/ui/EventSearchCard', () => ({
 }));
 
 vi.mock('@/features/network/ui/NetworkFlowBase', () => ({
-  Panel: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+  Panel: ({ children, onKeyDown }: React.ComponentProps<'div'>) => (
+    <div onKeyDown={onKeyDown}>{children}</div>
+  ),
 }));
 
 vi.mock('@/features/search/ui/GroupSearchCard', () => ({
@@ -365,6 +367,15 @@ describe('network primitive stable actions', () => {
     expect(onFilter).toHaveBeenCalledOnce();
     expect(onInteractiveChange).toHaveBeenCalledWith(false);
     expect(onLegendCollapsedChange).toHaveBeenCalledWith(false);
+    const toggle = screen.getByRole('button', { expanded: true, name: 'Network' });
+    const filter = document.querySelector('[data-action-id="network.control.filter.toggle"]');
+    if (!filter) throw Error('Missing filter');
+    fireEvent.keyDown(filter, { key: 'Escape', isComposing: true });
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    fireEvent.keyDown(filter, { key: 'Escape' });
+    expect(onPanelCollapsedChange).toHaveBeenLastCalledWith(true);
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(document.activeElement).toBe(toggle);
   });
 
   it('renders complete control-panel filters, legends, defaults, and optional content', () => {

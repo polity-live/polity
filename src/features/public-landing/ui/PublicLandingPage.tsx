@@ -97,10 +97,10 @@ export function PublicLandingPage() {
 
   return (
     <div className="public-landing-page bg-background text-foreground min-h-screen overflow-x-clip">
-      <section id="home" className="scroll-mt-24 border-b">
-        <div className="mx-auto flex max-w-7xl flex-col justify-center gap-8 px-4 py-12 sm:px-6 sm:py-16 lg:min-h-[62svh] lg:px-8">
-          <MotionGroup className="max-w-4xl space-y-6">
-            <MotionItem className="bg-background inline-flex items-center gap-3 rounded-lg border px-4 py-3 shadow-sm">
+      <section id="home" className="scroll-mt-[var(--app-shell-mobile-top-offset,0rem)] border-b">
+        <div className="mx-auto flex max-w-7xl flex-col justify-center px-5 py-8 sm:px-6 sm:py-12 lg:min-h-[60svh] lg:px-8 lg:py-16">
+          <MotionGroup className="grid items-center gap-y-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-x-8 lg:gap-y-6">
+            <MotionItem className="inline-flex items-center gap-3">
               <span
                 className={featureThemeClassName('publiclandingPublicLandingPageNeutralBackground')}
               >
@@ -113,7 +113,7 @@ export function PublicLandingPage() {
                 />
               </span>
               <div>
-                <p className="text-muted-foreground text-sm font-medium uppercase">
+                <p className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">
                   {translateText('generated.inline.1101_polity_f147ffe2')}
                 </p>
                 <p className="text-base font-semibold tracking-tight">
@@ -122,20 +122,22 @@ export function PublicLandingPage() {
               </div>
             </MotionItem>
 
-            <MotionItem className="space-y-4">
-              <p className="text-brand text-sm font-semibold uppercase">
+            <MotionItem className="space-y-3">
+              <p className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">
                 {t('pages.home.publicLanding.hero.eyebrow')}
               </p>
-              <h1 className="max-w-4xl text-4xl leading-tight font-bold sm:text-5xl lg:text-6xl">
+              <h1 className="max-w-3xl text-[clamp(2rem,8.5vw,3rem)] leading-[1.06] font-bold tracking-[-0.045em] text-balance [overflow-wrap:anywhere] lg:text-[clamp(2.5rem,4.2vw,3.8rem)]">
                 {t('pages.home.publicLanding.hero.title')}
               </h1>
-              <LandingDecisionFlow steps={tArray('pages.home.publicLanding.hero.decisionFlow')} />
-              <p className="text-muted-foreground max-w-3xl text-lg leading-8">
+            </MotionItem>
+            <LandingDecisionFlow steps={tArray('pages.home.publicLanding.hero.decisionFlow')} />
+            <MotionItem>
+              <p className="text-muted-foreground max-w-2xl text-base leading-7 text-pretty md:text-lg md:leading-8">
                 {t('pages.home.publicLanding.hero.subtitle')}
               </p>
             </MotionItem>
 
-            <MotionItem className="flex flex-wrap gap-3">
+            <MotionItem className="flex flex-wrap gap-3 [&_a]:h-auto [&_a]:min-h-12 [&_a]:py-3 [&_a]:text-center [&_a]:whitespace-normal max-sm:[&_a]:flex-1 max-sm:[&_a]:px-3">
               <Button asChild size="lg" className="landing-hero-primary-cta">
                 <Link to="/auth">{t('pages.home.publicLanding.hero.primaryCta')}</Link>
               </Button>
@@ -149,8 +151,11 @@ export function PublicLandingPage() {
         </div>
       </section>
 
-      <LandingRevealSection id="features" className="bg-muted/20 scroll-mt-24 border-b">
-        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+      <LandingRevealSection
+        id="features"
+        className="bg-muted/20 scroll-mt-[var(--app-shell-mobile-top-offset,0rem)] border-b"
+      >
+        <div className="mx-auto max-w-7xl px-5 py-9 sm:px-6 sm:py-12 lg:px-8 lg:py-14">
           <SectionHeading
             eyebrow={t('pages.home.publicLanding.sections.features.eyebrow')}
             title={t('pages.home.publicLanding.sections.features.title')}
@@ -159,7 +164,7 @@ export function PublicLandingPage() {
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {featureCards.map(({ key, icon: Icon }) => (
               <div key={key}>
-                <Card className="landing-feature-card h-full" interactive="spotlight">
+                <Card surface="canvas" className="landing-feature-card h-full">
                   <CardHeader className="space-y-3 p-5">
                     <div className="landing-feature-icon bg-brand/10 text-brand flex h-9 w-9 items-center justify-center rounded-md">
                       <Icon className="h-5 w-5" />
@@ -344,8 +349,8 @@ function StorySection({
   muted?: boolean;
 }) {
   return (
-    <LandingRevealSection className={cn('border-b', muted ? 'bg-muted/20' : 'bg-background')}>
-      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+    <LandingRevealSection className={cn('border-b', muted && 'bg-muted/20')}>
+      <div className="mx-auto max-w-7xl px-5 py-9 sm:px-6 sm:py-12 lg:px-8 lg:py-14">
         <SectionHeading eyebrow={eyebrow} title={title} description={description} />
         <div className="mt-8 space-y-6">{children}</div>
       </div>
@@ -381,10 +386,14 @@ export function SectionHeading({
   description: string;
 }) {
   return (
-    <div className="max-w-3xl space-y-3">
-      <p className="text-foreground text-sm font-semibold uppercase">{eyebrow}</p>
-      <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">{title}</h2>
-      <p className="text-foreground text-base leading-7">{description}</p>
+    <div className="max-w-3xl space-y-3 [overflow-wrap:anywhere]">
+      <p className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">
+        {eyebrow}
+      </p>
+      <h2 className="text-[1.75rem] leading-tight font-bold tracking-tight text-balance sm:text-4xl">
+        {title}
+      </h2>
+      <p className="text-muted-foreground text-base leading-7">{description}</p>
     </div>
   );
 }
@@ -395,52 +404,63 @@ function LandingDecisionFlow({ steps }: { steps: string[] }) {
       ? steps.slice(0, decisionIcons.length)
       : decisionFallbackSteps;
   return (
-    <div aria-hidden="true" className="max-w-2xl pt-1">
-      <div className="relative grid grid-cols-3 gap-2 pt-1">
-        <div className="bg-border absolute top-5 right-[16.666%] left-[16.666%] h-px" />
-        <span className="landing-decision-flow-marker bg-highlight ring-highlight/20 absolute top-[0.875rem] h-3 w-3 -translate-x-1/2 rounded-full shadow-sm ring-4" />
+    <MotionItem
+      aria-hidden="true"
+      className="landing-flow w-full max-w-xl justify-self-center lg:col-start-2 lg:row-start-1 lg:row-end-5"
+    >
+      <div className="relative grid grid-cols-3 lg:-rotate-[22deg]">
+        <div className="bg-foreground/20 absolute top-[var(--axis)] right-[16.666%] left-[16.666%] h-px" />
+        <span className="landing-decision-flow-marker bg-foreground ring-foreground/10 absolute top-[var(--axis)] size-2 -translate-x-1/2 -translate-y-1/2 rounded-full ring-4" />
         {flowSteps.map((step, index) => {
           // flowSteps is always normalized to exactly decisionIcons.length entries above.
           const Icon = decisionIcons[index] as StoryIcon;
           return (
             <div
               key={`${step}-${index}`}
-              className="relative z-10 flex min-w-0 flex-col items-center gap-2"
+              className="relative z-10 flex min-w-0 origin-[50%_var(--axis)] flex-col items-center gap-2 lg:rotate-[22deg] lg:gap-4"
             >
               <span
                 className={cn(
-                  'bg-background flex h-8 w-8 items-center justify-center rounded-md border shadow-sm',
-                  index === flowSteps.length - 1
-                    ? 'border-highlight/50 text-highlight'
-                    : 'border-border text-muted-foreground'
+                  'landing-step border-border/75 flex items-center justify-center border shadow-sm',
+                  index === 0 && 'bg-card rounded-[18%]',
+                  index === 1 && 'bg-card rounded-full',
+                  index === flowSteps.length - 1 &&
+                    'bg-primary text-primary-foreground rounded-[32%]'
                 )}
               >
-                <Icon className="h-3.5 w-3.5" />
+                <Icon className="size-[44%]" strokeWidth={1.7} />
               </span>
-              <span className="text-muted-foreground max-w-24 text-center text-xs font-semibold sm:max-w-none">
+              <span className="px-1 text-center text-xs leading-snug font-semibold [overflow-wrap:anywhere] sm:text-sm lg:text-base">
                 {step}
               </span>
             </div>
           );
         })}
       </div>
-    </div>
+    </MotionItem>
   );
 }
 
 function SolutionsSection({ t, tArray }: { t: LandingTranslator; tArray: LandingArrayTranslator }) {
   return (
-    <LandingRevealSection id="solutions" className="scroll-mt-24 border-b">
-      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+    <LandingRevealSection
+      id="solutions"
+      className="scroll-mt-[var(--app-shell-mobile-top-offset,0rem)] border-b"
+    >
+      <div className="mx-auto max-w-7xl px-5 py-9 sm:px-6 sm:py-12 lg:px-8 lg:py-14">
         <SectionHeading
           eyebrow={t('pages.home.publicLanding.sections.solutions.eyebrow')}
           title={t('pages.home.publicLanding.sections.solutions.title')}
           description={t('pages.solutions.subtitle')}
         />
-        <div className="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-5">
+        <div className="mt-8 grid gap-8 md:grid-cols-2 lg:grid-cols-6">
           {solutionKeys.map(key => (
-            <Card key={key} className="h-full">
-              <CardHeader className="p-5">
+            <Card
+              surface="canvas"
+              key={key}
+              className="flex h-full flex-col lg:col-span-2 lg:[&:nth-last-child(-n+2)]:col-span-3"
+            >
+              <CardHeader className="grow p-5">
                 <CardTitle className="text-lg">
                   {t(`pages.solutions.solutions.${key}.title`)}
                 </CardTitle>
@@ -471,16 +491,19 @@ function SolutionsSection({ t, tArray }: { t: LandingTranslator; tArray: Landing
 
 function ImprintSection({ t, tArray }: { t: LandingTranslator; tArray: LandingArrayTranslator }) {
   return (
-    <LandingRevealSection id="imprint" className="bg-muted/20 scroll-mt-24">
-      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+    <LandingRevealSection
+      id="imprint"
+      className="bg-muted/20 scroll-mt-[var(--app-shell-mobile-top-offset,0rem)]"
+    >
+      <div className="mx-auto max-w-7xl px-5 py-9 sm:px-6 sm:py-12 lg:px-8 lg:py-14">
         <SectionHeading
           eyebrow={t('pages.imprint.lastUpdated')}
           title={t('pages.imprint.title')}
           description={t('pages.imprint.subtitle')}
         />
-        <div className="mt-10 grid gap-5 md:grid-cols-2">
+        <div className="mt-8 grid gap-x-10 gap-y-6 md:grid-cols-2">
           {imprintSectionKeys.map(key => (
-            <Card key={key} className="h-full">
+            <Card surface="canvas" key={key} className="h-full">
               <CardHeader className="p-5">
                 <CardTitle className="text-lg">
                   {t(`pages.imprint.sections.${key}.title`)}
@@ -488,7 +511,7 @@ function ImprintSection({ t, tArray }: { t: LandingTranslator; tArray: LandingAr
               </CardHeader>
               <CardContent className="space-y-4 p-5 pt-0">
                 {tArray(`pages.imprint.sections.${key}.paragraphs`).map(paragraph => (
-                  <p key={paragraph} className="text-muted-foreground text-sm leading-6">
+                  <p key={paragraph} className="text-foreground/90 text-base leading-7">
                     {paragraph}
                   </p>
                 ))}
@@ -546,7 +569,7 @@ export function ContactLink({
       href={href}
       target={external ? '_blank' : undefined}
       rel={external ? 'noopener noreferrer' : undefined}
-      className="bg-background hover:bg-accent rounded-lg border p-5 transition-colors"
+      className="min-w-0 rounded-lg px-2 py-4 [overflow-wrap:anywhere] transition-colors hover:bg-[var(--ui-field)]"
     >
       <p className="font-semibold">{title}</p>
       <p className="text-muted-foreground mt-2 text-sm break-words">{value}</p>

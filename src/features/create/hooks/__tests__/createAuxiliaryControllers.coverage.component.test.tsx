@@ -392,6 +392,30 @@ describe('descriptor and form-style controllers', () => {
 });
 
 describe('one-page layout controller', () => {
+  it('keeps the tall section active until the next heading reaches the sticky bar', () => {
+    const onStepChange = vi.fn();
+    const steps = ['Title', 'Details'].map(label => ({ label, isValid: () => true })) as any;
+    const { result } = renderHook(() => useOnePageFormLayoutController({ steps, onStepChange }));
+    const root = document.createElement('div');
+    root.dataset.createLayoutRoot = '';
+    const bar = document.createElement('div');
+    bar.dataset.slot = 'section-progress-topbar';
+    const first = document.createElement('div');
+    const second = document.createElement('div');
+    root.append(bar, first, second);
+    result.current.sectionRefs.current = [first, second];
+    bar.getBoundingClientRect = () => new DOMRect(0, 0, 390, 160);
+    first.getBoundingClientRect = () => new DOMRect(0, -1500, 390, 2100);
+    second.getBoundingClientRect = () => new DOMRect(0, 600, 390, 120);
+    const enter = () => mocks.observers.at(-1).callback([{ isIntersecting: true, target: second }]);
+    act(enter);
+    expect(onStepChange).toHaveBeenLastCalledWith(0);
+    second.getBoundingClientRect = () => new DOMRect(0, 176, 390, 120);
+    act(enter);
+    expect(result.current.activeSection).toBe(1);
+    expect(onStepChange).toHaveBeenCalledTimes(2);
+  });
+
   it('tracks intersections, scrolling, validity, and missing invalid reasons', () => {
     const onStepChange = vi.fn();
     const valid = { label: 'Valid', isValid: () => true } as any;

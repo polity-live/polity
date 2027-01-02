@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { useSwipeNavigation } from '@/features/shared/hooks/useSwipeNavigation';
 import { Tabs, TabsTrigger } from '@/features/shared/ui/ui/tabs.tsx';
 import { ScrollableTabsList } from '@/features/shared/ui/navigation/ScrollableTabs';
 import { Card, CardContent } from '@/features/shared/ui/ui/card.tsx';
@@ -84,7 +85,6 @@ interface ContactCardItem {
   value?: string;
   href?: string | null;
   icon: React.ReactNode;
-  accentClass: string;
 }
 
 /** These panels have no exit animation, so hiding them needs no style inspection. */
@@ -145,7 +145,6 @@ const InfoTabsContent: React.FC<InfoTabsProps> = ({
       value: contact?.email,
       href: contact?.email ? `mailto:${contact.email}` : null,
       icon: <Mail className="h-4 w-4" />,
-      accentClass: 'bg-blue-50 text-blue-600 dark:bg-blue-950/50 dark:text-blue-300',
     },
     {
       key: 'website',
@@ -153,7 +152,6 @@ const InfoTabsContent: React.FC<InfoTabsProps> = ({
       value: contact?.website,
       href: buildContactLinkHref('website', contact?.website),
       icon: <Globe className="h-4 w-4" />,
-      accentClass: 'bg-cyan-50 text-cyan-700 dark:bg-cyan-950/50 dark:text-cyan-300',
     },
   ].filter(item => item.value);
   const locationItems: ContactCardItem[] = [
@@ -162,35 +160,30 @@ const InfoTabsContent: React.FC<InfoTabsProps> = ({
       label: t('components.infoTabs.labels.country'),
       value: contact?.country,
       icon: <MapPin className="h-4 w-4" />,
-      accentClass: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300',
     },
     {
       key: 'region',
       label: t('components.infoTabs.labels.region'),
       value: contact?.region,
       icon: <MapPin className="h-4 w-4" />,
-      accentClass: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300',
     },
     {
       key: 'post_code',
       label: t('components.infoTabs.labels.postCode'),
       value: contact?.post_code,
       icon: <MapPin className="h-4 w-4" />,
-      accentClass: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300',
     },
     {
       key: 'city',
       label: t('components.infoTabs.labels.city'),
       value: contact?.city,
       icon: <MapPin className="h-4 w-4" />,
-      accentClass: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300',
     },
     {
       key: 'street',
       label: t('components.infoTabs.labels.street'),
       value: [contact?.street, contact?.house_number].filter(Boolean).join(' ') || undefined,
       icon: <MapPin className="h-4 w-4" />,
-      accentClass: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300',
     },
   ].filter(item => item.value);
 
@@ -212,6 +205,25 @@ const InfoTabsContent: React.FC<InfoTabsProps> = ({
     id: `${tabPrefix}-tab-${value}`,
     'aria-controls': `${tabPrefix}-panel-${value}`,
   });
+  const availableTabs = [
+    'about',
+    ...(hasLocationTab ? ['location'] : []),
+    'contact',
+    ...(activity ? ['activity'] : []),
+  ];
+  const tabIndex = availableTabs.indexOf(selectedTab);
+  const changeTab = (next: string) => {
+    setSelectedTab(next);
+    setHasSwitchedTab(true);
+  };
+  const { handlers: swipeTabs } = useSwipeNavigation({
+    canSwipeNext: tabIndex >= 0 && tabIndex < availableTabs.length - 1,
+    canSwipePrev: tabIndex > 0,
+    onSwipeNext: () => changeTab(availableTabs[tabIndex + 1]),
+    onSwipePrev: () => changeTab(availableTabs[tabIndex - 1]),
+    lockSelector:
+      'input, textarea, select, button, a, [role="tablist"], [role="button"], [contenteditable], [data-swipe-lock]:not([data-ui-wiki-tabs]), .leaflet-container, [role="dialog"], video, audio, table',
+  });
   const panelState = { selected: selectedTab, prefix: tabPrefix, animate: hasSwitchedTab };
 
   if (locationItems.length === 0) {
@@ -223,7 +235,6 @@ const InfoTabsContent: React.FC<InfoTabsProps> = ({
         label: t('components.infoTabs.labels.location'),
         value: fallbackLocation,
         icon: <MapPin className="h-4 w-4" />,
-        accentClass: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300',
       });
     }
   }
@@ -235,7 +246,6 @@ const InfoTabsContent: React.FC<InfoTabsProps> = ({
       value: contact?.whatsapp,
       href: buildContactLinkHref('whatsapp', contact?.whatsapp),
       icon: <MessageSquare className="h-4 w-4" />,
-      accentClass: 'bg-green-50 text-green-600 dark:bg-green-950/50 dark:text-green-300',
     },
     {
       key: 'instagram',
@@ -243,7 +253,6 @@ const InfoTabsContent: React.FC<InfoTabsProps> = ({
       value: contact?.instagram,
       href: buildContactLinkHref('instagram', contact?.instagram),
       icon: <Instagram className="h-4 w-4" />,
-      accentClass: 'bg-pink-50 text-pink-600 dark:bg-pink-950/50 dark:text-pink-300',
     },
     {
       key: 'twitter',
@@ -251,7 +260,6 @@ const InfoTabsContent: React.FC<InfoTabsProps> = ({
       value: contact?.twitter,
       href: buildContactLinkHref('twitter', contact?.twitter),
       icon: <Twitter className="h-4 w-4" />,
-      accentClass: 'bg-slate-100 text-slate-700 dark:bg-slate-900/70 dark:text-slate-200',
     },
     {
       key: 'facebook',
@@ -259,7 +267,6 @@ const InfoTabsContent: React.FC<InfoTabsProps> = ({
       value: contact?.facebook,
       href: buildContactLinkHref('facebook', contact?.facebook),
       icon: <Facebook className="h-4 w-4" />,
-      accentClass: 'bg-blue-50 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300',
     },
     {
       key: 'snapchat',
@@ -267,7 +274,6 @@ const InfoTabsContent: React.FC<InfoTabsProps> = ({
       value: contact?.snapchat,
       href: buildContactLinkHref('snapchat', contact?.snapchat),
       icon: <Ghost className="h-4 w-4" />,
-      accentClass: 'bg-yellow-50 text-yellow-700 dark:bg-yellow-950/50 dark:text-yellow-300',
     },
     {
       key: 'tiktok',
@@ -275,7 +281,6 @@ const InfoTabsContent: React.FC<InfoTabsProps> = ({
       value: contact?.tiktok,
       href: buildContactLinkHref('tiktok', contact?.tiktok),
       icon: <Music2 className="h-4 w-4" />,
-      accentClass: 'bg-zinc-100 text-zinc-900 dark:bg-zinc-900/70 dark:text-zinc-100',
     },
     {
       key: 'youtube',
@@ -283,7 +288,6 @@ const InfoTabsContent: React.FC<InfoTabsProps> = ({
       value: contact?.youtube,
       href: buildContactLinkHref('youtube', contact?.youtube),
       icon: <Youtube className="h-4 w-4" />,
-      accentClass: 'bg-red-50 text-red-700 dark:bg-red-950/50 dark:text-red-300',
     },
     {
       key: 'linkedin',
@@ -291,18 +295,15 @@ const InfoTabsContent: React.FC<InfoTabsProps> = ({
       value: contact?.linkedin,
       href: buildContactLinkHref('linkedin', contact?.linkedin),
       icon: <Linkedin className="h-4 w-4" />,
-      accentClass: 'bg-sky-50 text-sky-700 dark:bg-sky-950/50 dark:text-sky-300',
     },
   ].filter(item => item.value);
 
   const renderContactCard = (item: ContactCardItem) => {
     const cardContent = (
       <>
-        <div className={`shrink-0 rounded-lg p-2 ${item.accentClass}`}>{item.icon}</div>
+        <div className="bg-muted text-muted-foreground shrink-0 rounded-xl p-2">{item.icon}</div>
         <div className="min-w-0 flex-1">
-          <p className="text-muted-foreground text-xs font-semibold tracking-[0.16em] uppercase">
-            {item.label}
-          </p>
+          <p className="text-muted-foreground text-xs font-semibold">{item.label}</p>
           <p className="mt-1 text-sm font-medium [overflow-wrap:anywhere]">{item.value}</p>
         </div>
       </>
@@ -315,7 +316,7 @@ const InfoTabsContent: React.FC<InfoTabsProps> = ({
           href={item.href}
           target="_blank"
           rel="noopener noreferrer"
-          className="bg-background/70 hover:bg-muted/30 flex w-full min-w-0 items-start gap-3 rounded-xl border p-4 transition-colors"
+          className="hover:bg-muted/30 flex w-full min-w-0 items-start gap-3 rounded-xl py-3 transition-colors"
         >
           {cardContent}
         </a>
@@ -323,10 +324,7 @@ const InfoTabsContent: React.FC<InfoTabsProps> = ({
     }
 
     return (
-      <div
-        key={item.key}
-        className="bg-background/70 flex w-full min-w-0 items-start gap-3 rounded-xl border p-4"
-      >
+      <div key={item.key} className="flex w-full min-w-0 items-start gap-3 py-3">
         {cardContent}
       </div>
     );
@@ -351,11 +349,11 @@ const InfoTabsContent: React.FC<InfoTabsProps> = ({
 
   return (
     <Tabs
+      data-ui-wiki-tabs=""
       value={selectedTab}
-      onValueChange={value => {
-        setSelectedTab(value);
-        setHasSwitchedTab(true);
-      }}
+      data-swipe-lock
+      {...swipeTabs}
+      onValueChange={changeTab}
       className={className}
     >
       <ScrollableTabsList>

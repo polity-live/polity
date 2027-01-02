@@ -1,27 +1,8 @@
+import { EntityMark } from '../collections/EntityMark';
 import type { ReactNode } from 'react';
 import { motion } from 'motion/react';
-import {
-  Award,
-  BookOpen,
-  Building2,
-  Calendar,
-  CheckSquare,
-  ExternalLink,
-  FileText,
-  GitBranch,
-  Image,
-  ImageIcon,
-  ListOrdered,
-  PlayCircle,
-  PanelsTopLeft,
-  Quote,
-  User,
-  Video,
-  Vote,
-  Wallet,
-  Zap,
-  type LucideIcon,
-} from 'lucide-react';
+import { ImageIcon, PlayCircle, ExternalLink, type LucideIcon } from 'lucide-react';
+import { getEntityIcon } from '@/features/shared/logic/entityIcons';
 
 import { AspectRatio } from '@/features/shared/ui/ui/aspect-ratio';
 import { Badge } from '@/features/shared/ui/ui/badge.tsx';
@@ -59,11 +40,11 @@ interface ReviewThemeConfig {
   borderColor: string;
 }
 
-function createReviewThemeConfig(type: ReviewContentType, icon: LucideIcon): ReviewThemeConfig {
+function createReviewThemeConfig(type: ReviewContentType): ReviewThemeConfig {
   const tone = getReviewToneClasses(type);
 
   return {
-    icon,
+    icon: getEntityIcon(type),
     gradient: getReviewContentTypeGradient(type),
     gradientDark: '',
     accentColor: tone.text,
@@ -72,24 +53,24 @@ function createReviewThemeConfig(type: ReviewContentType, icon: LucideIcon): Rev
 }
 
 const REVIEW_CONTENT_TYPE_CONFIG: Record<ReviewContentType, ReviewThemeConfig> = {
-  group: createReviewThemeConfig('group', Building2),
-  event: createReviewThemeConfig('event', Calendar),
-  meetup: createReviewThemeConfig('meetup', Video),
-  amendment: createReviewThemeConfig('amendment', FileText),
-  agenda_item: createReviewThemeConfig('agenda_item', ListOrdered),
-  vote: createReviewThemeConfig('vote', Vote),
-  election: createReviewThemeConfig('election', Award),
-  video: createReviewThemeConfig('video', Video),
-  image: createReviewThemeConfig('image', Image),
-  statement: createReviewThemeConfig('statement', Quote),
-  todo: createReviewThemeConfig('todo', CheckSquare),
-  blog: createReviewThemeConfig('blog', BookOpen),
-  payment: createReviewThemeConfig('payment', Wallet),
-  action: createReviewThemeConfig('action', Zap),
-  workflow: createReviewThemeConfig('workflow', GitBranch),
-  user: createReviewThemeConfig('user', User),
-  role: createReviewThemeConfig('role', User),
-  studio: createReviewThemeConfig('studio', PanelsTopLeft),
+  group: createReviewThemeConfig('group'),
+  event: createReviewThemeConfig('event'),
+  meetup: createReviewThemeConfig('meetup'),
+  amendment: createReviewThemeConfig('amendment'),
+  agenda_item: createReviewThemeConfig('agenda_item'),
+  vote: createReviewThemeConfig('vote'),
+  election: createReviewThemeConfig('election'),
+  video: createReviewThemeConfig('video'),
+  image: createReviewThemeConfig('image'),
+  statement: createReviewThemeConfig('statement'),
+  todo: createReviewThemeConfig('todo'),
+  blog: createReviewThemeConfig('blog'),
+  payment: createReviewThemeConfig('payment'),
+  action: createReviewThemeConfig('action'),
+  workflow: createReviewThemeConfig('workflow'),
+  user: createReviewThemeConfig('user'),
+  role: createReviewThemeConfig('role'),
+  studio: createReviewThemeConfig('studio'),
 };
 
 export interface ReviewCardField {
@@ -173,13 +154,11 @@ export function SummaryField({ label, value, className }: SummaryFieldProps) {
   return (
     <div
       className={cn(
-        'border-border/60 bg-background/70 grid gap-1.5 rounded-xl border px-3 py-3 sm:grid-cols-[minmax(110px,150px)_1fr] sm:items-start sm:gap-3',
+        'grid gap-1.5 py-2 sm:grid-cols-[minmax(110px,150px)_1fr] sm:items-start sm:gap-3',
         className
       )}
     >
-      <div className="text-muted-foreground text-[11px] font-semibold tracking-[0.18em] uppercase">
-        {label}
-      </div>
+      <div className="text-muted-foreground text-sm font-medium">{label}</div>
       <div className="text-foreground min-w-0 font-medium">{renderFieldValue(value)}</div>
     </div>
   );
@@ -187,10 +166,8 @@ export function SummaryField({ label, value, className }: SummaryFieldProps) {
 
 function SummaryDefinitionField({ label, value }: ReviewCardField) {
   return (
-    <div className="border-border/60 bg-background/70 grid gap-1.5 rounded-xl border px-3 py-3 sm:grid-cols-[minmax(110px,150px)_1fr] sm:items-start sm:gap-3">
-      <dt className="text-muted-foreground text-[11px] font-semibold tracking-[0.18em] uppercase">
-        {label}
-      </dt>
+    <div className="grid gap-1.5 py-2 sm:grid-cols-[minmax(110px,150px)_1fr] sm:items-start sm:gap-3">
+      <dt className="text-muted-foreground text-sm font-medium">{label}</dt>
       <dd className="text-foreground min-w-0 font-medium">{renderFieldValue(value)}</dd>
     </div>
   );
@@ -233,7 +210,7 @@ function ReviewCardSectionBlock({
   }
 
   return (
-    <section className="border-border/70 bg-background/75 rounded-2xl border p-4 shadow-sm">
+    <section className="py-2">
       {(section.title || section.description) && (
         <div className="mb-4 space-y-1">
           {section.title && (
@@ -365,6 +342,7 @@ export function CreateReviewCard({
 
   const card = (
     <Card
+      data-ui-review={entityType}
       className={cn(
         'border-border/70 bg-card text-card-foreground overflow-hidden rounded-[28px] border shadow-[var(--shadow-floating)]',
         overlayMode && 'max-h-[min(64dvh,720px)] overflow-y-auto overscroll-contain',
@@ -402,9 +380,7 @@ export function CreateReviewCard({
           </div>
 
           <div className="mt-4 flex items-start gap-4">
-            <div className="border-border rounded-2xl border bg-[var(--surface-overlay)] p-3 shadow-sm backdrop-blur-sm">
-              <Icon className={cn('h-5 w-5', theme.accentColor)} />
-            </div>
+            <EntityMark type={entityType} className="size-11" />
 
             <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
               <CardTitle className="text-foreground text-xl leading-tight font-semibold sm:text-2xl">

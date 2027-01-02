@@ -50,6 +50,7 @@ import {
   calculateTurnout,
 } from '../logic/trend-calculation';
 import { translateVoteChoiceLabel } from '../logic/voteChoiceTranslation';
+import { useLanguageStore } from '@/features/shared/global-state/language.store';
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
 
 export { normalizeMajorityType };
@@ -220,6 +221,13 @@ export interface UseDecisionTerminalReturn {
   refetch: () => void;
 }
 
+// An agenda estimate or the row's update timestamp is not a ballot deadline.
+// An active ballot must never be shown as passed just because that date elapsed.
+function openStatus(endsAt: Date, estimated: boolean) {
+  const status = getDecisionStatus(endsAt);
+  return estimated && status === 'passed' ? 'open' : status;
+}
+
 /**
  * Hook to fetch and manage Decision Terminal data
  */
@@ -227,6 +235,8 @@ export function useDecisionTerminal(
   options: UseDecisionTerminalOptions = {}
 ): UseDecisionTerminalReturn {
   const { user } = useAuth();
+  // Choice labels and fallback titles are localized while building the rows.
+  const language = useLanguageStore(state => state.language);
   const groupIds = useMemo(
     () => Array.from(new Set(options.groupIds ?? [])).sort(),
     [options.groupIds]
@@ -423,7 +433,8 @@ export function useDecisionTerminal(
 
       const phase = normalizeDecisionVotingPhase(election.status);
       const isIndicationPhase = phase === 'indication';
-      const totalElectors = election.electors?.length;
+      const totalElectors =
+        (election.electors?.length ?? 0) + (election.offline_electorate_size ?? 0);
       const {
         candidates: candidateStats,
         totalFinal,
@@ -481,7 +492,8 @@ export function useDecisionTerminal(
         winnerIds.length === 1
           ? candidateSummaries.find(candidate => candidate.id === winnerIds[0])
           : undefined;
-      const status = isEnded ? closedStatus : getDecisionStatus(endsAt);
+      const isEstimatedEnd = isActiveDecision && !hasExplicitClosingEnd;
+      const status = isEnded ? closedStatus : openStatus(endsAt, isEstimatedEnd);
       const agendaItemId = election.agenda_item?.id;
       const agendaEventId = election.agenda_item?.event?.id;
       const confirmedEventRole = hasConfirmedEventRole(election.agenda_item?.event, user?.id);
@@ -502,6 +514,7 @@ export function useDecisionTerminal(
         startsAt,
         sortStartsAt,
         sortEndsAt,
+        isEstimatedEnd,
         temporalBucket,
         isActiveDecision,
         isFutureDecision,
@@ -626,11 +639,12 @@ export function useDecisionTerminal(
               vote.offline_tallies
             )
           : null;
+      const isEstimatedEnd = isActiveDecision && !hasExplicitClosingEnd;
       const status = isEnded
         ? voteResultSummary
           ? mapClosedVoteResult(voteResultSummary.result)
           : 'closed'
-        : getDecisionStatus(endsAt);
+        : openStatus(endsAt, isEstimatedEnd);
       const agendaItemId = vote.agenda_item?.id;
       const agendaEventId = vote.agenda_item?.event?.id;
       const confirmedEventRole = hasConfirmedEventRole(vote.agenda_item?.event, user?.id);
@@ -652,6 +666,7 @@ export function useDecisionTerminal(
         startsAt: voteStartsAt,
         sortStartsAt,
         sortEndsAt,
+        isEstimatedEnd,
         temporalBucket,
         isActiveDecision,
         isFutureDecision,
@@ -720,7 +735,7 @@ export function useDecisionTerminal(
     items.sort(compareDecisionItems);
 
     return items;
-  }, [agendaItemsById, electionRows, user?.id, voteRows]);
+  }, [agendaItemsById, electionRows, language, user?.id, voteRows]);
 
   const error = null;
 

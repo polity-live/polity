@@ -1,5 +1,6 @@
 'use client';
 
+import { revealSelectedItem } from '@/features/shared/ui/navigation/revealSelectedItem';
 import { CollectionToggle } from '@/features/shared/ui/collections/CollectionScope';
 
 import { Fragment, type ReactNode } from 'react';
@@ -474,11 +475,16 @@ export function ChangeRequestCardsListView({
   };
 
   return (
-    <Container className={cn(isFrameless && 'w-full')} data-container-variant={containerVariant}>
+    <Container
+      data-change-list=""
+      className={cn(isFrameless && 'w-full')}
+      data-container-variant={containerVariant}
+    >
       <CardHeader className={cn('space-y-3', isFrameless && 'p-0 pb-6')}>
         {/* Mode indicator banner */}
         {isVotingActive ? (
           <div
+            data-change-mode="active"
             className={cn(
               'flex items-center gap-2 rounded-md border px-3 py-2 text-sm',
               featureThemeClassName('agendaChangeRequestCardsListSuccessBadge')
@@ -492,6 +498,7 @@ export function ChangeRequestCardsListView({
           </div>
         ) : (
           <div
+            data-change-mode="notice"
             className={cn(
               'flex items-center gap-2 rounded-md border px-3 py-2 text-sm',
               featureThemeClassName('agendaChangeRequestCardsListWarningBadge')
@@ -511,8 +518,11 @@ export function ChangeRequestCardsListView({
         )}
 
         {/* Title and progress */}
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
+        <div
+          data-slot="change-heading"
+          className="flex flex-wrap items-center justify-between gap-2"
+        >
+          <div className="flex min-w-0 flex-1 items-center gap-2">
             <Vote className="h-5 w-5" />
             <CardTitle className="text-base">{t('features.agendas.crTimeline.title')}</CardTitle>
           </div>
@@ -590,15 +600,19 @@ export function ChangeRequestCardsListView({
         ) : null}
 
         {/* Tabs */}
-        <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
+        <div
+          data-slot="change-toolbar"
+          className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between"
+        >
           <Tabs
             value={effectiveActiveTab}
             onValueChange={value => setActiveTab(value as TabValue)}
-            className="max-w-full overflow-x-auto"
+            className="max-w-full min-w-0"
           >
-            <TabsList className="w-max">
+            <TabsList data-swipe-lock="" data-horizontal-rail="" className="w-max">
               <TabsTrigger
                 value="all"
+                ref={effectiveActiveTab === 'all' ? revealSelectedItem : undefined}
                 data-action-id="agendas.change-request-list.tab.all"
                 className="gap-1.5"
               >
@@ -611,6 +625,7 @@ export function ChangeRequestCardsListView({
                 <>
                   <TabsTrigger
                     value="open"
+                    ref={effectiveActiveTab === 'open' ? revealSelectedItem : undefined}
                     data-action-id="agendas.change-request-list.tab.open"
                     className="gap-1.5"
                   >
@@ -621,6 +636,7 @@ export function ChangeRequestCardsListView({
                   </TabsTrigger>
                   <TabsTrigger
                     value="accepted"
+                    ref={effectiveActiveTab === 'accepted' ? revealSelectedItem : undefined}
                     data-action-id="agendas.change-request-list.tab.accepted"
                     className="gap-1.5"
                   >
@@ -636,6 +652,7 @@ export function ChangeRequestCardsListView({
                   </TabsTrigger>
                   <TabsTrigger
                     value="rejected"
+                    ref={effectiveActiveTab === 'rejected' ? revealSelectedItem : undefined}
                     data-action-id="agendas.change-request-list.tab.rejected"
                     className="gap-1.5"
                   >
@@ -646,6 +663,7 @@ export function ChangeRequestCardsListView({
                   </TabsTrigger>
                   <TabsTrigger
                     value="obsolete"
+                    ref={effectiveActiveTab === 'obsolete' ? revealSelectedItem : undefined}
                     data-action-id="agendas.change-request-list.tab.obsolete"
                     className="gap-1.5"
                   >
@@ -723,14 +741,16 @@ export function ChangeRequestCardsListView({
 
         {/* Search */}
         {
-          <div className="flex items-center gap-2">
+          <div data-slot="change-controls" className="flex items-center gap-2">
             <div className="relative min-w-0 flex-1">
-              <Search className="text-muted-foreground absolute top-2.5 left-2.5 h-4 w-4" />
+              <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" />
               <FormControlInput
+                aria-label={t('features.agendas.crTimeline.searchPlaceholder')}
+                enterKeyHint="search"
                 placeholder={t('features.agendas.crTimeline.searchPlaceholder')}
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
-                className="h-9 pl-9 text-sm"
+                className="h-11 pl-9 text-base text-ellipsis sm:text-sm"
               />
             </div>
             <CollectionToggle />

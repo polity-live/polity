@@ -116,7 +116,7 @@ export function TodosPageView({
         statusCounts={statusCounts}
       >
         {filteredTodos.length === 0 ? (
-          <Card>
+          <Card surface="canvas">
             <CardContent className="flex flex-col items-center justify-center py-12">
               <CheckSquare className="text-muted-foreground mb-4 h-12 w-12" />
               <h3 className="mb-2 text-lg font-semibold">{t('features.todos.list.empty')}</h3>
@@ -176,7 +176,7 @@ export function TodosPageView({
       </TodosTabs>
 
       {hasTutorialAssistantTodo ? (
-        <Card className="mt-6" data-tutorial-anchor="tutorial-help-links">
+        <Card surface="canvas" className="mt-6" data-tutorial-anchor="tutorial-help-links">
           <CardContent className="grid gap-3 pt-6 sm:grid-cols-3">
             <Link to="/messages" className="flex items-center gap-2 text-sm hover:underline">
               <Bot className="h-4 w-4" />

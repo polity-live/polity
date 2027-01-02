@@ -61,7 +61,7 @@ export function VerifyFormView({
     >
       <fieldset className="min-w-0 space-y-2">
         <legend className="text-sm font-medium">{copy.codeLabel}</legend>
-        <div className="flex justify-center gap-2">
+        <div className="grid grid-cols-6 gap-1.5 sm:gap-2">
           {code.map((digit: any, index: number) => (
             <FormControlInput
               key={index}
@@ -70,7 +70,7 @@ export function VerifyFormView({
               inputMode="numeric"
               aria-label={copy.digitLabel(index + 1)}
               maxLength={1}
-              className="h-12 w-12 px-1 text-center text-lg font-semibold"
+              className="h-12 w-full px-1 text-center text-lg font-semibold tabular-nums"
               value={digit}
               onChange={event => onCodeChange(index, event.target.value)}
               onKeyDown={event => onCodeKeyDown(index, event)}

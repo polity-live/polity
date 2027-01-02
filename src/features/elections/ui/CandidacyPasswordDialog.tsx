@@ -74,6 +74,7 @@ export function CandidacyPasswordDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <ScrollableDialogContent
+        presentation="fullscreen"
         showCloseButton={!isSubmitting}
         className="bg-background !z-[140] h-dvh !max-h-none max-h-none w-screen max-w-none overflow-y-auto rounded-none border-0 p-0 shadow-none sm:max-w-none"
       >

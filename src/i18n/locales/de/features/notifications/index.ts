@@ -213,6 +213,9 @@ export const notificationsTranslations = {
   },
   time: {
     justNow: 'Gerade eben',
+    minuteAgo: 'vor einer Minute',
+    hourAgo: 'vor einer Stunde',
+    dayAgo: 'vor einem Tag',
     minutesAgo: 'vor {{count}} Minuten',
     hoursAgo: 'vor {{count}} Stunden',
     daysAgo: 'vor {{count}} Tagen',

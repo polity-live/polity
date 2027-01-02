@@ -63,24 +63,11 @@ import { TodoArchiveAction, TodoArchiveBadge } from './TodoArchiveAction';
 import { TodoDiscussionTabs } from './TodoDiscussionTabs';
 import { TodoLinkEditor } from './TodoLinkEditor';
 import { TodoLinkedTargets } from './TodoLinkedTargets';
-type TodoStatus = 'pending' | 'in_progress' | 'completed' | 'cancelled';
+import type { TodoStatus } from '../types/todo.types';
+import { TodoTimestamps } from './TodoTimestamps';
+import { TodoStatusLabel } from './TodoStatusLabel';
 type TodoPriority = 'low' | 'medium' | 'high' | 'urgent';
 type TodoVisibility = 'public' | 'authenticated' | 'private';
-function StatusIcon({ status }: { status: TodoStatus }) {
-  switch (status) {
-    case 'pending':
-      return <Circle className="text-muted-foreground h-4 w-4" />;
-    case 'in_progress':
-      return <Clock className={featureThemeClassName('eventCancelEventDialogInfoIcon')} />;
-    case 'completed':
-      return (
-        <CheckCircle2 className={featureThemeClassName('agendaAgendaElectionSectionSuccessIcon')} />
-      );
-    case 'cancelled':
-      return <XCircle className={featureThemeClassName('paymentSubscriptionStatusDangerIcon')} />;
-  }
-}
-
 function VisibilityIcon({ visibility }: { visibility: TodoVisibility }) {
   switch (visibility) {
     case 'public':
@@ -170,7 +157,8 @@ export function TodoDetailDialogView({
     <Dialog open={open} onOpenChange={handleDialogOpenChange}>
       <ScrollableDialogContent
         showCloseButton={false}
-        className="max-h-[90vh] max-w-4xl overflow-y-auto"
+        desktopSize="editor"
+        className="overflow-y-auto"
       >
         <DialogHeader>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
@@ -286,7 +274,7 @@ export function TodoDetailDialogView({
                     >
                       <div className="flex items-center gap-2">
                         <Clock className="h-4 w-4" />
-                        {t('features.todos.status.inProgress')}
+                        {t('features.todos.status.in_progress')}
                       </div>
                     </FormControlSelectItem>
                     <FormControlSelectItem
@@ -310,10 +298,7 @@ export function TodoDetailDialogView({
                   </FormControlSelectContent>
                 </FormControlSelect>
               ) : (
-                <div className="flex items-center gap-2">
-                  <StatusIcon status={(todo.status ?? 'pending') as TodoStatus} />
-                  <span className="capitalize">{(todo.status ?? '').replace('_', ' ')}</span>
-                </div>
+                <TodoStatusLabel status={todo.status} />
               )}
             </div>
 
@@ -383,7 +368,10 @@ export function TodoDetailDialogView({
               ) : (
                 <div className="flex items-center gap-2">
                   <TodoPriorityIcon priority={(todo.priority ?? 'medium') as TodoPriority} />
-                  <TodoPriorityBadge priority={(todo.priority ?? 'medium') as TodoPriority} />
+                  <TodoPriorityBadge
+                    priority={todo.priority ?? 'medium'}
+                    label={t(`features.todos.priority.${todo.priority ?? 'medium'}`)}
+                  />
                 </div>
               )}
             </div>
@@ -493,11 +481,14 @@ export function TodoDetailDialogView({
                 <Avatar className="h-6 w-6">
                   <AvatarImage src={todo.creator.avatar ?? undefined} />
                   <AvatarFallback>
-                    {(todo.creator.first_name?.[0] || todo.creator.email?.[0])?.toUpperCase() ||
-                      '?'}
+                    {(
+                      todo.creator.first_name?.[0] ||
+                      todo.creator.last_name?.[0] ||
+                      todo.creator.email?.[0]
+                    )?.toUpperCase() || '?'}
                   </AvatarFallback>
                 </Avatar>
-                <span>
+                <span className="min-w-0 [overflow-wrap:anywhere]">
                   {[todo.creator.first_name, todo.creator.last_name].filter(Boolean).join(' ') ||
                     todo.creator.email?.split('@')[0] ||
                     translateText('generated.inline.0031_unknown_bc7819b3')}
@@ -711,25 +702,7 @@ export function TodoDetailDialogView({
             </div>
           )}
 
-          {/* Metadata */}
-          <div className="text-muted-foreground border-t pt-4 text-xs">
-            <div className="grid grid-cols-2 gap-2">
-              <div>
-                {t('features.todos.detail.created')}:{' '}
-                {todo.created_at ? new Date(todo.created_at).toLocaleString() : 'N/A'}
-              </div>
-              <div>
-                {t('features.todos.detail.updated')}:{' '}
-                {todo.updated_at ? new Date(todo.updated_at).toLocaleString() : 'N/A'}
-              </div>
-              {todo.completed_at && (
-                <div className="col-span-2">
-                  {t('features.todos.status.completed')}:{' '}
-                  {new Date(todo.completed_at).toLocaleString()}
-                </div>
-              )}
-            </div>
-          </div>
+          <TodoTimestamps todo={todo} />
 
           {!isEditing ? (
             <div className="border-t pt-6">

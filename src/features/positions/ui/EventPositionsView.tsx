@@ -67,7 +67,7 @@ export function EventPositionsView({
               {translateText('generated.inline.0125_add_role_82d0afcc')}
             </Button>
           </DialogTrigger>
-          <ScrollableDialogContent className="sm:max-w-[500px]">
+          <ScrollableDialogContent desktopSize="form">
             <DialogHeader>
               <DialogTitle>
                 {translateText('generated.inline.1036_create_new_role_a195fa09')}
@@ -104,7 +104,7 @@ export function EventPositionsView({
 
       {/* Edit Role Dialog */}
       <Dialog open={dialogs.edit.open} onOpenChange={dialogs.edit.setOpen}>
-        <ScrollableDialogContent className="sm:max-w-[500px]">
+        <ScrollableDialogContent desktopSize="form">
           <DialogHeader>
             <DialogTitle>{translateText('generated.inline.1044_edit_role_b075b676')}</DialogTitle>
             <DialogDescription>
@@ -135,7 +135,7 @@ export function EventPositionsView({
       </Dialog>
 
       {/* Roles List */}
-      <Card>
+      <Card surface="canvas">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <UserCheck className="h-5 w-5" />

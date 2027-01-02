@@ -35,7 +35,9 @@ export function useNetworkViewportPanelController(minHeight: number) {
         }
 
         const availableBottom = viewportHeight - additionalBottomOffset;
-        const nextHeight = Math.max(Math.floor(availableBottom - top) - 1, minHeight);
+        // A 24rem minimum pushes the zoom controls behind mobile navigation in landscape.
+        const lowerBound = viewportHeight <= 496 ? Math.min(112, minHeight) : minHeight;
+        const nextHeight = Math.max(Math.floor(availableBottom - top) - 1, lowerBound);
 
         setHeight(currentHeight => (currentHeight === nextHeight ? currentHeight : nextHeight));
       });

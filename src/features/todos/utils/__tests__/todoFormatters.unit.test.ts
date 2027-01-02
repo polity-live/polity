@@ -1,4 +1,5 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { useLanguageStore } from '@/features/shared/global-state/language.store';
 import { toLocalDeadlineTimestamp } from '@/features/shared/logic/localDateTime';
 import {
   formatTodoDate,
@@ -21,6 +22,20 @@ vi.mock('@/features/shared/hooks/use-translation', () => ({
 }));
 
 describe('todo deadline formatting', () => {
+  const language = useLanguageStore.getState().language;
+  beforeEach(() => useLanguageStore.setState({ language: 'en' }));
+  afterEach(() => useLanguageStore.setState({ language }));
+  it('uses the app language for dates and times, even on a different system locale', () => {
+    const date = new Date(2027, 0, 15, 16, 30, 57);
+    useLanguageStore.setState({ language: 'de' });
+    expect(formatTodoDateTime(date.getTime())).toBe(
+      date.toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' })
+    );
+    expect(formatTodoTime(date)).toBe('16:30');
+    expect(formatTodoDate(date.getTime(), new Date(2026, 11, 1).getTime())).toMatch(
+      /^15\. Jan.*2027, 16:30$/
+    );
+  });
   it('shows an end-of-day deadline as today without a synthetic time', () => {
     const dueAt = toLocalDeadlineTimestamp('2026-07-19');
     const reference = new Date(2026, 6, 19, 9, 0).getTime();
@@ -37,7 +52,7 @@ describe('todo deadline formatting', () => {
     const dueAt = toLocalDeadlineTimestamp('2026-07-19', '14:30');
     const before = new Date(2026, 6, 19, 14, 0).getTime();
     const after = new Date(2026, 6, 19, 15, 0).getTime();
-    const expectedTime = new Date(dueAt ?? 0).toLocaleTimeString(undefined, {
+    const expectedTime = new Date(dueAt ?? 0).toLocaleTimeString('en-US', {
       hour: '2-digit',
       minute: '2-digit',
     });
@@ -65,7 +80,9 @@ describe('todo deadline formatting', () => {
     expect(formatTodoDate(dueAt.toISOString(), reference)).toContain('Today');
     expect(isOverdue(dueAt.toISOString(), 'pending', reference)).toBe(false);
     expect(formatTodoDate(String(dueAt.getTime()), reference)).toContain('Today');
-    expect(formatTodoDateTime(dueAt.getTime())).toBe(dueAt.toLocaleString());
+    expect(formatTodoDateTime(dueAt.getTime())).toBe(
+      dueAt.toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })
+    );
   });
 
   it('formats tomorrow, nearby future and past dates, and distant dates', () => {
@@ -87,7 +104,7 @@ describe('todo deadline formatting', () => {
   it('returns no time for end-of-day and formats explicit times', () => {
     expect(formatTodoTime(new Date(2026, 6, 19, 23, 59, 59, 999))).toBeNull();
     expect(formatTodoTime(new Date(2026, 6, 19, 12, 30))).toBe(
-      new Date(2026, 6, 19, 12, 30).toLocaleTimeString(undefined, {
+      new Date(2026, 6, 19, 12, 30).toLocaleTimeString('en-US', {
         hour: '2-digit',
         minute: '2-digit',
       })

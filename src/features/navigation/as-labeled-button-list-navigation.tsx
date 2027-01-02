@@ -64,7 +64,7 @@ export function AsLabeledButtonListNavigation({
           )}
         >
           <NavUserAvatar navigationView="asLabeledButtonList" isMobile={false} />
-          <div className="px-4 pt-4 pb-2">
+          <div className="px-2 pt-3 pb-2">
             <StateSwitcher isMobile={false} navigationType={navigationType} />
           </div>
         </div>

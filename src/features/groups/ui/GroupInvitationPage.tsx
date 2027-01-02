@@ -69,8 +69,14 @@ export function GroupInvitationPage({ token }: { token: string }) {
   }
   const available = data?.state === 'pending' || data?.state === 'accepted';
   return (
-    <main className="mx-auto max-w-xl space-y-5 px-4 py-12" aria-busy={busy}>
-      <h1 className="text-2xl font-semibold">{t(`${prefix}.invitation`)}</h1>
+    <main
+      data-ui-page="access"
+      className="[&>p]:text-muted-foreground mx-auto flex min-h-[74svh] w-full max-w-[31rem] flex-col justify-center gap-4 px-5 py-8 leading-7 [overflow-wrap:anywhere] [&>button]:self-start"
+      aria-busy={busy}
+    >
+      <h1 className="text-[clamp(1.75rem,8vw,2rem)] leading-tight font-bold tracking-tight text-balance">
+        {t(`${prefix}.invitation`)}
+      </h1>
       {error && <p role="alert">{t(`${prefix}.errors.${error}`)}</p>}
       {!data && !error && <p role="status">{t(`${prefix}.loading`)}</p>}
       {data && (

@@ -510,7 +510,7 @@ export function AssistantMessageInputView({
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div data-slot="assistant-tools" className="flex flex-wrap items-center gap-2">
             <div className="min-w-0 flex-[1_1_180px]">
               <div className="flex items-center gap-1">
                 <FormControlSelect
@@ -520,6 +520,11 @@ export function AssistantMessageInputView({
                 >
                   <FormControlSelectTrigger
                     className="bg-muted/60 h-8 gap-2 rounded-md border-0 shadow-none"
+                    title={
+                      assistantChat.selectedModel
+                        ? getModelDisplayLabel(assistantChat.selectedModel)
+                        : undefined
+                    }
                     data-action-id="messages.assistant.model.select"
                   >
                     <div className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden">

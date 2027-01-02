@@ -161,7 +161,7 @@ export function GroupDatasetsSection({
             'features.groups.datasets.searchPlaceholder',
             'Search title, provider, topic'
           )}
-          className="min-w-64"
+          fieldClassName="min-w-0 flex-[1_1_16rem] sm:max-w-lg"
         />
         {canManageDatasets ? (
           <FileUploadTrigger
@@ -188,15 +188,15 @@ export function GroupDatasetsSection({
         </div>
       ) : null}
 
-      <div className="divide-y border">
+      <div className="divide-y rounded-[var(--ui-field-radius)] border border-[var(--ui-hairline)]">
         {loading && datasets.length === 0 ? (
-          <div className="text-muted-foreground flex min-h-28 items-center justify-center text-sm">
+          <div className="text-muted-foreground flex min-h-20 items-center justify-center text-sm">
             <Loader2Icon className="mr-2 size-4 animate-spin" />
             {translateText('features.groups.datasets.loading', 'Loading datasets')}
           </div>
         ) : null}
         {!loading && datasets.length === 0 ? (
-          <div className="text-muted-foreground flex min-h-28 items-center justify-center px-4 text-center text-sm">
+          <div className="text-muted-foreground flex min-h-20 items-center justify-center px-4 text-center text-sm">
             {translateText('features.groups.datasets.empty', 'No datasets found')}
           </div>
         ) : null}

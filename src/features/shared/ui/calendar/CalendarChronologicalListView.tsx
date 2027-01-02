@@ -63,6 +63,20 @@ export function CalendarChronologicalListView<TItem>({
   const dateKeys = useMemo(() => groupedEntries.map(([dateKey]) => dateKey), [groupedEntries]);
   const todayMarkerIndex = useMemo(() => getMarkerInsertionIndex(dateKeys, new Date()), [dateKeys]);
 
+  // scrollIntoView also scrolls the app shell and hides the calendar controls on phones.
+  const scrollWithinList = useCallback((target: HTMLElement | null, animate = false) => {
+    const viewport = scrollAreaRef.current?.querySelector<HTMLDivElement>(
+      '[data-radix-scroll-area-viewport]'
+    );
+    if (!viewport || !target) return;
+    const top =
+      viewport.scrollTop +
+      target.getBoundingClientRect().top -
+      viewport.getBoundingClientRect().top;
+    const smooth = animate && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    viewport.scrollTo({ top, behavior: smooth ? 'smooth' : 'auto' });
+  }, []);
+
   const updateTodayMarkerState = useCallback(() => {
     const viewport = scrollAreaRef.current?.querySelector(
       '[data-radix-scroll-area-viewport]'
@@ -94,9 +108,16 @@ export function CalendarChronologicalListView<TItem>({
       return;
     }
 
-    anchorElement.scrollIntoView({ block: 'start' });
+    scrollWithinList(anchorElement);
     updateTodayMarkerState();
-  }, [dateKeys, groupedEntries, selectedDate, todayDateKey, updateTodayMarkerState]);
+  }, [
+    dateKeys,
+    groupedEntries,
+    selectedDate,
+    todayDateKey,
+    updateTodayMarkerState,
+    scrollWithinList,
+  ]);
 
   useEffect(() => {
     const viewport = scrollAreaRef.current?.querySelector(
@@ -118,11 +139,8 @@ export function CalendarChronologicalListView<TItem>({
   }, [groupedEntries, updateTodayMarkerState]);
 
   const scrollToTodayMarker = useCallback(() => {
-    todayMarkerRef.current?.scrollIntoView({
-      block: 'start',
-      behavior: 'smooth',
-    });
-  }, []);
+    scrollWithinList(todayMarkerRef.current, true);
+  }, [scrollWithinList]);
 
   return (
     <CalendarChronologicalListContentView

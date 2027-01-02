@@ -10,10 +10,7 @@ import {
   getSeatCountLabel,
   type ElectionMode,
 } from '@/features/elections/logic/electionMode';
-import {
-  translate as translateText,
-  useTranslation,
-} from '@/features/shared/hooks/use-translation';
+import { useTranslation } from '@/features/shared/hooks/use-translation';
 import {
   VoteCastDialogView,
   type VoteCastCandidate,
@@ -454,9 +451,12 @@ export function VoteCastDialog({
         cancel: t('common.actions.cancel'),
         confirm: t('common.actions.confirm'),
         yourChoice: t('features.events.voting.yourChoice'),
-        selectUpTo: t('features.events.voting.selectUpTo', `Select up to ${maxVotes} candidates`),
-        assignedVotes: `${assignedVoteCount} ${translateText('generated.inline.0183_von_445584ed')} ${maxVotes} ${translateText('generated.inline.1231_stimmen_vergeben_6192649c')}`,
-        remainingVotes: `${remainingVoteCount} ${translateText('generated.inline.1232_stimmen_offen_628de92d')}`,
+        selectUpTo: t('features.events.voting.selectUpTo', { limit: maxVotes }),
+        assignedVotes: t('features.events.voting.assignedVotes', {
+          assigned: assignedVoteCount,
+          limit: maxVotes,
+        }),
+        remainingVotes: t('features.events.voting.remainingVotes', { count: remainingVoteCount }),
         electionModeSummary: isListElection
           ? `${getElectionModeLabel('list')}${seatCount ? ` · ${getSeatCountLabel(seatCount)}` : ''}`
           : undefined,

@@ -24,7 +24,7 @@ export const APP_SHELL_PAGE_FRAME_CLASS: Record<Exclude<AppShellPageFrame, 'bare
   contained: 'mx-auto max-w-7xl px-4 py-6 md:px-8',
   fullWidth: 'mx-auto px-4 py-6',
   messages:
-    'mx-auto max-w-7xl px-4 pt-2 pb-6 [--app-shell-page-frame-y:2rem] md:px-8 md:py-6 md:[--app-shell-page-frame-y:3rem]',
+    'w-full px-3 pt-2 pb-6 [--app-shell-page-frame-y:2rem] md:px-4 md:py-6 md:[--app-shell-page-frame-y:3rem]',
   uncontained: 'p-2',
 };
 
@@ -51,11 +51,12 @@ export function getAuthenticatedPageFrame(pathname: string): AppShellPageFrame {
     return 'uncontained';
   }
 
-  if (pathname === '/messages') {
+  const page = pathname.replace(/\/$/, '');
+  if (page === '/messages') {
     return 'messages';
   }
 
-  if (pathname === '/home' || pathname === '/search') {
+  if (['/home', '/search', '/todos', '/studio'].includes(page)) {
     return 'fullWidth';
   }
 

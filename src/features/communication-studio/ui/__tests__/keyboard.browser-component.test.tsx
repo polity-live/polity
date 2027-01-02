@@ -4,7 +4,14 @@ import { Toolbar } from '@/features/shared/ui/layout';
 import { StudioDataProperties } from '../StudioDataProperties';
 import { StudioTextEditor, type StudioTextSelectionEditor } from '../StudioTextEditor';
 import { StudioMenuItem, StudioToolbarMenu } from '../StudioToolbarMenu';
-import { act, cleanup, render as renderView, screen, waitFor } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render as renderView,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import { TestRouter } from '@/test/router-wrapper';
 import type { ReactNode } from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -575,4 +582,23 @@ it('opens only the requested Studio menu from a panel event and removes its list
   view.unmount();
   act(() => window.dispatchEvent(new CustomEvent('studio-open-panel', { detail: 'target' })));
   expect(screen.queryByRole('menu')).toBeNull();
+});
+
+it('waits for a tap before opening a toolbar menu on touch screens', async () => {
+  render(
+    <Toolbar>
+      <StudioToolbarMenu label="Page choices" icon={<Type />}>
+        <StudioMenuItem label="Apply" icon={<Type />} onSelect={vi.fn()} />
+      </StudioToolbarMenu>
+    </Toolbar>
+  );
+  const button = screen.getByRole('button', { name: 'Page choices' });
+  fireEvent.pointerDown(button, { pointerType: 'touch', button: 0 });
+  expect(screen.queryByRole('menu')).toBeNull();
+  fireEvent.pointerCancel(button, { pointerType: 'touch' });
+  expect(screen.queryByRole('menu')).toBeNull();
+  fireEvent.pointerDown(button, { pointerType: 'touch', button: 0 });
+  fireEvent.pointerUp(button, { pointerType: 'touch', button: 0 });
+  fireEvent.click(button, { detail: 1 });
+  expect(await screen.findByRole('menu')).toBeTruthy();
 });

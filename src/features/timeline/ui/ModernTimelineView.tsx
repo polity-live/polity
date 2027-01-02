@@ -1,5 +1,7 @@
 'use client';
-import { useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { sameBounds, inMapBounds, type MapBounds } from '@/features/shared/logic/mapBounds';
+import { scrollRailItemIntoView } from '../logic/scrollRailItemIntoView';
 
 import { MapPinned, Sparkles } from 'lucide-react';
 
@@ -7,9 +9,10 @@ import { Button } from '@/features/shared/ui/ui/button';
 import { DecisionTerminal } from '@/features/decision-terminal/ui/DecisionTerminal';
 import { cn } from '@/features/shared/utils/utils';
 import { useTranslation } from '@/features/shared/hooks/use-translation';
-import { CIVIC_TIMELINE_CONTENT_TYPES } from '../logic/civicTimeline';
+import { CIVIC_TIMELINE_CONTENT_TYPES, groupCivicTimelineItems } from '../logic/civicTimeline';
 import type { UseTimelinePageReturn } from '../hooks/useTimelinePage';
 import { CivicTimelineMap } from './CivicTimelineMap';
+import { TimelineResultCards } from './TimelineResultCards';
 import { CivicTimelineRail } from './CivicTimelineRail';
 import { TimelineFilterPanel } from './TimelineFilterPanel';
 import { TimelineHeader } from './TimelineHeader';
@@ -59,18 +62,62 @@ export function ModernTimelineView({
   const [localMapVisible, setLocalMapVisible] = useState(false);
   const [selectedMapItemId, setSelectedMapItemId] = useState<string>();
   const showMap = mapVisible ?? localMapVisible;
+  const hasMap = showMap && civicTimeline.mapItems.length > 0;
+  const [bounds, setBounds] = useState<MapBounds | null>(null);
+  const pendingMarker = useRef<{ id: string; previous: MapBounds | null } | null>(null);
+  const onBoundsChange = useCallback((next: MapBounds) => {
+    const settlingSelection = !!pendingMarker.current;
+    setBounds(current =>
+      !settlingSelection && current && sameBounds(current, next) ? current : next
+    );
+  }, []);
+  const viewport = hasMap && mode === 'timeline' ? bounds : null;
+  // Keep all pins mounted, even when the visible area contains no activity.
+  const visibleItems = useMemo(
+    () =>
+      viewport
+        ? civicTimeline.mapItems.filter(item => inMapBounds(viewport, item.coordinates))
+        : civicTimeline.mapItems,
+    [viewport, civicTimeline.mapItems]
+  );
+  const sections = useMemo(
+    () => (viewport ? groupCivicTimelineItems(visibleItems) : civicTimeline.sections),
+    [viewport, visibleItems, civicTimeline.sections]
+  );
+  const discoverCount = viewport
+    ? visibleItems.filter(item => item.isDiscover).length
+    : civicTimeline.discoverCount;
+  useEffect(() => {
+    if (!hasMap || mode !== 'timeline') {
+      pendingMarker.current = null;
+      setBounds(null);
+      setSelectedMapItemId(undefined);
+    }
+  }, [hasMap, mode]);
+  // The selected row may change position once flyTo settles. Reveal it once,
+  // then leave later pans and ordinary scrolling entirely under user control.
+  useEffect(() => {
+    const pending = pendingMarker.current;
+    if (!pending || !viewport || pending.previous === viewport) return;
+    pendingMarker.current = null;
+    if (visibleItems.some(item => item.id === pending.id))
+      scrollRailItemIntoView(pending.id, 'instant');
+  }, [viewport, visibleItems]);
   const selectedMapItem = showMap
-    ? civicTimeline.mapItems.find(item => item.id === selectedMapItemId)
+    ? visibleItems.find(item => item.id === selectedMapItemId)
     : undefined;
   // The paged feed supports types and dates. The civic sections also resolve topics and distance.
   const useFilteredSections =
-    filters.topics.length > 0 || (radiusKm !== 'all' && !!civicTimeline.userCoordinates);
+    !!viewport ||
+    filters.topics.length > 0 ||
+    (radiusKm !== 'all' && !!civicTimeline.userCoordinates);
   const { handlers: timelineModeSwipeHandlers } = useSwipeNavigation({
     canSwipePrev: mode === 'decisions',
     canSwipeNext: mode === 'timeline',
     onSwipePrev: () => setMode('timeline'),
     onSwipeNext: () => setMode('decisions'),
     keyboardMode: 'global',
+    excludeSelector: '[role="dialog"], [role="alertdialog"], [data-slot="timeline-mode"], summary',
   });
 
   if (!userId) {
@@ -81,7 +128,7 @@ export function ModernTimelineView({
     return (
       <div
         className={cn('space-y-3', className)}
-        style={{ touchAction: 'pan-y' }}
+        style={{ touchAction: 'pan-y pinch-zoom' }}
         {...timelineModeSwipeHandlers}
       >
         <TimelineHeader
@@ -103,7 +150,7 @@ export function ModernTimelineView({
   return (
     <div
       className={cn('space-y-3', className)}
-      style={{ touchAction: 'pan-y' }}
+      style={{ touchAction: 'pan-y pinch-zoom' }}
       {...timelineModeSwipeHandlers}
     >
       <TimelineHeader
@@ -137,15 +184,15 @@ export function ModernTimelineView({
             </Button>
             <span className="inline-flex items-center whitespace-nowrap">
               {t('features.timeline.around.mappedCount', {
-                count: civicTimeline.mapItems.length,
+                count: visibleItems.length,
                 defaultValue: '{{count}} mapped',
               })}
             </span>
-            {civicTimeline.discoverCount > 0 ? (
+            {discoverCount > 0 ? (
               <span className="inline-flex items-center whitespace-nowrap">
                 <Sparkles className="mr-1.5 h-3.5 w-3.5" />
                 {t('features.timeline.around.discoverCount', {
-                  count: civicTimeline.discoverCount,
+                  count: discoverCount,
                   defaultValue: '{{count}} discover',
                 })}
               </span>
@@ -183,14 +230,14 @@ export function ModernTimelineView({
         />
       ) : null}
 
-      <StatementStoryCarousel />
+      <div data-slot="timeline-story-strip" className="empty:hidden">
+        <StatementStoryCarousel />
+      </div>
 
       <div
         className={cn(
           'grid min-w-0 grid-cols-1 gap-4',
-          showMap &&
-            civicTimeline.mapItems.length > 0 &&
-            'lg:grid-cols-[minmax(320px,420px)_minmax(0,1fr)]'
+          hasMap && 'lg:min-h-[calc(100dvh-1rem)] lg:grid-cols-[minmax(320px,420px)_minmax(0,1fr)]'
         )}
         data-testid="timeline-map-rail-grid"
       >
@@ -199,7 +246,7 @@ export function ModernTimelineView({
             {t('common.workspace.noMappedActivity')}
           </p>
         ) : null}
-        {showMap && civicTimeline.mapItems.length > 0 ? (
+        {hasMap ? (
           <div
             className="max-w-full min-w-0 lg:sticky lg:top-4 lg:self-start"
             data-swipe-lock
@@ -207,11 +254,19 @@ export function ModernTimelineView({
           >
             <CivicTimelineMap
               items={civicTimeline.mapItems}
+              onBoundsChange={onBoundsChange}
+              focusedItemId={selectedMapItemId ?? null}
               activeItemId={activeItemId}
               onActiveItemChange={setActiveItemId}
               onItemSelect={item => {
-                // Feed entries already have a permalink into the paged rail.
-                setSelectedMapItemId(item.id.startsWith('timeline-event:') ? undefined : item.id);
+                const previous = selectedMapItem?.coordinates;
+                pendingMarker.current =
+                  previous &&
+                  previous.latitude === item.coordinates?.latitude &&
+                  previous.longitude === item.coordinates?.longitude
+                    ? null
+                    : { id: item.id, previous: viewport };
+                setSelectedMapItemId(item.id);
                 handleMapItemSelect(item);
               }}
             />
@@ -227,25 +282,32 @@ export function ModernTimelineView({
         ) : null}
 
         <div className="max-w-full min-w-0" data-testid="timeline-rail-column">
-          <div className="min-w-0 px-1 sm:px-3" data-testid="timeline-rail-surface">
-            <CivicTimelineRail
-              sections={civicTimeline.sections}
-              activeItemId={activeItemId}
-              selectedMapItem={selectedMapItem}
-              isLoading={civicTimeline.isLoading}
-              onActiveItemChange={setActiveItemId}
-              onItemSelect={handleRailItemSelect}
-              queryContext={
-                virtualizeTimeline && filters.contentTypes.length > 0 && !useFilteredSections
-                  ? {
-                      contentTypes: filters.contentTypes,
-                      dateRange: filters.dateRange,
-                      followedEntityIds: civicTimeline.followedEntityIds,
-                      permalinkId: railPermalinkId,
-                    }
-                  : undefined
-              }
-            />
+          <div className="min-w-0" data-testid="timeline-rail-surface">
+            <TimelineResultCards
+              documents={civicTimeline.cardDocuments}
+              contentTypes={filters.contentTypes}
+            >
+              <CivicTimelineRail
+                sections={sections}
+                activeItemId={activeItemId}
+                selectedMapItem={
+                  selectedMapItem?.id.startsWith('timeline-event:') ? undefined : selectedMapItem
+                }
+                isLoading={civicTimeline.isLoading}
+                onActiveItemChange={setActiveItemId}
+                onItemSelect={handleRailItemSelect}
+                queryContext={
+                  virtualizeTimeline && filters.contentTypes.length > 0 && !useFilteredSections
+                    ? {
+                        contentTypes: filters.contentTypes,
+                        dateRange: filters.dateRange,
+                        followedEntityIds: civicTimeline.followedEntityIds,
+                        permalinkId: railPermalinkId,
+                      }
+                    : undefined
+                }
+              />
+            </TimelineResultCards>
           </div>
 
           {civicTimeline.items.length > 0 ? (

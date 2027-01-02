@@ -159,6 +159,27 @@ describe('useBlogDetailController', () => {
     });
   });
 
+  it('keeps one root and one copy of each nested reply even if the child arrives first', () => {
+    mocks.state.comments = [
+      { id: 'c', parent_id: 'b', content: 'Second reply' },
+      { id: 'a', content: 'Root', replies: [{ id: 'b', content: 'First reply' }] },
+      {
+        id: 'b',
+        parent_id: 'a',
+        content: 'First reply',
+        replies: [{ id: 'c', content: 'Second reply' }],
+      },
+    ];
+    const { result } = renderHook(() => useBlogDetailController({ blogId: 'blog-1' }));
+    expect(result.current.comments).toHaveLength(3);
+    const roots = result.current.comments.filter(row => !row.parent_id);
+    expect(roots).toHaveLength(1);
+    expect(roots[0]).toMatchObject({
+      id: 'a',
+      replies: [{ id: 'b', parent_id: 'a', replies: [{ id: 'c', parent_id: 'b' }] }],
+    });
+  });
+
   it('sends the selected choice, including withdrawal, as a single mutation', async () => {
     const { result, rerender } = renderHook(() => useBlogDetailController({ blogId: 'blog-1' }));
     await act(async () => result.current.onVote(1));

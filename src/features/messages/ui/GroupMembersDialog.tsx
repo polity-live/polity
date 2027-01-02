@@ -6,6 +6,7 @@ import {
   DialogTitle,
 } from '@/features/shared/ui/ui/dialog';
 import { Avatar, AvatarFallback, AvatarImage } from '@/features/shared/ui/ui/avatar';
+import { SelectionRow, SelectionLabel } from '@/features/shared/ui/dialog/SelectionRow';
 import { Conversation } from '../types/message.types';
 import { useTranslation } from '@/features/shared/hooks/use-translation';
 import { Link } from '@tanstack/react-router';
@@ -30,7 +31,7 @@ export function GroupMembersDialog({ open, onOpenChange, conversation }: GroupMe
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <ScrollableDialogContent className="sm:max-w-[500px]">
+      <ScrollableDialogContent desktopSize="selection" data-selection-dialog="">
         <DialogHeader>
           <DialogTitle>{t('features.messages.conversation.participants')}</DialogTitle>
           <DialogDescription>
@@ -51,30 +52,27 @@ export function GroupMembersDialog({ open, onOpenChange, conversation }: GroupMe
             )}
           </DialogDescription>
         </DialogHeader>
-        <div className="max-h-[400px] space-y-2 overflow-y-auto py-4">
-          {conversation?.participants.map(participant => (
-            <div
-              key={participant.id}
-              className="hover:bg-accent flex items-center gap-3 rounded-lg p-3 transition-colors"
-            >
-              <Avatar className="h-10 w-10">
-                <AvatarImage src={participant.user?.avatar ?? undefined} />
-                <AvatarFallback>
-                  {participant.user?.first_name?.[0]?.toUpperCase() || 'U'}
-                </AvatarFallback>
-              </Avatar>
-              <div className="flex-1">
-                <p className="font-semibold">
-                  {[participant.user?.first_name, participant.user?.last_name]
-                    .filter(Boolean)
-                    .join(' ') || t('common.labels.unspecifiedUser')}
-                </p>
-                {participant.user?.handle && (
-                  <p className="text-muted-foreground text-sm">@{participant.user?.handle}</p>
-                )}
-              </div>
-            </div>
-          ))}
+        <div data-selection-results="">
+          {conversation?.participants.map(participant => {
+            const name =
+              [participant.user?.first_name, participant.user?.last_name]
+                .filter(Boolean)
+                .join(' ') || t('common.labels.unspecifiedUser');
+            const detail = participant.user?.handle ? '@' + participant.user.handle : null;
+            return (
+              <SelectionRow key={participant.id} name={name} detail={detail}>
+                <div className="hover:bg-accent flex items-center gap-3 rounded-xl p-2 transition-colors">
+                  <Avatar className="h-10 w-10">
+                    <AvatarImage src={participant.user?.avatar ?? undefined} />
+                    <AvatarFallback>
+                      {participant.user?.first_name?.[0]?.toUpperCase() || 'U'}
+                    </AvatarFallback>
+                  </Avatar>
+                  <SelectionLabel name={name} detail={detail} />
+                </div>
+              </SelectionRow>
+            );
+          })}
         </div>
       </ScrollableDialogContent>
     </Dialog>

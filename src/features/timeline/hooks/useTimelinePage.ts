@@ -7,6 +7,7 @@ import { useDecisionTerminal } from '@/features/decision-terminal/hooks/useDecis
 import { CIVIC_TIMELINE_CONTENT_TYPES, type CivicTimelineItem } from '../logic/civicTimeline';
 import { useCivicTimeline } from './useCivicTimeline';
 import { useTimelineFilters, type TimelineSortOption } from './useTimelineFilters';
+import { scrollRailItemIntoView } from '../logic/scrollRailItemIntoView';
 import { useTimelineMode } from './useTimelineMode';
 import type { TimelineRadiusFilter } from '../ui/TimelineFilterPanel';
 
@@ -25,15 +26,6 @@ function countCivicFilters(args: {
   if (args.topicsCount > 0) count += 1;
   if (args.radiusKm !== DEFAULT_RADIUS) count += 1;
   return count;
-}
-
-function scrollRailItemIntoView(itemId: string) {
-  if (typeof document === 'undefined') return false;
-
-  const escapedId = itemId.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
-  const element = document.querySelector<HTMLElement>(`[data-timeline-item-id="${escapedId}"]`);
-  element?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  return Boolean(element);
 }
 
 interface UseTimelinePageOptions {

@@ -88,7 +88,8 @@ function ResultBar({
           <div
             className={cn(
               'h-full rounded-full',
-              animate && 'transition-[width] duration-500 ease-out',
+              animate &&
+                'motion-safe:transition-[width] motion-safe:duration-300 motion-safe:ease-out',
               barClass,
               subtle && 'opacity-70'
             )}
@@ -230,7 +231,7 @@ export function VoteResultsDisplay({
                   percent={primaryPercent}
                   count={primaryCount}
                   total={primaryTotal}
-                  barClass={isIndicationPhase ? option.lightColor : option.color}
+                  barClass={option.color}
                   tooltipLabel={
                     isIndicationPhase
                       ? t('features.events.agenda.indication')

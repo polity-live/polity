@@ -43,7 +43,7 @@ export function SearchHeader({
   return (
     <>
       {/* Search Bar - Fixed/Sticky */}
-      <div className="bg-background sticky top-0 z-10 mb-2 space-y-3 pt-2 pb-2">
+      <div data-ui-search="" className="bg-background sticky top-0 z-10 mb-2 space-y-3 pt-2 pb-2">
         <div className="flex gap-2">
           <SearchField
             data-tutorial-anchor="search-input"
@@ -52,7 +52,7 @@ export function SearchHeader({
             placeholder={t('features.search.placeholderDetailed')}
             clearLabel={t('common.actions.clear')}
             fieldClassName="flex-1"
-            inputClassName="pr-9 md:pr-20"
+            inputClassName="pr-9 placeholder-shown:text-ellipsis placeholder-shown:pr-3 md:pr-20 md:placeholder-shown:pr-20"
             emptyEndAdornment={
               commandDialogShortcutResolved ? (
                 <Kbd className="hidden md:inline-flex" aria-hidden="true">
@@ -93,7 +93,11 @@ export function SearchHeader({
         </div>
 
         {personalTopics.length > 0 ? (
-          <div className="flex flex-wrap items-center gap-2">
+          <div
+            data-slot="search-topics"
+            data-swipe-lock
+            className="scrollbar-hide flex items-center gap-1 overflow-x-auto overscroll-x-contain p-1 whitespace-nowrap md:flex-wrap md:gap-2 md:overflow-visible md:p-0 [&>*]:shrink-0"
+          >
             <span className="text-muted-foreground text-xs font-medium">
               {t('features.search.personalTopics')}
             </span>
@@ -121,7 +125,7 @@ export function SearchHeader({
       {/* Results Summary */}
       {queryParam && (
         <div className="mb-4">
-          <p className="text-muted-foreground text-sm">
+          <p className="text-muted-foreground text-sm [overflow-wrap:anywhere]">
             {totalResults === null
               ? t('features.search.results.searchingFor', { query: queryParam })
               : t('features.search.results.showingFor', { count: totalResults, query: queryParam })}

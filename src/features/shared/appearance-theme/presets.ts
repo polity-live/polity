@@ -445,3 +445,109 @@ export function getBuiltinTheme(id: string | null | undefined): AppearanceThemeD
   if (!id) return POLITY_THEME;
   return BUILTIN_THEMES.find(theme => theme.id === id) ?? null;
 }
+
+/** App-only surfaces. Studio and group templates retain the original catalogue. */
+function appPalette(
+  base: ThemePalette,
+  background: string,
+  foreground: string,
+  card: string,
+  primary: string,
+  primaryForeground: string,
+  muted: string,
+  mutedForeground: string,
+  border: string,
+  ring: string
+): ThemePalette {
+  return {
+    ...base,
+    background,
+    foreground,
+    card,
+    cardForeground: foreground,
+    primary,
+    primaryForeground,
+    secondary: muted,
+    secondaryForeground: foreground,
+    muted,
+    mutedForeground,
+    accent: muted,
+    accentForeground: foreground,
+    border,
+    input: border,
+    ring,
+    brand: primary,
+    highlight: ring,
+  };
+}
+const appFonts: ThemeFonts = { sans: 'inter', display: 'inter', mono: 'jetbrains-mono' };
+export const APP_SURFACES: readonly AppearanceThemeDefinition[] = [
+  {
+    ...POLITY_THEME,
+    id: '00000000-0000-4000-8000-000000000008',
+    slug: 'white',
+    name: 'White',
+    fonts: appFonts,
+    textStyles: defaultTextStyles(appFonts),
+    light: appPalette(
+      polityLight,
+      '#FFFFFF',
+      '#000000',
+      '#FFFFFF',
+      '#101010',
+      '#FFFFFF',
+      '#F6F6F6',
+      '#686868',
+      '#EDEDED',
+      '#333333'
+    ),
+    dark: appPalette(
+      polityDark,
+      '#000000',
+      '#FFFFFF',
+      '#111111',
+      '#F5F5F5',
+      '#101010',
+      '#191919',
+      '#B5B5B5',
+      '#292929',
+      '#CCCCCC'
+    ),
+  },
+  {
+    ...POLITY_THEME,
+    id: '00000000-0000-4000-8000-000000000009',
+    slug: 'glass',
+    name: 'Glass',
+    fonts: appFonts,
+    textStyles: defaultTextStyles(appFonts),
+    light: appPalette(
+      polityLight,
+      '#FBFBFA',
+      '#171719',
+      '#FFFFFF',
+      '#202022',
+      '#FFFFFF',
+      '#F0F0EF',
+      '#606067',
+      '#E0E0DF',
+      '#55465A'
+    ),
+    dark: appPalette(
+      polityDark,
+      '#141414',
+      '#F8F8F8',
+      '#1F1F20',
+      '#F5F5F5',
+      '#171717',
+      '#252525',
+      '#B9B9BE',
+      '#383839',
+      '#F7E7DC'
+    ),
+  },
+];
+export const APP_THEMES = [POLITY_THEME, ...APP_SURFACES, ...BUILTIN_THEMES.slice(1)];
+export function getAppTheme(id: string | null | undefined) {
+  return APP_SURFACES.find(theme => theme.id === id) ?? getBuiltinTheme(id);
+}

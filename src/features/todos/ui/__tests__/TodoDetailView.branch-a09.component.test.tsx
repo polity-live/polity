@@ -72,6 +72,15 @@ function fullTodo() {
 describe('TodoDetailView branch coverage', () => {
   afterEach(cleanup);
 
+  it('uses the creator name in preference to the email address', () => {
+    const todo = fullTodo();
+    todo.creator.first_name = 'Chris';
+    todo.creator.last_name = 'Marin';
+    render(<TodoDetailView todo={todo} />);
+    expect(screen.getByText('Chris Marin')).toBeTruthy();
+    expect(screen.queryByText('alice')).toBeNull();
+  });
+
   it('uses the same due date label as the task dialog', () => {
     render(<TodoDetailView todo={fullTodo()} />);
 
@@ -135,10 +144,11 @@ describe('TodoDetailView branch coverage', () => {
     );
 
     expect(screen.getByTestId('status-icon').textContent).toBe('pending');
+    expect(screen.getByText('features.todos.status.pending')).toBeTruthy();
     expect(screen.getByText('badge:medium')).toBeTruthy();
     expect(screen.getByText('generated.inline.0145_no_description_provided_2145e21d')).toBeTruthy();
     expect(screen.getByText('generated.inline.1174_no_due_date_set_7ae77ef5')).toBeTruthy();
-    expect(screen.getAllByText(/N\/A/)).toHaveLength(2);
+    expect(screen.getAllByText('—')).toHaveLength(2);
     expect(screen.queryByTestId('detail-link')).toBeNull();
   });
 

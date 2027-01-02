@@ -14,7 +14,7 @@ export function SpatialSearchView({ context, permalinkID, onTotalChange }: Spati
 
   return (
     <div
-      className="grid h-full min-h-0 gap-4 overflow-auto lg:grid-cols-[minmax(360px,52vw)_minmax(320px,1fr)] lg:overflow-hidden"
+      className="grid h-full min-h-0 min-w-0 grid-cols-1 gap-3 overflow-auto lg:grid-cols-[minmax(320px,40%)_minmax(0,1fr)] lg:overflow-hidden"
       data-testid="spatial-search-view"
     >
       <div className="lg:h-full lg:min-h-0">
@@ -32,8 +32,7 @@ export function SpatialSearchView({ context, permalinkID, onTotalChange }: Spati
       <SpatialSearchResultsList
         parentRef={controller.parentRef}
         cells={controller.cells}
-        spaceBefore={controller.spaceBefore}
-        spaceAfter={controller.spaceAfter}
+        lanes={controller.lanes}
         rowsEmpty={controller.rowsEmpty}
         isComplete={controller.isComplete}
         emptyLabel={controller.emptyLabel}

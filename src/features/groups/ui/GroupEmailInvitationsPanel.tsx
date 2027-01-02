@@ -169,6 +169,7 @@ export function GroupEmailInvitationsPanel({ groupId }: { groupId: string }) {
   ];
   return (
     <ManagementSection
+      data-roster="email"
       aria-busy={busy || (!data && !error)}
       contentClassName="space-y-3"
       title={
@@ -198,6 +199,7 @@ export function GroupEmailInvitationsPanel({ groupId }: { groupId: string }) {
       {!data && !error && <p>{t(`${prefix}.loading`)}</p>}
       {data && (
         <DataTable
+          ariaLabel={t(`${prefix}.title`)}
           columns={columns}
           data={data.invitations}
           getRowId={invitation => invitation.id}

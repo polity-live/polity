@@ -63,7 +63,7 @@ function DocumentsEmptyState({
   hasActiveFilters: boolean;
 }) {
   return (
-    <Card>
+    <Card surface="canvas">
       <CardContent align="center" className="flex flex-col items-center justify-center py-20">
         <FileText className="text-muted-foreground mb-4 h-16 w-16" />
         <p className="text-muted-foreground mb-2 text-lg">
@@ -107,6 +107,7 @@ function VirtualGroupDocumentsGrid({
 
   return (
     <PolityZeroGridView<VirtualGroupDocument, { updated_at: number; id: string }, typeof context>
+      windowScroll
       context={context}
       historyKey={`group-${groupId}-documents`}
       estimateSize={190}
@@ -160,7 +161,7 @@ function GroupDocumentsListViewContent({
             />
           </div>
         ) : null}
-        <Card>
+        <Card surface="canvas">
           <CardContent align="center" className="flex flex-col items-center justify-center py-20">
             <FileText className="text-muted-foreground mb-4 h-16 w-16" />
             <p className="text-muted-foreground mb-4 text-lg">

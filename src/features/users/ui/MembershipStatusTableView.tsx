@@ -48,6 +48,8 @@ export function MembershipStatusTableView({
   return (
     <div data-tutorial-anchor={containsTutorialRequest ? 'tutorial-membership-request' : undefined}>
       <ManagementSection
+        data-roster="profile"
+        data-membership-status={statusType}
         title={
           <span className="flex items-center gap-2">
             <Icon className="h-5 w-5" />

@@ -202,7 +202,9 @@ function OfflineRosterCardView({
 
   const renderReasonCell = (row: OfflineRosterRow) => (
     <div className="space-y-2">
-      <TableText>{row.reasonNotSignedUp || '-'}</TableText>
+      <TableText data-absent-reason={!row.reasonNotSignedUp || undefined}>
+        {row.reasonNotSignedUp || '-'}
+      </TableText>
       {row.attendanceStatus ? (
         <div className="flex flex-wrap gap-2">
           <StatusBadge status={row.attendanceStatus}>
@@ -322,7 +324,9 @@ function OfflineRosterCardView({
     row.connectedUser ? (
       <ConnectedUserChip user={row.connectedUser} />
     ) : (
-      <span className="text-muted-foreground">-</span>
+      <span data-roster-placeholder className="text-muted-foreground">
+        -
+      </span>
     );
 
   const renderRolesCell = (row: OfflineRosterRow, showFallbackTag: boolean) => (
@@ -565,6 +569,7 @@ function OfflineRosterCardView({
   return (
     <>
       <ManagementSection
+        data-roster="offline"
         title={
           <span className="flex items-center gap-2">
             <Users className="h-5 w-5" />
@@ -587,6 +592,7 @@ function OfflineRosterCardView({
         }
       >
         <DataTable
+          ariaLabel={title}
           columns={tableVariant === 'membership' ? membershipColumns : defaultColumns}
           data={sortedRows}
           getRowId={row => row.id}
@@ -598,6 +604,7 @@ function OfflineRosterCardView({
 
       <Dialog open={manageOpen} onOpenChange={handleManageOpenChange}>
         <ScrollableDialogContent
+          presentation="fullscreen"
           className="bg-background h-dvh !max-h-none max-h-none w-screen max-w-none overflow-y-auto rounded-none border-0 p-0 shadow-none sm:max-w-none"
           showCloseButton={!isManageSubmitActive}
         >

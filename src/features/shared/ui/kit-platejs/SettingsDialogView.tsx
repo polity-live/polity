@@ -170,8 +170,8 @@ export function SettingsDialogView({
           {/* Upload Settings Group */}
           {/* <div className="space-y-4">
             <div className="flex items-center gap-2">
-              <div className="size-8 rounded-md bg-red-100 p-2 dark:bg-red-900">
-                <Upload className="size-4 text-red-600 dark:text-red-400" />
+              <div className="size-8 rounded-md bg-muted p-2">
+                <Upload className="size-4 text-foreground" />
               </div>
               <h4 className="font-semibold">Upload</h4>
             </div>

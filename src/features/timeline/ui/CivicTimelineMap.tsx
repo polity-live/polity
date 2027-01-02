@@ -1,7 +1,9 @@
 'use client';
 
-import { featureThemeMarkup, featureThemeValue } from '@/features/shared/theme';
-import { useEffect, useMemo, useState } from 'react';
+import { useMapIcons, type MarkerClusterGroupProps } from '@/features/shared/ui/map/MapMarkers';
+export { getMarkerColor } from '@/features/shared/ui/map/MapMarkers';
+import type { MapBounds } from '@/features/shared/logic/mapBounds';
+import { useEffect, useState } from 'react';
 import type { CivicTimelineItem } from '../logic/civicTimeline';
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
 import { MapPanelSkeleton } from '@/features/shared/ui/feedback';
@@ -14,6 +16,8 @@ interface CivicTimelineMapProps {
   items: CivicTimelineItem[];
   activeItemId?: string | null;
   onActiveItemChange?: (itemId: string | null) => void;
+  focusedItemId?: string | null;
+  onBoundsChange?: (bounds: MapBounds) => void;
   onItemSelect?: (item: CivicTimelineItem) => void;
   loadModules?: CivicTimelineMapModuleLoader;
 }
@@ -21,14 +25,20 @@ interface CivicTimelineMapProps {
 export type CivicTimelineMapModuleLoader = () => Promise<{
   reactLeafletModule: ReactLeafletModule;
   leafletModule: LeafletModule;
+  MarkerClusterGroup?: React.ComponentType<MarkerClusterGroupProps>;
 }>;
 
 export async function loadCivicTimelineMapModules() {
-  const [reactLeafletModule, leafletModule] = await Promise.all([
+  const [reactLeafletModule, leafletModule, cluster] = await Promise.all([
     import('react-leaflet'),
     import('leaflet'),
+    import('react-leaflet-cluster'),
   ]);
-  return { reactLeafletModule, leafletModule };
+  return {
+    reactLeafletModule,
+    leafletModule,
+    MarkerClusterGroup: cluster.default as React.ComponentType<MarkerClusterGroupProps>,
+  };
 }
 
 export function averageCenter(items: CivicTimelineItem[]): [number, number] {
@@ -56,27 +66,6 @@ export function averageCenter(items: CivicTimelineItem[]): [number, number] {
   return [totals.latitude / mapItems.length, totals.longitude / mapItems.length];
 }
 
-export function getMarkerColor(type: CivicTimelineItem['type']) {
-  switch (type) {
-    case 'vote':
-    case 'election':
-      return featureThemeValue('chartChartRendererDangerColor');
-    case 'event':
-    case 'agenda_item':
-      return featureThemeValue('networkNetworkEdgeHelpersWarningColor');
-    case 'amendment':
-    case 'workflow':
-      return featureThemeValue('chartChartRendererAccentColor');
-    case 'group':
-      return featureThemeValue('networkNetworkVisualHelpersSuccessColorAlpha');
-    case 'statement':
-    case 'blog':
-      return featureThemeValue('chartChartRendererInfoColor');
-    default:
-      return featureThemeValue('networkAmendmentPathVisualizationNeutralColorBeta');
-  }
-}
-
 function CivicTimelineMapMessageView({ message }: { message: string }) {
   return (
     <div className="bg-muted/20 text-muted-foreground flex h-72 items-center justify-center rounded-lg border border-dashed px-4 text-center text-sm lg:h-[calc(100dvh-12rem)]">
@@ -88,14 +77,15 @@ function CivicTimelineMapMessageView({ message }: { message: string }) {
 export function CivicTimelineMap({
   items,
   activeItemId,
+  focusedItemId = activeItemId,
+  onBoundsChange,
   onActiveItemChange,
   onItemSelect,
   loadModules = loadCivicTimelineMapModules,
 }: CivicTimelineMapProps) {
-  const [modules, setModules] = useState<{
-    reactLeafletModule: ReactLeafletModule;
-    leafletModule: LeafletModule;
-  } | null>(null);
+  const [modules, setModules] = useState<Awaited<ReturnType<CivicTimelineMapModuleLoader>> | null>(
+    null
+  );
   const [loadFailed, setLoadFailed] = useState(false);
 
   useEffect(() => {
@@ -103,15 +93,8 @@ export function CivicTimelineMap({
 
     const performModuleLoad = async () => {
       try {
-        const { reactLeafletModule: nextReactLeafletModule, leafletModule: nextLeafletModule } =
-          await loadModules();
-
-        if (!isActive) return;
-
-        setModules({
-          reactLeafletModule: nextReactLeafletModule,
-          leafletModule: nextLeafletModule,
-        });
+        const loaded = await loadModules();
+        if (isActive) setModules(loaded);
       } catch {
         if (isActive) {
           setLoadFailed(true);
@@ -126,37 +109,7 @@ export function CivicTimelineMap({
     };
   }, [loadModules]);
 
-  const iconsByType = useMemo(() => {
-    if (!modules) return new Map<string, import('leaflet').DivIcon>();
-
-    const icons = new Map<string, import('leaflet').DivIcon>();
-    for (const item of items) {
-      if (icons.has(item.type)) continue;
-      const color = getMarkerColor(item.type);
-      icons.set(
-        item.type,
-        modules.leafletModule.divIcon({
-          className: '',
-          html: `<span style="display:block;width:18px;height:18px;border-radius:9999px;background:${color};border:2px solid white;box-shadow:0 1px 6px rgba(15,23,42,.35);"></span>`,
-          iconAnchor: [9, 9],
-          iconSize: [18, 18],
-        })
-      );
-    }
-    return icons;
-  }, [items, modules]);
-
-  const activeIcon = useMemo(() => {
-    if (!modules) return null;
-
-    return modules.leafletModule.divIcon({
-      className: '',
-      html: featureThemeMarkup('timelineCivicTimelineMapMapMarkerMarkup'),
-      iconAnchor: [12, 12],
-      iconSize: [24, 24],
-    });
-  }, [modules]);
-
+  const { iconsByType, activeIcon } = useMapIcons(items, modules?.leafletModule);
   if (items.length === 0) {
     return (
       <CivicTimelineMapMessageView
@@ -183,10 +136,12 @@ export function CivicTimelineMap({
     );
   }
 
-  const activeItem = items.find(item => item.id === activeItemId) ?? null;
+  const activeItem = items.find(item => item.id === focusedItemId) ?? null;
 
   return (
     <CivicTimelineMapView
+      leafletModule={modules.leafletModule}
+      MarkerClusterGroup={modules.MarkerClusterGroup}
       activeIcon={activeIcon as import('leaflet').DivIcon}
       activeItem={activeItem}
       activeItemId={activeItemId}
@@ -195,6 +150,7 @@ export function CivicTimelineMap({
       items={items}
       onActiveItemChange={onActiveItemChange}
       onItemSelect={onItemSelect}
+      onBoundsChange={onBoundsChange}
       reactLeafletModule={modules.reactLeafletModule}
       zoom={items.length === 1 ? 10 : 6}
     />

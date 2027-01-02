@@ -146,6 +146,22 @@ describe('decision terminal dashboard config', () => {
     ]);
   });
 
+  it.each(['sm', 'xs', 'xxs'] as const)(
+    'leaves room for an entire result in each narrow %s widget',
+    breakpoint => {
+      const { layouts } = createDefaultDecisionTerminalDashboardConfig();
+      const panels = layouts[breakpoint];
+      for (const [index, panel] of panels.entries()) {
+        expect(panel.h).toBeGreaterThanOrEqual(8);
+        for (const above of panels.slice(0, index)) {
+          if (above.x < panel.x + panel.w && above.x + above.w > panel.x) {
+            expect(panel.y).toBeGreaterThanOrEqual(above.y + above.h);
+          }
+        }
+      }
+    }
+  );
+
   it('stacks xs and xxs as full-width mobile RGL panels', () => {
     const { layouts } = createDefaultDecisionTerminalDashboardConfig();
 

@@ -23,7 +23,15 @@ export function RoleTag({
   const roleTone = getRoleToneClasses();
 
   return (
-    <RoleBadge className={cn(roleTone.badge, className)} data-role-key={roleKey} {...props}>
+    <RoleBadge
+      className={cn(
+        roleTone.badge,
+        'in-[:is(td,th)]:max-w-full in-[:is(td,th)]:min-w-0 in-[:is(td,th)]:px-1.5 max-sm:in-[:is(td,th)]:max-w-28',
+        className
+      )}
+      data-role-key={roleKey}
+      {...props}
+    >
       {children ?? roleName ?? 'Role'}
     </RoleBadge>
   );

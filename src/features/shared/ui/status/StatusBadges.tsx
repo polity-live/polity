@@ -74,6 +74,7 @@ function BaseStatusBadge({
 }: BaseStatusBadgeProps) {
   const badge = (
     <Badge
+      data-status-badge=""
       variant={tone === 'outline' ? 'outline' : 'secondary'}
       className={cn(
         'gap-1 whitespace-nowrap shadow-[0_1px_0_rgb(255_255_255/0.35)]',
@@ -211,14 +212,16 @@ export function PriorityBadge({
 
 export function TodoPriorityBadge({
   priority,
+  label = priority,
   showIcon = false,
 }: {
   priority: string;
+  label?: string;
   showIcon?: boolean;
 }) {
   return (
     <PriorityBadge value={priority} showIcon={showIcon}>
-      {priority}
+      {label}
     </PriorityBadge>
   );
 }

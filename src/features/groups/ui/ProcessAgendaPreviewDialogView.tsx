@@ -108,7 +108,7 @@ export function ProcessAgendaPreviewDialogView({
 }: ProcessAgendaPreviewDialogViewProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <ManagementDialogContent className="sm:max-w-5xl">
+      <ManagementDialogContent desktopSize="preview">
         <ManagementDialogHeader>
           <DialogTitle>
             {translateText('generated.inline.0710_neue_agenda_items_anzeigen_bf362c2d')}

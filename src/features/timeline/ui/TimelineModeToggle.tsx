@@ -77,6 +77,7 @@ export function TimelineModeToggle({
 
   return (
     <ToggleGroup
+      data-slot="timeline-mode"
       type="single"
       value={mode}
       onValueChange={nextMode => {
@@ -85,7 +86,7 @@ export function TimelineModeToggle({
         }
       }}
       className={cn(
-        'inline-flex shrink-0 items-center gap-0 overflow-hidden rounded-md border',
+        'bg-muted/50 inline-flex shrink-0 items-center gap-0.5 rounded-[var(--ui-card-radius)] p-0.5',
         className
       )}
       aria-label={translateText('generated.inline.1167_timeline_mode_8f6d2e57')}
@@ -106,7 +107,7 @@ export function TimelineModeToggle({
             aria-label={t(config.labelKey)}
             title={t(config.labelKey)}
             className={cn(
-              'relative size-9 shrink-0 rounded-none p-0 text-sm font-medium transition-colors',
+              'relative size-10 shrink-0 rounded-md p-0 text-sm font-medium transition-colors',
               isActive ? config.activeClass : cn('text-muted-foreground', config.hoverClass),
               m === 'decisions' && !isActive && 'font-mono text-xs tracking-tight'
             )}
@@ -121,7 +122,7 @@ export function TimelineModeToggle({
                 className={cn(
                   'absolute top-0 right-0 h-3.5 min-w-3.5 px-0.5 text-[9px]',
                   m === 'decisions' &&
-                    'dark:border-transparent dark:bg-[#8a332b] dark:text-slate-50 dark:hover:bg-[#8a332b] dark:hover:text-slate-50',
+                    'dark:bg-primary dark:text-primary-foreground dark:hover:bg-primary/90 dark:hover:text-primary-foreground dark:border-transparent',
                   isActive &&
                     m !== 'decisions' &&
                     'bg-primary-foreground/20 text-primary-foreground'

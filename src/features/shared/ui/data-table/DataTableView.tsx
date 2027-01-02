@@ -33,7 +33,7 @@ import {
 
 import type { DataTableFilter } from './DataTable';
 import type { DataTableFeatures } from './dataTableFeatures';
-import { getColumnClassName } from './tableColumnPresentation';
+import { getTableHeaderProps, getTableCellProps } from './tableColumnPresentation';
 
 interface DataTableViewProps<TData extends RowData> {
   ariaLabel?: string;
@@ -120,10 +120,7 @@ export function DataTableView<TData extends RowData>({
             {table.getHeaderGroups().map((headerGroup: any) => (
               <TableRow key={headerGroup.id}>
                 {headerGroup.headers.map((header: any) => (
-                  <TableHead
-                    key={header.id}
-                    className={getColumnClassName(header.column.columnDef, 'header')}
-                  >
+                  <TableHead key={header.id} {...getTableHeaderProps(header.column)}>
                     {header.isPlaceholder
                       ? null
                       : flexRender(header.column.columnDef.header, header.getContext())}
@@ -162,10 +159,7 @@ export function DataTableView<TData extends RowData>({
                     }
                   >
                     {row.getVisibleCells().map((cell: any) => (
-                      <TableCell
-                        key={cell.id}
-                        className={getColumnClassName(cell.column.columnDef, 'cell')}
-                      >
+                      <TableCell key={cell.id} {...getTableCellProps(cell.column)}>
                         {flexRender(cell.column.columnDef.cell, cell.getContext())}
                       </TableCell>
                     ))}

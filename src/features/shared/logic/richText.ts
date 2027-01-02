@@ -45,6 +45,11 @@ function sanitizeElement(node: unknown): Value[number] {
 }
 
 function parseStructuredRichText(value: unknown): Value | null {
+  // Older profile and description fields wrap plain text alongside location metadata.
+  if (isRecord(value) && typeof value.plain === 'string') {
+    return plainTextToRichText(value.plain);
+  }
+
   if (Array.isArray(value)) {
     return value.map(sanitizeElement);
   }

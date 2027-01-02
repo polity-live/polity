@@ -3,6 +3,11 @@
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+vi.mock('@tanstack/react-router', () => ({
+  Link: ({ children, params }: any) => (
+    <a href={'/group/' + params.id + '/operation/' + params.section}>{children}</a>
+  ),
+}));
 const mocks = vi.hoisted(() => ({ authorized: undefined as any }));
 vi.mock('../AuthorizedGroupOperationPage', () => ({
   AuthorizedGroupOperationPage: (props: any) => {
@@ -99,6 +104,7 @@ describe('group operation page views', () => {
     page.rerender(
       <GroupOperationPageView
         {...viewProps}
+        section="links"
         canViewDatasets
         canViewDocuments
         canViewLinks
@@ -110,6 +116,7 @@ describe('group operation page views', () => {
     page.rerender(
       <GroupOperationPageView
         {...viewProps}
+        section="links"
         canViewDatasets
         canViewDocuments
         canViewLinks

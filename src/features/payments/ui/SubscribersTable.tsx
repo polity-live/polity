@@ -120,7 +120,7 @@ export function SubscribersTable({ subscribers, onRemove }: SubscribersTableProp
   const isEmpty = rows.length === 0;
 
   return (
-    <Card>
+    <Card surface="canvas">
       <CardHeader>
         <CardTitle>
           {isEmpty

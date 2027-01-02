@@ -1,4 +1,10 @@
-import { FONT_FAMILIES, type AppearanceThemeDefinition, type ThemePalette } from './contract';
+import { getAppTheme } from './presets';
+import {
+  appearanceThemeDefinitionSchema,
+  FONT_FAMILIES,
+  type AppearanceThemeDefinition,
+  type ThemePalette,
+} from './contract';
 
 export const APPEARANCE_THEME_CACHE_KEY = 'polity-appearance-theme';
 export const APPEARANCE_THEME_CSS_CACHE_KEY = 'polity-appearance-theme-css';
@@ -134,6 +140,8 @@ export function applyAppearanceTheme(theme: AppearanceThemeDefinition): void {
   const css = buildThemeCss(theme);
   style.textContent = css;
   document.documentElement.dataset.appearanceTheme = theme.slug;
+  document.documentElement.dataset.appDesign =
+    theme.kind === 'builtin' ? (getAppTheme(theme.id)?.slug ?? 'custom') : 'custom';
 
   try {
     localStorage.setItem(APPEARANCE_THEME_CACHE_KEY, JSON.stringify(theme));
@@ -167,8 +175,9 @@ export function applyThemeMetadata(isDark: boolean, theme: AppearanceThemeDefini
 export function parseCachedAppearanceTheme(raw: string | null): AppearanceThemeDefinition | null {
   if (!raw) return null;
   try {
-    const value = JSON.parse(raw) as AppearanceThemeDefinition;
-    return value?.id && value?.light && value?.dark && value?.fonts ? value : null;
+    const result = appearanceThemeDefinitionSchema.safeParse(JSON.parse(raw));
+    if (!result.success) return null;
+    return result.data.kind === 'builtin' ? getAppTheme(result.data.id) : result.data;
   } catch {
     return null;
   }

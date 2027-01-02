@@ -1,6 +1,6 @@
 /* @vitest-environment jsdom */
 
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { StatementStoryCarousel } from '../StatementStoryCarousel';
@@ -64,7 +64,7 @@ vi.mock('@/features/statements/ui/StatementTextRenderer', () => ({
 }));
 vi.mock('@/features/shared/ui/ui/dialog', () => ({
   Dialog: ({ children }: any) => <div>{children}</div>,
-  DialogContent: ({ children }: any) => <div>{children}</div>,
+  DialogContent: ({ children }: any) => <div role="dialog">{children}</div>,
   DialogTitle: ({ children }: any) => <h2>{children}</h2>,
 }));
 
@@ -85,10 +85,30 @@ describe('StatementStoryCarousel action contracts', () => {
     expect((previous as HTMLButtonElement).disabled).toBe(true);
     expect((next as HTMLButtonElement).disabled).toBe(false);
     fireEvent.click(next);
-    expect(screen.getByText('Second body')).toBeTruthy();
+    const viewer = within(screen.getByRole('dialog'));
+    expect(viewer.getByText('Second body')).toBeTruthy();
+    expect(viewer.queryByText('First body')).toBeNull();
     expect(
       (screen.getByRole('button', { name: 'Previous statement' }) as HTMLButtonElement).disabled
     ).toBe(false);
+  });
+
+  it('moves focus along the rail without opening a statement or overriding browser shortcuts', () => {
+    render(<StatementStoryCarousel />);
+    const first = screen.getByRole('button', { name: /First story/ });
+    const last = screen.getByRole('button', { name: /Second story/ });
+    first.focus();
+    fireEvent.keyDown(first, { key: 'ArrowRight', altKey: true });
+    expect(document.activeElement).toBe(first);
+    fireEvent.keyDown(first, { key: 'ArrowRight' });
+    expect(document.activeElement).toBe(last);
+    fireEvent.keyDown(last, { key: 'Home' });
+    expect(document.activeElement).toBe(first);
+    fireEvent.keyDown(first, { key: 'End' });
+    expect(document.activeElement).toBe(last);
+    fireEvent.keyDown(last, { key: 'ArrowLeft' });
+    expect(document.activeElement).toBe(first);
+    expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
   });
 
   it('closes the story viewer through its stable intent', () => {

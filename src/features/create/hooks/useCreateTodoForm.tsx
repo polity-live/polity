@@ -252,9 +252,8 @@ export function useCreateTodoForm(): CreateFormConfig {
       const target =
         returnSection === 'todos' && groupId
           ? createRouteSubmitTarget('todo', {
-              to: '/group/$id/operation',
-              params: { id: groupId },
-              hash: returnSection,
+              to: '/group/$id/operation/$section',
+              params: { id: groupId, section: 'todo' },
             })
           : createRouteSubmitTarget('todo', {
               to: '/todos/$id',

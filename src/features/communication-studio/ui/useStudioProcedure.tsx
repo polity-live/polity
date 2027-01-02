@@ -523,10 +523,10 @@ export function useStudioProcedure({
                       <div key={index} className="rounded border p-1">
                         <span className="font-mono">{change.path.join(' / ')}</span>
                         <div className="grid grid-cols-2 gap-1">
-                          <del className="bg-red-50 break-all text-black">
+                          <del className="bg-[var(--badge-danger-bg)] break-all text-[var(--badge-danger-fg)]">
                             {JSON.stringify(change.before.value)?.slice(0, 250)}
                           </del>
-                          <ins className="bg-green-50 break-all text-black">
+                          <ins className="bg-[var(--badge-success-bg)] break-all text-[var(--badge-success-fg)]">
                             {JSON.stringify(change.after.value)?.slice(0, 250)}
                           </ins>
                         </div>

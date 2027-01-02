@@ -65,8 +65,8 @@ export function AmendmentSearchAndFilters({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap gap-2">
-        <div className="flex min-w-0 flex-1 gap-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="flex min-w-0 flex-[1_1_15rem] items-center gap-2">
           <SearchField
             fieldClassName="min-w-0 flex-1"
             placeholder={t('features.groups.amendments.searchPlaceholder')}
@@ -86,12 +86,12 @@ export function AmendmentSearchAndFilters({
         >
           <Filter className="h-4 w-4" />
         </Button>
-        {actions ? <div className="flex shrink-0 items-center">{actions}</div> : null}
+        {actions ? <div className="flex max-w-full items-center">{actions}</div> : null}
       </div>
 
       {/* Active Filters Display */}
       {hasActiveFilters && !showFilters && (
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <span className="text-muted-foreground text-sm">
             {t('features.groups.common.filters.active')}
           </span>
@@ -150,7 +150,7 @@ export function AmendmentSearchAndFilters({
 
       {/* Filters */}
       {showFilters && (
-        <Card>
+        <Card surface="canvas">
           <CardHeader>
             <CardTitle>{t('features.groups.common.filters.title')}</CardTitle>
             <CardDescription>{t('features.groups.common.filters.refine')}</CardDescription>

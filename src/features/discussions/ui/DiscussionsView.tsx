@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, type ComponentProps } from 'react';
+import { useCallback, useMemo, useRef, type MouseEventHandler, type ComponentProps } from 'react';
 import {
   FormControlSelect,
   FormControlSelectContent,
@@ -66,7 +66,7 @@ function VirtualDiscussionThreadList({
   onCreateComment,
   onVoteThread,
   onVoteComment,
-  onCreateDialogOpenChange,
+  openThread,
 }: Pick<
   DiscussionsViewProps,
   | 'amendmentId'
@@ -77,8 +77,7 @@ function VirtualDiscussionThreadList({
   | 'onCreateComment'
   | 'onVoteThread'
   | 'onVoteComment'
-  | 'onCreateDialogOpenChange'
->) {
+> & { openThread: MouseEventHandler<HTMLButtonElement> }) {
   const contentRef = useRef<HTMLDivElement>(null);
   const listContextParams = useMemo(() => ({ amendmentId, sort: sortBy }), [amendmentId, sortBy]);
   const virtualList = usePolityZeroWindowList<
@@ -128,10 +127,7 @@ function VirtualDiscussionThreadList({
           )}
         </p>
         {userId ? (
-          <Button
-            data-action-id="discussions.list.thread.create"
-            onClick={() => onCreateDialogOpenChange(true)}
-          >
+          <Button data-action-id="discussions.list.thread.create" onClick={openThread}>
             <Plus className="mr-2 h-4 w-4" />
             {translateText('generated.inline.0394_create_first_thread_e26d65a7')}
           </Button>
@@ -186,6 +182,11 @@ export function DiscussionsView({
   sortBy,
   userId,
 }: DiscussionsViewProps) {
+  const threadTrigger = useRef<HTMLButtonElement | null>(null);
+  const openThread: MouseEventHandler<HTMLButtonElement> = event => {
+    threadTrigger.current = event.currentTarget;
+    onCreateDialogOpenChange(true);
+  };
   if (isLoading) {
     return (
       <PageWrapper>
@@ -216,13 +217,10 @@ export function DiscussionsView({
       <div data-slot="discussions-page-content" className="w-full">
         <div className="w-full">
           <h1 className="sr-only">{translateText('generated.inline.0387_discussions_0474a6c6')}</h1>
-          <div className="mb-4 flex justify-end">
+          <div data-discussion-toolbar className="mb-4 flex justify-end">
             <div className="flex w-full min-w-0 flex-nowrap items-center gap-2 sm:w-auto sm:gap-3">
               {userId ? (
-                <Button
-                  data-action-id="discussions.list.thread.create"
-                  onClick={() => onCreateDialogOpenChange(true)}
-                >
+                <Button data-action-id="discussions.list.thread.create" onClick={openThread}>
                   <Plus className="mr-2 h-4 w-4" />
                   {translateText('generated.inline.0392_new_thread_66826f91')}
                 </Button>
@@ -233,6 +231,7 @@ export function DiscussionsView({
                 onValueChange={value => onSortByChange(value as DiscussionSortMode)}
               >
                 <FormControlSelectTrigger
+                  aria-label={translateText('generated.inline.0389_sort_by_9bb640e5')}
                   data-action-id="discussions.list.sort.open"
                   className="ml-auto max-w-[180px] min-w-0 flex-1 sm:w-[180px] sm:flex-none"
                 >
@@ -266,7 +265,7 @@ export function DiscussionsView({
               onCreateComment={onCreateComment}
               onVoteThread={onVoteThread}
               onVoteComment={onVoteComment}
-              onCreateDialogOpenChange={onCreateDialogOpenChange}
+              openThread={openThread}
             />
           </div>
         </div>
@@ -278,6 +277,7 @@ export function DiscussionsView({
           userId={userId}
           amendmentTitle={amendmentTitle}
           senderName={authUserEmail}
+          trigger={threadTrigger}
           open={isCreateDialogOpen}
           onOpenChange={onCreateDialogOpenChange}
           onCreateThread={onCreateThread}

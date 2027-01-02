@@ -1,3 +1,5 @@
+import { handleWorkspaceListKeyDown } from '@/features/shared/ui/preview/list-keyboard';
+import { revealSelectedItem } from '@/features/shared/ui/navigation/revealSelectedItem';
 import { FormControlInput } from '@/features/shared/ui/form';
 import type { CSSProperties } from 'react';
 import { Card, CardHeader } from '@/features/shared/ui/ui/card';
@@ -65,23 +67,50 @@ export function ConversationListView({
 
   return (
     <Card
+      surface="canvas"
+      data-ui-list="conversations"
       aria-hidden={isConcealedMobileList || undefined}
       inert={isConcealedMobileList}
       className={cn(
-        'md:bg-card flex h-full min-h-0 flex-col overflow-hidden rounded-none border-0 bg-transparent shadow-none md:col-span-1 md:rounded-lg md:border md:shadow-[var(--shadow-panel)]',
+        'flex h-full min-h-0 flex-col overflow-hidden rounded-none border-0 bg-transparent shadow-none md:col-span-1',
         isConcealedMobileList && 'pointer-events-none invisible absolute inset-0',
         className
       )}
     >
-      <CardHeader className="flex-shrink-0 space-y-4 px-0 md:px-6">
+      <CardHeader className="flex-shrink-0 space-y-4 px-0">
         <h1 className="sr-only">{t('features.messages.title')}</h1>
         <div className="space-y-2">
           <div data-slot="conversation-search-row" className="flex min-w-0 items-center gap-2">
-            <div className="relative min-w-0 flex-1">
+            <div data-slot="search-field" className="relative min-w-0 flex-1">
               <Search className="text-muted-foreground absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2" />
               <FormControlInput
                 data-action-id="messages.conversation.search.change"
+                aria-label={t('features.messages.searchConversations')}
                 placeholder={t('features.messages.searchConversations')}
+                onKeyDown={event => {
+                  if (
+                    event.defaultPrevented ||
+                    event.nativeEvent.isComposing ||
+                    event.shiftKey ||
+                    event.altKey ||
+                    event.ctrlKey ||
+                    event.metaKey
+                  )
+                    return;
+                  if (event.key === 'Escape' && searchQuery) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    onSearchChange('');
+                  }
+                  if (event.key === 'ArrowDown') {
+                    const list: HTMLElement | null = scrollRef.current;
+                    const first = list?.querySelector<HTMLButtonElement>('[data-conversation-id]');
+                    if (first) {
+                      event.preventDefault();
+                      first.focus();
+                    }
+                  }
+                }}
                 value={searchQuery}
                 onChange={e => onSearchChange(e.target.value)}
                 className="pl-9"
@@ -110,16 +139,22 @@ export function ConversationListView({
               </Button>
             </div>
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div
+            data-slot="conversation-filters"
+            data-horizontal-rail
+            data-swipe-lock
+            className="scrollbar-hide flex min-w-0 gap-0.5 overflow-x-auto"
+          >
             {filterButtons.map((filter: any) => (
               <Button
                 data-action-id="messages.conversation.filter.select"
                 key={filter}
+                ref={conversationFilter === filter ? revealSelectedItem : undefined}
                 type="button"
                 size="sm"
-                variant={conversationFilter === filter ? 'default' : 'outline'}
+                variant={conversationFilter === filter ? 'secondary' : 'ghost'}
                 aria-pressed={conversationFilter === filter}
-                className="civic-motion-selectable"
+                className="civic-motion-selectable grow"
                 onClick={() => onConversationFilterChange(filter)}
               >
                 {t(`features.messages.filters.${filter}`)}
@@ -132,6 +167,8 @@ export function ConversationListView({
       <div
         ref={scrollRef}
         data-slot="conversation-results"
+        data-workspace-list
+        onKeyDown={handleWorkspaceListKeyDown}
         role="region"
         aria-label={t('features.messages.conversationList')}
         tabIndex={0}

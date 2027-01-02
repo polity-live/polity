@@ -22,7 +22,7 @@ export function DocsShell({ children }: { children: ReactNode }) {
   return (
     <DocsSearchProvider>
       <Sheet open={mobileNavigationOpen} onOpenChange={setMobileNavigationOpen}>
-        <div className="bg-background flex min-h-[100dvh] border-t">
+        <div data-slot="docs-shell" className="bg-background flex min-h-[100dvh] border-t">
           <aside className="bg-card/45 hidden h-[100dvh] w-72 shrink-0 overflow-y-auto border-r px-4 py-6 lg:sticky lg:top-0 lg:block">
             <Link
               to="/docs"
@@ -38,14 +38,17 @@ export function DocsShell({ children }: { children: ReactNode }) {
           </aside>
 
           <div className="min-w-0 flex-1">
-            <header className="bg-background/92 sticky top-[var(--app-shell-mobile-top-offset,0rem)] z-30 flex h-16 items-center gap-3 border-b px-4 backdrop-blur-md md:px-6">
+            <header
+              data-slot="docs-toolbar"
+              className="bg-background/92 sticky top-[var(--app-shell-mobile-top-offset,0rem)] z-30 flex h-16 items-center gap-3 border-b px-4 backdrop-blur-md md:px-6"
+            >
               <SheetTrigger asChild>
                 <Button
                   data-action-id="docs.shell.mobile-navigation.open"
                   type="button"
                   variant="outline"
                   size="icon"
-                  className="shrink-0 lg:hidden"
+                  className="size-11 shrink-0 lg:hidden"
                   aria-label={t('pages.docs.hub.openNavigation')}
                 >
                   <Menu className="size-4" />

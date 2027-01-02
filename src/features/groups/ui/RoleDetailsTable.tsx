@@ -349,7 +349,7 @@ export function RoleDetailsTable<TRole extends RoleRow>({
   ];
 
   return (
-    <section className="space-y-3">
+    <section data-roster="definitions" className="space-y-3">
       <div className="flex flex-wrap items-start justify-between gap-4 px-3 sm:px-4">
         <div className="space-y-1.5">
           <h2 className="flex items-center gap-2 text-base leading-none font-semibold">
@@ -369,6 +369,7 @@ export function RoleDetailsTable<TRole extends RoleRow>({
         {addRoleButton}
       </div>
       <DataTable
+        ariaLabel={translateText('generated.inline.0717_role_details_99faf6f7')}
         columns={columns}
         data={roles}
         getRowId={role => role.id}

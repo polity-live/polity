@@ -1,3 +1,5 @@
+import { bindEditorStripWheel } from '@/features/shared/utils/bindEditorStripWheel';
+import { useIsMobileScreen } from '@/features/shared/hooks/useIsMobileScreen';
 import { StudioDataViewDialog } from './StudioDataViewDialog';
 import { StudioLoadingScreen } from './StudioLoadingScreen';
 import { DataViewInsertionError } from '@/features/charts/logic/dataViewInsertion';
@@ -307,6 +309,7 @@ export function StudioEditor({
     />
   );
 }
+
 function StudioEditorReady({
   c,
   page,
@@ -347,6 +350,7 @@ function StudioEditorReady({
   tr: (key: string) => string;
 }) {
   const { t, i18n } = useTranslation();
+  const isMobile = useIsMobileScreen();
   const projectListHref = groupId ? `/group/${groupId}/studio` : '/studio';
   const frameTemplateSelection = useStudioFrameTemplateSelection();
   const [cloneOpen, setCloneOpen] = useState(false);
@@ -1307,8 +1311,13 @@ function StudioEditorReady({
     <main
       className="flex h-[calc(100dvh-var(--app-shell-mobile-top-offset,0rem)-max(var(--app-shell-mobile-bottom-offset,0rem),var(--studio-floating-navigation-offset,0rem)))] flex-col overflow-hidden bg-[var(--surface-sunken)]"
       data-testid="studio-editor"
+      data-studio-workspace
     >
       <FixedToolbar
+        ref={bindEditorStripWheel}
+        data-editor-strip
+        data-studio-strip="tools"
+        data-swipe-lock
         positionMode="container"
         className="h-10 shrink-0 flex-nowrap !justify-start gap-0 rounded-none border-x-0 border-t-0 px-1 py-1 shadow-none [&>*]:shrink-0"
         aria-label={tr('tools')}
@@ -2058,6 +2067,10 @@ function StudioEditorReady({
       </FixedToolbar>
       <section className="bg-card flex min-h-0 flex-1 flex-col overflow-hidden">
         <header
+          ref={bindEditorStripWheel}
+          data-editor-strip
+          data-studio-strip="status"
+          data-swipe-lock
           className="scrollbar-hide flex h-10 min-h-10 shrink-0 items-center gap-3 overflow-x-auto border-b px-3 py-1"
           aria-label={tr('projectStatus')}
         >
@@ -2079,6 +2092,7 @@ function StudioEditorReady({
                   : `${projectListHref}/${projectId}`
               }
               title={value.title}
+              compactOnMobile
               size="sm"
             />
             {!groupId && c.project?.group_id === null && c.project.owner_id === c.identity.id ? (
@@ -2092,6 +2106,7 @@ function StudioEditorReady({
               presenceColorByUserId={studioPresence.presenceColorByUserId}
             />
             <EditorSaveStatus
+              savedLabel={isMobile ? tr('saved') : undefined}
               saveStatus={sharedSaveStatus}
               hasUnsavedChanges={c.status === 'unsaved'}
               className="w-auto whitespace-nowrap md:w-auto"
@@ -2152,7 +2167,7 @@ function StudioEditorReady({
             </button>
           </section>
         )}
-        <div className="min-h-0 flex-1 [&>.polity-canvas]:h-full [&>.polity-canvas]:min-h-0">
+        <div data-studio-surface className="min-h-0 flex-1">
           <Suspense fallback={<StudioLoadingScreen label={tr('loading')} />}>
             <KonvaStudioCanvas
               ref={attachCanvas}
@@ -2228,6 +2243,10 @@ function StudioEditorReady({
         </div>
       </section>
       <Toolbar
+        ref={bindEditorStripWheel}
+        data-editor-strip
+        data-studio-strip="panels"
+        data-swipe-lock
         aria-label={tr('bottomTools')}
         className="scrollbar-hide h-10 shrink-0 flex-nowrap justify-start overflow-x-auto rounded-none border-x-0 border-b-0 px-1 py-1 shadow-none [&>*]:shrink-0"
       >

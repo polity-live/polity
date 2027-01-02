@@ -178,7 +178,7 @@ export function SummaryStep({
             </Card>
 
             {selectedCount > 0 ? (
-              <Card surface="blueSoft">
+              <Card surface="canvas">
                 <CardContent className="flex items-center gap-3 p-4">
                   <div className={featureThemeClassName('authSummaryStepInfoPanel')}>
                     <Users className={featureThemeClassName('authSummaryStepContrastIcon')} />
@@ -204,7 +204,7 @@ export function SummaryStep({
                 </CardContent>
               </Card>
             ) : (
-              <Card surface="graySoft">
+              <Card surface="canvas">
                 <CardContent className="flex items-center gap-3 p-4">
                   <div className={featureThemeClassName('authSummaryStepNeutralPanel')}>
                     <Users className={featureThemeClassName('authSummaryStepContrastIcon')} />
@@ -219,7 +219,7 @@ export function SummaryStep({
             )}
 
             {requestedCount > 0 && (
-              <Card surface="purpleSoft">
+              <Card surface="canvas">
                 <CardContent className="flex items-center gap-3 p-4">
                   <div className={featureThemeClassName('authSummaryStepAccentPanel')}>
                     <Mail className={featureThemeClassName('authSummaryStepContrastIcon')} />
@@ -247,7 +247,7 @@ export function SummaryStep({
             )}
 
             {selectedInterestTags.length > 0 && (
-              <Card surface="graySoft">
+              <Card surface="canvas">
                 <CardContent className="flex items-start gap-3 p-4">
                   <div className={featureThemeClassName('authSummaryStepNeutralPanel')}>
                     <Hash className={featureThemeClassName('authSummaryStepContrastIcon')} />

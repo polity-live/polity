@@ -2,7 +2,8 @@
 
 import { getEntityToneClasses, getHashtagToneClasses } from '@/features/shared/theme';
 import { BadgeControl } from '@/features/shared/ui/status';
-import { Calendar, MapPin, Bell } from 'lucide-react';
+import { ScheduleDetails } from './ScheduleDetails';
+import { Calendar, Bell } from 'lucide-react';
 import { cn } from '@/features/shared/utils/utils';
 import { Button } from '@/features/shared/ui/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/features/shared/ui/ui/popover';
@@ -35,6 +36,7 @@ export interface EventTimelineCardViewProps {
   participation: any;
   subscription: any;
   startDate: any;
+  groupedByDate?: boolean;
   day: any;
   month: any;
   time: any;
@@ -72,6 +74,7 @@ export function EventTimelineCardView({
   setRsvpOpen,
   participation,
   subscription,
+  groupedByDate,
   day,
   month,
   time,
@@ -110,6 +113,7 @@ export function EventTimelineCardView({
       href={eventHref}
     >
       <TimelineCardHeader
+        calendarDay={day}
         contentType="event"
         title={event.title}
         href={eventHref}
@@ -140,31 +144,14 @@ export function EventTimelineCardView({
             {t('features.events.cohosts.coHostedBadge')}
           </BadgeControl>
         )}
-        {/* Prominent Date Badge */}
-        <div className="mt-3 flex justify-center">
-          <div
-            data-slot="event-date-chip"
-            className={cn(
-              'min-w-20 rounded-xl border px-3 py-2 text-center shadow-sm',
-              eventTone.softSurface
-            )}
-          >
-            <span className="text-muted-foreground text-xs font-medium uppercase">{month}</span>
-            <span className="text-2xl leading-none font-bold">{day}</span>
-            <span className="text-muted-foreground mt-0.5 text-xs">{time}</span>
-            {dateLabel && (
-              <BadgeControl variant="secondary" size="xs" className="mt-1">
-                {dateLabel}
-              </BadgeControl>
-            )}
-          </div>
-        </div>
-        {locationDisplay && (
-          <div className="text-muted-foreground mt-3 flex items-center justify-center gap-1.5 text-xs">
-            <MapPin className="h-3.5 w-3.5 flex-shrink-0" />
-            <span className="truncate">{locationDisplay}</span>
-          </div>
-        )}
+        <ScheduleDetails
+          day={day}
+          month={month}
+          time={time}
+          dateLabel={dateLabel}
+          location={locationDisplay}
+          groupedByDate={groupedByDate}
+        />
       </TimelineCardHeader>
 
       <TimelineCardContent>

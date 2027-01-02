@@ -28,49 +28,46 @@ interface UseBlogDetailControllerOptions {
 }
 
 function mapBlogComments(commentsRows: NonNullable<ReturnType<typeof useBlogState>['comments']>) {
-  return commentsRows.map<CommentData>(comment => ({
-    id: comment.id,
-    text: comment.content ?? '',
-    createdAt: comment.created_at ?? 0,
-    upvotes: comment.upvotes ?? 0,
-    downvotes: comment.downvotes ?? 0,
-    creator: comment.user
-      ? {
-          id: comment.user.id,
-          name:
-            [comment.user.first_name, comment.user.last_name].filter(Boolean).join(' ') ||
-            undefined,
-          handle: comment.user.handle ?? undefined,
-          avatar: comment.user.avatar ?? undefined,
-        }
-      : undefined,
-    votes: (comment.votes ?? []).map(vote => ({
-      id: vote.id,
-      vote: vote.vote ?? 0,
-      user: vote.user ? { id: vote.user.id } : undefined,
-    })),
-    replies: (comment.replies ?? []).map(reply => ({
-      id: reply.id,
-      text: reply.content ?? '',
-      createdAt: reply.created_at ?? 0,
-      upvotes: reply.upvotes ?? 0,
-      downvotes: reply.downvotes ?? 0,
-      creator: reply.user
+  // Zero returns all comments as flat rows and repeats each direct reply
+  // under its parent. Reuse the same object at every depth so the shared
+  // renderer can count all rows while only rendering roots at the top.
+  type Row = (typeof commentsRows)[number];
+  function toComment(comment: Row | NonNullable<Row['replies']>[number]): CommentData {
+    return {
+      id: comment.id,
+      text: comment.content ?? '',
+      createdAt: comment.created_at ?? 0,
+      upvotes: comment.upvotes ?? 0,
+      downvotes: comment.downvotes ?? 0,
+      creator: comment.user
         ? {
-            id: reply.user.id,
+            id: comment.user.id,
             name:
-              [reply.user.first_name, reply.user.last_name].filter(Boolean).join(' ') || undefined,
-            handle: reply.user.handle ?? undefined,
-            avatar: reply.user.avatar ?? undefined,
+              [comment.user.first_name, comment.user.last_name].filter(Boolean).join(' ') ||
+              undefined,
+            handle: comment.user.handle ?? undefined,
+            avatar: comment.user.avatar ?? undefined,
           }
         : undefined,
-      votes: (reply.votes ?? []).map(vote => ({
+      votes: (comment.votes ?? []).map(vote => ({
         id: vote.id,
         vote: vote.vote ?? 0,
         user: vote.user ? { id: vote.user.id } : undefined,
       })),
-    })),
-  }));
+      replies: [],
+    };
+  }
+  const byId = new Map(commentsRows.map(row => [row.id, toComment(row)]));
+  for (const row of commentsRows) {
+    const parent = byId.get(row.id);
+    if (!parent?.replies) continue;
+    for (const reply of row.replies ?? []) {
+      const child = byId.get(reply.id) ?? toComment(reply);
+      child.parent_id = parent.id;
+      parent.replies.push(child);
+    }
+  }
+  return [...byId.values()];
 }
 
 export function useBlogDetailController({ blogId }: UseBlogDetailControllerOptions) {

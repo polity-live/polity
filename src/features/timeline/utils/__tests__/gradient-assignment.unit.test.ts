@@ -113,10 +113,11 @@ describe('gradient-assignment', () => {
       expect(gradient).not.toContain('bg-gradient');
     });
 
-    it('should return gradient for vote content type', () => {
+    it('keeps votes neutral and reserves danger for destructive actions', () => {
       const gradient = getGradientForContentType('vote');
       expect(typeof gradient).toBe('string');
-      expect(gradient).toContain('--badge-danger-bg');
+      expect(gradient).toContain('--badge-neutral-bg');
+      expect(gradient).toContain('--badge-neutral-border');
     });
 
     it('should return gradient for election content type', () => {

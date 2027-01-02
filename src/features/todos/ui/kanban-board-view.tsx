@@ -10,9 +10,8 @@ import {
   type TodoStatus,
 } from '../types/todo.types';
 import {
-  PolityLocalListView,
   rowAttributes,
-  usePolityZeroList,
+  usePolityZeroWindowList,
   ZeroVirtualSpacer,
 } from '@/features/shared/virtualization';
 import { Skeleton } from '@/features/shared/ui/ui/skeleton';
@@ -29,6 +28,7 @@ interface KanbanColumn {
 interface KanbanBoardViewProps {
   canManageTodos: boolean;
   columns: KanbanColumn[];
+  taskLabel: string;
   tasksLabel: string;
   draggedTodoId: string | null;
   onColumnDragOver: DragEventHandler<HTMLDivElement>;
@@ -52,7 +52,7 @@ function VirtualKanbanColumn({
 }) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const context = useMemo(() => ({ status: column.id, query: query.trim() }), [column.id, query]);
-  const list = usePolityZeroList<typeof context, Todo, { created_at: number; id: string }>({
+  const list = usePolityZeroWindowList<typeof context, Todo, { created_at: number; id: string }>({
     scrollStateKey: `todos-kanban-${column.id}`,
     listContextParams: context,
     getScrollElement: useCallback(() => scrollRef.current, []),
@@ -77,20 +77,18 @@ function VirtualKanbanColumn({
   });
 
   return (
-    <div ref={scrollRef} className="max-h-[38rem] min-h-96 overflow-y-auto">
-      <div className="space-y-3">
-        <ZeroVirtualSpacer position="before" size={list.spaceBefore} />
-        {list.items.map((item, itemPosition) => (
-          <div
-            key={item.key}
-            {...rowAttributes(item.index, item.key)}
-            style={itemPosition === 0 ? { marginTop: 0 } : undefined}
-          >
-            {item.row ? renderTodo(item.row) : <Skeleton className="h-32 w-full rounded-xl" />}
-          </div>
-        ))}
-        <ZeroVirtualSpacer position="after" size={list.spaceAfter} />
-      </div>
+    <div ref={scrollRef} className="space-y-3">
+      <ZeroVirtualSpacer position="before" size={list.spaceBefore} />
+      {list.items.map((item, itemPosition) => (
+        <div
+          key={item.key}
+          {...rowAttributes(item.index, item.key)}
+          style={itemPosition === 0 ? { marginTop: 0 } : undefined}
+        >
+          {item.row ? renderTodo(item.row) : <Skeleton className="h-32 w-full rounded-xl" />}
+        </div>
+      ))}
+      <ZeroVirtualSpacer position="after" size={list.spaceAfter} />
     </div>
   );
 }
@@ -98,6 +96,7 @@ function VirtualKanbanColumn({
 export function KanbanBoardView({
   canManageTodos,
   columns,
+  taskLabel,
   tasksLabel,
   draggedTodoId,
   onColumnDragOver,
@@ -140,7 +139,7 @@ export function KanbanBoardView({
           <div className="mb-4">
             <h3 className="text-lg font-semibold">{column.title}</h3>
             <p className="text-muted-foreground text-sm">
-              {column.todos.length} {tasksLabel}
+              {column.todos.length} {column.todos.length === 1 ? taskLabel : tasksLabel}
             </p>
           </div>
 
@@ -164,14 +163,10 @@ export function KanbanBoardView({
               )}
             />
           ) : (
-            <PolityLocalListView
-              items={column.todos}
-              getItemKey={todo => todo.id}
-              estimateSize={144}
-              overscan={12}
-              className="max-h-[38rem] min-h-96 overflow-y-auto"
-              renderItem={todo => (
+            <div className="space-y-3">
+              {column.todos.map(todo => (
                 <TodoKanbanCardView
+                  key={todo.id}
                   data-action-id="todos.kanban.card.interact"
                   canManageTodos={canManageTodos}
                   todo={todo}
@@ -182,8 +177,8 @@ export function KanbanBoardView({
                   onClick={onCardClick}
                   onToggleComplete={onToggleComplete}
                 />
-              )}
-            />
+              ))}
+            </div>
           )}
         </div>
       ))}

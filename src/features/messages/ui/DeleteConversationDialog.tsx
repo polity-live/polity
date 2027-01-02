@@ -25,7 +25,7 @@ export function DeleteConversationDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <ScrollableDialogContent>
+      <ScrollableDialogContent desktopSize="short">
         <DialogHeader>
           <DialogTitle>
             {t(

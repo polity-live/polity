@@ -62,11 +62,12 @@ export function InviteDialogView({
         </Button>
       </DialogTrigger>
       <ManagementDialogContent
+        desktopSize={submissionActive ? undefined : 'selection'}
         showCloseButton={!submissionActive}
         className={
           submissionActive
             ? 'h-dvh max-h-none w-screen max-w-none overflow-hidden rounded-none border-0 bg-transparent p-0 shadow-none sm:max-w-none'
-            : 'h-[min(680px,calc(100dvh-2rem))] sm:max-w-[500px]'
+            : 'h-[min(680px,calc(100dvh-2rem))]'
         }
       >
         {!submissionActive ? (

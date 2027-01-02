@@ -15,6 +15,7 @@ import type { Todo, TodoStatus } from '../types/todo.types';
 
 interface TodoListProps {
   canManageTodos?: boolean;
+  windowScroll?: boolean;
   todos: Todo[];
   onToggleComplete: (todo: Todo) => void;
   onTodoClick?: (todo: Todo) => void;
@@ -108,6 +109,7 @@ function VirtualTodoList({
 }
 
 export function TodoList({
+  windowScroll = false,
   canManageTodos = true,
   todos,
   onToggleComplete,
@@ -128,16 +130,27 @@ export function TodoList({
 
   return (
     <div data-workspace-list onKeyDown={handleWorkspaceListKeyDown}>
-      <PolityLocalListView
-        items={todos}
-        getItemKey={todo => todo.id}
-        estimateSize={isMobile ? 100 : 64}
-        overscan={8}
-        className="h-[calc(100vh-20rem)] overflow-y-auto"
-        renderItem={todo => (
-          <CompactTodoRow todo={todo} canManageTodos={canManageTodos} onTodoClick={onTodoClick} />
-        )}
-      />
+      {windowScroll ? (
+        todos.map(todo => (
+          <CompactTodoRow
+            key={todo.id}
+            todo={todo}
+            canManageTodos={canManageTodos}
+            onTodoClick={onTodoClick}
+          />
+        ))
+      ) : (
+        <PolityLocalListView
+          items={todos}
+          getItemKey={todo => todo.id}
+          estimateSize={isMobile ? 100 : 64}
+          overscan={8}
+          className="h-[calc(100vh-20rem)] overflow-y-auto"
+          renderItem={todo => (
+            <CompactTodoRow todo={todo} canManageTodos={canManageTodos} onTodoClick={onTodoClick} />
+          )}
+        />
+      )}
     </div>
   );
 }

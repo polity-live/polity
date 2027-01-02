@@ -1,5 +1,9 @@
 import { featureThemeClassName } from '@/features/shared/theme';
-import { Card, CardContent } from '@/features/shared/ui/ui/card';
+import { compactTime } from '@/features/shared/ui/calendar/compactTime';
+import {
+  CalendarMonthGrid,
+  monthDateClassName,
+} from '@/features/shared/ui/calendar/CalendarMonthGrid';
 import { useTranslation } from '@/features/shared/hooks/use-translation';
 import { cn } from '@/features/shared/utils/utils';
 import { MapPin, Video } from 'lucide-react';
@@ -36,47 +40,6 @@ interface MeetingMonthViewProps {
   onDateSelect: (date: Date) => void;
   getInstancesForDate: (date: Date) => MeetingInstance[];
   onSelectInstance?: (instance: MeetingInstance) => void;
-}
-
-function isSameDay(d1: Date | string | number, d2: Date): boolean {
-  const date1 = new Date(d1);
-  return (
-    date1.getFullYear() === d2.getFullYear() &&
-    date1.getMonth() === d2.getMonth() &&
-    date1.getDate() === d2.getDate()
-  );
-}
-
-function getMonthGrid(selectedDate: Date): (Date | null)[][] {
-  const year = selectedDate.getFullYear();
-  const month = selectedDate.getMonth();
-  const firstDay = new Date(year, month, 1);
-  const lastDay = new Date(year, month + 1, 0);
-  const startDayOfWeek = firstDay.getDay();
-  const totalDays = lastDay.getDate();
-  const weeks: (Date | null)[][] = [];
-  let currentWeek: (Date | null)[] = [];
-
-  for (let index = 0; index < startDayOfWeek; index += 1) {
-    currentWeek.push(null);
-  }
-
-  for (let day = 1; day <= totalDays; day += 1) {
-    currentWeek.push(new Date(year, month, day));
-    if (currentWeek.length === 7) {
-      weeks.push(currentWeek);
-      currentWeek = [];
-    }
-  }
-
-  if (currentWeek.length > 0) {
-    while (currentWeek.length < 7) {
-      currentWeek.push(null);
-    }
-    weeks.push(currentWeek);
-  }
-
-  return weeks;
 }
 
 function getCompactCardClassName(instance: MeetingInstance): string {
@@ -130,15 +93,18 @@ function CompactMeetingCard({
       }}
     >
       <p className="truncate font-medium">{instance.title}</p>
-      <p className="text-muted-foreground">{formatTime(instance.startDate)}</p>
+      <p className="text-muted-foreground whitespace-nowrap tabular-nums">
+        <span className="sm:hidden">{compactTime.format(instance.startDate)}</span>
+        <span className="hidden sm:inline">{formatTime(instance.startDate)}</span>
+      </p>
       {locationLabel && (
-        <p className="text-muted-foreground flex items-center gap-0.5 truncate">
+        <p className="text-muted-foreground sr-only items-center gap-0.5 sm:not-sr-only sm:flex">
           {instance.locationName ? (
             <MapPin className="h-2.5 w-2.5 shrink-0" />
           ) : (
             <Video className="h-2.5 w-2.5 shrink-0" />
           )}
-          {locationLabel}
+          <span className="min-w-0 truncate">{locationLabel}</span>
         </p>
       )}
     </div>
@@ -160,6 +126,7 @@ export function MeetingListView({
   const renderMeeting = (instance: MeetingInstance) => (
     <MeetingInstanceCard
       instance={instance}
+      groupedByDate={!creatorId}
       isOwner={isOwner}
       onBook={onBook}
       onCancel={onCancel}
@@ -170,7 +137,9 @@ export function MeetingListView({
 
   if (creatorId) {
     const empty = (
-      <p className="text-muted-foreground py-12 text-center">{t('features.meet.page.noOffers')}</p>
+      <p className="text-muted-foreground py-6 text-center text-sm">
+        {t('features.meet.page.noOffers')}
+      </p>
     );
     if (instances.length === 0) return empty;
 
@@ -213,7 +182,10 @@ export function MeetingListView({
         }}
         renderSkeleton={() => <Skeleton className="h-52 w-full rounded-xl" />}
         renderEmpty={() => empty}
-        className="h-[700px] overflow-auto"
+        className={cn(
+          'overflow-auto',
+          instances.length === 1 ? 'h-[min(26rem,62dvh)]' : 'h-[clamp(18rem,61dvh,52rem)]'
+        )}
       />
     );
   }
@@ -258,9 +230,6 @@ export function MeetingWeekView({
   );
 }
 
-const WEEKDAY_LABELS_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-const WEEKDAY_LABELS_DE = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
-
 export function MeetingMonthView({
   selectedDate,
   onDateSelect,
@@ -268,78 +237,37 @@ export function MeetingMonthView({
   onSelectInstance,
 }: MeetingMonthViewProps) {
   const { language } = useTranslation();
-  const weeks = getMonthGrid(selectedDate);
-  const today = new Date();
-  const weekdayLabels = language === 'de' ? WEEKDAY_LABELS_DE : WEEKDAY_LABELS_EN;
 
   return (
-    <Card>
-      <CardContent className="pt-4">
-        <div className="grid grid-cols-7 gap-px border-b pb-2">
-          {weekdayLabels.map(label => (
-            <div key={label} className="text-muted-foreground text-center text-xs font-medium">
-              {label}
-            </div>
-          ))}
-        </div>
-
-        <div className="grid grid-cols-7 gap-px">
-          {weeks.map((week, weekIndex) =>
-            week.map((day, dayIndex) => {
-              if (!day) {
-                return (
-                  <div key={`${weekIndex}-${dayIndex}`} className="bg-muted/30 min-h-[120px]" />
-                );
-              }
-
-              const dayInstances = getInstancesForDate(day);
-              const isCurrentDay = isSameDay(day, today);
-              const isSelected = isSameDay(day, selectedDate);
-
-              return (
-                <div
-                  key={`${weekIndex}-${dayIndex}`}
-                  className={cn(
-                    'hover:bg-accent/30 relative min-h-[120px] min-w-0 border-r border-b p-1 transition-colors',
-                    isSelected && 'bg-accent/50'
-                  )}
-                >
-                  <button
-                    type="button"
-                    data-action-id="meet.month.day.select"
-                    aria-label={day.toLocaleDateString(language, { dateStyle: 'full' })}
-                    aria-pressed={isSelected}
-                    className="absolute inset-0 z-0 h-full w-full cursor-pointer rounded-none text-left"
-                    onClick={() => onDateSelect(day)}
-                  />
-                  <div className="pointer-events-none relative z-10 mb-1 flex justify-end">
-                    <span
-                      className={cn(
-                        'inline-flex h-6 w-6 items-center justify-center rounded-md text-xs font-medium',
-                        isCurrentDay && 'bg-primary text-primary-foreground',
-                        isSelected && !isCurrentDay && 'bg-accent-foreground/10 font-bold'
-                      )}
-                    >
-                      {day.getDate()}
-                    </span>
-                  </div>
-
-                  <div className="relative z-10 max-h-[90px] min-w-0 space-y-0.5 overflow-x-hidden overflow-y-auto">
-                    {dayInstances.map(instance => (
-                      <CompactMeetingCard
-                        data-action-scope="presentation"
-                        key={instance.id}
-                        instance={instance}
-                        onClick={onSelectInstance}
-                      />
-                    ))}
-                  </div>
-                </div>
-              );
-            })
-          )}
-        </div>
-      </CardContent>
-    </Card>
+    <CalendarMonthGrid
+      selectedDate={selectedDate}
+      renderDate={(day, isCurrentDay, isSelected) => (
+        <>
+          {' '}
+          <button
+            type="button"
+            data-action-id="meet.month.day.select"
+            aria-label={day.toLocaleDateString(language, { dateStyle: 'full' })}
+            aria-pressed={isSelected}
+            aria-current={isCurrentDay ? 'date' : undefined}
+            className="absolute inset-0 z-0 h-full w-full cursor-pointer rounded-none text-left"
+            onClick={() => onDateSelect(day)}
+          />
+          <div className="pointer-events-none relative z-10 mb-1 flex justify-center sm:justify-end">
+            <span className={monthDateClassName(isCurrentDay, isSelected)}>{day.getDate()}</span>
+          </div>
+        </>
+      )}
+      renderEntries={day =>
+        getInstancesForDate(day).map(instance => (
+          <CompactMeetingCard
+            data-action-scope="presentation"
+            key={instance.id}
+            instance={instance}
+            onClick={onSelectInstance}
+          />
+        ))
+      }
+    />
   );
 }

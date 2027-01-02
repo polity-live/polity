@@ -868,6 +868,12 @@ export const eventsTranslations = {
   },
   // Voting System
   voting: {
+    selectUpTo: 'Select up to {{limit}} candidates',
+    assignedVotes: '{{assigned}} of {{limit}} votes assigned',
+    remainingVotes_one: '{{count}} vote left',
+    remainingVotes_other: '{{count}} votes left',
+    confirmWithPassword: 'Confirm with PIN',
+    enterPin: 'Enter your four-digit voting PIN.',
     title: 'Voting',
     session: 'Voting Session',
     startVoting: 'Start Voting',

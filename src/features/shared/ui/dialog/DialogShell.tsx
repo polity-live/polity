@@ -1,4 +1,4 @@
-import { type ComponentProps, type FormEventHandler, type ReactNode } from 'react';
+import { useRef, type ComponentProps, type FormEventHandler, type ReactNode } from 'react';
 
 import {
   AlertDialog,
@@ -27,9 +27,9 @@ import { cn } from '@/features/shared/utils/utils';
 const dialogShellSizeClassNames = {
   sm: 'sm:max-w-sm',
   md: 'sm:max-w-md',
-  lg: 'sm:max-w-lg',
-  xl: 'sm:max-w-xl',
-  '2xl': 'sm:max-w-2xl',
+  lg: 'sm:max-w-[38rem]',
+  xl: 'sm:max-w-[50rem]',
+  '2xl': 'sm:max-w-[58rem]',
   full: 'sm:max-w-[calc(100vw-2rem)]',
 } as const;
 
@@ -88,7 +88,10 @@ export function DialogShell({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       {trigger ? <DialogTrigger asChild>{trigger}</DialogTrigger> : null}
-      <Content className={cn(dialogShellSizeClassNames[size], className)}>
+      <Content
+        presentation={size === 'full' ? 'centered' : 'adaptive'}
+        className={cn(dialogShellSizeClassNames[size], className)}
+      >
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           {description ? <DialogDescription>{description}</DialogDescription> : null}
@@ -154,10 +157,39 @@ export function ConfirmDialog({
   confirmVariant = 'default',
   disabled,
 }: ConfirmDialogProps) {
+  // A controlled confirmation can be shared by every row in a list.
+  // Radix can only restore focus on its own when a Trigger was mounted.
+  const opener = useRef<HTMLElement | null>(null);
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       {trigger ? <AlertDialogTrigger asChild>{trigger}</AlertDialogTrigger> : null}
-      <ScrollableAlertDialogContent onCloseAutoFocus={onCloseAutoFocus}>
+      <ScrollableAlertDialogContent
+        onOpenAutoFocus={() => {
+          const active = document.activeElement;
+          opener.current =
+            !trigger &&
+            !onCloseAutoFocus &&
+            active instanceof HTMLElement &&
+            active !== document.body
+              ? active
+              : null;
+        }}
+        onCloseAutoFocus={
+          onCloseAutoFocus ??
+          (event => {
+            const previous = opener.current;
+            opener.current = null;
+            if (
+              !previous?.isConnected ||
+              previous.matches(':disabled') ||
+              document.activeElement !== document.body
+            )
+              return;
+            event.preventDefault();
+            previous.focus({ preventScroll: true });
+          })
+        }
+      >
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
           {description ? <AlertDialogDescription>{description}</AlertDialogDescription> : null}

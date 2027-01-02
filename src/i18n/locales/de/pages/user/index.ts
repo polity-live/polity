@@ -96,8 +96,8 @@ export const userPageTranslations = {
       firstNamePlaceholder: 'Vorname',
       lastNameLabel: 'Nachname',
       lastNamePlaceholder: 'Nachname',
-      genderLabel: 'Gender',
-      genderDescription: 'Wird für genderquotierte Redelisten verwendet.',
+      genderLabel: 'Geschlecht',
+      genderDescription: 'Diese Angabe wird für Redelisten mit Geschlechterquote verwendet.',
       genderUnspecified: 'Keine Angabe',
       genderFemale: 'Weiblich',
       genderMale: 'Männlich',
@@ -166,6 +166,9 @@ export const userPageTranslations = {
     colorMode: 'Helligkeitsmodus',
     colorModeDescription: 'Hell, Dunkel oder automatisch passend zum System wählen',
     groupTheme: 'Geteilt von einer Gruppe',
+    earthTheme: 'Earth',
+    whiteTheme: 'Weiß',
+    glassTheme: 'Glass',
     builtinTheme: 'Polity-Design',
     organizationDisclaimer:
       'Die Organisationsdesigns sind lediglich von öffentlich dokumentierten Farben inspiriert und stellen keine Partnerschaft dar.',
@@ -290,8 +293,8 @@ export const userPageTranslations = {
   },
   meet: {
     title: 'Treffen',
-    ownerTitle: 'Deine Meeting-Angebote verwalten',
-    visitorTitle: 'Meeting mit {{name}} buchen',
+    ownerTitle: 'Deine Terminangebote',
+    visitorTitle: 'Termin bei {{name}} buchen',
   },
   invitations: {
     preview: {

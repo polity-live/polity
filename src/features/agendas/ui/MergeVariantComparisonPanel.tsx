@@ -297,9 +297,9 @@ function LineDiffView({
               key={`${row.kind}-${index}-${row.oldLineNumber ?? 'x'}-${row.newLineNumber ?? 'x'}`}
               className={
                 row.kind === 'remove'
-                  ? 'grid grid-cols-[4rem_4rem_2rem_minmax(0,1fr)] bg-red-50 px-3 py-1 font-mono text-xs text-red-950 dark:bg-red-950/30 dark:text-red-100'
+                  ? 'grid grid-cols-[4rem_4rem_2rem_minmax(0,1fr)] bg-[var(--badge-danger-bg)] px-3 py-1 font-mono text-xs text-[var(--badge-danger-fg)]'
                   : row.kind === 'add'
-                    ? 'grid grid-cols-[4rem_4rem_2rem_minmax(0,1fr)] bg-emerald-50 px-3 py-1 font-mono text-xs text-emerald-950 dark:bg-emerald-950/30 dark:text-emerald-100'
+                    ? 'grid grid-cols-[4rem_4rem_2rem_minmax(0,1fr)] bg-[var(--badge-success-bg)] px-3 py-1 font-mono text-xs text-[var(--badge-success-fg)]'
                     : 'grid grid-cols-[4rem_4rem_2rem_minmax(0,1fr)] px-3 py-1 font-mono text-xs'
               }
               data-testid={`merge-variant-diff-row-${row.kind}`}

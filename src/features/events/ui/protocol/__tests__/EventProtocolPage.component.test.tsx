@@ -745,3 +745,38 @@ it('renders an empty draft and an alternate agenda section without duplicating i
   expect(screen.getByText('Review Budget')).toBeTruthy();
   expect(screen.queryByText('Short note')).toBeNull();
 });
+
+it('shares the date for short time ranges and keeps both dates across local midnight', () => {
+  const plannedStartAt = Date.UTC(2030, 0, 10, 22, 30);
+  const plannedEndAt = plannedStartAt + 15 * 60_000;
+  const completedAt = plannedStartAt + 60 * 60_000;
+  render(
+    <EventProtocolReport
+      eventId={eventId}
+      snapshot={{
+        ...snapshot,
+        timeZone: 'Europe/Berlin',
+        items: [
+          {
+            ...snapshot.items[0]!,
+            plannedStartAt,
+            plannedEndAt,
+            activatedAt: plannedStartAt,
+            completedAt,
+          },
+        ],
+      }}
+    />
+  );
+  const dates = new Intl.DateTimeFormat('en', {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+    timeZone: 'Europe/Berlin',
+  });
+  expect(screen.getByText('Planned').nextElementSibling?.textContent).toBe(
+    dates.formatRange(plannedStartAt, plannedEndAt)
+  );
+  expect(screen.getByText('Actual').nextElementSibling?.textContent).toBe(
+    dates.formatRange(plannedStartAt, completedAt)
+  );
+});

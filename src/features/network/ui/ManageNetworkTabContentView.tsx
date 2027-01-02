@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { RoleTag } from '@/features/groups/ui/RoleTag';
 import { Button } from '@/features/shared/ui/ui/button';
+import { MembershipDate } from '@/features/shared/ui/data-table/MembershipDate';
 import { ManagementSection, ManagementToolbar } from '@/features/shared/ui/form';
 import { FilterButton } from '@/features/shared/ui/filter-controls';
 import {
@@ -495,8 +496,9 @@ export function ManageNetworkTabContentView({
       <RightBadge right={row.rel.with_right ?? ''} />
     );
 
-  const renderRequestDateCell = (row: RequestTableRow) =>
-    row.rel.created_at ? new Date(row.rel.created_at).toLocaleDateString() : '-';
+  const renderRequestDateCell = (row: RequestTableRow) => (
+    <MembershipDate value={row.rel.created_at} emptyLabel="-" />
+  );
 
   const renderRequestEditAction = (row: RequestTableRow) => {
     const display = getCurrentGroupRelationshipDisplay(row.rel, groupId);
@@ -913,7 +915,7 @@ export function ManageNetworkTabContentView({
         ) : null}
       </header>
 
-      <ManagementToolbar className="items-stretch md:items-end">
+      <ManagementToolbar data-relationship-filters className="items-stretch md:items-end">
         <div className="min-w-0 flex-1">
           <EntitySearchBar
             searchQuery={searchQuery}
@@ -947,6 +949,7 @@ export function ManageNetworkTabContentView({
 
       {incomingRequests.length > 0 && (
         <ManagementSection
+          data-roster="relationships"
           title={
             <span className="flex flex-wrap items-center gap-2">
               <Clock className="h-4 w-4" />
@@ -991,6 +994,7 @@ export function ManageNetworkTabContentView({
       {outgoingRequests.length > 0 && (
         <div data-tutorial-anchor="tutorial-network-pending">
           <ManagementSection
+            data-roster="relationships"
             title={
               <span className="flex flex-wrap items-center gap-2">
                 <Clock className="h-4 w-4" />
@@ -1039,6 +1043,7 @@ export function ManageNetworkTabContentView({
         }
       >
         <ManagementSection
+          data-roster="relationships"
           title={
             <span className="flex flex-wrap items-center gap-2">
               <Network className="h-4 w-4" />
@@ -1055,7 +1060,7 @@ export function ManageNetworkTabContentView({
               ariaLabel={t('common.network.activeRelationships')}
               columns={activeRelationshipColumns as ColumnDef<any>[]}
               source={activeRelationshipSource}
-              emptyTitle={t('common.network.activeRelationships')}
+              emptyTitle={t('features.groups.network.noRelationships')}
             />
           ) : (
             <DataTable
@@ -1066,8 +1071,12 @@ export function ManageNetworkTabContentView({
                 `${relationship.group.id}-${relationship.type}-${index}`
               }
               enablePagination={false}
-              emptyTitle={t('common.network.activeRelationships')}
-              emptyDescription={t('common.network.noRelationshipsFound')}
+              emptyTitle={t('features.groups.network.noRelationships')}
+              emptyDescription={
+                searchQuery || manageRightFilter.size || directionFilter !== 'all'
+                  ? t('common.network.noRelationshipsFound')
+                  : undefined
+              }
             />
           )}
         </ManagementSection>

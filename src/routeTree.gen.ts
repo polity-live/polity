@@ -158,6 +158,7 @@ import { Route as AuthedGroupIdBlogIndexRouteImport } from './routes/_authed/gro
 import { Route as AuthedGroupIdBlogEntryIdRouteImport } from './routes/_authed/group/$id/blog/$entryId'
 import { Route as AuthedGroupIdEditorIndexRouteImport } from './routes/_authed/group/$id/editor/index'
 import { Route as AuthedGroupIdEditorDocIdRouteImport } from './routes/_authed/group/$id/editor/$docId'
+import { Route as AuthedGroupIdOperationSectionRouteImport } from './routes/_authed/group/$id/operation_.$section'
 import { Route as AuthedGroupIdStudioIndexRouteImport } from './routes/_authed/group/$id/studio/index'
 import { Route as AuthedGroupIdStudioProjectIdRouteImport } from './routes/_authed/group/$id/studio/$projectId'
 import { Route as AuthedUserIdBlogEntryIdRouteImport } from './routes/_authed/user/$id/blog/$entryId'
@@ -947,6 +948,12 @@ const AuthedGroupIdEditorDocIdRoute =
     path: '/$docId',
     getParentRoute: () => AuthedGroupIdEditorRoute,
   } as any)
+const AuthedGroupIdOperationSectionRoute =
+  AuthedGroupIdOperationSectionRouteImport.update({
+    id: '/operation_/$section',
+    path: '/operation/$section',
+    getParentRoute: () => AuthedGroupIdRoute,
+  } as any)
 const AuthedGroupIdStudioIndexRoute =
   AuthedGroupIdStudioIndexRouteImport.update({
     id: '/',
@@ -1164,6 +1171,7 @@ export interface FileRoutesByFullPath {
   '/event/$id/studio/$projectId': typeof AuthedEventIdStudioProjectIdRoute
   '/group/$id/blog/$entryId': typeof AuthedGroupIdBlogEntryIdRouteWithChildren
   '/group/$id/editor/$docId': typeof AuthedGroupIdEditorDocIdRoute
+  '/group/$id/operation/$section': typeof AuthedGroupIdOperationSectionRoute
   '/group/$id/studio/$projectId': typeof AuthedGroupIdStudioProjectIdRoute
   '/user/$id/blog/$entryId': typeof AuthedUserIdBlogEntryIdRouteWithChildren
   '/user/$id/editor/$docId': typeof AuthedUserIdEditorDocIdRoute
@@ -1313,6 +1321,7 @@ export interface FileRoutesByTo {
   '/event/$id/agenda/$agendaItemId': typeof AuthedEventIdAgendaAgendaItemIdRoute
   '/event/$id/studio/$projectId': typeof AuthedEventIdStudioProjectIdRoute
   '/group/$id/editor/$docId': typeof AuthedGroupIdEditorDocIdRoute
+  '/group/$id/operation/$section': typeof AuthedGroupIdOperationSectionRoute
   '/group/$id/studio/$projectId': typeof AuthedGroupIdStudioProjectIdRoute
   '/user/$id/editor/$docId': typeof AuthedUserIdEditorDocIdRoute
   '/event/$id/agenda': typeof AuthedEventIdAgendaIndexRoute
@@ -1476,6 +1485,7 @@ export interface FileRoutesById {
   '/_authed/event/$id/studio/$projectId': typeof AuthedEventIdStudioProjectIdRoute
   '/_authed/group/$id/blog/$entryId': typeof AuthedGroupIdBlogEntryIdRouteWithChildren
   '/_authed/group/$id/editor/$docId': typeof AuthedGroupIdEditorDocIdRoute
+  '/_authed/group/$id/operation_/$section': typeof AuthedGroupIdOperationSectionRoute
   '/_authed/group/$id/studio/$projectId': typeof AuthedGroupIdStudioProjectIdRoute
   '/_authed/user/$id/blog/$entryId': typeof AuthedUserIdBlogEntryIdRouteWithChildren
   '/_authed/user/$id/editor/$docId': typeof AuthedUserIdEditorDocIdRoute
@@ -1640,6 +1650,7 @@ export interface FileRouteTypes {
     | '/event/$id/studio/$projectId'
     | '/group/$id/blog/$entryId'
     | '/group/$id/editor/$docId'
+    | '/group/$id/operation/$section'
     | '/group/$id/studio/$projectId'
     | '/user/$id/blog/$entryId'
     | '/user/$id/editor/$docId'
@@ -1789,6 +1800,7 @@ export interface FileRouteTypes {
     | '/event/$id/agenda/$agendaItemId'
     | '/event/$id/studio/$projectId'
     | '/group/$id/editor/$docId'
+    | '/group/$id/operation/$section'
     | '/group/$id/studio/$projectId'
     | '/user/$id/editor/$docId'
     | '/event/$id/agenda'
@@ -1951,6 +1963,7 @@ export interface FileRouteTypes {
     | '/_authed/event/$id/studio/$projectId'
     | '/_authed/group/$id/blog/$entryId'
     | '/_authed/group/$id/editor/$docId'
+    | '/_authed/group/$id/operation_/$section'
     | '/_authed/group/$id/studio/$projectId'
     | '/_authed/user/$id/blog/$entryId'
     | '/_authed/user/$id/editor/$docId'
@@ -3071,6 +3084,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedGroupIdEditorDocIdRouteImport
       parentRoute: typeof AuthedGroupIdEditorRoute
     }
+    '/_authed/group/$id/operation_/$section': {
+      id: '/_authed/group/$id/operation_/$section'
+      path: '/operation/$section'
+      fullPath: '/group/$id/operation/$section'
+      preLoaderRoute: typeof AuthedGroupIdOperationSectionRouteImport
+      parentRoute: typeof AuthedGroupIdRoute
+    }
     '/_authed/group/$id/studio/': {
       id: '/_authed/group/$id/studio/'
       path: '/'
@@ -3346,6 +3366,7 @@ interface AuthedGroupIdRouteChildren {
   AuthedGroupIdSettingsRoute: typeof AuthedGroupIdSettingsRoute
   AuthedGroupIdStudioRoute: typeof AuthedGroupIdStudioRouteWithChildren
   AuthedGroupIdIndexRoute: typeof AuthedGroupIdIndexRoute
+  AuthedGroupIdOperationSectionRoute: typeof AuthedGroupIdOperationSectionRoute
 }
 
 const AuthedGroupIdRouteChildren: AuthedGroupIdRouteChildren = {
@@ -3362,6 +3383,7 @@ const AuthedGroupIdRouteChildren: AuthedGroupIdRouteChildren = {
   AuthedGroupIdSettingsRoute: AuthedGroupIdSettingsRoute,
   AuthedGroupIdStudioRoute: AuthedGroupIdStudioRouteWithChildren,
   AuthedGroupIdIndexRoute: AuthedGroupIdIndexRoute,
+  AuthedGroupIdOperationSectionRoute: AuthedGroupIdOperationSectionRoute,
 }
 
 const AuthedGroupIdRouteWithChildren = AuthedGroupIdRoute._addFileChildren(

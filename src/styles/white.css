@@ -1,0 +1,119 @@
+/* White uses the canvas as the default surface. Keep solid ink for primary
+   actions and let selection, not the entire tab rail, carry a background. */
+:root[data-app-design='white'] {
+  --ui-field: var(--muted);
+  --ui-hairline: color-mix(in srgb, var(--foreground) 7%, transparent);
+  --ui-selection: color-mix(in srgb, var(--foreground) 6%, var(--background));
+  --ui-button-radius: 0.75rem;
+  --ui-field-radius: 0.75rem;
+  --ui-card-radius: 1rem;
+  --ui-shadow: 0 2px 6px #00000005, 0 12px 30px -14px #00000016;
+  --ui-title: clamp(1.75rem, 2.4vw, 2.125rem);
+
+  & [data-slot='app-shell-page-frame'] {
+    --shadow-panel: var(--ui-shadow);
+    --shadow-card: var(--ui-shadow);
+  }
+  &
+    :is(
+      [data-slot='workspace-header'],
+      [data-slot='page-header'],
+      [data-slot='entity-page-shell-header']
+    )
+    h1,
+  & [data-ui-wiki-title],
+  & [data-slot='dialog-title'] {
+    font-weight: 750;
+    letter-spacing: -0.043em;
+  }
+  &
+    :is(
+      [data-slot='panel-title'],
+      [data-slot='card-title'],
+      [data-timeline-card-header] h3,
+      [data-slot='conversation-title']
+    ) {
+    font-weight: 700;
+    letter-spacing: -0.025em;
+  }
+  &
+    [data-ui-control='button']:is(
+      [data-ui-variant='default'],
+      [data-ui-variant='outline'],
+      [data-ui-variant='secondary']
+    ) {
+    box-shadow: none;
+  }
+  & [data-ui-control='button'][data-ui-variant='default']:not(:disabled) {
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  & :is([data-slot='tabs-list'], [data-slot='conversation-filters']) {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    gap: 0.25rem;
+    padding: 0.125rem 0;
+  }
+  & :is([data-slot='tabs-trigger'], [data-slot='conversation-filters'] > button) {
+    font-size: 0.875rem;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    border-radius: 0.625rem;
+    color: var(--muted-foreground);
+    background: transparent;
+    box-shadow: none;
+    border: 0;
+    &:is(:hover, :focus-visible) {
+      color: var(--foreground);
+    }
+    &:is([data-state='active'], [aria-pressed='true']) {
+      font-weight: 700;
+      color: var(--foreground);
+      background: var(--ui-selection);
+    }
+  }
+  & [data-navigation-type] [data-nav-selected='true'] {
+    background: var(--primary);
+    color: var(--primary-foreground);
+    & svg {
+      color: inherit;
+    }
+  }
+  & [data-ui-list='conversations'] {
+    & > [data-slot='separator'] {
+      background: transparent;
+    }
+    & [data-slot='conversation-results'] {
+      scrollbar-color: transparent transparent;
+      &:hover {
+        scrollbar-color: var(--ui-hairline) transparent;
+      }
+    }
+    & [data-conversation-id] {
+      border-radius: 0.875rem;
+      padding-block: 0.875rem;
+      & .text-muted-foreground {
+        font-weight: 500;
+      }
+    }
+  }
+  & [data-ui-messages] > [data-message-thread] {
+    border: 0;
+    box-shadow: none;
+    background: transparent;
+    border-radius: 0;
+  }
+  & [data-message-thread='empty'] p:first-child {
+    font-size: 1.375rem;
+    line-height: 1.25;
+    letter-spacing: -0.035em;
+    font-weight: 700;
+  }
+  @media (min-width: 768px) {
+    & [data-ui-messages] > [data-ui-list='conversations'] {
+      border-inline-end: 1px solid var(--ui-hairline);
+      padding-inline-end: 1rem;
+    }
+  }
+}

@@ -264,6 +264,8 @@ describe('meeting presentational coverage', () => {
     expect(screen.getByText('A')).toBeTruthy();
     expect(screen.getByText('U')).toBeTruthy();
     expect(screen.getByText('Bring documents')).toBeTruthy();
+    expect(screen.getByText('features.meet.participants.status.confirmed')).toBeTruthy();
+    expect(screen.getByText('features.meet.participants.status.pending')).toBeTruthy();
     expect(screen.getByText('@generated.inline.0025_unknown_50d8b4a9')).toBeTruthy();
   });
 

@@ -5,8 +5,9 @@ import { usePreferenceActions } from '../preferences/usePreferenceActions';
 import { usePreferenceState } from '../preferences/usePreferenceState';
 import {
   appearanceThemeDefinitionSchema,
-  BUILTIN_THEMES,
-  getBuiltinTheme,
+  APP_THEMES,
+  APP_SURFACES,
+  getAppTheme,
   POLITY_THEME,
   type AppearanceThemeDefinition,
 } from '@/features/shared/appearance-theme';
@@ -38,7 +39,7 @@ export function definitionFromThemeRow(row: ThemeRowLike): AppearanceThemeDefini
     id: row.id,
     slug: row.slug,
     name: row.name,
-    description: row.description ?? undefined,
+    description: typeof row.description === 'string' ? row.description : undefined,
     kind: row.kind,
     groupId: row.group_id ?? null,
     ownerId: row.created_by_id ?? null,
@@ -63,11 +64,28 @@ export function useAvailableAppearanceThemes() {
     [catalogRows]
   );
 
+  // Only offer the two app-only IDs once the installed server can persist them.
+  const builtinThemes = useMemo(
+    () =>
+      APP_THEMES.filter(
+        theme =>
+          !APP_SURFACES.includes(theme) ||
+          (Array.isArray(catalogRows) &&
+            catalogRows.some(
+              row =>
+                row.kind === 'builtin' &&
+                row.id === theme.id &&
+                row.slug === theme.slug &&
+                row.current_revision?.status === 'published'
+            ))
+      ),
+    [catalogRows]
+  );
   return {
-    builtinThemes: BUILTIN_THEMES,
+    builtinThemes,
     groupThemes: customThemes.filter(theme => theme.kind === 'group'),
     personalThemes: customThemes.filter(theme => theme.kind === 'personal'),
-    themes: [...BUILTIN_THEMES, ...customThemes],
+    themes: [...builtinThemes, ...customThemes],
     isLoading: result.type === 'unknown',
   };
 }
@@ -77,7 +95,7 @@ export function useAppearanceThemeSync(): void {
   const { updateAppearanceTheme } = usePreferenceActions();
   const setAppearanceTheme = useThemeStore(state => state.setAppearanceTheme);
   const previousFallback = useRef<string | null>(null);
-  const builtin = getBuiltinTheme(appearanceThemeId);
+  const builtin = getAppTheme(appearanceThemeId);
   const [selectedRow, selectedResult] = useQuery(
     !preferenceLoading && !builtin && appearanceThemeId
       ? queries.appearanceThemes.selectedGroupTheme({ themeId: appearanceThemeId })
@@ -96,7 +114,7 @@ export function useAppearanceThemeSync(): void {
       setAppearanceTheme(POLITY_THEME);
       return;
     }
-    if (selectedResult.type === 'unknown') return;
+    if (selectedResult.type !== 'complete') return;
 
     const definition = selectedRow ? definitionFromThemeRow(selectedRow as ThemeRowLike) : null;
     if (definition) {

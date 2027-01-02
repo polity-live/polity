@@ -16,7 +16,7 @@ interface LinksSectionProps {
 
 export function LinksSection({ links, addLinkButton }: LinksSectionProps) {
   return (
-    <Card>
+    <Card surface="canvas">
       <CardHeader>
         <div className="flex items-center justify-between">
           <CardTitle>{translateText('generated.inline.0799_links_014bcd65')}</CardTitle>

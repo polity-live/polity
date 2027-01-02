@@ -284,9 +284,8 @@ describe('useCreatePaymentForm', () => {
     expect(outcome).toMatchObject({ status: 'success' });
     expect(outcome).toMatchObject({
       target: {
-        to: '/group/$id/operation',
-        params: { id: 'group-1' },
-        hash: 'payments',
+        to: '/group/$id/operation/$section',
+        params: { id: 'group-1', section: 'payments' },
       },
     });
     expect(createPayment).toHaveBeenCalledWith(
@@ -499,7 +498,10 @@ describe('useCreatePaymentForm', () => {
     expect(finalizationMocks.wait).toHaveBeenCalledOnce();
     expect(reportProgress).toHaveBeenCalledTimes(4);
     expect(setRecoveryTarget).toHaveBeenCalledWith(
-      expect.objectContaining({ to: '/group/$id/operation', hash: 'payments' })
+      expect.objectContaining({
+        to: '/group/$id/operation/$section',
+        params: { id: 'group-1', section: 'payments' },
+      })
     );
     const firstFinalization = finalizationMocks.track.mock.calls[0]?.[0];
     expect(firstFinalization.retry).toEqual(expect.any(Function));

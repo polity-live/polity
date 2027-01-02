@@ -1,3 +1,4 @@
+import { useLanguageStore } from '@/features/shared/global-state/language.store';
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
 import { differenceInCalendarDays } from 'date-fns';
 import {
@@ -6,6 +7,10 @@ import {
   isLocalEndOfDay,
   toLocalDeadlineTimestamp,
 } from '@/features/shared/logic/localDateTime';
+
+function todoLocale() {
+  return useLanguageStore.getState().language === 'de' ? 'de-DE' : 'en-US';
+}
 
 function parseTodoDate(value: Date | number | string): Date {
   if (value instanceof Date) return value;
@@ -18,7 +23,7 @@ function parseTodoDate(value: Date | number | string): Date {
 export function formatTodoTime(value: Date | number | string): string | null {
   const date = parseTodoDate(value);
   if (isLocalEndOfDay(date)) return null;
-  return date.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+  return date.toLocaleTimeString(todoLocale(), { hour: '2-digit', minute: '2-digit' });
 }
 
 function withOptionalTime(label: string, date: Date): string {
@@ -48,7 +53,7 @@ export function formatTodoDate(timestamp: number | string, referenceTime = Date.
     );
   }
 
-  const dateLabel = date.toLocaleDateString(undefined, {
+  const dateLabel = date.toLocaleDateString(todoLocale(), {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
@@ -58,7 +63,7 @@ export function formatTodoDate(timestamp: number | string, referenceTime = Date.
 
 export function formatTodoDateTime(timestamp: number | string): string {
   const date = parseTodoDate(timestamp);
-  return date.toLocaleString();
+  return date.toLocaleString(todoLocale(), { dateStyle: 'medium', timeStyle: 'short' });
 }
 
 export function isOverdue(

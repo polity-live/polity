@@ -62,7 +62,7 @@ export function SearchField({
       errorClassName={errorClassName}
     >
       {({ id, describedBy, invalid }) => (
-        <div className="relative">
+        <div data-slot="search-field" className="relative">
           <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" />
           <Input
             {...props}
@@ -75,7 +75,7 @@ export function SearchField({
             required={required}
             className={cn(
               'pl-9',
-              showEmptyEndAdornment ? 'pr-20' : 'pr-9',
+              showEmptyEndAdornment ? 'pr-20' : value ? 'pr-9' : 'pr-3 text-ellipsis',
               className,
               inputClassName
             )}
@@ -86,7 +86,12 @@ export function SearchField({
               variant="ghost"
               size="icon"
               className="absolute top-1/2 right-1 size-7 -translate-y-1/2 rounded-md"
-              onClick={() => onValueChange('')}
+              onClick={event => {
+                event.currentTarget.ownerDocument
+                  .getElementById(id)
+                  ?.focus({ preventScroll: true });
+                onValueChange('');
+              }}
             >
               <X className="size-4" />
               <span className="sr-only">{clearLabel}</span>

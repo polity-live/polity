@@ -6,7 +6,8 @@ import { cn } from '@/features/shared/utils/utils';
 export function AgendaPageShell({ className, ...props }: ComponentProps<'div'>) {
   return (
     <div
-      className={cn('mx-auto w-full max-w-7xl space-y-6 pt-2 pb-10 sm:space-y-7', className)}
+      data-ui-agenda
+      className={cn('mx-auto w-full max-w-7xl space-y-5 pt-1 pb-10 sm:space-y-6', className)}
       {...props}
     />
   );
@@ -15,6 +16,7 @@ export function AgendaPageShell({ className, ...props }: ComponentProps<'div'>) 
 export function AgendaSurface({ className, ...props }: ComponentProps<'section'>) {
   return (
     <section
+      data-agenda-surface
       className={cn(
         'bg-card/70 border-border/70 overflow-hidden rounded-xl border shadow-none',
         className

@@ -33,6 +33,20 @@ afterEach(() => {
 });
 
 describe('DocsSearch action contracts', () => {
+  it('only claims the slash shortcut outside text entry and system shortcuts', () => {
+    render(
+      <DocsSearchProvider>
+        <input aria-label="Other field" />
+      </DocsSearchProvider>
+    );
+    const field = document.querySelector('[aria-label="Other field"]')!;
+    expect(fireEvent.keyDown(field, { key: '/' })).toBe(true);
+    for (const modifier of ['altKey', 'ctrlKey', 'metaKey', 'isComposing']) {
+      expect(fireEvent.keyDown(document, { key: '/', [modifier]: true })).toBe(true);
+    }
+    expect(fireEvent.keyDown(document, { key: '/' })).toBe(false);
+  });
+
   it('selects a result and opens all results through stable search intents', () => {
     search.matches = [
       {

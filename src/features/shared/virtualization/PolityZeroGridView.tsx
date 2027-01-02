@@ -1,6 +1,9 @@
 import { useCollectionPresentation } from '@/features/shared/ui/collections/CollectionScope';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 
+import { rowAttributes } from '@rocicorp/zero-virtual/react';
+import { ZeroVirtualSpacer } from './ZeroVirtualSpacer';
+import { usePolityZeroWindowList } from './usePolityZeroList';
 import { usePolityZeroGrid } from './usePolityZeroGrid';
 import { usePolityHistoryScrollState } from './usePolityHistoryScrollState';
 
@@ -28,10 +31,90 @@ export interface PolityZeroGridViewProps<TRow, TStart, TContext> {
   renderEmpty: () => ReactNode;
   permalinkID?: string | null;
   viewportClassName?: string;
+  windowScroll?: boolean;
 }
 
 /** Responsive, measured, cursor-paged grid using the shared Polity runtime. */
-export function PolityZeroGridView<TRow, TStart, TContext>({
+export function PolityZeroGridView<TRow, TStart, TContext>(
+  props: PolityZeroGridViewProps<TRow, TStart, TContext>
+) {
+  return props.windowScroll ? <WindowGrid {...props} /> : <ContainedGrid {...props} />;
+}
+
+function WindowGrid<TRow, TStart, TContext>({
+  context,
+  layoutKey,
+  historyKey,
+  estimateSize,
+  gap = 16,
+  overscan = 8,
+  getLanes,
+  getRowKey,
+  toStartRow,
+  getPageQuery,
+  getSingleQuery,
+  renderRow,
+  renderSkeleton,
+  renderEmpty,
+  permalinkID,
+}: PolityZeroGridViewProps<TRow, TStart, TContext>) {
+  const collection = useCollectionPresentation();
+  const compact = (layoutKey ?? collection?.view) === 'compact';
+  const ref = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(0);
+  useLayoutEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+    const observer = new ResizeObserver(() => setWidth(node.clientWidth));
+    observer.observe(node);
+    setWidth(node.clientWidth);
+    return () => observer.disconnect();
+  }, []);
+  const lanes = compact ? 1 : getLanes(width);
+  const list = usePolityZeroWindowList<TContext, TRow, TStart>({
+    listContextParams: context,
+    scrollStateKey: historyKey + ':' + (compact ? 'compact' : 'cards'),
+    getScrollElement: useCallback(() => ref.current, []),
+    estimateSize: useCallback(
+      () => (compact ? 76 : estimateSize) + gap,
+      [compact, estimateSize, gap]
+    ),
+    lanes,
+    overscan,
+    getPageQuery: getPageQuery as never,
+    getSingleQuery: getSingleQuery as never,
+    getRowKey,
+    toStartRow,
+    permalinkID: permalinkID ?? undefined,
+  });
+  return (
+    <div
+      ref={ref}
+      className="grid [&>[data-zero-virtual-spacer]]:col-span-full"
+      style={{ gridTemplateColumns: 'repeat(' + lanes + ', minmax(0,1fr))', gap }}
+    >
+      {list.rowsEmpty ? (
+        <div className="col-span-full">{renderEmpty()}</div>
+      ) : (
+        <>
+          <ZeroVirtualSpacer position="before" size={list.spaceBefore} />
+          {list.items.map(item => (
+            <div
+              key={item.key}
+              {...rowAttributes(item.index, item.key)}
+              style={{ gridColumn: (item.lane ?? 0) + 1 }}
+            >
+              {item.row ? renderRow(item.row, item.index) : renderSkeleton(item.index)}
+            </div>
+          ))}
+          <ZeroVirtualSpacer position="after" size={list.spaceAfter} />
+        </>
+      )}
+    </div>
+  );
+}
+
+function ContainedGrid<TRow, TStart, TContext>({
   context,
   layoutKey,
   historyKey,

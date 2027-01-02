@@ -13,6 +13,7 @@ export function KanbanBoardShellView({ canManageTodos, controller }: KanbanBoard
         canManageTodos={canManageTodos}
         columns={controller.columns}
         virtualQuery={controller.virtualQuery}
+        taskLabel={controller.taskLabel}
         tasksLabel={controller.tasksLabel}
         draggedTodoId={controller.draggedTodoId}
         onColumnDragOver={controller.onColumnDragOver}

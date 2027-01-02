@@ -38,6 +38,7 @@ export function PendingRequestsTableView({
 
   return (
     <ManagementSection
+      data-roster="pending"
       className="civic-load-card-reveal mb-6 space-y-3"
       style={{ '--civic-load-index': 0 } as CSSProperties}
       title={

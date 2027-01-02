@@ -82,7 +82,7 @@ vi.mock('../../logic/decision-timing', () => ({
 }));
 
 vi.mock('../../logic/decision-status', () => ({
-  getDecisionStatus: () => 'active',
+  getDecisionStatus: () => 'passed',
   isUrgent: () => true,
   isClosingSoon: () => true,
   isOpeningSoon: () => true,
@@ -139,6 +139,7 @@ function installDecisionData() {
     {
       id: 'e-full',
       title: 'Board election',
+      offline_electorate_size: 4,
       description: 'Elect the board',
       status: 'closed',
       visibility: 'private',
@@ -377,6 +378,8 @@ describe('useDecisionTerminal', () => {
       hasConfirmedEventRole: true,
     });
     expect(result.current.decisions.find(item => item.sourceId === 'e-active')).toMatchObject({
+      isEstimatedEnd: true,
+      status: 'open',
       title: 'common.entities.election',
       href: '#',
       visibility: 'public',
@@ -399,6 +402,9 @@ describe('useDecisionTerminal', () => {
       '/amendment/amendment-2'
     );
     expect(result.current.urgentCount).toBeGreaterThan(0);
+    expect(result.current.decisions.find(item => item.sourceId === 'v-active-final')).toMatchObject(
+      { isEstimatedEnd: true, status: 'open' }
+    );
     expect(result.current.activeCount).toBeGreaterThan(0);
     expect(result.current.recentlyClosedCount).toBeGreaterThan(0);
     act(() => result.current.refetch());
@@ -427,7 +433,7 @@ describe('useDecisionTerminal', () => {
     rerender();
     expect(vote()).toMatchObject({ status: 'failed', votedCount: 2 });
     expect(vote()?.resultsState).toBeUndefined();
-    expect(election()).toMatchObject({ status: 'elected', votedCount: 3 });
+    expect(election()).toMatchObject({ status: 'elected', votedCount: 3, totalMembers: 6 });
     expect(election()?.resultsState).toBeUndefined();
 
     mocks.data['vote-manager'] = [];

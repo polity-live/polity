@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Award, CalendarClock, CheckCircle2, Crown, Vote } from 'lucide-react';
+import { EntityMark } from '@/features/shared/ui/collections/EntityMark';
+import { CalendarClock, CheckCircle2, Crown } from 'lucide-react';
 
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
 import { PolityLocalListView } from '@/features/shared/virtualization';
@@ -255,9 +256,9 @@ function LiveDeltaBadge({ delta }: { delta?: DecisionLiveDelta }) {
   return (
     <span
       className={cn(
-        'animate-in fade-in slide-in-from-bottom-1 rounded-md px-1.5 py-0.5 text-xs font-semibold tabular-nums shadow-sm',
-        delta.tone === 'success' && 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60',
-        delta.tone === 'danger' && 'bg-red-100 text-red-700 dark:bg-red-950/60',
+        'motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-1 rounded-md px-1.5 py-0.5 text-xs font-semibold tabular-nums shadow-sm',
+        delta.tone === 'success' && 'bg-[var(--badge-success-bg)] text-[var(--badge-success-fg)]',
+        delta.tone === 'danger' && 'bg-[var(--badge-danger-bg)] text-[var(--badge-danger-fg)]',
         delta.tone === 'neutral' && 'bg-muted text-muted-foreground'
       )}
       aria-live="polite"
@@ -329,14 +330,14 @@ function DecisionMetricsLine({ decision }: { decision: DecisionItem }) {
   }
 
   if (decision.isIndicationPhase) {
-    parts.push(translateText('features.timeline.terminal.indicationShort', 'Ind'));
+    parts.push(translateText('features.events.voting.phases.indication', 'Indication'));
   } else if (decision.phase === 'final') {
     parts.push(translateText('features.timeline.terminal.finalVote', 'Final Vote'));
   }
 
   if (!parts.length) return null;
 
-  return <div className="text-muted-foreground mt-2 text-xs">{parts.join(' · ')}</div>;
+  return <span className="text-muted-foreground text-xs tabular-nums">{parts.join(' · ')}</span>;
 }
 
 export function getVoteResultBarTone(
@@ -402,7 +403,7 @@ function VoteChoiceRows({
   const total = Math.max(0, votes.support + votes.oppose + votes.abstain);
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-1.5">
       {rows.map(row => {
         const percent = total > 0 ? (row.value / total) * 100 : 0;
         const tone = getVoteResultBarTone(decision, row, rows);
@@ -410,13 +411,19 @@ function VoteChoiceRows({
         return (
           <div key={row.key} className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className="min-w-0 flex-1 truncate text-xs font-medium">{row.label}</span>
+              <span className="min-w-0 flex-1 text-[0.8125rem] font-medium [overflow-wrap:anywhere]">
+                {row.label}
+              </span>
               <LiveDeltaBadge delta={getDelta(deltas, row.key)} />
-              <span className="text-muted-foreground shrink-0 text-xs tabular-nums">
+              <span className="shrink-0 text-[0.8125rem] font-semibold tabular-nums">
                 {formatCountPercent(row.value, percent)}
               </span>
             </div>
-            <div className="bg-muted/40 h-1.5 overflow-hidden rounded-full">
+            <div
+              data-slot="vote-result-bar"
+              data-tone={tone}
+              className="h-1.5 overflow-hidden rounded-full"
+            >
               <div
                 className={cn('h-full rounded-full', getResultBarClassName(tone))}
                 style={{ width: `${normalizePercent(percent)}%` }}
@@ -507,28 +514,30 @@ function ElectionCandidateRows({
   if (!rows.length) return null;
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-1.5">
       {rows.map(candidate => (
         <div
           key={candidate.id}
           className={cn(
-            'bg-background/60 space-y-1.5 rounded-md border px-2.5 py-2',
+            'space-y-1',
             candidate.isWinner &&
-              'border-[var(--badge-warning-border)] bg-[var(--badge-warning-bg)]'
+              'rounded-md border border-[var(--badge-warning-border)] bg-[var(--badge-warning-bg)] p-1.5'
           )}
           data-election-candidate-row="true"
           data-winner={candidate.isWinner ? 'true' : undefined}
         >
           <div className="flex items-center gap-2">
-            <Avatar className="h-8 w-8 shrink-0 rounded-md">
+            <Avatar className="size-6 shrink-0 rounded-full">
               <AvatarImage src={candidate.avatarUrl} alt={candidate.label} />
-              <AvatarFallback className="rounded-md text-xs font-semibold">
+              <AvatarFallback className="rounded-full text-[0.6875rem] font-semibold">
                 {getInitials(candidate.label)}
               </AvatarFallback>
             </Avatar>
             <div className="min-w-0 flex-1">
               <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-                <span className="truncate text-xs font-medium">{candidate.label}</span>
+                <span className="text-[0.8125rem] font-medium [overflow-wrap:anywhere]">
+                  {candidate.label}
+                </span>
                 {candidate.isWinner ? (
                   <BadgeControl tone="warning" size="tiny" className="gap-1">
                     <Crown className="h-3 w-3" />
@@ -538,11 +547,11 @@ function ElectionCandidateRows({
               </div>
             </div>
             <LiveDeltaBadge delta={getDelta(deltas, `candidate:${candidate.id}`)} />
-            <span className="text-muted-foreground shrink-0 text-xs tabular-nums">
+            <span className="shrink-0 text-[0.8125rem] font-semibold tabular-nums">
               {formatCountPercent(candidate.value, candidate.percent)}
             </span>
           </div>
-          <div className="bg-muted/40 h-1.5 overflow-hidden rounded-full">
+          <div data-slot="vote-result-bar" className="h-1 overflow-hidden rounded-full">
             <div
               className={cn('h-full rounded-full', candidate.isWinner ? 'bg-brand' : 'bg-brand/70')}
               style={{ width: `${normalizePercent(candidate.percent)}%` }}
@@ -572,6 +581,7 @@ function DecisionTime({ decision }: { decision: DecisionItem }) {
   return (
     <CountdownTimer
       endsAt={decision.endsAt}
+      estimated={decision.isEstimatedEnd}
       compact
       compactLabel={translateText('features.timeline.terminal.closesIn', 'Closes in')}
     />
@@ -609,14 +619,15 @@ function DecisionPanelRow({
   deltas?: DecisionLiveDelta[];
   onVoteDecision: (decision: DecisionItem) => void;
 }) {
-  const Icon = decision.type === 'vote' ? Vote : Award;
   const total = getDecisionTotal(decision);
 
   return (
     <article
       className={cn(
-        'bg-card hover:bg-muted/20 rounded-md border p-3 shadow-sm transition-colors',
-        decision.isUrgent && !decision.isClosed && 'border-destructive/40 bg-destructive/5'
+        'decision-entry border-b px-1 py-3 motion-safe:transition-colors',
+        decision.isUrgent &&
+          !decision.isClosed &&
+          'border-l-destructive bg-destructive/5 border-l-2'
       )}
       data-testid={decision.type === 'vote' ? 'vote-row' : 'election-row'}
       data-vote-id={decision.type === 'vote' ? decision.sourceId : undefined}
@@ -625,14 +636,12 @@ function DecisionPanelRow({
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <div className="flex min-w-0 items-center gap-2">
-            <span className="bg-muted text-muted-foreground flex h-8 w-8 shrink-0 items-center justify-center rounded-md border">
-              <Icon className="h-4 w-4" />
-            </span>
+            <EntityMark type={decision.type} />
             <div className="min-w-0">
               <DecisionLink
                 href={decision.href}
                 data-action-id="decision-terminal.widget.decision.open"
-                className="block truncate text-sm font-semibold"
+                className="line-clamp-2 text-sm leading-snug font-semibold break-words"
               >
                 {decision.title}
               </DecisionLink>
@@ -648,7 +657,7 @@ function DecisionPanelRow({
         </div>
       </div>
 
-      <div className="mt-3">
+      <div data-slot="decision-results" className="mt-2">
         {decision.resultsState ? (
           <DecisionResultsNotice state={decision.resultsState} />
         ) : decision.type === 'election' ? (
@@ -659,13 +668,14 @@ function DecisionPanelRow({
       </div>
 
       {(!decision.resultsState || decision.canOpenVoteDialog) && (
-        <div className="mt-3 flex items-center justify-between gap-3">
+        <div data-slot="decision-footer" className="mt-2 flex items-center justify-between gap-2">
           {!decision.resultsState && (
-            <div className="text-muted-foreground flex min-w-0 items-center gap-2 text-xs">
-              <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
-              <span className="truncate">
+            <div className="text-muted-foreground flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-xs">
+              <span className="inline-flex items-center gap-1 font-medium tabular-nums">
+                <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
                 {formatInt(total)} {translateText('features.timeline.terminal.votes', 'votes')}
               </span>
+              <DecisionMetricsLine decision={decision} />
             </div>
           )}
           {decision.canOpenVoteDialog ? (
@@ -673,8 +683,6 @@ function DecisionPanelRow({
           ) : null}
         </div>
       )}
-
-      {!decision.resultsState && <DecisionMetricsLine decision={decision} />}
     </article>
   );
 }
@@ -696,7 +704,10 @@ function VirtualDecisionList({
       getItemKey={decision => `${widget.id}:${decision.sourceId}`}
       estimateSize={168}
       overscan={6}
-      className="h-full overflow-auto p-2"
+      className={cn(
+        'decision-list h-full overflow-auto pl-2',
+        decisions.length === 1 && 'decision-list-single'
+      )}
       renderItem={decision => (
         <DecisionPanelRow
           decision={decision}

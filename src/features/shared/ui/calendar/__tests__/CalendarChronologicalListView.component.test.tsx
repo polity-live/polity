@@ -90,6 +90,7 @@ describe('CalendarChronologicalListView', () => {
     mocks.attachViewport = true;
     mocks.markerState = 'visible';
     Element.prototype.scrollIntoView = vi.fn();
+    Element.prototype.scrollTo = vi.fn();
   });
 
   afterEach(() => {
@@ -120,15 +121,34 @@ describe('CalendarChronologicalListView', () => {
 
   it('scrolls directly to today and keeps an unchanged marker state', () => {
     render(view({ items: [{ date: Date.now(), id: 'today' }], itemMotion: 'place' }));
-    expect(Element.prototype.scrollIntoView).toHaveBeenCalledWith({ block: 'start' });
+    expect(Element.prototype.scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
+    expect(Element.prototype.scrollIntoView).not.toHaveBeenCalled();
     expect(mocks.contentProps.todayMarkerState).toBe('visible');
     expect(mocks.markerViewport).toHaveBeenCalled();
 
     act(() => mocks.contentProps.scrollToTodayMarker());
-    expect(Element.prototype.scrollIntoView).toHaveBeenLastCalledWith({
+    expect(Element.prototype.scrollTo).toHaveBeenLastCalledWith({
       behavior: 'smooth',
-      block: 'start',
+      top: 0,
     });
+  });
+
+  it('moves only the inner viewport by the marker offset and respects reduced motion', () => {
+    const { getByTestId } = render(view({ items: [{ date: Date.now(), id: 'today' }] }));
+    const viewport = getByTestId('viewport');
+    viewport.scrollTop = 100;
+    vi.spyOn(viewport, 'getBoundingClientRect').mockReturnValue({ top: 145 } as DOMRect);
+    vi.spyOn(getByTestId('marker'), 'getBoundingClientRect').mockReturnValue({
+      top: 205,
+    } as DOMRect);
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    try {
+      act(() => mocks.contentProps.scrollToTodayMarker());
+      expect(viewport.scrollTo).toHaveBeenLastCalledWith({ top: 160, behavior: 'auto' });
+      expect(Element.prototype.scrollIntoView).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('uses a day anchor for non-today dates and updates marker state', () => {
@@ -140,7 +160,8 @@ describe('CalendarChronologicalListView', () => {
         selectedDate: new Date('2025-01-03'),
       })
     );
-    expect(Element.prototype.scrollIntoView).toHaveBeenCalledWith({ block: 'start' });
+    expect(Element.prototype.scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'auto' });
+    expect(Element.prototype.scrollIntoView).not.toHaveBeenCalled();
     expect(mocks.contentProps.todayMarkerState).toBe('above');
 
     mocks.markerState = 'below';

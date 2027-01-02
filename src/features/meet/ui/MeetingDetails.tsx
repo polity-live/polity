@@ -26,12 +26,12 @@ export function MeetingDetails({
   isPast,
   isCancelled = false,
 }: MeetingDetailsProps) {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const duration = calculateDuration(startTime, endTime);
   const status = getMeetingStatus(isAvailable, isPast);
 
   return (
-    <Card className="mb-6">
+    <Card surface="canvas" className="mb-6">
       <CardHeader>
         <CardTitle>{t('features.meet.page.meetingDetails')}</CardTitle>
       </CardHeader>
@@ -40,9 +40,9 @@ export function MeetingDetails({
           <div className="flex items-start gap-3">
             <Calendar className="text-muted-foreground mt-1 h-5 w-5" />
             <div>
-              <p className="font-medium">{formatMeetingDate(startTime)}</p>
+              <p className="font-medium">{formatMeetingDate(startTime, language)}</p>
               <p className="text-muted-foreground text-sm">
-                {formatMeetingTime(startTime)} - {formatMeetingTime(endTime)}
+                {formatMeetingTime(startTime, language)} – {formatMeetingTime(endTime, language)}
               </p>
             </div>
           </div>
@@ -63,7 +63,7 @@ export function MeetingDetails({
             </BadgeControl>
           )}
           <BadgeControl variant="outline" textTransform="capitalize">
-            {formatMeetingType(meetingType)}
+            {formatMeetingType(meetingType, t)}
           </BadgeControl>
         </div>
       </CardContent>

@@ -29,6 +29,7 @@ import type {
 import { useSearchCardState } from '../SearchCardStateProvider';
 import { useTranslation } from '@/features/shared/hooks/use-translation';
 import { resolveAppTutorialFixtureValue } from '@/features/app-tutorial/fixture-copy';
+import { searchSummary } from '../logic/searchSummary';
 import { studioSearchKindLabel } from '../logic/studioSearchLabels';
 
 type SearchResultType = SearchContentItem['type'];
@@ -53,30 +54,7 @@ const TIMELINE_SEARCH_TYPES = new Set<SearchResultType>([
 ]);
 const timelineCardDefinitionCache = new WeakMap<SearchDocument, SearchTimelineCardDefinition>();
 
-const SEARCH_TIMELINE_CARD_CLASS = [
-  'entity-search-card-no-spotlight',
-  'border-0 bg-transparent shadow-none hover:shadow-none',
-  '[&_[data-timeline-card-header]]:rounded-t-2xl',
-  '[&_[data-timeline-card-header]]:border',
-  '[&_[data-timeline-card-header]]:border-b-0',
-  '[&_[data-timeline-card-media]]:max-h-36',
-  '[&_[data-timeline-card-media]]:overflow-hidden',
-  '[&_[data-timeline-card-media]]:rounded-t-2xl',
-  '[&_[data-timeline-card-media]]:border',
-  '[&_[data-timeline-card-media]]:border-border/70',
-  '[&_[data-timeline-card-media]]:border-b-0',
-  '[&_[data-timeline-card-content]]:rounded-b-2xl',
-  '[&_[data-timeline-card-content]]:border-x',
-  '[&_[data-timeline-card-content]]:border-b',
-  '[&_[data-timeline-card-content]]:border-border/70',
-  '[&_[data-timeline-card-content]]:bg-card',
-  '[&_[data-timeline-card-content]]:shadow-sm',
-  '[&_[data-timeline-card-actions]]:mt-3',
-  '[&_[data-timeline-card-actions]]:border-0',
-  '[&_[data-timeline-card-actions]]:bg-transparent',
-  '[&_[data-timeline-card-actions]]:px-4',
-  '[&_[data-timeline-card-actions]]:py-0',
-].join(' ');
+const SEARCH_TIMELINE_CARD_CLASS = 'entity-search-card-no-spotlight';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -165,8 +143,7 @@ function toContentItem(document: SearchDocument): SearchContentItem | null {
   const tags = collectTags(document, payload);
   const groupName = document.group?.name ?? undefined;
   const subtitle = document.subtitle ?? undefined;
-  const description =
-    type === 'user' ? document.summary || undefined : document.summary || document.search_text;
+  const description = searchSummary(document);
   const handle = payload.handle ?? (subtitle?.startsWith('@') ? subtitle.slice(1) : undefined);
   const agendaEventId = getFirstString(
     [payloadRecord, metadata],
@@ -240,7 +217,8 @@ function toContentItem(document: SearchDocument): SearchContentItem | null {
     assigneeCount: getStat(payload, 'assignees', 'assigned'),
     totalCandidates: getStat(payload, 'candidates'),
     authorId: document.owner_user_id,
-    authorName: document.owner_user_id ? document.subtitle : undefined,
+    // An event's subtitle is the venue, never the label of the organizer link.
+    authorName: document.owner_user_id && type !== 'event' ? document.subtitle : undefined,
     authorAvatar: type === 'user' ? document.image_url : undefined,
     stats: {
       reactions: getStat(payload, 'reactions', 'likes', 'upvotes', 'supporters'),
@@ -294,16 +272,18 @@ function SearchFallbackCard({ document }: { document: SearchDocument }) {
   const fallback = t('common.entities.result');
   const payload = asPayload(document.card_payload);
   const tags = collectTags(document, payload).slice(0, 3);
+  const summary = searchSummary(document);
+  const contentType = document.entity_type === 'studio' ? 'studio' : 'action';
   const hashtagTone = getHashtagToneClasses();
 
   return (
     <TimelineCardBase
-      contentType="action"
+      contentType={contentType}
       className={SEARCH_TIMELINE_CARD_CLASS}
       href={getSearchDocumentHref(document)}
     >
       <TimelineCardHeader
-        contentType="action"
+        contentType={contentType}
         title={document.title || fallback}
         href={getSearchDocumentHref(document)}
         subtitle={
@@ -324,26 +304,23 @@ function SearchFallbackCard({ document }: { document: SearchDocument }) {
         }
       />
 
-      <TimelineCardContent>
-        {(document.summary ||
-          (document.entity_type === 'studio' ? null : document.search_text)) && (
-          <p className="text-muted-foreground mb-3 line-clamp-4 text-sm">
-            {document.summary || document.search_text}
-          </p>
-        )}
-        {tags.length > 0 && (
-          <div className="flex flex-wrap gap-1.5">
-            {tags.map(tag => (
-              <span
-                key={tag}
-                className={`inline-flex items-center rounded-md border px-2 py-0.5 text-xs ${hashtagTone.badge}`}
-              >
-                #{tag}
-              </span>
-            ))}
-          </div>
-        )}
-      </TimelineCardContent>
+      {(summary || tags.length > 0) && (
+        <TimelineCardContent className="gap-3">
+          {summary && <p className="text-muted-foreground line-clamp-4 text-sm">{summary}</p>}
+          {tags.length > 0 && (
+            <div className="flex flex-wrap gap-1.5">
+              {tags.map(tag => (
+                <span
+                  key={tag}
+                  className={`inline-flex items-center rounded-md border px-2 py-0.5 text-xs ${hashtagTone.badge}`}
+                >
+                  #{tag}
+                </span>
+              ))}
+            </div>
+          )}
+        </TimelineCardContent>
+      )}
     </TimelineCardBase>
   );
 }
@@ -473,7 +450,7 @@ export const SearchResultCard = memo(function SearchResultCard({
   return (
     <div
       data-tutorial-anchor={document.tutorial_run_id ? 'tutorial-search-result' : undefined}
-      className="h-full rounded-xl"
+      className="polity-result h-full rounded-xl"
     >
       {missingAuthorId ? (
         <IndexedStatementAuthorCard document={displayDocument} authorId={missingAuthorId} />

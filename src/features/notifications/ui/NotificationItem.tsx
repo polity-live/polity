@@ -12,7 +12,17 @@ import { Button } from '@/features/shared/ui/ui/button';
 import { Card, CardContent } from '@/features/shared/ui/ui/card';
 import { LinkSurface } from '@/features/shared/ui/navigation/LinkSurface.tsx';
 import { SmartLink, isPlainLeftClick } from '@/features/shared/ui/navigation/SmartLink.tsx';
-import { Mail, MailOpen, RotateCcw, Trash2, Users } from 'lucide-react';
+import {
+  CalendarDays,
+  EyeOff,
+  FileText,
+  Mail,
+  MailOpen,
+  Newspaper,
+  RotateCcw,
+  Trash2,
+  Users,
+} from 'lucide-react';
 import { cn } from '@/features/shared/utils/utils';
 import type { Notification, NotificationType } from '../types/notification.types';
 import { getNotificationIcon } from '../utils/notificationConstants';
@@ -27,10 +37,6 @@ import {
   useTranslation,
   translate as translateText,
 } from '@/features/shared/hooks/use-translation';
-import {
-  ENTITY_COLORS,
-  type EntityType as EntityColorType,
-} from '@/features/shared/utils/entity-colors';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -93,27 +99,19 @@ function getEntityImage(entity: NotificationEntity) {
   return entity.image_url;
 }
 
+function getEntityType(notification: Notification, entity: NotificationEntity | null) {
+  if (!entity) return null;
+  if (entity === notification.recipient_group || entity === notification.on_behalf_of_group)
+    return 'group';
+  if (entity === notification.recipient_event || entity === notification.on_behalf_of_event)
+    return 'event';
+  if (entity === notification.recipient_amendment || entity === notification.on_behalf_of_amendment)
+    return 'amendment';
+  return 'blog';
+}
+
 function getEntityHref(notification: Notification, entity: NotificationEntity | null) {
-  if (!entity?.id) {
-    return null;
-  }
-
-  if (entity === notification.recipient_group || entity === notification.on_behalf_of_group) {
-    return `/group/${entity.id}`;
-  }
-
-  if (entity === notification.recipient_event || entity === notification.on_behalf_of_event) {
-    return `/event/${entity.id}`;
-  }
-
-  if (
-    entity === notification.recipient_amendment ||
-    entity === notification.on_behalf_of_amendment
-  ) {
-    return `/amendment/${entity.id}`;
-  }
-
-  return `/blog/${entity.id}`;
+  return entity?.id ? '/' + getEntityType(notification, entity) + '/' + entity.id : null;
 }
 
 function getRecipientEntity(notification: Notification) {
@@ -134,14 +132,6 @@ function getOnBehalfEntity(notification: Notification) {
     notification.on_behalf_of_blog ||
     null
   );
-}
-
-function getEntityType(notification: Notification): EntityColorType | null {
-  if (notification.recipient_group || notification.on_behalf_of_group) return 'group';
-  if (notification.recipient_event || notification.on_behalf_of_event) return 'event';
-  if (notification.recipient_amendment || notification.on_behalf_of_amendment) return 'amendment';
-  if (notification.recipient_blog || notification.on_behalf_of_blog) return 'blog';
-  return null;
 }
 
 function getNotificationTone(type: NotificationType): SemanticTone {
@@ -230,6 +220,7 @@ function UserMeta({
     <SmartLink
       data-action-id="notifications.item.navigate.user-avatar"
       href={`/user/${user.id}`}
+      aria-label={userName}
       className="shrink-0"
     >
       <Avatar className="hover:ring-primary h-5 w-5 hover:ring-1">
@@ -264,11 +255,12 @@ function EntityMeta({
   const href = getEntityHref(notification, entity);
   const label = getEntityLabel(entity);
   const avatar = (
-    <Avatar className="h-5 w-5 shrink-0">
+    <Avatar
+      data-entity-mark={getEntityType(notification, entity) ?? undefined}
+      className="h-5 w-5 shrink-0"
+    >
       <AvatarImage src={getEntityImage(entity) ?? undefined} />
-      <AvatarFallback
-        className={featureThemeClassName('notificationNotificationItemInfoContrastBackground')}
-      >
+      <AvatarFallback className="text-[10px] font-semibold text-inherit">
         {getEntityInitial(entity)}
       </AvatarFallback>
     </Avatar>
@@ -280,6 +272,7 @@ function EntityMeta({
         <SmartLink
           data-action-id="notifications.item.navigate.entity-avatar"
           href={href}
+          aria-label={label}
           className="shrink-0"
         >
           {avatar}
@@ -331,14 +324,26 @@ export function NotificationItem({
   const recipientEntity = getRecipientEntity(notification);
   const onBehalfEntity = getOnBehalfEntity(notification);
   const contextEntity = onBehalfEntity || recipientEntity;
-  const entityType = getEntityType(notification);
-  const entityColors = entityType ? ENTITY_COLORS[entityType] : null;
-  const hasEntityContext = Boolean(recipientEntity || onBehalfEntity);
+  const recipient = recipientEntity || onBehalfEntity;
+  const entityType = getEntityType(notification, recipient);
+  const RecipientIcon =
+    entityType === 'event'
+      ? CalendarDays
+      : entityType === 'amendment'
+        ? FileText
+        : entityType === 'blog'
+          ? Newspaper
+          : Users;
   const hasRelatedUser = Boolean(notification.related_user);
   const hasDuplicateActor =
     Boolean(notification.sender?.id) &&
     notification.sender?.id === notification.related_user?.id &&
     Boolean(contextEntity);
+  const actorEntity = hasDuplicateActor ? contextEntity : onBehalfEntity;
+  // A linked recipient in the byline already names the destination.
+  const alreadyNamed =
+    recipient?.id &&
+    getEntityHref(notification, recipient) === getEntityHref(notification, actorEntity);
   const isRead = isNotificationRead(notification);
   const senderName = getDisplayName(notification.sender ?? notification.related_user);
   const { title, message } = localizeNotificationItemCopy(notification, language, {
@@ -352,18 +357,24 @@ export function NotificationItem({
   );
 
   const cardContent = (
-    <CardContent className="flex items-start gap-3 p-3">
-      <div className={cn('mt-0.5 p-1.5', iconTone.surface)}>
-        <Icon className="h-3.5 w-3.5" />
+    <CardContent className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 gap-y-1 px-1 py-4 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:gap-x-4 sm:px-2">
+      <div
+        data-entity-mark={entityType ?? undefined}
+        className={cn(
+          'mt-0.5 grid size-9 shrink-0 place-items-center rounded-full sm:size-10',
+          iconTone.surface
+        )}
+      >
+        <Icon className="size-4" />
       </div>
 
-      <div className="min-w-0 flex-1 space-y-1">
+      <div className="min-w-0 space-y-1 [overflow-wrap:anywhere]">
         {notification.sender || notification.related_user || onBehalfEntity ? (
           <div className="text-muted-foreground flex items-center gap-1.5 text-xs">
             {hasDuplicateActor && contextEntity ? (
               <>
                 <UserMeta user={notification.sender} />
-                <span className="shrink-0">-&gt;</span>
+                <span className="shrink-0">→</span>
                 <EntityMeta notification={notification} entity={contextEntity} />
               </>
             ) : (
@@ -376,7 +387,7 @@ export function NotificationItem({
                   <EntityMeta notification={notification} entity={onBehalfEntity} />
                 ) : null}
                 {(notification.sender || onBehalfEntity) && hasRelatedUser ? (
-                  <span className="shrink-0">-&gt;</span>
+                  <span className="shrink-0">→</span>
                 ) : null}
                 {hasRelatedUser ? (
                   <UserMeta user={notification.related_user} linkAfterName />
@@ -386,21 +397,23 @@ export function NotificationItem({
           </div>
         ) : null}
 
-        <div className="flex items-start justify-between gap-2">
+        <div className="flex items-start gap-2">
           <div className="flex min-w-0 flex-col gap-1">
-            <p className={cn('text-sm font-medium', !isRead && 'font-semibold')}>{title}</p>
-            {showRecipientBadge && hasEntityContext && (recipientEntity || onBehalfEntity) ? (
+            <p
+              className={cn(
+                'text-base leading-snug tracking-tight',
+                !isRead ? 'font-bold' : 'font-medium'
+              )}
+            >
+              {title}
+            </p>
+            {showRecipientBadge && recipient && !alreadyNamed ? (
               <BadgeControl
                 variant="outline"
-                className={cn(
-                  'w-fit max-w-full truncate border-0 bg-transparent px-0',
-                  entityColors?.badgeBg
-                )}
+                className="text-muted-foreground w-fit max-w-full truncate border-0 bg-transparent px-0"
               >
-                <Users className="mr-1 h-3 w-3 shrink-0" />
-                <span className="truncate">
-                  {getEntityLabel(recipientEntity || onBehalfEntity)}
-                </span>
+                <RecipientIcon className="mr-1 size-3 shrink-0" />
+                <span className="truncate">{getEntityLabel(recipient)}</span>
               </BadgeControl>
             ) : null}
           </div>
@@ -411,136 +424,141 @@ export function NotificationItem({
               shape="rounded"
               textStyle="mono"
               textTransform="uppercase"
-              className="border-0 bg-transparent font-medium shadow-none"
+              className="mt-0.5 shrink-0 border-0 font-medium shadow-none"
             >
               {t('features.notifications.item.new')}
             </BadgeControl>
           ) : null}
         </div>
 
-        <p className="text-muted-foreground line-clamp-2 text-sm">{message}</p>
-        <div className="flex items-center justify-between gap-3">
-          <p className="text-muted-foreground text-xs">{formatTime(notification.created_at)}</p>
-          <div className="flex items-center gap-1">
-            {notificationHref && mode !== 'trash' ? (
-              <PreviewButton href={notificationHref} className="h-7 w-7" />
-            ) : null}
-            {mode !== 'trash' && (onToggleRead || (!isRead && onMarkAsRead)) ? (
-              <Button
-                data-action-id="notifications.item.toggle.read-state"
-                data-tutorial-anchor={
-                  isTutorialNotification ? 'tutorial-notification-read' : undefined
-                }
-                variant="ghost"
-                size="icon"
-                className="h-6 w-6 shrink-0"
-                aria-label={t(
-                  isRead
-                    ? 'features.notifications.item.markUnread'
-                    : 'features.notifications.actions.markRead'
-                )}
-                title={t(
-                  isRead
-                    ? 'features.notifications.item.markUnread'
-                    : 'features.notifications.actions.markRead'
-                )}
-                onClick={e => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  void (onToggleRead ?? onMarkAsRead)?.(notification, e);
-                }}
+        <p className="text-muted-foreground line-clamp-2 text-sm leading-5">{message}</p>
+      </div>
+      <div
+        data-slot="notification-actions"
+        className="col-span-full flex flex-wrap items-center justify-between gap-x-2 gap-y-1 sm:col-span-1 sm:flex-col sm:items-end sm:gap-y-2 sm:pt-0.5"
+      >
+        <p className="text-muted-foreground text-xs tabular-nums">
+          {formatTime(notification.created_at)}
+        </p>
+        <div className="ml-auto flex items-center">
+          {notificationHref && mode !== 'trash' ? (
+            <PreviewButton href={notificationHref} className="h-7 w-7" />
+          ) : null}
+          {mode !== 'trash' && (onToggleRead || (!isRead && onMarkAsRead)) ? (
+            <Button
+              data-action-id="notifications.item.toggle.read-state"
+              data-tutorial-anchor={
+                isTutorialNotification ? 'tutorial-notification-read' : undefined
+              }
+              variant="ghost"
+              size="icon"
+              className="size-9 shrink-0"
+              aria-label={t(
+                isRead
+                  ? 'features.notifications.item.markUnread'
+                  : 'features.notifications.actions.markRead'
+              )}
+              title={t(
+                isRead
+                  ? 'features.notifications.item.markUnread'
+                  : 'features.notifications.actions.markRead'
+              )}
+              onClick={e => {
+                e.preventDefault();
+                e.stopPropagation();
+                void (onToggleRead ?? onMarkAsRead)?.(notification, e);
+              }}
+            >
+              {isRead ? <Mail className="h-3.5 w-3.5" /> : <MailOpen className="h-3.5 w-3.5" />}
+            </Button>
+          ) : null}
+          {mode === 'trash' && onRestoreNotification ? (
+            <Button
+              data-action-id="notifications.item.restore.from-trash"
+              variant="ghost"
+              size="icon"
+              className="size-9 shrink-0"
+              aria-label={t('features.notifications.item.restore')}
+              title={t('features.notifications.item.restore')}
+              onClick={e => void onRestoreNotification(notification.id, e)}
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+            </Button>
+          ) : null}
+          {mode === 'trash' && onPurgeNotification ? (
+            <Button
+              data-action-id="notifications.item.purge.permanently"
+              variant="ghost"
+              size="icon"
+              className="text-destructive size-9 shrink-0"
+              aria-label={t('features.notifications.item.removePermanently')}
+              title={t('features.notifications.item.removePermanently')}
+              onClick={e => void onPurgeNotification(notification.id, e)}
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+            </Button>
+          ) : null}
+          {mode !== 'trash' && onDeleteNotification ? (
+            <Button
+              data-action-id="notifications.item.hide.for-me"
+              variant="ghost"
+              size="icon"
+              className="size-9 shrink-0"
+              aria-label={t('features.notifications.item.hideForMe')}
+              title={t('features.notifications.item.hideForMe')}
+              onClick={e => {
+                e.preventDefault();
+                e.stopPropagation();
+                void onDeleteNotification(notification.id, e);
+              }}
+            >
+              <EyeOff className="size-4" />
+            </Button>
+          ) : null}
+          {showDeleteForEveryone ? (
+            <AlertDialog>
+              <AlertDialogTrigger
+                asChild
+                data-action-id="notifications.item.delete-for-everyone.open"
               >
-                {isRead ? <Mail className="h-3.5 w-3.5" /> : <MailOpen className="h-3.5 w-3.5" />}
-              </Button>
-            ) : null}
-            {mode === 'trash' && onRestoreNotification ? (
-              <Button
-                data-action-id="notifications.item.restore.from-trash"
-                variant="ghost"
-                size="icon"
-                className="h-6 w-6 shrink-0"
-                aria-label={t('features.notifications.item.restore')}
-                title={t('features.notifications.item.restore')}
-                onClick={e => void onRestoreNotification(notification.id, e)}
-              >
-                <RotateCcw className="h-3.5 w-3.5" />
-              </Button>
-            ) : null}
-            {mode === 'trash' && onPurgeNotification ? (
-              <Button
-                data-action-id="notifications.item.purge.permanently"
-                variant="ghost"
-                size="icon"
-                className="text-destructive h-6 w-6 shrink-0"
-                aria-label={t('features.notifications.item.removePermanently')}
-                title={t('features.notifications.item.removePermanently')}
-                onClick={e => void onPurgeNotification(notification.id, e)}
-              >
-                <Trash2 className="h-3.5 w-3.5" />
-              </Button>
-            ) : null}
-            {mode !== 'trash' && onDeleteNotification ? (
-              <Button
-                data-action-id="notifications.item.hide.for-me"
-                variant="ghost"
-                size="icon"
-                className="h-6 w-6 shrink-0"
-                aria-label={t('features.notifications.item.hideForMe')}
-                title={t('features.notifications.item.hideForMe')}
-                onClick={e => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  void onDeleteNotification(notification.id, e);
-                }}
-              >
-                <Trash2 className="h-3.5 w-3.5" />
-              </Button>
-            ) : null}
-            {showDeleteForEveryone ? (
-              <AlertDialog>
-                <AlertDialogTrigger
-                  asChild
+                <Button
                   data-action-id="notifications.item.delete-for-everyone.open"
+                  variant="ghost"
+                  size="icon"
+                  className="text-destructive size-9 shrink-0"
+                  aria-label={t('features.notifications.item.deleteForEveryone')}
+                  title={t('features.notifications.item.deleteForEveryone')}
+                  onClick={e => {
+                    e.stopPropagation();
+                  }}
                 >
-                  <Button
-                    data-action-id="notifications.item.delete-for-everyone.open"
-                    variant="ghost"
-                    size="icon"
-                    className="text-destructive h-6 w-6 shrink-0"
-                    aria-label={t('features.notifications.item.deleteForEveryone')}
-                    title={t('features.notifications.item.deleteForEveryone')}
-                    onClick={e => {
-                      e.stopPropagation();
-                    }}
+                  <Trash2 className="h-3.5 w-3.5" />
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>
+                    {t('features.notifications.globalDelete.title')}
+                  </AlertDialogTitle>
+                  <AlertDialogDescription>
+                    {t('features.notifications.globalDelete.description', {
+                      entity: getEntityLabel(recipientEntity),
+                    })}
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>{t('common.actions.cancel')}</AlertDialogCancel>
+                  <AlertDialogAction
+                    data-action-id="notifications.item.delete-for-everyone.confirm"
+                    className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                    onClick={() => void onDeleteForEveryone?.(notification.id)}
                   >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </Button>
-                </AlertDialogTrigger>
-                <AlertDialogContent>
-                  <AlertDialogHeader>
-                    <AlertDialogTitle>
-                      {t('features.notifications.globalDelete.title')}
-                    </AlertDialogTitle>
-                    <AlertDialogDescription>
-                      {t('features.notifications.globalDelete.description', {
-                        entity: getEntityLabel(recipientEntity),
-                      })}
-                    </AlertDialogDescription>
-                  </AlertDialogHeader>
-                  <AlertDialogFooter>
-                    <AlertDialogCancel>{t('common.actions.cancel')}</AlertDialogCancel>
-                    <AlertDialogAction
-                      data-action-id="notifications.item.delete-for-everyone.confirm"
-                      className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                      onClick={() => void onDeleteForEveryone?.(notification.id)}
-                    >
-                      {t('features.notifications.item.deleteForEveryone')}
-                    </AlertDialogAction>
-                  </AlertDialogFooter>
-                </AlertDialogContent>
-              </AlertDialog>
-            ) : null}
-          </div>
+                    {t('features.notifications.item.deleteForEveryone')}
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          ) : null}
         </div>
       </div>
     </CardContent>
@@ -555,6 +573,8 @@ export function NotificationItem({
       <Card
         data-workspace-row
         data-slot="notification-card"
+        data-notification-id={notification.id}
+        data-read={isRead}
         onKeyDown={handleWorkspaceListKeyDown}
         data-mode={mode}
         data-tutorial-anchor={
@@ -591,6 +611,8 @@ export function NotificationItem({
       tabIndex={0}
       data-action-id="notifications.item.open.unlinked"
       data-slot="notification-card"
+      data-notification-id={notification.id}
+      data-read={isRead}
       onKeyDown={event => {
         handleWorkspaceListKeyDown(event);
         if (
@@ -605,7 +627,11 @@ export function NotificationItem({
       data-mode={mode}
       data-tutorial-anchor={isTutorialNotification ? 'tutorial-membership-notification' : undefined}
       className={cardClassName}
-      onClick={() => void onNotificationClick(notification)}
+      onClick={event => {
+        // Portal events from the delete dialog also bubble through the React tree.
+        if (event.currentTarget.contains(event.target as Node))
+          void onNotificationClick(notification);
+      }}
     >
       {cardContent}
     </Card>

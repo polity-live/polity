@@ -107,7 +107,10 @@ function StudioWorkspaceChat({
   const scope = { kind: 'studio' as const, projectId };
   const publication = useProjectEditorSnapshot(scope, 'studio');
   return (
-    <div className="[--project-chat-min-bottom-offset:calc(max(var(--app-shell-mobile-bottom-offset,0rem),var(--studio-floating-navigation-offset,0rem))+2.5rem)]">
+    <div
+      data-studio-chat
+      className="[--project-chat-min-bottom-offset:calc(max(var(--app-shell-mobile-bottom-offset,0rem),var(--studio-floating-navigation-offset,0rem))+2.5rem)]"
+    >
       <ProjectChatPanel
         scope={scope}
         context={publication?.context ?? { surface: 'studio', proposalId: workspaceId ?? null }}

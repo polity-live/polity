@@ -23,10 +23,10 @@ describe('TimelineModeToggle', () => {
 
     expect(badge).toBeTruthy();
     expect(badge.className).toContain('dark:border-transparent');
-    expect(badge.className).toContain('dark:bg-[#8a332b]');
-    expect(badge.className).toContain('dark:text-slate-50');
-    expect(badge.className).toContain('dark:hover:bg-[#8a332b]');
-    expect(badge.className).toContain('dark:hover:text-slate-50');
+    expect(badge.className).toContain('dark:bg-primary');
+    expect(badge.className).toContain('dark:text-primary-foreground');
+    expect(badge.className).toContain('dark:hover:bg-primary/90');
+    expect(badge.className).toContain('dark:hover:text-primary-foreground');
   });
 
   it('caps large decisions counts at 99+', () => {

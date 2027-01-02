@@ -99,12 +99,14 @@ vi.mock('@/features/shared/ui/rich-text', () => ({
 vi.mock('@/features/shared/ui/wiki', () => ({
   EntityWikiMedia: ({ alt }: { alt: string }) => <div data-media={alt} />,
   WikiParticipationDirectory: ({
+    title,
     virtualSource,
   }: {
+    title: string;
     virtualSource?: typeof state.virtualSource;
   }) => {
     state.virtualSource = virtualSource;
-    return <div data-directory />;
+    return <div data-directory>{title}</div>;
   },
   getWikiParticipationName: (user?: { name?: string }) => user?.name ?? 'Unknown user',
   isVisibleWikiParticipationStatus: (status?: string) => status !== 'hidden',
@@ -288,6 +290,7 @@ describe('BlogDetailView branch contracts', () => {
     expect(document.querySelector('[data-rich-text="1"]')).not.toBeNull();
     expect(document.querySelectorAll('[data-hashtags]')).toHaveLength(2);
     expect(screen.getByText('@ada')).toBeDefined();
+    expect(screen.getByText('t:features.blogs.bloggers.title')).toBeDefined();
     expect(document.querySelector('[data-avatar-src="avatar.png"]')).not.toBeNull();
     expect(document.querySelector('[data-icon="calendar"]')).not.toBeNull();
     expect(screen.getAllByRole('link')).toHaveLength(1);

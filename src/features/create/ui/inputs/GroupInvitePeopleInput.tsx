@@ -109,7 +109,7 @@ export function GroupInvitePeopleInput({
           data-action-id="create.group-invite.csv.upload"
           inputProps={{ id: 'csv-upload', accept: '.csv', onChange: onCsvUpload }}
           variant="outline"
-          className="h-auto cursor-pointer px-3 py-2 text-sm"
+          className="h-auto min-h-11 max-w-full cursor-pointer px-3 py-2 text-sm wrap-anywhere whitespace-normal"
         >
           <Upload className="h-4 w-4" />
           {csvUploadLabel} {csvLabel}

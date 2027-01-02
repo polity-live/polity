@@ -30,7 +30,9 @@ import {
   Video,
   Plus,
 } from 'lucide-react';
-import { format } from 'date-fns';
+import { de } from 'date-fns/locale/de';
+import { useSwipeNavigation } from '@/features/shared/hooks/useSwipeNavigation';
+import { scheduleLabels } from '@/features/timeline/ui/cards/ScheduleDetails';
 import { MeetingInstanceCard } from '@/features/meet/ui/MeetingInstanceCard';
 import type { MeetingInstance } from '@/features/meet/hooks/useMeetPage';
 import { SharedCalendarHeader } from '@/features/events/ui/calendar/SharedCalendarHeader';
@@ -39,7 +41,10 @@ import {
   MeetingMonthView,
   MeetingWeekView,
 } from '@/features/meet/ui/MeetingCalendarViews';
-import { translate as translateText } from '@/features/shared/hooks/use-translation';
+import {
+  useTranslation,
+  translate as translateText,
+} from '@/features/shared/hooks/use-translation';
 import { PageSkeleton } from '@/features/shared/ui/feedback';
 export interface UserMeetingSchedulerViewProps {
   allInstances: any;
@@ -152,6 +157,14 @@ export function UserMeetingSchedulerView({
   userId,
   view,
 }: UserMeetingSchedulerViewProps) {
+  const { language } = useTranslation();
+  const locale = language === 'de' ? 'de-DE' : 'en-US';
+  const { handlers } = useSwipeNavigation({
+    enabled: (view === 'month' || view === 'week') && !isBookingDialogOpen && !isEditDialogOpen,
+    keyboardMode: 'scoped',
+    onSwipeNext: goToNext,
+    onSwipePrev: goToPrevious,
+  });
   if (isLoading) {
     return <PageSkeleton variant="calendar" />;
   }
@@ -164,121 +177,122 @@ export function UserMeetingSchedulerView({
   const bookingStatus = getBookingStatus(selectedInstance);
 
   return (
-    <div>
-      <SharedCalendarHeader
-        viewMode={view}
-        setViewMode={setView}
-        currentViewTitle={currentViewTitle}
-        onPrevious={goToPrevious}
-        onNext={goToNext}
-        onToday={goToToday}
-        title={
-          isOwner
-            ? translateText('pages.user.meet.ownerTitle')
-            : translateText('pages.user.meet.visitorTitle', {
+    <div data-meeting-scheduler data-calendar-view={view} className="w-full">
+      <div
+        {...handlers}
+        data-calendar-period={view !== 'list' || undefined}
+        style={{ touchAction: view === 'month' ? 'pan-y pinch-zoom' : 'auto' }}
+      >
+        <SharedCalendarHeader
+          viewMode={view}
+          setViewMode={setView}
+          currentViewTitle={currentViewTitle}
+          onPrevious={goToPrevious}
+          onNext={goToNext}
+          onToday={goToToday}
+          title={
+            isOwner
+              ? translateText('pages.user.meet.ownerTitle')
+              : translateText('pages.user.meet.visitorTitle', {
+                  name:
+                    owner?.first_name ||
+                    translateText('pages.user.invitations.preview.userFallback'),
+                })
+          }
+          actions={
+            isOwner ? (
+              <Button onClick={openCreateEventFlow} data-action-id="users.meet.offer.create">
+                <Plus className="mr-2 h-4 w-4" />
+                {translateText('features.meet.scheduler.offer')}
+              </Button>
+            ) : undefined
+          }
+        />
+
+        <p className="text-muted-foreground mb-4 max-w-3xl text-sm">
+          {isOwner
+            ? translateText('features.meet.scheduler.ownerDescription')
+            : translateText('features.meet.scheduler.visitorDescription', {
                 name:
-                  owner?.first_name || translateText('pages.user.invitations.preview.userFallback'),
-              })
-        }
-        actions={
-          isOwner ? (
-            <Button onClick={openCreateEventFlow} data-action-id="users.meet.offer.create">
-              <Plus className="mr-2 h-4 w-4" />
-              {translateText('generated.inline.1206_offer_a_meeting_815bf49a')}
-            </Button>
-          ) : undefined
-        }
-      />
-
-      <p className="text-muted-foreground mb-8 max-w-3xl">
-        {isOwner
-          ? translateText(
-              'generated.inline.0149_create_meeting_offers_that_other_people_can_d_8fecf2f5'
-            )
-          : translateText(
-              'generated.inline.0182_browse_the_meeting_offers_valuee1a5_has_publi_1575f449',
-              {
-                valuee1a5:
                   owner?.first_name || translateText('generated.inline.0150_this_user_a0fbee4e'),
-              }
-            )}
-      </p>
+              })}
+        </p>
 
-      {view === 'list' && (
-        <MeetingListView
-          instances={filteredInstances}
-          selectedDate={selectedDate}
-          isOwner={isOwner}
-          onBook={isAuthenticated ? openBookingDialog : undefined}
-          onCancel={isAuthenticated ? handleCancelBooking : undefined}
-          onDelete={isAuthenticated ? handleDeleteMeeting : undefined}
-          onSelectInstance={
-            isAuthenticated ? (isOwner ? openEditDialog : openBookingDialog) : undefined
-          }
-          creatorId={userId}
-        />
-      )}
+        {view === 'list' && (
+          <MeetingListView
+            instances={filteredInstances}
+            selectedDate={selectedDate}
+            isOwner={isOwner}
+            onBook={isAuthenticated ? openBookingDialog : undefined}
+            onCancel={isAuthenticated ? handleCancelBooking : undefined}
+            onDelete={isAuthenticated ? handleDeleteMeeting : undefined}
+            onSelectInstance={
+              isAuthenticated ? (isOwner ? openEditDialog : openBookingDialog) : undefined
+            }
+            creatorId={userId}
+          />
+        )}
 
-      {view === 'week' && (
-        <MeetingWeekView
-          selectedDate={selectedDate}
-          onDateSelect={setSelectedDate}
-          getInstancesForDate={getInstancesForDate}
-          onSelectInstance={
-            isAuthenticated ? (isOwner ? openEditDialog : openBookingDialog) : undefined
-          }
-        />
-      )}
+        {view === 'week' && (
+          <MeetingWeekView
+            selectedDate={selectedDate}
+            onDateSelect={setSelectedDate}
+            getInstancesForDate={getInstancesForDate}
+            onSelectInstance={
+              isAuthenticated ? (isOwner ? openEditDialog : openBookingDialog) : undefined
+            }
+          />
+        )}
 
-      {view === 'month' && (
-        <MeetingMonthView
-          selectedDate={selectedDate}
-          onDateSelect={setSelectedDate}
-          getInstancesForDate={getInstancesForDate}
-          onSelectInstance={
-            isAuthenticated ? (isOwner ? openEditDialog : openBookingDialog) : undefined
-          }
-        />
-      )}
-
+        {view === 'month' && (
+          <MeetingMonthView
+            selectedDate={selectedDate}
+            onDateSelect={setSelectedDate}
+            getInstancesForDate={getInstancesForDate}
+            onSelectInstance={
+              isAuthenticated ? (isOwner ? openEditDialog : openBookingDialog) : undefined
+            }
+          />
+        )}
+      </div>
       {/* Tabs: Manage Meetings / Bookings */}
       {isAuthenticated ? (
-        <Tabs defaultValue={isOwner ? 'manage' : 'bookings'} className="mt-6 space-y-6">
-          <TabsList>
+        <Tabs
+          defaultValue={isOwner ? 'manage' : 'bookings'}
+          className="mt-6 w-full min-w-0 space-y-4 border-t pt-5"
+        >
+          <TabsList className="scrollbar-hide max-w-full justify-start overflow-x-auto">
             {isOwner && (
               <TabsTrigger value="manage" data-action-id="users.meet.tab.manage">
-                {translateText('generated.inline.1207_meeting_offers_86d14c14')}
+                {translateText('features.meet.scheduler.manage')}
               </TabsTrigger>
             )}
             <TabsTrigger value="bookings" data-action-id="users.meet.tab.bookings">
               {isOwner
-                ? translateText('generated.inline.0151_booked_with_you_0111015e')
-                : translateText('generated.inline.0152_my_booked_meetings_ecb1cc54')}
+                ? translateText('features.meet.scheduler.received')
+                : translateText('features.meet.scheduler.personalBookings')}
             </TabsTrigger>
           </TabsList>
 
           {isOwner && (
             <TabsContent value="manage" className="space-y-6">
-              <Card>
+              <Card surface="canvas">
                 <CardHeader>
-                  <CardTitle>
-                    {translateText('generated.inline.1208_all_meeting_offers_ae7b767d')}
-                  </CardTitle>
+                  <CardTitle>{translateText('features.meet.scheduler.all')}</CardTitle>
                   <CardDescription>
-                    {translateText(
-                      'generated.inline.1209_review_the_meetings_you_are_offering_for_othe_ed7d259e'
-                    )}
+                    {translateText('features.meet.scheduler.review')}
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
                   {meetings.length === 0 && (
                     <div className="mb-4">
                       <Button
+                        variant="outline"
                         onClick={openCreateEventFlow}
                         data-action-id="users.meet.offer.create"
                       >
                         <Plus className="mr-2 h-4 w-4" />
-                        {translateText('generated.inline.1210_offer_a_meeting_3aa52ce6')}
+                        {translateText('features.meet.scheduler.offer')}
                       </Button>
                     </div>
                   )}
@@ -303,21 +317,17 @@ export function UserMeetingSchedulerView({
           )}
 
           <TabsContent value="bookings" className="space-y-6">
-            <Card>
+            <Card surface="canvas">
               <CardHeader>
                 <CardTitle>
                   {isOwner
-                    ? translateText('generated.inline.0153_bookings_on_your_offers_5cb3760c')
-                    : translateText('generated.inline.0152_my_booked_meetings_ecb1cc54')}
+                    ? translateText('features.meet.scheduler.receivedTitle')
+                    : translateText('features.meet.scheduler.personalBookings')}
                 </CardTitle>
                 <CardDescription>
                   {isOwner
-                    ? translateText(
-                        'generated.inline.0154_see_which_people_have_already_booked_the_meet_dc4cb80f'
-                      )
-                    : translateText(
-                        'generated.inline.0155_review_the_meetings_you_have_booked_from_this_fa2b6402'
-                      )}
+                    ? translateText('features.meet.scheduler.receivedDescription')
+                    : translateText('features.meet.scheduler.bookedDescription')}
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -336,7 +346,7 @@ export function UserMeetingSchedulerView({
                     ))
                   ) : (
                     <p className="text-muted-foreground py-8 text-center text-sm">
-                      {translateText('generated.inline.1211_no_booked_meetings_yet_a0644b3d')}
+                      {translateText('features.meet.scheduler.upcoming')}
                     </p>
                   )}
                 </div>
@@ -349,31 +359,35 @@ export function UserMeetingSchedulerView({
       {/* Booking Dialog */}
       {isAuthenticated ? (
         <Dialog open={isBookingDialogOpen} onOpenChange={setIsBookingDialogOpen}>
-          <ScrollableDialogContent>
+          <ScrollableDialogContent data-meeting-dialog="booking" className="gap-4 p-5 sm:p-6">
             <DialogHeader>
-              <DialogTitle>
-                {translateText('generated.inline.1212_book_meeting_offer_114d8cc1')}
-              </DialogTitle>
+              <DialogTitle>{translateText('features.meet.scheduler.book')}</DialogTitle>
               <DialogDescription>
-                {translateText(
-                  'generated.inline.1213_confirm_your_booking_for_the_offered_meeting_ad8187df'
-                )}
-                {selectedInstance?.title}
+                {translateText('features.meet.scheduler.confirmText')}
               </DialogDescription>
             </DialogHeader>
             {selectedInstance && (
               <div className="space-y-4">
-                <div className="rounded-lg border p-4">
+                <div className="rounded-lg bg-[var(--ui-field)] p-4 [overflow-wrap:anywhere]">
                   <div className="space-y-2">
-                    <h4 className="font-semibold">{selectedInstance.title}</h4>
+                    <h4 className="text-lg leading-tight font-bold tracking-tight">
+                      {selectedInstance.title}
+                    </h4>
                     <div className="flex items-center gap-2 text-sm">
                       <CalendarIcon className="h-4 w-4" />
-                      {format(new Date(selectedInstance.startDate), 'PPP')}
+                      {new Date(selectedInstance.startDate).toLocaleDateString(locale, {
+                        dateStyle: 'full',
+                      })}
                     </div>
                     <div className="flex items-center gap-2 text-sm">
                       <Clock className="h-4 w-4" />
-                      {format(new Date(selectedInstance.startDate), 'p')} -{' '}
-                      {format(new Date(selectedInstance.endDate), 'p')}
+                      {
+                        scheduleLabels(
+                          new Date(selectedInstance.startDate),
+                          language,
+                          new Date(selectedInstance.endDate)
+                        ).time
+                      }
                     </div>
                     {selectedInstance.locationName && (
                       <div className="flex items-center gap-2 text-sm">
@@ -396,15 +410,15 @@ export function UserMeetingSchedulerView({
                     )}
                     {selectedInstance.bookingCount > 0 && (
                       <div className="text-muted-foreground text-sm">
-                        {selectedInstance.bookingCount} / {selectedInstance.maxBookings}
-                        {translateText('generated.inline.1214_spots_taken_5f65673d')}
+                        {selectedInstance.bookingCount} / {selectedInstance.maxBookings}{' '}
+                        {translateText('features.meet.scheduler.taken')}
                       </div>
                     )}
                   </div>
                 </div>
               </div>
             )}
-            <p className="text-muted-foreground text-sm" role="status">
+            <p data-booking-status={bookingStatus} className="text-sm font-semibold" role="status">
               {translateText(`features.meet.bookingStatus.${bookingStatus}`)}
             </p>
             <DialogFooter>
@@ -413,14 +427,14 @@ export function UserMeetingSchedulerView({
                 onClick={() => setIsBookingDialogOpen(false)}
                 data-action-id="users.meet.booking.cancel"
               >
-                {translateText('generated.inline.0065_cancel_77dfd213')}
+                {translateText('common.actions.cancel')}
               </Button>
               <Button
                 onClick={() => selectedInstance && handleBookMeeting(selectedInstance)}
                 disabled={bookingStatus !== 'available'}
                 data-action-id="users.meet.booking.confirm"
               >
-                {translateText('generated.inline.1215_confirm_booking_eb9e1e0e')}
+                {translateText('features.meet.scheduler.confirm')}
               </Button>
             </DialogFooter>
           </ScrollableDialogContent>
@@ -429,48 +443,45 @@ export function UserMeetingSchedulerView({
 
       {isAuthenticated ? (
         <Dialog open={isEditDialogOpen} onOpenChange={handleEditDialogOpenChange}>
-          <ScrollableDialogContent className="flex max-w-2xl flex-col">
-            <DialogHeader separator className="px-6 pt-6 pr-14 pb-4">
-              <DialogTitle>
-                {translateText('generated.inline.1216_edit_meeting_offer_cbc09a1f')}
-              </DialogTitle>
+          <ScrollableDialogContent
+            data-meeting-dialog="edit"
+            className="flex max-w-2xl flex-col gap-0 overflow-hidden p-0"
+          >
+            <DialogHeader separator className="shrink-0 gap-1 px-4 py-4 sm:px-6 sm:py-5">
+              <DialogTitle>{translateText('features.meet.scheduler.edit')}</DialogTitle>
               <DialogDescription>
-                {translateText(
-                  'generated.inline.1217_update_this_meeting_offer_and_save_your_chang_c7ead161'
-                )}
-                {editingRecurringSeries
-                  ? translateText(
-                      'generated.inline.0156_changes_to_time_title_and_location_apply_to_t_7b584001'
-                    )
-                  : ''}
+                {translateText('features.meet.scheduler.editDetails')}{' '}
+                {editingRecurringSeries ? translateText('features.meet.scheduler.series') : ''}
               </DialogDescription>
             </DialogHeader>
 
-            <div className="min-h-[min(5.5rem,30dvh)] flex-auto overflow-y-auto px-6 py-4">
+            <div className="min-h-0 flex-auto overflow-y-auto px-4 py-4 sm:px-6">
               <div className="space-y-4 pb-2">
                 <div className="space-y-2">
                   <FormControlLabel>
-                    {translateText('generated.inline.1218_meeting_type_a3a5c802')}
+                    {translateText('features.meet.scheduler.type')}
                   </FormControlLabel>
-                  <div className="flex gap-2">
+                  <div className="grid grid-cols-2 gap-2">
                     <Button
                       type="button"
                       variant={editType === 'one-on-one' ? 'default' : 'outline'}
-                      className="flex-1"
+                      aria-pressed={editType === 'one-on-one'}
+                      className="h-auto min-h-11 min-w-0 gap-1.5 px-1.5 py-2 leading-snug whitespace-normal"
                       onClick={() => setEditType('one-on-one')}
                       data-action-id="users.meet.edit-type.one-on-one"
                     >
-                      {translateText('generated.inline.1219_1_on_1_offer_747789b9')}
+                      {translateText('features.meet.scheduler.personal')}
                     </Button>
                     <Button
                       type="button"
                       variant={editType === 'public-meeting' ? 'default' : 'outline'}
-                      className="flex-1"
+                      aria-pressed={editType === 'public-meeting'}
+                      className="h-auto min-h-11 min-w-0 gap-1.5 px-1.5 py-2 leading-snug whitespace-normal"
                       onClick={() => setEditType('public-meeting')}
                       data-action-id="users.meet.edit-type.public"
                     >
-                      <Users className="mr-2 h-4 w-4" />
-                      {translateText('generated.inline.1220_public_session_ecb9bdca')}
+                      <Users className="h-4 w-4" />
+                      {translateText('features.meet.scheduler.public')}
                     </Button>
                   </div>
                 </div>
@@ -502,7 +513,7 @@ export function UserMeetingSchedulerView({
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div className="space-y-2">
                     <FormControlLabel htmlFor="edit-meeting-location">
-                      {translateText('generated.inline.1221_location_d219c681')}
+                      {translateText('features.meet.scheduler.place')}
                     </FormControlLabel>
                     <FormControlInput
                       id="edit-meeting-location"
@@ -512,7 +523,7 @@ export function UserMeetingSchedulerView({
                   </div>
                   <div className="space-y-2">
                     <FormControlLabel htmlFor="edit-meeting-location-url">
-                      {translateText('generated.inline.1222_online_meeting_url_cd6a1657')}
+                      {translateText('features.meet.scheduler.url')}
                     </FormControlLabel>
                     <FormControlInput
                       id="edit-meeting-location-url"
@@ -526,7 +537,7 @@ export function UserMeetingSchedulerView({
                 {editType === 'public-meeting' && (
                   <div className="space-y-2">
                     <FormControlLabel htmlFor="edit-max-bookings">
-                      {translateText('generated.inline.1223_max_participants_fe3a4998')}
+                      {translateText('features.meet.scheduler.capacity')}
                     </FormControlLabel>
                     <FormControlInput
                       id="edit-max-bookings"
@@ -547,15 +558,17 @@ export function UserMeetingSchedulerView({
                     mode="single"
                     selected={editDate}
                     onSelect={setEditDate}
-                    className="rounded-md border"
+                    locale={language === 'de' ? de : undefined}
+                    weekStartsOn={0}
+                    className="w-full rounded-lg bg-[var(--ui-field)] p-2"
                     disabled={date => isPast(startOfDay(date))}
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-2 gap-3 [&>div]:min-w-0">
                   <div className="space-y-2">
                     <FormControlLabel htmlFor="edit-meeting-time">
-                      {translateText('generated.inline.1224_start_time_41c1074d')}
+                      {translateText('features.meet.scheduler.time')}
                     </FormControlLabel>
                     <FormControlInput
                       id="edit-meeting-time"
@@ -566,7 +579,7 @@ export function UserMeetingSchedulerView({
                   </div>
                   <div className="space-y-2">
                     <FormControlLabel htmlFor="edit-meeting-duration">
-                      {translateText('generated.inline.1225_duration_min_b9d7d9c7')}
+                      {translateText('features.meet.scheduler.duration')}
                     </FormControlLabel>
                     <FormControlInput
                       id="edit-meeting-duration"
@@ -581,7 +594,7 @@ export function UserMeetingSchedulerView({
               </div>
             </div>
 
-            <div className="border-t px-6 py-4">
+            <div className="shrink-0 border-t px-4 pt-3 sm:px-6 sm:pb-4">
               <DialogFooter>
                 <Button
                   variant="outline"
@@ -590,14 +603,14 @@ export function UserMeetingSchedulerView({
                   }}
                   data-action-id="users.meet.edit.cancel"
                 >
-                  {translateText('generated.inline.0065_cancel_77dfd213')}
+                  {translateText('common.actions.cancel')}
                 </Button>
                 <Button
                   onClick={handleSubmitEdit}
                   disabled={!canSaveMeeting}
                   data-action-id="users.meet.edit.save"
                 >
-                  {translateText('generated.inline.1226_save_meeting_78284a44')}
+                  {translateText('features.meet.scheduler.save')}
                 </Button>
               </DialogFooter>
             </div>

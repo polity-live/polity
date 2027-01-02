@@ -109,6 +109,7 @@ describe('search virtualizer controller branch matrix', () => {
     mocks.byIdQuery.mockImplementation(input => ({ kind: 'single', input }));
     mocks.useQuery.mockReturnValue([[first, second]]);
     mocks.useZeroVirtualizer.mockReturnValue({
+      scrollToItem: vi.fn(),
       items: [
         { key: 'first', index: 0, row: first },
         { key: 'missing', index: 1, row: undefined },
@@ -194,7 +195,8 @@ describe('search virtualizer controller branch matrix', () => {
       trending_score: 3,
     });
     expect(options.getScrollElement()).toBeNull();
-    expect(options.estimateSize()).toBe(420);
+    expect(options.estimateSize()).toBe(360);
+    expect(options.layout).toBeTypeOf('function');
     expect(onTotalChange).toHaveBeenCalledWith(null);
     expect(result.current.mapCenter).toEqual([51, 11]);
     expect(result.current.activeMapItem?.id).toBe('first');
@@ -229,10 +231,25 @@ describe('search virtualizer controller branch matrix', () => {
     expect(result.current.activeDocumentId).toBe('second');
     expect(row.scrollIntoView).toHaveBeenCalledWith({ block: 'nearest' });
     act(() => result.current.onMapItemSelect('absent'));
+    expect(mocks.useZeroVirtualizer.mock.results.at(-1)?.value.scrollToItem).toHaveBeenCalledWith(
+      'absent',
+      { align: 'start' }
+    );
     act(() => result.current.onDocumentSelect(first));
     expect(result.current.activeDocumentId).toBe('first');
     act(() => result.current.onActiveDocumentChange(null));
     expect(result.current.activeDocumentId).toBeNull();
+  });
+
+  it('reveals the marker once more after map zoom and leaves subsequent pans alone', () => {
+    const { result } = renderHook(() => useSpatialSearchController({ context }));
+    const scroll = mocks.useZeroVirtualizer.mock.results.at(-1)?.value.scrollToItem;
+    act(() => result.current.onMapItemSelect('first'));
+    scroll.mockClear();
+    act(() => result.current.onBoundsChange({ north: 55, south: 48, east: 14, west: 8 }));
+    expect(scroll).toHaveBeenCalledWith('first', { align: 'start' });
+    act(() => result.current.onBoundsChange({ north: 55, south: 48, east: 13, west: 7 }));
+    expect(scroll).toHaveBeenCalledTimes(1);
   });
 
   it('observes grid size, builds both TTL query forms and maps loaded and pending cells', () => {

@@ -68,6 +68,7 @@ vi.mock('@/features/timeline/ui/TimelineFilterPanel', () => ({
   },
 }));
 vi.mock('@rocicorp/zero-virtual/react', () => ({
+  laneAttributes: (lane: number) => ({ 'data-vlane': lane }),
   rowAttributes: (index: number, key: unknown) => ({ 'data-row': `${index}:${String(key)}` }),
 }));
 vi.mock('@/features/shared/ui/ui/card', () => ({
@@ -224,8 +225,7 @@ describe('search result list/card branches', () => {
       <SpatialSearchResultsList
         parentRef={ref}
         cells={cells}
-        spaceBefore={1}
-        spaceAfter={2}
+        lanes={1}
         rowsEmpty={false}
         isComplete={false}
         emptyLabel="empty"
@@ -244,8 +244,7 @@ describe('search result list/card branches', () => {
       <SpatialSearchResultsList
         parentRef={ref}
         cells={[]}
-        spaceBefore={0}
-        spaceAfter={0}
+        lanes={1}
         rowsEmpty
         isComplete
         emptyLabel="empty"

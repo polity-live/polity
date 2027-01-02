@@ -33,13 +33,14 @@ export function DecisionWidgetFrame({
 
   return (
     <section
+      data-slot="decision-widget"
       aria-labelledby={headingId}
       className={cn(
         'bg-card flex h-full min-h-0 flex-col overflow-hidden rounded-md border shadow-sm',
         className
       )}
     >
-      <div className="bg-muted/40 flex h-10 shrink-0 items-center gap-2 border-b px-2.5">
+      <div className="flex h-12 shrink-0 items-center gap-2 border-b px-3">
         <Button
           data-action-id="decision-terminal.widget.drag"
           type="button"
@@ -67,7 +68,7 @@ export function DecisionWidgetFrame({
         >
           <GripHorizontal className="h-4 w-4" />
         </Button>
-        <h3 id={headingId} className="min-w-0 flex-1 truncate text-sm font-semibold">
+        <h3 id={headingId} className="min-w-0 flex-1 truncate text-base font-semibold">
           {title}
         </h3>
         {actions}

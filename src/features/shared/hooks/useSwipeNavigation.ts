@@ -1,5 +1,6 @@
 import { useCallback, useRef, type KeyboardEvent, type PointerEvent, type TouchEvent } from 'react';
 import {
+  DEFAULT_HORIZONTAL_ARROW_NAVIGATION_LOCK_SELECTOR,
   useHorizontalArrowNavigation,
   type HorizontalArrowNavigationMode,
 } from './useHorizontalArrowNavigation';
@@ -29,6 +30,8 @@ export interface UseSwipeNavigationOptions {
   activationMode?: SwipeActivationMode;
   edgeWidthPx?: number;
   lockSelector?: string;
+  /** Additional regions which own both arrow keys and gestures. */
+  excludeSelector?: string;
   keyboardMode?: HorizontalArrowNavigationMode;
   keyboardLockSelector?: string;
 }
@@ -100,11 +103,13 @@ export function useSwipeNavigation({
   activationMode = 'content',
   edgeWidthPx = 32,
   lockSelector = DEFAULT_SWIPE_LOCK_SELECTOR,
+  excludeSelector,
   keyboardMode = 'off',
   keyboardLockSelector,
 }: UseSwipeNavigationOptions) {
   const startPositionRef = useRef<SwipeStartPosition | null>(null);
   const isActive = enabled && !disabled;
+  const swipeLocks = excludeSelector ? lockSelector + ',' + excludeSelector : lockSelector;
   const { onKeyDown } = useHorizontalArrowNavigation({
     mode: keyboardMode,
     enabled,
@@ -113,7 +118,11 @@ export function useSwipeNavigation({
     canGoNext: canSwipeNext,
     onGoPrev: onSwipePrev,
     onGoNext: onSwipeNext,
-    lockSelector: keyboardLockSelector,
+    lockSelector: excludeSelector
+      ? (keyboardLockSelector ?? DEFAULT_HORIZONTAL_ARROW_NAVIGATION_LOCK_SELECTOR) +
+        ',' +
+        excludeSelector
+      : keyboardLockSelector,
   });
 
   const reset = useCallback(() => {
@@ -124,11 +133,11 @@ export function useSwipeNavigation({
     (x: number, target: EventTarget | null) => {
       return (
         isActive &&
-        !shouldIgnoreSwipeTarget(target, lockSelector) &&
+        !shouldIgnoreSwipeTarget(target, swipeLocks) &&
         startsInActivationZone(x, activationMode, edgeWidthPx)
       );
     },
-    [activationMode, edgeWidthPx, isActive, lockSelector]
+    [activationMode, edgeWidthPx, isActive, swipeLocks]
   );
 
   const maybePreventHorizontalScroll = useCallback(
@@ -216,15 +225,10 @@ export function useSwipeNavigation({
         return;
       }
 
-      if (event.touches.length !== 1) {
-        reset();
-        return;
-      }
-
-      const touch = event.touches[0];
-      maybePreventHorizontalScroll(event, { x: touch.clientX, y: touch.clientY });
+      // React's touchmove listener is passive. The swipe surface sets touch-action.
+      if (event.touches.length !== 1) reset();
     },
-    [isActive, maybePreventHorizontalScroll, reset]
+    [isActive, reset]
   );
 
   const onTouchEnd = useCallback(
@@ -272,6 +276,9 @@ export function useSwipeNavigation({
 
   const onPointerUp = useCallback(
     (event: PointerEvent<HTMLElement>) => {
+      // Browsers dispatch pointerup before touchend for the same finger.
+      // Let touchend consume the stored start position exactly once.
+      if (event.pointerType === 'touch') return;
       const startPosition = startPositionRef.current;
       if (
         !startPosition ||

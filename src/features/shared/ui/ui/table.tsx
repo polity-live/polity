@@ -60,7 +60,12 @@ export function TableScrollViewport({
 const Table = React.forwardRef<HTMLTableElement, TableProps>(
   ({ className, containedInScrollViewport, ...props }, ref) => {
     const table = (
-      <table ref={ref} className={cn('w-full caption-bottom text-sm', className)} {...props} />
+      <table
+        data-slot="data-table"
+        ref={ref}
+        className={cn('w-full caption-bottom text-sm', className)}
+        {...props}
+      />
     );
     return containedInScrollViewport ? (
       table

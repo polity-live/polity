@@ -890,6 +890,12 @@ export const eventsTranslations = {
   },
   // Voting System
   voting: {
+    selectUpTo: 'Wähle bis zu {{limit}} Personen',
+    assignedVotes: '{{assigned}} von {{limit}} Stimmen vergeben',
+    remainingVotes_one: '{{count}} Stimme offen',
+    remainingVotes_other: '{{count}} Stimmen offen',
+    confirmWithPassword: 'Mit PIN bestätigen',
+    enterPin: 'Gib deine vierstellige Abstimmungs-PIN ein.',
     title: 'Abstimmung',
     session: 'Abstimmungssitzung',
     startVoting: 'Abstimmung starten',

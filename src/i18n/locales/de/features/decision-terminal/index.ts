@@ -17,6 +17,8 @@ export const decisionTerminalTranslations = {
     noMatchingDecisions: 'Keine passenden Entscheidungen',
   },
   status: {
+    estimatedEnd: 'Geplantes Ende in',
+    noDeadline: 'Ohne feste Frist',
     future: 'Geplant',
     resultsLoading: 'Ergebnisse werden geladen',
     resultsUnavailable: 'Ergebnisse nicht verfügbar',

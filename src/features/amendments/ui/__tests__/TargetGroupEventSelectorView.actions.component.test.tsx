@@ -178,6 +178,26 @@ describe('TargetGroupEventSelectorView actions', () => {
     );
   });
 
+  it('asks for a source before reporting that no destination is reachable', () => {
+    const props = createProps({
+      selectedSourceGroup: null,
+      selectedGroup: null,
+      availableTargetGroups: [],
+    });
+    const { container, rerender } = render(<TargetGroupEventSelectorView {...props} />);
+    expect(container.textContent).toContain('features.amendments.process.chooseSourceFirst');
+    const unavailable =
+      'generated.inline.0184_fuer_diese_startgruppe_gibt_es_keine_rekursiv_5eba3922';
+    expect(container.textContent).not.toContain(unavailable);
+    rerender(
+      <TargetGroupEventSelectorView
+        {...props}
+        selectedSourceGroup={createProps().selectedSourceGroup}
+      />
+    );
+    expect(container.textContent).toContain(unavailable);
+  });
+
   it('renders every locked workflow and target label fallback', () => {
     const base = createProps({
       lockTargetSelection: true,

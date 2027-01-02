@@ -32,7 +32,13 @@ export function ResponsiveActionLabel({ full, compact }: ResponsiveActionLabelPr
  */
 export function ActionBar({ children, className }: ActionBarProps) {
   return (
-    <div className={cn('mb-4 flex flex-wrap justify-center gap-1.5 sm:mb-6 sm:gap-2', className)}>
+    <div
+      data-slot="entity-actions"
+      className={cn(
+        'mb-4 flex flex-wrap items-center justify-center gap-1.5 sm:mb-6 sm:gap-2',
+        className
+      )}
+    >
       {children}
     </div>
   );

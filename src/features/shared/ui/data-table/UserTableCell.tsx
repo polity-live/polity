@@ -53,8 +53,8 @@ export function UserTableCell({
       title={resolvedDisplayName}
       description={resolvedSecondaryLabel}
       leading={
-        <Avatar className="h-10 w-10">
-          <AvatarImage src={user?.avatar || undefined} alt={resolvedDisplayName} />
+        <Avatar aria-hidden="true" className="size-8 sm:size-10">
+          <AvatarImage src={user?.avatar || undefined} alt="" />
           <AvatarFallback>{getInitials(resolvedDisplayName)}</AvatarFallback>
         </Avatar>
       }

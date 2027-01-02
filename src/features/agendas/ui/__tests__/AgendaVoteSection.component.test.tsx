@@ -129,6 +129,7 @@ describe('AgendaVoteSection', () => {
 
     const { container } = render(
       <AgendaVoteSection
+        inResultsWorkspace
         voteTitle="Budget motion"
         choices={[
           choice({ id: 'yes', label: 'Yes', order_index: 0 }),
@@ -145,6 +146,8 @@ describe('AgendaVoteSection', () => {
         onOpenNamedResults={onOpenNamedResults}
       />
     );
+    expect(screen.getByText('Budget motion')).toBeTruthy();
+    expect(screen.queryByText('Vote results')).toBeNull();
 
     const namedResultsAction = screen.getByRole('button', { name: 'Open named results' });
     expect(namedResultsAction.getAttribute('data-action-id')).toBe(

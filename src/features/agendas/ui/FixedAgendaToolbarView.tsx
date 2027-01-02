@@ -4,5 +4,9 @@ export function FixedAgendaToolbarView({
   children,
   ...props
 }: React.ComponentProps<typeof Toolbar>) {
-  return <Toolbar {...props}>{children}</Toolbar>;
+  return (
+    <Toolbar data-agenda-toolbar {...props}>
+      {children}
+    </Toolbar>
+  );
 }

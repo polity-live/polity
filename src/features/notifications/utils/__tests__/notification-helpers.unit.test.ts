@@ -42,7 +42,7 @@ describe('notification helpers', () => {
     expect(dispatched[0]).toMatchObject({
       recipient_entity_type: 'group',
       recipient_entity_id: 'group-1',
-      action_url: '/group/group-1/operation#payments',
+      action_url: '/group/group-1/operation/payments',
     });
     expect(dispatched[0]?.message).toContain('Membership fee');
     expect(dispatched[0]?.message).not.toContain('{{paymentDescription}}');

@@ -49,7 +49,7 @@ export function TypeaheadSelectedCard({
   const primaryToneClasses = isPrimaryEntityTone(entityType)
     ? getEntityToneClasses(entityType)
     : null;
-  const entitySurfaceClassName = primaryToneClasses?.softSurface ?? toneClasses.surface;
+  const entitySurfaceClassName = 'bg-card border-[var(--ui-hairline)]';
   const entityIconClassName = primaryToneClasses?.base ?? toneClasses.text;
   const isCompact = variant === 'compact';
   const detailMetadata = item.metadata?.filter(Boolean).slice(0, isCompact ? 1 : 3) ?? [];
@@ -74,7 +74,10 @@ export function TypeaheadSelectedCard({
 
   const content = (
     <div className="flex items-start gap-3">
-      <Avatar className={cn('shrink-0 ring-1 ring-white/60', isCompact ? 'h-8 w-8' : 'h-10 w-10')}>
+      <Avatar
+        data-entity-mark={item.entityType}
+        className={cn('ring-border/60 shrink-0 ring-1', isCompact ? 'h-8 w-8' : 'h-10 w-10')}
+      >
         <AvatarImage src={item.avatar ?? undefined} alt="" />
         <AvatarFallback className={cn('text-xs', toneClasses.badge)}>
           <Icon
@@ -88,7 +91,12 @@ export function TypeaheadSelectedCard({
         <div className={cn('flex items-start gap-2', action && 'flex-wrap sm:flex-nowrap')}>
           <div className={cn('min-w-0 flex-1', action && 'basis-full sm:basis-0')}>
             <div className="flex flex-wrap items-center gap-2">
-              <span className={cn('truncate font-medium', isCompact ? 'text-sm' : 'text-base')}>
+              <span
+                className={cn(
+                  'font-medium [overflow-wrap:anywhere] whitespace-normal',
+                  isCompact ? 'text-sm' : 'text-base'
+                )}
+              >
                 {item.label}
               </span>
               <Badge
@@ -100,7 +108,9 @@ export function TypeaheadSelectedCard({
               </Badge>
             </div>
             {item.secondaryLabel ? (
-              <p className="text-muted-foreground mt-0.5 truncate text-xs">{item.secondaryLabel}</p>
+              <p className="text-muted-foreground mt-0.5 text-xs [overflow-wrap:anywhere] whitespace-normal">
+                {item.secondaryLabel}
+              </p>
             ) : null}
           </div>
           {action ? <div className="relative z-10 ml-auto shrink-0">{action}</div> : null}

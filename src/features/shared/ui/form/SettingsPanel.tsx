@@ -32,6 +32,7 @@ export function SettingsPanel({
 }: SettingsPanelProps) {
   return (
     <Panel
+      surface={variant === 'danger' ? 'default' : 'canvas'}
       className={cn(
         'border-border/60 shadow-none',
         variant === 'danger' && 'border-destructive/50 bg-destructive/[0.025]',

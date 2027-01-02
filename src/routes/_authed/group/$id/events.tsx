@@ -28,7 +28,7 @@ function GroupEventsPage() {
   const canCreateEvents = canCreate('events');
 
   const overview = (
-    <div>
+    <div data-calendar-view={gp.viewMode} data-group-calendar className="w-full">
       <SharedCalendarHeader
         viewMode={gp.viewMode}
         setViewMode={changeView}
@@ -72,7 +72,7 @@ function GroupEventsPage() {
         aria-label={gp.t('common.labels.date')}
         value={gp.dateFilter}
         onChange={event => gp.setDateFilter(event.target.value)}
-        className="mb-3 max-w-44"
+        className="mb-3 w-full max-w-44"
       />
 
       <CalendarViewContainer
@@ -91,6 +91,7 @@ function GroupEventsPage() {
 
   return (
     <SettingsTabs
+      className="space-y-3"
       value={tab ?? 'overview'}
       tabs={[
         { value: 'overview', label: gp.t('features.events.cohosts.overviewTab') },

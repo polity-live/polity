@@ -99,6 +99,7 @@ vi.mock('@/features/shared/hooks/use-translation', async importOriginal => {
     },
     useTranslation: () => ({
       t: (key: string, values?: Record<string, number>) =>
+        key === 'pages.create.agendaItem.title' ||
         key === 'pages.create.agendaItem.seatCount.singleElectionNotice'
           ? translateWithLanguage('en', key, values)
           : key,
@@ -239,6 +240,7 @@ describe('useCreateAgendaItemForm', () => {
 
   it('orders title and description before event choice and filters selectable events', () => {
     const { result } = renderHook(() => useCreateAgendaItemForm());
+    expect(result.current.title).toBe('pages.create.agendaItem.title');
     const fields = result.current.steps[0].fields ?? [];
 
     expect(result.current.steps[0].isValid()).toBe(false);

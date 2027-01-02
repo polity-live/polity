@@ -65,8 +65,7 @@ describe('SpatialSearchResultsList', () => {
             document: makeDocument('group:1', 'Active Group'),
           },
         ]}
-        spaceBefore={24}
-        spaceAfter={48}
+        lanes={2}
         rowsEmpty={false}
         isComplete={false}
         emptyLabel="No results"
@@ -83,24 +82,17 @@ describe('SpatialSearchResultsList', () => {
     expect(scrollContainer.className).toContain('overflow-auto');
     expect(scrollContainer.className).toContain('lg:h-full');
     expect(scrollContainer.className).not.toContain('100dvh');
-    const virtualRow = wrapper?.parentElement;
+    const virtualRow = wrapper?.closest<HTMLElement>('[data-vrow-index]');
     expect(virtualRow).not.toBeNull();
     if (!virtualRow) {
       throw new Error('Expected the result card to be wrapped in a virtual row');
     }
     expect(virtualRow.getAttribute('data-vrow-index')).toBe('0');
     expect(virtualRow.getAttribute('data-vrow-key')).toBe('cell-0');
-    expect(virtualRow.style.height).toBe('404px');
-    const content = virtualRow.parentElement;
-    const beforeSpacer = content?.querySelector('[data-zero-virtual-spacer="before"]');
-    const afterSpacer = content?.querySelector('[data-zero-virtual-spacer="after"]');
-    expect(content?.style.paddingTop).toBe('');
-    expect(content?.style.paddingBottom).toBe('');
-    expect((beforeSpacer as HTMLElement).style.height).toBe('24px');
-    expect((afterSpacer as HTMLElement).style.height).toBe('48px');
-    expect(virtualRow.style.marginTop).toBe('0px');
+    expect(virtualRow.style.height).toBe('');
+    expect(scrollContainer.querySelectorAll('[data-vlane]')).toHaveLength(2);
     expect(card.textContent).toContain('Active Group');
-    expect(wrapper?.className).toContain('border-primary');
+    expect(wrapper?.className).toContain('ring-primary');
     expect(wrapper?.className).toContain('bg-primary/5');
   });
 
@@ -118,8 +110,7 @@ describe('SpatialSearchResultsList', () => {
             document: searchDocument,
           },
         ]}
-        spaceBefore={0}
-        spaceAfter={120}
+        lanes={2}
         rowsEmpty={false}
         isComplete={false}
         emptyLabel="No results"
@@ -139,17 +130,8 @@ describe('SpatialSearchResultsList', () => {
     expect(onDocumentSelect).toHaveBeenCalledTimes(1);
     expect(onDocumentSelect).toHaveBeenCalledWith(searchDocument);
     expect(
-      screen
-        .getByTestId('spatial-search-results-list')
-        .querySelector('[data-zero-virtual-spacer="before"]')
+      screen.getByTestId('spatial-search-results-list').querySelector('[data-zero-virtual-spacer]')
     ).toBeNull();
-    expect(
-      (
-        screen
-          .getByTestId('spatial-search-results-list')
-          .querySelector('[data-zero-virtual-spacer="after"]') as HTMLElement
-      ).style.height
-    ).toBe('120px');
   });
 
   it('renders an inert skeleton cell while its document is unavailable', () => {
@@ -158,8 +140,7 @@ describe('SpatialSearchResultsList', () => {
       <SpatialSearchResultsList
         parentRef={createRef<HTMLDivElement>()}
         cells={[{ key: 'skeleton-0', index: 0, document: null }]}
-        spaceBefore={0}
-        spaceAfter={0}
+        lanes={2}
         rowsEmpty={false}
         isComplete={false}
         emptyLabel="No results"
@@ -182,8 +163,7 @@ describe('SpatialSearchResultsList', () => {
       <SpatialSearchResultsList
         parentRef={createRef<HTMLDivElement>()}
         cells={[{ key: 'cell-2', index: 2, document: makeDocument('group:2', 'Nested link') }]}
-        spaceBefore={0}
-        spaceAfter={0}
+        lanes={2}
         rowsEmpty={false}
         isComplete={true}
         emptyLabel="No results"

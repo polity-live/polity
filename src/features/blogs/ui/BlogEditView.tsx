@@ -98,6 +98,7 @@ export function BlogEditView({
         className="space-y-6"
       >
         <SettingsTabs
+          className="@container"
           value={activeTab}
           onValueChange={onTabChange}
           tabs={[
@@ -105,7 +106,10 @@ export function BlogEditView({
             { value: 'tags', label: t('pages.blog.settingsTabs.tags') },
           ]}
         >
-          <TabsContent value="general" className="space-y-6">
+          <TabsContent
+            value="general"
+            className="grid min-w-0 items-start gap-6 @min-[58rem]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] @min-[58rem]:gap-10 [&>*]:min-w-0"
+          >
             {/* Blog Image Section */}
             <MediaUpload
               currentImage={formData.imageURL}
@@ -124,7 +128,7 @@ export function BlogEditView({
             />
 
             {/* Basic Information */}
-            <Card>
+            <Card surface="canvas">
               <CardHeader>
                 <CardTitle>{t('features.blogs.editPage.basicInfo')}</CardTitle>
                 <CardDescription>
@@ -164,7 +168,7 @@ export function BlogEditView({
 
           {/* Tags */}
           <TabsContent value="tags" className="space-y-6">
-            <Card>
+            <Card surface="canvas">
               <CardHeader>
                 <CardTitle>{t('features.blogs.editPage.tags')}</CardTitle>
                 <CardDescription>{t('features.blogs.editPage.tagsDescription')}</CardDescription>

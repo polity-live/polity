@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { checkDatabase, db } from './fixtures/db';
 import { waitForZeroReady } from './fixtures/zero-readiness';
-import { BUILTIN_THEMES } from '../src/features/shared/appearance-theme/presets';
+import { APP_THEMES } from '../src/features/shared/appearance-theme/presets';
 
 async function assertBuiltinAppearanceThemes() {
   const rows = (await db()`
@@ -9,7 +9,7 @@ async function assertBuiltinAppearanceThemes() {
       theme.id::text,
       theme.slug,
       theme.name,
-      theme.description,
+      coalesce(theme.description #>> '{0,children,0,text}', '') as description,
       theme.current_revision_id::text,
       revision.id::text as revision_id,
       revision.version,
@@ -36,10 +36,10 @@ async function assertBuiltinAppearanceThemes() {
     fonts: unknown;
   }[];
 
-  assert.equal(rows.length, BUILTIN_THEMES.length, 'Expected all builtin appearance themes');
+  assert.equal(rows.length, APP_THEMES.length, 'Expected all builtin appearance themes');
   const rowsById = new Map(rows.map(row => [row.id, row]));
 
-  for (const theme of BUILTIN_THEMES) {
+  for (const theme of APP_THEMES) {
     const row = rowsById.get(theme.id);
     assert.ok(row, `Missing builtin appearance theme "${theme.slug}"`);
     const revisionId = `10000000-0000-4000-8000-${theme.id.slice(-12)}`;
@@ -59,7 +59,7 @@ async function assertBuiltinAppearanceThemes() {
 export default async function globalSetup() {
   await checkDatabase();
   await waitForZeroReady();
-  if (process.env.E2E_ASSERT_BUILTIN_THEMES === '1') {
+  if (process.env.E2E_ASSERT_APP_THEMES === '1') {
     await assertBuiltinAppearanceThemes();
   }
 }

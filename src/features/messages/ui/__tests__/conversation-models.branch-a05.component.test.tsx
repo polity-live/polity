@@ -32,6 +32,7 @@ vi.mock('@/features/app-tutorial/fixture-copy', () => ({
 }));
 vi.mock('@/features/assistant/logic/assistantHelpers', () => ({
   isAssistantConversation: () => mocks.assistant,
+  isAssistantUser: () => mocks.assistant,
 }));
 vi.mock('../ConversationHeaderView', () => ({
   ConversationHeaderView: (props: any) => {
@@ -184,7 +185,7 @@ describe('conversation item, header and list branches', () => {
       />
     );
     expect(document.body.textContent).toContain('99+');
-    expect(document.body.textContent).toContain('...');
+    expect(screen.getByText('x'.repeat(41)).classList.contains('truncate')).toBe(true);
     expect(screen.getByTestId('online')).toBeTruthy();
     fireEvent.click(document.querySelector('[data-action-id="messages.conversation.select"]')!);
     fireEvent.click(

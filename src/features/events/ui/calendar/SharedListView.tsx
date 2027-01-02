@@ -99,9 +99,17 @@ export function SharedListView({
       );
     }
     const content = event.isMeeting ? (
-      <MeetupTimelineCard meetup={toMeetupEvent(event)} onSelect={() => onEventSelect(event)} />
+      <MeetupTimelineCard
+        groupedByDate
+        meetup={toMeetupEvent(event)}
+        onSelect={() => onEventSelect(event)}
+      />
     ) : (
-      <EventTimelineCard event={toTimelineEvent(event)} onSelect={() => onEventSelect(event)} />
+      <EventTimelineCard
+        groupedByDate
+        event={toTimelineEvent(event)}
+        onSelect={() => onEventSelect(event)}
+      />
     );
 
     return event.tutorial_run_id ? (
@@ -151,11 +159,18 @@ export function SharedListView({
               {(rowEvents.length > 0 ? rowEvents : [row as CalendarEvent]).map(event => (
                 <div key={event.id} className="space-y-2">
                   <h3 className="text-muted-foreground text-sm font-semibold">
-                    {new Date(event.start_date).toLocaleDateString(undefined, {
-                      weekday: 'long',
-                      day: 'numeric',
-                      month: 'long',
-                    })}
+                    {new Date(event.start_date).toLocaleDateString(
+                      language === 'de' ? 'de-DE' : 'en-US',
+                      {
+                        weekday: 'long',
+                        day: 'numeric',
+                        month: 'long',
+                        year:
+                          new Date(event.start_date).getFullYear() !== new Date().getFullYear()
+                            ? 'numeric'
+                            : undefined,
+                      }
+                    )}
                   </h3>
                   <div
                     className="civic-load-card-place"
@@ -176,7 +191,7 @@ export function SharedListView({
             {t('features.calendar.dayView.noEvents')}
           </p>
         )}
-        className="h-[700px] overflow-auto"
+        className="h-[clamp(18rem,68dvh,60rem)] overflow-auto"
       />
     );
   }

@@ -3,6 +3,7 @@
  * Maps semantic keys and labels to translated choice labels
  */
 
+import { getLocalizedVoteChoiceLabel } from '@/features/shared/ui/voting/voteChoiceLabels';
 import { translate as translateText } from '@/features/shared/hooks/use-translation';
 
 export interface VoteChoice {
@@ -34,21 +35,20 @@ export function translateVoteChoiceLabel(choice: VoteChoice, index: number): str
 
   // If there's a label, try to translate it based on the label value
   if (choice.label) {
-    const labelLower = choice.label.toLowerCase();
+    const labelLower = choice.label.trim().toLowerCase();
 
-    // Handle common English labels
     if (labelLower === 'support' || labelLower === 'accept' || labelLower === 'in favor') {
       return translateText('features.timeline.terminal.support');
     }
     if (labelLower === 'oppose' || labelLower === 'reject' || labelLower === 'against') {
       return translateText('features.timeline.terminal.oppose');
     }
-    if (labelLower === 'abstain' || labelLower === 'abstention') {
+    if (labelLower === 'abstain' || labelLower === 'abstention' || labelLower === 'enthaltung') {
       return translateText('features.timeline.terminal.abstain');
     }
 
-    // If no match, return the label as is
-    return choice.label;
+    // Legacy ballots with only a label use the same wording as the agenda.
+    return getLocalizedVoteChoiceLabel(choice.label, key => translateText(key));
   }
 
   // Fallback to choice position

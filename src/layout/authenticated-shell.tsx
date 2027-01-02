@@ -128,6 +128,7 @@ function AuthenticatedShellContent({ children }: { children: ReactNode }) {
 
   const { handlers: secondarySwipeHandlers } = useSwipeNavigation({
     enabled: isSecondarySwipeEnabled,
+    excludeSelector: '[role="dialog"], [role="alertdialog"], [data-calendar-period]',
     canSwipePrev: activeSecondaryIndex > 0,
     canSwipeNext: activeSecondaryIndex >= 0 && activeSecondaryIndex < secondaryItems.length - 1,
     onSwipePrev: () => goToSecondaryItem(-1),
@@ -144,6 +145,9 @@ function AuthenticatedShellContent({ children }: { children: ReactNode }) {
     </div>
   ) : (
     <div
+      data-ui-shell={
+        isCityDesignCanvasPath(pathname) || isStudioProjectPath(pathname) ? undefined : 'workspace'
+      }
       className={`bg-background min-h-screen ${
         isCityDesignCanvasPath(pathname) || isStudioProjectPath(pathname) ? 'flow-root' : ''
       }`}

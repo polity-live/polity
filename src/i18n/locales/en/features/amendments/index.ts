@@ -355,7 +355,21 @@ export const amendmentsTranslations = {
     eventUpdateFailed: 'Failed to update event',
     groupNotFound: 'Group not found in path',
     tryAgain: 'Please try again',
-    activeRunDescription: 'Current workflow run and its branch progress',
+    activeRunDescription:
+      'See which groups have reviewed this amendment and which steps are still pending.',
+    chooseSourceFirst: 'Select a start group to see the available destinations.',
+    noCurrentRun: 'This amendment has no active path yet.',
+    noRunDescription: 'The path determines which groups review the amendment and in what order.',
+    startDialogTitle: 'Create amendment path',
+    selectorDescription:
+      'Choose a network, start group and target group. You can assign events to individual steps.',
+    selectorHint: 'Your full path will appear here after you choose a destination.',
+    confirmStart: 'Confirm path',
+    activeBranch: 'Current path steps',
+    activeBranchDescription:
+      'Follow the steps in order to see which are complete and which are still open.',
+    branchesDescription: 'Each text variant has its own steps and review status.',
+    pathNetworkDescription: 'The outline shows the status of each group and event.',
     addAdditionalPath: 'Add additional path',
     addAdditionalPathDialogTitle: 'Add additional path',
     additionalPathSelectorDescription:

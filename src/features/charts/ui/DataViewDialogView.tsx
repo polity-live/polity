@@ -2038,6 +2038,7 @@ export function DataViewDialogView({ model }: DataViewDialogViewProps) {
   return (
     <Dialog open={model.open} onOpenChange={model.setOpen}>
       <ScrollableDialogContent
+        presentation="fullscreen"
         className={cn(
           'bg-background flex h-dvh !max-h-none w-screen max-w-none flex-col overflow-hidden rounded-none p-0',
           (model.stage === 'build' || model.datasetExplorerOpen) && 'gap-0',

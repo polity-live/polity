@@ -73,7 +73,7 @@ describe('StatsBar mobile grid', () => {
         ]}
       />
     );
-    expect(screen.getByText('+1').className).toContain('text-green-500');
+    expect(screen.getByText('+1').className).toContain('text-[var(--badge-success-fg)]');
     expect(screen.getByText('10').className).toContain('animate-flash-green');
     expect(screen.getByText('2').className).not.toContain('animate-flash-green');
     positive.unmount();
@@ -86,7 +86,7 @@ describe('StatsBar mobile grid', () => {
         items={[{ value: 9, label: 'Members', unit: '%' }]}
       />
     );
-    expect(screen.getByText('-1').className).toContain('text-red-500');
+    expect(screen.getByText('-1').className).toContain('text-[var(--badge-danger-fg)]');
     expect(screen.getByText('9%')).toBeTruthy();
   });
 });
